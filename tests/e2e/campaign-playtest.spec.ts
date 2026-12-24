@@ -1021,8 +1021,17 @@ test('plays m4 Wari in four acts: Conchopata, the capital, the caravan network a
     const ids = (list: any[]) => list.filter((u) => u && !u.dead).map((u) => u.id);
     const center = [...g.buildings.values()].find((b: any) => b.owner === 0 && b.kind === 'center') as any;
     if (!center) return { setup: false, reason: 'no centre' };
+    /** The free ground nearest to a point, as a player would pick it. */
+    const freeNear = (kind: string, x: number, z: number): { x: number; z: number } | null => {
+      for (let r = 0; r <= 14; r += 2)
+        for (let a = 0; a < 12; a++) {
+          const at = { x: x + Math.cos((a / 6) * Math.PI) * r, z: z + Math.sin((a / 6) * Math.PI) * r };
+          if (g.canPlace(at.x, at.z, 4, kind)) return at;
+        }
+      return null;
+    };
     const placeAndBuild = (kind: string, x: number, z: number, worker: any): any => {
-      const spot = g.findFreeSpot(x, z, kind === 'farm' ? 3 : 5);
+      const spot = kind === 'farm' ? g.findFreeSpot(x, z, 3) : freeNear(kind, x, z);
       if (!spot || !g.executeCommand({ kind: 'place', building: kind, x: spot.x, z: spot.z })) return null;
       const building = [...g.buildings.values()].find(
         (b: any) => b.owner === 0 && b.kind === kind && !b.dead && b.pos.x === spot.x && b.pos.z === spot.z,
@@ -1070,6 +1079,32 @@ test('plays m4 Wari in four acts: Conchopata, the capital, the caravan network a
       marks[objectiveId] = Math.round(bot.time());
       return state(objectiveId);
     };
+    /** Raise a building, gathering what it costs first; whoever is not needed keeps bringing wood. */
+    const raise = (kind: string, x: number, z: number, who: any): any => {
+      let building: any = null;
+      for (let t = 0; t < 500 && !building?.constructionComplete && !bot.ended(); t += 3) {
+        building ??= placeAndBuild(kind, x, z, who);
+        if (building && !building.constructionComplete) bot.build(ids([who, quarryA]), building.id);
+        gatherNearest(
+          building ? [quarryB, ...spare] : [who, quarryA, quarryB, ...spare],
+          res().wood < 150 ? 'wood' : 'stone',
+        );
+        keepFarms(farms);
+        bot.run(3);
+      }
+      return building;
+    };
+    /** The city's daily life: the andenes, wood for the workshops and some stone; newcomers join. */
+    const live = () => {
+      keepFarms(farms);
+      const known = new Set([farmerA, farmerB, farmerC, builder, quarryA, quarryB].map((u: any) => u.id));
+      const rest = workers().filter((u) => !known.has(u.id));
+      rest.forEach((u, i) => {
+        if (i < 5) farmOn(u, farms[i % farms.length]);
+      });
+      const hands = [...(active('a4_banquete') ? [] : [builder]), quarryA, quarryB, ...rest.slice(5)];
+      gatherNearest(hands, res().wood < 200 || res().stone > 200 ? 'wood' : 'stone');
+    };
     const keepFarms = (list: any[]) => {
       for (let i = 0; i < list.length; i++) farmOn([farmerA, farmerB, farmerC][i], list[i]);
     };
@@ -1108,22 +1143,22 @@ test('plays m4 Wari in four acts: Conchopata, the capital, the caravan network a
       gatherNearest([quarryA, quarryB, ...spare], 'wood');
       keepFarms(farms);
     });
-    const institute = placeAndBuild('institute', center.pos.x - 16, center.pos.z + 4, builder);
-    const talleres = runUntil('a1_talleres', 220, () => {
-      gatherNearest([quarryA, quarryB, ...spare], 'wood');
-      if (institute && !institute.constructionComplete) bot.build([builder.id], institute.id);
-      keepFarms(farms);
-    });
+    const canalAt = { x: center.pos.x + 2, z: center.pos.z + 12 };
+    for (const [dx, dz] of [
+      [-12, 4],
+      [12, 4],
+      [0, -10],
+    ])
+      raise('house', canalAt.x + dx, canalAt.z - 6 + dz, builder);
+    const casas = state('a1_viviendas');
+    raise('institute', center.pos.x - 16, center.pos.z - 4, builder);
+    const talleres = runUntil('a1_talleres', 60, live);
     let researched = false;
     const vasijas = runUntil('a1_vasijas', 140, () => {
       if (!researched) researched = bot.research('wari_ceramics');
-      gatherNearest([quarryA, quarryB, ...spare], 'wood');
-      keepFarms(farms);
+      live();
     });
-    const excedente = runUntil('a1_excedente', 360, () => {
-      keepFarms(farms);
-      if (shortOf('a1_excedente') === 'wood') gatherNearest([quarryA, quarryB, ...spare], 'wood');
-    });
+    const excedente = runUntil('a1_excedente', 360, live);
 
     // --- Act II: the capital ---
     const acopio = runUntil('a2_acopio', 480, () => {
@@ -1192,14 +1227,12 @@ test('plays m4 Wari in four acts: Conchopata, the capital, the caravan network a
     );
     if (sectorCallable) bot.visit('wari_galeria', '🏗️ Iniciar construcción');
     const sector = runUntil('a2_sector', 180, () => bot.move(crew, sectorAt.x, sectorAt.z));
-    const houseSpots: any[] = [];
-    for (let i = 0; i < 4; i++) {
-      const house = placeAndBuild('house', 150 + (i % 2) * 10, 176 + Math.floor(i / 2) * 10, builder);
-      if (house) houseSpots.push(house);
-    }
-    const viviendas = runUntil('a2_viviendas', 300, () => {
-      for (const house of houseSpots) if (!house.constructionComplete) bot.build(ids([builder, quarryA]), house.id);
-    });
+    for (let i = 0; i < 4; i++) raise('house', 144 + (i % 2) * 12, 170 + Math.floor(i / 2) * 12, builder);
+    const viviendas = runUntil('a2_viviendas', 60, live);
+    raise('sawmill', 168, 186, builder);
+    raise('smelter', 160, 198, builder);
+    const tejedores = runUntil('a2_tejedores', 30, live);
+    const chicha = runUntil('a2_chicha', 300, live);
     const plaza = g.resolveMissionPoint(m.def.objectives.find((o: any) => o.id === 'a2_ofrenda').pos) as {
       x: number;
       z: number;
@@ -1213,123 +1246,38 @@ test('plays m4 Wari in four acts: Conchopata, the capital, the caravan network a
     // --- Act III: the network and the caravans ---
     const network = m.def.objectives.find((o: any) => o.id === 'a3_red');
     const nodes = network.nodes.map((n: any) => g.resolveMissionPoint(n) as { x: number; z: number });
-    const markets: any[] = [];
-    const red = runUntil('a3_red', 480, () => {
-      if (markets.length < 2 && res().wood >= 120 && res().silver >= 40) {
-        const who = markets.length === 0 ? builder : quarryA;
-        const market = placeAndBuild('market', nodes[markets.length].x, nodes[markets.length].z, who);
-        if (market) markets.push(market);
-      }
-      for (const market of markets) if (!market.constructionComplete) bot.build(ids([builder, quarryA]), market.id);
-      if (markets.every((market) => market.constructionComplete)) {
-        keepFarms(farms);
-        gatherNearest([quarryA, quarryB, ...spare], 'wood');
-      }
-    });
-    // Each provincial centre is a cell: its depot is part of the centre, not a bonus.
-    let depotA: any = null;
-    const depositoA = runUntil('a3_deposito_a', 300, () => {
-      if (!depotA) {
-        if (res().wood >= 50) depotA = placeAndBuild('mill', nodes[0].x + 10, nodes[0].z + 10, builder);
-        else gatherNearest([quarryB, ...spare], 'wood');
-      }
-      if (depotA && !depotA.constructionComplete) bot.build(ids([builder]), depotA.id);
-      keepFarms(farms);
-    });
-    let depotB: any = null;
-    const depositoB = runUntil('a3_deposito_b', 300, () => {
-      if (!depotB) {
-        if (res().wood >= 50) depotB = placeAndBuild('mill', nodes[1].x + 10, nodes[1].z + 10, quarryA);
-        else gatherNearest([quarryB, ...spare], 'wood');
-      }
-      if (depotB && !depotB.constructionComplete) bot.build(ids([quarryA]), depotB.id);
-      keepFarms(farms);
-    });
-    const trainCaravan = (market: any): any => {
-      if (!market) return null;
-      let tries = 0;
-      while (tries < 60 && !bot.ended()) {
-        const caravan = [...g.units.values()].find(
-          (u: any) => u.owner === 0 && u.kind === 'caravan' && !u.dead && u.orderQueue.length === 0,
-        ) as any;
-        if (caravan) return caravan;
-        g.executeCommand({ kind: 'train', buildingId: market.id, unit: 'caravan' }, false);
-        bot.run(3);
-        tries += 3;
-      }
-      return null;
-    };
-    const caravans = [trainCaravan(markets[0]), trainCaravan(markets[0])].filter(Boolean) as any[];
-    const trade = (caravan: any, target: any, origin: any): void => {
-      g.executeCommand(
-        {
-          kind: 'order',
-          unitIds: [caravan.id],
-          order: { kind: 'trade', entityId: target.id, origin: { x: origin.pos.x, z: origin.pos.z } },
-          clear: true,
-        },
-        false,
-      );
-    };
-    const supplyUntil = (objectiveId: string, target: any, origin: any, cap: number): string => {
-      if (!target || !origin) return 'sin centro';
-      // Each caravan alternates: walk to the goal, unload (the arrival counts), walk back, repeat.
-      const leg = new Map<number, 'target' | 'origin'>();
-      for (const caravan of caravans) leg.set(caravan.id, 'target');
-      let waited = 0;
-      while (state(objectiveId) !== 'completed' && waited < cap && !bot.ended()) {
-        for (const caravan of caravans) {
-          if (caravan.dead || caravan.orderQueue.length > 0) continue;
-          const goingToGoal = (leg.get(caravan.id) ?? 'target') === 'target';
-          const dest = goingToGoal ? target : origin;
-          const from = goingToGoal ? origin : target;
-          const d = Math.hypot(caravan.pos.x - dest.pos.x, caravan.pos.z - dest.pos.z);
-          if (d < 8) {
-            trade(caravan, dest, from);
-            leg.set(caravan.id, goingToGoal ? 'origin' : 'target');
-          } else {
-            g.executeCommand(
-              {
-                kind: 'order',
-                unitIds: [caravan.id],
-                order: { kind: 'move', target: { x: dest.pos.x, z: dest.pos.z } },
-                clear: true,
-              },
-              false,
-            );
-          }
-        }
-        keepFarms(farms);
-        bot.run(2);
-        waited += 2;
-      }
-      marks[objectiveId] = Math.round(bot.time());
-      return state(objectiveId);
-    };
-    const abastoA = supplyUntil('a3_abasto_a', markets[0], markets[1], 600);
-    const deliveredA = m.delivered.get('a3_abasto_a') ?? 0;
-    // The northern centre receives stone from the south: the network flows both ways.
-    let stoneWaitB = 0;
-    while (res().stone < 40 && stoneWaitB < 240 && !bot.ended()) {
-      gatherNearest([quarryA, quarryB, ...spare], 'stone');
-      keepFarms(farms);
-      bot.run(3);
-      stoneWaitB += 3;
-    }
-    const abastoB = supplyUntil('a3_abasto_b', markets[1], markets[0], 600);
-    let quipusResearched = false;
-    const quipus = runUntil('a3_quipus', 140, () => {
-      if (!quipusResearched) quipusResearched = bot.research('quipus_watchers');
-      keepFarms(farms);
-    });
-    const junction = g.resolveMissionPoint(m.def.objectives.find((o: any) => o.id === 'a3_mantener').pos) as {
+    const seatAt = g.resolveMissionPoint(m.def.objectives.find((o: any) => o.id === 'a3_sede').pos) as {
       x: number;
       z: number;
     };
-    const mantener = runUntil('a3_mantener', 180, () => {
-      bot.move(ids([builder, quarryA, quarryB]), junction.x, junction.z);
-      keepFarms(farms);
+    const seat = raise('market', seatAt.x, seatAt.z, builder);
+    const markets = [
+      raise('market', nodes[0].x, nodes[0].z, builder),
+      raise('market', nodes[1].x, nodes[1].z, builder),
+    ].filter(Boolean);
+    const red = runUntil('a3_red', 60, live);
+    const caravans = () => [...g.units.values()].filter((u: any) => u.owner === 0 && u.kind === 'caravan' && !u.dead);
+    /** Ask the capital's centre for caravans; they work on their own from then on. */
+    const keepCaravans = (n: number) => {
+      if (seat && caravans().length < n && res().food >= 60 && res().silver >= 20 && !seat.trainQueue?.length)
+        g.executeCommand({ kind: 'train', buildingId: seat.id, unit: 'caravan' }, false);
+    };
+    const bonds = () => Object.fromEntries(m.city.provinces.states().map((s: any) => [s.def.id, Math.round(s.bond)]));
+    const vinculos = runUntil('a3_vinculos', 600, () => {
+      keepCaravans(2);
+      live();
     });
+    const bondsClose = bonds();
+    let quipusResearched = false;
+    const quipus = runUntil('a3_quipus', 400, () => {
+      if (!quipusResearched) quipusResearched = bot.research('quipus_watchers');
+      live();
+    });
+    const mantener = runUntil('a3_mantener', 500, () => {
+      keepCaravans(3);
+      live();
+    });
+    const bondsHeld = { ...bonds(), mood: Math.round(m.city.wellbeing) };
     const phaseAfterNetwork = g.sitePhase;
 
     // --- Act IV: Cerro Baúl ---
@@ -1338,20 +1286,14 @@ test('plays m4 Wari in four acts: Conchopata, the capital, the caravan network a
       z: number;
     };
     const camino = runUntil('a4_camino', 240, () => bot.move(ids([builder, quarryA]), baul.x, baul.z));
-    let baulWoodWait = 0;
-    while (res().wood < 120 && baulWoodWait < 300 && !bot.ended()) {
-      gatherNearest([quarryB, ...spare], 'wood');
-      keepFarms(farms);
-      bot.run(3);
-      baulWoodWait += 3;
-    }
-    const baulMarket = placeAndBuild('market', baul.x, baul.z, builder);
-    const centro = runUntil('a4_centro', 300, () => {
-      if (baulMarket && !baulMarket.constructionComplete) bot.build(ids([builder, quarryA]), baulMarket.id);
-      gatherNearest([quarryB, ...spare], 'wood');
+    const baulMarket = raise('market', baul.x, baul.z, builder);
+    const centro = runUntil('a4_centro', 60, live);
+    const brewery = raise('smelter', baul.x - 12, baul.z + 6, builder);
+    const cerveceria = runUntil('a4_cerveceria', 60, live);
+    const abastecer = runUntil('a4_abastecer', 600, () => {
+      keepCaravans(4);
+      live();
     });
-    // The frontier centre is provisioned by a real caravan run, like the provincial nodes.
-    const abastecer = supplyUntil('a4_abastecer', baulMarket, markets[0], 600);
     const tiahu = g.resolveMissionPoint(m.def.objectives.find((o: any) => o.id === 'a4_convivencia').pos) as {
       x: number;
       z: number;
@@ -1361,10 +1303,19 @@ test('plays m4 Wari in four acts: Conchopata, the capital, the caravan network a
       bot.move(ids([builder]), tiahu.x, tiahu.z);
       if (bot.deliver('wari_tiahuanaco_sector')) exchanges++;
     });
-    const sequia = runUntil('a4_sequia', 180, () => {
-      bot.move(ids([builder, quarryA]), baul.x, baul.z);
-      keepFarms(farms);
+    const sequia = runUntil('a4_sequia', 600, () => {
+      keepCaravans(4);
+      live();
     });
+    const feast = m.def.objectives.find((o: any) => o.id === 'a4_banquete');
+    // The builder waits at the enclave while the workshops fill the baskets, and serves as soon as they are full.
+    for (let t = 0; t < 400 && active('a4_banquete') && !bot.ended(); t += 2) {
+      live();
+      if (Math.hypot(builder.pos.x - baul.x, builder.pos.z - baul.z) > 18) bot.move(ids([builder]), baul.x, baul.z);
+      else if (m.goodsReady(feast)) m.recordGoodsDelivery('a4_banquete');
+      bot.run(2);
+    }
+    const banquete = runUntil('a4_banquete', 5);
     bot.run(2);
 
     return {
@@ -1390,14 +1341,21 @@ test('plays m4 Wari in four acts: Conchopata, the capital, the caravan network a
       phaseAfterOffering,
       red,
       markets: markets.length,
-      caravans: caravans.length,
-      abastoA,
-      abastoB,
-      depositoA,
-      depositoB,
-      deliveredA,
-      poolSize: pool.length,
-      spareSize: spare.length,
+      caravans: caravans().length,
+      casas,
+      tejedores,
+      chicha,
+      vinculos,
+      cerveceria,
+      banquete,
+      built: !!baulMarket && !!brewery,
+      bondsClose,
+      bondsHeld,
+      workers: workers().length,
+      families: m.city.families(),
+      census: m.city.homes.census(),
+      hosted: m.city.groupsHosted(),
+      stock: { ...res(), goods: [...m.city.stock()] },
       quipus,
       mantener,
       phaseAfterNetwork,
@@ -1423,6 +1381,7 @@ test('plays m4 Wari in four acts: Conchopata, the capital, the caravan network a
     'terraces',
     'canal',
     'deposito',
+    'casas',
     'talleres',
     'vasijas',
     'excedente',
@@ -1432,18 +1391,20 @@ test('plays m4 Wari in four acts: Conchopata, the capital, the caravan network a
     'obra',
     'sector',
     'viviendas',
+    'tejedores',
+    'chicha',
     'ofrenda',
     'red',
-    'abastoA',
-    'abastoB',
-    'depositoA',
+    'vinculos',
     'quipus',
     'mantener',
     'camino',
     'centro',
+    'cerveceria',
     'abastecer',
     'convivencia',
     'sequia',
+    'banquete',
   ]) {
     expect(out[key], `${key}: ${JSON.stringify(out)}`).toBe('completed');
   }
@@ -1453,6 +1414,7 @@ test('plays m4 Wari in four acts: Conchopata, the capital, the caravan network a
   expect(out.phaseAfterOffering).toBe('in_use');
   expect(out.phaseAfterNetwork).toBe('frontier');
   expect(out.exchanges, JSON.stringify(out)).toBeGreaterThanOrEqual(2);
+  expect(out.census?.[2], 'patio groups in the city').toBeGreaterThan(0);
   expect(out.won, JSON.stringify(out)).toBe(true);
   test.info().annotations.push({ type: 'wari-bot', description: `${out.minutes} min ${JSON.stringify(out.marks)}` });
   // Four full acts with a real caravan network: the bot never idles, so it is the fast bound. Measured 24.2 min

@@ -43,6 +43,15 @@ const FOOTPRINTS: Partial<Record<CivId, Partial<Record<BuildingKind, BuildingFoo
     [BuildingKind.ARSENAL]: { w: 3.8, d: 3.2 },
     [BuildingKind.MARKET]: { w: 5.4, d: 4.6 },
   },
+  [CivId.WARI]: {
+    [BuildingKind.CENTER]: { w: 6.6, d: 6.6 },
+    [BuildingKind.HOUSE]: { w: 3.7, d: 3.7 },
+    [BuildingKind.MILL]: { w: 3.9, d: 3.9 },
+    [BuildingKind.MARKET]: { w: 5.2, d: 5.2 },
+    [BuildingKind.INSTITUTE]: { w: 4.7, d: 3.9 },
+    [BuildingKind.SAWMILL]: { w: 4.4, d: 3.6 },
+    [BuildingKind.SMELTER]: { w: 4.9, d: 3.9 },
+  },
 };
 
 /** What the pathfinder walks around for a building standing at (x, z). */

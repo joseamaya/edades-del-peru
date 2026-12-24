@@ -457,13 +457,18 @@ describe('authored campaign sites', () => {
       'renovacion',
     ]);
     expect(tutorialForMission('m4_wari')?.steps.map((s) => s.id)).toEqual([
-      'idle',
       'andenes',
+      'canal',
+      'homes',
       'talleres',
       'obra',
+      'sector',
+      'banquete',
       'network',
       'caravana',
+      'drought',
       'frontier',
+      'feast',
     ]);
   });
 

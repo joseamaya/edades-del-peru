@@ -32,11 +32,11 @@ const CASES: Array<{ mission: string; expected: Record<string, string> }> = [
   {
     mission: 'm4_wari',
     expected: {
-      house: 'wari_house',
+      house: 'wari_room',
       mill: 'wari_depot',
-      sawmill: 'wari_wood',
-      refinery: 'wari_stone',
-      smelter: 'wari_metal',
+      sawmill: 'wari_weavers',
+      smelter: 'wari_brewery',
+      institute: 'wari_pottery',
       market: 'wari_admin',
     },
   },

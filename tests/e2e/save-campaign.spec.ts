@@ -346,7 +346,7 @@ test('saves and loads the Moche canal, adobe work turn and site phase', async ({
   expect(after).toEqual(before);
 });
 
-test('saves and loads the Wari network and caravan supply', async ({ page }) => {
+test('saves and loads the Wari network, its bonds and a loaded caravan', async ({ page }) => {
   await page.goto('/?mission=m4_wari&seed=777&fog=0&low=1&intro=0');
   await startMission(page);
   await page.waitForFunction(
@@ -376,6 +376,7 @@ test('saves and loads the Wari network and caravan supply', async ({ page }) => 
       'a1_andenes',
       'a1_canal',
       'a1_deposito',
+      'a1_viviendas',
       'a1_talleres',
       'a1_vasijas',
       'a1_excedente',
@@ -385,6 +386,9 @@ test('saves and loads the Wari network and caravan supply', async ({ page }) => 
       'a2_obra',
       'a2_sector',
       'a2_viviendas',
+      'a2_tejedores',
+      'a2_cerveceria',
+      'a2_chicha',
       'a2_ofrenda',
     ])
       m.objState.set(id, 'completed');
@@ -397,31 +401,41 @@ test('saves and loads the Wari network and caravan supply', async ({ page }) => 
     for (const node of nodes) g.spawnScriptedBuilding('market', 0, node.x, node.z);
     m.objState.set('a3_red', 'completed');
     step(2);
-    // One real caravan arrival unloads into the supply goal.
-    m.objState.set('a3_abasto_a', 'activo');
-    m.caravanArrived(nodes[0].x, nodes[0].z, { x: nodes[1].x, z: nodes[1].z });
-    // Then the junction hold runs for a while: its timer must round-trip.
+    // A capital in good order: its own centre, pots in the houses and both bonds high.
+    const seat = g.resolveMissionPoint(m.def.city.provinces.seat) as { x: number; z: number };
+    g.spawnScriptedBuilding('market', 0, seat.x, seat.z);
+    m.objState.set('a3_sede', 'completed');
+    m.objState.set('a3_vinculos', 'completed');
+    m.city.applySave({
+      ...m.city.toSave(),
+      active: true,
+      wellbeing: 80,
+      goods: [
+        ['vasijas', 10],
+        ['tunicas', 8],
+      ],
+      provinces: {
+        bonds: [
+          ['sur', 70],
+          ['norte', 80],
+        ],
+        cargo: [],
+      },
+    });
+    // A caravan takes the road loaded and the minute through the drought starts to count: both must round-trip.
+    g.spawnScriptedUnit('caravan', 0, seat.x + 5, seat.z + 5);
     m.objState.set('a3_mantener', 'activo');
-    const junction = g.resolveMissionPoint(m.def.objectives.find((o: any) => o.id === 'a3_mantener').pos) as {
-      x: number;
-      z: number;
-    };
-    const crew = [...g.units.values()].filter((u: any) => u.owner === 0 && !u.dead).slice(0, 3) as any[];
-    for (let i = 0; i < 10 / dt; i++) {
-      for (const unit of crew) unit.pos.set(junction.x, g.terrain.getHeight(junction.x, junction.z), junction.z);
-      g.update(dt, t);
-      t += dt;
-    }
+    step(10);
     g.saveMatch();
     return {
-      abasto: m.getObjectiveProgress('a3_abasto_a'),
+      provinces: m.city.toSave().provinces,
       mantener: m.getObjectiveProgress('a3_mantener'),
       tutorialStep: g.tutorial?.toSave().stepId ?? null,
       roads: g.settlements.filter((s: any) => s.group?.name?.startsWith('mission-roads')).length,
       phase: g.sitePhase,
     };
   });
-  expect(before.abasto?.current).toBe(1);
+  expect(before.provinces.cargo).toHaveLength(1);
   expect(before.mantener?.current).toBeGreaterThan(0);
   expect(before.phase).toBe('in_use');
   expect(before.tutorialStep).not.toBeNull();
@@ -440,7 +454,7 @@ test('saves and loads the Wari network and caravan supply', async ({ page }) => 
     g.loop.stop();
     const m = g.mission;
     return {
-      abasto: m.getObjectiveProgress('a3_abasto_a'),
+      provinces: m.city.toSave().provinces,
       mantener: m.getObjectiveProgress('a3_mantener'),
       tutorialStep: g.tutorial?.toSave().stepId ?? null,
       roads: g.settlements.filter((s: any) => s.group?.name?.startsWith('mission-roads')).length,

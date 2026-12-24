@@ -1,4 +1,5 @@
 import { Era, CivId, HistoricalPeriod, UnitKind, BuildingKind } from '../../../core/types';
+import type { CityDef } from '../../City';
 import type { MissionDef } from '../../types';
 import { WARI_MAP_SIZE, wariLength } from '../../../model/defs/wariSite';
 import {
@@ -62,16 +63,156 @@ const WARI_WORK_TURN = {
   consume: { resource: 'food', perSecond: 1.2, store: BuildingKind.MILL },
 } as const;
 
+// The capital's own centre, where the caravans load: on the open shelf south of the ceremonial core.
+const WARI_SEAT = world({ x: WARI_CITY_ANCHOR.x + 1, z: WARI_CITY_ANCHOR.z + 45 });
+const WARI_SEAT_RADIUS = 24;
+// The two residential sectors of the capital, by their water.
+const WARI_HOMES_NORTH = world({ x: WARI_CITY_ANCHOR.x - 28.8, z: WARI_CITY_ANCHOR.z - 32 });
+const WARI_HOMES_SOUTH = world({ x: WARI_CITY_ANCHOR.x - 28.8, z: WARI_CITY_ANCHOR.z + 32 });
+/** The centres whose bond the acts ask for. */
+const WARI_PROVINCES = ['sur', 'norte'] as const;
+const WARI_BOND = { close: 80, held: 60 } as const;
+/** Seconds of drought the network has to hold, in each of the two acts. */
+const WARI_HOLD = 120;
+const WARI_FEAST = { chicha: 4, vasijas: 4 } as const;
+
+/**
+ * The living city (`City`): Conchopata's potters, the capital's weavers and brewers, and the provincial centres
+ * their work keeps close. The state rules through local people and no war is documented, so its hold on a centre is
+ * a bond that cools down, faster under the drought. Chicha spoils on the road: the leaders come to drink it. How
+ * fast bonds cool, what a centre asks and what it returns are game numbers
+ * (docs/historia/campanas/wari_tiahuanaco.md).
+ */
+const WARI_CITY: CityDef = {
+  startsAfter: 'a1_deposito',
+  homes: {
+    levels: [
+      {
+        name: 'Cuarto de piedra y barro',
+        icon: '🛖',
+        families: 1,
+        population: 5,
+        needs: [],
+        model: { type: 'house_wari_room', scale: 1 },
+      },
+      {
+        name: 'Casa con patio',
+        icon: '🏠',
+        families: 2,
+        population: 7,
+        needs: ['water', 'food'],
+        model: { type: 'house_wari_yard', scale: 1 },
+      },
+      {
+        // The planned unit of the capital (Isbell, Brewster-Wray and Spickard 1991).
+        name: 'Grupo de patio',
+        icon: '🏘️',
+        families: 3,
+        population: 9,
+        needs: ['water', 'food', 'household', 'workshop'],
+        model: { type: 'house_wari_patio', scale: 1 },
+      },
+    ],
+    waterReach: 24,
+    // Conduits brought water into the capital; where each one ran is not known, so its two residential sectors and
+    // the seat have it.
+    springs: [
+      { at: WARI_HOMES_NORTH, radius: 24 },
+      { at: WARI_HOMES_SOUTH, radius: 24 },
+      { at: WARI_SEAT, radius: 24 },
+    ],
+    workshopReach: 40,
+    every: 55,
+    patience: 90,
+    dryPatience: 150,
+    handsPace: 0.04,
+    handsMax: 0.5,
+  },
+  foodPerFamily: 0.1,
+  household: { good: 'vasijas', lasts: 700, after: 'a1_excedente' },
+  workshops: [
+    { good: 'vasijas', building: BuildingKind.INSTITUTE, time: 16, cost: { wood: 6 }, cap: 10, icon: '🏺' },
+    // The fibre is the herders', who eat from the store.
+    { good: 'tunicas', building: BuildingKind.SAWMILL, time: 22, cost: { food: 14 }, cap: 8, icon: '🧵' },
+    // Molle berries and maize: the molle bears fruit all year and stands the drought (Williams et al. 2019).
+    { good: 'chicha', building: BuildingKind.SMELTER, time: 20, cost: { wood: 8, food: 4 }, cap: 8, icon: '🍶' },
+  ],
+  growth: { min: 60, every: 50, maxWorkers: 18 },
+  decline: { below: 30, every: 45, minWorkers: 6 },
+  droughtDries: true,
+  provinces: {
+    seat: WARI_SEAT,
+    seatRadius: WARI_SEAT_RADIUS,
+    centres: [
+      {
+        id: 'sur',
+        name: 'Centro del sur',
+        at: WARI_NODE_A,
+        radius: wariLength(16),
+        asks: { tunicas: 1, vasijas: 1 },
+        gives: { food: 40, silver: 15 },
+      },
+      {
+        id: 'norte',
+        name: 'Centro del norte',
+        at: WARI_NODE_B,
+        radius: wariLength(16),
+        asks: { tunicas: 1, vasijas: 1 },
+        gives: { stone: 40, silver: 15 },
+      },
+      {
+        id: 'oeste',
+        name: 'Centro del oeste',
+        at: WARI_BONUS_NODE,
+        radius: wariLength(16),
+        asks: { tunicas: 1 },
+        gives: { wood: 30, silver: 15 },
+      },
+      {
+        // Baúl made its own pots from clay nearby (Williams et al. 2019): only cloth takes the southern road.
+        id: 'baul',
+        name: 'Cerro Baúl',
+        at: WARI_BAUL_AT,
+        radius: 28,
+        asks: { tunicas: 1 },
+        gives: { silver: 35 },
+      },
+    ],
+    bond: 16,
+    fade: 0.15,
+    droughtFade: 2,
+    steady: { tech: 'quipus_watchers', fade: 0.7 },
+    // The pots of the houses and of the feasts stay home; the cloth is made for the road.
+    reserve: { vasijas: 4 },
+  },
+  // The leaders of the centres, feasted in the capital's patios.
+  visitors: {
+    stages: [
+      { after: 'a3_red', people: 6 },
+      { after: 'a3_vinculos', people: 9 },
+    ],
+    until: 'a4_sequia',
+    every: 90,
+    patience: 75,
+    stay: 25,
+    foodEach: 5,
+    serves: { chicha: 3, vasijas: 6 },
+    gives: { silver: 2 },
+    bond: 8,
+    icon: '🪶',
+  },
+};
+
 export const m4Wari: MissionDef = {
   id: 'm4_wari',
   title: 'El Horizonte Medio',
   subtitle: 'Horizonte Medio · c. 600–1000 d.C.',
   history:
     'Wari, desde el valle de Ayacucho, levanta uno de los primeros estados expansivos andinos: centros provinciales planificados, unidos por caminos y sostenidos por andenes, caminos y talleres. En el mismo valle, Conchopata crece como asentamiento productivo y ceremonial. Al sur, Tiahuanaco domina el altiplano y comparte con Wari la imagen del dios de los báculos.\n' +
-    'La misión comprime el territorio: Conchopata está a unos 10 km de la capital y Cerro Baúl a unos 550–600 km al sureste, en Moquegua. No hay una guerra única documentada: tu arma es la red de centros, caminos y caravanas.',
+    'La misión comprime el territorio: Conchopata está a unos 10 km de la capital y Cerro Baúl a unos 550–600 km al sureste, en Moquegua. No hay una guerra única documentada: tu ciudad y lo que hacen sus talleres mantienen unida la red.',
   victory:
-    'La red wari abastece sus centros y el enclave del sur se sostiene. El Horizonte Medio transforma los Andes centrales: hacia 1000–1100 d.C. los grandes centros wari y tiahuanaco se debilitan y el Intermedio Tardío reorganiza el territorio.',
-  defeat: 'La red se queda sin víveres y sus centros dejan de sostener la esfera wari.',
+    'Los centros siguen cerca de la capital y Cerro Baúl celebra su banquete. El Horizonte Medio transforma los Andes centrales: hacia 1000–1100 d.C. los grandes centros wari y tiahuanaco se debilitan y el Intermedio Tardío reorganiza el territorio.',
+  defeat: 'La ciudad se queda sin gente y sus centros se alejan de la esfera wari.',
   period: HistoricalPeriod.MIDDLE_HORIZON,
   tutorial: true,
   modelMission: true,
@@ -163,8 +304,8 @@ export const m4Wari: MissionDef = {
     {
       kicker: 'TU RED',
       title: 'La ciudad y el estado',
-      text: 'Empiezas en Conchopata: acondiciona andenes, abre el canal, guarda el excedente y levanta talleres. La capital se construye por sectores y la red se sostiene con caravanas que llevan bienes a los centros. La red se sostiene con lo que produce y hace circular.',
-      seconds: 15,
+      text: 'Empiezas en Conchopata: da a las familias agua, comida y vasijas, y sus casas crecerán. En la capital se teje y se elabora chicha. Las caravanas llevan lo que hacen tus talleres a los centros de provincia: así siguen cerca, porque aquí no hay un ejército que los obligue.',
+      seconds: 18,
       source: 'docs/historia/campanas/wari_tiahuanaco.md',
       image: 'media/wari/cine-camino.webp',
       motion: 'pan-right',
@@ -337,26 +478,43 @@ export const m4Wari: MissionDef = {
     BuildingKind.FARM,
     BuildingKind.MILL,
     BuildingKind.SAWMILL,
-    BuildingKind.REFINERY,
     BuildingKind.SMELTER,
     BuildingKind.INSTITUTE,
     BuildingKind.MARKET,
   ],
   allowedUnits: [UnitKind.WORKER, UnitKind.CARAVAN, UnitKind.SCOUT],
+  // The workshops and the capital's centre open with the act that needs them.
+  buildingUnlocks: {
+    [BuildingKind.INSTITUTE]: 'a1_talleres',
+    [BuildingKind.SAWMILL]: 'a2_tejedores',
+    [BuildingKind.SMELTER]: 'a2_cerveceria',
+    [BuildingKind.MARKET]: 'a3_sede',
+  },
+  // Prestige goods come back from the centres, so no workshop asks for them.
+  buildingCosts: {
+    [BuildingKind.INSTITUTE]: { wood: 80 },
+    [BuildingKind.SAWMILL]: { wood: 60 },
+    [BuildingKind.SMELTER]: { wood: 50, stone: 30 },
+    [BuildingKind.MARKET]: { wood: 100, silver: 20 },
+  },
   // Wari's farms are the andenes its bonus names: stepped plots, not flat valley fields.
-  buildingModels: { [BuildingKind.FARM]: { type: 'anden' } },
-  allowedTechs: [
-    'irrigation_canal',
-    'andean_loom',
-    'silver_metallurgy',
-    'quipus_watchers',
-    'wari_mitimaes',
-    'wari_ceramics',
-  ],
+  buildingModels: {
+    [BuildingKind.FARM]: { type: 'anden' },
+    [BuildingKind.HOUSE]: { type: 'house_wari_room', scale: 1 },
+    [BuildingKind.INSTITUTE]: { type: 'institute_wari', scale: 1 },
+    [BuildingKind.SAWMILL]: { type: 'sawmill_wari', scale: 1 },
+    [BuildingKind.SMELTER]: { type: 'smelter_wari', scale: 1 },
+  },
+  goodNames: { vasijas: 'Vasijas', tunicas: 'Túnicas de tapiz', chicha: 'Chicha' },
+  city: WARI_CITY,
+  allowedTechs: ['irrigation_canal', 'quipus_watchers', 'wari_mitimaes', 'wari_ceramics'],
   // The depot takes everything the works and the caravan supply need; the provincial centres keep the rest.
   buildingDropTypes: {
     [BuildingKind.MILL]: ['food', 'wood', 'stone'],
     [BuildingKind.MARKET]: ['food', 'wood', 'silver'],
+    [BuildingKind.SAWMILL]: ['food'],
+    [BuildingKind.SMELTER]: ['wood', 'food'],
+    [BuildingKind.INSTITUTE]: ['wood'],
   },
   // The silver slot is prestige goods (tapestry, fine pottery, shell), never a coin.
   resourceNames: { silver: 'Bienes de prestigio' },
@@ -364,11 +522,15 @@ export const m4Wari: MissionDef = {
   buildingNames: {
     [BuildingKind.MARKET]: 'Centro administrativo wari',
     [BuildingKind.INSTITUTE]: 'Talleres de alfareros',
-    [BuildingKind.SMELTER]: 'Taller de orfebrería',
+    [BuildingKind.SMELTER]: 'Cervecería de chicha',
     [BuildingKind.MILL]: 'Depósito',
-    [BuildingKind.SAWMILL]: 'Depósito de madera',
-    [BuildingKind.REFINERY]: 'Depósito de piedra',
+    [BuildingKind.SAWMILL]: 'Taller de tejedores',
     [BuildingKind.FARM]: 'Andén',
+  },
+  buildingIcons: {
+    [BuildingKind.INSTITUTE]: '🏺',
+    [BuildingKind.SAWMILL]: '🧵',
+    [BuildingKind.SMELTER]: '🍶',
   },
   objectives: [
     // --- Act I: Conchopata, the productive community ---
@@ -397,6 +559,16 @@ export const m4Wari: MissionDef = {
       title: 'Acto I · Levanta un depósito para las cosechas',
     },
     {
+      id: 'a1_viviendas',
+      kind: 'build',
+      buildingKind: BuildingKind.HOUSE,
+      count: 3,
+      pos: world(WARI_CONCHOPATA),
+      radius: 30,
+      hidden: true,
+      title: 'Acto I · Levanta tres viviendas cerca del canal',
+    },
+    {
       id: 'a1_talleres',
       kind: 'build',
       buildingKind: BuildingKind.INSTITUTE,
@@ -413,10 +585,10 @@ export const m4Wari: MissionDef = {
     },
     {
       id: 'a1_excedente',
-      kind: 'gather',
-      stockpile: { food: 150, wood: 80 },
+      kind: 'city',
+      city: { families: 5, goods: { vasijas: 3 } },
       hidden: true,
-      title: 'Acto I · Guarda el excedente: 150 de comida y 80 de madera',
+      title: 'Acto I · Haz crecer Conchopata: 5 familias y 3 vasijas guardadas',
     },
     {
       id: 'a1_templo_d',
@@ -430,12 +602,12 @@ export const m4Wari: MissionDef = {
     {
       id: 'a2_acopio',
       kind: 'gather',
-      stockpile: { stone: 120, wood: 80, food: 120 },
+      stockpile: { stone: 160, wood: 100, food: 150 },
       // The ring marks the northern quarries; the stockpile counts in the depot.
       pos: WARI_QUARRIES_AT,
       radius: 30,
       hidden: true,
-      title: 'Acto II · Reúne en el depósito: 120 de piedra, 80 de madera y 120 de comida',
+      title: 'Acto II · Reúne en el depósito: 160 de piedra, 100 de madera y 150 de comida',
     },
     {
       // The old sunken temple is dismantled before the patio groups go up over it: the first work turn.
@@ -517,6 +689,34 @@ export const m4Wari: MissionDef = {
       title: 'Acto II · Levanta cuatro viviendas en la capital',
     },
     {
+      id: 'a2_tejedores',
+      kind: 'build',
+      buildingKind: BuildingKind.SAWMILL,
+      count: 1,
+      pos: WARI_HOMES_SOUTH,
+      radius: 40,
+      hidden: true,
+      title: 'Acto II · Levanta el taller de tejedores en la capital',
+    },
+    {
+      id: 'a2_cerveceria',
+      kind: 'build',
+      buildingKind: BuildingKind.SMELTER,
+      count: 1,
+      pos: WARI_HOMES_SOUTH,
+      radius: 40,
+      hidden: true,
+      title: 'Acto II · Levanta una cervecería de chicha en la capital',
+    },
+    {
+      id: 'a2_chicha',
+      kind: 'city',
+      city: { goods: { ...WARI_FEAST } },
+      requires: 'a2_cerveceria',
+      hidden: true,
+      title: 'Acto II · Prepara el banquete: 4 de chicha y 4 vasijas',
+    },
+    {
       id: 'a2_ofrenda',
       kind: 'hold',
       pos: WARI_PLAZA_AT,
@@ -525,7 +725,7 @@ export const m4Wari: MissionDef = {
       minUnits: 3,
       unitKind: UnitKind.WORKER,
       consume: { resource: 'food', perSecond: 1, store: BuildingKind.MILL, materials: { wood: 30 } },
-      requiresAll: ['a2_sector', 'a2_viviendas'],
+      requiresAll: ['a2_sector', 'a2_viviendas', 'a2_tejedores', 'a2_chicha'],
       hidden: true,
       title: 'Acto II · Reúne a la ciudad y celebra la ofrenda en la plaza',
     },
@@ -541,6 +741,17 @@ export const m4Wari: MissionDef = {
     },
     // --- Act III: the territorial network ---
     {
+      id: 'a3_sede',
+      kind: 'build',
+      buildingKind: BuildingKind.MARKET,
+      count: 1,
+      pos: WARI_SEAT,
+      radius: WARI_SEAT_RADIUS,
+      requires: 'a2_ofrenda',
+      hidden: true,
+      title: 'Acto III · Centro en la capital: donde cargan las caravanas',
+    },
+    {
       id: 'a3_red',
       kind: 'network',
       buildingKind: BuildingKind.MARKET,
@@ -551,59 +762,13 @@ export const m4Wari: MissionDef = {
       hidden: true,
       title: 'Acto III · Funda dos centros provinciales en la red de caminos',
     },
-    // Each provincial centre is a cell: the administrative seat, its depot and a flow of goods.
     {
-      id: 'a3_deposito_a',
-      kind: 'build',
-      buildingKind: BuildingKind.MILL,
-      count: 1,
-      pos: WARI_NODE_A,
-      radius: wariLength(16),
-      // The prerequisite also repairs old saves: the objective is new, and its activating
-      // trigger already fired in a save written before it existed (Mission.applySave).
-      requires: 'a3_red',
+      id: 'a3_vinculos',
+      kind: 'city',
+      city: { provinces: { count: 2, bond: WARI_BOND.close, ids: WARI_PROVINCES } },
+      requiresAll: ['a3_sede', 'a3_red'],
       hidden: true,
-      title: 'Acto III · Levanta el depósito del centro del sur',
-    },
-    {
-      id: 'a3_deposito_b',
-      kind: 'build',
-      buildingKind: BuildingKind.MILL,
-      count: 1,
-      pos: WARI_NODE_B,
-      radius: wariLength(16),
-      requires: 'a3_red',
-      hidden: true,
-      title: 'Acto III · Levanta el depósito del centro del norte',
-    },
-    {
-      id: 'a3_abasto_a',
-      kind: 'supply',
-      pos: WARI_NODE_A,
-      radius: wariLength(16),
-      count: 2,
-      resource: 'food',
-      amount: 40,
-      // The goods must come from the other centre, not from a market beside the target.
-      from: WARI_NODE_B,
-      fromRadius: wariLength(16),
-      requires: 'a3_deposito_a',
-      hidden: true,
-      title: 'Acto III · Lleva comida al centro del sur: dos caravanas desde el norte',
-    },
-    {
-      id: 'a3_abasto_b',
-      kind: 'supply',
-      pos: WARI_NODE_B,
-      radius: wariLength(16),
-      count: 1,
-      resource: 'stone',
-      amount: 40,
-      from: WARI_NODE_A,
-      fromRadius: wariLength(16),
-      requires: 'a3_deposito_b',
-      hidden: true,
-      title: 'Acto III · Lleva piedra al centro del norte: una caravana desde el sur',
+      title: `Acto III · Estrecha el vínculo con los dos centros hasta ${WARI_BOND.close}: caravanas con túnicas y vasijas`,
     },
     {
       id: 'a3_quipus',
@@ -612,20 +777,16 @@ export const m4Wari: MissionDef = {
       optional: true,
       hidden: true,
       title: 'Acto III · Desarrolla la administración con quipus',
-      reward: 'Tus unidades y edificios ven más lejos; abre el tercer centro',
+      reward: 'Los vínculos se enfrían un 30 % más despacio; abre el tercer centro',
     },
     {
       id: 'a3_mantener',
-      kind: 'hold',
-      pos: WARI_JUNCTION,
-      radius: wariLength(14),
-      time: 45,
-      minUnits: 3,
-      requiresAll: ['a3_abasto_a', 'a3_abasto_b'],
-      // The road administration eats while it keeps the two centres talking: the drought bites here.
-      consume: { resource: 'food', perSecond: 2, store: BuildingKind.MILL },
+      kind: 'city',
+      // The drought cools the bonds faster and dries Conchopata's canal: the city is held as a whole.
+      city: { provinces: { count: 2, bond: WARI_BOND.held, ids: WARI_PROVINCES }, wellbeing: 50, sustain: WARI_HOLD },
+      requires: 'a3_vinculos',
       hidden: true,
-      title: 'Acto III · Mantén la red operativa en la confluencia',
+      title: `Acto III · Sostén la red en la sequía: los dos vínculos en ${WARI_BOND.held} o más y 50 de bienestar, ${WARI_HOLD} s`,
     },
     {
       id: 'bonus_riego',
@@ -648,19 +809,15 @@ export const m4Wari: MissionDef = {
       optional: true,
       hidden: true,
       title: 'Amplía la red con un tercer centro',
-      reward: 'Otra plaza para tus caravanas',
+      reward: 'El centro del oeste devuelve madera y bienes de prestigio',
     },
     {
       id: 'bonus_sostener',
-      kind: 'supply',
-      pos: WARI_BONUS_NODE,
-      radius: wariLength(16),
-      count: 2,
-      resource: 'food',
-      amount: 40,
+      kind: 'city',
+      city: { provinces: { count: 1, bond: WARI_BOND.close, ids: ['oeste'] } },
       optional: true,
       hidden: true,
-      title: 'Abastece el tercer centro: dos caravanas',
+      title: `Estrecha el vínculo con el tercer centro hasta ${WARI_BOND.close}`,
       reward: 'Solo historia: una red wari de tres centros',
     },
     // --- Act IV: Cerro Baúl ---
@@ -684,14 +841,22 @@ export const m4Wari: MissionDef = {
     },
     {
       id: 'a4_abastecer',
-      kind: 'supply',
+      kind: 'city',
+      city: { provinces: { count: 1, bond: WARI_BOND.close, ids: ['baul'] } },
+      requires: 'a4_centro',
+      hidden: true,
+      title: `Acto IV · Une Cerro Baúl a la capital: vínculo de ${WARI_BOND.close}`,
+    },
+    {
+      id: 'a4_cerveceria',
+      kind: 'build',
+      buildingKind: BuildingKind.SMELTER,
+      count: 1,
+      newOnly: true,
       pos: WARI_BAUL_AT,
       radius: 28,
-      count: 1,
-      resource: 'food',
-      amount: 40,
       hidden: true,
-      title: 'Acto IV · Abastece el enclave con una caravana (comida)',
+      title: 'Acto IV · Levanta la cervecería de Cerro Baúl',
     },
     {
       id: 'a4_convivencia',
@@ -707,14 +872,26 @@ export const m4Wari: MissionDef = {
     },
     {
       id: 'a4_sequia',
-      kind: 'hold',
-      pos: WARI_BAUL_AT,
-      radius: 24,
-      time: 45,
-      minUnits: 2,
-      consume: { resource: 'food', perSecond: 2.5, store: BuildingKind.MILL },
+      kind: 'city',
+      city: {
+        provinces: { count: 3, bond: WARI_BOND.held, ids: [...WARI_PROVINCES, 'baul'] },
+        wellbeing: 50,
+        sustain: WARI_HOLD,
+      },
+      requires: 'a4_abastecer',
       hidden: true,
-      title: 'Acto IV · Sostén el enclave durante la sequía',
+      title: `Acto IV · Sostén los tres centros: vínculos en ${WARI_BOND.held} o más y 50 de bienestar, ${WARI_HOLD} s`,
+    },
+    {
+      id: 'a4_banquete',
+      kind: 'deliver',
+      goods: { ...WARI_FEAST },
+      heritageId: 'wari_cerro_baul',
+      pos: WARI_BAUL_AT,
+      radius: 28,
+      requiresAll: ['a4_sequia', 'a4_cerveceria', 'a4_convivencia'],
+      hidden: true,
+      title: 'Acto IV · Celebra el banquete en Cerro Baúl: sirve 4 de chicha en 4 vasijas',
     },
     {
       id: 'a4_recorrido',
@@ -755,7 +932,7 @@ export const m4Wari: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'El agua corre hacia los campos. Guarda la cosecha en un depósito: sus reservas alimentarán a los canteros y a la red.',
+          text: 'El agua corre hacia los campos. Falta un depósito donde guardar la cosecha: de ella comerán las familias, los canteros y los caminantes.',
         },
         { type: 'objective', objectiveId: 'a1_deposito', state: 'activate', announce: true },
       ],
@@ -766,7 +943,18 @@ export const m4Wari: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'El depósito está en pie. Los talleres de Conchopata transforman la producción en bienes que el estado necesita: levántalos.',
+          text: 'Hay grano guardado y llega gente a Conchopata. Alfareros y familias vivían aquí en los mismos conjuntos: primero hacen falta casas.',
+        },
+        { type: 'objective', objectiveId: 'a1_viviendas', state: 'activate', announce: true },
+      ],
+    },
+    {
+      id: 't_a1_viviendas',
+      condition: { type: 'objective', objectiveId: 'a1_viviendas', state: 'completed' },
+      effects: [
+        {
+          type: 'dialogue',
+          text: 'Humo en los patios nuevos. Conchopata fue conocida por sus alfareros: es hora de darles un taller.',
         },
         { type: 'objective', objectiveId: 'a1_talleres', state: 'activate', announce: true },
       ],
@@ -777,7 +965,7 @@ export const m4Wari: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'Los alfares de Conchopata hacían desde grandes urnas ceremoniales, rotas a propósito en ofrendas, hasta tinajas de uso diario. Aprende su técnica: más carga para los obreros y la red.',
+          text: 'Los alfares de Conchopata hacían desde grandes urnas ceremoniales, rotas a propósito en ofrendas, hasta tinajas de uso diario. Aprende su técnica.',
         },
         { type: 'objective', objectiveId: 'a1_vasijas', state: 'activate', announce: true },
       ],
@@ -788,7 +976,7 @@ export const m4Wari: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'Vasijas mejores aguantan más grano y más viaje. Reúne el excedente que sostendrá la gran obra de la capital.',
+          text: 'Los alfareros ya no paran. Que cada familia tenga sus vasijas y que sobren: con eso se sostendrá la obra de la capital.',
         },
         { type: 'objective', objectiveId: 'a1_excedente', state: 'activate', announce: true },
       ],
@@ -882,10 +1070,34 @@ export const m4Wari: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'Las familias de la capital ya tienen dónde vivir. Cuando los sectores estén listos, reúne a la ciudad y celebra la ofrenda en la plaza.',
+          text: 'La capital ya tiene barrios. Sus túnicas de tapiz pedían kilómetros de hilo y eran tan parecidas entre sí que se piensa en talleres del estado, aunque ninguno se ha excavado todavía.',
+          duration: 9,
+        },
+        { type: 'objective', objectiveId: 'a2_tejedores', state: 'activate', announce: true },
+        { type: 'objective', objectiveId: 'a2_cerveceria', state: 'activate', announce: true },
+        { type: 'objective', objectiveId: 'a2_recorrido', state: 'activate', announce: true },
+      ],
+    },
+    {
+      id: 't_a2_cerveceria',
+      condition: { type: 'objective', objectiveId: 'a2_cerveceria', state: 'completed' },
+      effects: [
+        {
+          type: 'dialogue',
+          text: 'Hierve la chicha de maíz y de molle. Se estropea pronto: no viaja con las caravanas, así que quien quiera beberla tendrá que venir.',
+        },
+        { type: 'objective', objectiveId: 'a2_chicha', state: 'activate', announce: true },
+      ],
+    },
+    {
+      id: 't_a2_chicha',
+      condition: { type: 'objective', objectiveId: 'a2_chicha', state: 'completed' },
+      effects: [
+        {
+          type: 'dialogue',
+          text: 'Las tinajas están llenas. Cuando los sectores estén listos, la ciudad se reunirá en la plaza.',
         },
         { type: 'objective', objectiveId: 'a2_ofrenda', state: 'activate', announce: true },
-        { type: 'objective', objectiveId: 'a2_recorrido', state: 'activate', announce: true },
       ],
     },
     {
@@ -898,8 +1110,9 @@ export const m4Wari: MissionDef = {
           kicker: 'Acto III · La red',
           title: 'Los caminos del estado',
           image: 'media/wari/cine-camino.webp',
-          text: 'La capital está en uso. El estado sale del valle: funda centros en los caminos, dótalos de depósito y mantenlos con caravanas. Cada región se integró a su manera: no fue una conquista militar uniforme.',
+          text: 'La capital está en uso y el estado sale del valle. En cada centro mandan, probablemente, jefes de la tierra: siguen cerca mientras les lleguen las túnicas y las vasijas de Wari. Cada región se integró a su manera; no fue una conquista militar uniforme.',
         },
+        { type: 'objective', objectiveId: 'a3_sede', state: 'activate', announce: true },
         { type: 'objective', objectiveId: 'a3_red', state: 'activate', announce: true },
         { type: 'objective', objectiveId: 'a3_quipus', state: 'activate', announce: true },
         { type: 'objective', objectiveId: 'bonus_riego', state: 'activate', announce: true },
@@ -911,56 +1124,23 @@ export const m4Wari: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'Los centros están enlazados. Cada centro provincial es una celda: la sede administrativa, su depósito y el flujo de bienes entre ambos. Levanta los dos depósitos.',
+          text: 'Los dos centros repiten el patio y las galerías de la capital. Quizá vestir una túnica wari, o beber en un vaso wari, decía de quién se era aliado. Ahora esperan las caravanas.',
         },
-        { type: 'objective', objectiveId: 'a3_deposito_a', state: 'activate', announce: true },
-        { type: 'objective', objectiveId: 'a3_deposito_b', state: 'activate', announce: true },
+        { type: 'objective', objectiveId: 'a3_vinculos', state: 'activate', announce: true },
         { type: 'objective', objectiveId: 'bonus_red', state: 'activate', announce: true },
       ],
     },
     {
-      id: 't_a3_deposito_a',
-      condition: { type: 'objective', objectiveId: 'a3_deposito_a', state: 'completed' },
-      effects: [
-        {
-          type: 'dialogue',
-          text: 'El centro del sur ya guarda. Forma caravanas y llévalas al sur desde el norte: cada llegada descarga comida del depósito y cuenta como abasto.',
-        },
-        { type: 'objective', objectiveId: 'a3_abasto_a', state: 'activate', announce: true },
-      ],
-    },
-    {
-      id: 't_a3_deposito_b',
-      condition: { type: 'objective', objectiveId: 'a3_deposito_b', state: 'completed' },
-      effects: [
-        {
-          type: 'dialogue',
-          text: 'El centro del norte guarda sus reservas. Llévale piedra desde el sur: la red no solo recibe, también devuelve lo que cada centro necesita.',
-        },
-        { type: 'objective', objectiveId: 'a3_abasto_b', state: 'activate', announce: true },
-      ],
-    },
-    {
-      id: 't_a3_abasto_a',
-      condition: { type: 'objective', objectiveId: 'a3_abasto_a', state: 'completed' },
+      id: 't_a3_vinculos',
+      condition: { type: 'objective', objectiveId: 'a3_vinculos', state: 'completed' },
       effects: [
         // The Quelccaya ice cores record a long drought around AD 562-594: the evidence is
         // palaeoclimatic, its relation to Wari's expansion a hypothesis (the dialogue says so).
         { type: 'environment', event: 'drought' },
         {
           type: 'dialogue',
-          text: 'Las lluvias fallan. Los Andes conocieron sequías largas: el hielo del Quelccaya registra una hacia 562–594 d.C., justo antes del auge wari; su relación con la expansión es una hipótesis, no una causa demostrada. Los andenes rinden menos y el canal se seca: guarda comida y sigue abasteciendo desde el norte.',
+          text: 'Las lluvias fallan y el canal se seca. El hielo del Quelccaya guarda la huella de una sequía hacia 562–594 d.C., justo antes del auge wari; que empujara la expansión es una hipótesis. Los centros dudan: la capital tiene que demostrar que aún puede dar.',
           duration: 10,
-        },
-      ],
-    },
-    {
-      id: 't_a3_abasto_b',
-      condition: { type: 'objective', objectiveId: 'a3_abasto_b', state: 'completed' },
-      effects: [
-        {
-          type: 'dialogue',
-          text: 'Los dos centros intercambian bienes bajo la sequía. La red se sostiene con lo que circula: mantén la administración de la confluencia.',
         },
         { type: 'objective', objectiveId: 'a3_mantener', state: 'activate', announce: true },
       ],
@@ -975,7 +1155,7 @@ export const m4Wari: MissionDef = {
           kicker: 'Acto IV · Cerro Baúl',
           title: 'Dos sociedades en la frontera',
           image: 'media/wari/intro-frontera.webp',
-          text: 'En la ruta hacia Moquegua, Wari levantó Cerro Baúl junto a colonias tiahuanaco. No hubo allí una guerra permanente documentada: toca sostener la presencia, el abasto y la convivencia.',
+          text: 'En la ruta hacia Moquegua, Wari levantó Cerro Baúl junto a colonias tiahuanaco. No hubo allí una guerra permanente documentada: toca convivir a la vista del otro y mantener la mesa unida a la capital.',
         },
         { type: 'explore', pos: WARI_BAUL_AT, radius: 46 },
         { type: 'camera', pos: WARI_BAUL_AT, zoom: 42, seconds: 2.4 },
@@ -989,7 +1169,7 @@ export const m4Wari: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'Cerro Baúl domina el valle alto de Moquegua. Levanta aquí un centro, abastécelo con una caravana y trata con el sector tiahuanaco.',
+          text: 'Cerro Baúl domina el valle alto de Moquegua. Aquí se levantará un centro wari, a la vista de los pueblos tiahuanaco.',
         },
         { type: 'objective', objectiveId: 'a4_centro', state: 'activate', announce: true },
         { type: 'objective', objectiveId: 'a4_convivencia', state: 'activate', announce: true },
@@ -1001,9 +1181,11 @@ export const m4Wari: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'El centro wari está en la mesa. Con su depósito en pie, las caravanas podrán abastecerlo.',
+          text: 'El centro wari está en la mesa. En su cumbre se excavó una gran cervecería, con salas para moler, hervir y fermentar. Las vasijas se hacían aquí mismo, con barro del valle.',
+          duration: 9,
         },
         { type: 'objective', objectiveId: 'a4_abastecer', state: 'activate', announce: true },
+        { type: 'objective', objectiveId: 'a4_cerveceria', state: 'activate', announce: true },
       ],
     },
     {
@@ -1024,7 +1206,7 @@ export const m4Wari: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'El enclave tiene víveres. Sostén la plaza durante la sequía: dos personas y comida en el depósito hasta que la red aguante.',
+          text: 'La mesa del sur ya es parte de la red. La sequía sigue, pero el molle da fruto aun sin lluvia: en Cerro Baúl la chicha no faltó.',
         },
         { type: 'objective', objectiveId: 'a4_sequia', state: 'activate', announce: true },
       ],
@@ -1033,10 +1215,21 @@ export const m4Wari: MissionDef = {
       id: 't_a4_sequia',
       condition: { type: 'objective', objectiveId: 'a4_sequia', state: 'completed' },
       effects: [
+        {
+          type: 'dialogue',
+          text: 'La red aguantó la sequía. Queda reunir a todos en la cumbre de Cerro Baúl y servir la chicha.',
+        },
+        { type: 'objective', objectiveId: 'a4_banquete', state: 'activate', announce: true },
+      ],
+    },
+    {
+      id: 't_a4_banquete',
+      condition: { type: 'objective', objectiveId: 'a4_banquete', state: 'completed' },
+      effects: [
         { type: 'site_phase', phase: 'late' },
         {
           type: 'dialogue',
-          text: 'La red y el enclave se sostienen. El Horizonte Medio no cayó por una sola causa: hacia 1000–1100 d.C. los grandes centros se debilitaron entre presiones climáticas, políticas y económicas, y el Intermedio Tardío reorganizó los Andes. En Cerro Baúl, los wari elaboraban chicha de molle en una gran cervecería; al abandonar la mesa, hacia el 1000 d.C., quemaron el recinto de festines y rompieron sus vasijas en un ritual de cierre.',
+          text: 'Así terminó también la historia de la mesa: hacia el 1050 d.C. los wari quemaron su cervecería, rompieron los vasos sobre las brasas y dejaron collares en la ceniza. El Horizonte Medio no cayó por una sola causa: los grandes centros se debilitaron y el Intermedio Tardío reorganizó los Andes.',
           duration: 10,
         },
       ],

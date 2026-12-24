@@ -348,6 +348,13 @@ const STEPS: Record<number, Step> = {
     if (settings?.missionId === 'm2_chavin') return null;
     return { ...save, version: 51 };
   },
+  // v51 → v52 turns Wari into a living city: an m4 save would keep goals that no longer exist and never receive
+  // the dwellings, the workshops and the bonds of its centres.
+  51: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm4_wari') return null;
+    return { ...save, version: 52 };
+  },
 };
 
 export type MigrationResult =

@@ -10,7 +10,7 @@ references them.
 
 Wari and Tiahuanaco were two coeval supra-regional states that spread the staff-god cult. No single
 Wari–Tiahuanaco war is documented and no ruler is known, so the mission's weapon is the state itself: the
-network of provincial centres and roads, the andenes that feed it, the caravans that provision it, and
+network of provincial centres and roads, the city whose workshops keep it together, and
 presence on the frontier. The competition is measured in influence, not in an invented battle.
 
 The mission compresses a territory, and says so: Conchopata lies about 10 km from the Wari capital and Cerro
@@ -23,10 +23,10 @@ Four acts on the model pattern: each one is a chain of hidden goals revealed by 
 
 | Act | Place | Player action | Historical idea |
 | --- | --- | --- | --- |
-| I · Conchopata | The productive settlement | Condition three andenes by the canal, open its gate, raise a depot and the workshops, learn storage ceramics, keep a surplus | Agriculture, craft production and stored surplus fund the state |
-| II · The capital | Wari | Stock the depot, dismantle Moraduchayuq's sunken temple, deliver stone, raise the patio groups, the administrative enclosure and the families' houses, celebrate the plaza offering | The capital grows by sectors; the patio group is the state's architecture |
-| III · The network | Capital and provincial nodes | Found two provincial centres, give each its depot, run food south and stone north between them, hold the junction | Planned centres, roads and caravans articulate a diverse territorial integration |
-| IV · Cerro Baúl | The southern enclave | Reach the mesa, raise its centre, provision it with a real caravan run, exchange with the Tiahuanaco sector, hold through the drought | Contact and coexistence on the frontier, not an invented war |
+| I · Conchopata | The productive settlement | Condition three andenes, open the canal, raise a depot, three dwellings and the potters' workshop; the community grows and stores pots | Potters lived and worked in the same compounds |
+| II · The capital | Wari | Dismantle Moraduchayuq's sunken temple, raise the patio groups, the enclosure and a residential quarter; weavers and a brewery; fill the feast's baskets and celebrate the plaza offering | The capital grows by sectors; cloth and feasts are instruments of the state |
+| III · The network | Capital and provincial nodes | Raise the capital's own centre and two provincial ones, bring both bonds to 80 with caravans of tunics and pots, then hold them at 60 with a wellbeing of 50 through 120 s of drought | Rule through local leaders and shared goods, not conquest |
+| IV · Cerro Baúl | The southern enclave | Reach the mesa, raise its centre and brewery, bind it to the capital, exchange with the Tiahuanaco sector, hold three bonds for 120 s and serve the closing feast | Coexistence on the frontier; the excavated brewery |
 
 Optional: visit Conchopata's D-shaped precinct (Act I); tour Cheqo Wasi, the great enclosure and the painted
 walls (Act II); research irrigation canals and supply the third centre (Act III); tour the enclave and the
@@ -72,28 +72,26 @@ Cheqo Wasi, Conchopata's D-shaped precinct, Cerro Baúl and the Tiahuanaco secto
 - The depot (`MILL`) accepts food, wood and stone: the works and the caravan supply draw from it.
 - `wari_ceramics` (Vasijas de Almacenamiento) at the institute gives +5 carry capacity: the pottery workshop
   is an economic building, not scenery.
-- **The network mechanic.** A caravan trade run already earns silver by distance. The mission extends it
-  with the `supply` objective: when a caravan finishes a run at a market inside the goal's circle, the goal
-  takes its goods from the player's stores and counts the arrival; an empty store wastes the trip. Each
-  provincial centre is a cell (administrative seat + depot) and the two centres provision each other in both
-  directions (food south, stone north). A supply that names `from` only counts when the run started at that
-  centre, so goods travel the authored way instead of appearing beside the target. The authored roads also
-  give caravans a speed bonus while they walk them (`src/game/missionRoads.ts`): the network is
-  infrastructure, not only scenery, and distance and relief stay the cost.
-- Cerro Baúl sustains a caravan hold (`hold` with `unitKind: CARAVAN`) fed from the depot, the pattern Moche
-  already uses.
+- **The living city** (`WARI_CITY` on the shared `City`): dwellings go from a stone-and-mud room to a house with a
+  yard and the planned patio group. Conchopata drinks from the canal, which the drought dries; the capital's two
+  quarters have conduits. Three workshops: pots (houses, feasts and centres), tapestry tunics (centres) and chicha
+  (feasts only: it spoils, so no caravan carries it).
+- **The bonds** (`CityProvincesDef`, `src/campaign/CityProvinces.ts`): each centre that stands has a bond of 0..100
+  that starts at 40 and cools by 0.15/s, twice as fast in the drought and 30 % slower with the quipus. An idle
+  caravan at the capital's centre loads what the most distant centre asks (one tunic, one pot; Baúl only cloth, since
+  it made its own pots), walks there, adds 16 points and brings home food, stone, wood or prestige goods. Caravans
+  leave four pots in store for the houses and feasts. The leaders of the centres come to the capital's feasts
+  (`CityDef.visitors` with `bond`): a group received adds 8 points everywhere.
+- `city` goals accept `provinces` and `sustain`: seconds in which every condition is met, kept if one falls short.
 - No enemy is active on the map: Tiahuanaco is a neighbouring sphere, not an army.
 
 ## Agriculture, water and the drought
 
-The canal (`layout.canal`, irrigation) crosses Conchopata's fields and is opened by its act I goal; farms on
-terraced, moist or canal-watered ground keep the existing yield bonuses. The drought starts after the first
-provincial supply, not when Act III opens: one route is run in normal conditions and the second has to be
-kept with the rains failing. It ramps over 40 s, halves farm yield, dries the canal (from 0.35 drought),
-turns the haze dusty and dries the riparian trees. Storage, more andenes, the market exchange (caravan
-silver into food) and the irrigation tech are the answers; the mission never attributes the Horizon's end to
-the drought alone. The dialogue says the Quelccaya evidence is palaeoclimatic and its link to Wari's
-expansion a hypothesis.
+The canal (`layout.canal`, irrigation) crosses Conchopata's fields and is opened by its act I goal. The drought
+starts when both bonds are close, so the network is learnt in normal conditions and then tested. It halves farm
+yield, dries the canal and with it Conchopata's houses, and doubles the cooling of the bonds. More caravans, more
+andenes, the quipus and the irrigation tech are the answers. The dialogue says the Quelccaya evidence is
+palaeoclimatic and its link to Wari's expansion a hypothesis.
 
 ## Opening and closing
 
@@ -107,15 +105,15 @@ expansion a hypothesis.
 
 ## Tutorial
 
-Non-blocking steps for the new actions: idle workers, andenes and the canal, the depot and workshops, the
-capital's work turns, the network, caravans, the frontier hold. The briefing and the Codex keep the depth.
+Twelve non-blocking steps under «Cómo se juega», controls only; the story belongs to «Voz de los Andes».
 
 ## Tests and evidence
 
 - Data: `tests/campaign.test.ts`, `tests/campaign-contract.test.ts`, `tests/campaign-layout.test.ts`,
   `tests/authored-sites.test.ts`, `tests/wari-architecture-kit.test.ts`.
 - Scale: `tests/campaign-scale.test.ts` enforces 320 m, 128² painted ground and the crossing band.
-- The supply contract: `tests/mission.test.ts` (paid arrivals, empty-store arrivals, origin-checked
+- The city and its bonds: `tests/wari-city.test.ts`.
+- The supply contract (no longer used by this mission): `tests/mission.test.ts` (paid arrivals, empty-store arrivals, origin-checked
   arrivals, completed goals).
 - E2E: `wari-campaign.spec.ts` (site, roads, acts, supply, enclave), `campaign.spec.ts` (network nodes and
   the southern route), `save-campaign.spec.ts` (network hold and supply counter round-trip),
@@ -123,14 +121,13 @@ capital's work turns, the network, caravans, the frontier hold. The briefing and
 - Bench: `scripts/bench_scene.mjs` (opening and late views); `yarn bench:check`.
 - Evidence: `yarn record --mission=m4_wari --mode=clip`, the intro/epilogue captures and
   `yarn qa:checklist --mission=m4_wari`.
-- Save compatibility: `SAVE_VERSION` 41 rejects older m4 saves (their 256 m coordinates and act sequence
-  cannot be carried over); `REPLAY_VERSION` 85.
+- Save compatibility: `SAVE_VERSION` 52 rejects older m4 saves (their goals no longer exist).
 
 ## Pacing
 
-The real-command bot plays the four acts with ordinary orders and reaches the ending in about 30 min of
-simulated time; `campaign-playtest.spec.ts` locks it between 24 and 40 min. A human path is slower, so the
-30–40 min model band is plausible but still needs a human playtest.
+The real-command bot plays the four acts with ordinary orders in **21.9 min** of simulated time (2026-12);
+`campaign-playtest.spec.ts` locks it between 19 and 40 min. The bot never idles, so it is the fast bound; no person
+has played this version yet.
 
 ## Performance
 

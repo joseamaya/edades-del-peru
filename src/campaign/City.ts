@@ -5,6 +5,7 @@ import type { CitySave } from '../game/saveTypes';
 import { distance2D } from '../util/math';
 import { CityHomes, type CityHomesDef } from './CityHomes';
 import type { MissionContext } from './MissionContext';
+import { CityProvinces, type CityProvincesDef } from './CityProvinces';
 import type { GoodBasket, MissionPoint } from './types';
 import { t } from '../i18n';
 
@@ -79,6 +80,8 @@ export interface CityVisitorsDef {
   /** What each visitor leaves, and how much more they leave with a place for the exchange. */
   gives: Partial<Resources>;
   exchange?: { building: BuildingKind; bonus: number };
+  /** Bond each provincial centre gains when a group of its leaders is received (`CityProvinces`). */
+  bond?: number;
   icon: string;
 }
 
@@ -112,6 +115,8 @@ export interface CityDef {
   };
   /** Groups that come to see the centre and have to be received. */
   visitors?: CityVisitorsDef;
+  /** Provincial centres kept close by the caravans that leave the capital. */
+  provinces?: CityProvincesDef;
   /**
    * The canal drains the city instead of bringing its water: the `water` need is that the gate stands open, and it
    * only counts once this objective is done. The dwellings drink from the springs and rivers of `homes`.
@@ -188,6 +193,8 @@ export function wellbeingTarget(needs: CityNeed[]): number {
 /** The mission's city: its state lives here and travels in the mission save. */
 export class City {
   readonly homes: CityHomes;
+  /** The provincial centres, in the missions whose city keeps some. */
+  readonly provinces: CityProvinces | null;
   active = false;
   wellbeing = START_WELLBEING;
   needs: CityNeed[] = [];
@@ -234,6 +241,12 @@ export class City {
         game.hud.showToast(text, improved ? 'success' : 'warning');
       },
     );
+    this.provinces = def.provinces
+      ? new CityProvinces(game, def.provinces, {
+          stockOf: (good) => this.stockOf(good),
+          spend: (basket) => this.spend(basket),
+        })
+      : null;
   }
 
   stockOf(good: string): number {
@@ -306,6 +319,7 @@ export class City {
     this.updateGuards(dt);
     this.updateRoute(dt);
     this.updateVisitors(dt);
+    this.provinces?.update(dt, this.dry());
   }
 
   /** Whether the canal brings water: its gate is open and no drought has dried it. */
@@ -459,6 +473,7 @@ export class City {
 
   /** On the city's own road goods are bartered, not sold: a trip pays only what its vessels buy. */
   barters(x: number, z: number): boolean {
+    if (this.active && this.provinces?.owns(x, z)) return true;
     if (!this.active || !this.def.route) return false;
     const { from, to, radius } = this.def.route;
     return [from, to].some((end) => {
@@ -505,6 +520,7 @@ export class City {
 
   /** A caravan reached a market: at the far end it barters the valley's goods for the highland's. */
   caravanArrived(x: number, z: number): void {
+    if (this.active) this.provinces?.arrived(x, z);
     if (!this.def.route) return;
     const { to, radius, good, amount, reserve, gives } = this.def.route;
     const at = this.game.resolveMissionPoint(to);
@@ -567,6 +583,7 @@ export class City {
       );
       g.renown = Math.min(100, g.renown + RENOWN_HOSTED);
       g.hosted++;
+      if (def.bond) this.provinces?.celebrate(def.bond);
       Object.assign(g, { phase: 'staying', timer: 0 });
       this.game.hud.showToast(t('city.toast.hosted', { people: now.people }), 'success');
       return;
@@ -604,6 +621,7 @@ export class City {
       routeTimer: this.routeTimer,
       homes: this.homes.toSave(),
       ...(this.def.visitors ? { guests: { ...this.guests } } : {}),
+      ...(this.provinces ? { provinces: this.provinces.toSave() } : {}),
       ...(this.def.larder
         ? { larder: [this.larder.sea.left, this.larder.sea.seen, this.larder.valley.left, this.larder.valley.seen] }
         : {}),
@@ -623,6 +641,7 @@ export class City {
     this.routeTimer = s.routeTimer;
     this.homes.applySave(s.homes ?? []);
     if (s.guests) this.guests = { ...s.guests };
+    if (s.provinces) this.provinces?.applySave(s.provinces);
     if (s.larder) {
       const [sea, seaSeen, valley, valleySeen] = s.larder;
       this.larder = { sea: { left: sea, seen: seaSeen }, valley: { left: valley, seen: valleySeen } };

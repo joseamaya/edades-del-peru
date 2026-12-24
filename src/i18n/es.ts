@@ -140,6 +140,13 @@ export const es = {
   'city.advice.guestsFood': 'Vienen {people} visitantes: guarda {food} de comida para el banquete.',
   'city.toast.hosted': '{people} visitantes comen en el centro y dejan bienes de su tierra',
   'city.toast.unhosted': 'Los visitantes se van sin ser recibidos: la fama del centro baja',
+  'city.bonds.tip':
+    'El vínculo de cada centro provincial. Se enfría con el tiempo y más rápido en la sequía; cada caravana con bienes de tus talleres lo acerca.',
+  'city.toast.bond': '{name} recibe la caravana: su vínculo con la capital se estrecha',
+  'city.toast.bondWeak': '{name} se aleja de la capital: necesita bienes de tus talleres',
+  'city.advice.bondSeat': 'Las caravanas cargan en la capital: levanta allí un centro administrativo.',
+  'city.advice.bondCaravan': 'Ninguna caravana une tus centros: prepara una en el centro de la capital.',
+  'city.advice.bondGoods': '{name} se aleja: falta {good} para cargar la próxima caravana.',
   'city.workshop.paused': 'Detenido',
   'city.workshop.tip': 'Trabaja solo mientras tenga materiales. Pulsa para detenerlo o reanudarlo.',
   'city.workshop.full': 'Lleno',
