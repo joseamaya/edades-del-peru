@@ -18,7 +18,7 @@ royalist attack while Miller lives.
 
 ## Acts
 
-Four acts, like the Caral model: each opens with a chapter card, its objectives stay hidden until the act
+Four acts, like the Caral model: each opens on a plaque (Act III on a full card, `pause`), its objectives stay hidden until the act
 opens, and the army's works are site phases of `independence_site` (`src/model/defs/ayacuchoWorks.ts`:
 `campo` → `revista` → `vivac_obras` → `vivac`).
 
@@ -27,7 +27,7 @@ opens, and the army's works are site phases of `independence_site` (`src/model/d
 | I · La revista de Rancas | `intro-rancas` (12 s) | Carry 400 food to the army's rations, then hold workers 35 s (a work turn that eats 1.5 food/s): the review camp, tents round a parade ground, stands | Bolívar reviewed the united army at Rancas on 2 August 1824; an army eats before it marches    |
 | II · Junín               | `intro-junin`         | Hold Junín 120 s with the patriot cavalry, Miller protected; the royalist charge comes with the act                                                   | The cavalry action opens the final campaign; no firearms                                       |
 | III · La marcha          | `intro-marcha`        | March to the Ayacucho pampa with Sucre's infantry; carry 500 wood to the bivouac and hold workers 35 s while royalist skirmishers harass it           | The campaign moves south-east; Sucre's army camps on the pampa of Quinua under the Condorcunca |
-| IV · Ayacucho            | `intro-ayacucho`      | Hold the pampa 180 s as the royalist army (24 men, in line, firing by ranks) comes down from its camp                                                 | The victory seals independence and ends Spanish power                                          |
+| IV · Ayacucho            | `intro-ayacucho`      | Hold the pampa 180 s as the royalist army (24 men, in line, firing by ranks) comes down from its camp; Lara's reserve (8 rifles) joins the line       | The victory seals independence and ends Spanish power                                          |
 
 Optional (from Act IV): counter-attack and take the royalist camp. The epilogue narrates the end of Spanish
 power. The review camp and the bivouac are inferred abstractions, drawn with the Independence kit (tents,
