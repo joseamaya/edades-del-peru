@@ -214,3 +214,11 @@ the two urban blocks add kit draws: the hardware re-run on the reference iGPU is
 4. A mission-scoped resource label: the adobe slot still reads «Piedra» in the generic HUD.
 5. The Luna's frieze renovation and the Sol summit change the site phase and dialogue; richer visible
    volume/frieze variants need new kit pieces.
+
+## Building scale
+
+The player's buildings take the shared `CITY_BUILDING_SCALE` ([`cityBuildingScale.ts`](../../src/campaign/defs/cityBuildingScale.ts)), as in Chavín: the seat 1.5,
+the store, workshops and other civic buildings 1.22, the dwellings 1.12; fields keep their size. The opening
+dwellings stand on a wider ring, a lane away from the site's own walls, and the opening groves keep off them. The
+Recuay camp keeps its own size, and the workshops still fit their reserved plots.
+The sizes are a game choice, not excavated measurements. A saved match keeps the size its buildings were raised at.

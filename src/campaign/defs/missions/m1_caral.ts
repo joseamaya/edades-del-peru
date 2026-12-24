@@ -1,6 +1,7 @@
 import { ASPERO_CANE_BRAKE } from '../../../model/defs/caralValley';
 import { Era, CivId, HistoricalPeriod, UnitKind, BuildingKind } from '../../../core/types';
 import type { MissionDef } from '../../types';
+import { CITY_BUILDING_SCALE } from '../cityBuildingScale';
 import type { CityDef } from '../../City';
 import {
   ASPERO_HERITAGE_PROXY,
@@ -31,7 +32,7 @@ import {
 /** Act I base on Áspero's low coastal rise, north of the river mouth. */
 const ASPERO_BASE = caralPoint({ x: 42, z: 172 });
 /** Opening focus between the base and the Huaca de los Ídolos. */
-const ASPERO_OPENING = caralPoint({ x: 42, z: 160 });
+const ASPERO_OPENING = caralPoint({ x: 42, z: 162.4 });
 /**
  * The communal canal's gate (320 m map), up the valley on the Supe's left bank, the bank of Caral: the
  * floodplain between the river and the terrace, well inland from Áspero's shore.
@@ -481,6 +482,7 @@ export const m1Caral: MissionDef = {
   // The 320 m transect (model-mission-pattern.md §3) at nine tenths of the skirmish speed: a worker still crosses
   // it in ≈2:28, as on the former 256 m map at 0.75 (caral-model-mission.md §Pacing and map scale).
   unitSpeedScale: 0.9,
+  buildingScale: CITY_BUILDING_SCALE,
   // Silver has no role in Caral; stone for the monuments comes from the hills.
   // The cane covers the first dwelling (30) and little more: the huaca's fill has to be cut on the riverbank.
   startingResources: { food: 150, wood: 40, silver: 0, stone: 0 },

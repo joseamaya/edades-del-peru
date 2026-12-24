@@ -29,7 +29,7 @@ const MISSION_ECONOMY_CARDS: BuildingCardDef[] = [
     name: 'Depósito comunal',
     role: 'Almacenamiento de excedentes',
     summary:
-      'El depósito comunal guarda el excedente de la comunidad. Los obreros entregan aquí la comida recolectada. Es una abstracción jugable: el término histórico no está atestiguado en Caral.',
+      'El depósito comunal guarda el excedente de la comunidad. Los obreros entregan aquí la comida recolectada. Es una abstracción jugable: el término histórico no está atestiguado en Caral. El tamaño de los edificios que levantas es del juego: no reproduce medidas excavadas.',
     confidence: 'abstracción jugable',
     citation: 'Dossier de Caral · Zona Arqueológica Caral',
     sources: ['docs/historia/campanas/caral.md', 'docs/historia/civilizaciones/caral.md'],
@@ -172,7 +172,7 @@ const MISSION_ECONOMY_CARDS: BuildingCardDef[] = [
     name: 'Depósito · excedente del valle',
     role: 'Almacenamiento de excedentes',
     summary:
-      'El depósito guarda el excedente agrícola que sostiene a la elite y a los especialistas. Entre las huacas se excavaron conjuntos de adobe con instalaciones de almacenamiento; este edificio es una abstracción jugable de esos cuartos de almacén con tinajas y techo de caña.',
+      'El depósito guarda el excedente agrícola que sostiene a la elite y a los especialistas. Entre las huacas se excavaron conjuntos de adobe con instalaciones de almacenamiento; este edificio es una abstracción jugable de esos cuartos de almacén con tinajas y techo de caña. El tamaño de los edificios que levantas es del juego: no reproduce medidas excavadas.',
     confidence: 'abstracción jugable',
     citation: 'Dossier de Moche · Cultura moche',
     sources: ['docs/historia/campanas/moche_recuay.md', 'docs/historia/civilizaciones/moche.md'],
@@ -194,7 +194,7 @@ const MISSION_ECONOMY_CARDS: BuildingCardDef[] = [
     name: 'Depósito · grupo de patio',
     role: 'Almacenamiento y redistribución',
     summary:
-      'Wari no tiene almacenes a gran escala documentados: las filas de cuartos pequeños de Pikillacta y Azángaro no eran depósitos (Anders 1991; McEwan 1991). El edificio guarda vasijas en un grupo de patio, la unidad planificada wari, como las grandes urnas de Conchopata. Es una abstracción jugable.',
+      'Wari no tiene almacenes a gran escala documentados: las filas de cuartos pequeños de Pikillacta y Azángaro no eran depósitos (Anders 1991; McEwan 1991). El edificio guarda vasijas en un grupo de patio, la unidad planificada wari, como las grandes urnas de Conchopata. Es una abstracción jugable. El tamaño de los edificios que levantas es del juego: no reproduce medidas excavadas.',
     confidence: 'abstracción jugable',
     citation: 'Dossier de Wari · Isbell / Ministerio de Cultura',
     sources: ['docs/historia/campanas/wari_tiahuanaco.md', 'docs/historia/civilizaciones/wari.md'],

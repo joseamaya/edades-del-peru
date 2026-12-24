@@ -1,5 +1,6 @@
 import { Era, CivId, HistoricalPeriod, UnitKind, BuildingKind } from '../../../core/types';
 import type { MissionDef } from '../../types';
+import { CITY_BUILDING_SCALE } from '../cityBuildingScale';
 import type { CityDef } from '../../City';
 import { MOCHE_MAP_SIZE, mocheLength } from '../../../model/defs/mocheSite';
 import {
@@ -329,6 +330,7 @@ export const m3MocheRecuay: MissionDef = {
   map: { seed: 400, type: 'coast', size: MOCHE_MAP_SIZE },
   // 320 m / (2.4 m/s × 0.9) ≈ 2:28, the model-mission crossing band (pattern §3).
   unitSpeedScale: 0.9,
+  buildingScale: CITY_BUILDING_SCALE,
   // Extra hands shorten the works: spare workers are worth training.
   crewSpeed: true,
   layout: {

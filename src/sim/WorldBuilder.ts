@@ -29,6 +29,8 @@ export interface StartResourceOptions {
   noWell?: boolean;
   /** No tree of the opening groves nearer the seat than this (m); the groves move out to respect it. */
   groveClear?: number;
+  /** Ground a grove moved out by `groveClear` may not take: the authored site's walls. */
+  groveBlocked?(x: number, z: number): boolean;
   isReserved(x: number, z: number): boolean;
   isWalkable(x: number, z: number): boolean;
   /** Fresh iterable per call, including nodes added earlier in this pass. */
@@ -104,7 +106,10 @@ export function placeStartResources(options: StartResourceOptions): void {
       const gz = Math.sin(groveAngle + gr * 0.7) * out;
       for (let i = 0; i < 6; i++) {
         const a = (i / 6) * Math.PI * 2;
-        place('tree', 210, gx + Math.cos(a) * GROVE_RADIUS, gz + Math.sin(a) * GROVE_RADIUS);
+        const tx = gx + Math.cos(a) * GROVE_RADIUS;
+        const tz = gz + Math.sin(a) * GROVE_RADIUS;
+        if (options.groveClear && options.groveBlocked?.(options.x + tx, options.z + tz)) continue;
+        place('tree', 210, tx, tz);
       }
     }
   }

@@ -148,3 +148,11 @@ hardware run is an open item (SwiftShader is not a GPU benchmark). See
 3. A human playtest to measure the full path.
 4. New kit pieces for the kiln and workshop are composed from the existing Wari kit; a dedicated piece is
    an art decision for the next pass.
+
+## Building scale
+
+The player's buildings take the shared `CITY_BUILDING_SCALE` ([`cityBuildingScale.ts`](../../src/campaign/defs/cityBuildingScale.ts)), as in Chavín: the seat 1.5,
+the store, workshops and other civic buildings 1.22, the dwellings 1.12; fields keep their size. The opening
+dwellings stand on a wider ring, a lane away from the site's own walls, and the opening groves keep off them. The
+provincial centres the player raises are enlarged too.
+The sizes are a game choice, not excavated measurements. A saved match keeps the size its buildings were raised at.

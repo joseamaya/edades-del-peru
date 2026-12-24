@@ -171,7 +171,7 @@ are reused.
 
 ## Building scale
 
-`MissionDef.buildingScale` raises the player's buildings larger than their kind: the communal seat 1.5, the
+`MissionDef.buildingScale` (`CITY_BUILDING_SCALE`, shared by the four pre-Inca cities) raises the player's buildings larger than their kind: the communal seat 1.5, the
 store, workshops and exchange 1.22, the dwellings 1.12. Model, footprint, spacing and door reach grow together,
 the opening dwellings stand on a wider ring (10 m) with a lane beside the seat, and the opening groves keep 20 m
 from it so no crown hides the village. The sizes are a game choice: no published room measurements were found.

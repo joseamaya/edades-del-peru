@@ -2071,7 +2071,9 @@ test('plays m3 Moche as a living city: water, families, workshops, the raided ro
         .slice(0, n);
 
     /** Raise a building where a player would, with the nearest free hands. */
-    const raise = (kind: string, p: Pt, size = 3): boolean => {
+    const raise = (kind: string, p: Pt, least = 3): boolean => {
+      // The mission raises its buildings larger than their kind: ask for the ground they really take.
+      const size = Math.max(least, g.playerBuildingStats(kind).size);
       for (let r = 0; r <= 20; r += 4)
         for (let a = 0; a < 12; a++) {
           const q = { x: p.x + Math.cos((a / 12) * 6.283) * r, z: p.z + Math.sin((a / 12) * 6.283) * r };

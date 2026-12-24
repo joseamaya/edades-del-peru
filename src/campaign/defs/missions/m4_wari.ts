@@ -1,6 +1,7 @@
 import { Era, CivId, HistoricalPeriod, UnitKind, BuildingKind } from '../../../core/types';
 import type { CityDef } from '../../City';
 import type { MissionDef } from '../../types';
+import { CITY_BUILDING_SCALE } from '../cityBuildingScale';
 import { WARI_MAP_SIZE, wariLength } from '../../../model/defs/wariSite';
 import {
   WARI_BAUL,
@@ -332,6 +333,7 @@ export const m4Wari: MissionDef = {
   map: { seed: 800, type: 'andes', size: WARI_MAP_SIZE },
   // 320 m on the Caral recipe (model-mission-pattern.md §3): a worker crosses in ≈2:28.
   unitSpeedScale: 0.9,
+  buildingScale: CITY_BUILDING_SCALE,
   layout: {
     labels: [
       { text: 'Conchopata', ...WARI_BASE, kind: 'settlement' },

@@ -1,6 +1,7 @@
 import { Era, CivId, HistoricalPeriod, UnitKind, BuildingKind } from '../../../core/types';
 import type { CityDef } from '../../City';
 import type { MissionDef } from '../../types';
+import { CITY_BUILDING_SCALE } from '../cityBuildingScale';
 import {
   CHAVIN_GALLERY,
   CHAVIN_MAP_SIZE,
@@ -384,15 +385,7 @@ export const m2Chavin: MissionDef = {
   statsPeriod: true,
   unitSpeedScale: 0.9,
   // The seat stands half as large again and leads the dwellings; none of it comes near the temple.
-  buildingScale: {
-    [BuildingKind.CENTER]: 1.5,
-    [BuildingKind.HOUSE]: 1.12,
-    [BuildingKind.MILL]: 1.22,
-    [BuildingKind.SAWMILL]: 1.22,
-    [BuildingKind.INSTITUTE]: 1.22,
-    [BuildingKind.SMELTER]: 1.22,
-    [BuildingKind.MARKET]: 1.22,
-  },
+  buildingScale: CITY_BUILDING_SCALE,
   // Chavín is a builder's mission: a bigger crew shortens its long hold turns.
   crewSpeed: true,
   startingResources: { food: 180, wood: 140, silver: 0, stone: 0 },

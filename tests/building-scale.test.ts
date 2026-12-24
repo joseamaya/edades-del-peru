@@ -3,10 +3,10 @@ import { BuildingKind } from '../src/core/types';
 import { Building } from '../src/entities/Building';
 import { headlessMission } from './headless';
 
-/** Chavín raises its buildings larger than their kind (`MissionDef.buildingScale`). */
+/** The pre-Inca cities raise their buildings larger than their kind (`MissionDef.buildingScale`). */
 describe('mission building scale', () => {
-  it('leaves a lane between the enlarged seat, its dwellings and the groves', () => {
-    const game = headlessMission('m2_chavin');
+  it.each(['m1_caral', 'm2_chavin', 'm3_moche_recuay', 'm4_wari'])('%s leaves a lane round the seat', (id) => {
+    const game = headlessMission(id);
     const own = [...game.buildings.values()].filter((b) => b.owner === 0);
     const seat = own.find((b) => b.kind === BuildingKind.CENTER)!;
     expect(seat.scale).toBe(1.5);
@@ -21,8 +21,12 @@ describe('mission building scale', () => {
     }
     for (const n of game.resourceNodes.values()) {
       if (n.kind !== 'tree') continue;
-      expect(Math.hypot(n.pos.x - seat.pos.x, n.pos.z - seat.pos.z)).toBeGreaterThan(18);
+      // Caral's valley grove stands behind the village, north of the seat.
+      const out = Math.hypot(n.pos.x - seat.pos.x, n.pos.z - seat.pos.z);
+      if (n.pos.z > seat.pos.z - 10) expect(out).toBeGreaterThan(18);
+      if (out < 45) expect(game.nearSiteWall(n.pos.x, n.pos.z, 0), 'a tree inside the walls').toBe(false);
     }
+    for (const b of own) expect(game.nearSiteWall(b.pos.x, b.pos.z, 2.5), `${b.kind} on a site wall`).toBe(false);
     game.destroy();
   });
 
@@ -37,9 +41,23 @@ describe('mission building scale', () => {
     game.destroy();
   });
 
-  it('leaves the other missions at their own size', () => {
+  it('fits the enlarged Moche workshops on their reserved plots', () => {
     const game = headlessMission('m3_moche_recuay');
-    expect([...game.buildings.values()].every((b) => b.scale === 1)).toBe(true);
+    for (const plot of game.missionLayout!.site!.reservedPlots!) {
+      const { size } = game.playerBuildingStats(plot.allows!);
+      expect(size).toBeLessThan(plot.w / 2);
+      expect(game.canPlace(plot.x, plot.z, size, plot.allows), plot.label).toBe(true);
+    }
     game.destroy();
+  });
+
+  it('leaves the other missions at their own size', () => {
+    const cusco = headlessMission('m5_yahuar_pampa');
+    expect([...cusco.buildings.values()].every((b) => b.scale === 1)).toBe(true);
+    cusco.destroy();
+    // Only the player's: the Recuay camp of the Moche map keeps its size.
+    const moche = headlessMission('m3_moche_recuay');
+    expect([...moche.buildings.values()].filter((b) => b.owner !== 0).every((b) => b.scale === 1)).toBe(true);
+    moche.destroy();
   });
 });
