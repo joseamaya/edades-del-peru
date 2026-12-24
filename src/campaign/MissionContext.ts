@@ -25,6 +25,8 @@ export interface MissionHud extends SimNotifier {
   ): void;
   showDialogue(name: string, text: string, duration?: number, portrait?: PortraitId): void;
   showActCard(kicker: string, title: string, text: string, image?: string): void;
+  /** Name a new act without stopping play. */
+  showActPlaque(kicker: string, title: string): void;
   isMissionCardOpen(): boolean;
   showBriefing(mis: MissionDef, onStart: () => void): void;
   playMissionIntro(mis: MissionDef, done: () => void): void;

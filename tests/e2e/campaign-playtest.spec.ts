@@ -461,7 +461,7 @@ test('plays m1 Caral with real construction and gathering, without objective che
   for (const id of CARAL_ACTS_III_IV) {
     expect(out.objectives[id], id).toBe('completed');
   }
-  expect(out.cards, 'acts II-IV open with a chapter card').toBe(3);
+  expect(out.cards, 'only the crisis of act IV stops play with a chapter card').toBe(1);
   expect(out.startedEarly, 'the start command is not offered before the store holds the materials').toBe(false);
   expect(out.starts, 'the player starts the works once, from the pyramid card').toBe(1);
   expect(out.complexStarts, 'each smaller complex is started from its own card').toBe(5);

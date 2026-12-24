@@ -100,3 +100,19 @@ test('the act card has the screen to itself and drops the lines of the act that 
   await expect(dialogue).toHaveClass(/show/);
   await expect(dialogue.locator('.txt')).toHaveText('El valle es fértil.');
 });
+
+test('a brief act is named on the plaque and told by the narrator without stopping play', async ({ page }) => {
+  await page.goto('/?mission=m1_caral&seed=777&intro=0');
+  await page.getByRole('button', { name: /COMENZAR MISIÓN/i }).click();
+  await page.waitForFunction(() => !(window as any).game.isCinematicActive());
+  await page.evaluate(() => {
+    const g = (window as any).game;
+    const before = ['a1_pesca', 'a1_vivienda', 'a1_huaca_acopio', 'a1_huaca_obra', 'a1_valle'];
+    for (const id of before) g.mission.objState.set(id, 'completed');
+    g.hud.objBannerQueue.length = 0;
+    g.mission.update(0.1, 0);
+  });
+  await expect(page.locator('#ed-obj-banner.act .t')).toHaveText('El valle de Supe', { timeout: 30_000 });
+  await expect(page.locator('.ed-mission-card')).toHaveCount(0);
+  expect(await page.evaluate(() => (window as any).game.isCinematicActive())).toBe(false);
+});

@@ -981,8 +981,8 @@ export const m1Caral: MissionDef = {
           type: 'act',
           kicker: 'Acto II · Generaciones después',
           title: 'El valle de Supe',
-          image: 'media/caral/intro-valle.webp',
-          text: 'Río arriba, el bosque de sauces y huarangos bordea un río que corre pocos meses al año. Con canales, el valle da algodón, mates, zapallos y frijoles; el pescado sube desde la costa y el algodón baja hacia las redes: pescadores y agricultores dependen unos de otros.',
+          brief: true,
+          text: 'Han pasado generaciones. Aquí el río corre pocos meses al año, entre sauces y huarangos. Con canales, el valle da algodón, mates, zapallos y frijoles; el pescado sube desde la costa y el algodón baja hacia las redes.',
         },
         { type: 'objective', objectiveId: 'a2_campos', state: 'activate', announce: true },
         {
@@ -1053,22 +1053,15 @@ export const m1Caral: MissionDef = {
           type: 'act',
           kicker: 'Acto III · c. 2600 a.C.',
           title: 'La gran obra',
-          image: 'media/caral/intro-obra.webp',
-          text: 'Con excedentes guardados, la comunidad puede dedicar brazos a una obra que dura generaciones. Sobre la terraza desértica, a salvo de las crecidas, se reserva el lugar de una gran pirámide. Antes de empezar, la piedra de las canteras, la madera y la fibra del valle y la comida deben reunirse en el depósito comunal.',
+          brief: true,
+          text: 'Con excedentes guardados, la comunidad dedica brazos a una obra que dura generaciones. En la terraza desértica, a salvo de las crecidas, se reserva el lugar de una gran pirámide. Antes hay que reunir piedra, madera, fibra y comida en el depósito comunal.',
         },
-        { type: 'camera', pos: { ref: 'site', dx: 0, dz: 0 } },
-        // The camera opens on the empty terrace: clear its fog with the discovery animation, not a black screen.
+        // A glide from wherever the player is to the empty terrace, which any pan of the player cancels.
+        { type: 'camera', pos: { ref: 'site', dx: 0, dz: 0 }, zoom: 60, seconds: 4 },
+        // It opens on the empty terrace: clear its fog with the discovery animation, not a black screen.
         { type: 'reveal', heritageId: 'caral_pyramid_mayor' },
         { type: 'explore', pos: { dx: CARAL_QUARRIES_CENTER.x, dz: CARAL_QUARRIES_CENTER.z }, radius: 40 },
         { type: 'explore', pos: { dx: CARAL_HOUSE_ZONE.x, dz: CARAL_HOUSE_ZONE.z }, radius: CARAL_HOUSE_ZONE.rz + 12 },
-        // From the pyramid's empty site to the terrace rim, where the player raises the city's houses.
-        {
-          type: 'camera',
-          pos: { dx: CARAL_HOUSE_ZONE.x, dz: CARAL_HOUSE_ZONE.z },
-          zoom: 60,
-          seconds: 4,
-          afterCard: true,
-        },
         {
           type: 'dialogue',
           text: 'La piedra sale de los cerros que rodean la ciudad. Con un depósito comunal cerca de las canteras, nadie tendrá que cargarla por todo el valle.',

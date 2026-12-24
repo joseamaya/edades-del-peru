@@ -467,7 +467,8 @@ test.describe('objectives at 1280x720', () => {
           text: el.textContent ?? '',
           top: r.top,
           bottom: r.bottom,
-          inside: r.top >= cr.top - 0.5 && r.bottom <= cr.bottom + 0.5,
+          // The list ignores an overflow of one whole pixel, up to 1.5 before rounding.
+          inside: r.top >= cr.top - 1.5 && r.bottom <= cr.bottom + 1.5,
         };
       });
       return {
@@ -479,7 +480,7 @@ test.describe('objectives at 1280x720', () => {
         bar: { top: br.top },
         scrollable: current.classList.contains('is-scrollable'),
         scrollbar: getComputedStyle(current).scrollbarWidth,
-        straddling: rows.filter((row) => row.top < cr.bottom - 0.5 && row.bottom > cr.bottom + 0.5).length,
+        straddling: rows.filter((row) => row.top < cr.bottom - 1.5 && row.bottom > cr.bottom + 1.5).length,
         overlap: pr.bottom > tr.top + 0.5 && pr.top < tr.bottom - 0.5,
       };
     });

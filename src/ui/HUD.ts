@@ -742,7 +742,12 @@ const CSS = /* css */ `${CITY_PANEL_CSS}
   #ed-obj-banner.failed .k { color: #ff9c8a; }
   #ed-obj-banner.show { animation: obj-banner 3.6s ease both; }
   @keyframes obj-banner { 0% { opacity: 0; transform: translate(-50%, -12px) scale(.96); } 9% { opacity: 1; transform: translate(-50%, 0) scale(1); } 85% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, -6px); } }
-  @media (prefers-reduced-motion: reduce) { #ed-obj-banner.show { animation: obj-banner-still 3.6s step-end both; } }
+  /* A new act: the same plaque, larger and up for longer. */
+  #ed-obj-banner.act { padding: 16px 44px 18px; border-color: #f3d88f; }
+  #ed-obj-banner.act .k { font-size: 12.5px; color: #f3d88f; }
+  #ed-obj-banner.act .t { font-size: clamp(24px, 2.4vw, 32px); }
+  #ed-obj-banner.act.show { animation-duration: 5.5s; }
+  @media (prefers-reduced-motion: reduce) { #ed-obj-banner.show { animation: obj-banner-still 3.6s step-end both; } #ed-obj-banner.act.show { animation-duration: 5.5s; } }
   @keyframes obj-banner-still { 0% { opacity: 1; transform: translateX(-50%); } 100% { opacity: 0; } }
 
   /* The tutorial as an advisor: a bronze plaque with the advisor's medallion and the step's pips. */
@@ -889,7 +894,7 @@ export class HUD {
   private cityPanel!: CityPanel;
   private objPanelEl!: HTMLElement;
   private objBannerEl!: HTMLElement;
-  private objBannerQueue: { kind: 'new' | 'completed' | 'failed'; title: string }[] = [];
+  private objBannerQueue: { kind: 'new' | 'completed' | 'failed' | 'act'; title: string; kicker?: string }[] = [];
   private objBannerBusy = false;
   /** When each goal was first seen met, so it lingers ticked in the current list before archiving. */
   private objDoneAt = new Map<string, number>();
@@ -1334,7 +1339,7 @@ export class HUD {
     if (!next) return;
     this.objBannerBusy = true;
     const act = ACT_TITLE.exec(next.title)?.[1];
-    const label = t(`hud.objective.banner.${next.kind}`);
+    const label = next.kind === 'act' ? (next.kicker ?? '') : t(`hud.objective.banner.${next.kind}`);
     this.objBannerEl.className = next.kind;
     (this.objBannerEl.querySelector('.k') as HTMLElement).textContent = act ? `${label} · ${act}` : label;
     (this.objBannerEl.querySelector('.t') as HTMLElement).textContent = splitGoalTitle(next.title).goal;
@@ -1360,6 +1365,8 @@ export class HUD {
     this.objListEl = this.el('div', 'obj-list', this.objPanelEl);
     // The active list is rebuilt on every refresh, so listen on the stable container (capture).
     this.objListEl.addEventListener('scroll', () => this.syncObjectivesFade(), true);
+    // Opening a fold changes how much the list holds: it must show that it scrolls.
+    this.objListEl.addEventListener('toggle', () => this.syncObjectivesScroll(), true);
     // A row click opens the goal, focuses its ring (one marker at a time) and takes the camera there.
     const focusRow = (row: HTMLElement): void => {
       const mis = this.game.mission;
@@ -1640,13 +1647,16 @@ export class HUD {
     }
     const top = current.getBoundingClientRect().top;
     let whole = 0;
+    let cut = false;
     for (const row of current.querySelectorAll<HTMLElement>('.obj')) {
       const rect = row.getBoundingClientRect();
       const bottom = rect.bottom - top + current.scrollTop;
       if (bottom <= available + 0.5) whole = Math.max(whole, bottom);
+      else cut = true;
     }
-    // Stop half a pixel short of the next row so its padding cannot peek under the fade.
-    if (whole > 0) current.style.maxHeight = `${Math.max(0, whole - 0.5)}px`;
+    // Stop half a pixel short of the next row so its padding cannot peek under the fade. With every row whole
+    // only the space after the last one overflows: shortening the list would clip that row.
+    if (whole > 0 && cut) current.style.maxHeight = `${Math.max(0, whole - 0.5)}px`;
     current.classList.add('is-scrollable');
     this.syncObjectivesFade();
   }
@@ -2205,6 +2215,14 @@ export class HUD {
   showActCard(kicker: string, title: string, text: string, image?: string): void {
     this.dialogue.startAct();
     this.showChapterCard(kicker, title, text, false, image);
+  }
+
+  /** Name a new act on the plaque under the top bar while play goes on; the narrator tells it (`act.brief`). */
+  showActPlaque(kicker: string, title: string): void {
+    this.dialogue.startAct();
+    this.renderDialogue();
+    this.objBannerQueue.push({ kind: 'act', title, kicker });
+    this.nextObjectiveBanner();
   }
 
   /** A mission's narrated intro (per-beat backdrops), then `done` (the briefing). */

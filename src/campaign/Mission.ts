@@ -1263,7 +1263,10 @@ export class Mission {
         this.triggerDialogue(fx.text, fx.duration ?? 5, fx.speaker);
         break;
       case 'act':
-        this.game.hud.showActCard(fx.kicker, fx.title, fx.text, fx.image);
+        if (fx.brief) {
+          this.game.hud.showActPlaque(fx.kicker, fx.title);
+          this.triggerDialogue(fx.text, 5);
+        } else this.game.hud.showActCard(fx.kicker, fx.title, fx.text, fx.image);
         break;
       case 'site_phase':
         this.game.setSitePhase(fx.phase);
@@ -1331,7 +1334,6 @@ export class Mission {
             zoom,
             fx.seconds ?? 1.8,
             false,
-            ...(fx.afterCard ? [() => this.game.hud.isMissionCardOpen()] : []),
           );
         }
         if (fx.reveal) {

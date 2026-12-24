@@ -662,8 +662,12 @@ export type TriggerEffect =
   /** Time passes between two acts: a side's wounded recover. Fire it with an act card. */
   | { type: 'rest'; owner?: 0 | 1 }
   | { type: 'dialogue'; text: string; duration?: number; speaker?: string }
-  /** Chapter card between acts of one mission (pauses the mission clock while open). */
-  | { type: 'act'; kicker: string; title: string; text: string; image?: string }
+  /**
+   * A new act of the mission. By default a full-screen chapter card that pauses the mission clock while open.
+   * `brief` names the act on a plaque under the top bar and gives `text` to the narrator, and play goes on: for
+   * an act that continues what the player is doing. Keep the card for a break the player should stop at.
+   */
+  | { type: 'act'; kicker: string; title: string; text: string; image?: string; brief?: boolean }
   /** Construction phase of the authored site's main monument. */
   | { type: 'site_phase'; phase: string }
   /** Clear (or force) the fog animation over an authored discovery. */
@@ -687,8 +691,7 @@ export type TriggerEffect =
    * included) and glides over `seconds` instead of cutting; the flight does not hold the mission clock.
    * Without `zoom` the effect keeps the old instant focus.
    */
-  /** `afterCard` holds a flight at its first frame until the act's title card is closed. */
-  | { type: 'camera'; pos: MissionPoint; reveal?: number; zoom?: number; seconds?: number; afterCard?: boolean }
+  | { type: 'camera'; pos: MissionPoint; reveal?: number; zoom?: number; seconds?: number }
   | { type: 'victory' }
   | { type: 'defeat'; text: string }
   /**
