@@ -3363,14 +3363,24 @@ test('plays El brujo de los Andes in four acts: the communities, the galgas and 
     phases.acopio_obras = g.sitePhase;
     const store = point('a4_viveres');
     const oroya = point('a4_oroya');
-    attackMove(army(), camp);
+    // The column that broke at the pass re-forms about 40 m from the store: the army covers the crew.
+    attackMove(army(), store);
     const foodIV = stockUp('food', 480, 400, camp);
     bot.move(ids(workers), store.x, store.z);
     let loadsIV = 0;
     const viveres = runUntil('a4_viveres', 180, () => {
       if (bot.deliver('brena_acopio')) loadsIV++;
+      engage(store);
     });
-    const acopio = runUntil('a4_acopio', 120, () => bot.move(ids(workers), store.x, store.z), 3);
+    const acopio = runUntil(
+      'a4_acopio',
+      120,
+      () => {
+        bot.move(ids(workers), store.x, store.z);
+        engage(store);
+      },
+      3,
+    );
     phases.acopio = g.sitePhase;
     const hostiga = runUntil('a4_oroya', 300, () => engage(oroya), 4);
     bot.run(3);
