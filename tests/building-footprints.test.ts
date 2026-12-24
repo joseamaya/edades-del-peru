@@ -87,12 +87,14 @@ describe('building footprints', () => {
     }
     expect(longest, 'metres in one step').toBeLessThan(0.5);
     expect(game.pathfinder.isWalkable(parked.pos.x, parked.pos.z), 'the idle worker is out').toBe(true);
+    // At the far market's door, which stands further out the larger the mission raises it.
+    const door = 4.4 * far.scale;
     let nearest = Infinity;
-    for (let i = 0; i < 20 * 60 && nearest > 4.4; i++) {
+    for (let i = 0; i < 20 * 60 && nearest > door; i++) {
       game.update(1 / 20, 5 + i / 20);
       nearest = Math.min(nearest, distance2D(caravan.pos.x, caravan.pos.z, far.pos.x, far.pos.z));
     }
-    expect(nearest, 'metres from the far market').toBeLessThanOrEqual(4.4);
+    expect(nearest, 'metres from the far market').toBeLessThanOrEqual(door);
     game.destroy();
   });
 });

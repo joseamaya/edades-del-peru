@@ -218,7 +218,7 @@ test('m3 dwellings improve by their place, and the city goes on after the victor
     g.updatePlacementGhost(143, 170);
   });
   await expect(page.locator('.ed-place-hint')).toContainText('Agua cerca');
-  await expect(page.locator('.ed-place-hint')).toContainText('Lejos de los talleres');
+  await expect(page.locator('.ed-place-hint')).toContainText('Más adelante querrán un taller cerca');
   await page.evaluate(() => (window as unknown as { game: any }).game.cancelPlacement());
   await expect(page.locator('.ed-place-hint')).toHaveCount(0);
 

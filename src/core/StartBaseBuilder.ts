@@ -20,6 +20,8 @@ import type { BuildContext } from '../model/ProceduralModel';
  * dwellings end at 12 m, a crown spreads 5 m and leans over the houses seen from the camera.
  */
 const SEAT_GROVE_CLEAR = 20;
+/** Metres a tree moved out by an enlarged seat keeps from the walls the authored site draws. */
+const GROVE_SITE_MARGIN = 2.5;
 
 /** Opening base, starting units, resources and initial worker assignment. */
 export class StartBaseBuilder {
@@ -155,6 +157,7 @@ export class StartBaseBuilder {
       noMine: this.game.mapProfile.resources.mine === 0,
       noWell: this.game.mapProfile.resources.well === 0,
       groveClear: seat > 1 ? SEAT_GROVE_CLEAR : undefined,
+      groveBlocked: (nx, nz) => this.game.nearSiteWall(nx, nz, GROVE_SITE_MARGIN),
       isReserved: (nx, nz) => this.game.isReserved(nx, nz, false),
       isWalkable: (nx, nz) => this.game.pathfinder.isWalkable(nx, nz),
       existing: () => this.game.resourceNodes.values(),

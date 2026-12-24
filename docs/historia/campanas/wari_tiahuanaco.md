@@ -38,6 +38,7 @@
 | Nombres de gobernantes wari o tiahuanaco | No se conocen; no se inventan | Silencio de las fuentes |
 | Conchopata: producción alfarera, patios y precinto ceremonial en D | Documentado | Ochatoma y Cabrera 2002 |
 | Grupo de patio: patio cuadrado con cuartos largos alrededor, muros altos enlucidos, a menudo de varios pisos | Documentado; techos inferidos | Isbell, Brewster-Wray y Spickard 1991; McEwan |
+| Tamaño del recinto, las viviendas, el depósito, los talleres y los centros administrativos que levanta el jugador | Abstracción jugable: el recinto, a 1,5 veces su talla común, y los demás algo mayores, para que se lean desde la cámara; no reproduce medidas excavadas (la cervecería de Cerro Baúl era mucho mayor) | Este dossier |
 | Almacenamiento estatal a gran escala | No documentado; las filas de cuartos de Pikillacta y Azángaro no eran depósitos | Anders 1991; McEwan 1991, 1998 |
 | Sequía del siglo VI registrada en los núcleos de hielo del Quelccaya | Documentado (paleoclima) | Thompson et al. 1985 |
 | La sequía como causa de la expansión wari | Hipótesis, no demostrada | Se presenta como presión, nunca como causa única |
