@@ -16,7 +16,7 @@ counterfactual victory.
 
 ## Acts
 
-The mission follows the Caral four-act pattern (2026-12-07): an act card opens each act, the later acts'
+The mission follows the Caral four-act pattern (2026-12-07): an act plaque (`model-mission-pattern.md` §11) opens each act, the later acts'
 objectives stay hidden until they start, and the garrison's own works rise as site phases through stone
 deliveries and worker work turns ([`aricaWorks.ts`](../../src/model/defs/aricaWorks.ts)).
 

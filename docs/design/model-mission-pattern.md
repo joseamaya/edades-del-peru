@@ -340,13 +340,23 @@ begun), so the shown text and the step cannot disagree
 - `yarn verify:fast`, the mission's E2E specs and `yarn bench:check` green; the full `yarn test:e2e` before
   a release.
 
-## 11. Checklist
+## 11. How an act opens
+
+- A new act does not stop play: an `act` effect puts its date and title on a plaque under the top bar for 5.5 s and
+  the narrator tells its text in the dialogue. Name another `speaker` when the narrator is a person of the story
+  (Cusi Yupanqui, Atahualpa): nobody tells their own deeds in the third person.
+- `pause: true` keeps the full-screen card that stops the clock. At most one per mission, for a jump of months or
+  years, a night that falls or the end of a war: Caral's crisis, Pachacútec's years, the siege of 1781.
+- Keep the text under about 200 characters, and shorter when the enemy is already coming. An order or a warning of
+  the same moment goes before the `act` effect, so it is read first.
+
+## 12. Checklist
 
 | Area        | Done when                                                                                              |
 | ----------- | ------------------------------------------------------------------------------------------------------ |
 | Dossier     | `docs/historia/campanas/<mission>.md` lists sources and a certainty table for every element shown      |
 | Design doc  | `docs/design/<mission>-model-mission.md` with acts, geography, open items (copy Caral's layout)        |
-| Acts        | Hidden objectives per act, chapter cards, optional goals, documented ending                            |
+| Acts        | Hidden objectives per act, plaques (one `pause` card at most), optional goals, documented ending       |
 | Narrator    | `narrator` set; no invented names or titles                                                            |
 | Map         | 256 or 320 m (§3), painted ground every 2 m, crossing 130–160 s, transect script, fords, native plants |
 | Site        | Phased kit pieces, phase effect, monuments appear and block by phase, living details                   |

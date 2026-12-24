@@ -544,7 +544,7 @@ export const mBrena: MissionDef = {
           kicker: 'Acto IV · 10 de julio de 1882',
           title: 'El acopio',
           image: 'media/brena/intro-acopio.webp',
-          text: 'Concepción ha caído y la división de Del Canto apura su retirada del valle hacia La Oroya. Las comunidades traen sus víveres: llévalos al acopio, arma las cargas y que las montoneras no les den respiro.',
+          text: 'Concepción ha caído y la división de Del Canto apura su retirada hacia La Oroya. Las comunidades traen sus víveres: llévalos al acopio, arma las cargas y que las montoneras no les den respiro.',
         },
         { type: 'objective', objectiveId: 'a4_viveres', state: 'activate', announce: true },
         { type: 'camera', pos: ACOPIO, seconds: 2.5 },

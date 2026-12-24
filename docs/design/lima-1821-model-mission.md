@@ -13,7 +13,7 @@ Sources and certainty: [`docs/historia/campanas/lima_1821.md`](../historia/campa
 
 ## Acts
 
-Four acts, like the Caral model: each opens with a chapter card (an in-engine still), its objectives stay
+Four acts, like the Caral model: each opens on a plaque that does not stop play (model-mission-pattern §11), its objectives stay
 hidden until the act opens, and the works the player raises are site phases of `lima_site`
 (`src/model/defs/lima1821Works.ts`).
 

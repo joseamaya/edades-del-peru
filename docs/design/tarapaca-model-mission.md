@@ -12,7 +12,7 @@ Arica. Sources and certainty: [`docs/historia/campanas/tarapaca.md`](../historia
 
 ## Acts
 
-The mission follows the Caral four-act pattern (2026-12-07): an act card opens each act, the later acts'
+The mission follows the Caral four-act pattern (2026-12-07): an act plaque (`model-mission-pattern.md` §11) opens each act, the later acts'
 objectives stay hidden until they start, and the army's own works rise as site phases through food
 deliveries and worker work turns. The battle itself (the village, the heights, the afternoon) is unchanged.
 

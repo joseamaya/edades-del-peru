@@ -95,7 +95,7 @@ separate missions.
   Supe. The valley and the terrace stay unexplored, because going up the river is act I's discovery.
 - The opening flight waits for the title card and goes from the beach to the Ídolos and the houses
   (`openingSeat.from`). Act III's camera glides to the pyramid's empty site and any pan of the player cancels it.
-- Acts II and III do not stop play (`act` with `brief`): a plaque names the act and the narrator tells it. The
+- Acts II and III do not stop play: a plaque names the act and the narrator tells it. The
   crisis of act IV keeps the full-screen card, because the drought changes everything the player built.
 
 ### The living city (acts III and IV)
@@ -211,8 +211,8 @@ Dialogue speaker labels must not say "Comandante" in this mission.
   Kinds used by m1: `gather` (with a `stockpile` for the works' provisioning), `hold` (optionally
   `consume`-ing food per second and a total of `materials` while it advances, `startsAt` a field card and
   `raisesPhase` while it runs), `build`, `reach`, `inspect`, `canal_open` and `research`. m1 has no
-  `deliver` objective. Trigger effects: `act` (a chapter card with an image; the mission
-  clock and tutorial wait for it), `site_phase`, `ritual` (a presentation-only burial beat), `environment` (`event: 'drought'`) and
+  `deliver` objective. Trigger effects: `act` (a plaque and the narrator's line, or with `pause` a chapter card
+  the mission clock waits for), `site_phase`, `ritual` (a presentation-only burial beat), `environment` (`event: 'drought'`) and
   `dialogue`. A loaded save restores the latest site phase and the drought without re-applying its losses.
 - **Intro and epilogue**: the intro is a cinema intro (`introStyle: 'cinema'`, see the Tarapacá pilot):
   Áspero in the morning (`cine-aspero`, push-in); a campaign map painted from the transect where the way up

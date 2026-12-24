@@ -738,3 +738,27 @@ test('the transient HUD keeps clear of the camera band', async ({ page }) => {
   expect(out.alertsLeft).toBeGreaterThanOrEqual(out.gap);
   expect(out.fpsRight).toBeGreaterThanOrEqual(out.gap);
 });
+
+for (const [width, height] of [
+  [1440, 810],
+  [844, 390],
+] as const) {
+  test(`the act plaque and the line that tells it do not overlap at ${width}x${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await bootMission(page, 'm_tarapaca');
+    const gap = await page.evaluate(async () => {
+      const g = (window as unknown as { game: any }).game;
+      // The longest text any act without a pause tells.
+      const act = g.mission.def.triggers
+        .find((tr: { id: string }) => tr.id === 't_resistir')
+        .effects.find((fx: { type: string }) => fx.type === 'act');
+      g.hud.showActPlaque(act.kicker, act.title);
+      g.hud.dialogue.lines = [];
+      g.hud.showDialogue('Defensores de Tarapacá', act.text, 5);
+      await new Promise<void>((resolve) => setTimeout(resolve, 600));
+      const box = (id: string) => document.getElementById(id)!.getBoundingClientRect();
+      return box('ed-dialogue').top - box('ed-obj-banner').bottom;
+    });
+    expect(gap).toBeGreaterThan(0);
+  });
+}

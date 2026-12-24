@@ -13,7 +13,7 @@ force to the sierra. Sources and certainty: [`docs/historia/campanas/miraflores.
 
 ## Acts
 
-The mission follows the Caral four-act pattern (2026-12-08): an act card opens each act, the later acts'
+The mission follows the Caral four-act pattern (2026-12-08): an act plaque (`model-mission-pattern.md` §11) opens each act, the later acts'
 objectives stay hidden until they start, and the defenders' own works rise as site phases through deliveries
 and worker work turns ([`mirafloresWorks.ts`](../../src/model/defs/mirafloresWorks.ts)).
 

@@ -385,7 +385,7 @@ export const mLima1821: MissionDef = {
           kicker: 'Acto II · Julio de 1821',
           title: 'La proclamación',
           image: 'media/lima-1821/intro-plaza.webp',
-          text: 'La Serna ha evacuado la capital y el cabildo llama a San Martín; el 15 de julio sus vecinos firman el acta de independencia. Lima está desabastecida tras el cerco: lleva víveres a la Plaza Mayor y proclama allí la independencia, ante sus vecinos, no en un campo de batalla.',
+          text: 'La Serna ha evacuado la capital y el cabildo llama a San Martín; el 15 de julio sus vecinos firman el acta de independencia. Lima está desabastecida tras el cerco: lleva víveres a la Plaza Mayor y proclama allí la independencia.',
         },
         { type: 'objective', objectiveId: 'a2_viveres', state: 'activate', announce: true },
       ],
@@ -463,7 +463,7 @@ export const mLima1821: MissionDef = {
           kicker: 'Acto IV · Septiembre de 1821',
           title: 'Canterac',
           image: 'media/lima-1821/intro-callao.webp',
-          text: 'Canterac baja de la sierra con la columna de socorro y busca paso entre las líneas patriotas hacia el Callao. San Martín no le da batalla campal: sostén la línea de sitio detrás de la batería, sin perseguirlo, hasta que La Mar capitule.',
+          text: 'Canterac baja de la sierra con la columna de socorro y busca paso hacia el Callao. San Martín no le da batalla campal: sostén la línea de sitio, sin perseguirlo, hasta que La Mar capitule.',
         },
         { type: 'objective', objectiveId: 'a4_sitio', state: 'activate', announce: true },
         {

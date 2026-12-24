@@ -880,7 +880,7 @@ export const m3MocheRecuay: MissionDef = {
           kicker: 'Acto II · Los constructores de adobe',
           title: 'Del barro al templo',
           image: 'media/moche/intro-huacas.webp',
-          text: 'La ciudad despierta: desde ahora sus familias comen, beben y esperan de ti. Si viven bien, llegan más manos y las huacas suben más rápido; si las descuidas, se marchan. Las huacas se levantan con adobes de barro secados al sol, muchos con marcas de fabricante que suelen leerse como la señal de cada grupo de trabajo.',
+          text: 'La ciudad despierta: desde ahora sus familias comen, beben y esperan de ti. Si viven bien, llegan más manos. Las huacas se levantan con adobes secados al sol, muchos con marcas que suelen leerse como la señal de cada grupo de trabajo.',
         },
         { type: 'explore', pos: { dx: MOCHE_CLAY_AT.x, dz: MOCHE_CLAY_AT.z }, radius: 40 },
         {
@@ -1050,7 +1050,7 @@ export const m3MocheRecuay: MissionDef = {
           kicker: 'Acto III · La ciudad de las huacas',
           title: 'La ciudad entre las huacas',
           image: 'media/moche/cine-plaza.webp',
-          text: 'Entre las huacas crecen los conjuntos, los talleres y las calles. Los talleres trabajan solos mientras tengan materiales: la cerámica llena las casas y las caravanas, el telar teje mantos y hondas, el metal arma guerreros. En el valle hay poco mineral; el resto está en la sierra: abre pronto la ruta.',
+          text: 'Entre las huacas crecen los conjuntos, los talleres y las calles. Los talleres trabajan solos mientras tengan materiales. En el valle hay poco mineral; el resto está en la sierra: abre pronto la ruta.',
         },
         // The camp the raids come from, in the dry quebrada: it holds its ground until the player goes for it.
         {
@@ -1195,7 +1195,7 @@ export const m3MocheRecuay: MissionDef = {
           kicker: 'Acto IV · La ruta de la sierra',
           title: 'El apogeo y la frontera',
           image: 'media/moche/intro-sierra.webp',
-          text: 'Moche y Recuay fueron vecinos que comerciaron y también combatieron. Esos choques están atestiguados al sur, en los valles de Santa y Nepeña, no en el valle de Moche: el mapa acerca aquella frontera. La riqueza de la ciudad ha llamado a una hueste. Reúne a tus guerreros en el puesto.',
+          text: 'Moche y Recuay fueron vecinos que comerciaron y también combatieron, más al sur, en Santa y Nepeña: el mapa acerca aquella frontera. La riqueza de la ciudad ha llamado a una hueste. Reúne a tus guerreros en el puesto.',
         },
         { type: 'rest' },
         {

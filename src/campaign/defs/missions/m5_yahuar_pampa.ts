@@ -923,18 +923,20 @@ export const m5YahuarPampa: MissionDef = {
       effects: [
         ...ACT_I_PREPARATIONS.map((objectiveId): TriggerEffect => ({ type: 'objective', objectiveId, state: 'fail' })),
         { type: 'site_phase', phase: 'defences' },
+        // The warning is read first; the chronicle can wait.
+        { type: 'dialogue', text: '¡Los chancas bajan por Carmenca! ¡A las pircas!' },
         {
           type: 'act',
           kicker: 'Acto II · Por cuatro partes',
           title: 'El asalto al Cusco',
+          speaker: 'Crónica',
           image: 'media/chanca/intro-carmenca.webp',
-          text: 'Los chancas atacan por cuatro partes, cuenta Sarmiento, que solo nombra una: Chocos-chacona. Allí pelea una mujer, Chañan Curi Coca. Las otras son de esta partida: Carmenca, el oeste y un amago por el norte. Muchos miran desde los cerros sin decidirse.',
+          text: 'Los chancas atacan por cuatro partes, cuenta Sarmiento, que solo nombra una, Chocos-chacona, donde pelea Chañan Curi Coca; las otras entradas son del juego. Muchos miran desde los cerros sin decidirse.',
         },
         { type: 'objective', objectiveId: 'obj_sede', state: 'activate' },
         { type: 'objective', objectiveId: 'obj_defend', state: 'activate' },
         { type: 'objective', objectiveId: 'a2_paso_oeste', state: 'activate' },
         { type: 'objective', objectiveId: 'a2_paso_sur', state: 'activate' },
-        { type: 'dialogue', text: '¡Los chancas bajan por Carmenca! ¡A las pircas!' },
         {
           type: 'wave',
           owner: 1,
@@ -1185,8 +1187,9 @@ export const m5YahuarPampa: MissionDef = {
           type: 'act',
           kicker: 'Acto III · Ichupampa',
           title: 'La segunda batalla',
+          speaker: 'Crónica',
           image: 'media/chanca/intro-ichupampa.webp',
-          text: 'Los chancas huyen y abandonan la imagen de Uscovilca. En Ichupampa juntan más gente, y Asto Huaraca manda decir al Cusco que se someta. Cusi Yupanqui se niega. En Sarmiento, Asto Huaraca muere allí; Cieza cuenta que escapó y sirvió después al Inca.',
+          text: 'Los chancas huyen y abandonan la imagen de Uscovilca. En Ichupampa juntan más gente, y Asto Huaraca manda decir al Cusco que se someta. Cusi Yupanqui se niega.',
         },
         {
           type: 'dialogue',
@@ -1338,8 +1341,9 @@ export const m5YahuarPampa: MissionDef = {
           type: 'act',
           kicker: 'Acto IV · Los despojos',
           title: 'El padre y el heredero',
+          speaker: 'Crónica',
           image: 'media/chanca/intro-epilogo.webp',
-          text: 'Cusi Yupanqui lleva los despojos y los prisioneros al inca Viracocha para que los pise, como manda la costumbre. Tras la primera batalla, Viracocha había querido dar ese honor a Urco, su heredero. Ahora los pisa él. Los cronistas no coinciden en el lugar.',
+          text: 'Cusi Yupanqui lleva los despojos y los prisioneros al inca Viracocha para que los pise, como manda la costumbre. Tras la primera batalla, Viracocha había querido dar ese honor a Urco, su heredero. Los cronistas no coinciden en el lugar.',
         },
         { type: 'objective', objectiveId: 'a4_despojos', state: 'activate' },
         {
@@ -1403,6 +1407,7 @@ export const m5YahuarPampa: MissionDef = {
           type: 'act',
           kicker: 'Acto IV · Años después',
           title: 'El que transforma el mundo',
+          pause: true,
           image: 'media/chanca/intro-coricancha.webp',
           text: 'Cusi Yupanqui recibe la borla en la casa del Sol, sin el consentimiento de su padre. Pasan los años. Reina como Pachacútec y los chancas luchan ya a su lado. Rehace el Cusco con piedra labrada: la vieja Inticancha se desmonta para levantar otra sobre su planta.',
         },

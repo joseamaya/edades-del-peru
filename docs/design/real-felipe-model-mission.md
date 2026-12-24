@@ -15,7 +15,7 @@ Sources and certainty: [`docs/historia/campanas/real_felipe.md`](../historia/cam
 
 ## Acts
 
-The mission follows the Caral four-act pattern (2026-12-07): an act card opens each act, the next act's
+The mission follows the Caral four-act pattern (2026-12-07): an act plaque (`model-mission-pattern.md` §11) opens each act, the next act's
 objectives stay hidden until it starts, and Salom's two siege batteries rise as site phases through stone
 deliveries and worker work turns.
 

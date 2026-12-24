@@ -432,7 +432,7 @@ export const m7TupacAmaru: MissionDef = {
           kicker: 'Acto II · 18 de noviembre de 1780',
           title: 'Sangarará',
           image: 'media/cusco/intro-sangarara.webp',
-          text: 'Una expedición de milicias salida del Cusco al mando de Tiburcio Landa marcha contra la rebelión y acampa en Sangarará. Al amanecer del 18 la rebelión la rodea; los realistas se encierran en la iglesia.',
+          text: 'Una expedición de milicias salida del Cusco al mando de Tiburcio Landa acampa en Sangarará. Al amanecer del 18 la rebelión la rodea; los realistas se encierran en la iglesia.',
         },
         {
           type: 'dialogue',
@@ -484,6 +484,7 @@ export const m7TupacAmaru: MissionDef = {
           type: 'act',
           kicker: 'Acto III · Enero de 1781',
           title: 'El cerco del Cusco',
+          pause: true,
           image: 'media/cusco/intro-trincheras.webp',
           text: 'Tras Sangarará, Túpac Amaru marchó al Collao y no volvió hasta diciembre. Cuando la rebelión llega al Cusco, la guarnición ya ha recibido el socorro de Lima y las milicias de curacas leales como Mateo Pumacahua. Lleva piedra a la línea del cerco y alza las pircas frente a la ciudad.',
         },
@@ -604,18 +605,19 @@ export const m7TupacAmaru: MissionDef = {
       id: 't_acto4',
       condition: { type: 'objective', objectiveId: 'a3_sostener', state: 'completed' },
       effects: [
-        {
-          type: 'act',
-          kicker: 'Acto IV · Hacia el 10 de enero de 1781',
-          title: 'La retirada',
-          image: 'media/cusco/intro-cusco.webp',
-          text: 'Las deserciones vacían el campamento, las milicias de los curacas leales defienden la ciudad y Túpac Amaru no quiere asaltar a los indios que los realistas ponen en su vanguardia. Levanta el cerco y ordena volver a Tinta y Tungasuca: retirar el ejército y a sus líderes es la única salida.',
-        },
+        // The order is read first: the garrison is already coming out.
         {
           type: 'dialogue',
           speaker: 'Túpac Amaru II',
           duration: 9,
           text: '—La gente se nos va y el Cusco no cae. No lo tomaremos: salvemos al ejército y a nuestra gente. ¡A Tungasuca!',
+        },
+        {
+          type: 'act',
+          kicker: 'Acto IV · Hacia el 10 de enero de 1781',
+          title: 'La retirada',
+          image: 'media/cusco/intro-cusco.webp',
+          text: 'Las deserciones vacían el campamento, y Túpac Amaru no quiere asaltar a los indios que los realistas ponen en su vanguardia. Retirar el ejército y a sus líderes es la única salida.',
         },
         { type: 'objective', objectiveId: 'a4_retirada', state: 'activate', announce: true },
         {

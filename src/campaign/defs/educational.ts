@@ -241,7 +241,7 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
       'él viene el nombre de la misión. La fecha de 1438 es la cronología tradicional de Rowe (1945), calculada ' +
       'a partir de Cabello Valboa; el radiocarbono sugiere que la expansión inca empezó antes, hacia 1400.',
     didYouKnow:
-      'Sarmiento cuenta que Chañan Curi Coca, una mujer, defendió el barrio de Chocos-chacona, y que mucha gente miraba la batalla desde los cerros y bajó a ayudar cuando los chancas cedieron. De esa ayuda inesperada nació la leyenda de los pururaucas, «soldados de piedra».',
+      'Sarmiento cuenta que Chañan Curi Coca, una mujer, defendió el barrio de Chocos-chacona, y que mucha gente miraba la batalla desde los cerros y bajó a ayudar cuando los chancas cedieron. De esa ayuda inesperada nació la leyenda de los pururaucas, «soldados de piedra». Las crónicas tampoco coinciden sobre Asto Huaraca: en Sarmiento muere en Ichupampa; Cieza cuenta que escapó y sirvió después al Inca.',
     epilogue:
       'Los chancas fueron derrotados y luego se integraron como aliados militares del Tahuantinsuyo. Cusi Yupanqui ' +
       'asumió el poder como Pachacútec e inició la expansión incaica desde el Cusco.',

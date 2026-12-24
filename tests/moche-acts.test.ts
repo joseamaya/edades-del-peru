@@ -108,6 +108,7 @@ function stubGame() {
       announceObjective: () => {},
       showDialogue: (name: string) => game.dialogues.push(name),
       showActCard: (kicker: string) => game.acts.push(kicker),
+      showActPlaque: (kicker: string) => game.acts.push(kicker),
     },
     audio: { uiClick: () => {} },
     camera: {
