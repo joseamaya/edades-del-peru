@@ -518,8 +518,16 @@ export interface ObjectiveDef {
    * step gives its share). Caral's surplus taken to Lurihuasi comes back as cotton fibre.
    */
   returns?: Partial<Resources>;
+  /** What those goods are here, when the resource stands for something else (Lurihuasi's cotton fibre). */
+  returnsName?: string;
   /** `city` only: what the living city must reach, all at once. */
-  city?: { families?: number; wellbeing?: number; goods?: GoodBasket };
+  city?: {
+    families?: number;
+    wellbeing?: number;
+    goods?: GoodBasket;
+    /** Dwellings of at least this level (0 is the plainest). */
+    homes?: { level: number; count: number };
+  };
   /** Technology a `research` objective waits for. */
   tech?: string;
   era?: Era;
@@ -654,8 +662,12 @@ export type TriggerEffect =
   /** Time passes between two acts: a side's wounded recover. Fire it with an act card. */
   | { type: 'rest'; owner?: 0 | 1 }
   | { type: 'dialogue'; text: string; duration?: number; speaker?: string }
-  /** Chapter card between acts of one mission (pauses the mission clock while open). */
-  | { type: 'act'; kicker: string; title: string; text: string; image?: string }
+  /**
+   * A new act of the mission. By default a full-screen chapter card that pauses the mission clock while open.
+   * `brief` names the act on a plaque under the top bar and gives `text` to the narrator, and play goes on: for
+   * an act that continues what the player is doing. Keep the card for a break the player should stop at.
+   */
+  | { type: 'act'; kicker: string; title: string; text: string; image?: string; brief?: boolean }
   /** Construction phase of the authored site's main monument. */
   | { type: 'site_phase'; phase: string }
   /** Clear (or force) the fog animation over an authored discovery. */
@@ -736,9 +748,16 @@ export interface TutorialStepDef {
   check: TutorialCheck;
 }
 
+export interface TutorialAdvisor {
+  name: string;
+  portrait?: PortraitId;
+  /** Explains the controls and nothing else: a pointer instead of a speaker's medallion. */
+  guide?: boolean;
+}
+
 export interface TutorialDef {
-  /** Who speaks the steps: a commander's portrait, or a voice (Caral's «Voz del valle») with the sun medallion. */
-  advisor?: { name: string; portrait?: PortraitId };
+  /** Who speaks the steps: a commander's portrait, a voice with the sun medallion, or a plain controls guide (Caral). */
+  advisor?: TutorialAdvisor;
   steps: TutorialStepDef[];
 }
 
@@ -951,6 +970,10 @@ export interface MissionDef {
    * Pampa: Cusco's Huacaypata was the town's open ground for gatherings and rites; its fields lay outside).
    */
   openPlaza?: boolean;
+  /** What a building costs the player here, when the shared price asks for something this people did not use. */
+  buildingCosts?: Partial<Record<BuildingKind, Partial<Resources>>>;
+  /** What a unit costs the player here, for the same reason. */
+  unitCosts?: Partial<Record<UnitKind, Partial<Resources>>>;
   /** Player-facing building labels for this scenario (e.g. Caral's «Depósito comunal»). */
   buildingNames?: Partial<Record<BuildingKind, string>>;
   /**

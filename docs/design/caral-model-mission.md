@@ -89,6 +89,30 @@ separate missions.
 - During the festive calendar, temporary fair tents appear in the open plazas and pilgrims and traders
   arrive. These replace the current unattested "market stalls" reading: tents are temporary and seasonal.
 
+### The opening
+
+- Áspero's shore is known ground from the start (`start.explored`): the beach, the shoals and the mouth of the
+  Supe. The valley and the terrace stay unexplored, because going up the river is act I's discovery.
+- The opening flight waits for the title card and goes from the beach to the Ídolos and the houses
+  (`openingSeat.from`). Act III's camera glides to the pyramid's empty site and any pan of the player cancels it.
+- Acts II and III do not stop play (`act` with `brief`): a plaque names the act and the narrator tells it. The
+  crisis of act IV keeps the full-screen card, because the drought changes everything the player built.
+
+### The living city (acts III and IV)
+
+- `CARAL_CITY` wakes with `a2_excedente` on the shared city system (`City.ts`, `CityHomes.ts`; Moche was the
+  first). The families eat from two larders, the **fish of the coast** and the **harvest of the valley**
+  (`CityLarderDef`): leaving either work empties it, so the documented exchange is what feeds the city.
+- A dwelling grows through three stages, each its own model: cane-and-mud room, plastered and painted rooms
+  (needs the sacred-fire altar near), and a compound on a stone platform (needs cotton cloth and the store's
+  stone). The families per house (1, 2, 3) are a game figure.
+- Two workshops open with `a3_bienes`: cotton cloth, which the houses use, and beads.
+- Goals: `a3_viviendas`, `a3_familias` (20 families at wellbeing 60), `a3_bienes` and `a3_conjuntos` (three
+  compounds on a stone platform) before the prosperity beat.
+- The drought dries the canal (`droughtDries`): the houses are given up one after another (`dryPatience`)
+  while the pyramids are sealed. The victory has no «Seguir en la ciudad» (`abandoned`): the community leaves.
+- Real-play pace (`campaign-playtest.spec.ts`): the bot finishes in about 26 minutes.
+
 ### Act IV — The drought (c. 1800 BC)
 
 - Fields turn to sand, the riparian forest thins, the river fails; late-period details appear (stone
@@ -230,10 +254,11 @@ Dialogue speaker labels must not say "Comandante" in this mission.
   pyramid grows out of the ground with the timer (`ObjectiveDef.raisesBuild`, `ArchPlacement.build`,
   `ArchitectureCity.setBuilds`). It stands and blocks pathing only once built (`Game.siteBuilds`, saved
   with the match; `SiteBlocker.build`); the residence beside each complex comes with it. The order is the
-  player's. The city's dwellings are no longer automatic: the player raises six houses in the periphery
+  player's. The city's dwellings are no longer automatic: the player raises four houses in the periphery
   (sector X, the one part of the build keepout open to houses: `MissionSiteDef.houseZones`,
-  `CARAL_HOUSE_ZONE`; `a3_viviendas`, `newOnly`). The fire offering (`a3_fuego`) and the six-complex tour wait for every
-  complex and the houses (`ObjectiveDef.requiresAll`). The main plaza is staked with cord and stakes until
+  `CARAL_HOUSE_ZONES`; `a3_viviendas`, `newOnly`), from the start of the act. The fire offering (`a3_fuego`) waits for
+  every complex, the houses, the families and the workshops (`ObjectiveDef.requiresAll`); the six-complex tour only
+  for the complexes. The main plaza is staked with cord and stakes until
   `fill`, and the amphitheatre plaza until `in_use`; plazas, the Templo del Anfiteatro and the Altar Redondo
   still arrive with the phase. Saves of m1 from before this change (save version 34) are dropped on load.
 - **Approaches and the valley edge**: a compacted-gravel track is painted into the terrain splat from the
@@ -300,7 +325,7 @@ Dialogue speaker labels must not say "Comandante" in this mission.
   were already on the map.
 - **The sacred-fire altar is an objective**: once the provisioning is complete, `a3_altar` (a `build` of
   `FIRE_ALTAR`) marks the residential sector beside Caral Alto with a ring, but an altar on any open ground
-  counts (`ObjectiveDef.countAnywhere`); when it stands the advisor says to train the priest there. The stage
+  counts (`ObjectiveDef.countAnywhere`); when it stands the controls panel says to train the priest there. The stage
   burial that needs the priest comes after the fill, so the altar has the whole terrain and fill turns.
 - **Monuments rise course by course**: a running work turn draws the next model whole and cuts it with a
   horizontal clipping plane that climbs with the timer (`ArchitectureCity.setRising`); the cut's inner faces
@@ -313,17 +338,26 @@ Dialogue speaker labels must not say "Comandante" in this mission.
   documented long-distance goods (Spondylus from Ecuador, macaw feathers and snails from the Amazon, oca from
   the sierra). The consolidated city now has its own beat before the crisis, and Lurihuasi stays the
   valley's regional barter in act II.
+- **The cane is cut, not given**: the mission starts with 40 cane, enough for the first dwelling, and the
+  huaca's 60 come from Áspero's own brake on the Supe's near bank (`ASPERO_CANE_BRAKE`, ringed by
+  `a1_huaca_acopio`). Four workers bring them in about a minute and a half. A plant's tooltip names it (caña
+  brava, carrizo, totora, tree) and says what it yields. A worker costs food only here (`unitCosts`): the cane is for building. The opening catch is 150 food (about two and a half minutes for four fishers), not 300:
+  act I only has to spend about 90.
+- **Story and controls are apart**: the «Voz del valle», in the middle of the screen, tells why each step is
+  taken and never names a click, a button or a card (`tests/tutorial.test.ts` checks it). The right-hand panel,
+  «Cómo se juega» (`TutorialAdvisor.guide`), explains the controls through all of act III; steps that run
+  alongside optional or long goals leave after 40–45 s so they do not hold back the next one.
 - **The departure is shown**: when the sealing ends, the camera flies to Áspero's beach and explores it, and the
   advisor names Vichama, down the coast; the marker moved onto open sand with no house inside its circle.
 - **Cane brakes and reed beds are fibre**: ten or so stands of caña brava and carrizo on the Supe's banks
   and totora in the wetlands at its mouth (`planCaralReedBeds`) are tree-kind nodes with their plant
   (`ResourceNode.reed`, saved with the node), 120 each, cut for the game's wood (the quincha's canes and the
-  shicras' fibre). They are drawn with the vegetation kit's clump, larger than the scenery's reeds, which keep
-  clear of them; a click anywhere inside the stand picks it. The rest of the riverbank reeds stay scenery.
+  shicras' fibre). Each is a stand of six vegetation-kit clumps at life size (caña brava about 6 m, carrizo and
+  totora about 3 m; `PropKitOptions.stand`), and the scenery's reeds keep clear of them; a click anywhere inside the stand picks it. The rest of the riverbank reeds stay scenery.
 - **Riparian groves are wood**: the algarrobos and willows of the valley's groves (`planGrovePlacements`) are
   tree resource nodes with their species (`ResourceNode.variant`, saved with the node), 180 wood each,
   spawned on a new game headless too; a loaded save already holds them. Every tree the player sees can be
-  felled. The garment (a
+  felled. The resource reads «Madera y caña» (the quincha's posts and canes) and each tree shows its species. The garment (a
   pale tunic and a red-ochre mantle) is a game abstraction.
 - **Valley economy**: chacras on painted fertile ground, the canal, the communal store and the exchange: the
   `cotton_nets` technology, researched at the communal store with valley food and wood, stands for cotton going down

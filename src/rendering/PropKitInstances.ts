@@ -19,6 +19,8 @@ export interface PropKitOptions {
   sink?: number;
   /** Per-instance lean (radians) driven by `update`'s time; only upright models use it. */
   sway?: number;
+  /** Draw each placement as a stand of this many models, `spread` metres round its centre. */
+  stand?: { count: number; spread: number };
 }
 
 const MAX = 256;
@@ -40,6 +42,8 @@ interface Placement {
   scale: number;
   visible: boolean;
   onReady?: () => void;
+  /** The other models of its stand (`PropKitOptions.stand`), picked and hidden with it. */
+  stand: { id: number; x: number; z: number; yaw: number; scale: number }[];
 }
 
 /**
@@ -50,6 +54,7 @@ interface Placement {
  */
 export class PropKitInstances {
   private readonly placements = new Map<number, Placement>();
+  /** The placement each instance belongs to, by LOD. */
   private ordered: [Placement[], Placement[]] = [[], []];
   private meshes: [THREE.InstancedMesh[], THREE.InstancedMesh[]] = [[], []];
   private model: InstancedKit | null = null;
@@ -97,11 +102,27 @@ export class PropKitInstances {
     onReady?: () => void,
     visible = true,
   ): boolean {
-    if (this.disposed || this.placements.size >= MAX) return false;
-    this.placements.set(id, { id, x, z, yaw, scale, visible, onReady });
+    if (this.disposed || (this.placements.size + 1) * (this.options.stand?.count ?? 1) > MAX) return false;
+    this.placements.set(id, { id, x, z, yaw, scale, visible, onReady, stand: this.standOf(id, x, z, yaw, scale) });
     this.repack();
     if (this.model) onReady?.();
     return true;
+  }
+
+  /** The outer models of a stand, a little lower than its middle one; the same for the same placement. */
+  private standOf(id: number, x: number, z: number, yaw: number, scale: number): Placement['stand'] {
+    const { count = 1, spread = 0 } = this.options.stand ?? {};
+    return Array.from({ length: count - 1 }, (_, i) => {
+      const angle = yaw + ((i + 0.25 * Math.sin(i * 5.3 + yaw)) / (count - 1)) * Math.PI * 2;
+      const reach = spread * (0.8 + 0.2 * Math.cos(i * 3.7 + yaw));
+      return {
+        id: id + i + 1,
+        x: x + Math.cos(angle) * reach,
+        z: z + Math.sin(angle) * reach,
+        yaw: yaw + (i + 1) * 2.4,
+        scale: scale * (0.86 + 0.08 * Math.sin(i * 2.1 + yaw)),
+      };
+    });
   }
 
   unregister(id: number): void {
@@ -147,21 +168,25 @@ export class PropKitInstances {
       if (!p.visible) continue;
       lists[kitLodFor(p.x, p.z, this.focus)].push(p);
     }
-    this.ordered = lists;
     for (let lod = 0; lod < 2; lod++) {
       const list = lists[lod];
-      for (let i = 0; i < list.length; i++) {
-        this.matrixFor(list[i]!, _m);
-        for (const mesh of this.meshes[lod]) mesh.setMatrixAt(i, _m);
+      const owners: Placement[] = [];
+      for (const placement of list) {
+        for (const model of [placement, ...placement.stand]) {
+          this.matrixFor(model, _m);
+          for (const mesh of this.meshes[lod]) mesh.setMatrixAt(owners.length, _m);
+          owners.push(placement);
+        }
       }
+      this.ordered[lod] = owners;
       for (const mesh of this.meshes[lod]) {
-        mesh.count = list.length;
+        mesh.count = owners.length;
         mesh.instanceMatrix.needsUpdate = true;
       }
     }
   }
 
-  private matrixFor(p: Placement, out: THREE.Matrix4): void {
+  private matrixFor(p: Omit<Placement, 'visible' | 'stand'>, out: THREE.Matrix4): void {
     const sink = (this.options.sink ?? 0.18) * p.scale;
     if (this.options.tilt === false) {
       // The shrub keeps its trunk vertical, but it still seats on the lowest ground of its footprint

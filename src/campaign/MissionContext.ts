@@ -1,5 +1,5 @@
 import type { GameSettings } from '../core/Config';
-import type { BuildingKind, ResourceKey, ResourceKind, Resources, UnitKind } from '../core/types';
+import type { BuildingKind, HarvestSource, ResourceKey, Resources, UnitKind } from '../core/types';
 import type { Unit } from '../entities/Unit';
 import type { SimNotifier, SimWorld } from '../game/SimContext';
 import type { ModelSpec } from '../model/defs/units';
@@ -7,7 +7,7 @@ import type { PortraitId } from '../model/defs/commanders';
 import type { HeritageBuildingId } from '../model/defs/heritage';
 import type { SitePhasePlan } from '../model/defs/sitePhases';
 import type { Mission } from './Mission';
-import type { MissionDef, MissionPoint } from './types';
+import type { MissionDef, MissionPoint, TutorialAdvisor } from './types';
 
 /**
  * What a mission and its tutorial see of the running match. `Game` satisfies it structurally. The presentation
@@ -25,15 +25,12 @@ export interface MissionHud extends SimNotifier {
   ): void;
   showDialogue(name: string, text: string, duration?: number, portrait?: PortraitId): void;
   showActCard(kicker: string, title: string, text: string, image?: string): void;
+  /** Name a new act without stopping play. */
+  showActPlaque(kicker: string, title: string): void;
+  isMissionCardOpen(): boolean;
   showBriefing(mis: MissionDef, onStart: () => void): void;
   playMissionIntro(mis: MissionDef, done: () => void): void;
-  showTutorialStep(
-    text: string,
-    index: number,
-    total: number,
-    onSkip?: () => void,
-    advisor?: { name: string; portrait?: PortraitId },
-  ): void;
+  showTutorialStep(text: string, index: number, total: number, onSkip?: () => void, advisor?: TutorialAdvisor): void;
   hideTutorial(): void;
   highlightHud(selector: string): void;
   clearHudHighlight(): void;
@@ -42,7 +39,7 @@ export interface MissionHud extends SimNotifier {
 /** The camera moves a mission scripts. */
 export interface MissionCamera {
   focusOn(x: number, z: number): void;
-  flyTo(x: number, z: number, zoom: number, seconds: number, holdClock?: boolean): void;
+  flyTo(x: number, z: number, zoom: number, seconds: number, holdClock?: boolean, waitWhile?: () => boolean): void;
   getYaw(): number;
   getZoom(): number;
 }
@@ -106,6 +103,8 @@ export interface MissionContext extends SimWorld {
   readonly sitePhasePlan: SitePhasePlan;
   readonly sitePhaseRestored: boolean;
   readonly environmentRestored: boolean;
+  /** Named environmental events and their progress (0..1). */
+  readonly environment?: Readonly<Record<string, number>>;
   setSitePhase(phase: string): void;
   addSiteBuild(id: string): void;
   /** Give one building its own model, e.g. a dwelling that improved. */
@@ -134,7 +133,7 @@ export interface MissionContext extends SimWorld {
   playerCenter(owner: number): { x: number; z: number };
   resolveMissionPoint(p: MissionPoint): { x: number; z: number };
   hasBuildings(player: number): boolean;
-  harvestedBy(owner: number, kind: ResourceKind): number;
+  harvestedBy(owner: number, kind: HarvestSource): number;
   buildingName(kind: BuildingKind): string;
   resourceInfo(key: ResourceKey): { name: string; icon: string };
 }

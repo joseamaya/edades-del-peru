@@ -503,7 +503,7 @@ export class Mission {
       // More hands raise the works faster, with diminishing returns (only missions tuned for it).
       const hands = o.workAt ? 1 : this.def.crewSpeed ? holdSpeed(crew, need) : 1;
       // A content city raises its monuments faster; a neglected one drags its feet.
-      const speed = o.raisesPhase && this.city ? hands * this.city.workPace() : hands;
+      const speed = (o.raisesPhase || o.raisesBuild) && this.city ? hands * this.city.workPace() : hands;
       const paid = current >= (o.time ?? 0) ? 1 : this.payHoldCost(o, dt * speed, (o.time ?? 0) - current);
       if (paid > 0) {
         this.stalledHolds.delete(o.id);
@@ -1263,7 +1263,10 @@ export class Mission {
         this.triggerDialogue(fx.text, fx.duration ?? 5, fx.speaker);
         break;
       case 'act':
-        this.game.hud.showActCard(fx.kicker, fx.title, fx.text, fx.image);
+        if (fx.brief) {
+          this.game.hud.showActPlaque(fx.kicker, fx.title);
+          this.triggerDialogue(fx.text, 5);
+        } else this.game.hud.showActCard(fx.kicker, fx.title, fx.text, fx.image);
         break;
       case 'site_phase':
         this.game.setSitePhase(fx.phase);
@@ -1395,7 +1398,7 @@ export class Mission {
   staying = false;
 
   stay(): boolean {
-    this.staying = !!this.city?.active && this.won === true;
+    this.staying = !!this.city?.active && !this.city.def.abandoned && this.won === true;
     return this.staying;
   }
 
@@ -1705,13 +1708,22 @@ export class Mission {
 
   /** How much of a `city` goal the city has reached: families, wellbeing points and pieces in store. */
   private cityProgress(o: ObjectiveDef): ObjectiveProgress {
-    const { families, wellbeing, goods } = o.city ?? {};
+    const { families, wellbeing, goods, homes } = o.city ?? {};
     const basket = goods ? this.basketGoods(goods) : [];
     const have = this.city?.families() ?? 0;
     const mood = Math.floor(this.city?.wellbeing ?? 0);
+    const fine = homes
+      ? (this.city?.homes
+          .census()
+          .slice(homes.level)
+          .reduce((sum, n) => sum + n, 0) ?? 0)
+      : 0;
     return {
-      current: Math.min(have, families ?? 0) + basket.reduce((sum, g) => sum + Math.min(g.have, g.need), 0),
-      target: (families ?? 0) + basket.reduce((sum, g) => sum + g.need, 0),
+      current:
+        Math.min(have, families ?? 0) +
+        Math.min(fine, homes?.count ?? 0) +
+        basket.reduce((sum, g) => sum + Math.min(g.have, g.need), 0),
+      target: (families ?? 0) + (homes?.count ?? 0) + basket.reduce((sum, g) => sum + g.need, 0),
       format: 'count',
       ...(goods ? { goods: basket } : {}),
       ...(wellbeing ? { wellbeing: { current: mood, need: wellbeing } } : {}),

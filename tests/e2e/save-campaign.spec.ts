@@ -76,6 +76,8 @@ test('saves and loads Caral halfway through a work turn without losing or repeat
     const g = (window as unknown as { game: any }).game;
     const site = g.resolveMissionPoint({ ref: 'site', dx: 0, dz: 0 });
     for (let i = 0; i < seconds * 20; i++) {
+      // A middling city works at the plain pace.
+      g.mission.city.wellbeing = 50;
       document.querySelector<HTMLElement>('.ed-mission-card')?.remove();
       for (const u of g.units.values()) {
         if (u.owner !== 0 || u.dead) continue;

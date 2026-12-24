@@ -1,20 +1,25 @@
-import type { City, CityNeedId } from '../campaign/City';
+import type { City, CityNeedId, CityNeedWords } from '../campaign/City';
+import type { HomePlaceNeed } from '../campaign/CityHomes';
 import type { Mission } from '../campaign/Mission';
 import { escapeHtml } from '../util/escapeHtml';
 import { t } from '../i18n';
 
-const NEED_ICON: Record<CityNeedId, string> = { water: '💧', food: '🌽', household: '🏺' };
-const NEED_LABEL = {
-  water: 'city.need.water',
-  food: 'city.need.food',
-  household: 'city.need.household',
-} as const;
-const NEED_ADVICE = {
-  water: 'city.advice.water',
-  food: 'city.advice.food',
-  household: 'city.advice.household',
-} as const;
-const HOMES_ADVICE = { water: 'city.advice.homes.water', workshop: 'city.advice.homes.workshop' } as const;
+const NEED_ICON: Record<CityNeedId, string> = { water: '💧', food: '🌽', sea: '🐟', valley: '🌱', household: '🏺' };
+
+/** The mission's own words for a need, or the shared ones. */
+function needWords(city: City, id: CityNeedId): CityNeedWords {
+  return (
+    city.def.words?.[id] ?? {
+      icon: NEED_ICON[id],
+      label: t(`city.need.${id}`),
+      advice: t(`city.advice.${id}`),
+    }
+  );
+}
+
+function homesAdvice(need: HomePlaceNeed, count: number): string {
+  return t(`city.advice.homes.${need}`, { count });
+}
 /** Below this share a need reads as failing, not as merely tight. */
 const NEED_FAILING = 0.5;
 /** Seconds the arrival countdown is rounded to, so the line does not change on every refresh. */
@@ -31,7 +36,7 @@ export const CITY_PANEL_CSS = `
   #ed-city .bar i { display: block; height: 100%; background: var(--green); }
   #ed-city.tight .bar i { background: var(--gold); }
   #ed-city.bad .bar i { background: var(--red); }
-  #ed-city .row { display: flex; justify-content: space-between; gap: 6px; margin-top: 6px; }
+  #ed-city .row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; margin-top: 6px; }
   #ed-city .row span { white-space: nowrap; }
   #ed-city .need { font-size: .92em; }
   #ed-city .need.ok b { color: var(--green); }
@@ -47,15 +52,16 @@ export const CITY_PANEL_CSS = `
 function advice(city: City): string {
   const worst = [...city.needs].sort((a, b) => a.met - b.met)[0];
   if (worst && worst.met < 1) {
+    if (worst.id === 'water' && city.dry()) return t('city.advice.waterDry');
     if (worst.id === 'water' && worst.met > 0) return t('city.advice.waterShared');
-    return t(NEED_ADVICE[worst.id]);
+    return needWords(city, worst.id).advice;
   }
   if (city.crowded()) return t('city.advice.crowded');
   const held = city.homes.heldBack();
-  if (held?.need === 'water') return t(HOMES_ADVICE.water, { count: held.count });
+  if (held?.need === 'water') return homesAdvice('water', held.count);
   const soon = city.arrivalIn();
   if (soon !== null) return t('city.advice.arrival', { seconds: Math.ceil(soon / ARRIVAL_STEP) * ARRIVAL_STEP });
-  if (held) return t(HOMES_ADVICE[held.need], { count: held.count });
+  if (held) return homesAdvice(held.need, held.count);
   return t('city.advice.content');
 }
 
@@ -80,7 +86,8 @@ export class CityPanel {
     const needs = city.needs
       .map(({ id, met }) => {
         const state = met >= 1 ? 'ok' : met >= NEED_FAILING ? 'tight' : 'bad';
-        return `<span class="need ${state}">${NEED_ICON[id]} ${t(NEED_LABEL[id])} <b>${met >= 1 ? '✓' : `${Math.round(met * 100)}%`}</b></span>`;
+        const words = needWords(city, id);
+        return `<span class="need ${state}">${words.icon} ${escapeHtml(words.label)} <b>${met >= 1 ? '✓' : `${Math.round(met * 100)}%`}</b></span>`;
       })
       .join('');
     const census = city.homes.census();

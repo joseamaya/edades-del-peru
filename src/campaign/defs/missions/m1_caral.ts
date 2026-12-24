@@ -1,5 +1,7 @@
+import { ASPERO_CANE_BRAKE } from '../../../model/defs/caralValley';
 import { Era, CivId, HistoricalPeriod, UnitKind, BuildingKind } from '../../../core/types';
 import type { MissionDef } from '../../types';
+import type { CityDef } from '../../City';
 import {
   ASPERO_HERITAGE_PROXY,
   LURIHUASI_HERITAGE_PROXY,
@@ -58,6 +60,12 @@ const CARAL_VALLEY_REACH = { dx: 6, dz: 22 } as const;
  */
 const CARAL_SITE_FOCUS = { x: CARAL_SITE_ANCHOR.x - 0.16, z: CARAL_SITE_ANCHOR.z + 23.184 } as const;
 
+/** The shore Áspero's fishers know from the start, on the 320 m map: up to the Supe's near bank, no farther. */
+const ASPERO_HOME_GROUND = [
+  { x: 42, z: 205, radius: 45 },
+  { x: 40, z: 242, radius: 32 },
+] as const;
+
 /**
  * The Pyramid Mayor's stone by work turn: the terrace is levelled and the first footing laid, the shicra
  * bags are filled with stones, and the retaining walls take the most. Game quantities, not a measured
@@ -93,7 +101,7 @@ const LURIHUASI_BARTER_FIBRE = 40;
 const CARAL_COMPLEX_STONE = 40;
 const CARAL_COMPLEX_FIBRE = 20;
 /** Dwellings the player raises in Caral for the families who come to work (act III). */
-const CARAL_CITY_HOUSES = 6;
+const CARAL_CITY_HOUSES = 4;
 /** Caña and junco fibre (game wood) woven into the fill's shicra bags. */
 const CARAL_WORKS_FIBRE = 120;
 /** Stone that seals the Pyramid Mayor in act IV. */
@@ -160,6 +168,85 @@ function caralComplexTurn(id: (typeof CARAL_COMPLEX_IDS)[number]) {
     title: `Acto III · Levanta ${CARAL_COMPLEX_NAMES[id]}: mantén obreros al pie de la obra`,
   } as const;
 }
+
+/** What the city has to reach before its fire is lit, and how many dwellings end up on their stone platform. */
+const CARAL_CITY_FAMILIES = 20;
+const CARAL_CITY_WELLBEING = 60;
+const CARAL_CITY_GOODS = { tejidos: 4, cuentas: 3 } as const;
+const CARAL_CITY_PLATFORMS = 3;
+
+const CARAL_QUINCHA = { type: 'house_caral_quincha', scale: 1 } as const;
+
+/**
+ * The living city (`City`): the coast and the valley feed it together, and its people spin, weave and polish beads.
+ * No guards and no market: neither a war nor a permanent market is documented (docs/historia/campanas/caral.md).
+ */
+const CARAL_CITY: CityDef = {
+  startsAfter: 'a2_excedente',
+  // Dwellings were rebuilt again and again on the same spot (20 to 25 phases on average, Shady 2006): quincha of
+  // cane and mud, plastered and painted, and at Miraya a stone platform that buried the old rooms and was later
+  // widened (Shady et al. 2016). One, two and three families are game numbers.
+  homes: {
+    levels: [
+      { name: 'Casa de quincha', icon: '🛖', families: 1, population: 5, needs: [], model: CARAL_QUINCHA },
+      {
+        name: 'Casas enlucidas y pintadas',
+        icon: '🏠',
+        families: 2,
+        population: 7,
+        needs: ['water', 'food'],
+        model: { type: 'house_caral_painted', scale: 1 },
+      },
+      {
+        name: 'Conjunto sobre plataforma de piedra',
+        icon: '🏘️',
+        families: 3,
+        population: 9,
+        needs: ['water', 'food', 'household', 'workshop', 'fire'],
+        model: { type: 'house_caral_platform', scale: 1 },
+      },
+    ],
+    // The canal reaches the half of the residential sector that looks at the valley, not the one by the pyramids.
+    waterReach: 46,
+    workshopReach: 34,
+    fireReach: 34,
+    // Áspero drinks from the wetland and the groundwater at the river's mouth, drought or not.
+    springs: [{ at: { dx: ASPERO_BASE.x, dz: ASPERO_BASE.z }, radius: 45 }],
+    every: 40,
+    // Long enough to send fishers back to the coast; act IV's dry canal empties the city much faster.
+    patience: 90,
+    dryPatience: 18,
+    handsPace: 0.04,
+    handsMax: 0.5,
+  },
+  foodPerFamily: 0.07,
+  // Caral ate the coast's anchoveta and shellfish 25 km inland, and Áspero wore and fished with the valley's cotton:
+  // the families need both sources, not just a full store.
+  larder: { sea: ['fishing'], valley: ['farm', 'berry'], cap: 200, short: 60 },
+  household: { good: 'tejidos', lasts: 420, after: 'a3_bienes' },
+  workshops: [
+    { good: 'tejidos', building: BuildingKind.SAWMILL, time: 18, cost: { wood: 8 }, cap: 8, icon: '🧶' },
+    // Chrysocolla, quartz and Spondylus came by exchange: the food pays for them, the stone slot is the rock itself.
+    { good: 'cuentas', building: BuildingKind.SMELTER, time: 24, cost: { food: 12, stone: 4 }, cap: 5, icon: '📿' },
+  ],
+  growth: { min: 60, every: 55, maxWorkers: 16 },
+  decline: { below: 30, every: 45, minWorkers: 6 },
+  droughtDries: true,
+  abandoned: true,
+  words: {
+    valley: { icon: '🌱', label: 'Cosecha', advice: 'Falta cosecha del valle: manda más obreros a las chacras.' },
+    sea: {
+      icon: '🐟',
+      label: 'Pescado',
+      advice: 'Falta pescado de Áspero: manda más obreros a los bancos de anchoveta.',
+    },
+    household: {
+      icon: '🧶',
+      label: 'Tejidos',
+      advice: 'Faltan tejidos en las casas: el taller de tejido necesita fibra.',
+    },
+  },
+};
 
 export const m1Caral: MissionDef = {
   id: 'm1_caral',
@@ -395,14 +482,38 @@ export const m1Caral: MissionDef = {
   // it in ≈2:28, as on the former 256 m map at 0.75 (caral-model-mission.md §Pacing and map scale).
   unitSpeedScale: 0.9,
   // Silver has no role in Caral; stone for the monuments comes from the hills.
-  startingResources: { food: 150, wood: 150, silver: 0, stone: 0 },
-  start: {},
+  // The cane covers the first dwelling (30) and little more: the huaca's fill has to be cut on the riverbank.
+  startingResources: { food: 150, wood: 40, silver: 0, stone: 0 },
+  start: {
+    // Áspero lives on its shore: the beach, the shoals and the mouth of the Supe are known from the start.
+    // The valley and Caral's terrace are not: going up the river is act I's discovery.
+    explored: ASPERO_HOME_GROUND.map(({ x, z, radius }) => ({ pos: { dx: x, dz: z }, radius })),
+  },
   enemy: { active: false, difficulty: 'easy', aggression: 0 },
   // Caral-Supe: no metallurgy, no documented war and no permanent market (fairs were temporary), so the
   // player builds dwellings, storehouses and fields, and trains workers, scouts, merchants and priests only.
   // The sacred-fire altar trains the priests who lead the rites (altars are documented in Caral's public
   // buildings and residences).
-  allowedBuildings: [BuildingKind.HOUSE, BuildingKind.MILL, BuildingKind.FARM, BuildingKind.FIRE_ALTAR],
+  allowedBuildings: [
+    BuildingKind.HOUSE,
+    BuildingKind.MILL,
+    BuildingKind.FARM,
+    BuildingKind.FIRE_ALTAR,
+    BuildingKind.SAWMILL,
+    BuildingKind.SMELTER,
+  ],
+  buildingUnlocks: { [BuildingKind.SAWMILL]: 'a3_bienes', [BuildingKind.SMELTER]: 'a3_bienes' },
+  // No metal and no silver in Caral: the bead workshop is cane and stone.
+  // More people take more food; the cane is for building.
+  unitCosts: { [UnitKind.WORKER]: { food: 50 } },
+  buildingCosts: { [BuildingKind.SMELTER]: { wood: 40, stone: 20 }, [BuildingKind.SAWMILL]: { wood: 50 } },
+  buildingModels: {
+    [BuildingKind.HOUSE]: CARAL_QUINCHA,
+    [BuildingKind.SAWMILL]: { type: 'sawmill_caral', scale: 1 },
+    [BuildingKind.SMELTER]: { type: 'smelter_caral', scale: 1 },
+  },
+  goodNames: { tejidos: 'Tejidos de algodón', cuentas: 'Cuentas' },
+  city: CARAL_CITY,
   // The merchant walks the barter route to Lurihuasi: on foot, with no pack animals in the Late Archaic.
   // The priest leads the rites: Shady describes a theocratic state coordinated with civil authorities.
   allowedUnits: [UnitKind.WORKER, UnitKind.SCOUT, UnitKind.MERCHANT, UnitKind.PRIEST],
@@ -412,20 +523,26 @@ export const m1Caral: MissionDef = {
   // chacras in the irrigated valley and its store a communal deposit.
   // The communal store is also the works' store: it takes the valley's food, the canes and fibre, and the
   // quarry stone. Áspero's centre keeps food and wood, so the stone for the works is stored at the store.
-  // The wood slot is cane (caña brava, carrizo) and the plant fibre of the shicras: Caral had little timber.
-  resourceNames: { wood: 'Caña y fibra' },
-  resourceIcons: { wood: '🌾' },
+  // The wood slot is what quincha walls are made of, wooden posts woven with caña brava (dossier), and it stands
+  // for the plant fibre of the shicras too.
+  resourceNames: { wood: 'Madera y caña' },
   buildingDropTypes: {
     [BuildingKind.MILL]: ['food', 'wood', 'stone'],
     [BuildingKind.CENTER]: ['food', 'wood'],
+    [BuildingKind.SAWMILL]: ['wood'],
+    [BuildingKind.SMELTER]: ['stone'],
   },
   buildingNames: {
     [BuildingKind.CENTER]: 'Recinto comunal',
     [BuildingKind.MILL]: 'Depósito comunal',
+    [BuildingKind.SAWMILL]: 'Taller de tejido',
+    [BuildingKind.SMELTER]: 'Taller de cuentas',
   },
   buildingIcons: {
     [BuildingKind.CENTER]: '🏘️',
     [BuildingKind.FARM]: '🌱',
+    [BuildingKind.SAWMILL]: '🧶',
+    [BuildingKind.SMELTER]: '📿',
   },
   objectives: [
     // --- Act I: Áspero, the fishing village ---
@@ -434,11 +551,13 @@ export const m1Caral: MissionDef = {
       kind: 'gather',
       resource: 'food',
       fromNode: 'fishing',
-      count: 300,
+      // About two and a half minutes for the four fishers: enough to learn the coast and feed act I.
+      count: 150,
       // The ring marks the anchoveta banks off Áspero (layout.fishing); the catch counts from any bank.
       pos: { dx: 21.6, dz: 212 },
       radius: 12,
-      title: 'Acto I · Reúne 300 de comida pescando en el litoral de Áspero',
+      title:
+        'Acto I · Reúne 150 de comida pescando en el litoral de Áspero: dará de comer a más familias y a la cuadrilla de la huaca',
     },
     {
       id: 'a1_vivienda',
@@ -467,8 +586,11 @@ export const m1Caral: MissionDef = {
       id: 'a1_huaca_acopio',
       kind: 'gather',
       stockpile: { wood: 60, food: 60 },
+      // The ring marks Áspero's cane brake on the Supe's bank; the stockpile counts from any plant.
+      pos: { dx: ASPERO_CANE_BRAKE.x, dz: ASPERO_CANE_BRAKE.z },
+      radius: 9,
       hidden: true,
-      title: 'Acto I · Reúne caña y comida: la cuadrilla ampliará la Huaca de los Ídolos',
+      title: 'Acto I · Reúne madera y caña, y comida: la cuadrilla ampliará la Huaca de los Ídolos',
     },
     {
       id: 'a1_huaca_obra',
@@ -529,6 +651,7 @@ export const m1Caral: MissionDef = {
       count: LURIHUASI_BARTER_FOOD * 3,
       step: LURIHUASI_BARTER_FOOD,
       returns: { wood: LURIHUASI_BARTER_FIBRE },
+      returnsName: 'fibra de algodón',
       heritageId: 'caral_lurihuasi',
       pos: { dx: LURIHUASI_HERITAGE_PROXY.x, dz: LURIHUASI_HERITAGE_PROXY.z },
       radius: 18,
@@ -557,7 +680,7 @@ export const m1Caral: MissionDef = {
       pos: { dx: CARAL_QUARRIES_CENTER.x, dz: CARAL_QUARRIES_CENTER.z },
       radius: CARAL_QUARRIES_RADIUS,
       hidden: true,
-      title: 'Acto III · Reúne piedra, caña y fibra, y comida: la obra se surte del depósito comunal',
+      title: 'Acto III · Reúne piedra, madera y caña, y comida: la obra se surte del depósito comunal',
     },
     {
       id: 'a3_shicras',
@@ -651,7 +774,25 @@ export const m1Caral: MissionDef = {
       pos: { dx: CARAL_HOUSE_ZONE.x, dz: CARAL_HOUSE_ZONE.z },
       radius: CARAL_HOUSE_ZONE.rz + 4,
       hidden: true,
-      title: `Acto III · Levanta 6 viviendas en la periferia de Caral: llegan familias a la obra`,
+      title: `Acto III · Levanta ${CARAL_CITY_HOUSES} viviendas en Caral: son para las familias que vienen a la obra`,
+    },
+    {
+      id: 'a3_familias',
+      kind: 'city',
+      city: { families: CARAL_CITY_FAMILIES, wellbeing: CARAL_CITY_WELLBEING },
+      pos: { dx: CARAL_HOUSE_ZONE.x, dz: CARAL_HOUSE_ZONE.z },
+      radius: CARAL_HOUSE_ZONE.rz + 4,
+      hidden: true,
+      title: `Acto III · Que vivan bien ${CARAL_CITY_FAMILIES} familias: agua, pescado de la costa y cosecha del valle`,
+    },
+    {
+      id: 'a3_bienes',
+      kind: 'city',
+      city: { goods: { ...CARAL_CITY_GOODS } },
+      pos: { dx: CARAL_HOUSE_ZONE.x, dz: CARAL_HOUSE_ZONE.z },
+      radius: CARAL_HOUSE_ZONE.rz + 4,
+      hidden: true,
+      title: 'Acto III · Talleres en marcha: tejidos de algodón para las casas y cuentas para las autoridades',
     },
     {
       id: 'a3_fuego',
@@ -663,8 +804,13 @@ export const m1Caral: MissionDef = {
       // A priest lights the sacred fire: the rite does not start without one in the circle.
       leadKind: UnitKind.PRIEST,
       hidden: true,
-      // The fire opens the city once every complex and the families' houses stand.
-      requiresAll: [...CARAL_COMPLEX_IDS.map((id) => caralComplexObjective(id)), 'a3_viviendas'],
+      // The fire opens the city once every complex stands, its families live well and its workshops work.
+      requiresAll: [
+        ...CARAL_COMPLEX_IDS.map((id) => caralComplexObjective(id)),
+        'a3_viviendas',
+        'a3_familias',
+        'a3_bienes',
+      ],
       title: 'Acto III · Celebra la ofrenda del fuego: reúne a la comunidad y a un sacerdote junto a la Pirámide Mayor',
     },
     {
@@ -728,10 +874,20 @@ export const m1Caral: MissionDef = {
         'Acto III · Feria interregional: lleva 2 comerciantes con anchoveta seca y algodón del depósito a la feria',
     },
     {
+      id: 'a3_conjuntos',
+      kind: 'city',
+      city: { homes: { level: 2, count: CARAL_CITY_PLATFORMS } },
+      pos: { dx: CARAL_HOUSE_ZONE.x, dz: CARAL_HOUSE_ZONE.z },
+      radius: CARAL_HOUSE_ZONE.rz + 4,
+      hidden: true,
+      title: `Acto III · Que ${CARAL_CITY_PLATFORMS} conjuntos se rehagan sobre plataforma: agua, taller y altar cerca`,
+    },
+    {
       id: 'a3_prosperidad',
       kind: 'wait',
       time: 20,
       hidden: true,
+      requires: 'a3_conjuntos',
       title: 'Acto III · La ciudad en uso: feria, peregrinos y fuego sagrado',
     },
     // --- Act IV: the drought ---
@@ -790,7 +946,7 @@ export const m1Caral: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'La Huaca de los Ídolos crece por fases, y antes de cada nueva plataforma se entierran ofrendas de arcilla bajo el piso. Sus muros son de piedra de los cerros y guijarros de la playa, que la cuadrilla acarrea en la obra. Reúnan caña para el relleno y comida para la cuadrilla; luego, desde la huaca, inicien la ampliación.',
+          text: 'La Huaca de los Ídolos crece por fases, y antes de cada nueva plataforma se entierran ofrendas de arcilla bajo el piso. Sus muros son de piedra de los cerros y guijarros de la playa, que la cuadrilla acarrea en la obra. Hacen falta caña, que crece a la orilla del río Supe, madera de los algarrobos y comida para la cuadrilla.',
         },
         { type: 'objective', objectiveId: 'a1_huaca_acopio', state: 'activate', announce: true },
       ],
@@ -801,7 +957,7 @@ export const m1Caral: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'La caña y la comida están reunidas. Selecciona la Huaca de los Ídolos y pulsa «Ampliar la huaca»; mantén a los obreros junto a ella mientras dura el turno.',
+          text: 'La madera, la caña y la comida están reunidas. La cuadrilla puede empezar la ampliación. Nadie levanta una huaca solo; la obra avanza mientras haya brazos a su pie.',
         },
       ],
     },
@@ -825,13 +981,13 @@ export const m1Caral: MissionDef = {
           type: 'act',
           kicker: 'Acto II · Generaciones después',
           title: 'El valle de Supe',
-          image: 'media/caral/intro-valle.webp',
-          text: 'Río arriba, el bosque de sauces y huarangos bordea un río que corre pocos meses al año. Con canales, el valle da algodón, mates, zapallos y frijoles; el pescado sube desde la costa y el algodón baja hacia las redes: pescadores y agricultores dependen unos de otros.',
+          brief: true,
+          text: 'Han pasado generaciones. Aquí el río corre pocos meses al año, entre sauces y huarangos. Con canales, el valle da algodón, mates, zapallos y frijoles; el pescado sube desde la costa y el algodón baja hacia las redes.',
         },
         { type: 'objective', objectiveId: 'a2_campos', state: 'activate', announce: true },
         {
           type: 'dialogue',
-          text: 'Río arriba, al pie de los cerros del norte, Lurihuasi habría reunido los excedentes del valle. Con Intercambio Interregional, el depósito comunal forma comerciantes: envíalos a Lurihuasi (clic derecho sobre el pueblo o desde su ficha) y llevarán pescado seco y volverán con fibra de algodón, viaje tras viaje.',
+          text: 'Río arriba, al pie de los cerros del norte, Lurihuasi habría reunido los excedentes del valle. Si nuestros comerciantes llevan hasta allí pescado seco, volverán con fibra de algodón, viaje tras viaje.',
         },
         // The way up to Lurihuasi is known: its card can be found without scouting the fog first.
         {
@@ -848,7 +1004,7 @@ export const m1Caral: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'Los campos esperan el agua. Abre la compuerta del canal: la tierra húmeda rinde más.',
+          text: 'Los campos esperan el agua. Que el Supe corra por el canal comunal hasta las chacras.',
         },
         { type: 'objective', objectiveId: 'a2_canal', state: 'activate', announce: true },
       ],
@@ -897,17 +1053,24 @@ export const m1Caral: MissionDef = {
           type: 'act',
           kicker: 'Acto III · c. 2600 a.C.',
           title: 'La gran obra',
-          image: 'media/caral/intro-obra.webp',
-          text: 'Con excedentes guardados, la comunidad puede dedicar brazos a una obra que dura generaciones. Sobre la terraza desértica, a salvo de las crecidas, se reserva el lugar de una gran pirámide. Antes de empezar, la piedra de las canteras, la madera y la fibra del valle y la comida deben reunirse en el depósito comunal.',
+          brief: true,
+          text: 'Con excedentes guardados, la comunidad dedica brazos a una obra que dura generaciones. En la terraza desértica, a salvo de las crecidas, se reserva el lugar de una gran pirámide. Antes hay que reunir piedra, madera, fibra y comida en el depósito comunal.',
         },
-        { type: 'camera', pos: { ref: 'site', dx: 0, dz: 0 } },
-        // The camera opens on the empty terrace: clear its fog with the discovery animation, not a black screen.
+        // A glide from wherever the player is to the empty terrace, which any pan of the player cancels.
+        { type: 'camera', pos: { ref: 'site', dx: 0, dz: 0 }, zoom: 60, seconds: 4 },
+        // It opens on the empty terrace: clear its fog with the discovery animation, not a black screen.
         { type: 'reveal', heritageId: 'caral_pyramid_mayor' },
         { type: 'explore', pos: { dx: CARAL_QUARRIES_CENTER.x, dz: CARAL_QUARRIES_CENTER.z }, radius: 40 },
+        { type: 'explore', pos: { dx: CARAL_HOUSE_ZONE.x, dz: CARAL_HOUSE_ZONE.z }, radius: CARAL_HOUSE_ZONE.rz + 12 },
         {
           type: 'dialogue',
-          text: 'La piedra sale de los cerros que rodean la ciudad; en el juego, las canteras están al pie de los cerros, al este de Caral Alto (el círculo dorado). Construye un depósito comunal junto a ellas: así los obreros no cargan la piedra por todo el valle.',
+          text: 'La piedra sale de los cerros que rodean la ciudad. Con un depósito comunal cerca de las canteras, nadie tendrá que cargarla por todo el valle.',
         },
+        {
+          type: 'dialogue',
+          text: 'Quienes vienen a la obra necesitan techo. Sus casas de quincha irán en la periferia, al borde de la terraza que mira al valle. Comen de dos despensas, el pescado de Áspero y la cosecha de las chacras: que no falte ninguna. Si viven bien, enlucen y pintan sus casas, llegan más familias y la obra avanza más rápido.',
+        },
+        { type: 'objective', objectiveId: 'a3_viviendas', state: 'activate', announce: true },
         { type: 'objective', objectiveId: 'a3_acopio', state: 'activate', announce: true },
         { type: 'objective', objectiveId: 'a3_shicras', state: 'activate', announce: true },
       ],
@@ -918,11 +1081,11 @@ export const m1Caral: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'Todo está reunido en el depósito. Selecciona el emplazamiento de la Pirámide Mayor y pulsa «Iniciar construcción»; luego lleva a los obreros a la obra.',
+          text: 'Todo está reunido en el depósito. Es la hora de empezar la Pirámide Mayor: primero, nivelar el terreno.',
         },
         {
           type: 'dialogue',
-          text: 'La obra se consagra con ritos; según Shady, los dirigían autoridades religiosas. Construye un altar del fuego sagrado en el barrio de viviendas, junto a Caral Alto (el círculo dorado), y forma allí un sacerdote: él enterrará cada etapa de la obra con ofrendas y encenderá el fuego de la ciudad.',
+          text: 'La obra se consagra con ritos; según Shady, los dirigían autoridades religiosas. Hace falta un altar del fuego en el barrio de viviendas y un sacerdote: él enterrará cada etapa de la obra con ofrendas y encenderá el fuego de la ciudad.',
         },
         { type: 'objective', objectiveId: 'a3_altar', state: 'activate', announce: true },
       ],
@@ -933,7 +1096,7 @@ export const m1Caral: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'El fuego sagrado arde en el altar. Selecciónalo y forma un sacerdote («Sacerdote» en su panel): los ritos de la obra lo necesitan.',
+          text: 'El fuego sagrado arde en el altar. Falta el sacerdote: los ritos de la obra lo necesitan.',
         },
       ],
     },
@@ -981,10 +1144,15 @@ export const m1Caral: MissionDef = {
         { type: 'site_phase', phase: 'finished' },
         {
           type: 'dialogue',
-          text: 'La Pirámide Mayor está enlucida y pintada. Ahora la ciudad crece obra por obra, y antes de construir se planifica: como hicieron en El Molino, los especialistas modelan en arcilla los edificios antes de levantarlos; en el recinto comunal se planifican las otras cinco pirámides de Caral Alto. Luego levántalas desde su ficha, con los obreros al pie, y construye viviendas en la periferia, al borde de la terraza que mira al valle, para las familias que llegan a trabajar.',
+          text: 'La Pirámide Mayor está enlucida y pintada. Ahora la ciudad crece obra por obra, y antes de construir se planifica: como hicieron en El Molino, los especialistas modelan en arcilla los edificios antes de levantarlos; en el recinto comunal se planificarán las otras cinco pirámides de Caral Alto.',
+        },
+        {
+          type: 'dialogue',
+          text: 'La ciudad ya tiene quien trabaje fuera del campo. Entre las casas habrá un taller de tejido, donde se hila y se teje el algodón, y un taller de cuentas como los que se excavaron en Caral: crisocola, cuarzo y Spondylus llegados de lejos, para adornar a las autoridades.',
         },
         { type: 'objective', objectiveId: 'a3_planificacion', state: 'activate', announce: true },
-        { type: 'objective', objectiveId: 'a3_viviendas', state: 'activate', announce: true },
+        { type: 'objective', objectiveId: 'a3_familias', state: 'activate', announce: true },
+        { type: 'objective', objectiveId: 'a3_bienes', state: 'activate', announce: true },
         // Both wait for the five complexes (`requiresAll`): the fire opens the finished city, the tour visits it.
         { type: 'objective', objectiveId: 'a3_fuego', state: 'activate', announce: true },
         { type: 'objective', objectiveId: 'obj_complejos', state: 'activate', announce: true },
@@ -996,7 +1164,7 @@ export const m1Caral: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'Las seis pirámides y las casas de las familias están en pie. Antes de usar la ciudad, la comunidad se reúne a quemar ofrendas en el fuego sagrado, y el rito lo dirige un sacerdote: fórmalo en un altar del fuego y llévalo a la Pirámide Mayor. La plaza ya puede acoger una asamblea: convócala desde la ficha de la Pirámide Mayor.',
+          text: 'Las seis pirámides y las casas de las familias están en pie. Antes de usar la ciudad, la comunidad se reúne a quemar ofrendas en el fuego sagrado, y el rito lo dirige un sacerdote al pie de la Pirámide Mayor. La plaza ya puede acoger una asamblea.',
         },
       ],
     },
@@ -1013,9 +1181,14 @@ export const m1Caral: MissionDef = {
         },
         {
           type: 'dialogue',
-          text: 'A la feria llegan comerciantes y peregrinos del área norcentral, con productos de la sierra, la selva y la costa del norte. Forma dos comerciantes en el depósito comunal (con Intercambio Interregional, que se investiga en el centro) y llévalos a la feria con anchoveta seca y algodón.',
+          text: 'A la feria llegan comerciantes y peregrinos del área norcentral, con productos de la sierra, la selva y la costa del norte. Que dos de nuestros comerciantes lleven anchoveta seca y algodón.',
+        },
+        {
+          type: 'dialogue',
+          text: 'Las casas también se rehacen. Donde hay agua, taller y un altar del fuego cerca, la gente entierra los cuartos viejos bajo una plataforma de piedra y levanta otros nuevos encima.',
         },
         { type: 'explore', pos: { dx: CARAL_FAIR.x, dz: CARAL_FAIR.z }, radius: 24 },
+        { type: 'objective', objectiveId: 'a3_conjuntos', state: 'activate', announce: true },
         { type: 'objective', objectiveId: 'a3_feria', state: 'activate', announce: true },
       ],
     },
@@ -1045,6 +1218,10 @@ export const m1Caral: MissionDef = {
           image: 'media/caral/intro-sequia.webp',
           text: 'Tras siglos de vida, el valle se arruina: los estudios apuntan a un gran sismo, a lluvias torrenciales de El Niño que desbordan los ríos y a años secos; la arena avanza sobre los campos. La comunidad decide cerrar su ciudad: entierra sus pirámides bajo piedra y muchos parten hacia la costa. La piedra para sellarlas sale otra vez del depósito comunal, y un sacerdote dirige el entierro.',
         },
+        {
+          type: 'dialogue',
+          text: 'El canal ya no trae agua. Sin ella las casas de Caral se vacían una tras otra; en Áspero, los humedales de la desembocadura todavía dan de beber.',
+        },
         { type: 'objective', objectiveId: 'a4_sellar', state: 'activate', announce: true },
       ],
     },
@@ -1063,7 +1240,7 @@ export const m1Caral: MissionDef = {
         { type: 'camera', pos: { ref: 'departure', dx: 0, dz: 0 }, zoom: 42, seconds: 2.2 },
         {
           type: 'dialogue',
-          text: 'Desde la costa, parte de la gente se dirige al sur, hacia Vichama, en el valle de Huaura (el círculo dorado).',
+          text: 'Desde la costa, parte de la gente se dirige al sur, hacia Vichama, en el valle de Huaura.',
         },
         { type: 'objective', objectiveId: 'a4_partida', state: 'activate', announce: true },
       ],

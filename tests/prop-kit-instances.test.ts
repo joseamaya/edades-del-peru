@@ -52,6 +52,33 @@ describe('quarry instancing', () => {
     mgr.dispose();
   });
 
+  it('draws a cane brake as a stand of clumps that is picked and removed as one', () => {
+    const scene = new THREE.Scene();
+    const mgr = new PropKitInstances(scene, () => 0, undefined, { tilt: false, stand: { count: 6, spread: 1.9 } });
+    mgr.attachKit(model);
+    mgr.register(7, 10, 10, 0.4, 1.3);
+    const mesh = meshOf(scene);
+    expect(mesh.count).toBe(6);
+    const matrix = new THREE.Matrix4();
+    const at = Array.from({ length: 6 }, (_, i) => {
+      mesh.getMatrixAt(i, matrix);
+      return { pos: new THREE.Vector3().setFromMatrixPosition(matrix), scale: matrix.getMaxScaleOnAxis() };
+    });
+    for (const one of at) {
+      expect(Math.hypot(one.pos.x - 10, one.pos.z - 10)).toBeLessThan(2);
+      expect(one.scale).toBeLessThanOrEqual(1.3 + 1e-6);
+    }
+    const outer = at[3]!.pos;
+    const hits: { dist: number; id: number }[] = [];
+    mesh.updateMatrixWorld();
+    mgr.raycast(new THREE.Raycaster(new THREE.Vector3(outer.x, 9, outer.z), new THREE.Vector3(0, -1, 0)), hits);
+    expect(new Set(hits.map((hit) => hit.id))).toEqual(new Set([7]));
+    mgr.setVisible(7, false);
+    expect(mesh.count).toBe(0);
+    mgr.unregister(7);
+    mgr.dispose();
+  });
+
   it('switches far outcrops to LOD1', () => {
     const scene = new THREE.Scene();
     const mgr = new PropKitInstances(scene, () => 0);

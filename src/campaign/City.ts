@@ -1,4 +1,5 @@
-import { BuildingKind, OrderKind, UnitKind, type Resources } from '../core/types';
+import { BuildingKind, OrderKind, UnitKind, type HarvestSource, type Resources } from '../core/types';
+import { CANAL_DRY_DROUGHT } from '../model/defs/canal';
 import type { Building } from '../entities/Building';
 import type { CitySave } from '../game/saveTypes';
 import { distance2D } from '../util/math';
@@ -30,7 +31,27 @@ export interface CityGuardDef {
   max: number;
 }
 
-/** A living city: families that ask for things, workshops that never close and a trade road. */
+/** How the mission names a need: its icon and label in the panel, and what to do when it is short. */
+export interface CityNeedWords {
+  icon: string;
+  label: string;
+  advice: string;
+}
+
+/**
+ * Two sources of food the families need at once, as Caral's valley needed Áspero's fish and Áspero the valley's
+ * crops. The communal stock stays one; each larder only remembers how much of its own food came in lately.
+ */
+export interface CityLarderDef {
+  sea: readonly HarvestSource[];
+  valley: readonly HarvestSource[];
+  /** Food each larder holds at most. */
+  cap: number;
+  /** Seconds of eating below which a larder reads as running short. */
+  short: number;
+}
+
+/** A living city: families that ask for things, workshops that never close and, where there was one, a trade road. */
 export interface CityDef {
   /** The city wakes when this objective completes. */
   startsAfter: string;
@@ -38,15 +59,17 @@ export interface CityDef {
   homes: CityHomesDef;
   /** Food one family eats per second. */
   foodPerFamily: number;
+  /** Replaces the single `food` need with one per source. */
+  larder?: CityLarderDef;
   /** Families also ask for this good once `after` is open; one piece lasts a family `lasts` seconds. */
   household: { good: string; lasts: number; after: string };
   workshops: CityWorkshopDef[];
-  guards: { house: BuildingKind; reserve: number; units: CityGuardDef[] };
+  guards?: { house: BuildingKind; reserve: number; units: CityGuardDef[] };
   /** Content families bring new hands; neglected ones leave. */
   growth: { min: number; every: number; maxWorkers: number };
   decline: { below: number; every: number; minWorkers: number };
   /** Caravans standing at either market go back and forth on their own and barter this good. */
-  route: {
+  route?: {
     from: MissionPoint;
     to: MissionPoint;
     radius: number;
@@ -56,9 +79,15 @@ export interface CityDef {
     reserve: number;
     gives: Partial<Resources>;
   };
+  /** A drought dries the canal the dwellings drink from. */
+  droughtDries?: boolean;
+  /** The people leave the city for good at the end: there is nothing to stay in after the victory. */
+  abandoned?: boolean;
+  /** The mission's own words for its needs; the rest use the shared ones. */
+  words?: Partial<Record<CityNeedId, CityNeedWords>>;
 }
 
-export type CityNeedId = 'water' | 'food' | 'household';
+export type CityNeedId = 'water' | 'food' | 'sea' | 'valley' | 'household';
 
 export interface CityNeed {
   id: CityNeedId;
@@ -82,7 +111,7 @@ const START_WELLBEING = 60;
 const WELLBEING_SPEED = 0.7;
 const ROUTE_CHECK_SECONDS = 2;
 /** What each need weighs in the families' wellbeing. */
-const NEED_WEIGHT: Record<CityNeedId, number> = { food: 3, water: 2, household: 2 };
+const NEED_WEIGHT: Record<CityNeedId, number> = { food: 3, sea: 2, valley: 2, water: 2, household: 2 };
 
 /** How fast the monumental works go at a wellbeing of 0..100: 0.6 for a neglected city, 1.4 for a content one. */
 export function cityWorkPace(wellbeing: number): number {
@@ -113,6 +142,8 @@ export class City {
   private idleReason = new Map<string, CityWorkshopState['idle']>();
   /** Fraction of a household piece already worn out. */
   private wear = 0;
+  /** Food left of each source, and how much of it had been harvested at the last count. */
+  private larder = { sea: { left: 0, seen: 0 }, valley: { left: 0, seen: 0 } };
   private growTimer = 0;
   private leaveTimer = 0;
   private guardTimers = new Map<string, number>();
@@ -201,27 +232,62 @@ export class City {
     if (!this.active) {
       if (!this.done(this.def.startsAfter)) return;
       this.active = true;
+      this.fillLarder();
     }
     this.updateNeeds(dt);
     const met = (id: CityNeedId) => (this.needs.find((n) => n.id === id)?.met ?? 0) >= 1;
-    this.homes.update(dt, { fed: met('food'), household: met('household') });
+    const fed = this.def.larder ? met('sea') && met('valley') : met('food');
+    this.homes.update(dt, { fed, household: met('household'), running: this.canalRuns(), dry: this.dry() });
     this.updateWorkshops(dt);
     this.updatePeople(dt);
     this.updateGuards(dt);
     this.updateRoute(dt);
   }
 
+  /** Whether the canal brings water: its gate is open and no drought has dried it. */
+  canalRuns(): boolean {
+    return this.game.isCanalOpen() && !this.dry();
+  }
+
+  dry(): boolean {
+    return !!this.def.droughtDries && (this.game.environment?.drought ?? 0) >= CANAL_DRY_DROUGHT;
+  }
+
+  private harvested(kinds: readonly HarvestSource[]): number {
+    return kinds.reduce((sum, kind) => sum + this.game.harvestedBy(0, kind), 0);
+  }
+
+  /** The city wakes on the surplus its people already gathered. */
+  private fillLarder(): void {
+    const def = this.def.larder;
+    if (!def) return;
+    for (const side of ['sea', 'valley'] as const)
+      this.larder[side] = { left: def.cap, seen: this.harvested(def[side]) };
+  }
+
+  /** What the families eat, half from each source; an empty store feeds nobody, whatever came in before. */
+  private larderNeeds(def: CityLarderDef, eaten: number, dt: number, fed: number): CityNeed[] {
+    return (['sea', 'valley'] as const).map((id) => {
+      const side = this.larder[id];
+      const seen = this.harvested(def[id]);
+      side.left = Math.max(0, Math.min(def.cap, side.left + seen - side.seen) - eaten / 2);
+      side.seen = seen;
+      const reserve = dt > 0 ? Math.min(def.cap, ((eaten / 2) * def.short) / dt) : 0;
+      return { id, met: Math.min(fed, reserve <= 0 ? 1 : Math.min(1, side.left / reserve)) };
+    });
+  }
+
   private updateNeeds(dt: number): void {
     const p = this.game.players[0];
     if (!p) return;
     const families = this.families();
-    const water = this.game.isCanalOpen() ? (this.game.runtime.canalShare?.() ?? 1) : 0;
+    const water = this.canalRuns() ? (this.game.runtime.canalShare?.() ?? 1) : 0;
     const eaten = families * this.def.foodPerFamily * dt;
     const fed = eaten <= 0 ? 1 : Math.min(1, p.resources.food / eaten);
     p.resources.food = Math.max(0, p.resources.food - eaten);
     const needs: CityNeed[] = [
       { id: 'water', met: water },
-      { id: 'food', met: fed },
+      ...(this.def.larder ? this.larderNeeds(this.def.larder, eaten, dt, fed) : [{ id: 'food', met: fed } as const]),
     ];
     const { good, lasts, after } = this.def.household;
     if (this.open(after)) {
@@ -305,6 +371,7 @@ export class City {
 
   private updateGuards(dt: number): void {
     const p = this.game.players[0];
+    if (!this.def.guards) return;
     const { house, reserve, units } = this.def.guards;
     const home = this.finished(house);
     if (!p || !home) return;
@@ -326,7 +393,7 @@ export class City {
 
   /** On the city's own road goods are bartered, not sold: a trip pays only what its vessels buy. */
   barters(x: number, z: number): boolean {
-    if (!this.active) return false;
+    if (!this.active || !this.def.route) return false;
     const { from, to, radius } = this.def.route;
     return [from, to].some((end) => {
       const at = this.game.resolveMissionPoint(end);
@@ -335,27 +402,30 @@ export class City {
   }
 
   /** The player's market standing at one end of the road. */
-  private marketAt(point: MissionPoint): Building | null {
+  private marketAt(point: MissionPoint, radius: number): Building | null {
     const at = this.game.resolveMissionPoint(point);
     for (const b of this.game.buildings.values()) {
       if (b.owner !== 0 || b.kind !== BuildingKind.MARKET || !b.constructionComplete || b.dead) continue;
-      if (distance2D(b.pos.x, b.pos.z, at.x, at.z) <= this.def.route.radius) return b as Building;
+      if (distance2D(b.pos.x, b.pos.z, at.x, at.z) <= radius) return b as Building;
     }
     return null;
   }
 
   /** Whether goods can travel: both ends of the road stand. */
   routeOpen(): boolean {
-    return !!this.marketAt(this.def.route.from) && !!this.marketAt(this.def.route.to);
+    const { route } = this.def;
+    return !!route && !!this.marketAt(route.from, route.radius) && !!this.marketAt(route.to, route.radius);
   }
 
   /** An idle caravan beside either market takes the road to the other one. One parked elsewhere is left alone. */
   private updateRoute(dt: number): void {
+    const { route } = this.def;
+    if (!route) return;
     this.routeTimer += dt;
     if (this.routeTimer < ROUTE_CHECK_SECONDS) return;
     this.routeTimer = 0;
-    const from = this.marketAt(this.def.route.from);
-    const to = this.marketAt(this.def.route.to);
+    const from = this.marketAt(route.from, route.radius);
+    const to = this.marketAt(route.to, route.radius);
     if (!from || !to) return;
     for (const u of this.game.units.values()) {
       if (u.owner !== 0 || u.dead || u.kind !== UnitKind.CARAVAN || u.orderQueue.length > 0) continue;
@@ -369,6 +439,7 @@ export class City {
 
   /** A caravan reached a market: at the far end it barters the valley's goods for the highland's. */
   caravanArrived(x: number, z: number): void {
+    if (!this.def.route) return;
     const { to, radius, good, amount, reserve, gives } = this.def.route;
     const at = this.game.resolveMissionPoint(to);
     if (!this.active || distance2D(x, z, at.x, at.z) > radius) return;
@@ -396,6 +467,9 @@ export class City {
       guardTimers: [...this.guardTimers],
       routeTimer: this.routeTimer,
       homes: this.homes.toSave(),
+      ...(this.def.larder
+        ? { larder: [this.larder.sea.left, this.larder.sea.seen, this.larder.valley.left, this.larder.valley.seen] }
+        : {}),
     };
   }
 
@@ -411,5 +485,9 @@ export class City {
     this.guardTimers = new Map(s.guardTimers);
     this.routeTimer = s.routeTimer;
     this.homes.applySave(s.homes ?? []);
+    if (s.larder) {
+      const [sea, seaSeen, valley, valleySeen] = s.larder;
+      this.larder = { sea: { left: sea, seen: seaSeen }, valley: { left: valley, seen: valleySeen } };
+    }
   }
 }

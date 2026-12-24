@@ -94,3 +94,26 @@ test('the Huaca discovery grows a fog clearing and announces its name', async ({
   expect(late.top.x).toBeGreaterThan(0);
   expect(late.top.x).toBeLessThan(late.viewport.w);
 });
+
+test('the opening flight waits for the title card and crosses the known shore', async ({ page }) => {
+  await page.goto('/?mission=m1_caral&seed=3000&fog=1&low=1');
+  await page.getByRole('button', { name: 'Saltar' }).click({ timeout: 30_000 });
+  await page.getByRole('button', { name: /COMENZAR MISIÓN/ }).click({ timeout: 30_000 });
+  const view = () =>
+    page.evaluate(() => {
+      const g = (window as unknown as { game: any }).game;
+      const { x, z } = g.camera.getTarget();
+      return { x, z, card: g.hud.isMissionCardOpen(), flying: g.camera.isFlying(), known: g.fow.isExplored(x, z) };
+    });
+  await expect.poll(async () => (await view()).card).toBe(true);
+  const held = await view();
+  expect(held).toMatchObject({ flying: true, known: true });
+  await page.waitForTimeout(500);
+  const still = await view();
+  if (still.card) expect([still.x, still.z]).toEqual([held.x, held.z]);
+  await page.evaluate(() => document.querySelector<HTMLElement>('.ed-mission-card')?.click());
+  await expect.poll(async () => (await view()).flying, { timeout: 20_000 }).toBe(false);
+  const landed = await view();
+  expect(landed.known).toBe(true);
+  expect(landed.z).toBeLessThan(held.z - 20);
+});

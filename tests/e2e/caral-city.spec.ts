@@ -252,7 +252,7 @@ test('the authored site blocks monument footprints without sealing the city', as
   expect(errors).toEqual([]);
 });
 
-test('the Caral objectives reveal in acts, announce the assembly with the city and the tour after the walls', async ({
+test('the Caral objectives reveal in acts, announce the assembly with the city and the tour after the complexes', async ({
   page,
 }) => {
   await boot(page);
@@ -268,7 +268,7 @@ test('the Caral objectives reveal in acts, announce the assembly with the city a
       g.hud.update(0.2, 0);
     }, complete);
   await expect(objectives.locator('h4 .act')).toHaveText('Acto I');
-  await expect(objectives).toContainText('Reúne 300 de comida');
+  await expect(objectives).toContainText('Reúne 150 de comida');
   await expect(objectives).not.toContainText('Acto II');
   await expect(objectives).not.toContainText('depósito comunal');
   await expect(objectives).not.toContainText('0/6');
@@ -284,7 +284,7 @@ test('the Caral objectives reveal in acts, announce the assembly with the city a
   await advance('a1_pesca');
   await expect(objectives).toContainText('Levanta una vivienda más en Áspero');
   await advance('a1_vivienda');
-  await expect(objectives).toContainText('Reúne caña y comida');
+  await expect(objectives).toContainText('Reúne madera y caña, y comida');
   await advance('a1_huaca_acopio');
   await advance('a1_huaca_obra');
   await expect(objectives).toContainText('Remonta el río Supe');
@@ -302,7 +302,7 @@ test('the Caral objectives reveal in acts, announce the assembly with the city a
   await expect(objectives).toContainText('excedente de 500');
   await advance('a2_excedente');
   await expect(objectives.locator('h4 .act')).toHaveText('Acto III');
-  await expect(objectives).toContainText('Reúne piedra, caña y fibra, y comida');
+  await expect(objectives).toContainText('Reúne piedra, madera y caña, y comida');
   await expect(objectives).toContainText('Piedra en el depósito: 0/');
   // The tour waits for the walls: five complexes do not stand yet.
   await expect(objectives).not.toContainText('0/6');
@@ -331,6 +331,12 @@ test('the Caral objectives reveal in acts, announce the assembly with the city a
   await expect(objectives).toContainText('Convoca una asamblea');
   await selectMayor();
   await expect(plaza).toContainText('Convocar asamblea');
+  // The tour opens once the five complexes stand beside the Mayor.
+  await expect(objectives).not.toContainText('0/6');
+  for (const id of ['central', 'quarry', 'lesser', 'gallery']) await advance(`a3_complejo_${id}`);
+  // The last one closes through the mission itself, which is what opens the goals waiting for it.
+  await page.evaluate(() => (window as unknown as { game: any }).game.mission.complete('a3_complejo_huanca'));
+  await advance('a3_complejo_huanca');
   await expect(objectives).toContainText('0/6');
 });
 
@@ -1588,6 +1594,8 @@ test('the city lives in use before the drought and is sealed afterwards', async 
       fair: g.mission.getObjectiveState('a3_feria') as string,
       drought: (g.environment.drought ?? 0) as number,
     };
+    // The rebuilt compounds stand by then: the closing beat waits for them too.
+    finish('a3_conjuntos');
     finish('a3_feria');
     for (let i = 0; i < 25; i++) g.update(1, i);
     const afterBeat = { phase: g.sitePhase as string, drought: (g.environment.drought ?? 0) as number };
@@ -1806,6 +1814,7 @@ test('the Chacra and communal-store panels explain their historical abstractions
     const g = (window as unknown as { game: any }).game;
     const center = [...g.buildings.values()].find((b: any) => b.kind === 'center' && b.owner === 0);
     if (!center) return null;
+    g.players[0].resources.wood = 300;
     const place = (kind: string, dx: number, dz: number): number | null => {
       const spot = g.findFreeSpot(center.pos.x + dx, center.pos.z + dz, 3);
       if (!spot || !g.executeCommand({ kind: 'place', building: kind, x: spot.x, z: spot.z })) return null;

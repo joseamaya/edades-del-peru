@@ -334,6 +334,13 @@ const STEPS: Record<number, Step> = {
     if (settings?.missionId === 'm3_moche_recuay') return null;
     return { ...save, version: 49 };
   },
+  // v49 → v50 turns Caral into a living city: an m1 save past the Mayor's walls would never receive the
+  // families and workshops that the fire offering now waits for.
+  49: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm1_caral') return null;
+    return { ...save, version: 50 };
+  },
 };
 
 export type MigrationResult =

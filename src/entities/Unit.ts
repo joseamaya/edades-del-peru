@@ -10,6 +10,7 @@ import {
   HistoricalPeriod,
   CombatStance,
   AlertReason,
+  HarvestSource,
   ResourceKind,
 } from '../core/types';
 import {
@@ -136,7 +137,7 @@ export interface UnitContext {
   event<K extends keyof GameEvents>(name: K, payload: GameEvents[K]): void;
   gather(nodeId: number, unitId: number, amount: number, resource: string): void;
   /** Monotonic harvest ledger by node kind (missions count e.g. only fished food). */
-  recordHarvest(owner: number, kind: ResourceKind, amount: number): void;
+  recordHarvest(owner: number, kind: HarvestSource, amount: number): void;
   tradeIncome(owner: number, amount: number, x: number, z: number, origin?: { x: number; z: number }): void;
   /**
    * A merchant's barter with a heritage partner (Caral → Lurihuasi): how much surplus one trip carries (0 when
@@ -340,7 +341,7 @@ export class Unit {
    * The carried load by node kind (fishing bank, tree…), recorded into the harvest ledger only when it is
    * delivered, so a «fish N food» goal moves with the stockpile and not ahead of it.
    */
-  harvestCarry: Partial<Record<ResourceKind, number>> = {};
+  harvestCarry: Partial<Record<HarvestSource, number>> = {};
   carryCapacity = 10;
   private gatherTimer = 0;
   private currentResource: keyof Resources | null = null;
@@ -622,6 +623,20 @@ export class Unit {
       if (!this.ctx.isWalkable(this.pos.x + (dx / dist) * s, this.pos.z + (dz / dist) * s, this.owner)) return false;
     }
     return true;
+  }
+
+  /**
+   * A building just raised over a unit walks it out to the nearest open ground, with or without an order: the
+   * route it had, or its own push from the others, can point through the walls and would leave it inside.
+   */
+  private leaveFootprint(dt: number, walking: boolean): void {
+    if (this.ctx.isWalkable(this.pos.x, this.pos.z, this.owner)) return;
+    const exit = this.ctx.nearestWalkable(this.pos.x, this.pos.z);
+    if (!exit) return;
+    this.targetYaw = angleTo(this.pos.x, this.pos.z, exit.x, exit.z);
+    this.vel.x = Math.cos(this.targetYaw) * this.stats.speed;
+    this.vel.z = Math.sin(this.targetYaw) * this.stats.speed;
+    if (!walking) this.walkCycle += dt * this.stats.speed;
   }
 
   /** Integrate `vel` without ever entering blocked terrain (slides along walls). */
@@ -1313,6 +1328,8 @@ export class Unit {
     // separation
     this.applySeparation(dt);
 
+    this.leaveFootprint(dt, direct);
+
     // separation must not make a unit faster than its (possibly capped) speed
     const cap = Math.min(this.pacedSpeed(), this.moveSpeedLimit ?? Infinity) * 1.25 * roadFactor;
     const speed = Math.hypot(this.vel.x, this.vel.z);
@@ -1917,8 +1934,8 @@ export class Unit {
         node.amount -= amount;
       }
       this.gatherCarry[node.resource as keyof Resources] += amount;
-      if (node.kind) {
-        const kind = node.kind as ResourceKind;
+      const kind = node.farm ? 'farm' : (node.kind as ResourceKind | undefined);
+      if (kind) {
         this.harvestCarry[kind] = (this.harvestCarry[kind] ?? 0) + amount;
       }
       // Axe for wood, pick for stone/silver. Fishing, hunting and fields are silent: they used to play the
@@ -2324,7 +2341,7 @@ export class Unit {
         this.gatherCarry[k] = 0;
       }
     }
-    for (const [kind, amount] of Object.entries(this.harvestCarry) as [ResourceKind, number][]) {
+    for (const [kind, amount] of Object.entries(this.harvestCarry) as [HarvestSource, number][]) {
       this.ctx.recordHarvest(this.owner, kind, amount);
     }
     this.harvestCarry = {};

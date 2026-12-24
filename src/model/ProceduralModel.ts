@@ -3611,6 +3611,260 @@ function buildCaralCenter(b: Builder, size: number): void {
   b.group.name = 'caral_center';
 }
 
+/** Caral's cane, posts and paint for the player's quincha buildings. */
+function caralQuincha(b: Builder): { daub: string; cane: string; wood: string; white: string; mat: string } {
+  const { earth, plaster } = caralColors(b);
+  return {
+    daub: mixHex(earth, '#b08a5e', 0.55),
+    cane: '#b99a5e',
+    wood: '#6f5034',
+    white: mixHex(plaster, '#f2e8d2', 0.6),
+    mat: '#cdb98e',
+  };
+}
+
+/** A gourd bowl or bottle: the vessels of a people without pottery. */
+function caralGourd(b: Builder, x: number, y: number, z: number, r: number, bottle = false): void {
+  const skin = '#b4803f';
+  b.cyl(r, r * 0.62, r * 0.9, 9, skin, { x, y: y + r * 0.45, z });
+  if (bottle) b.cyl(r * 0.24, r * 0.8, r * 0.9, 8, skin, { x, y: y + r * 1.3, z });
+  else b.cyl(r * 0.86, r * 0.86, 0.02, 9, '#5f4021', { x, y: y + r * 0.9, z });
+}
+
+/** A flat roof of cane mats: pale, with the lashed battens showing, not the ochre ichu of the highlands. */
+function caralMatRoof(b: Builder, w: number, d: number, top: number, x = 0, z = 0): void {
+  const c = caralQuincha(b);
+  b.box(w + 0.16, 0.08, d + 0.16, c.mat, { x, y: top + 0.04, z, rx: 0.05 });
+  const battens = Math.max(3, Math.round(d / 0.45));
+  for (let i = 0; i < battens; i++)
+    b.box(w + 0.18, 0.035, 0.05, c.cane, {
+      x,
+      y: top + 0.09 - (i / (battens - 1) - 0.5) * d * 0.05,
+      z: z + (i / (battens - 1) - 0.5) * d,
+    });
+  for (const s of [-1, 1]) b.box(0.05, 0.035, d + 0.1, c.cane, { x: x + s * w * 0.3, y: top + 0.1, z, rx: 0.05 });
+}
+
+/** One quincha room: posts at the corners, mud walls and a flat mat roof; `paint` whitens it and adds the red band. */
+function caralQuinchaRoom(
+  b: Builder,
+  o: { x: number; z: number; w: number; d: number; h: number; y?: number; door?: number; paint?: boolean },
+): void {
+  const c = caralQuincha(b);
+  const { red } = caralColors(b);
+  const y = o.y ?? 0.05;
+  const t = 0.12;
+  const wall = o.paint ? c.white : c.daub;
+  domesticWalls(b, o.w, o.d, o.h, t, wall, undefined, { x: o.x, z: o.z, y, door: o.door ?? 0.55, doorHead: 0.98 });
+  for (const sx of [-1, 1])
+    for (const sz of [-1, 1])
+      b.cyl(0.045, 0.055, o.h + 0.14, 6, c.wood, {
+        x: o.x + (sx * o.w) / 2,
+        y: y + (o.h + 0.14) / 2,
+        z: o.z + (sz * o.d) / 2,
+        tex: 'wood',
+      });
+  if (o.paint) {
+    const side = (o.w - (o.door ?? 0.55)) / 2;
+    for (const s of [-1, 1])
+      b.box(side - 0.08, 0.16, 0.03, red, { x: o.x + s * (o.w / 2 - side / 2), y: y + 0.14, z: o.z + o.d / 2 + 0.012 });
+  } else {
+    // Bare mud leaves the cane rails showing.
+    for (const ry of [0.35, 0.8])
+      for (const s of [-1, 1]) b.box(0.03, 0.045, o.d, c.cane, { x: o.x + s * (o.w / 2 + 0.015), y: y + ry, z: o.z });
+  }
+  caralMatRoof(b, o.w + 0.06, o.d + 0.06, y + o.h + 0.06, o.x, o.z);
+}
+
+/**
+ * The first dwelling: one room of cane daubed with mud under a mat roof, with its hearth outside. Walls of posts and
+ * interwoven caña brava coated in mud are documented for Caral's early period (Shady 2006).
+ */
+function buildCaralQuinchaHouse(b: Builder, size: number): void {
+  const c = caralQuincha(b);
+  const { earth, stone } = caralColors(b);
+  const w = size * 1.5;
+  const d = size * 1.05;
+  const z = -size * 0.25;
+  b.box(size * 1.85, 0.05, size * 1.6, mixHex(earth, '#e2d4b4', 0.75), { y: 0.025 });
+  caralQuinchaRoom(b, { x: 0, z, w, d, h: 1.15 });
+  const front = z + d / 2;
+  b.box(w * 0.6, 0.04, 0.7, c.mat, { x: -w * 0.18, y: 1.08, z: front + 0.36, rx: 0.12 });
+  for (const s of [-1, 1])
+    b.cyl(0.03, 0.04, 1.0, 6, c.wood, { x: -w * 0.18 + s * w * 0.26, y: 0.55, z: front + 0.66, tex: 'wood' });
+  domesticHearth(b, w * 0.36, front + 0.5, stone, 0.05, 0.2);
+  caralGourd(b, -w * 0.3, 0.05, front + 0.3, 0.15);
+  caralGourd(b, -w * 0.06, 0.05, front + 0.36, 0.12, true);
+  b.group.name = 'caral_quincha';
+}
+
+/**
+ * Two dwellings wall to wall, plastered and painted: the coat of clay and the paint are documented, the red band
+ * and the plan are representative.
+ */
+function buildCaralPaintedHouses(b: Builder, size: number): void {
+  const c = caralQuincha(b);
+  const { earth, stone } = caralColors(b);
+  const w = size * 1.02;
+  const d = size * 1.1;
+  const z = -size * 0.28;
+  const front = z + d / 2;
+  b.box(size * 2.2, 0.06, size * 1.75, mixHex(earth, '#e2d4b4', 0.75), { y: 0.03 });
+  for (const s of [-1, 1]) {
+    caralQuinchaRoom(b, { x: (s * w) / 2 + s * 0.04, z, w, d, h: s < 0 ? 1.3 : 1.18, paint: true });
+    domesticHearth(b, s * w * 0.72, front + 0.62, stone, 0.05, 0.18);
+    caralGourd(b, s * w * 0.3, 0.06, front + 0.3, 0.13, s > 0);
+  }
+  // Cotton drying on a mat, and the low cane fence between the two yards.
+  b.box(0.7, 0.03, 0.5, c.mat, { x: 0.42, y: 0.075, z: front + 0.8 });
+  for (let i = 0; i < 4; i++)
+    b.cyl(0.07, 0.09, 0.1, 6, '#f1ece0', {
+      x: 0.24 + (i % 2) * 0.32,
+      y: 0.13,
+      z: front + 0.7 + Math.floor(i / 2) * 0.2,
+    });
+  b.box(0.05, 0.42, 0.9, c.cane, { x: 0, y: 0.26, z: front + 0.5 });
+  b.group.name = 'caral_painted_houses';
+}
+
+/**
+ * The rebuilt compound: a low stone platform over the buried rooms, a stair, and three painted dwellings round a
+ * small court on top. Miraya's residential subgroup C1 grew this way (Shady et al. 2016); the plan is representative.
+ */
+function buildCaralPlatformHouses(b: Builder, size: number): void {
+  const c = caralQuincha(b);
+  const { stone, earth, red } = caralColors(b);
+  const w = size * 2.3;
+  const d = size * 1.95;
+  const top = 0.5;
+  // Two builds of the platform: the wider one uses larger stones, as in the last enlargement of the subgroup.
+  b.box(w, top - 0.04, d, mixHex(stone, '#9d907a', 0.35), { y: (top - 0.04) / 2, tex: 'fieldstone' });
+  b.box(w - 0.24, 0.06, d - 0.24, mixHex(earth, '#e6d8b8', 0.6), { y: top - 0.02 });
+  for (let i = 0; i < 3; i++)
+    b.box(0.95, top * (1 - i / 3), 0.2, mixHex(stone, '#cfc4ad', 0.4), {
+      y: (top * (1 - i / 3)) / 2,
+      z: d / 2 + 0.1 + i * 0.2,
+      tex: 'fieldstone',
+    });
+  const rw = size * 0.86;
+  caralQuinchaRoom(b, { x: 0, z: -d * 0.23, w: rw * 1.05, d: d * 0.46, h: 1.38, y: top, paint: true });
+  for (const s of [-1, 1])
+    caralQuinchaRoom(b, { x: s * w * 0.335, z: -d * 0.12, w: rw * 0.8, d: d * 0.62, h: 1.15, y: top, paint: true });
+  // The dwelling's own small hearth, in the open court.
+  b.cyl(0.24, 0.26, 0.1, 12, c.white, { y: top + 0.05, z: d * 0.22, tex: 'stone' });
+  b.cyl(0.15, 0.15, 0.04, 10, '#2f2721', { y: top + 0.11, z: d * 0.22 });
+  b.box(w * 0.3, 0.05, 0.03, red, { x: -w * 0.33, y: top - 0.12, z: d / 2 + 0.015 });
+  b.box(w * 0.3, 0.05, 0.03, red, { x: w * 0.33, y: top - 0.12, z: d / 2 + 0.015 });
+  caralGourd(b, -w * 0.36, top, d * 0.34, 0.16);
+  caralGourd(b, -w * 0.24, top, d * 0.38, 0.13, true);
+  caralGourd(b, w * 0.36, top, d * 0.36, 0.15);
+  b.group.name = 'caral_platform_houses';
+}
+
+/**
+ * The textile yard: spinners' mats under a ramada, raw cotton in heaps and the warps hung from a pole, where the
+ * weft is twined by hand. Twined cloth, spindle whorls and needles are documented; a separate workshop is the game's.
+ */
+function buildCaralTextileYard(b: Builder, size: number): void {
+  const c = caralQuincha(b);
+  const { earth, red, yellow } = caralColors(b);
+  const w = size * 1.9;
+  const d = size * 1.6;
+  const base = 0.06;
+  const cotton = ['#f1ece0', '#d9c4a0', '#a97f55'];
+  b.box(w + 0.1, base, d + 0.1, mixHex(earth, '#e2d4b4', 0.75), { y: base / 2 });
+  caralQuinchaRoom(b, { x: -w * 0.29, z: -d * 0.2, w: w * 0.38, d: d * 0.52, h: 1.2, y: base });
+  // The ramada.
+  const rx = w * 0.2;
+  const rz = -d * 0.16;
+  for (const sx of [-1, 1])
+    for (const sz of [-1, 1])
+      b.cyl(0.045, 0.055, 1.45, 6, c.wood, {
+        x: rx + sx * w * 0.25,
+        y: base + 0.72,
+        z: rz + sz * d * 0.27,
+        tex: 'wood',
+      });
+  caralMatRoof(b, w * 0.56, d * 0.62, base + 1.45, rx, rz);
+  // Hanging warps, the twined cloth growing from the top.
+  const frame = rz + d * 0.14;
+  b.cyl(0.03, 0.03, w * 0.46, 6, c.wood, { x: rx, y: base + 1.15, z: frame, rz: Math.PI / 2, tex: 'wood' });
+  for (let i = 0; i < 9; i++)
+    b.box(0.018, 0.95, 0.018, cotton[0], { x: rx - w * 0.18 + (i * w * 0.36) / 8, y: base + 0.67, z: frame });
+  b.box(w * 0.37, 0.4, 0.03, cotton[1], { x: rx, y: base + 0.94, z: frame, tex: 'cloth' });
+  b.box(w * 0.37, 0.05, 0.036, red, { x: rx, y: base + 0.98, z: frame });
+  b.box(w * 0.37, 0.05, 0.036, yellow, { x: rx, y: base + 0.86, z: frame });
+  // Cotton in its natural colours, spindles in a gourd and a finished net on its pole.
+  cotton.forEach((color, i) => {
+    b.cyl(0.05, 0.26, 0.26, 8, color, { x: -w * 0.34 + i * 0.52, y: base + 0.13, z: d * 0.3 });
+  });
+  caralGourd(b, w * 0.34, base, d * 0.12, 0.15);
+  for (let i = 0; i < 3; i++)
+    b.cyl(0.012, 0.012, 0.42, 5, c.wood, {
+      x: w * 0.34 + (i - 1) * 0.05,
+      y: base + 0.3,
+      z: d * 0.12,
+      rz: (i - 1) * 0.25,
+    });
+  b.box(w * 0.3, 0.05, 0.55, c.mat, { x: w * 0.25, y: base + 0.03, z: d * 0.36 });
+  b.group.name = 'caral_textile_yard';
+}
+
+/**
+ * The bead workshop: three square rooms in a row with small sealed pits in their floors, knapping waste and stone
+ * and bone tools, as excavated at the east end of the lower half (Shady 2006). It stands open so the work shows.
+ */
+function buildCaralBeadWorkshop(b: Builder, size: number): void {
+  const c = caralQuincha(b);
+  const { earth, stone, dark } = caralColors(b);
+  const room = size * 0.72;
+  const d = size * 1.0;
+  const base = 0.08;
+  const beads = ['#3f9a86', '#e6e2da', '#c8643a'];
+  b.box(room * 3 + 0.5, base, d + 1.1, mixHex(earth, '#e2d4b4', 0.75), { y: base / 2 });
+  for (let i = 0; i < 3; i++) {
+    const x = (i - 1) * room;
+    domesticWalls(b, room, d, i === 1 ? 0.95 : 0.8, 0.1, c.white, undefined, { x, y: base, z: -0.2, door: 0.5 });
+    // Pits in the floor, capped with clay but for one that shows its beads.
+    for (let k = 0; k < 3; k++) {
+      const px = x + (k - 1) * room * 0.24;
+      const pz = -0.2 - d * 0.22 + (k % 2) * 0.24;
+      b.cyl(0.1, 0.1, 0.02, 9, k === i ? dark : mixHex(earth, '#a98d62', 0.6), { x: px, y: base + 0.015, z: pz });
+      if (k === i)
+        for (let n = 0; n < 4; n++)
+          b.sphere(0.03, beads[(n + i) % 3], {
+            x: px + ((n % 2) - 0.5) * 0.08,
+            y: base + 0.04,
+            z: pz + (n - 1.5) * 0.035,
+          });
+    }
+  }
+  // A mat roof over the back of the middle room, the only shade.
+  caralMatRoof(b, room, d * 0.5, base + 1.02, 0, -0.2 - d * 0.25);
+  // The work outside: an anvil stone, hammerstones, raw chrysocolla and Spondylus, and a string of beads on a mat.
+  const z = d / 2 + 0.2;
+  b.box(1.1, 0.03, 0.55, c.mat, { x: -room * 0.7, y: base + 0.02, z });
+  for (let n = 0; n < 9; n++) {
+    const a = (n / 8) * Math.PI;
+    b.sphere(0.04, beads[n % 3], {
+      x: -room * 0.7 + Math.cos(a) * 0.32,
+      y: base + 0.07,
+      z: z - 0.1 + Math.sin(a) * 0.18,
+    });
+  }
+  b.box(0.4, 0.2, 0.32, stone, { x: room * 0.35, y: base + 0.1, z, tex: 'fieldstone' });
+  b.cyl(0.07, 0.08, 0.1, 7, dark, { x: room * 0.35, y: base + 0.25, z });
+  for (let n = 0; n < 4; n++)
+    b.box(0.12, 0.09, 0.1, beads[n % 3], {
+      x: room * 0.95 + (n % 2) * 0.16,
+      y: base + 0.05,
+      z: z - 0.1 + (n >> 1) * 0.18,
+      ry: n,
+    });
+  caralGourd(b, room * 1.35, base, z, 0.13);
+  b.group.name = 'caral_bead_workshop';
+}
+
 // ---------------------------------------------------------------------------
 // Player-built economy buildings of Chavín, Moche and Wari. Like Caral's, each culture gets the domestic
 // language of its own record instead of the generic stepped-platform structure: Chavín's fieldstone rooms
@@ -5485,6 +5739,14 @@ function buildCivDomestic(b: Builder, type: string): boolean {
                     : null;
   if (!role) return false;
   switch (b.civId) {
+    case CivId.CARAL:
+      if (type === 'house_caral_quincha') buildCaralQuinchaHouse(b, 1.8);
+      else if (type === 'house_caral_painted') buildCaralPaintedHouses(b, 1.8);
+      else if (type === 'house_caral_platform') buildCaralPlatformHouses(b, 1.8);
+      else if (role === 'sawmill') buildCaralTextileYard(b, 1.9);
+      else if (role === 'smelter') buildCaralBeadWorkshop(b, 1.9);
+      else return false;
+      return true;
     case CivId.CHAVIN:
       if (role === 'center') buildChavinCenter(b, 3.6);
       else if (role === 'house') buildChavinHouse(b, 1.8);

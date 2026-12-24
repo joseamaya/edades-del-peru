@@ -121,6 +121,9 @@ async function snapshots(page: Page): Promise<Snapshots> {
     await render();
     const initial = read();
 
+    // The opening lines are read first: skip them so the measured one is on screen.
+    const box = document.getElementById('ed-dialogue') as HTMLElement;
+    while (box.classList.contains('show')) box.click();
     g.mission.triggerDialogue(
       'Voz del valle: —La obra no puede parar; defiende la chacra mientras llega la comida del depósito comunal.',
       600,
@@ -309,9 +312,11 @@ for (const { width, height, missions } of RESOLUTIONS) {
         const dock = snap.dialogue['ed-dialogue'];
         const minimap = snap.dialogue['ed-minimap-wrap'];
         const command = snap.dialogue['ed-bottom'];
+        if (dock) {
+          expect(Math.abs(dock.x + dock.w / 2 - width / 2), 'dialogue in the middle').toBeLessThan(2);
+        }
         if (dock && minimap) {
-          expect(dock.x, 'dialogue dock on the left').toBeLessThan(200);
-          expect(dock.y + dock.h, 'dialogue above the minimap').toBeLessThanOrEqual(minimap.y + 1);
+          expect(dock.x, 'dialogue clear of the minimap').toBeGreaterThanOrEqual(minimap.x + minimap.w);
         }
         if (dock && command) {
           expect(dock.y + dock.h, 'dialogue above the command bar').toBeLessThanOrEqual(command.y + 1);
@@ -422,7 +427,8 @@ test.describe('objectives at 1280x720', () => {
     page.evaluate(async () => {
       const g = (window as unknown as { game: any }).game as any;
       g.loop.stop();
-      document.getElementById('ed-dialogue')?.classList.remove('show');
+      const box = document.getElementById('ed-dialogue') as HTMLElement;
+      while (box.classList.contains('show')) box.click();
       const active = new Set(['a1_valle', 'a3_acopio', 'obj_asamblea']);
       for (const o of g.mission.def.objectives as { id: string; title: string }[]) {
         // Later acts are still pending, not archived as finished; Act I/II are done.
@@ -461,7 +467,8 @@ test.describe('objectives at 1280x720', () => {
           text: el.textContent ?? '',
           top: r.top,
           bottom: r.bottom,
-          inside: r.top >= cr.top - 0.5 && r.bottom <= cr.bottom + 0.5,
+          // The list ignores an overflow of one whole pixel, up to 1.5 before rounding.
+          inside: r.top >= cr.top - 1.5 && r.bottom <= cr.bottom + 1.5,
         };
       });
       return {
@@ -473,7 +480,7 @@ test.describe('objectives at 1280x720', () => {
         bar: { top: br.top },
         scrollable: current.classList.contains('is-scrollable'),
         scrollbar: getComputedStyle(current).scrollbarWidth,
-        straddling: rows.filter((row) => row.top < cr.bottom - 0.5 && row.bottom > cr.bottom + 0.5).length,
+        straddling: rows.filter((row) => row.top < cr.bottom - 1.5 && row.bottom > cr.bottom + 1.5).length,
         overlap: pr.bottom > tr.top + 0.5 && pr.top < tr.bottom - 0.5,
       };
     });
@@ -488,7 +495,7 @@ test.describe('objectives at 1280x720', () => {
     await bootMission(page, 'm1_caral');
     const state = await act3State(page);
     expect(state.texts.join(' | ')).toContain('Remonta el río Supe');
-    expect(state.texts.join(' | ')).toContain('Reúne piedra, caña y fibra, y comida');
+    expect(state.texts.join(' | ')).toContain('Reúne piedra, madera y caña, y comida');
     expect(state.texts.join(' | ')).toContain('Convoca una asamblea comunal');
     expect(state.rows).toHaveLength(3);
     // The panel hugs its content and never reaches the command bar or the tutorial.

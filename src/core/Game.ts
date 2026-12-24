@@ -1,3 +1,4 @@
+import { buildingObstacle } from '../model/defs/buildingFootprints';
 import type { CaralReedBed, ReedSpecies } from '../model/defs/caralValley';
 import type { ModelSpec } from '../model/defs/units';
 import * as THREE from 'three';
@@ -82,7 +83,7 @@ import {
   GatherAnchor,
   Team,
   RESOURCE_KEYS,
-  ResourceKind,
+  HarvestSource,
   type ResourceKey,
   type MapType,
 } from '../core/types';
@@ -123,9 +124,10 @@ import { farmYieldMultiplier, nearbyCanal } from '../model/defs/farmYield';
 import { CARAL_STRETCH, getAuthoredSite, isLatePeriod, type AuthoredSiteDef } from '../model/defs/sites';
 import { detectSoftwareRenderer, gpuRendererName, suggestedQuality } from '../util/gpu';
 import { ERA_DEFS } from '../model/defs/eras';
-import { BUILDING_DEFS, BUILDING_INFO, getBuildingStats } from '../model/defs/buildings';
+import { BUILDING_DEFS, BUILDING_INFO, getBuildingStats, type BuildingStats } from '../model/defs/buildings';
 import {
   getUnitStats,
+  type UnitStats,
   unitAvailableToCiv,
   unitDisplayDescription,
   unitDisplayName,
@@ -478,7 +480,7 @@ export class Game {
   }
   readonly matchStats = new MatchStatsCollector();
   /** Monotonic harvest ledger per player and node kind (see `MatchState.harvested`). */
-  get harvested(): Map<number, Map<ResourceKind, number>> {
+  get harvested(): Map<number, Map<HarvestSource, number>> {
     return this.match.harvested;
   }
   get markets(): MarketState[] {
@@ -879,6 +881,8 @@ export class Game {
               tilt: false,
               sink: 0.1,
               sway: 0.05,
+              // A brake is six clumps at life size, side by side.
+              stand: { count: 6, spread: 1.9 },
             },
           );
           this.reeds[species] = mgr;
@@ -1211,7 +1215,7 @@ export class Game {
       this.pathfinder.addGate(gate);
       return;
     }
-    const handle = { x: b.pos.x, z: b.pos.z, radius: stats.size * 0.6 };
+    const handle = buildingObstacle(b.kind, b.era, this.players[b.owner]?.civ, b.pos.x, b.pos.z);
     this.obstacleHandles.set(b.id, handle);
     this.pathfinder.addObstacle(handle);
   }
@@ -1476,8 +1480,12 @@ export class Game {
       this.camera.flyTo(c.x, c.z, this.siteDef.cameraHeight, INTRO_CAMERA.seconds);
       return;
     }
+    const seat = this.siteDef?.openingSeat;
     const city = this.siteFocus ?? this.setpiecePlan?.upper;
-    if (city) {
+    if (seat?.from) {
+      this.camera.moveTo(seat.from.x, seat.from.z, true);
+      this.camera.setHeight(seat.from.height);
+    } else if (city) {
       this.camera.moveTo(city.x, city.z, true);
       this.camera.setHeight(INTRO_CAMERA.fromHeight + 12);
     } else {
@@ -1486,7 +1494,6 @@ export class Game {
     }
     // The flight lands on the army, not on a landmark or the enemy side of the map.
     const framing = this.world.seatFraming(c.x, c.z);
-    const seat = this.siteDef?.openingSeat;
     this.camera.flyTo(
       framing.x,
       framing.z,
@@ -2329,12 +2336,12 @@ export class Game {
   }
 
   /** Record a harvest into the monotonic ledger (see `harvested`). */
-  recordHarvest(owner: number, kind: ResourceKind, amount: number): void {
+  recordHarvest(owner: number, kind: HarvestSource, amount: number): void {
     this.match.recordHarvest(owner, kind, amount);
   }
 
   /** Total amount of one node kind harvested by a player. */
-  harvestedBy(owner: number, kind: ResourceKind): number {
+  harvestedBy(owner: number, kind: HarvestSource): number {
     return this.match.harvestedBy(owner, kind);
   }
 
@@ -2361,10 +2368,24 @@ export class Game {
     this.executeCommand({ kind: 'order', unitIds: [u.id], order, clear });
   }
 
+  /** A building's figures for the player, with the price this mission gives it. */
+  playerBuildingStats(kind: BuildingKind): BuildingStats {
+    const stats = getBuildingStats(kind, this.players[0].era);
+    const cost = this.mission?.def.buildingCosts?.[kind];
+    return cost ? { ...stats, cost: { ...ZERO_RESOURCES, ...cost } } : stats;
+  }
+
+  /** A unit's figures for the player, with the price this mission gives it. */
+  playerUnitStats(kind: UnitKind, era: Era): UnitStats {
+    const stats = getUnitStats(kind, era);
+    const cost = this.mission?.def.unitCosts?.[kind];
+    return cost ? { ...stats, cost: { ...ZERO_RESOURCES, ...cost } } : stats;
+  }
+
   /** Spend and create a building for player 0 (worker assignment is a separate order). */
   private placeBuilding(kind: BuildingKind, x: number, z: number): Building | null {
     if (!this.canBuildKind(kind)) return null;
-    const stats = getBuildingStats(kind, this.players[0].era);
+    const stats = this.playerBuildingStats(kind);
     if (!this.canPlace(x, z, stats.size, kind)) return null;
     if (!this.spendResource(0, stats.cost)) return null;
     const b = new Building(kind, 0, this.players[0].era);
@@ -2535,7 +2556,7 @@ export class Game {
     const allowed = this.mission?.def.allowedUnits;
     if (allowed && !allowed.includes(unit)) return false;
     if (!unitAvailableToCiv(unit, this.players[0]?.civ)) return false;
-    const stats = getUnitStats(unit, b.era);
+    const stats = this.playerUnitStats(unit, b.era);
     const p = this.players[0];
     if (p.populationUsed + stats.population > p.populationCap) return false;
     if (!this.spendResource(0, stats.cost)) return false;
@@ -3113,7 +3134,7 @@ export class Game {
     if (!b || b.owner !== 0) return;
     const item = b.productionQueue[index];
     if (!item) return;
-    const stats = getUnitStats(item.unit, b.era);
+    const stats = b.owner === 0 ? this.playerUnitStats(item.unit, b.era) : getUnitStats(item.unit, b.era);
     b.productionQueue.splice(index, 1);
     this.addResource(b.owner, { ...ZERO_RESOURCES, ...stats.cost });
     this.hud?.showToast('Entrenamiento cancelado', 'info');

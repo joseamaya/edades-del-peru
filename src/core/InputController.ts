@@ -1,3 +1,4 @@
+import type { TreeVariant } from '../model/defs/profiles';
 import type { ReedSpecies } from '../model/defs/caralValley';
 import type { Game } from './Game';
 import type { CrewLabel } from '../rendering/SiteCrew';
@@ -45,6 +46,14 @@ const REED_INFO: Record<ReedSpecies, { name: string; icon: string }> = {
   cana_brava: { name: 'Cañaveral de caña brava', icon: '🎋' },
   carrizo: { name: 'Carrizal', icon: '🎋' },
   totora: { name: 'Totoral', icon: '🌾' },
+};
+
+/** Trees whose species is known by name; the generic shapes stay «Árbol». */
+const TREE_NAMES: Partial<Record<TreeVariant, string>> = {
+  algarrobo: 'Algarrobo',
+  molle: 'Molle',
+  sauce: 'Sauce',
+  pacay: 'Pacay',
 };
 
 const WALL_SEGMENT_SPACING = 2;
@@ -357,10 +366,12 @@ export class InputController {
       const node = picked.resource;
       const ni = node.reed ? REED_INFO[node.reed] : NODE_INFO[node.kind];
       const label = this.game.missionDef?.resourceNames?.[node.resource];
+      const plant = node.kind === 'tree';
       const cannotGather = this.game.selectedUnits.length > 0 && !this.hasSelectedWorker();
       return {
-        icon: label ? this.game.resourceInfo(node.resource).icon : ni.icon,
-        title: label ?? ni.name,
+        // A plant keeps its own name (a cane brake, a tree); what it yields goes in the detail.
+        icon: label && !plant ? this.game.resourceInfo(node.resource).icon : ni.icon,
+        title: plant ? (!node.reed && TREE_NAMES[node.nodeView?.species ?? 'broad']) || ni.name : (label ?? ni.name),
         detalle:
           `${Math.ceil(node.amount)} ${this.game.resourceInfo(node.resource).name}` +
           (cannotGather ? ` · ${t('hud.toast.noGather')}` : ''),
@@ -881,7 +892,7 @@ export class InputController {
       this.game.hud.showToast('Selecciona obreros para construir', 'warning');
       return;
     }
-    const stats = getBuildingStats(kind, this.game.players[0].era);
+    const stats = this.game.playerBuildingStats(kind);
     if (!this.game.canAfford(0, stats.cost)) {
       this.game.hud.showToast(t('hud.toast.insufficientResources'), 'error');
       return;
@@ -898,7 +909,7 @@ export class InputController {
 
   updatePlacementGhost(x: number, z: number): void {
     if (!this.placingBuilding) return;
-    const stats = getBuildingStats(this.placingBuilding.kind, this.game.players[0].era);
+    const stats = this.game.playerBuildingStats(this.placingBuilding.kind);
     const foot = stats.size;
     const y = this.game.terrain.getHeight(x, z);
     const valid = this.game.canPlace(x, z, foot, this.placingBuilding.kind) && this.game.canAfford(0, stats.cost);
@@ -924,7 +935,10 @@ export class InputController {
     // A residential sector of the site (Caral's dwellings are the player's) lets houses through the keepout, and
     // the sacred-fire altars the residences had; the monuments' own blockers below still apply.
     const housing =
-      (kind === BuildingKind.HOUSE || kind === BuildingKind.FIRE_ALTAR) &&
+      (kind === BuildingKind.HOUSE ||
+        kind === BuildingKind.FIRE_ALTAR ||
+        // A living city's workshops stand among its dwellings.
+        !!this.game.mission?.def.city?.workshops.some((w) => w.building === kind)) &&
       (this.game.missionLayout?.site?.houseZones ?? []).some((rect) =>
         insideTerrainRect({ x: rect.x * size, z: rect.z * size, rx: rect.rx * size, rz: rect.rz * size }, x, z, 0),
       );
@@ -959,7 +973,7 @@ export class InputController {
    * replacing them, so a wall line is raised segment after segment rather than only its last one.
    */
   private placeAndOrder(kind: BuildingKind, x: number, z: number, queue = false): Building | null {
-    const stats = getBuildingStats(kind, this.game.players[0].era);
+    const stats = this.game.playerBuildingStats(kind);
     if (!this.game.canPlace(x, z, stats.size, kind)) return null;
     const b = this.commandPlace(kind, x, z);
     if (!b) {

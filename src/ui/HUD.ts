@@ -20,7 +20,6 @@ import { getBuildingCard } from '../model/defs/buildingCards';
 import {
   UNIT_ARCHETYPES,
   UNIT_CLASS_LABEL,
-  getUnitStats,
   unitClassFor,
   unitAvailableToCiv,
   unitDisplayIcon,
@@ -60,8 +59,16 @@ import { renderBriefing } from './MissionBriefing';
 import { decorateTitleScreen, renderCampaignPath, renderMainMenu } from './SeriesMenu';
 import { publicAsset } from '../util/publicAsset';
 import type { CityWorkshopState } from '../campaign/City';
+import type { HomeNeed } from '../campaign/CityHomes';
 import { CITY_PANEL_CSS, CityPanel } from './CityPanel';
-import type { MissionDef, ObjectiveDef, ObjectiveKind, ObjectiveProgress, ObjState } from '../campaign/types';
+import type {
+  MissionDef,
+  ObjectiveDef,
+  ObjectiveKind,
+  ObjectiveProgress,
+  ObjState,
+  TutorialAdvisor,
+} from '../campaign/types';
 import { isGoodShort, seatStartsWithBase } from '../campaign/types';
 import {
   COMMANDERS,
@@ -97,6 +104,7 @@ import {
   normalizeKeymap,
   type HotkeyAction,
 } from '../core/hotkeys';
+import { DialogueQueue } from './dialogueQueue';
 import { ACT_TITLE, splitGoalTitle } from './objectiveTitle';
 
 const ACT_ORDER = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'].map((n) => `Acto ${n}`);
@@ -155,10 +163,13 @@ function objectiveIcon(kind: ObjectiveKind): string {
   }
 }
 
-/** The medallion of an advisor that is a voice, not a commander (Caral's «Voz del valle»). */
+/** The medallion of an advisor that is a voice, not a commander (Chavín's «Voz de la comunidad»). */
 const SUN_MEDALLION = svg(
   '<circle cx="8" cy="8" r="3"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4"/>',
 ).replace('<svg', '<svg class="sun"');
+
+/** The medallion of the panel that explains the controls: a pointer, not a voice. */
+const GUIDE_MEDALLION = svg('<path d="M4 1.8v11l2.9-2.7 1.9 4.1 2-.9-1.9-4h4z"/>').replace('<svg', '<svg class="sun"');
 
 /** Briefings with this many named characters switch to the compact cast grid. */
 const CAST_LAYOUT_MIN = 5;
@@ -731,7 +742,12 @@ const CSS = /* css */ `${CITY_PANEL_CSS}
   #ed-obj-banner.failed .k { color: #ff9c8a; }
   #ed-obj-banner.show { animation: obj-banner 3.6s ease both; }
   @keyframes obj-banner { 0% { opacity: 0; transform: translate(-50%, -12px) scale(.96); } 9% { opacity: 1; transform: translate(-50%, 0) scale(1); } 85% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, -6px); } }
-  @media (prefers-reduced-motion: reduce) { #ed-obj-banner.show { animation: obj-banner-still 3.6s step-end both; } }
+  /* A new act: the same plaque, larger and up for longer. */
+  #ed-obj-banner.act { padding: 16px 44px 18px; border-color: #f3d88f; }
+  #ed-obj-banner.act .k { font-size: 12.5px; color: #f3d88f; }
+  #ed-obj-banner.act .t { font-size: clamp(24px, 2.4vw, 32px); }
+  #ed-obj-banner.act.show { animation-duration: 5.5s; }
+  @media (prefers-reduced-motion: reduce) { #ed-obj-banner.show { animation: obj-banner-still 3.6s step-end both; } #ed-obj-banner.act.show { animation-duration: 5.5s; } }
   @keyframes obj-banner-still { 0% { opacity: 1; transform: translateX(-50%); } 100% { opacity: 0; } }
 
   /* The tutorial as an advisor: a bronze plaque with the advisor's medallion and the step's pips. */
@@ -756,13 +772,15 @@ const CSS = /* css */ `${CITY_PANEL_CSS}
   #ed-tutorial .tut-actions:empty { display: none; }
   #ed-tutorial .tut-actions .ed-ghostbtn { padding: 3px 8px; font-size: 10.5px; border-color: rgba(232,195,106,.3); color: #cdbf9c; background: transparent; }
 
-  /* Dialogue dock: left, above the minimap, so a long mission line never covers the party. */
-  #ed-dialogue { position: absolute; left: var(--bar-gap); bottom: max(calc(var(--minimap-size) + 2 * var(--bar-gap)), calc(var(--ed-command-bar-h, 0px) + 2 * var(--bar-gap))); width: min(440px, 38vw); background: rgba(12,14,18,0.94); border: 1px solid var(--line); border-left: 3px solid var(--gold); border-radius: 4px; padding: 10px 14px; opacity: 0; pointer-events: none; transition: opacity 0.25s ease; background-image: var(--weave); background-repeat: repeat-x; background-position: top; }
-  #ed-dialogue.show { opacity: 1; }
-  #ed-dialogue .who { font-size: 11px; letter-spacing: 1px; color: var(--gold); font-weight: 700; margin-bottom: 3px; }
-  #ed-dialogue .txt { font-size: 13px; color: var(--text); line-height: 1.4; }
-  #ed-dialogue { display: flex; align-items: center; gap: 10px; }
-  #ed-dialogue .body { min-width: 0; }
+  /* Dialogue: bottom centre, above the command bar, clear of the minimap and the right-hand column. */
+  #ed-dialogue { position: absolute; left: 50%; transform: translate(-50%, 8px); z-index: 42; bottom: calc(var(--ed-command-bar-h, 0px) + 2 * var(--bar-gap)); width: max(280px, min(600px, calc(100vw - 660px))); padding: 12px 16px; border: 1px solid rgba(232,195,106,.6); border-radius: 3px; visibility: hidden; opacity: 0; cursor: pointer; transition: opacity .25s ease, transform .25s ease, visibility 0s .25s;
+    background: linear-gradient(180deg, rgba(36,28,16,.96), rgba(12,10,7,.96)); box-shadow: inset 0 0 0 3px rgba(8,7,5,.9), inset 0 0 0 4px rgba(232,195,106,.26), 0 14px 40px rgba(0,0,0,.6); }
+  #ed-dialogue.show { visibility: visible; opacity: 1; transform: translate(-50%, 0); pointer-events: auto; transition-delay: 0s; }
+  #ed-dialogue .who { font: 700 14px Georgia, serif; letter-spacing: .5px; color: var(--gold); margin-bottom: 4px; }
+  #ed-dialogue .txt { font-size: 14.5px; color: #f2ead6; line-height: 1.45; }
+  #ed-dialogue { display: flex; align-items: center; gap: 12px; }
+  #ed-dialogue .body { flex: 1; min-width: 0; }
+  #ed-dialogue .next { flex: 0 0 auto; align-self: flex-end; margin: 0; padding: 4px 10px; font-size: 11.5px; }
   #ed-dialogue .pic:empty { display: none; }
 
   /* Hover tooltip and selection rectangle */
@@ -800,9 +818,9 @@ const CSS = /* css */ `${CITY_PANEL_CSS}
     #ed-tutorial { padding: 14px 18px; }
     #ed-tutorial .tut-head { font-size: 12px; }
     #ed-tutorial .tut-step { font-size: 16px; }
-    #ed-dialogue { width: min(540px, 38vw); padding: 12px 18px; }
-    #ed-dialogue .who { font-size: 13px; }
-    #ed-dialogue .txt { font-size: 15px; }
+    #ed-dialogue { width: min(720px, calc(100vw - 800px)); padding: 14px 20px; }
+    #ed-dialogue .who { font-size: 16px; }
+    #ed-dialogue .txt { font-size: 17px; }
     #ed-bottom { max-width: 1500px; }
     #ed-bottom-header { font-size: 14px; padding: 4px 14px; }
     #ed-desc { flex-basis: 320px; max-height: 160px; font-size: 14px; }
@@ -876,7 +894,7 @@ export class HUD {
   private cityPanel!: CityPanel;
   private objPanelEl!: HTMLElement;
   private objBannerEl!: HTMLElement;
-  private objBannerQueue: { kind: 'new' | 'completed' | 'failed'; title: string }[] = [];
+  private objBannerQueue: { kind: 'new' | 'completed' | 'failed' | 'act'; title: string; kicker?: string }[] = [];
   private objBannerBusy = false;
   /** When each goal was first seen met, so it lingers ticked in the current list before archiving. */
   private objDoneAt = new Map<string, number>();
@@ -888,7 +906,7 @@ export class HUD {
   /** The campaign-only folded-shortcuts default is applied when the mission first exists. */
   private helpDefaultApplied = false;
   private dialogueEl!: HTMLElement;
-  private dialogueTimer = 0;
+  private dialogue = new DialogueQueue();
   private hoverEl!: HTMLElement;
   private selBoxEl!: HTMLElement;
   private damage!: DamageNumbers;
@@ -1321,7 +1339,7 @@ export class HUD {
     if (!next) return;
     this.objBannerBusy = true;
     const act = ACT_TITLE.exec(next.title)?.[1];
-    const label = t(`hud.objective.banner.${next.kind}`);
+    const label = next.kind === 'act' ? (next.kicker ?? '') : t(`hud.objective.banner.${next.kind}`);
     this.objBannerEl.className = next.kind;
     (this.objBannerEl.querySelector('.k') as HTMLElement).textContent = act ? `${label} · ${act}` : label;
     (this.objBannerEl.querySelector('.t') as HTMLElement).textContent = splitGoalTitle(next.title).goal;
@@ -1347,6 +1365,8 @@ export class HUD {
     this.objListEl = this.el('div', 'obj-list', this.objPanelEl);
     // The active list is rebuilt on every refresh, so listen on the stable container (capture).
     this.objListEl.addEventListener('scroll', () => this.syncObjectivesFade(), true);
+    // Opening a fold changes how much the list holds: it must show that it scrolls.
+    this.objListEl.addEventListener('toggle', () => this.syncObjectivesScroll(), true);
     // A row click opens the goal, focuses its ring (one marker at a time) and takes the camera there.
     const focusRow = (row: HTMLElement): void => {
       const mis = this.game.mission;
@@ -1374,17 +1394,34 @@ export class HUD {
   private buildDialogue(): void {
     this.dialogueEl = this.el('div', '');
     this.dialogueEl.id = 'ed-dialogue';
-    this.dialogueEl.innerHTML = `<div class="pic"></div><div class="body"><div class="who"></div><div class="txt"></div></div>`;
+    this.dialogueEl.innerHTML = `<div class="pic"></div><div class="body"><div class="who"></div><div class="txt"></div></div><button type="button" class="ed-ghostbtn next"></button>`;
+    this.dialogueEl.setAttribute('role', 'status');
+    // The whole plaque skips, not only its button: one click anywhere on it reads the next line.
+    this.dialogueEl.addEventListener('click', () => {
+      this.dialogue.next();
+      this.renderDialogue();
+    });
   }
 
-  /** Character dialogue (commander/narrator) with auto-close. */
+  /** Character dialogue (commander/narrator): lines wait their turn, stay long enough to read and can be skipped. */
   showDialogue(name: string, text: string, duration = 5, portrait?: PortraitId): void {
+    this.dialogue.push({ name, text, duration, portrait });
+    this.renderDialogue();
+  }
+
+  private renderDialogue(): void {
+    const line = this.dialogue.current;
+    // The chapter card has the screen to itself: the lines wait behind it.
+    const visible = !!line && !this.isMissionCardOpen();
+    this.dialogueEl.classList.toggle('show', visible);
+    if (!visible) return;
     const pic = this.dialogueEl.querySelector('.pic') as HTMLElement;
-    pic.innerHTML = portrait ? portraitSvg(COMMANDERS[portrait], 44) : '';
-    this.dialogueEl.querySelector('.who')!.textContent = name;
-    this.dialogueEl.querySelector('.txt')!.textContent = text;
-    this.dialogueEl.classList.add('show');
-    this.dialogueTimer = duration;
+    pic.innerHTML = line.portrait ? portraitSvg(COMMANDERS[line.portrait as PortraitId], 44) : '';
+    this.dialogueEl.querySelector('.who')!.textContent = line.name;
+    this.dialogueEl.querySelector('.txt')!.textContent = line.text;
+    this.dialogueEl.querySelector('.next')!.textContent = t(
+      this.dialogue.waiting ? 'hud.dialogue.next' : 'hud.dialogue.close',
+    );
   }
 
   private buildTutorial(): void {
@@ -1396,18 +1433,16 @@ export class HUD {
   }
 
   /** Show/update the tutorial panel. `onSkip` adds the skip button. */
-  showTutorialStep(
-    text: string,
-    index: number,
-    total: number,
-    onSkip?: () => void,
-    advisor?: { name: string; portrait?: PortraitId },
-  ): void {
+  showTutorialStep(text: string, index: number, total: number, onSkip?: () => void, advisor?: TutorialAdvisor): void {
     this.tutorialStepEl.textContent = text;
     this.tutorialCountEl.textContent = t('hud.tutorial.step', { current: index + 1, total });
     // The advisor who speaks the steps: a commander's portrait, or the sun medallion for a voice.
     const pic = this.tutorialEl.querySelector('.tut-pic') as HTMLElement;
-    pic.innerHTML = advisor?.portrait ? portraitSvg(COMMANDERS[advisor.portrait], 34) : SUN_MEDALLION;
+    pic.innerHTML = advisor?.portrait
+      ? portraitSvg(COMMANDERS[advisor.portrait], 34)
+      : advisor?.guide
+        ? GUIDE_MEDALLION
+        : SUN_MEDALLION;
     (this.tutorialEl.querySelector('.tut-name') as HTMLElement).textContent = advisor?.name ?? '';
     (this.tutorialEl.querySelector('.tut-pips') as HTMLElement).innerHTML = Array.from(
       { length: total },
@@ -1612,13 +1647,16 @@ export class HUD {
     }
     const top = current.getBoundingClientRect().top;
     let whole = 0;
+    let cut = false;
     for (const row of current.querySelectorAll<HTMLElement>('.obj')) {
       const rect = row.getBoundingClientRect();
       const bottom = rect.bottom - top + current.scrollTop;
       if (bottom <= available + 0.5) whole = Math.max(whole, bottom);
+      else cut = true;
     }
-    // Stop half a pixel short of the next row so its padding cannot peek under the fade.
-    if (whole > 0) current.style.maxHeight = `${Math.max(0, whole - 0.5)}px`;
+    // Stop half a pixel short of the next row so its padding cannot peek under the fade. With every row whole
+    // only the space after the last one overflows: shortening the list would clip that row.
+    if (whole > 0 && cut) current.style.maxHeight = `${Math.max(0, whole - 0.5)}px`;
     current.classList.add('is-scrollable');
     this.syncObjectivesFade();
   }
@@ -2115,7 +2153,7 @@ export class HUD {
         this.showCampaignHub();
       });
     }
-    if (victory && this.game.mission?.city?.active) {
+    if (victory && this.game.mission?.city?.active && !this.game.mission.city.def.abandoned) {
       const stay = this.el('button', 'ed-ghostbtn', row);
       stay.textContent = t('hud.victory.stay');
       stay.dataset.stay = '';
@@ -2175,7 +2213,16 @@ export class HUD {
 
   /** Chapter card between the acts of one mission; the mission clock waits while it is open. */
   showActCard(kicker: string, title: string, text: string, image?: string): void {
+    this.dialogue.startAct();
     this.showChapterCard(kicker, title, text, false, image);
+  }
+
+  /** Name a new act on the plaque under the top bar while play goes on; the narrator tells it (`act.brief`). */
+  showActPlaque(kicker: string, title: string): void {
+    this.dialogue.startAct();
+    this.renderDialogue();
+    this.objBannerQueue.push({ kind: 'act', title, kicker });
+    this.nextObjectiveBanner();
   }
 
   /** A mission's narrated intro (per-beat backdrops), then `done` (the briefing). */
@@ -2257,9 +2304,11 @@ export class HUD {
       </div>
     `;
     this.missionCard = card;
+    this.renderDialogue();
     const dismiss = () => {
       card.remove();
       if (this.missionCard === card) this.missionCard = null;
+      this.renderDialogue();
     };
     card.tabIndex = 0;
     card.setAttribute('role', 'button');
@@ -2592,7 +2641,7 @@ export class HUD {
       const label = t('hud.heritage.barterButton', {
         amount: step,
         resource: this.game.resourceInfo(barter.resource).name.toLowerCase(),
-        back: barterLabel(barterReturn(barter.returns, 1)),
+        back: barterLabel(barterReturn(barter.returns, 1), barter.returnsName),
         trading: merchants.trading,
       });
       const progress = delivery ? ` · ${delivery.delivered}/${delivery.def.count ?? 0}` : '';
@@ -2825,7 +2874,6 @@ export class HUD {
    * to flip a card exactly when the stock crosses its cost.
    */
   private affordSignature(): string {
-    const era = this.game.players[0]?.era ?? Era.FORMATIVE;
     const units = this.game.getSelectedUnits();
     const building = this.game.getSelectedBuilding();
     const bit = (cost: Partial<Resources>): string => (this.canAfford(cost) ? '1' : '0');
@@ -2834,7 +2882,7 @@ export class HUD {
       key +=
         'w' +
         this.workerBuildKinds()
-          .map((kind) => bit(getBuildingStats(kind, era).cost))
+          .map((kind) => bit(this.game.playerBuildingStats(kind).cost))
           .join('');
     }
     if (building && building.owner === 0) {
@@ -2842,7 +2890,7 @@ export class HUD {
         key +=
           'c' +
           this.centreBuildKinds()
-            .map((kind) => bit(getBuildingStats(kind, era).cost))
+            .map((kind) => bit(this.game.playerBuildingStats(kind).cost))
             .join('');
       }
       if (building.isFarm && building.foodAmount <= 0) key += 'r' + bit(FARM_REPLANT_COST);
@@ -2875,7 +2923,7 @@ export class HUD {
   private homeDesc(b: Building): string {
     const home = this.game.mission?.city?.homes.stateOf(b);
     if (!home) return '';
-    const needs = home.checks.map((c) => `${c.ok ? '✓' : '✗'} ${t(`city.home.need.${c.need}`)}`).join(' · ');
+    const needs = home.checks.map((c) => `${c.ok ? '✓' : '✗'} ${this.homeNeedText(c.need)}`).join(' · ');
     const goal = home.next
       ? `${t('city.home.next', { name: home.next.name, count: home.next.families })} ${t('city.home.progress', { percent: Math.floor(home.progress * 10) * 10 })}`
       : t('city.home.finest');
@@ -2883,6 +2931,11 @@ export class HUD {
       `<br><b>${home.def.icon} ${home.def.name}</b> · ${t('city.home.lodges', { count: home.def.families })}` +
       `<br>${goal}<br>${needs}${home.failing ? `<br><span style="color:var(--red)">${t('city.home.failing')}</span>` : ''}`
     );
+  }
+
+  private homeNeedText(need: HomeNeed): string {
+    const words = need === 'household' ? this.game.mission?.city?.def.words?.household : undefined;
+    return words ? words.label.toLowerCase() : t(`city.home.need.${need}`);
   }
 
   private placementHint: HTMLElement | null = null;
@@ -2895,9 +2948,11 @@ export class HUD {
     const line = (ok: boolean, text: string) => `<div class="${ok ? 'ok' : 'no'}">${ok ? '✓' : '✗'} ${text}</div>`;
     const water = homes.nearWater(x, z);
     const workshop = homes.nearWorkshop(x, z);
+    const fire = homes.nearFire(x, z);
     const html =
       line(water, t(water ? 'city.home.site.water' : 'city.home.site.noWater')) +
-      line(workshop, t(workshop ? 'city.home.site.workshop' : 'city.home.site.noWorkshop'));
+      line(workshop, t(workshop ? 'city.home.site.workshop' : 'city.home.site.noWorkshop')) +
+      (homes.def.fireReach ? line(fire, t(fire ? 'city.home.site.fire' : 'city.home.site.noFire')) : '');
     if (this.placementHint.innerHTML !== html) this.placementHint.innerHTML = html;
     // On the other side of the cursor near the right and bottom edges.
     const { offsetWidth: w, offsetHeight: h } = this.placementHint;
@@ -3021,7 +3076,7 @@ export class HUD {
     }
     if (units.length > 0 && units.every((u) => u.kind === UnitKind.WORKER)) {
       for (const kind of this.workerBuildKinds()) {
-        const stats = getBuildingStats(kind, this.game.players[0].era);
+        const stats = this.game.playerBuildingStats(kind);
         const afford = this.canAfford(stats.cost);
         this.addCard(
           this.game.buildingIcon(kind),
@@ -3093,13 +3148,22 @@ export class HUD {
     if (order.kind === 'deliver') return t('hud.unit.task.delivering');
     if (order.kind === 'gather') {
       if (this.game.buildings.get(order.entityId ?? -1)?.isFarm) return t('hud.unit.task.farming');
-      const kind = this.game.resourceNodes.get(order.entityId ?? -1)?.kind;
+      const node = this.game.resourceNodes.get(order.entityId ?? -1);
+      const kind = node?.kind;
       if (kind === 'fishing') return t('hud.unit.task.fishing');
+      if (node?.reed) return t(node.reed === 'totora' ? 'hud.unit.task.totora' : 'hud.unit.task.cane');
       if (kind === 'tree') return t('hud.unit.task.wood');
       if (kind === 'well') return t('hud.unit.task.stone');
       return t('hud.unit.task.food');
     }
     return t('hud.unit.task.walking');
+  }
+
+  /** The name of a civilian's load; a merchant on the way back carries what the partner gave. */
+  private carriedName(u: Unit): string {
+    const barter = u.orderQueue[0]?.barter;
+    const goods = barter?.stage === 'back' ? this.game.mission?.barterFor(barter.heritageId)?.returnsName : undefined;
+    return goods ?? this.game.resourceInfo(u.carriedResource()).name.toLowerCase();
   }
 
   private unitDesc(u: Unit): string {
@@ -3115,7 +3179,7 @@ export class HUD {
             ? t(u.kind === UnitKind.MERCHANT ? 'hud.unit.carryingLoad' : 'hud.unit.carrying', {
                 amount: Math.floor(carry),
                 max: u.maxCarry,
-                resource: this.game.resourceInfo(u.carriedResource()).name.toLowerCase(),
+                resource: this.carriedName(u),
               })
             : '',
       });
@@ -3234,7 +3298,7 @@ export class HUD {
       if (allowedUnits && !allowedUnits.includes(unitKind)) continue;
       const ownerCiv = this.game.players[b.owner]?.civ;
       if (!unitAvailableToCiv(unitKind, ownerCiv)) continue;
-      const stats = getUnitStats(unitKind, b.era);
+      const stats = this.game.playerUnitStats(unitKind, b.era);
       const unitName = this.game.unitName(unitKind, b.owner);
       const techOk = hasRequiredTechs(unitKind, this.game.settings.period, this.game.players[0].techs);
       const periodOk = unitAvailableInPeriod(unitKind, this.game.settings.period);
@@ -3459,7 +3523,7 @@ export class HUD {
   private trainUnit(buildingId: number, unit: UnitKind): void {
     const b = this.game.buildings.get(buildingId);
     if (!b) return;
-    const stats = getUnitStats(unit, b.era);
+    const stats = this.game.playerUnitStats(unit, b.era);
     const p = this.game.players[0];
     if (p.populationUsed + stats.population > p.populationCap) {
       this.showToast(t('hud.toast.maxPopulation'), 'warning');
@@ -4672,11 +4736,10 @@ export class HUD {
     const now = performance.now();
     if (this.alertPings.length) this.alertPings = this.alertPings.filter((p) => p.until > now);
     // dialogue with auto-close
-    if (this.dialogueTimer > 0) {
-      // Reading time is real time: the campaign pace speeds the valley up, not the reader.
-      this.dialogueTimer -= dt / this.game.loop.pace;
-      if (this.dialogueTimer <= 0) this.dialogueEl.classList.remove('show');
-    }
+    // Reading time is real time: the campaign pace and the 3× speed the valley up, not the reader. It waits
+    // under a title card.
+    const { pace, speed } = this.game.loop;
+    if (!this.isMissionCardOpen() && this.dialogue.update(dt / (pace * speed))) this.renderDialogue();
     // campaign objectives panel (tick shared with the minimap); the chapter card
     // owns the screen until the player dismisses it
     if (this.game.mission) {

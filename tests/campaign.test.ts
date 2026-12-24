@@ -179,7 +179,7 @@ describe('campaign educational content', () => {
       // non-combat objectives only, and it teaches building
       const nonCombat =
         id === 'm1_caral'
-          ? ['gather', 'build', 'reach', 'hold', 'inspect', 'canal_open', 'deliver', 'research', 'wait']
+          ? ['gather', 'build', 'reach', 'hold', 'inspect', 'canal_open', 'deliver', 'research', 'wait', 'city']
           : [
               'gather',
               'build',

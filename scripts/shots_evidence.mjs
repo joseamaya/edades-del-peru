@@ -908,7 +908,8 @@ const SCENES = {
     prepare: async () => {
       const g = window.game;
       g.loop.stop();
-      document.getElementById('ed-dialogue')?.classList.remove('show');
+      const box = document.getElementById('ed-dialogue');
+      while (box?.classList.contains('show')) box.click();
       // The recorded Act III frame: two optional goals and the wood delivery at 100/150.
       const active = new Set(['a1_huaca', 'a3_shicras', 'obj_asamblea']);
       for (const o of g.mission.def.objectives) {

@@ -161,7 +161,9 @@ test('the Caral worker is rigged, animated by its orders and keeps gameplay inta
     step(8);
     const gather = snapshot();
 
-    const building = g.spawnScriptedBuilding('house', 0, worker.pos.x + 2.5, worker.pos.z + 0.5);
+    // Open ground: a worker standing on a tree or a wall walks out of it before anything else.
+    const open = g.pathfinder.nearestWalkablePoint(node.pos.x + 6, node.pos.z, 20, g.pathfinder.mainComponent());
+    const building = g.spawnScriptedBuilding('house', 0, open.x, open.z);
     building.beginConstruction();
     place(building.pos.x - (building.radius + 1.2), building.pos.z);
     g.executeCommand({
@@ -221,7 +223,8 @@ test('the Caral worker is rigged, animated by its orders and keeps gameplay inta
     g.executeCommand({
       kind: 'order',
       unitIds: [worker.id],
-      order: { kind: 'move', target: { x: worker.pos.x + 4, z: worker.pos.z } },
+      // West is open ground here; a house of Áspero stands to the east.
+      order: { kind: 'move', target: { x: worker.pos.x - 4, z: worker.pos.z } },
       clear: true,
     });
     for (let i = 0; i < 60; i++) {
@@ -236,7 +239,7 @@ test('the Caral worker is rigged, animated by its orders and keeps gameplay inta
     }
     return { walking, idle: worker.rig?.currentState ?? null };
   });
-  expect(transitions.walking).toBe('walk');
+  expect(transitions.walking, 'an unloaded worker walks briskly').toBe('brisk');
   expect(transitions.idle).toBe('idle');
 
   const lifecycle = await page.evaluate(() => {

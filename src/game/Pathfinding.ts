@@ -23,7 +23,8 @@ export interface ApproachOptions {
 
 export type Obstacle =
   | { x: number; z: number; radius: number; w?: never; d?: never }
-  | { x: number; z: number; w: number; d: number; radius?: never };
+  /** `byCentre` blocks the cells whose centre falls inside, like the round one, instead of every cell touched. */
+  | { x: number; z: number; w: number; d: number; byCentre?: boolean; radius?: never };
 
 const DIRS = [
   [1, 0],
@@ -242,10 +243,12 @@ export class Pathfinder {
   private rasterize(o: Obstacle): void {
     const { cols, cell } = this.grid;
     if (typeof o.w === 'number' && typeof o.d === 'number') {
-      const x0 = Math.max(0, Math.floor((o.x - o.w / 2) / cell));
-      const x1 = Math.min(cols - 1, Math.ceil((o.x + o.w / 2) / cell) - 1);
-      const z0 = Math.max(0, Math.floor((o.z - o.d / 2) / cell));
-      const z1 = Math.min(this.grid.rows - 1, Math.ceil((o.z + o.d / 2) / cell) - 1);
+      // A cell's centre is inside the plan when the cell touches the plan pulled in by half a cell.
+      const inset = o.byCentre ? cell / 2 : 0;
+      const x0 = Math.max(0, Math.floor((o.x - o.w / 2 + inset) / cell));
+      const x1 = Math.min(cols - 1, Math.ceil((o.x + o.w / 2 - inset) / cell) - 1);
+      const z0 = Math.max(0, Math.floor((o.z - o.d / 2 + inset) / cell));
+      const z1 = Math.min(this.grid.rows - 1, Math.ceil((o.z + o.d / 2 - inset) / cell) - 1);
       for (let z = z0; z <= z1; z++) {
         for (let x = x0; x <= x1; x++) this.grid.walkable[z * cols + x] = 0;
       }
@@ -268,6 +271,15 @@ export class Pathfinder {
         this.grid.walkable[z * cols + x] = 0;
       }
     }
+  }
+
+  /** The building plan that covers a point, if any. */
+  private planAt(x: number, z: number): { x: number; z: number; w: number; d: number } | null {
+    for (const o of this.obstacles) {
+      if (o.radius !== undefined || !o.byCentre) continue;
+      if (Math.abs(x - o.x) <= o.w / 2 && Math.abs(z - o.z) <= o.d / 2) return o;
+    }
+    return null;
   }
 
   private rebuild(): void {
@@ -577,6 +589,7 @@ export class Pathfinder {
   ): StandCandidate[] {
     const { cols, cell } = this.grid;
     const candidates: StandCandidate[] = [];
+    const plan = this.planAt(tx, tz);
     const minX = Math.max(0, Math.floor((tx - standRadius) / cell) - 1);
     const maxX = Math.min(cols - 1, Math.floor((tx + standRadius) / cell) + 1);
     const minZ = Math.max(0, Math.floor((tz - standRadius) / cell) - 1);
@@ -613,7 +626,7 @@ export class Pathfinder {
         }
         if (!this.isWalkable(standX, standZ, owner)) continue;
         if (footprintRadius > 0 && Math.hypot(standX - tx, standZ - tz) <= footprintRadius) continue;
-        if (!this.approachClear(tx, tz, standX, standZ, owner, allowWater, footprintRadius)) continue;
+        if (!this.approachClear(tx, tz, standX, standZ, owner, allowWater, footprintRadius, plan)) continue;
         candidates.push({
           x: standX,
           z: standZ,
@@ -703,7 +716,7 @@ export class Pathfinder {
    * enters it). `footprintRadius` extends that allowance over a large resource
    * node's own rasterized footprint; any wall just outside it still rejects the
    * candidate. Fishing grounds opt into crossing water, which is not a wall
-   * between the shore and the shoal.
+   * between the shore and the shoal. `plan` is the building the target stands in: its own walls never hide it.
    */
   private approachClear(
     tx: number,
@@ -713,6 +726,7 @@ export class Pathfinder {
     owner?: number,
     allowWater = false,
     footprintRadius = 0,
+    plan: { x: number; z: number; w: number; d: number } | null = null,
   ): boolean {
     const { cell } = this.grid;
     const targetCx = Math.floor(tx / cell);
@@ -727,6 +741,11 @@ export class Pathfinder {
       const sampleCx = Math.floor(x / cell);
       const sampleCz = Math.floor(z / cell);
       if (sampleCx === targetCx && sampleCz === targetCz) break;
+      if (plan) {
+        const cx = (sampleCx + 0.5) * cell;
+        const cz = (sampleCz + 0.5) * cell;
+        if (Math.abs(cx - plan.x) <= plan.w / 2 + 1e-6 && Math.abs(cz - plan.z) <= plan.d / 2 + 1e-6) continue;
+      }
       if (footprintRadius > 0) {
         // Only cells owned by the target's own rasterized footprint are ignored; a wall just outside
         // it still blocks the harvest line of sight.

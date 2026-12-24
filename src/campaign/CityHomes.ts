@@ -3,9 +3,12 @@ import type { Building } from '../entities/Building';
 import type { ModelSpec } from '../model/defs/units';
 import { distance2D } from '../util/math';
 import type { MissionContext } from './MissionContext';
+import type { MissionPoint } from './types';
 
 /** What a dwelling needs around it, or inside it, to reach and keep a level. */
-export type HomeNeed = 'water' | 'food' | 'household' | 'workshop';
+export type HomeNeed = 'water' | 'food' | 'household' | 'workshop' | 'fire';
+/** The needs that depend on where the dwelling stands. */
+export type HomePlaceNeed = Extract<HomeNeed, 'water' | 'workshop' | 'fire'>;
 
 export interface HomeLevelDef {
   name: string;
@@ -24,9 +27,15 @@ export interface CityHomesDef {
   /** Metres to an open canal, and to a workshop, that count as near. */
   waterReach: number;
   workshopReach: number;
+  /** Metres to a sacred-fire altar, where some level asks for one. */
+  fireReach?: number;
+  /** Springs and wetlands that give water without the canal, drought or not. */
+  springs?: readonly { at: MissionPoint; radius: number }[];
   /** Seconds a dwelling takes to improve, and how long it bears a missing need before it falls back. */
   every: number;
   patience: number;
+  /** The same, once a drought has dried the canal: they are given up one after another, each a while later. */
+  dryPatience?: number;
   /** Extra pace a workshop gains per family living near it, and its limit. */
   handsPace: number;
   handsMax: number;
@@ -36,6 +45,10 @@ export interface CityHomesDef {
 export interface HomeSupply {
   fed: boolean;
   household: boolean;
+  /** The canal carries water. */
+  running: boolean;
+  /** A drought has dried the canal. */
+  dry: boolean;
 }
 
 export interface HomeCheck {
@@ -67,7 +80,7 @@ export type HomeSave = [id: number, level: number, growth: number, lapse: number
 /** The dwellings of a living city, each with its own level. */
 export class CityHomes {
   private homes = new Map<number, Home>();
-  private supply: HomeSupply = { fed: false, household: false };
+  private supply: HomeSupply = { fed: false, household: false, running: false, dry: false };
 
   constructor(
     private readonly game: MissionContext,
@@ -98,7 +111,26 @@ export class CityHomes {
     return count;
   }
 
+  private atSpring(x: number, z: number): boolean {
+    return (this.def.springs ?? []).some(({ at, radius }) => {
+      const p = this.game.resolveMissionPoint(at);
+      return distance2D(x, z, p.x, p.z) <= radius;
+    });
+  }
+
+  nearFire(x: number, z: number): boolean {
+    for (const b of this.game.buildings.values()) {
+      if (b.owner !== 0 || b.dead || !b.constructionComplete || b.kind !== BuildingKind.FIRE_ALTAR) continue;
+      if (distance2D(x, z, b.pos.x, b.pos.z) <= (this.def.fireReach ?? 0)) return true;
+    }
+    return false;
+  }
+
   nearWater(x: number, z: number): boolean {
+    return this.atSpring(x, z) || this.nearCanal(x, z);
+  }
+
+  private nearCanal(x: number, z: number): boolean {
     return (this.game.runtime.canalDistance?.(x, z) ?? 0) <= this.def.waterReach;
   }
 
@@ -122,7 +154,9 @@ export class CityHomes {
   private meets(need: HomeNeed, at: { x: number; z: number }): boolean {
     switch (need) {
       case 'water':
-        return this.game.isCanalOpen() && this.nearWater(at.x, at.z);
+        return this.atSpring(at.x, at.z) || (this.supply.running && this.nearCanal(at.x, at.z));
+      case 'fire':
+        return this.nearFire(at.x, at.z);
       case 'workshop':
         return this.nearWorkshop(at.x, at.z);
       case 'food':
@@ -149,21 +183,22 @@ export class CityHomes {
   }
 
   /** The need of place that holds back the most dwellings, with how many; null when none does. */
-  heldBack(): { need: 'water' | 'workshop'; count: number } | null {
-    const count = { water: 0, workshop: 0 };
+  heldBack(): { need: HomePlaceNeed; count: number } | null {
+    const count: Record<HomePlaceNeed, number> = { water: 0, workshop: 0, fire: 0 };
     for (const b of this.dwellings()) {
       const missing = this.def.levels[this.levelOf(b.id) + 1]?.needs.filter((need) => !this.meets(need, b.pos)) ?? [];
       if (missing.includes('water')) count.water++;
-      else if (missing.length === 1 && missing[0] === 'workshop') count.workshop++;
+      else if (missing.length === 1 && (missing[0] === 'workshop' || missing[0] === 'fire')) count[missing[0]]++;
     }
-    const need = count.water >= count.workshop ? 'water' : 'workshop';
+    const need = (['water', 'workshop', 'fire'] as const).reduce((a, b) => (count[b] > count[a] ? b : a));
     return count[need] > 0 ? { need, count: count[need] } : null;
   }
 
   update(dt: number, supply: HomeSupply): void {
     this.supply = supply;
-    const { levels, every, patience } = this.def;
+    const { levels, every, patience, dryPatience } = this.def;
     const standing = new Set<number>();
+    let giveUp = supply.dry && dryPatience ? dryPatience : patience;
     for (const b of this.dwellings()) {
       standing.add(b.id);
       let home = this.homes.get(b.id);
@@ -173,9 +208,10 @@ export class CityHomes {
       const next = levels[home.level + 1];
       // A missing need stops the works; it does not undo them.
       if (next && next.needs.every((need) => this.meets(need, b.pos))) home.growth += dt;
-      if (home.lapse >= patience) this.move(b, home, -1);
+      if (home.lapse >= giveUp) this.move(b, home, -1);
       else if (next && home.growth >= every) this.move(b, home, 1);
       b.providesPop = levels[home.level].population;
+      if (supply.dry && dryPatience && failing) giveUp += dryPatience / 3;
     }
     for (const id of this.homes.keys()) if (!standing.has(id)) this.homes.delete(id);
   }

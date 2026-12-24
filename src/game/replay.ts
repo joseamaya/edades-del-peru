@@ -38,9 +38,10 @@ import type { BuildingKind, CombatStance, Order, OrderTarget, UnitKind } from '.
  * columns and the open battle of Ichupampa; 90: Moche's shared water, El Niño rain, free workshops and sierra road;
  * 91: any of the host holds Huanacu-pampa's line; 92: Moche's caravan rescue and pacing, and the training
  * bonus that used to slow training down, and workers that keep apart at work, walking and idle; 93: people on foot walk faster and scouts slower in every mission; 95: a
- * player's workers go on by themselves when a resource, a chacra, a building or a work turn ends).
+ * player's workers go on by themselves when a resource, a chacra, a building or a work turn ends; 96: Caral's living city, and units
+ * walk around the whole plan of the wide Caral, Chavín and Moche buildings).
  */
-export const REPLAY_VERSION = 95;
+export const REPLAY_VERSION = 96;
 
 /** Stable localStorage key (see AGENTS: keep storage keys stable). */
 const STORAGE_KEY = 'peru-replay';

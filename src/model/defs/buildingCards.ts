@@ -35,6 +35,39 @@ const MISSION_ECONOMY_CARDS: BuildingCardDef[] = [
     sources: ['docs/historia/campanas/caral.md', 'docs/historia/civilizaciones/caral.md'],
   },
   {
+    building: BuildingKind.HOUSE,
+    missionId: 'm1_caral',
+    name: 'Vivienda · casas que se rehacen',
+    role: 'Vida doméstica',
+    summary:
+      'Las casas de Caral eran de postes y caña brava trenzada, cubiertas de barro y pintadas, y se rehacían una y otra vez: entre 20 y 25 fases de promedio. En Miraya, los cuartos viejos quedaron bajo una plataforma de piedra y encima se levantaron otros. Las de la periferia, al borde del valle, eran las más pequeñas: Shady cree que allí vivía la mayor parte de quienes trabajaban en la ciudad. Cuántas familias tenía cada casa no se sabe; las cifras son del juego.',
+    confidence: 'documentado',
+    citation: 'Shady 2006 · Shady y otros 2016 (Miraya)',
+    sources: ['docs/historia/campanas/caral.md'],
+  },
+  {
+    building: BuildingKind.SAWMILL,
+    missionId: 'm1_caral',
+    name: 'Taller de tejido',
+    role: 'Tejidos de algodón',
+    summary:
+      'El algodón del valle se hilaba y se tejía en Supe: hay tejidos hechos a mano con la técnica del torzal, piruros para hilar y agujas de hueso y de espina. Con él se vestía la gente y se anudaban las redes de la costa. Esas labores se hacían en las casas: un taller aparte es una abstracción jugable.',
+    confidence: 'abstracción jugable',
+    citation: 'Shady 2006 · Shady y otros 2016 (Miraya)',
+    sources: ['docs/historia/campanas/caral.md'],
+  },
+  {
+    building: BuildingKind.SMELTER,
+    missionId: 'm1_caral',
+    name: 'Taller de cuentas',
+    role: 'Adornos de prestigio',
+    summary:
+      'En el extremo este de la mitad baja de Caral se excavó un taller de tres recintos. En el piso había hoyos sellados con arcilla y, dentro, cuentas de crisocola, cuarzo, cristal de roca y Spondylus, con restos de talla y herramientas de piedra y hueso. El Spondylus venía de los mares cálidos del norte. En el juego lo ubicas tú, y la comida paga el mineral.',
+    confidence: 'documentado',
+    citation: 'Shady 2006',
+    sources: ['docs/historia/campanas/caral.md'],
+  },
+  {
     building: BuildingKind.FARM,
     missionId: 'm2_chavin',
     name: 'Chacra · campo del valle',

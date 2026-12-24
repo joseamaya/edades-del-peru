@@ -1,5 +1,5 @@
 import { bus } from '../core/EventBus';
-import { RESOURCE_KEYS, ZERO_RESOURCES, type PlayerState, type ResourceKind, type Resources } from '../core/types';
+import { RESOURCE_KEYS, ZERO_RESOURCES, type PlayerState, type HarvestSource, type Resources } from '../core/types';
 import type { Building } from '../entities/Building';
 import type { Projectile } from '../entities/Projectile';
 import type { ResourceNode } from '../entities/ResourceNode';
@@ -8,17 +8,12 @@ import { FARM_REPLANT_COST } from '../model/defs/buildings';
 import { distance2D } from '../util/math';
 import { RNG } from '../util/rng';
 import { applyMarketTrade, createMarketState, marketQuote, type MarketQuote, type MarketState } from './market';
+import type { Obstacle } from './Pathfinding';
 import type { HarvestLedgerRow } from './saveTypes';
 import { stateHashOf } from './stateHash';
 
 /** A footprint the pathfinder routes around, keyed by its building or node id. */
-export interface ObstacleHandle {
-  x: number;
-  z: number;
-  radius: number;
-  gate?: boolean;
-  owner?: number;
-}
+export type ObstacleHandle = Obstacle & { gate?: boolean; owner?: number };
 
 /**
  * The state of a match and the rules that only read or change that state: players and their stock, the
@@ -41,7 +36,7 @@ export class MatchState {
    * Monotonic amount harvested per player and node kind. Missions use it to count e.g. only
    * food fished (issue 378); unlike `resources` it never goes down when units are trained.
    */
-  readonly harvested = new Map<number, Map<ResourceKind, number>>();
+  readonly harvested = new Map<number, Map<HarvestSource, number>>();
   /** Side of a spatial-hash cell (metres). */
   readonly spatialCell = 6;
   /** Living units bucketed by cell; rebuilt once per step by `rebuildSpatial`. */
@@ -121,12 +116,12 @@ export class MatchState {
   // --- Harvest ledger --------------------------------------------------------
 
   /** Record a harvest into the monotonic ledger (see `harvested`). */
-  recordHarvest(owner: number, kind: ResourceKind, amount: number): void {
+  recordHarvest(owner: number, kind: HarvestSource, amount: number): void {
     if (amount > 0) this.addHarvested(owner, kind, amount);
   }
 
   /** Total amount of one node kind harvested by a player. */
-  harvestedBy(owner: number, kind: ResourceKind): number {
+  harvestedBy(owner: number, kind: HarvestSource): number {
     return this.harvested.get(owner)?.get(kind) ?? 0;
   }
 
@@ -146,7 +141,7 @@ export class MatchState {
     }
   }
 
-  private addHarvested(owner: number, kind: ResourceKind, amount: number): void {
+  private addHarvested(owner: number, kind: HarvestSource, amount: number): void {
     let byKind = this.harvested.get(owner);
     if (!byKind) {
       byKind = new Map();

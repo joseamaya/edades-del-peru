@@ -25,6 +25,9 @@ const CARAL_ACTS_III_IV = [
   'a3_complejo_gallery',
   'a3_complejo_huanca',
   'a3_viviendas',
+  'a3_familias',
+  'a3_bienes',
+  'a3_conjuntos',
   'a3_fuego',
   'a3_feria',
   'a4_sellar',
@@ -85,7 +88,7 @@ test('plays m1 Caral with real construction and gathering, without objective che
         at.x,
         at.z,
         kind === 'farm' ? 3 : 2,
-        kind === 'house' || kind === 'fire_altar' ? kind : undefined,
+        kind === 'farm' || kind === 'mill' ? undefined : kind,
       );
       if (!spot || !g.executeCommand({ kind: 'place', building: kind, x: spot.x, z: spot.z })) return null;
       const b = [...g.buildings.values()].find(
@@ -135,7 +138,7 @@ test('plays m1 Caral with real construction and gathering, without objective che
     /** Stone and fibre the store still needs: the stockpile first, then whatever the turns left to do take. */
     const needOf = (resource: string): number => {
       if (state('a3_acopio') !== 'completed') return stock[resource] ?? 0;
-      const houses = resource === 'wood' && state('a3_viviendas') !== 'completed' ? 30 * (6 - caralHouses) : 0;
+      const houses = resource === 'wood' && state('a3_viviendas') !== 'completed' ? 30 * (4 - caralHouses) : 0;
       return (
         houses +
         works
@@ -211,9 +214,22 @@ test('plays m1 Caral with real construction and gathering, without objective che
         }
       }
       // The families' houses, in the periphery's residential sector.
-      if (active('a3_viviendas') && caralHouses < 6) {
+      if (active('a3_viviendas') && caralHouses < 4) {
         const builder = ws.find((u) => !crew.includes(u) && u.orderQueue[0]?.kind !== 'build');
-        if (builder && place('house', { x: 152, z: 120 + caralHouses * 9 }, builder)) caralHouses++;
+        if (builder && place('house', { x: 149, z: 126 + caralHouses * 8 }, builder)) caralHouses++;
+      }
+      // The workshops stand among the houses, once the city asks for their goods.
+      if (active('a3_bienes')) {
+        for (const [kind, z] of [
+          ['sawmill', 134],
+          ['smelter', 146],
+        ] as const) {
+          const site = placed.get(kind)?.[0];
+          const builder = ws.find((u) => !crew.includes(u) && u.orderQueue[0]?.kind !== 'build');
+          if (!site && builder) place(kind, { x: 159, z }, builder);
+          else if (site && !site.constructionComplete && !ws.some((u) => u.orderQueue[0]?.entityId === site.id))
+            if (builder) order(builder, { kind: 'build', entityId: site.id });
+        }
       }
       // Act I's «Ampliar la huaca» on the Huaca de los Ídolos, once its cane and food are gathered.
       const huaca = m.callableAt('aspero_huaca_idolos')[0];
@@ -232,8 +248,8 @@ test('plays m1 Caral with real construction and gathering, without objective che
       // the stage burial, the fire and the sealing.
       if (state('a3_acopio') !== 'pendiente' && !placed.get('fire_altar')) {
         const builder = ws.find((u) => !crew.includes(u) && u.orderQueue[0]?.kind !== 'build');
-        // In the periphery's residential sector, beyond the families' houses.
-        if (builder) place('fire_altar', { x: 152, z: 168 }, builder);
+        // In the periphery's residential sector, beside the families' houses.
+        if (builder) place('fire_altar', { x: 158, z: 156 }, builder);
       }
       // The works crew can take the altar's builder away: put another worker back on it.
       const altarSite = placed.get('fire_altar')?.[0];
@@ -302,7 +318,15 @@ test('plays m1 Caral with real construction and gathering, without objective che
       const tradeWood = complexStarts > 0 && !g.players[0].techs.has('caral_trade') && res.wood < 100;
       // The fair's merchants and its anchoveta come out of the food store: keep fishers on it once the city
       // is in use, or the works' wood and stone take every hand.
-      const fairFood = state('a3_fuego') === 'completed' && state('a3_feria') !== 'completed' && res.food < 150;
+      // The families eat from two larders: keep both the shore and the fields worked.
+      const larder = m.city.active ? m.city.needs : [];
+      const shortSea = larder.some((n: any) => n.id === 'sea' && n.met < 1);
+      const shortValley = larder.some((n: any) => n.id === 'valley' && n.met < 1);
+      const fairFood =
+        techs.has('caral_trade') &&
+        state('a3_fuego') === 'completed' &&
+        state('a3_feria') !== 'completed' &&
+        res.food < 150;
       // The turns feed their crew from the store: a player seeing it run dry moves hands back to the shore.
       const crewFood = act3 && res.food < 60;
       const needKind =
@@ -318,7 +342,9 @@ test('plays m1 Caral with real construction and gathering, without objective che
       const farms = (placed.get('farm') ?? []).filter((f) => f.constructionComplete && !f.dead);
       for (const u of ws) {
         if (crew.includes(u) || building.includes(u) || !idle(u)) continue;
-        if (needKind) gatherFrom(u, needKind);
+        if (shortValley && farms.length && ws.indexOf(u) % 3 === 0) order(u, { kind: 'gather', entityId: farms[0].id });
+        else if (shortSea && ws.indexOf(u) % 3 === 1) gatherFrom(u, 'fishing');
+        else if (needKind) gatherFrom(u, needKind);
         else if (farms.length && ws.indexOf(u) % 2 === 0) order(u, { kind: 'gather', entityId: farms[0].id });
         else gatherFrom(u, 'fishing');
       }
@@ -342,7 +368,10 @@ test('plays m1 Caral with real construction and gathering, without objective che
     let t = 0;
     let idleCarriers = 0;
     const idleLog: string[] = [];
+    /** Seconds each worker has stood still with a load: a job that ends leaves it a short pause before the next. */
+    const idleSeconds = new Map<number, number>();
     const doneAt: Record<string, number> = {};
+    const cityLog: string[] = [];
     let parked = false;
     for (let i = 0; i < Math.ceil(2100 / dt) && !m.ended; i++) {
       if (i % 20 === 0) {
@@ -351,6 +380,10 @@ test('plays m1 Caral with real construction and gathering, without objective che
           if (doneAt[o.id] === undefined && m.getObjectiveState(o.id) === 'completed')
             doneAt[o.id] = Math.round(t / 6) / 10;
       }
+      if (i % 1200 === 0 && m.city.active)
+        cityLog.push(
+          `${Math.round(t / 60)}m fam${m.city.families()} mood${Math.round(m.city.wellbeing)} ws${workers().length} ${m.city.needs.map((n: any) => `${n.id}${n.met.toFixed(1)}`).join(' ')} homes${m.city.homes.census()}`,
+        );
       g.update(dt, t);
       t += dt;
       // Act IV parks the community on the beach on purpose; that is not an idle carrier.
@@ -358,9 +391,14 @@ test('plays m1 Caral with real construction and gathering, without objective che
       if (parked) continue;
       for (const u of g.units.values()) {
         // The crew stands on site for the works, not an economy worker.
-        if (crew.includes(u) || u.owner !== 0 || u.kind !== 'worker' || u.dead || u.orderQueue.length > 0) continue;
+        if (crew.includes(u) || u.owner !== 0 || u.kind !== 'worker' || u.dead || u.orderQueue.length > 0) {
+          idleSeconds.delete(u.id);
+          continue;
+        }
         const carry = u.gatherCarry.food + u.gatherCarry.wood + u.gatherCarry.silver + u.gatherCarry.stone;
-        if (carry > 0) {
+        const stood = carry > 0 ? (idleSeconds.get(u.id) ?? 0) + dt : 0;
+        idleSeconds.set(u.id, stood);
+        if (stood > 2) {
           idleCarriers++;
           if (idleLog.length < 6)
             idleLog.push(
@@ -372,6 +410,7 @@ test('plays m1 Caral with real construction and gathering, without objective che
     return {
       setup: true,
       minutes: Math.round(t / 6) / 10,
+      cityLog,
       cards,
       starts,
       complexStarts,
@@ -422,7 +461,7 @@ test('plays m1 Caral with real construction and gathering, without objective che
   for (const id of CARAL_ACTS_III_IV) {
     expect(out.objectives[id], id).toBe('completed');
   }
-  expect(out.cards, 'acts II-IV open with a chapter card').toBe(3);
+  expect(out.cards, 'only the crisis of act IV stops play with a chapter card').toBe(1);
   expect(out.startedEarly, 'the start command is not offered before the store holds the materials').toBe(false);
   expect(out.starts, 'the player starts the works once, from the pyramid card').toBe(1);
   expect(out.complexStarts, 'each smaller complex is started from its own card').toBe(5);

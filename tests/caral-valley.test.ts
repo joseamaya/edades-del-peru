@@ -3,6 +3,7 @@ import {
   planCaralValley,
   planCaralValleyFauna,
   planCaralValleyProps,
+  ASPERO_CANE_BRAKE,
   planCaralReedBeds,
   type CaralValleyQuery,
   type CaralValleyPlan,
@@ -130,13 +131,18 @@ describe('Caral valley plan', () => {
     const river = valleyQuery({ isWater: supe });
     const beds = planCaralReedBeds(7, BASE, river);
     expect(planCaralReedBeds(7, BASE, river)).toEqual(beds);
-    expect(beds.length).toBeGreaterThanOrEqual(6);
+    // Áspero's own brake comes first, a tight stand of caña brava where act I sends the cutters.
+    const home = beds.filter((b) => Math.hypot(b.x - ASPERO_CANE_BRAKE.x, b.z - ASPERO_CANE_BRAKE.z) < 9);
+    expect(home.length).toBeGreaterThanOrEqual(3);
+    expect(home.every((b) => b.species === 'cana_brava')).toBe(true);
+    expect(beds.length).toBeGreaterThanOrEqual(9);
     expect(new Set(beds.map((b) => b.species))).toEqual(new Set(['cana_brava', 'carrizo']));
     for (const [i, b] of beds.entries()) {
       expect(river.isWater(b.x, b.z)).toBe(false);
-      expect(Math.min(Math.abs(b.x - SUPE.west), Math.abs(b.x - SUPE.east))).toBeLessThan(6);
+      expect(Math.min(Math.abs(b.x - SUPE.west), Math.abs(b.x - SUPE.east))).toBeLessThan(10);
       expect(Math.hypot(b.x - BASE.x, b.z - BASE.z)).toBeGreaterThanOrEqual(12);
-      for (const other of beds.slice(i + 1)) expect(Math.hypot(other.x - b.x, other.z - b.z)).toBeGreaterThanOrEqual(8);
+      for (const other of beds.slice(i + 1))
+        expect(Math.hypot(other.x - b.x, other.z - b.z)).toBeGreaterThanOrEqual(3.5);
     }
     // The wetland beds at the mouth are totora.
     const wet = valleyQuery({ isWater: (x, z) => supe(x) || (z > 245 && z < 252) });
