@@ -162,26 +162,20 @@ export const TUTORIALS: Record<string, TutorialDef> = {
     advisor: { name: 'Cómo se juega', guide: true },
     steps: [
       {
-        id: 'site',
-        text: 'Lleva obreros con clic derecho al círculo dorado de la terraza, entre los dos ríos.',
-        check: { type: 'objectiveCompleted', objectiveId: 'a1_explorar' },
-      },
-      {
         id: 'depot',
-        text: 'Con obreros seleccionados, elige Depósito y colócalo cerca del sitio. Allí se guardan la piedra, la madera y la comida de cada turno de obra.',
+        text: 'Con obreros seleccionados, elige Depósito y colócalo en el círculo dorado, junto a la cantera. Allí se guardan la piedra, la madera y la comida de cada turno de obra.',
         highlight: buildCard(BuildingKind.MILL),
-        gateObjective: 'a1_deposito',
         check: { type: 'build', buildingKind: BuildingKind.MILL, baseline: 'mills' },
       },
       {
         id: 'stone',
-        text: 'Haz clic derecho sobre la piedra de la ladera, los árboles o los venados: tus obreros llevan lo que juntan al Depósito.',
+        text: 'Haz clic derecho sobre la piedra de la cantera, los árboles o los venados: tus obreros llevan lo que juntan al Depósito.',
         gateObjective: 'a1_acopio',
         check: { type: 'objectiveCompleted', objectiveId: 'a1_acopio' },
       },
       {
         id: 'mound',
-        text: 'Selecciona el Edificio B y pulsa «Iniciar el montículo». Deja obreros en la obra: cada turno gasta lo guardado y, si falta algo, se detiene.',
+        text: 'Lleva obreros a la terraza, selecciona el Edificio B y pulsa «Iniciar el montículo». Deja obreros en la obra: cada turno gasta lo guardado y, si falta algo, se detiene.',
         gateObjective: 'a1_monticulo',
         check: { type: 'objectiveCompleted', objectiveId: 'a1_monticulo' },
       },

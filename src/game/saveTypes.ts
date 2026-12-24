@@ -78,6 +78,8 @@ export interface UnitSave {
 }
 
 export interface BuildingSave {
+  /** Its size over its kind's; absent at 1, which is also how a match begun before a mission enlarged it reads. */
+  scale?: number;
   id: number;
   owner: number;
   kind: BuildingKind;

@@ -1571,6 +1571,24 @@ The SEO surface (canonical URL, metadata, sitemap, robots, OG image and the
 static content page) is documented in [`design/seo.md`](./design/seo.md); keep
 every canonical reference in sync with the deployment.
 
+## Anonymous play statistics
+
+`src/game/playStats.ts` reports each campaign match of the published site to Supabase: on start, once a minute, on
+the ending and when the page goes away. It reads the game from outside the simulation, so it never affects saves,
+replays or the state hash. Each match is one row, identified by a random id per browser.
+
+- **Setup:** run `supabase/play-stats.sql` in the project's SQL editor, then set the repository variables
+  `STATS_URL` (`https://<project>.supabase.co`) and `STATS_KEY` (the **publishable** key, never the secret one).
+  Only `Deploy GitHub Pages` passes them to the build; any other build reports nothing and hides the option.
+- **Access:** the public key can only call `record_play`. The table and the reports live in the `stats` schema,
+  which the API does not expose: read them in the dashboard (`select * from stats.by_mission`, `stats.stuck_at`,
+  `stats.by_day`, `stats.by_source`).
+- **Not counted:** debug URLs, automated browsers, replays, and players who opted out in Opciones or through their
+  browser's do-not-track signal. Reports can be forged by anyone who reads the page source, so treat them as trends.
+- **Links:** tag shared links with `?ref=tiktok` or `?ref=instagram` to tell them apart in `stats.by_source`.
+- A field added to `PlayReport` needs its column in the SQL file and its line in the privacy note of
+  `public/acerca/index.html`.
+
 ## Colonial site conversion (2026-11-25)
 
 The colonial sites (`colonial_site`, `lima_site`, `miraflores_site`, `cusco_junta_site`) now draw the

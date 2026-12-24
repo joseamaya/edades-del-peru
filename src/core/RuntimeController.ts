@@ -336,7 +336,7 @@ export class RuntimeController {
     }
 
     for (const bs of data.buildings) {
-      const b = new Building(bs.kind, bs.owner, bs.era);
+      const b = new Building(bs.kind, bs.owner, bs.era, bs.scale);
       this.game.attachBuilding(b);
       b.applySave(bs);
       this.game.addBuilding(b);

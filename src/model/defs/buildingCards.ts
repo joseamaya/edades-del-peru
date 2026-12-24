@@ -84,7 +84,7 @@ const MISSION_ECONOMY_CARDS: BuildingCardDef[] = [
     name: 'Depósito comunal y de obra',
     role: 'Almacenamiento',
     summary:
-      'El Depósito guarda alimentos, madera y piedra para los turnos de obra y para sostener a los visitantes. En Chavín no se ha documentado un almacén: es una abstracción jugable. Su forma, un cuarto de piedra de campo con techo de paja y una ramada, sigue las viviendas excavadas en la periferia del centro (Wacheqsa, La Banda), no el templo.',
+      'El Depósito guarda alimentos, madera y piedra para los turnos de obra y para sostener a los visitantes. En Chavín no se ha documentado un almacén: es una abstracción jugable. Su forma, un cuarto de piedra de campo con techo de paja y una ramada, sigue las viviendas excavadas en la periferia del centro (Wacheqsa, La Banda), no el templo. El tamaño de los edificios de la comunidad es del juego: no hemos encontrado medidas publicadas.',
     confidence: 'abstracción jugable',
     citation: 'Dossier de Chavín · UNESCO 330',
     sources: ['docs/historia/campanas/chavin.md', 'docs/historia/civilizaciones/chavin.md'],

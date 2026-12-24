@@ -790,6 +790,28 @@ describe('mission delivery objectives', () => {
     expect(loaded.getObjectiveProgress('offer')).toEqual({ current: 0, target: 10, format: 'count' });
   });
 
+  it('opens a first goal that was still hidden when the save was written', () => {
+    const unit = { id: 1, tag: 'guarda', owner: 0, dead: false, kind: UnitKind.WORKER };
+    const game = stubGame(unit) as any;
+    const first = { id: 'offer', kind: 'deliver', resource: 'silver', count: 10, title: 'ofrenda' } as const;
+    const oldDef: MissionDef = {
+      ...def,
+      objectives: [
+        { id: 'explore', kind: 'reach', pos: { dx: 90, dz: 90 }, radius: 2, title: 'explora' },
+        { ...first, hidden: true },
+      ],
+      triggers: [],
+    };
+    const old = new Mission(game, oldDef, () => {});
+    old.start();
+    expect(old.getObjectiveState('offer')).toBe('pendiente');
+    const loaded = new Mission(game, { ...oldDef, objectives: [first] }, () => {});
+    loaded.start();
+    loaded.applySave(old.toSave());
+    expect(loaded.getObjectiveState('offer')).toBe('activo');
+    expect(loaded.activeObjectives.map((o) => o.def.id)).toEqual(['offer']);
+  });
+
   it('ignores deliveries before a hidden goal is active', () => {
     const unit = { id: 1, tag: 'guarda', owner: 0, dead: false, kind: UnitKind.WORKER };
     const game = stubGame(unit) as any;

@@ -1,6 +1,6 @@
 import { CivId } from '../../core/types';
 import { RNG } from '../../util/rng';
-import type { SettlementPlan } from './settlementPlan';
+import type { SettlementPlan, SettlementScale } from './settlementPlan';
 import type { TerrainQuery } from './terrainQuery';
 
 /**
@@ -285,8 +285,10 @@ export function propClearance(
   kind: DressingKind,
   scale = MAX_PROP_SCALE,
   anchor: 'dwelling' | 'center' = 'dwelling',
+  size?: SettlementScale,
 ): number {
-  return (anchor === 'center' ? CENTER_CLEARANCE : DWELLING_CLEARANCE) + PROP_RADIUS[kind] * scale;
+  const walls = anchor === 'center' ? CENTER_CLEARANCE * (size?.center ?? 1) : DWELLING_CLEARANCE * (size?.house ?? 1);
+  return walls + PROP_RADIUS[kind] * scale;
 }
 
 /** Centre-to-centre distance below which two props overlap (radii plus a small air gap). */
@@ -314,7 +316,9 @@ export function planSettlementDressing(
     if (query.isWater(x, z) || !query.isBuildable(x, z)) return false;
     if (query.getSlope(x, z) > MAX_SLOPE) return false;
     if (
-      anchors.some((a) => Math.hypot(a.x - x, a.z - z) < propClearance(kind, scale, a.center ? 'center' : 'dwelling'))
+      anchors.some(
+        (a) => Math.hypot(a.x - x, a.z - z) < propClearance(kind, scale, a.center ? 'center' : 'dwelling', plan.scale),
+      )
     )
       return false;
     if (placed.some((p) => Math.hypot(p.x - x, p.z - z) < propSeparation(p.kind, p.scale, kind, scale))) return false;
@@ -329,7 +333,7 @@ export function planSettlementDressing(
       const a = rng.range(0, Math.PI * 2);
       // Central props are outside the plaza's plinth; the band starts at the clearance for the
       // largest scale the planner draws, plus a head of room, and never sits on the dwelling ring.
-      const centerMin = CENTER_CLEARANCE + PROP_RADIUS[kind] * MAX_PROP_SCALE + PROP_MARGIN;
+      const centerMin = CENTER_CLEARANCE * (plan.scale?.center ?? 1) + PROP_RADIUS[kind] * MAX_PROP_SCALE + PROP_MARGIN;
       const radius = anchor.center ? rng.range(centerMin, centerMin + 1.6) : rng.range(3.5, 5.1);
       const x = anchor.x + Math.cos(a) * radius;
       const z = anchor.z + Math.sin(a) * radius;

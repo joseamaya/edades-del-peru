@@ -72,6 +72,7 @@ function world(
       DEF,
       (id) => id === DEF.startsAfter,
       () => false,
+      () => true,
     );
   const city = make();
   city.applySave({ ...city.toSave(), active: true, goods });

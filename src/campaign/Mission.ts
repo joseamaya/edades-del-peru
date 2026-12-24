@@ -107,6 +107,7 @@ export class Mission {
           def.city,
           (id) => this.objState.get(id) === 'completed',
           (id) => this.isOpenOrDone(id),
+          (kind) => this.isBuildingUnlocked(kind),
         )
       : null;
     for (const o of def.objectives) this.objState.set(o.id, this.defaultState(o));
@@ -2048,7 +2049,11 @@ export class Mission {
     const repaired = new Set<string>();
     for (const o of this.def.objectives) {
       if (this.objState.get(o.id) !== 'pendiente') continue;
-      if (o.afterPhase && this.phaseReached(o.afterPhase)) {
+      if (this.defaultState(o) === 'activo') {
+        // It opens with the mission now, though it was hidden when this save was written.
+        this.objState.set(o.id, 'activo');
+        repaired.add(o.id);
+      } else if (o.afterPhase && this.phaseReached(o.afterPhase)) {
         this.objState.set(o.id, 'completed');
         repaired.add(o.id);
       } else if (o.requires && this.objState.get(o.requires) === 'completed' && this.activationTriggerFired(o.id)) {

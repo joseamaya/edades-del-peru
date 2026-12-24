@@ -1,3 +1,4 @@
+import type { BuildingStats } from '../model/defs/buildings';
 import type { GameSettings } from '../core/Config';
 import type { BuildingKind, PlayerState, Resources } from '../core/types';
 import type { Building } from '../entities/Building';
@@ -50,4 +51,5 @@ export interface AIContext extends SimWorld {
 export interface CommandContext extends SimWorld {
   executeCommand(cmd: PlayerCommand, record?: boolean): boolean;
   findFreeSpot(x: number, z: number, foot: number): { x: number; z: number };
+  playerBuildingStats(kind: BuildingKind): BuildingStats;
 }

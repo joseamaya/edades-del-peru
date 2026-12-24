@@ -8,7 +8,7 @@ import { Unit } from '../entities/Unit';
 import { Building } from '../entities/Building';
 import { ResourceNode } from '../entities/ResourceNode';
 import { bus } from './EventBus';
-import { getBuildingGhostModel, getBuildingStats } from '../model/defs/buildings';
+import { getBuildingGhostModel, scaledModel } from '../model/defs/buildings';
 import { isConverter, unitDisplayIcon } from '../model/defs/units';
 import { getHeritageBuilding, type HeritageBuildingDef } from '../model/defs/heritage';
 import { buildModel, disposeModel, type BuildContext } from '../model/ProceduralModel';
@@ -169,7 +169,7 @@ export class InputController {
             return;
           }
           // recompute with the real click point (do not trust the mousemove state)
-          const foot = getBuildingStats(this.placingBuilding.kind, this.game.players[0].era).size;
+          const foot = this.game.playerBuildingStats(this.placingBuilding.kind).size;
           if (this.game.canPlace(wp.x, wp.z, foot, this.placingBuilding.kind)) this.commitPlacement(wp.x, wp.z);
           else this.updatePlacementGhost(wp.x, wp.z);
         }
@@ -901,7 +901,7 @@ export class InputController {
     const ghost = new THREE.Group();
     this.placingBuilding = { kind, valid: false, ghost };
     this.game.scene.add(ghost);
-    const ghostModel = buildModelForGhost(kind, ctx);
+    const ghostModel = buildModelForGhost(kind, ctx, this.game.buildingScale(kind));
     ghost.add(ghostModel);
     const wp = this.screenToWorld(this.mouseScreen.x, this.mouseScreen.y);
     if (wp) this.updatePlacementGhost(wp.x, wp.z);
@@ -1276,8 +1276,8 @@ export class InputController {
   }
 }
 
-function buildModelForGhost(kind: BuildingKind, ctx: BuildContext): THREE.Group {
-  const g = buildModel(getBuildingGhostModel(kind, ctx.buildingModels), ctx);
+function buildModelForGhost(kind: BuildingKind, ctx: BuildContext, scale: number): THREE.Group {
+  const g = buildModel(scaledModel(getBuildingGhostModel(kind, ctx.buildingModels), scale), ctx);
   g.traverse((o) => {
     const mesh = o as THREE.Mesh;
     if (!mesh.isMesh) return;

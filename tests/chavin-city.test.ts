@@ -43,6 +43,7 @@ function world(done: string[] = ['a2_canal', 'a3_plaza']) {
     DEF,
     (id) => id === DEF.startsAfter || met.has(id),
     () => true,
+    () => true,
   );
   const run = (seconds: number) => {
     for (let i = 0; i < seconds; i++) city.update(1);

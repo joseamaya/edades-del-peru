@@ -25,7 +25,7 @@ Four acts in one `MissionDef` (`src/campaign/defs/missions/m2_chavin.ts`).
 
 | Act | Reference stage                | Historical idea                                    | Mechanic                                                                                                                           | Site phase                       |
 | --- | ------------------------------ | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
-| I   | Separate Mound                 | The community starts the first mound and gallery   | Quarry, Depósito, stockpile, first work turn                                                                                       | `community` → `separate_mound`   |
+| I   | Separate Mound                 | The community starts the first mound and gallery   | Depósito, stockpile, first work turn                                                                                               | `community` → `separate_mound`   |
 | II  | Expansion, Consolidation       | U-shaped platforms and water management            | Chacras, dwellings by the Wacheqsa, platform turns, drainage gate, gallery hold                                                    | `expansion` → `consolidation`    |
 | III | Consolidation, Black and White | Plazas, fine stone, galleries and the oracle       | Pottery and corral, fine-stone haul, stonework tech, Circular Plaza, first visitors, Portada, water rite, Lanzón, great pilgrimage | `plazas` → `black_white`         |
 | IV  | Black and White, Support       | Apogee, ceremony, maintenance and loss of activity | Edificio A, pututos, exchange, patio groups, offering, tour, maintenance, closing                                                  | `apogee` → `support` → `decline` |
@@ -125,9 +125,12 @@ The visitors on the road are the group the panel counts, with a llama for every 
 
 ## Opening, briefing and closing
 
-- Play opens close to the community (`openingSeat`, height 60 instead of 85): a 4.5 s flight down the Wacheqsa that
-  waits for the title card. The dwellings and that river bank are known ground (`start.explored`); the terrace and
-  the quarry are not, since finding them is act I.
+- Play opens close to the community (`openingSeat`, height 60 instead of 85): a 4.5 s flight from the terrace that
+  waits for the title card. The dwellings, the Wacheqsa, the local quarry and the terrace are known ground
+  (`start.explored`): the community has worked them for generations, so no goal asks to find them.
+- Act I runs one way: the Depósito in its ring between the dwellings and the quarry, the stockpile beside it, and
+  then the terrace, where the camera glides when the materials are in. It used to send the crew east to explore
+  the terrace, back west for the store and the quarry, and east again.
 - Cinema intro with three beats: the confluence and terrace, the community and the rivers, the work
   ahead. Existing in-engine captures are reused.
 - Chapter cards: Act II, III and IV.
@@ -165,3 +168,11 @@ documented decline in **25 and 33 min of simulated time** in two runs (band 12-4
 population raises the works faster). No human playtest has been timed yet. The chapter-card and epilogue captures were regenerated on the new phases
 (`capture_chavin_intro.mjs`); human art review of the captures is pending and the existing kit pieces
 are reused.
+
+## Building scale
+
+`MissionDef.buildingScale` raises the player's buildings larger than their kind: the communal seat 1.5, the
+store, workshops and exchange 1.22, the dwellings 1.12. Model, footprint, spacing and door reach grow together,
+the opening dwellings stand on a wider ring (10 m) with a lane beside the seat, and the opening groves keep 20 m
+from it so no crown hides the village. The sizes are a game choice: no published room measurements were found.
+A building saves its scale, so a match begun before this keeps its town. The mission's other numbers are the same.
