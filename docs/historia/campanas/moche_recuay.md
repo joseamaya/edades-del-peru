@@ -89,6 +89,7 @@
 | Pacto, batalla y tregua entre moches y recuay en la ruta | Escena del juego | Este dossier |
 | Núcleo urbano con talleres | Documentado | Uceda y Morales 2010; Chapdelaine 2011 |
 | Conjuntos de adobe con patios, banquetas, almacenes y talleres entre las huacas | Documentado; plantas del juego representativas | Uceda y Morales 2010; Chapdelaine 2011 |
+| Nombres al señalar los conjuntos y talleres de la ciudad, y Pashash | Conjuntos, talleres y el centro recuay, documentados; su lugar en el mapa y las tres plantas son del juego | Uceda y Morales 2010; Chapdelaine 2011; este dossier |
 | Tamaño del recinto, las viviendas, el depósito, los talleres, la Casa del guerrero y la plaza que levanta el jugador | Abstracción jugable: el recinto, a 1,5 veces su talla común, y los demás algo mayores, para que se lean desde la cámara; no reproduce medidas excavadas | Este dossier |
 | Techos de caña y estera sobre vigas en la costa, no de paja de puna | Inferido (material costeño; los techos no se conservan) | Vivienda, Depósito, talleres y Plaza Mayor con techo de caña |
 | Varias familias en un mismo conjunto de adobe del núcleo urbano, con talleres y cuartos de almacén | Documentado; no hay una cifra de familias por conjunto: una, dos y tres son números del juego | Chapdelaine 2011 («occupied by several families»); Van Gijseghem 2001 |

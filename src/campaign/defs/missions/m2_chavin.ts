@@ -1,3 +1,4 @@
+import { CHAVIN_SCENERY } from '../../../model/defs/sceneryLabels';
 import { Era, CivId, HistoricalPeriod, UnitKind, BuildingKind } from '../../../core/types';
 import type { CityDef } from '../../City';
 import type { MissionDef } from '../../types';
@@ -346,6 +347,7 @@ export const m2Chavin: MissionDef = {
   // the usual camera heights).
   atmosphere: { fogDensity: 0.0018, skyTint: '#c8d6d0', sunWarmth: 0.9 },
   layout: {
+    scenery: CHAVIN_SCENERY,
     labels: [
       { text: 'Chavín de Huántar', ...CHAVIN_SITE_FOCUS, kind: 'settlement' },
       { text: 'Callejón de Conchucos', x: 0.22, z: 0.69, kind: 'region' },

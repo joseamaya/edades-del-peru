@@ -219,6 +219,7 @@ export const es = {
   'hud.pause.loadConfirm': '¿Cargar? Se pierde lo no guardado',
   'hud.toast.noGather': 'Solo los obreros pueden recolectar',
   'hud.hover.crew': 'ambiente, no se controlan',
+  'hud.hover.scenery': 'parte del lugar, no se controla',
   'hud.toast.saved': 'Partida guardada',
   'hud.toast.cameraMarkSaved': 'Vista guardada en {key}',
   'hud.toast.cameraMarkEmpty': 'Sin vista en {key}: Ctrl+{key} para guardar la actual',

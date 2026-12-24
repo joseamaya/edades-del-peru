@@ -1909,6 +1909,7 @@ export class WorldViewDecor {
     group.rotation.y = decor.yaw ?? 0;
     group.scale.setScalar(decor.scale ?? 1);
     if (decor.glb) group.userData.authoredGlb = decor.glb;
+    if (decor.label) group.userData.sceneryLabel = decor.label;
     if (parent) parent.add(group);
     else this.game.scene.add(group);
     const current = (): boolean =>

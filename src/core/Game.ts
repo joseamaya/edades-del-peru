@@ -1689,6 +1689,11 @@ export class Game {
     return this.caralCity ?? this.chavinCity;
   }
 
+  /** The kit city whose own buildings the tooltip names (`MissionLayout.scenery`). */
+  get sceneryCity(): ArchitectureCity | null {
+    return this.workCity ?? this.wariCity;
+  }
+
   /** The kit city a work turn grows: Caral/Chavín's site city, or the north-coast adobe kit (Moche). */
   get workCity(): ArchitectureCity | null {
     return this.kitCity ?? this.mocheCity;

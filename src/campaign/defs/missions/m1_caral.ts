@@ -1,3 +1,4 @@
+import { CARAL_SCENERY } from '../../../model/defs/sceneryLabels';
 import { ASPERO_CANE_BRAKE } from '../../../model/defs/caralValley';
 import { Era, CivId, HistoricalPeriod, UnitKind, BuildingKind } from '../../../core/types';
 import type { MissionDef } from '../../types';
@@ -379,6 +380,7 @@ export const m1Caral: MissionDef = {
     // Geography of the west-to-east transect (docs/historia/campanas/caral.md, mapas.md):
     // the Supe runs south past Caral, then west through the wetlands to the Pacific. The sea
     // strip is too narrow for a readable label, so only the river, valley and settlements are named.
+    scenery: CARAL_SCENERY,
     labels: [
       { text: 'Río Supe', x: 70 / CARAL_TRANSECT_SIZE, z: 100 / CARAL_TRANSECT_SIZE, kind: 'water' },
       { text: 'Valle de Supe', x: 104 / CARAL_TRANSECT_SIZE, z: 138 / CARAL_TRANSECT_SIZE, kind: 'region' },

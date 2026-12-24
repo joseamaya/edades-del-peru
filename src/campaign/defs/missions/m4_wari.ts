@@ -1,3 +1,4 @@
+import { WARI_SCENERY } from '../../../model/defs/sceneryLabels';
 import { Era, CivId, HistoricalPeriod, UnitKind, BuildingKind } from '../../../core/types';
 import type { CityDef } from '../../City';
 import type { MissionDef } from '../../types';
@@ -356,6 +357,7 @@ export const m4Wari: MissionDef = {
   unitSpeedScale: 0.9,
   buildingScale: CITY_BUILDING_SCALE,
   layout: {
+    scenery: WARI_SCENERY,
     labels: [
       { text: 'Conchopata', ...WARI_BASE, kind: 'settlement' },
       { text: 'Complejo Wari', ...WARI_SITE_FOCUS, kind: 'settlement' },
@@ -476,6 +478,7 @@ export const m4Wari: MissionDef = {
       dz: WARI_BAUL_TIAHUANACO.z - WARI_CITY_ANCHOR.z,
       yaw: -0.4,
       scale: 0.55,
+      label: { title: 'Conjunto tiahuanaco', detalle: 'Vecinos de la frontera del sur; el mapa los acerca' },
     },
     quarries: [
       { x: 0.84, z: 0.12, amount: 300, scale: 2.2 },
