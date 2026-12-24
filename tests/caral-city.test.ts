@@ -68,6 +68,18 @@ describe('Caral, the living city', () => {
     expect(met('sea')).toBe(1);
   });
 
+  it('shows the works when a dwelling improves, never when a save dresses it again', () => {
+    const { game, build, run, city } = world();
+    const builders: unknown[] = [];
+    game.dressBuilding = (_id: number, _model: unknown, people?: unknown) => builders.push(people);
+    build(BuildingKind.HOUSE, 10, 0);
+    run(100);
+    expect(builders).toEqual([DEF.homes.builders]);
+    expect(DEF.homes.builders?.length).toBeGreaterThan(0);
+    city.homes.applySave(city.homes.toSave());
+    expect(builders).toEqual([DEF.homes.builders, undefined]);
+  });
+
   it('feeds nobody from an empty store, whatever came in before', () => {
     const { game, build, run, met } = world();
     build(BuildingKind.HOUSE, 10, 0);
