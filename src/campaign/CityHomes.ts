@@ -9,6 +9,10 @@ import type { MissionPoint } from './types';
 export type HomeNeed = 'water' | 'food' | 'household' | 'workshop' | 'fire';
 /** The needs that depend on where the dwelling stands. */
 export type HomePlaceNeed = Extract<HomeNeed, 'water' | 'workshop' | 'fire'>;
+/** The place needs the player meets by raising a building. */
+export type HomeBuiltNeed = Exclude<HomePlaceNeed, 'water'>;
+/** Whether what a dwelling wants near it can be built yet, is still to be built, or stands somewhere. */
+export type HomeProvider = 'locked' | 'unbuilt' | 'standing';
 
 export interface HomeLevelDef {
   name: string;
@@ -47,6 +51,8 @@ export interface CityHomesDef {
 export interface HomeSupply {
   fed: boolean;
   household: boolean;
+  /** The mission has not asked for household pieces yet. */
+  householdLater?: boolean;
   /** The canal carries water. */
   running: boolean;
   /** A drought has dried the canal. */
@@ -58,6 +64,8 @@ export interface HomeSupply {
 export interface HomeCheck {
   need: HomeNeed;
   ok: boolean;
+  /** Not met, and nothing the player can do about it yet: its building opens later in the mission. */
+  later: boolean;
 }
 
 export interface HomeState {
@@ -93,6 +101,7 @@ export class CityHomes {
     private readonly game: MissionContext,
     readonly def: CityHomesDef,
     private readonly workshops: readonly BuildingKind[],
+    private readonly unlocked: (kind: BuildingKind) => boolean,
     private readonly changed: (level: HomeLevelDef, improved: boolean, first: boolean) => void,
   ) {}
 
@@ -186,6 +195,19 @@ export class CityHomes {
     return false;
   }
 
+  /** Where the player stands with the building behind a place need, whatever the dwelling. */
+  provider(need: HomeBuiltNeed): HomeProvider {
+    const kinds = need === 'fire' ? [BuildingKind.FIRE_ALTAR] : this.workshops;
+    for (const b of this.game.buildings.values())
+      if (b.owner === 0 && !b.dead && b.constructionComplete && kinds.includes(b.kind)) return 'standing';
+    return kinds.some((kind) => this.unlocked(kind)) ? 'unbuilt' : 'locked';
+  }
+
+  private comesLater(need: HomeNeed): boolean {
+    if (need === 'household') return !!this.supply.householdLater;
+    return (need === 'workshop' || need === 'fire') && this.provider(need) === 'locked';
+  }
+
   /** How fast a workshop works with the hands that live around it: 1 with nobody near. */
   workshopPace(at: { x: number; z: number }): number {
     let near = 0;
@@ -220,7 +242,10 @@ export class CityHomes {
       def: levels[level],
       next,
       progress: next ? Math.min(1, (home?.growth ?? 0) / every) : 1,
-      checks: (next ?? levels[level]).needs.map((need) => ({ need, ok: this.meets(need, b.pos) })),
+      checks: (next ?? levels[level]).needs.map((need) => {
+        const ok = this.meets(need, b.pos);
+        return { need, ok, later: !ok && this.comesLater(need) };
+      }),
       failing: levels[level].needs.some((need) => !this.meets(need, b.pos)),
       empty: !!home?.empty,
     };
@@ -233,7 +258,9 @@ export class CityHomes {
       if (this.isEmpty(b.id)) continue;
       const missing = this.def.levels[this.levelOf(b.id) + 1]?.needs.filter((need) => !this.meets(need, b.pos)) ?? [];
       if (missing.includes('water')) count.water++;
-      else if (missing.length === 1 && (missing[0] === 'workshop' || missing[0] === 'fire')) count[missing[0]]++;
+      else if (missing.length === 1 && (missing[0] === 'workshop' || missing[0] === 'fire')) {
+        if (!this.comesLater(missing[0])) count[missing[0]]++;
+      }
     }
     const need = (['water', 'workshop', 'fire'] as const).reduce((a, b) => (count[b] > count[a] ? b : a));
     return count[need] > 0 ? { need, count: count[need] } : null;

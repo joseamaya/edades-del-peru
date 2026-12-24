@@ -3,6 +3,7 @@ import type { HomePlaceNeed } from '../campaign/CityHomes';
 import { WEAK_BOND } from '../campaign/CityProvinces';
 import type { Mission } from '../campaign/Mission';
 import { escapeHtml } from '../util/escapeHtml';
+import type { BuildingKind } from '../core/types';
 import { t } from '../i18n';
 
 const NEED_ICON: Record<CityNeedId, string> = { water: '💧', food: '🌽', sea: '🐟', valley: '🌱', household: '🏺' };
@@ -21,6 +22,8 @@ function needWords(city: City, id: CityNeedId): CityNeedWords {
 function homesAdvice(city: City, need: HomePlaceNeed, count: number): string {
   // Where the canal is a drain, the dwellings drink from the rivers.
   if (need === 'water' && city.homes.def.waterReach === undefined) return t('city.advice.homes.river', { count });
+  if (need !== 'water' && city.homes.provider(need) === 'unbuilt')
+    return t(need === 'fire' ? 'city.advice.homes.noFire' : 'city.advice.homes.noWorkshop', { count });
   return t(`city.advice.homes.${need}`, { count });
 }
 /** Below this share a need reads as failing, not as merely tight. */
@@ -78,7 +81,12 @@ function bondsRow(city: City): string {
 }
 
 /** What the player should do now: the worst need first, then room, then who is on the way. */
-function advice(city: City, food: number, names: Record<string, string>): string {
+function advice(
+  city: City,
+  food: number,
+  names: Record<string, string>,
+  buildingName: (kind: BuildingKind) => string,
+): string {
   const ruin = city.hardship?.ruinIn() ?? null;
   const seconds = (left: number) => Math.ceil(left / ARRIVAL_STEP) * ARRIVAL_STEP;
   if (ruin !== null) return t('city.advice.ruin', { seconds: seconds(ruin) });
@@ -92,7 +100,10 @@ function advice(city: City, food: number, names: Record<string, string>): string
   if (worst && worst.met < 1) {
     if (worst.id === 'water' && city.dry()) return t('city.advice.waterDry');
     if (worst.id === 'water' && worst.met > 0) return t('city.advice.waterShared');
-    return needWords(city, worst.id).advice;
+    const words = needWords(city, worst.id);
+    const shop = worst.id === 'household' ? city.missingHouseholdShop() : null;
+    if (shop) return t('city.advice.householdShop', { need: words.label.toLowerCase(), building: buildingName(shop) });
+    return words.advice;
   }
   const guests = city.visitors();
   if (guests && guests.phase !== 'staying') {
@@ -148,7 +159,7 @@ export class CityPanel {
     root.appendChild(this.el);
   }
 
-  refresh(mission: Mission | null, food: number, hidden: boolean): void {
+  refresh(mission: Mission | null, food: number, hidden: boolean, buildingName: (kind: BuildingKind) => string): void {
     const city = mission?.city;
     const show = !!city?.active && !hidden;
     this.el.style.display = show ? '' : 'none';
@@ -177,7 +188,7 @@ export class CityPanel {
     const html =
       `<h4><span>${t('city.title')}</span><span>${t('city.families', { count: city.families() })}</span></h4>` +
       `<div class="mood" title="${t('city.moodTip')}"><span>${t('city.mood')}</span><div class="bar"><i style="width:${mood}%"></i></div><b>${mood}</b></div>` +
-      `<div class="row">${needs}</div><div class="row goods homes" title="${t('city.homesTip')}">${homes}${vacant}</div><div class="row goods">${goods}</div>${bondsRow(city)}${visitorsRow(city, food)}<div class="advice">${advice(city, food, mission.def.goodNames ?? {})}</div>`;
+      `<div class="row">${needs}</div><div class="row goods homes" title="${t('city.homesTip')}">${homes}${vacant}</div><div class="row goods">${goods}</div>${bondsRow(city)}${visitorsRow(city, food)}<div class="advice">${advice(city, food, mission.def.goodNames ?? {}, buildingName)}</div>`;
     if (html === this.shown) return;
     this.shown = html;
     this.el.classList.toggle('bad', mood < 40);

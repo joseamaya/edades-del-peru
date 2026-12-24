@@ -59,7 +59,7 @@ import { renderBriefing } from './MissionBriefing';
 import { decorateTitleScreen, renderCampaignPath, renderMainMenu } from './SeriesMenu';
 import { publicAsset } from '../util/publicAsset';
 import type { CityWorkshopState } from '../campaign/City';
-import type { HomeNeed } from '../campaign/CityHomes';
+import type { HomeBuiltNeed, HomeNeed, HomeProvider } from '../campaign/CityHomes';
 import { CITY_PANEL_CSS, CityPanel } from './CityPanel';
 import type {
   MissionDef,
@@ -221,6 +221,7 @@ const CSS = /* css */ `${CITY_PANEL_CSS}
   .ed-place-hint { position: absolute; top: 0; left: 0; z-index: 5; padding: 6px 9px; border-radius: 3px; background: rgba(10,9,7,.9); border: 1px solid rgba(232,195,106,.45); color: #eae2cc; font-size: 12px; line-height: 1.5; white-space: nowrap; pointer-events: none; }
   .ed-place-hint .ok { color: var(--green); }
   .ed-place-hint .no { color: var(--gold); }
+  .ed-place-hint .later { color: #cdbf9c; }
   :root {
     --gold: #e8c36a;
     --gold-dim: #a8883f;
@@ -2923,7 +2924,7 @@ export class HUD {
   private homeSignature(b: Building): string {
     const home = this.game.mission?.city?.homes.stateOf(b);
     if (!home) return '';
-    return `:h${home.level}${Math.floor(home.progress * 10)}${Number(home.failing)}${Number(home.empty)}${home.checks.map((c) => Number(c.ok)).join('')}`;
+    return `:h${home.level}${Math.floor(home.progress * 10)}${Number(home.failing)}${Number(home.empty)}${home.checks.map((c) => (c.later ? 2 : Number(c.ok))).join('')}`;
   }
 
   /** A living city's dwelling: who lives in it, and what the next level still asks for. */
@@ -2932,7 +2933,12 @@ export class HUD {
     if (!home) return '';
     if (home.empty)
       return `<br><b>${home.def.icon} ${home.def.name}</b><br><span style="color:var(--red)">${t('city.home.empty')}</span>`;
-    const needs = home.checks.map((c) => `${c.ok ? '✓' : '✗'} ${this.homeNeedText(c.need)}`).join(' · ');
+    const needs = home.checks
+      .map((c) => {
+        const text = this.homeNeedText(c.need);
+        return c.later ? `○ ${t('city.home.need.later', { need: text })}` : `${c.ok ? '✓' : '✗'} ${text}`;
+      })
+      .join(' · ');
     const goal = home.next
       ? `${t('city.home.next', { name: home.next.name, count: home.next.families })} ${t('city.home.progress', { percent: Math.floor(home.progress * 10) * 10 })}`
       : t('city.home.finest');
@@ -2957,12 +2963,32 @@ export class HUD {
     const line = (ok: boolean, text: string) => `<div class="${ok ? 'ok' : 'no'}">${ok ? '✓' : '✗'} ${text}</div>`;
     const water = homes.nearWater(x, z);
     const dry = homes.def.waterReach === undefined ? 'city.home.site.noRiver' : 'city.home.site.noWater';
-    const workshop = homes.nearWorkshop(x, z);
-    const fire = homes.nearFire(x, z);
+    // A building that opens later in the mission is told as news to come, not as a fault of the spot.
+    const built = (
+      need: HomeBuiltNeed,
+      near: boolean,
+      texts: Record<HomeProvider | 'near', Parameters<typeof t>[0]>,
+    ) => {
+      if (near) return line(true, t(texts.near));
+      const provider = homes.provider(need);
+      return provider === 'locked' ? `<div class="later">○ ${t(texts.locked)}</div>` : line(false, t(texts[provider]));
+    };
     const html =
       line(water, t(water ? 'city.home.site.water' : dry)) +
-      line(workshop, t(workshop ? 'city.home.site.workshop' : 'city.home.site.noWorkshop')) +
-      (homes.def.fireReach ? line(fire, t(fire ? 'city.home.site.fire' : 'city.home.site.noFire')) : '');
+      built('workshop', homes.nearWorkshop(x, z), {
+        near: 'city.home.site.workshop',
+        locked: 'city.home.site.workshopLater',
+        unbuilt: 'city.home.site.workshopUnbuilt',
+        standing: 'city.home.site.noWorkshop',
+      }) +
+      (homes.def.fireReach
+        ? built('fire', homes.nearFire(x, z), {
+            near: 'city.home.site.fire',
+            locked: 'city.home.site.fireLater',
+            unbuilt: 'city.home.site.fireUnbuilt',
+            standing: 'city.home.site.noFire',
+          })
+        : '');
     if (this.placementHint.innerHTML !== html) this.placementHint.innerHTML = html;
     // On the other side of the cursor near the right and bottom edges.
     const { offsetWidth: w, offsetHeight: h } = this.placementHint;
@@ -4785,7 +4811,12 @@ export class HUD {
     if (this.updateAcc > 0.15) {
       this.updateAcc = 0;
       this.refreshTopBar();
-      this.cityPanel.refresh(this.game.mission, this.game.players[0]?.resources.food ?? 0, this.isMissionCardOpen());
+      this.cityPanel.refresh(
+        this.game.mission,
+        this.game.players[0]?.resources.food ?? 0,
+        this.isMissionCardOpen(),
+        (kind) => this.game.buildingName(kind),
+      );
       const idle = this.game.idleWorkerIds().length;
       this.idleEl.querySelector('.idle-val')!.textContent = String(idle);
       this.idleEl.classList.toggle('none', idle === 0);

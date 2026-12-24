@@ -230,11 +230,13 @@ export class City {
     /** Whether an objective is met / open, read from the mission. */
     private readonly done: (id: string) => boolean,
     private readonly open: (id: string) => boolean,
+    unlocked: (kind: BuildingKind) => boolean,
   ) {
     this.homes = new CityHomes(
       game,
       def.homes,
       def.workshops.map((w) => w.building),
+      unlocked,
       (level, improved, first) => {
         // The first of its kind is news; the rest show on the map and in the panel.
         if (improved && !first) return;
@@ -298,6 +300,12 @@ export class City {
     return !!p && p.populationUsed >= p.populationCap;
   }
 
+  /** The workshop that makes the families' household pieces, while none stands; null once one does. */
+  missingHouseholdShop(): BuildingKind | null {
+    const shop = this.def.workshops.find((w) => w.good === this.def.household.good);
+    return shop && !this.finished(shop.building) ? shop.building : null;
+  }
+
   workshopAt(kind: BuildingKind): CityWorkshopState | null {
     const def = this.def.workshops.find((w) => w.building === kind);
     const shop = this.finished(kind);
@@ -330,6 +338,7 @@ export class City {
     this.homes.update(dt, {
       fed,
       household: met('household'),
+      householdLater: !this.open(this.def.household.after),
       running: this.canalRuns(),
       dry: this.dry(),
       leaving: !!this.hardship?.suffering(),
