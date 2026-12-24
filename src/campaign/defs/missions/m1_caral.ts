@@ -170,6 +170,29 @@ function caralComplexTurn(id: (typeof CARAL_COMPLEX_IDS)[number]) {
   } as const;
 }
 
+/**
+ * The crisis of Act IV (docs/historia/campanas/caral.md): the Mayor's summit and Áspero's temples were damaged by an
+ * earthquake, El Niño rains left silt at Áspero and sand came over the valley (Sandweiss et al. 2009), over
+ * generations. The choice, the move of the families and the minutes it all takes are the game's.
+ */
+const CARAL_RAIN_TIME = 40;
+const CARAL_SAND_TIME = 18;
+const CARAL_CHOICE_TIME = 100;
+const CARAL_CHOICE_CREW = 3;
+const CARAL_STAYING_HANDS = 4;
+const CARAL_HOMES = { dx: 152, dz: 142 } as const;
+const CARAL_FIELDS = { dx: 104, dz: 115 } as const;
+/** Clear of the communal seat, so that nobody waiting there takes the decision by standing still. */
+const ASPERO_HOMES = { dx: ASPERO_BASE.x + 17.5, dz: ASPERO_BASE.z - 12 } as const;
+const CARAL_PEOPLE = ['caral_worker_f', 'caral_worker_m'] as const;
+/** A patch of ground in metres, as the layout's fractions of the map. */
+const caralGround = (x: number, z: number, rx: number, rz: number) => ({
+  x: x / CARAL_MAP_SIZE,
+  z: z / CARAL_MAP_SIZE,
+  rx: rx / CARAL_MAP_SIZE,
+  rz: rz / CARAL_MAP_SIZE,
+});
+
 /** What the city has to reach before its fire is lit, and how many dwellings end up on their stone platform. */
 const CARAL_CITY_FAMILIES = 20;
 const CARAL_CITY_WELLBEING = 60;
@@ -436,6 +459,23 @@ export const m1Caral: MissionDef = {
       // Áspero's Huaca de los Ídolos opens with two platforms; act I raises the third ('terrace' on).
       phase: 'aspero',
     },
+    hazards: [
+      // The Mayor's summit comes down its south face, before the plaza.
+      {
+        kind: 'stones',
+        look: 'rubble',
+        ...caralGround(205, 62, 15, 5),
+        out: { x: 0, z: 1 },
+        event: 'earthquake',
+        clears: 'rubble_cleared',
+        top: 15,
+        color: 0xb59c78,
+      },
+      // The Supe over its left bank, and the silt it leaves at its mouth, by Áspero.
+      { kind: 'flood', ...caralGround(97, 122, 17, 34) },
+      { kind: 'flood', ...caralGround(76, 222, 14, 13), silt: true },
+      { kind: 'dunes', ...caralGround(112, 114, 27, 32), event: 'dunes', wind: { x: 0.8, z: -0.6 } },
+    ],
     canal: {
       name: 'Canal comunal del valle',
       // Up the valley on the left bank, between the Supe and Caral's terrace.
@@ -892,7 +932,55 @@ export const m1Caral: MissionDef = {
       requires: 'a3_conjuntos',
       title: 'Acto III · La ciudad en uso: feria, peregrinos y fuego sagrado',
     },
-    // --- Act IV: the drought ---
+    // --- Act IV: the quake, the rains, the sand and the drought ---
+    { id: 'a4_sismo', kind: 'wait', time: 12, optional: true, hidden: true, title: 'Acto IV · Tiembla la tierra' },
+    {
+      id: 'a4_lluvias',
+      kind: 'wait',
+      time: CARAL_RAIN_TIME,
+      optional: true,
+      hidden: true,
+      title: 'Acto IV · Las lluvias de El Niño',
+    },
+    {
+      id: 'a4_arena',
+      kind: 'wait',
+      time: CARAL_SAND_TIME,
+      optional: true,
+      hidden: true,
+      title: 'Acto IV · Escampa y avanza la arena',
+    },
+    {
+      id: 'a4_llevar',
+      kind: 'hold',
+      pos: ASPERO_HOMES,
+      radius: 11,
+      time: 15,
+      minUnits: CARAL_CHOICE_CREW,
+      handsFree: true,
+      unitKind: UnitKind.WORKER,
+      optional: true,
+      hidden: true,
+      deadline: CARAL_CHOICE_TIME,
+      title: `Acto IV · Lleva a las familias a Áspero: ${CARAL_CHOICE_CREW} obreros les preparan sitio junto al mar`,
+      reward: 'Menos bocas y mejor ánimo, pero menos manos',
+    },
+    {
+      id: 'a4_despensa',
+      kind: 'hold',
+      pos: CARAL_HOMES,
+      radius: 16,
+      time: 25,
+      consume: { resource: 'food', perSecond: 8, store: BuildingKind.MILL },
+      minUnits: CARAL_CHOICE_CREW,
+      handsFree: true,
+      unitKind: UnitKind.WORKER,
+      optional: true,
+      hidden: true,
+      deadline: CARAL_CHOICE_TIME,
+      title: `Acto IV · Reparte la despensa en Caral: ${CARAL_CHOICE_CREW} obreros y 200 de comida`,
+      reward: `${CARAL_STAYING_HANDS} vecinos se suman a la obra`,
+    },
     {
       id: 'a4_sellar',
       kind: 'hold',
@@ -1209,7 +1297,6 @@ export const m1Caral: MissionDef = {
       id: 't_a4_acto',
       condition: { type: 'objective', objectiveId: 'a3_prosperidad', state: 'completed' },
       effects: [
-        { type: 'environment', event: 'drought' },
         // The dwellings are already granodiorite in the drought act; act III kept them in quincha.
         { type: 'site_phase', phase: 'late' },
         {
@@ -1218,11 +1305,115 @@ export const m1Caral: MissionDef = {
           title: 'La crisis',
           pause: true,
           image: 'media/caral/intro-sequia.webp',
-          text: 'Tras siglos de vida, el valle se arruina: los estudios apuntan a un gran sismo, a lluvias torrenciales de El Niño que desbordan los ríos y a años secos; la arena avanza sobre los campos. La comunidad decide cerrar su ciudad: entierra sus pirámides bajo piedra y muchos parten hacia la costa. La piedra para sellarlas sale otra vez del depósito comunal, y un sacerdote dirige el entierro.',
+          text: 'Tras siglos de vida, el valle se arruina. Los estudios apuntan a un gran sismo, a lluvias de El Niño que desbordan los ríos, a la arena que avanza sobre los campos y a años secos. Ocurrió a lo largo de generaciones; aquí pasa en minutos.',
+        },
+        { type: 'environment', event: 'earthquake' },
+        { type: 'camera', pos: { dx: 205, dz: 58 }, zoom: 58, seconds: 1.4 },
+        { type: 'objective', objectiveId: 'a4_sismo', state: 'activate' },
+        {
+          type: 'dialogue',
+          text: '¡Tiembla la tierra! Se desploma parte de la cima de la Pirámide Mayor. En Áspero también sufren los templos.',
+          duration: 8,
+        },
+      ],
+    },
+    {
+      id: 't_a4_sismo',
+      condition: { type: 'objective', objectiveId: 'a4_sismo', state: 'completed' },
+      effects: [
+        { type: 'environment', event: 'el_nino' },
+        { type: 'camera', pos: CARAL_FIELDS, zoom: 58, seconds: 2 },
+        { type: 'objective', objectiveId: 'a4_lluvias', state: 'activate' },
+        {
+          type: 'dialogue',
+          text: 'Llueve donde casi nunca llueve. Las laderas sueltas bajan al río y el Supe se sale de su cauce.',
+          duration: 8,
+        },
+      ],
+    },
+    {
+      id: 't_a4_lluvias',
+      condition: { type: 'objective', objectiveId: 'a4_lluvias', state: 'completed' },
+      effects: [
+        { type: 'environment', event: 'clearing' },
+        { type: 'environment', event: 'silt' },
+        { type: 'environment', event: 'silt_dry' },
+        { type: 'environment', event: 'dunes' },
+        { type: 'objective', objectiveId: 'a4_arena', state: 'activate' },
+        {
+          type: 'dialogue',
+          text: 'Escampa. El río deja barro en Áspero, y el viento empuja la arena de la costa valle adentro, sobre las chacras y el canal.',
+          duration: 9,
+        },
+      ],
+    },
+    {
+      // The sky has cleared: the drought's own haze starts from the mission's light, not from the storm's.
+      id: 't_a4_arena',
+      condition: { type: 'objective', objectiveId: 'a4_arena', state: 'completed' },
+      effects: [
+        { type: 'environment', event: 'drought' },
+        { type: 'objective', objectiveId: 'a4_llevar', state: 'activate', announce: true },
+        { type: 'objective', objectiveId: 'a4_despensa', state: 'activate', announce: true },
+        {
+          type: 'dialogue',
+          text: 'El canal ya no trae agua. En Áspero los humedales todavía dan de beber: ¿llevamos allí a las familias, o repartimos la despensa para que se queden y ayuden a cerrar la ciudad? Si no decides, se irán por su cuenta.',
+          duration: 12,
+        },
+      ],
+    },
+    {
+      id: 't_a4_llevar',
+      condition: { type: 'objective', objectiveId: 'a4_llevar', state: 'completed' },
+      effects: [
+        { type: 'objective', objectiveId: 'a4_despensa', state: 'fail' },
+        {
+          type: 'city',
+          wellbeing: 20,
+          leave: { homes: 5, from: CARAL_HOMES, radius: 60, to: ASPERO_HOMES, people: CARAL_PEOPLE },
         },
         {
           type: 'dialogue',
-          text: 'El canal ya no trae agua. Sin ella las casas de Caral se vacían una tras otra; en Áspero, los humedales de la desembocadura todavía dan de beber.',
+          text: 'Las familias bajan hacia el mar con sus bultos; en Áspero las esperan. Quedamos menos para cubrir de piedra la Pirámide Mayor. (Esta elección es del juego.)',
+          duration: 9,
+        },
+        { type: 'objective', objectiveId: 'a4_sellar', state: 'activate', announce: true },
+      ],
+    },
+    {
+      id: 't_a4_despensa',
+      condition: { type: 'objective', objectiveId: 'a4_despensa', state: 'completed' },
+      unlessAny: ['a4_llevar'],
+      effects: [
+        { type: 'objective', objectiveId: 'a4_llevar', state: 'fail' },
+        {
+          type: 'reinforce',
+          owner: 0,
+          units: [{ kind: UnitKind.WORKER, count: CARAL_STAYING_HANDS }],
+          pos: CARAL_HOMES,
+          radius: 6,
+        },
+        {
+          type: 'dialogue',
+          text: 'Hay comida para unos días más. Los vecinos se quedan y se suman a la obra: entre todos, cerraremos la ciudad. (Esta elección es del juego.)',
+          duration: 9,
+        },
+        { type: 'objective', objectiveId: 'a4_sellar', state: 'activate', announce: true },
+      ],
+    },
+    {
+      id: 't_a4_sin_decidir',
+      condition: { type: 'objective', objectiveId: 'a4_llevar', state: 'failed' },
+      unlessAny: ['a4_despensa'],
+      effects: [
+        {
+          type: 'city',
+          leave: { homes: 5, from: CARAL_HOMES, radius: 60, to: ASPERO_HOMES, people: CARAL_PEOPLE, hands: 2 },
+        },
+        {
+          type: 'dialogue',
+          text: 'Nadie decidió y las familias se marchan por su cuenta hacia el mar, y con ellas dos obreros.',
+          duration: 8,
         },
         { type: 'objective', objectiveId: 'a4_sellar', state: 'activate', announce: true },
       ],
@@ -1233,6 +1424,7 @@ export const m1Caral: MissionDef = {
       effects: [
         // Buried under stone: the fire, the smoke and the fair go out with the phase.
         { type: 'site_phase', phase: 'sealed' },
+        { type: 'environment', event: 'rubble_cleared' },
         {
           type: 'dialogue',
           text: 'La pirámide queda sellada bajo capas de piedra. Reúne a la gente en la playa.',

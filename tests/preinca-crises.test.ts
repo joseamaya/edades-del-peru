@@ -100,3 +100,72 @@ describe('Chavín, the great earthquake', () => {
     expect(state('a4_mantenimiento')).toBe('activo');
   });
 });
+
+describe('Caral, the quake, the rains and the sand', () => {
+  const HEIGHT = ['a2_excedente', 'a2_canal', 'a3_obra_muros', 'a3_prosperidad'];
+  const homes = (game: any, count: number) => {
+    for (let i = 0; i < count; i++) game.spawnScriptedBuilding(BuildingKind.HOUSE, 0, 140 + (i % 3) * 10, 130 + i * 6);
+  };
+  const crisis = (count = 5) => {
+    const world = stage('m1_caral', HEIGHT);
+    homes(world.game, count);
+    world.until('a4_arena', 'completed', 90);
+    world.tick();
+    return world;
+  };
+
+  it('comes one blow after another and only then dries the valley', () => {
+    const { game, tick, until } = stage('m1_caral', HEIGHT);
+    tick(2);
+    expect(game.environment.earthquake).toBeGreaterThan(0);
+    expect(game.environment.el_nino).toBeUndefined();
+    until('a4_lluvias', 'completed', 60);
+    tick();
+    expect(game.environment.dunes).toBeGreaterThan(0);
+    expect(game.environment.drought).toBeUndefined();
+    until('a4_arena', 'completed', 25);
+    tick(2);
+    expect(game.environment.clearing, 'the sky is clear before the haze').toBe(1);
+    expect(game.environment.drought).toBeGreaterThan(0);
+  });
+
+  it('empties the valley houses for good when the families go to the coast', () => {
+    const { mission, send, tick, until, state, workers } = crisis();
+    const lived = mission.city!.homes.inhabited();
+    const hands = workers().length;
+    send('a4_llevar', 3);
+    until('a4_llevar', 'completed', 25);
+    tick(2);
+    expect(state('a4_despensa')).toBe('failed');
+    expect(mission.city!.homes.inhabited()).toBe(lived - 5);
+    expect(workers()).toHaveLength(hands);
+    expect(state('a4_sellar')).toBe('activo');
+    tick(60);
+    expect(mission.city!.homes.empty(), 'nobody moves into a dry valley').toBe(5);
+  });
+
+  it('spends the larder for more hands when they stay', () => {
+    const { game, mission, send, tick, until, state, workers } = crisis();
+    const hands = workers().length;
+    const food = game.players[0]!.resources.food;
+    send('a4_despensa', 3);
+    until('a4_despensa', 'completed', 35);
+    tick();
+    expect(state('a4_llevar')).toBe('failed');
+    expect(workers().length).toBe(hands + 4);
+    expect(food - game.players[0]!.resources.food).toBeGreaterThanOrEqual(195);
+    expect(mission.city!.homes.empty()).toBe(0);
+    expect(state('a4_sellar')).toBe('activo');
+  });
+
+  it('never loses the mission for not deciding: the families go, and two hands with them', () => {
+    const { mission, tick, until, state, workers } = crisis();
+    const hands = workers().length;
+    until('a4_llevar', 'failed', 110);
+    tick();
+    expect(workers()).toHaveLength(hands - 2);
+    expect(mission.city!.homes.empty()).toBe(5);
+    expect(state('a4_sellar')).toBe('activo');
+    expect(mission.ended).toBe(false);
+  });
+});

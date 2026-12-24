@@ -313,7 +313,12 @@ describe('Caral model mission', () => {
     tick(25);
     expect(game.acts).toHaveLength(3);
 
-    // Act IV: the drought starts; the dwellings are already granodiorite and the pyramid is sealed with
+    // Act IV: the quake, the rains and the sand come first, and the families' choice is taken.
+    expect(game.environmentEvents).toContain('earthquake');
+    expect(game.drought).toBe(0);
+    game.players[0].resources.food = 900;
+    tick(95);
+    // The drought starts; the dwellings are already granodiorite and the pyramid is sealed with
     // stone from the store.
     expect(game.drought).toBe(1);
     expect(game.environmentEvents).toContain('drought');
@@ -674,7 +679,7 @@ describe('Caral model mission', () => {
   it('restores the drought of a save that passed act IV without replaying its effects', () => {
     const game = stubGame();
     const mission = new Mission(game, CARAL, () => {});
-    mission.applySave({ ...mission.toSave(), fired: ['t_a4_acto'] });
+    mission.applySave({ ...mission.toSave(), fired: ['t_a4_arena'] });
     expect(game.drought).toBe(1);
     expect(game.droughtInstant).toBe(true);
   });

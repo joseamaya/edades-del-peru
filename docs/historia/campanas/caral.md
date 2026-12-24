@@ -142,9 +142,14 @@ La ciudad **siempre estuvo en el desierto**, pero a sus pies había un valle ver
 
 - Hacia **1800 a.C.** la población abandona Caral.
 - **Shady** atribuye el mayor impacto a una **sequía severa** que convirtió parte de los valles en dunas.
-- **Sandweiss et al. (PNAS, 2009)** describen, hacia 3800 años antes del presente, un ciclo de sismos,
-  lluvias torrenciales de El Niño que desbordaron los ríos, formación de cordones de playa e incursión de
-  dunas que habría afectado a los asentamientos de Supe.
+- **Sandweiss et al. (PNAS, 2009)** describen, al final de un período que sitúan entre 5800 y 3600 años antes
+  del presente (calibrados), un ciclo de sismos, lluvias torrenciales de El Niño que desbordaron los ríos,
+  formación de cordones de playa e incursión de dunas que habría afectado a los asentamientos de Supe. Los
+  comunicados del estudio fechan el gran sismo hace unos **3600 años**; el abandono de Caral que propone Shady
+  (c. 1800 a.C.) es algo anterior. Este dossier se basa en el resumen y los comunicados, no en el artículo completo.
+- En ese estudio son **daños observados** los de la cima de la Pirámide Mayor y los templos de Áspero, y las capas
+  de limo de Áspero; son **interpretación** la magnitud del sismo, que el limo sea de El Niño y que la arena
+  arruinara campos y canales. No menciona que se limpiara la arena ni que se repararan los canales.
 - Según el IRD, la población se desplazó hacia **Vichama**, cerca del mar, cuyos relieves se interpretan
   como registro de la crisis.
 - No toda la población se fue: en **Peñico**, en el alto Supe (c. 1800–1500 a.C.), la Zona Arqueológica
@@ -181,6 +186,8 @@ Estas afirmaciones deben presentarse como **interpretaciones**, no como hechos c
 | Despensa doble de la ciudad: pescado del litoral y cosecha del valle                 | Intercambio documentado; consumo y reservas son abstracción del juego |
 | Hilado y tejido de algodón en el valle (piruros, agujas, tejido torzal)              | Documentado; reunirlo en un taller aparte es abstracción del juego |
 | Techos de estera de caña en casas y talleres                                         | Supuesto plausible                |
+| Sismo, lluvias, arena y sequía seguidos, en pocos minutos                            | Procesos propuestos por Sandweiss et al. 2009 y Shady a lo largo de generaciones; el orden cerrado y el ritmo son abstracción del juego |
+| Llevar a las familias a Áspero o repartir la despensa en Caral                       | Elección inventada para el juego, con sus cantidades; el desplazamiento hacia la costa es interpretación |
 | Casas que se vacían una tras otra durante la sequía                                  | Abandono documentado; ritmo y orden son abstracción del juego |
 | Replanteo de las plazas con estacas y cordel                                        | No documentado; reconstrucción    |
 | Campamento de obra y cuadrilla de acarreadores                                      | Supuesto plausible                |
@@ -281,6 +288,9 @@ Estas afirmaciones deben presentarse como **interpretaciones**, no como hechos c
   <https://andina.pe/agencia/noticia-complejo-arqueologico-aspero-revela-pasado-pesquero-caral-507966.aspx>.
 - Andina, la sequía según Shady:
   <https://andina.pe/agencia/noticia-caral-sequia-fue-impacto-mas-devastador-del-cambio-climatico-y-provoco-su-abandono-941564.aspx>.
+- Sandweiss et al. (2009), PNAS 106: 1359–1363, <https://doi.org/10.1073/pnas.0812190106>; comunicados:
+  <https://archive.news.ufl.edu/articles/2009/01/scientists-earthquakes-el-nios-fatal-to-earliest-civilization-in-americas.html>
+  y <https://www.eurekalert.org/news-releases/558832>.
 - IRD, desplazamiento hacia Vichama:
   <https://es.ird.fr/comprender-mejor-la-movilizacion-de-la-poblacion-caral-3800-anos>.
 - Ministerio de Cultura (2025), ofrenda en Peñico y continuidad de la tradición Caral:

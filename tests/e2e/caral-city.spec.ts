@@ -1598,10 +1598,15 @@ test('the city lives in use before the drought and is sealed afterwards', async 
     finish('a3_conjuntos');
     finish('a3_feria');
     for (let i = 0; i < 25; i++) g.update(1, i);
-    const afterBeat = { phase: g.sitePhase as string, drought: (g.environment.drought ?? 0) as number };
+    const afterBeat = {
+      quake: (g.environment.earthquake ?? 0) as number,
+      drought: (g.environment.drought ?? 0) as number,
+    };
     const beatListed = (document.querySelector('#ed-objectives')?.textContent ?? '').includes('La ciudad en uso');
     document.querySelector<HTMLElement>('.ed-mission-card')?.click();
-    g.mission.update(0.1, 0);
+    // The quake, the rains and the sand, one after another, and then the dry valley.
+    for (let i = 0; i < 90; i++) g.update(1, i);
+    const crisis = { ...g.environment } as Record<string, number>;
     const capBefore = g.scene.getObjectByName('sealed_summit') !== undefined;
     g.mission.objState.set('a4_sellar', 'completed');
     g.mission.update(0.1, 0);
@@ -1609,6 +1614,7 @@ test('the city lives in use before the drought and is sealed afterwards', async 
       afterFire,
       duringFair,
       afterBeat,
+      crisis,
       beatListed,
       capBefore,
       sealed: g.sitePhase as string,
@@ -1619,7 +1625,9 @@ test('the city lives in use before the drought and is sealed afterwards', async 
   expect(out.afterFire.drought, 'no drought during the prosperity beat').toBe(0);
   expect(out.duringFair.fair, 'the fair opens with the city in use').toBe('activo');
   expect(out.duringFair.drought, 'no drought while the fair waits for its merchants').toBe(0);
-  expect(out.afterBeat.drought, 'the drought comes after the city has lived').toBeGreaterThan(0);
+  expect(out.afterBeat.quake, 'the crisis comes after the city has lived').toBeGreaterThan(0);
+  expect(out.afterBeat.drought, 'and the drought closes it, not opens it').toBe(0);
+  for (const event of ['el_nino', 'clearing', 'dunes', 'drought']) expect(out.crisis[event], event).toBeGreaterThan(0);
   expect(out.beatListed, 'a beat is not a listed objective').toBe(false);
   expect(out.capBefore).toBe(false);
   expect(out.sealed, 'sealing the Mayor changes the phase').toBe('sealed');

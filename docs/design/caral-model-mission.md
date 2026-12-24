@@ -117,6 +117,12 @@ separate missions.
 
 - Fields turn to sand, the riparian forest thins, the river fails; late-period details appear (stone
   houses, a little maize).
+- The crisis comes in order before the drought: the **quake** (stones fall from the Mayor's summit), the **El Niño
+  rains** (40 s, the Supe over its bank, silt at Áspero), the **sand** over the fields and the canal, then the dry
+  valley. All of it is drawn from named events and `layout.hazards`, so a load restores it.
+- **The choice** (100 s, never a defeat): three workers make room at Áspero (`a4_llevar`: five valley houses are given
+  up, wellbeing rises, no new hands), or three share 200 food in Caral (`a4_despensa`: four neighbours join the
+  sealing). Undecided, the families go by themselves and take two hands. The sealing opens after any of the three.
 - Victory is the documented closure: **seal the pyramids under stone** and lead the community toward the
   coast (Vichama).
 - The departure is a distinct beach marker south of the anchoveta banks (`layout.departure`): three workers
