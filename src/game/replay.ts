@@ -42,9 +42,9 @@ import type { BuildingKind, CombatStance, Order, OrderTarget, UnitKind } from '.
  * walk around the whole plan of the wide Caral, Chavín and Moche buildings; 97: hunger empties the Moche city, its
  * flood silt can be sown and the dunes of Act III take the fields;
  * 98: Wari's administrative sector and Cheqo Wasi wait for the patios; 99: Chavín's first act
- * goes from the quarry's store to the terrace once).
+ * goes from the quarry's store to the terrace once; 100: Chavín's ritual specialist is trained at the communal seat).
  */
-export const REPLAY_VERSION = 99;
+export const REPLAY_VERSION = 100;
 
 /** Stable localStorage key (see AGENTS: keep storage keys stable). */
 const STORAGE_KEY = 'peru-replay';

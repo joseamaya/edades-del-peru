@@ -292,7 +292,7 @@ Dialogue speaker labels must not say "Comandante" in this mission.
   4. Act IV's sealing (`a4_sellar`) is a fourth turn that takes 100 stone from the store.
      The fixed site, the provisioning, the start command and the per-turn consumption are game abstractions;
      the phased growth, the shicra fill and the burnt offerings between phases are documented (dossier).
-- **Lurihuasi's barter** (optional, act II): Lurihuasi has a field card (`caral_lurihuasi`, clicked on its
+- **Lurihuasi's barter** (optional, act II once the store and the cotton nets exist): Lurihuasi has a field card (`caral_lurihuasi`, clicked on its
   H1 pyramid) and act II explores the fog over it. Researching «Intercambio Interregional» lets the communal
   store train the **Comerciante** (`UnitKind.MERCHANT`, Caral only, on foot: no pack camelids are documented
   for the Late Archaic). Right-click on Lurihuasi, the merchant's «Comerciar con Lurihuasi» button or the
@@ -496,3 +496,11 @@ opening measures 346,355 / 164 in hardware and 305,537 / 161 in software, and th
 Use the dossier's certainty table as the contract: documented elements can be shown as such; inferred and
 assumed elements are allowed but must be labelled in the Codex (and in art provenance via the manifest's
 `confidence` field) so the player can tell what is known from what is reconstructed.
+
+## Building scale
+
+The player's buildings take the shared `CITY_BUILDING_SCALE` ([`cityBuildingScale.ts`](../../src/campaign/defs/cityBuildingScale.ts)), as in Chavín: the seat 1.5,
+the store, workshops and other civic buildings 1.22, the dwellings 1.12; fields keep their size. The opening
+dwellings stand on a wider ring, a lane away from the site's own walls, and the opening groves keep off them. The
+opening frame sits 3 m further south, so the larger seat stands clear of the narrator's box.
+The sizes are a game choice, not excavated measurements. A saved match keeps the size its buildings were raised at.

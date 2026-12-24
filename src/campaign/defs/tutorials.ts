@@ -233,7 +233,8 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
       {
         id: 'lanzon',
-        text: 'Lleva al especialista ritual y a un obrero a la entrada de la galería y déjalos allí.',
+        text: 'Selecciona el Recinto comunal y pulsa «Especialista ritual». Cuando salga, llévalo con un obrero a la entrada de la galería y déjalos allí.',
+        highlight: '[data-tutorial="train:priest"]',
         gateObjective: 'a3_lanzon',
         check: { type: 'objectiveCompleted', objectiveId: 'a3_lanzon' },
       },
@@ -383,7 +384,7 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
       {
         id: 'caravana',
-        text: 'Selecciona el centro de la capital y prepara dos caravanas. No hace falta guiarlas: cargan túnicas y vasijas, van al centro más alejado y vuelven con lo que da su tierra. El panel muestra cada vínculo de 0 a 100.',
+        text: 'Selecciona el centro de la capital y prepara dos caravanas. No hace falta guiarlas: cargan túnicas y vasijas, van al centro con el vínculo más bajo y vuelven con lo que da su tierra. El panel muestra cada vínculo de 0 a 100.',
         gateObjective: 'a3_vinculos',
         check: { type: 'objectiveCompleted', objectiveId: 'a3_vinculos' },
       },

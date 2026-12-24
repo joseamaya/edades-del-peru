@@ -91,6 +91,7 @@ function advice(
   const seconds = (left: number) => Math.ceil(left / ARRIVAL_STEP) * ARRIVAL_STEP;
   if (ruin !== null) return t('city.advice.ruin', { seconds: seconds(ruin) });
   const hardship = city.hardship?.countdown();
+  if (hardship?.need === 'water' && hardship.left > 0 && city.flooded()) return t('city.advice.waterFlood');
   if (hardship) {
     const need = hardship.need === 'water' ? 'water' : 'food';
     if (hardship.left <= 0) return t(`city.advice.leaving.${need}`);
@@ -99,6 +100,7 @@ function advice(
   const worst = [...city.needs].sort((a, b) => a.met - b.met)[0];
   if (worst && worst.met < 1) {
     if (worst.id === 'water' && city.dry()) return t('city.advice.waterDry');
+    if (worst.id === 'water' && worst.met === 0 && city.flooded()) return t('city.advice.waterFlood');
     if (worst.id === 'water' && worst.met > 0) return t('city.advice.waterShared');
     const words = needWords(city, worst.id);
     const shop = worst.id === 'household' ? city.missingHouseholdShop() : null;

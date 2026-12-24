@@ -1,5 +1,6 @@
 import { Era, CivId, HistoricalPeriod, UnitKind, BuildingKind } from '../../../core/types';
 import type { MissionDef } from '../../types';
+import { CITY_BUILDING_SCALE } from '../cityBuildingScale';
 import type { CityDef } from '../../City';
 import { MOCHE_MAP_SIZE, mocheLength } from '../../../model/defs/mocheSite';
 import {
@@ -329,6 +330,7 @@ export const m3MocheRecuay: MissionDef = {
   map: { seed: 400, type: 'coast', size: MOCHE_MAP_SIZE },
   // 320 m / (2.4 m/s × 0.9) ≈ 2:28, the model-mission crossing band (pattern §3).
   unitSpeedScale: 0.9,
+  buildingScale: CITY_BUILDING_SCALE,
   // Extra hands shorten the works: spare workers are worth training.
   crewSpeed: true,
   layout: {
@@ -1080,7 +1082,7 @@ export const m3MocheRecuay: MissionDef = {
         {
           type: 'dialogue',
           speaker: 'Maestra de los adobes',
-          text: 'La lluvia deshizo los adobes sin cubrir: hemos perdido cien de arcilla. Habrá que volver a moldear.',
+          text: 'La lluvia deshizo los adobes sin cubrir: hemos perdido cien de arcilla y veinte de madera. Habrá que volver a moldear.',
         },
       ],
     },
@@ -1259,7 +1261,7 @@ export const m3MocheRecuay: MissionDef = {
               type: 'dialogue' as const,
               speaker: 'Repartidor del agua',
               duration: 10,
-              text: 'El viento trae la arena de la costa y ya entra en la acequia. Cinco obreros pueden sacarla, o dejamos esas chacras y sembramos junto a la otra acequia. Si no decides, la arena decidirá.',
+              text: 'El viento trae la arena de la costa y ya entra en la acequia. Cinco obreros pueden sacarla, o dejamos esas chacras y sembramos junto a la otra acequia, con su compuerta abierta. Si no decides, la arena decidirá.',
             },
           ],
         },

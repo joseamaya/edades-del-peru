@@ -159,6 +159,10 @@ test('m2 plays the four acts from the community to the documented decline', asyn
     tick(2);
     g.canalOpen = true;
     tick(2);
+    // The ritual specialist is formed at the communal seat.
+    const seat = [...g.buildings.values()].find((b: any) => b.owner === 0 && b.kind === 'center') as any;
+    g.trainUnit(seat.id, 'priest');
+    tick(30);
     at('a3_lanzon');
     tick(21);
     g.players[0].resources.food = 4000;

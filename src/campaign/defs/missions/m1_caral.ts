@@ -1,6 +1,7 @@
 import { ASPERO_CANE_BRAKE } from '../../../model/defs/caralValley';
 import { Era, CivId, HistoricalPeriod, UnitKind, BuildingKind } from '../../../core/types';
 import type { MissionDef } from '../../types';
+import { CITY_BUILDING_SCALE } from '../cityBuildingScale';
 import type { CityDef } from '../../City';
 import {
   ASPERO_HERITAGE_PROXY,
@@ -31,7 +32,7 @@ import {
 /** Act I base on Áspero's low coastal rise, north of the river mouth. */
 const ASPERO_BASE = caralPoint({ x: 42, z: 172 });
 /** Opening focus between the base and the Huaca de los Ídolos. */
-const ASPERO_OPENING = caralPoint({ x: 42, z: 160 });
+const ASPERO_OPENING = caralPoint({ x: 42, z: 162.4 });
 /**
  * The communal canal's gate (320 m map), up the valley on the Supe's left bank, the bank of Caral: the
  * floodplain between the river and the terrace, well inland from Áspero's shore.
@@ -243,7 +244,7 @@ const CARAL_CITY: CityDef = {
     household: {
       icon: '🧶',
       label: 'Tejidos',
-      advice: 'Faltan tejidos en las casas: el taller de tejido necesita fibra.',
+      advice: 'Faltan tejidos en las casas: el taller de tejido necesita fibra, que se guarda con la madera y la caña.',
     },
   },
 };
@@ -256,7 +257,7 @@ export const m1Caral: MissionDef = {
     'En Áspero, junto al mar, pescadores de anchoveta tejen sus redes con algodón que no crece en la playa. Río arriba, el valle de Supe guarda agua y tierra fértil.\n' +
     'Vive cuatro momentos de una de las ciudades más antiguas de América: el pueblo pesquero, los campos del valle, la construcción de la Ciudad Sagrada y la crisis que llevó a su abandono. No hay guerra documentada.',
   victory:
-    'La comunidad sella la Pirámide Mayor y buena parte parte hacia la costa. En Vichama, en el valle de Huaura, los relieves de barro se interpretan como memoria de la crisis.',
+    'La comunidad sella la Pirámide Mayor y muchos parten hacia la costa. En Vichama, en el valle de Huaura, los relieves de barro se interpretan como memoria de la crisis.',
   defeat:
     'El valle no logra sostener a su comunidad. Una de las ciudades más antiguas de América no llega a consolidarse.',
   period: HistoricalPeriod.ARCHAIC,
@@ -481,6 +482,7 @@ export const m1Caral: MissionDef = {
   // The 320 m transect (model-mission-pattern.md §3) at nine tenths of the skirmish speed: a worker still crosses
   // it in ≈2:28, as on the former 256 m map at 0.75 (caral-model-mission.md §Pacing and map scale).
   unitSpeedScale: 0.9,
+  buildingScale: CITY_BUILDING_SCALE,
   // Silver has no role in Caral; stone for the monuments comes from the hills.
   // The cane covers the first dwelling (30) and little more: the huaca's fill has to be cut on the riverbank.
   startingResources: { food: 150, wood: 40, silver: 0, stone: 0 },
@@ -984,17 +986,6 @@ export const m1Caral: MissionDef = {
           text: 'Han pasado generaciones. Aquí el río corre pocos meses al año, entre sauces y huarangos. Con canales, el valle da algodón, mates, zapallos y frijoles; el pescado sube desde la costa y el algodón baja hacia las redes.',
         },
         { type: 'objective', objectiveId: 'a2_campos', state: 'activate', announce: true },
-        {
-          type: 'dialogue',
-          text: 'Río arriba, al pie de los cerros del norte, Lurihuasi habría reunido los excedentes del valle. Si nuestros comerciantes llevan hasta allí pescado seco, volverán con fibra de algodón, viaje tras viaje.',
-        },
-        // The way up to Lurihuasi is known: its card can be found without scouting the fog first.
-        {
-          type: 'explore',
-          pos: { dx: LURIHUASI_HERITAGE_PROXY.x + 8, dz: LURIHUASI_HERITAGE_PROXY.z + 6 },
-          radius: 28,
-        },
-        { type: 'objective', objectiveId: 'obj_lurihuasi', state: 'activate', announce: true },
       ],
     },
     {
@@ -1042,6 +1033,18 @@ export const m1Caral: MissionDef = {
           text: 'Redes nuevas, más pesca; más pesca, más brazos para el valle. Con excedente, la comunidad puede dedicar brazos a obras que duran generaciones.',
         },
         { type: 'objective', objectiveId: 'a2_excedente', state: 'activate', announce: true },
+        // The barter waits for the store and the nets: its merchants need both («Intercambio Interregional»).
+        {
+          type: 'dialogue',
+          text: 'Río arriba, al pie de los cerros del norte, Lurihuasi habría reunido los excedentes del valle. Si nuestros comerciantes llevan hasta allí pescado seco, volverán con fibra de algodón, viaje tras viaje.',
+        },
+        // The way up to Lurihuasi is known: its card can be found without scouting the fog first.
+        {
+          type: 'explore',
+          pos: { dx: LURIHUASI_HERITAGE_PROXY.x + 8, dz: LURIHUASI_HERITAGE_PROXY.z + 6 },
+          radius: 28,
+        },
+        { type: 'objective', objectiveId: 'obj_lurihuasi', state: 'activate', announce: true },
       ],
     },
     {

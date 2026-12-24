@@ -100,6 +100,7 @@ export const es = {
   'city.advice.water': 'La ciudad no tiene agua: abre la compuerta del canal.',
   'city.advice.waterShared': 'El río se reparte entre demasiadas chacras: cada una recibe menos agua.',
   'city.advice.waterDry': 'La sequía secó el canal: ninguna compuerta trae agua.',
+  'city.advice.waterFlood': 'La crecida obliga a cerrar la compuerta: ábrela de nuevo cuando escampe.',
   'city.advice.sea': 'Falta pescado: manda más obreros a pescar en la costa.',
   'city.advice.valley': 'Falta cosecha: manda más obreros a las chacras.',
   'city.advice.food': 'Las familias pasan hambre: manda más obreros a las chacras.',

@@ -126,7 +126,13 @@ import { SettlementOverlay } from '../rendering/SettlementOverlay';
 import { SettlementDressing } from '../rendering/SettlementDressing';
 import { VALLEY_FIELD_MARGIN, type CaralValleyPlan } from '../model/defs/caralValley';
 import { farmYieldMultiplier, nearbyCanal } from '../model/defs/farmYield';
-import { CARAL_STRETCH, getAuthoredSite, isLatePeriod, type AuthoredSiteDef } from '../model/defs/sites';
+import {
+  CARAL_STRETCH,
+  getAuthoredSite,
+  insideSiteBlocker,
+  isLatePeriod,
+  type AuthoredSiteDef,
+} from '../model/defs/sites';
 import { detectSoftwareRenderer, gpuRendererName, suggestedQuality } from '../util/gpu';
 import { ERA_DEFS } from '../model/defs/eras';
 import { BUILDING_DEFS, BUILDING_INFO, getBuildingStats, type BuildingStats } from '../model/defs/buildings';
@@ -168,6 +174,8 @@ import type { SaveData, HarvestLedgerRow } from '../game/saveTypes';
 let autoStart = true;
 /** Metres a scattered resource keeps from an authored Caral building's footprint. */
 const SCATTER_BLOCKER_MARGIN = 2.5;
+/** Metres from the middle of an opening dwelling to a wall of the authored site: half the house and a lane. */
+const DWELLING_SITE_LANE = 3.2;
 /** How far (m) a unit buried by a monument that just turned solid looks for open ground (the Mayor is ~43 m). */
 const EMBEDDED_UNIT_REACH = 40;
 
@@ -1251,15 +1259,34 @@ export class Game {
     };
   }
 
+  /** True within `pad` metres of a building or monument the authored site draws. */
+  nearSiteWall(x: number, z: number, pad: number): boolean {
+    const kit = this.siteDef?.id === 'caral_site' ? CARAL_KIT_BLOCKERS : [];
+    return [...(this.siteDef?.blockers ?? []), ...kit].some((blocker) => insideSiteBlocker(blocker, x, z, pad));
+  }
+
   settlementPlanFor(player: number, x: number, z: number): SettlementPlan {
+    const scale = this.baseScale(player);
+    // The wider ring of an enlarged seat reaches the site's own houses: a dwelling keeps a lane from them.
+    const terrain =
+      scale.center > 1
+        ? {
+            isWater: (px: number, pz: number) => this.terrain.isWater(px, pz),
+            getSlope: (px: number, pz: number) => this.terrain.getSlope(px, pz),
+            getHeight: (px: number, pz: number) => this.terrain.getHeight(px, pz),
+            getMoisture: (px: number, pz: number) => this.terrain.getMoisture(px, pz),
+            isBuildable: (px: number, pz: number) =>
+              this.terrain.isBuildable(px, pz) && !this.nearSiteWall(px, pz, DWELLING_SITE_LANE),
+          }
+        : this.terrain;
     return planStartSettlement({
       shape: this.mapProfile.culturalLandscape?.settlementShape ?? 'dispersed',
       seed: this.settings.mapSeed,
       player,
       x,
       z,
-      terrain: this.terrain,
-      scale: this.baseScale(player),
+      terrain,
+      scale,
     });
   }
 
@@ -2673,13 +2700,14 @@ export class Game {
     if (!b || b.dead || b.owner !== 0) return false;
     // a mission can restrict the roster (e.g. no siege train in a naval campaign)
     const allowed = this.mission?.def.allowedUnits;
-    if (allowed && !allowed.includes(unit)) return false;
-    if (!unitAvailableToCiv(unit, this.players[0]?.civ)) return false;
+    const authored = this.mission?.unitsTrainedAt(b.kind).includes(unit) ?? false;
+    if (!authored && allowed && !allowed.includes(unit)) return false;
+    if (!authored && !unitAvailableToCiv(unit, this.players[0]?.civ)) return false;
     const stats = this.playerUnitStats(unit, b.era);
     const p = this.players[0];
     if (p.populationUsed + stats.population > p.populationCap) return false;
     if (!this.spendResource(0, stats.cost)) return false;
-    if (!b.queueUnit(unit)) {
+    if (!b.queueUnit(unit, authored)) {
       this.addResource(0, stats.cost);
       return false;
     }

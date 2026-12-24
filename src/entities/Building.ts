@@ -252,14 +252,14 @@ export class Building {
     // the model stays in the scene: `Game` plays a short collapse and disposes it
   }
 
-  /** Train a unit (queues it). */
-  queueUnit(unit: UnitKind): boolean {
+  /** Train a unit (queues it). `authored`: the mission trains it here, whatever the building and civ usually do. */
+  queueUnit(unit: UnitKind, authored = false): boolean {
     if (!this.constructionComplete) return false;
     const def = BUILDING_DEFS[this.kind];
-    if (def.trainable && !def.trainable.includes(unit)) return false;
+    if (!authored && def.trainable && !def.trainable.includes(unit)) return false;
     const arch = UNIT_ARCHETYPES[unit];
     const civ = this.ctx?.getPlayer?.(this.owner)?.civ;
-    if (!unitAvailableToCiv(unit, civ)) return false;
+    if (!authored && !unitAvailableToCiv(unit, civ)) return false;
     const player = this.ctx?.players?.find((p: any) => p.id === this.owner);
     if (player) {
       const requiredTechs =

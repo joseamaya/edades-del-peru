@@ -14,7 +14,7 @@ import {
   CombatStance,
   MapType,
 } from '../core/types';
-import { BUILDING_DEFS, FARM_REPLANT_COST, getBuildingStats } from '../model/defs/buildings';
+import { BUILDING_DEFS, FARM_REPLANT_COST } from '../model/defs/buildings';
 import { droughtYieldFactor } from '../model/defs/farmYield';
 import { getBuildingCard } from '../model/defs/buildingCards';
 import {
@@ -3506,10 +3506,13 @@ export class HUD {
 
     // train units
     const allowedUnits = this.game.mission?.def.allowedUnits;
-    for (const unitKind of def.trainable ?? []) {
-      if (allowedUnits && !allowedUnits.includes(unitKind)) continue;
+    const authored = this.game.mission?.unitsTrainedAt(b.kind) ?? [];
+    for (const unitKind of [...(def.trainable ?? []), ...authored]) {
       const ownerCiv = this.game.players[b.owner]?.civ;
-      if (!unitAvailableToCiv(unitKind, ownerCiv)) continue;
+      if (!authored.includes(unitKind)) {
+        if (allowedUnits && !allowedUnits.includes(unitKind)) continue;
+        if (!unitAvailableToCiv(unitKind, ownerCiv)) continue;
+      }
       const stats = this.game.playerUnitStats(unitKind, b.era);
       const unitName = this.game.unitName(unitKind, b.owner);
       const techOk = hasRequiredTechs(unitKind, this.game.settings.period, this.game.players[0].techs);
@@ -3525,7 +3528,7 @@ export class HUD {
           disabled,
           afford: !disabled && this.canAfford(stats.cost),
           cat: this.cardCategory(unitKind),
-          hotkey: { slot: (def.trainable ?? []).indexOf(unitKind) },
+          hotkey: authored.includes(unitKind) ? null : { slot: (def.trainable ?? []).indexOf(unitKind) },
           tutorial: `train:${unitKind}`,
         },
       );
@@ -3669,7 +3672,7 @@ export class HUD {
     if (b.kind === BuildingKind.CENTER) {
       // Same names as the worker's build menu, and only what this match allows.
       for (const kind of this.centreBuildKinds()) {
-        const stats = getBuildingStats(kind, b.era);
+        const stats = this.game.playerBuildingStats(kind);
         const afford = this.canAfford(stats.cost);
         this.addCard(
           this.game.buildingIcon(kind),

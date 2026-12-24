@@ -414,7 +414,7 @@ describe('Caral model mission', () => {
     expect(new Set(complexes.map((o) => o.requires))).toEqual(new Set(['a3_planificacion']));
   });
 
-  it('opens the Lurihuasi barter with act II and closes it after three trades', () => {
+  it('opens the Lurihuasi barter once its merchants can be trained and closes it after three trades', () => {
     const game = stubGame();
     const mission = new Mission(game, CARAL, () => {});
     mission.start();
@@ -422,6 +422,9 @@ describe('Caral model mission', () => {
     expect(mission.getObjectiveState('obj_lurihuasi'), 'not in act I').toBe('pendiente');
     expect(mission.barterFor('caral_lurihuasi'), 'no route before act II').toBeNull();
     mission.objState.set('a1_valle', 'completed');
+    mission.update(0.1, 0);
+    expect(mission.getObjectiveState('obj_lurihuasi'), 'no store and no nets yet').toBe('pendiente');
+    mission.objState.set('a2_redes', 'completed');
     mission.update(0.1, 0);
     expect(mission.getObjectiveState('obj_lurihuasi')).toBe('activo');
     expect(mission.activeDeliveryFor('caral_lurihuasi')?.def.returns).toEqual({ wood: 40 });

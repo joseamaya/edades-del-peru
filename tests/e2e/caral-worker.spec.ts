@@ -223,8 +223,8 @@ test('the Caral worker is rigged, animated by its orders and keeps gameplay inta
     g.executeCommand({
       kind: 'order',
       unitIds: [worker.id],
-      // West is open ground here; a house of Áspero stands to the east.
-      order: { kind: 'move', target: { x: worker.pos.x - 4, z: worker.pos.z } },
+      // North is open ground here: the communal seat stands to the west and a house of Áspero to the east.
+      order: { kind: 'move', target: { x: worker.pos.x, z: worker.pos.z - 4 } },
       clear: true,
     });
     for (let i = 0; i < 60; i++) {
