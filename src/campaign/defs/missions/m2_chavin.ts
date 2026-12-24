@@ -86,7 +86,7 @@ const CHAVIN_PLAZA_WORKS = { stone: 170, wood: 60, food: 110 } as const;
  * patched and propped around 500 BC (Kembel; Rick). That one great quake did it is the excavators' reading. The
  * aftershock, the blocked gallery, the choice and every number are the game's.
  */
-const CHAVIN_FACADE = { x: 135.5, z: 140 } as const;
+const CHAVIN_FACADE = { x: 136.5, z: 140 } as const;
 const CHAVIN_FACADE_POINT = { dx: CHAVIN_FACADE.x - 6, dz: CHAVIN_FACADE.z } as const;
 /** The ground at the foot of a west face, `deep` metres to each side of its middle and `half` along it. */
 const chavinFace = (at: { x: number; z: number }, deep: number, half: number) =>
