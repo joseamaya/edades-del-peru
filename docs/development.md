@@ -879,6 +879,13 @@ decline`) share the generic `standsAt` rule. `{ type: 'environment', event: 'dro
   a sacred-fire need, `droughtDries` with `CityHomesDef.dryPatience`, `abandoned` (no play after victory) and
   `MissionDef.buildingCosts`. `SAVE_VERSION` 50 rejects older m1 saves. Guards: `tests/caral-city.test.ts`, `tests/caral-acts.test.ts` and the m1 bot in
   `tests/e2e/campaign-playtest.spec.ts`.
+- **Chavín living city**: `CHAVIN_CITY` (`m2_chavin.ts`) adds visitors to the shared city system (`CityDef.visitors`):
+  groups that come once an objective is done, wait to be fed with food and workshop goods (`serves`), leave
+  resources and raise or lower the centre's renown. `CityDef.drains` makes the `water` need the open drainage gate
+  while the dwellings drink from the rivers (`CityHomesDef.springs`, no `waterReach`), and `CityWorkshopDef.uses`
+  lets a workshop take another one's pieces. `SiteCrew`'s `group` option walks in the same group the panel counts.
+  `SAVE_VERSION` 51 rejects older m2 saves. Guards: `tests/chavin-city.test.ts`, `tests/chavin-acts.test.ts`,
+  `tests/site-crew-group.test.ts` and the m2 bot in `tests/e2e/campaign-playtest.spec.ts`.
 - **Caral prosperity, sealing and the dry grove** (issue 392): the city enters `in_use` when `a3_fuego`
   completes (fair, pilgrims, sacred fire) and Act IV waits for a 20 s `wait` objective (`a3_prosperidad`),
   so the prosperous city exists before the crisis; `activatedAt` (saved with the mission) makes the beat

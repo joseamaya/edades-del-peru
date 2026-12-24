@@ -341,6 +341,13 @@ const STEPS: Record<number, Step> = {
     if (settings?.missionId === 'm1_caral') return null;
     return { ...save, version: 50 };
   },
+  // v50 → v51 turns Chavín into a living city: an m2 save past Act II's opening would never receive the dwellings,
+  // workshops and visitors that its later works now wait for.
+  50: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm2_chavin') return null;
+    return { ...save, version: 51 };
+  },
 };
 
 export type MigrationResult =

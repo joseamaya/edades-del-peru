@@ -527,6 +527,8 @@ export interface ObjectiveDef {
     goods?: GoodBasket;
     /** Dwellings of at least this level (0 is the plainest). */
     homes?: { level: number; count: number };
+    /** Groups of visitors the city has fed and served since the mission began. */
+    hosted?: number;
   };
   /** Technology a `research` objective waits for. */
   tech?: string;

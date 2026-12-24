@@ -1779,8 +1779,45 @@ test('plays m2 Chavín from the community through the centre and the documented 
       }
       return waited;
     };
-    const work = (p: { x: number; z: number }, id: string, ids: number[], cap = 150) =>
-      runFor(id, cap, () => bot.move(ids, p.x, p.z));
+    // Whoever is not on the crew keeps the city fed: two chacras, and stone or wood by turns.
+    const busy = new Set<number>();
+    const tend = () => {
+      const free = workers().filter((u) => !busy.has(u.id) && u.orderQueue.length === 0);
+      const crops = workers().filter((u) => farms().some((f) => u.orderQueue[0]?.entityId === f.id)).length;
+      free.forEach((u, i) => {
+        if (crops + i < 4 && farms().length) {
+          const farm = farms()[(crops + i) % farms().length];
+          order(u, { kind: 'gather', entityId: farm.id });
+        } else gatherFrom(u, i % 2 ? 'wood' : 'stone', i % 2 ? base : fine);
+      });
+    };
+    const work = (p: { x: number; z: number }, id: string, ids: number[], cap = 150) => {
+      for (const u of ids) busy.add(u);
+      const waited = runFor(id, cap, () => {
+        bot.move(ids, p.x, p.z);
+        tend();
+      });
+      for (const u of ids) busy.delete(u);
+      return waited;
+    };
+    /** Raise a building on the river bank, waiting for its materials. */
+    const raise = (kind: string, at: { x: number; z: number }) => {
+      const cost = g.buildCost?.(kind) ?? { wood: 60, stone: 45 };
+      for (let t = 0; t < 240 && (res().wood < (cost.wood ?? 0) || res().stone < (cost.stone ?? 0)); t += 5) {
+        for (const u of workers())
+          gatherFrom(
+            u,
+            res().wood < (cost.wood ?? 0) ? 'wood' : 'stone',
+            res().wood < (cost.wood ?? 0) ? base : quarry,
+          );
+        bot.run(5);
+      }
+      const builder = workers().find((u) => canRetask(u)) ?? workers()[0];
+      const b = place(kind, at, builder);
+      waitBuilt(b);
+      return b;
+    };
+    const live = (id: string, cap: number) => runFor(id, cap, tend);
     const keep = (resource: string, amount: number, cap: number, near: { x: number; z: number }) => {
       let waited = 0;
       while ((res()[resource] ?? 0) < amount && waited < cap && !bot.ended()) {
@@ -1810,6 +1847,9 @@ test('plays m2 Chavín from the community through the centre and the documented 
       states: Object.fromEntries(m.def.objectives.map((o: any) => [o.id, state(o.id)])),
       resources: { ...res() },
       time: bot.time(),
+      minutes,
+      workers: workers().length,
+      city: { ...m.city.toSave(), families: m.city.families(), needs: m.city.needs, visitors: m.city.visitors() },
     });
 
     const site = m.getObjectiveAnchor('a1_explorar') as { x: number; z: number };
@@ -1817,6 +1857,10 @@ test('plays m2 Chavín from the community through the centre and the documented 
     const quarry = point('a1_canteras');
     const templeB = point('a1_monticulo');
     const templeA = point('a3_portada');
+    const fine = point('a3_piedra_fina');
+    const bank = point('a2_viviendas');
+    const minutes: Record<string, number> = {};
+    const mark = (name: string) => (minutes[name] = Math.round(bot.time() / 6) / 10);
 
     // Act I: explore, the Depósito, the quarry, the stockpile, the first mound.
     runFor('a1_explorar', 180, () =>
@@ -1843,18 +1887,10 @@ test('plays m2 Chavín from the community through the centre and the documented 
       .map((u) => u.id);
     work(templeB, 'a1_monticulo', crew);
 
-    // Act II: platforms, drainage gate, gallery, chacras, consolidation.
-    supply(170, 90, 120, quarry);
-    const startPlatforms = m.callableAt('chavin_edificio_b').find((c: any) => c.def.id === 'a2_plataformas');
-    if (!startPlatforms?.ready) return abort('platforms not ready');
-    m.activateObjective(startPlatforms.def.id);
-    work(templeB, 'a2_plataformas', crew);
-    if (state('a2_canal') === 'activo' && !g.isCanalOpen()) g.toggleCanal();
-    bot.run(3);
-    work(point('a2_galeria'), 'a2_galeria', [crew[0]], 120);
-    // Farms cost food and wood: stock both before ordering them, or the placement is refused.
-    keep('wood', 220, 300, base);
-    keep('food', 220, 300, base);
+    mark('act2');
+    // Act II: the community moves to the river bank, then the platforms and the water.
+    // The families eat from the first day: the chacras go up before the dwellings.
+    keep('wood', 110, 300, base);
     const farmSpots = [
       { x: base.x + 8, z: base.z + 8 },
       { x: base.x - 8, z: base.z + 10 },
@@ -1879,10 +1915,24 @@ test('plays m2 Chavín from the community through the centre and the documented 
           progress: m.getObjectiveProgress('a2_chacras'),
         })}`,
       );
+    for (const dx of [-14, 0, 14]) raise('house', { x: bank.x + dx, z: bank.z - 8 });
+    if (state('a2_viviendas') !== 'completed') return abort('no dwellings on the bank');
+    // Platforms, drainage gate, gallery, chacras, consolidation.
+    supply(170, 90, 120, quarry);
+    const startPlatforms = m.callableAt('chavin_edificio_b').find((c: any) => c.def.id === 'a2_plataformas');
+    if (!startPlatforms?.ready) return abort('platforms not ready');
+    m.activateObjective(startPlatforms.def.id);
+    work(templeB, 'a2_plataformas', crew);
+    if (state('a2_canal') === 'activo' && !g.isCanalOpen()) g.toggleCanal();
+    bot.run(3);
+    work(point('a2_galeria'), 'a2_galeria', [crew[0]], 120);
     work(point('a2_consolidar'), 'a2_consolidar', crew, 180);
 
-    // Act III: fine stone, stonework, plaza, portada, water rite, Lanzón, great pilgrimage.
-    const fine = point('a3_piedra_fina');
+    mark('act3');
+    // Act III: the workshops, fine stone, stonework, plaza, portada, water rite, Lanzón, great pilgrimage.
+    raise('sawmill', { x: bank.x - 6, z: bank.z + 2 });
+    raise('institute', { x: bank.x + 8, z: bank.z + 2 });
+    raise('house', { x: bank.x - 22, z: bank.z });
     const mill2 = place('mill', { x: fine.x + 10, z: fine.z + 10 }, workers()[1]);
     waitBuilt(mill2);
     supply(190, 90, 150, fine);
@@ -1906,8 +1956,11 @@ test('plays m2 Chavín from the community through the centre and the documented 
     const pr = priest();
     if (!pr) return abort('no priest');
     work(point('a3_lanzon'), 'a3_lanzon', [crew[0], crew[1], pr.id], 150);
-    keep('food', 260, 300, base);
-    work(point('a3_gran_peregrinacion'), 'a3_gran_peregrinacion', crew, 240);
+    for (const dx of [-28, 24]) raise('house', { x: bank.x + dx, z: bank.z - 8 });
+    raise('smelter', { x: bank.x + 1, z: bank.z + 12 });
+    live('a3_gran_peregrinacion', 600);
+    if (state('a3_gran_peregrinacion') !== 'completed') return abort('no great pilgrimage');
+    mark('act4');
 
     // Act IV: Edificio A, pututos, fair, tour, maintenance, closing.
     const startA = m.callableAt('chavin_edificio_a').find((c: any) => c.def.id === 'a4_edificio_a');
@@ -1937,7 +1990,18 @@ test('plays m2 Chavín from the community through the centre and the documented 
     const market = place('market', fair, workers()[3]);
     waitBuilt(market);
     if (!market || !market.constructionComplete) return abort('market not built');
-    work(m.getObjectiveAnchor('a4_feria') as { x: number; z: number }, 'a4_feria', [crew[0], crew[1]], 150);
+    live('a4_feria', 500);
+    live('a4_patios', 400);
+    const offering = m.def.objectives.find((o: any) => o.id === 'a4_ofrenda');
+    for (let t = 0; t < 300 && !m.goodsReady(offering); t += 5) {
+      tend();
+      bot.run(5);
+    }
+    bot.move([crew[0]], templeB.x, templeB.z);
+    bot.run(30);
+    if (state('a4_ofrenda') === 'activo') m.recordGoodsDelivery('a4_ofrenda');
+    bot.run(1);
+    mark('height');
     supply(100, 50, 100, fine);
     work(point('a4_mantenimiento'), 'a4_mantenimiento', crew, 180);
     work(point('a4_cierre'), 'a4_cierre', crew, 120);
@@ -1945,6 +2009,9 @@ test('plays m2 Chavín from the community through the centre and the documented 
       setup: true,
       time: bot.time(),
       minutes: Math.round(bot.time() / 6) / 10,
+      acts: minutes,
+      workers: workers().length,
+      renown: m.city.toSave().guests.renown,
       won: m.won,
       ended: m.ended,
       phase: g.sitePhase,
@@ -1953,19 +2020,22 @@ test('plays m2 Chavín from the community through the centre and the documented 
     };
   });
 
-  console.log('[chavin-pace]', JSON.stringify({ minutes: out.minutes, time: out.time, phase: out.phase }));
+  console.log('[chavin-pace]', JSON.stringify({ ...out, states: undefined }));
   expect(out.setup, JSON.stringify(out)).toBe(true);
   expect(out.aborted, JSON.stringify(out)).toBeUndefined();
   for (const id of [
     'a1_monticulo',
+    'a2_viviendas',
     'a2_plataformas',
     'a2_canal',
     'a2_galeria',
     'a2_chacras',
     'a2_consolidar',
+    'a3_bienes',
     'a3_piedra_fina',
     'a3_canteria',
     'a3_plaza',
+    'a3_visitantes',
     'a3_portada',
     'a3_agua',
     'a3_agua_abrir',
@@ -1974,6 +2044,8 @@ test('plays m2 Chavín from the community through the centre and the documented 
     'a4_edificio_a',
     'a4_pututos',
     'a4_feria',
+    'a4_patios',
+    'a4_ofrenda',
     'a4_recorrido',
     'a4_mantenimiento',
     'a4_cierre',
@@ -1984,9 +2056,8 @@ test('plays m2 Chavín from the community through the centre and the documented 
   expect(out.won, JSON.stringify(out)).toBe(true);
   expect(out.ended, JSON.stringify(out)).toBe(true);
   expect(out.minutes, JSON.stringify(out)).toBeGreaterThan(12);
-  // Measured 54 min of simulated time on the automated path (2026-12): above the 30-40 min target, recorded
-  // as an exception in chavin-model-mission.md. The bot hauls inefficiently; the band keeps regressions visible.
-  expect(out.minutes, JSON.stringify(out)).toBeLessThan(60);
+  // Measured 25 and 33 min of simulated time on the automated path (2026-12): the growing city raises the works faster.
+  expect(out.minutes, JSON.stringify(out)).toBeLessThan(40);
   expect(errors).toEqual([]);
 });
 
@@ -3292,14 +3363,24 @@ test('plays El brujo de los Andes in four acts: the communities, the galgas and 
     phases.acopio_obras = g.sitePhase;
     const store = point('a4_viveres');
     const oroya = point('a4_oroya');
-    attackMove(army(), camp);
+    // The column that broke at the pass re-forms about 40 m from the store: the army covers the crew.
+    attackMove(army(), store);
     const foodIV = stockUp('food', 480, 400, camp);
     bot.move(ids(workers), store.x, store.z);
     let loadsIV = 0;
     const viveres = runUntil('a4_viveres', 180, () => {
       if (bot.deliver('brena_acopio')) loadsIV++;
+      engage(store);
     });
-    const acopio = runUntil('a4_acopio', 120, () => bot.move(ids(workers), store.x, store.z), 3);
+    const acopio = runUntil(
+      'a4_acopio',
+      120,
+      () => {
+        bot.move(ids(workers), store.x, store.z);
+        engage(store);
+      },
+      3,
+    );
     phases.acopio = g.sitePhase;
     const hostiga = runUntil('a4_oroya', 300, () => engage(oroya), 4);
     bot.run(3);

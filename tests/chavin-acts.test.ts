@@ -33,7 +33,7 @@ function stubGame() {
     spawned: [] as string[],
     spawnScriptedUnit(kind: string) {
       this.spawned.push(kind);
-      return null;
+      return { id: 0 };
     },
     getPaused: () => false,
     isCinematicActive: () => false,
@@ -64,6 +64,16 @@ function stubGame() {
     setSitePhase: (phase: string) => (game.sitePhase = phase),
     revealDiscovery: (id: string) => game.revealed.push(id),
     startEnvironmentalEvent: () => {},
+    environment: {},
+    runtime: {
+      adjustStock: (_owner: number, delta: Record<string, number>) => {
+        for (const [k, n] of Object.entries(delta)) game.players[0].resources[k] += n;
+      },
+    },
+    harvestedBy: () => 0,
+    dressBuilding: () => {},
+    playerCenter: () => ({ x: 0, z: 0 }),
+    employ: () => {},
     playSiteRitual: () => {},
     resolveMissionPoint: () => ({ x: 0, z: 0 }),
   };
@@ -114,6 +124,14 @@ describe('Chavín model mission', () => {
     const tick = (seconds = 1) => {
       for (let i = 0; i < seconds; i++) mission.update(1, 0);
     };
+    /** Live until a city goal is met, with full stores. */
+    const live = (cap: number, id: string) => {
+      for (let i = 0; i < cap && mission.getObjectiveState(id) !== 'completed'; i++) {
+        stock(game, { food: 4000, wood: 2000, stone: 2000 });
+        tick(1);
+      }
+      expect(mission.getObjectiveState(id), id).toBe('completed');
+    };
     tick(5);
     expect(game.dialogues[0]).toBe('Voz de la comunidad');
     // Act I: explore (the stub worker is on every point), the store, the quarry and the first work turn.
@@ -141,6 +159,7 @@ describe('Chavín model mission', () => {
     tick(2);
     expect(mission.getObjectiveState('a2_canal')).toBe('completed');
     build(game, BuildingKind.FARM, 2);
+    build(game, BuildingKind.HOUSE, 3);
     stock(game, { food: 2000, wood: 2000, stone: 2000 });
     tick(17);
     expect(mission.getObjectiveState('a2_galeria')).toBe('completed');
@@ -149,7 +168,9 @@ describe('Chavín model mission', () => {
     tick(19);
     expect(game.sitePhase).toBe('consolidation');
     expect(game.acts).toHaveLength(2);
-    // Act III: fine stone, stonework, the Circular Plaza and the Portada.
+    // Act III: bowls and llamas, fine stone, stonework, the Circular Plaza and the Portada.
+    build(game, BuildingKind.SAWMILL, 1);
+    build(game, BuildingKind.INSTITUTE, 1);
     stock(game, { food: 2000, wood: 2000, stone: 2000 });
     game.players[0].techs.add('chavin_stonework');
     tick(2);
@@ -175,8 +196,12 @@ describe('Chavín model mission', () => {
     stock(game, { food: 2000, wood: 2000, stone: 2000 });
     tick(21);
     expect(mission.getObjectiveState('a3_lanzon')).toBe('completed');
-    stock(game, { food: 4000, wood: 2000, stone: 2000 });
-    tick(61);
+    // The great pilgrimage waits for groups received and for a city that lives well.
+    expect(mission.getObjectiveState('a3_gran_peregrinacion')).not.toBe('completed');
+    build(game, BuildingKind.HOUSE, 4);
+    live(400, 'a3_gran_peregrinacion');
+    expect(mission.getObjectiveState('a3_bienes')).toBe('completed');
+    expect(mission.getObjectiveState('a3_visitantes')).toBe('completed');
     expect(game.acts).toHaveLength(3);
     // Act IV: the Edificio A, pututos, the fair, the optional tour, the maintenance and the closing.
     const startA = mission.callableAt('chavin_edificio_a')[0]!;
@@ -187,9 +212,7 @@ describe('Chavín model mission', () => {
     stock(game, { food: 4000, wood: 2000, stone: 2000 });
     tick(21);
     expect(mission.getObjectiveState('a4_pututos')).toBe('completed');
-    // The final works open with the pututos: the tour no longer gates the ending. With a full crew
-    // the turn may even finish within the same tick, so only "not pending" is guaranteed here.
-    expect(mission.getObjectiveState('a4_mantenimiento')).not.toBe('pendiente');
+    expect(mission.getObjectiveState('a4_mantenimiento'), 'no shoring up before the height').toBe('pendiente');
     // The tour stays completable as optional flavour.
     for (const id of [
       'chavin_plaza_circular',
@@ -205,9 +228,15 @@ describe('Chavín model mission', () => {
     build(game, BuildingKind.MARKET, 1);
     tick(2);
     expect(mission.getObjectiveState('a4_mercado')).toBe('completed');
-    stock(game, { food: 4000, wood: 2000, stone: 2000 });
-    tick(21);
-    expect(mission.getObjectiveState('a4_feria')).toBe('completed');
+    live(500, 'a4_feria');
+    live(200, 'a4_patios');
+    build(game, BuildingKind.SMELTER, 1);
+    game.players[0].resources.silver = 60;
+    for (let i = 0; i < 200 && !mission.goodsReady(CHAVIN.objectives.find((o) => o.id === 'a4_ofrenda')!); i++) {
+      stock(game, { food: 4000, wood: 2000, stone: 2000, silver: 60 });
+      tick(1);
+    }
+    expect(mission.recordGoodsDelivery('a4_ofrenda')).toBe(1);
     stock(game, { food: 4000, wood: 2000, stone: 2000 });
     tick(60);
     expect(game.sitePhase).toBe('decline');
@@ -217,13 +246,8 @@ describe('Chavín model mission', () => {
   it('keeps the centre tour optional: the final works do not wait for it', () => {
     const tour = CHAVIN.objectives.find((o) => o.id === 'a4_recorrido')!;
     expect(tour.optional).toBe(true);
-    const pututos = CHAVIN.triggers.find((t) => t.id === 't_a4_pututos')!;
-    expect(pututos.effects).toContainEqual({
-      type: 'objective',
-      objectiveId: 'a4_mantenimiento',
-      state: 'activate',
-      announce: true,
-    });
+    const works = CHAVIN.objectives.find((o) => o.id === 'a4_mantenimiento')!;
+    expect(works.requiresAll).toEqual(['a4_pututos', 'a4_feria', 'a4_patios', 'a4_ofrenda']);
     // The tour's own trigger is flavour only: it must not be what unlocks the ending.
     const recorrido = CHAVIN.triggers.find((t) => t.id === 't_a4_recorrido')!;
     expect(recorrido.effects.some((e) => e.type === 'objective')).toBe(false);

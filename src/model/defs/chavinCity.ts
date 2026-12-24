@@ -278,8 +278,8 @@ export const CHAVIN_HERITAGE_SINCE: Partial<Record<HeritageBuildingId, string>> 
 
 /**
  * The presentation-only crews (rigs, never units): masons carrying stone from each camp's yard to its temple
- * wall while that temple goes up, and pilgrims walking from the Mosna ford to the Plaza Circular while the
- * centre receives them.
+ * wall while that temple goes up, and the groups of visitors, who walk from the Mosna ford to the
+ * Plaza Circular when the living city is about to receive them (`City.visitors`).
  */
 export const CHAVIN_CREWS = {
   oldTemple: {
@@ -308,11 +308,8 @@ export const CHAVIN_CREWS = {
       chavinPoint({ x: 108, z: 80 }),
     ],
     stations: [] as { x: number; z: number; yaw: number }[],
-    // The pilgrims are a consequence of the centre's growth: none walk to the plaza before it exists.
-    phases: {
-      plazas: 4,
-      black_white: 8,
-      apogee: 12,
-    } as Record<string, number>,
+    // They set out this long before the city has to receive them; the road is some 72 m.
+    seconds: 50,
+    speed: 1.6,
   },
 } as const;

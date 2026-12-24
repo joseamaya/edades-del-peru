@@ -1139,6 +1139,9 @@ function buildStructure(type: string, ctx: BuildContext): THREE.Group {
     case 'house_steam':
     case 'house_moche_quincha':
     case 'house_moche_adobe':
+    case 'house_chavin_cane':
+    case 'house_chavin_stone':
+    case 'house_chavin_patio':
     case 'house_moche_fine':
       if (b.civId === CivId.CARAL) buildCaralHouse(b, 1.8);
       else buildHouse(b, 1.8, false);
@@ -4114,6 +4117,201 @@ function buildChavinHouse(b: Builder, size: number): void {
 }
 
 /**
+ * The plainest dwelling: mud on a cane frame over a low footing of fieldstone, under thatch. Burnt clay with cane
+ * imprints comes from the Middle Formative houses of the Wacheqsa sector (Mesía Montenegro 2023); plan inferred.
+ */
+function buildChavinCaneHouse(b: Builder, size: number): void {
+  const { footing, thatch, wood, dark, earth } = chavinColors(b);
+  const w = size * 1.45;
+  const d = size * 1.15;
+  const mud = mixHex(earth, '#b39468', 0.6);
+  b.box(w + 0.7, 0.05, d + 1.0, mixHex(earth, '#a8916c', 0.45), { y: 0.025, z: 0.12, tex: 'dirt' });
+  b.box(w - 0.2, 0.02, d - 0.2, dark, { y: 0.06 });
+  domesticWalls(b, w + 0.12, d + 0.12, 0.32, 0.24, footing, 'stone', { y: 0.05, door: 0.6 });
+  domesticWalls(b, w, d, 0.95, 0.12, mud, 'dirt', { y: 0.37, door: 0.6, doorHead: 0.78 });
+  for (const sx of [-1, 1])
+    for (const sz of [-1, 1])
+      b.cyl(0.045, 0.055, 1.35, 6, wood, { x: sx * (w / 2), y: 0.7, z: sz * (d / 2), tex: 'wood' });
+  domesticGable(b, w, d, 1.32, thatch, 'thatch', { eave: 0.32, fill: mud, fillTex: 'dirt', fillT: 0.1 });
+  domesticHearth(b, -w * 0.32, d / 2 + 0.4, footing, 0.05);
+  domesticJar(b, w * 0.3, d / 2 + 0.3, 0.17, 0.42, earth, 0.05);
+  b.group.name = 'chavin_cane_house';
+}
+
+/** A small fieldstone room with a thatch gable and its doorway to the front. */
+function chavinRoom(b: Builder, o: { x: number; z: number; w: number; d: number; h: number; y: number }): void {
+  const { stone, footing, thatch, dark } = chavinColors(b);
+  const t = 0.22;
+  b.box(o.w - 2 * t, 0.02, o.d - 2 * t, dark, { x: o.x, y: o.y + 0.01, z: o.z });
+  domesticWalls(b, o.w, o.d, o.h, t, stone, 'stone', { x: o.x, y: o.y, z: o.z, door: 0.5, doorHead: o.h * 0.78 });
+  b.box(0.8, 0.1, t + 0.05, footing, { x: o.x, y: o.y + o.h * 0.78 + 0.05, z: o.z + o.d / 2 - t / 2, tex: 'stone' });
+  domesticGable(b, o.w, o.d, o.y + o.h, thatch, 'thatch', {
+    x: o.x,
+    z: o.z,
+    eave: 0.22,
+    fill: stone,
+    fillTex: 'stone',
+    fillT: t,
+  });
+}
+
+/**
+ * The patio group: several rooms about a stone-paved patio with its hearth, as excavated at La Banda (Rosenfeld
+ * 2023; Sayre 2010). How many rooms, their roofs and that three families share it are the game's.
+ */
+function buildChavinPatioGroup(b: Builder, size: number): void {
+  const { stone, footing, wood, earth } = chavinColors(b);
+  const w = size * 2.3;
+  const d = size * 1.95;
+  const base = 0.22;
+  b.box(w, base, d, footing, { y: base / 2, tex: 'stone' });
+  b.box(w * 0.5, 0.03, d * 0.52, mixHex(stone, '#d2c8b2', 0.4), { y: base + 0.015, z: d * 0.2, tex: 'flatstone' });
+  chavinRoom(b, { x: 0, z: -d * 0.28, w: w * 0.5, d: d * 0.4, h: 1.35, y: base });
+  for (const s of [-1, 1]) chavinRoom(b, { x: s * w * 0.365, z: -d * 0.02, w: w * 0.25, d: d * 0.62, h: 1.1, y: base });
+  // The hearth with its stone-lined air duct, in the patio.
+  domesticHearth(b, 0, d * 0.2, stone, base + 0.03, 0.3);
+  b.box(0.12, 0.05, 0.7, stone, { x: 0, y: base + 0.05, z: d * 0.36, tex: 'flatstone' });
+  domesticJar(b, -w * 0.18, d * 0.36, 0.2, 0.5, earth, base);
+  domesticJar(b, w * 0.18, d * 0.33, 0.16, 0.4, '#3a322c', base);
+  b.box(0.5, 0.12, 0.3, mixHex(stone, '#8d8778', 0.5), { x: w * 0.16, y: base + 0.06, z: d * 0.12, tex: 'stone' });
+  b.cyl(0.04, 0.04, 0.8, 5, wood, { x: -w * 0.16, y: base + 0.06, z: d * 0.1, rz: Math.PI / 2, tex: 'wood' });
+  b.group.name = 'chavin_patio_group';
+}
+
+/** One llama standing in a pen: body, neck, head and legs, in the plain shapes of the yard's other props. */
+function penLlama(b: Builder, x: number, z: number, ry: number, coat: string): void {
+  const c = Math.cos(ry);
+  const s = Math.sin(ry);
+  const at = (f: number, r: number) => ({ x: x + f * c + r * s, z: z - f * s + r * c });
+  b.box(0.72, 0.32, 0.3, coat, { ...at(0, 0), y: 0.72, ry });
+  b.box(0.15, 0.55, 0.16, coat, { ...at(0.36, 0), y: 1.05, ry });
+  b.box(0.27, 0.14, 0.15, coat, { ...at(0.44, 0), y: 1.35, ry });
+  for (const r of [-0.045, 0.045]) b.box(0.04, 0.14, 0.03, coat, { ...at(0.37, r), y: 1.48, ry });
+  for (const f of [-0.27, 0.27])
+    for (const r of [-0.09, 0.09]) b.box(0.08, 0.56, 0.08, mixHex(coat, '#5c4a38', 0.3), { ...at(f, r), y: 0.28, ry });
+}
+
+/**
+ * The llama corral: a fieldstone pen with its herd, a herder's shelter and meat and hide drying on a pole. The
+ * bones show the turn from deer hunting to llama herding (Miller and Burger 1995); no pen is excavated.
+ */
+function buildChavinCorral(b: Builder, size: number): void {
+  const { stone, footing, thatch, wood, earth } = chavinColors(b);
+  const w = size * 2.1;
+  const d = size * 1.7;
+  const t = 0.28;
+  b.box(w, 0.04, d, mixHex(earth, '#8d7950', 0.5), { y: 0.02, tex: 'dirt' });
+  domesticWalls(b, w, d, 0.72, t, stone, 'stone', { door: 0.85 });
+  for (const s of [-1, 1]) b.box(0.3, 0.86, 0.34, footing, { x: s * 0.55, y: 0.43, z: d / 2 - t / 2, tex: 'stone' });
+  // The shelter in the back corner.
+  const sx = -w * 0.28;
+  const sz = -d * 0.26;
+  for (const x of [-0.6, 0.6]) b.cyl(0.05, 0.06, 1.3, 6, wood, { x: sx + x, y: 0.65, z: sz + 0.5, tex: 'wood' });
+  b.box(1.6, 0.09, 1.3, thatch, { x: sx, y: 1.32, z: sz, rx: 0.14, tex: 'thatch' });
+  // Meat and a hide on the drying pole.
+  for (const x of [w * 0.1, w * 0.4]) b.cyl(0.04, 0.05, 1.35, 6, wood, { x, y: 0.68, z: -d * 0.32, tex: 'wood' });
+  b.cyl(0.03, 0.03, w * 0.32, 5, wood, { x: w * 0.25, y: 1.3, z: -d * 0.32, rz: Math.PI / 2, tex: 'wood' });
+  for (let i = 0; i < 3; i++) b.box(0.09, 0.34, 0.03, '#7a3b2a', { x: w * 0.13 + i * 0.16, y: 1.12, z: -d * 0.32 });
+  b.box(0.42, 0.55, 0.03, '#b99a70', { x: w * 0.33, y: 1.0, z: -d * 0.32 });
+  penLlama(b, -w * 0.08, d * 0.12, 0.5, '#e6dcc6');
+  penLlama(b, w * 0.24, d * 0.04, 2.6, '#8a6848');
+  penLlama(b, -w * 0.3, d * 0.2, -0.7, '#c9b593');
+  b.group.name = 'chavin_llama_corral';
+}
+
+/**
+ * The potters' yard: clay, burnished dark bowls drying in rows and an open firing of dung and wood. The bowls of
+ * the Wacheqsa midden served large gatherings (Mesía Montenegro 2023); the yard's plan is the game's.
+ */
+function buildChavinPottery(b: Builder, size: number): void {
+  const { stone, thatch, wood, earth } = chavinColors(b);
+  const w = size * 2.0;
+  const d = size * 1.65;
+  const dark = '#352d28';
+  b.box(w, 0.05, d, mixHex(earth, '#a8916c', 0.45), { y: 0.025, tex: 'dirt' });
+  chavinRoom(b, { x: -w * 0.27, z: -d * 0.22, w: w * 0.42, d: d * 0.46, h: 1.15, y: 0.05 });
+  // The ramada over the drying bowls.
+  const rx = w * 0.23;
+  const rz = -d * 0.2;
+  for (const x of [-0.75, 0.75])
+    for (const z of [-0.55, 0.55]) b.cyl(0.045, 0.055, 1.45, 6, wood, { x: rx + x, y: 0.75, z: rz + z, tex: 'wood' });
+  b.box(1.9, 0.08, 1.5, thatch, { x: rx, y: 1.5, z: rz, rx: -0.1, tex: 'thatch' });
+  for (let i = 0; i < 8; i++)
+    b.cyl(0.13, 0.08, 0.11, 10, i % 3 ? dark : mixHex(earth, '#9a5f3d', 0.5), {
+      x: rx - 0.54 + (i % 4) * 0.36,
+      y: 0.11,
+      z: rz - 0.2 + (i >> 2) * 0.4,
+    });
+  domesticJar(b, rx + 0.85, rz + 0.85, 0.22, 0.56, dark, 0.05);
+  // The firing: a bed of ash with pots under sherds and brushwood.
+  const fx = w * 0.2;
+  const fz = d * 0.28;
+  b.cyl(0.55, 0.62, 0.08, 14, '#4a4038', { x: fx, y: 0.08, z: fz });
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * Math.PI * 2;
+    b.sphere(0.14, i % 2 ? dark : '#8a5236', { x: fx + Math.cos(a) * 0.27, y: 0.2, z: fz + Math.sin(a) * 0.27 });
+    b.cyl(0.025, 0.025, 0.75, 5, wood, {
+      x: fx + Math.cos(a) * 0.4,
+      y: 0.24,
+      z: fz + Math.sin(a) * 0.4,
+      rz: 1.1,
+      ry: a,
+    });
+  }
+  // Clay heap and the smoothing stones.
+  b.cyl(0.12, 0.42, 0.3, 9, '#8c5f43', { x: -w * 0.32, y: 0.2, z: d * 0.3, tex: 'dirt' });
+  b.box(0.3, 0.12, 0.24, stone, { x: -w * 0.1, y: 0.11, z: d * 0.32, tex: 'flatstone' });
+  b.group.name = 'chavin_pottery_yard';
+}
+
+/**
+ * The bone and shell carvers' patio of La Banda: a room, a bench and a hearth with an air duct, with camelid long
+ * bones, tubes, beads and sea shell in different stages of work (Rosenfeld 2023).
+ */
+function buildChavinBoneWorkshop(b: Builder, size: number): void {
+  const { stone, footing, thatch, wood, earth } = chavinColors(b);
+  const w = size * 1.95;
+  const d = size * 1.65;
+  const base = 0.14;
+  const bone = '#e9dfc6';
+  b.box(w, base, d, mixHex(stone, '#cfc4ad', 0.3), { y: base / 2, tex: 'flatstone' });
+  chavinRoom(b, { x: w * 0.25, z: -d * 0.22, w: w * 0.45, d: d * 0.48, h: 1.2, y: base });
+  b.box(0.24, 0.55, d * 0.9, stone, { x: -w / 2 + 0.14, y: base + 0.27, tex: 'stone' });
+  b.box(w * 0.5, 0.55, 0.24, stone, { x: -w * 0.24, y: base + 0.27, z: -d / 2 + 0.14, tex: 'stone' });
+  for (const x of [-w * 0.4, -w * 0.06])
+    b.cyl(0.045, 0.055, 1.4, 6, wood, { x, y: base + 0.7, z: d * 0.02, tex: 'wood' });
+  b.box(w * 0.5, 0.08, d * 0.52, thatch, { x: -w * 0.23, y: base + 1.42, z: -d * 0.2, rx: 0.1, tex: 'thatch' });
+  // The bench with finished tubes and spoons.
+  b.box(w * 0.36, 0.28, 0.42, footing, { x: -w * 0.23, y: base + 0.14, z: -d * 0.28, tex: 'stone' });
+  for (let i = 0; i < 5; i++)
+    b.cyl(0.028, 0.028, 0.3, 6, bone, { x: -w * 0.36 + i * 0.2, y: base + 0.31, z: -d * 0.28, rx: Math.PI / 2 });
+  // Raw long bones heaped by the hearth, and a mat of beads and Spondylus.
+  for (let i = 0; i < 6; i++)
+    b.cyl(0.04, 0.035, 0.52, 6, mixHex(bone, '#b9a57f', (i % 3) * 0.2), {
+      x: -w * 0.34 + (i % 2) * 0.1,
+      y: base + 0.05 + (i >> 1) * 0.07,
+      z: d * 0.24 + (i % 3) * 0.07,
+      rz: Math.PI / 2,
+      ry: i * 0.5,
+    });
+  domesticHearth(b, 0, d * 0.22, stone, base, 0.26);
+  b.box(0.12, 0.05, 0.6, stone, { x: 0, y: base + 0.03, z: d * 0.38, tex: 'flatstone' });
+  b.box(0.9, 0.02, 0.5, mixHex(earth, '#a9773f', 0.5), {
+    x: w * 0.27,
+    y: base + 0.02,
+    z: d * 0.28,
+    tex: 'textile_chavin',
+  });
+  for (let i = 0; i < 10; i++)
+    b.sphere(0.035, i % 3 === 2 ? '#c4552e' : bone, {
+      x: w * 0.27 - 0.32 + (i % 5) * 0.15,
+      y: base + 0.06,
+      z: d * 0.28 - 0.1 + (i >> 2) * 0.09,
+    });
+  b.group.name = 'chavin_bone_workshop';
+}
+
+/**
  * The Depósito: a fieldstone storeroom with a thatch roof and, in front, a ramada where jars and sacks are
  * sorted and meat dries on a pole. No storehouse is documented at Chavín, so the building is a game
  * abstraction; camelid meat in the diet grows in the Janabarriu phase.
@@ -5736,7 +5934,9 @@ function buildCivDomestic(b: Builder, type: string): boolean {
                   ? 'arsenal'
                   : type.startsWith('barracks_')
                     ? 'barracks'
-                    : null;
+                    : type === 'institute_chavin'
+                      ? 'institute'
+                      : null;
   if (!role) return false;
   switch (b.civId) {
     case CivId.CARAL:
@@ -5749,7 +5949,12 @@ function buildCivDomestic(b: Builder, type: string): boolean {
       return true;
     case CivId.CHAVIN:
       if (role === 'center') buildChavinCenter(b, 3.6);
+      else if (type === 'house_chavin_cane') buildChavinCaneHouse(b, 1.8);
+      else if (type === 'house_chavin_patio') buildChavinPatioGroup(b, 1.8);
       else if (role === 'house') buildChavinHouse(b, 1.8);
+      else if (role === 'sawmill') buildChavinPottery(b, 1.9);
+      else if (role === 'smelter') buildChavinBoneWorkshop(b, 1.9);
+      else if (role === 'institute') buildChavinCorral(b, 2.2);
       else if (role === 'mill') buildChavinDepot(b, 1.9);
       else if (role === 'market') buildChavinExchange(b, 2.7);
       else return false;

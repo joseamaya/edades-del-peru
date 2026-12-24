@@ -26,7 +26,10 @@ const FOOTPRINTS: Partial<Record<CivId, Partial<Record<BuildingKind, BuildingFoo
   },
   [CivId.CHAVIN]: {
     [BuildingKind.CENTER]: { w: 6.5, d: 5.6 },
-    [BuildingKind.HOUSE]: { w: 3.9, d: 3.3, z: 0.3 },
+    [BuildingKind.HOUSE]: { w: 4.1, d: 3.6, z: 0.1 },
+    [BuildingKind.INSTITUTE]: { w: 4.6, d: 3.7 },
+    [BuildingKind.SAWMILL]: { w: 3.8, d: 3.1 },
+    [BuildingKind.SMELTER]: { w: 3.7, d: 3.1 },
     [BuildingKind.MILL]: { w: 3.8, d: 3.7 },
     [BuildingKind.MARKET]: { w: 5.3, d: 4.6 },
   },

@@ -23,17 +23,16 @@ mission implementation contract, while the scene and site design is in
 
 Four acts in one `MissionDef` (`src/campaign/defs/missions/m2_chavin.ts`).
 
-| Act | Reference stage | Historical idea | Mechanic | Site phase |
-| --- | --- | --- | --- | --- |
-| I | Separate Mound | The community starts the first mound and gallery | Quarry, Depósito, stockpile, first work turn | `community` → `separate_mound` |
-| II | Expansion, Consolidation | U-shaped platforms and water management | Platform turns, drainage gate, gallery hold, chacras | `expansion` → `consolidation` |
-| III | Consolidation, Black and White | Plazas, fine stone, galleries and the oracle | Fine-stone haul, stonework tech, Circular Plaza, Portada, water rite, Lanzón, great pilgrimage | `plazas` → `black_white` |
-| IV | Black and White, Support | Apogee, ceremony, maintenance and loss of activity | Edificio A, pututos, fair, tour, maintenance, closing | `apogee` → `support` → `decline` |
+| Act | Reference stage                | Historical idea                                    | Mechanic                                                                                                                           | Site phase                       |
+| --- | ------------------------------ | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| I   | Separate Mound                 | The community starts the first mound and gallery   | Quarry, Depósito, stockpile, first work turn                                                                                       | `community` → `separate_mound`   |
+| II  | Expansion, Consolidation       | U-shaped platforms and water management            | Chacras, dwellings by the Wacheqsa, platform turns, drainage gate, gallery hold                                                    | `expansion` → `consolidation`    |
+| III | Consolidation, Black and White | Plazas, fine stone, galleries and the oracle       | Pottery and corral, fine-stone haul, stonework tech, Circular Plaza, first visitors, Portada, water rite, Lanzón, great pilgrimage | `plazas` → `black_white`         |
+| IV  | Black and White, Support       | Apogee, ceremony, maintenance and loss of activity | Edificio A, pututos, exchange, patio groups, offering, tour, maintenance, closing                                                  | `apogee` → `support` → `decline` |
 
 - Act objectives are hidden and revealed by triggers except Act I's opening goals.
-- Chapter cards open between acts and pause the mission clock.
-- Optional goals: the gallery visit (Act I), the first visitors (Act III) and the major offering
-  (Act IV). They never gate victory.
+- Acts open on a plaque without stopping play.
+- Optional goals: the gallery visit (Act I) and the tour (Act IV). They never gate victory.
 - The narrator is «Voz de la comunidad»; no ruler or priest is named.
 
 ## Map
@@ -58,17 +57,17 @@ Four acts in one `MissionDef` (`src/campaign/defs/missions/m2_chavin.ts`).
 
 `community → separate_mound → expansion → consolidation → plazas → black_white → apogee → support → decline`
 
-| Phase | Stands |
-| --- | --- |
-| `community` | Dwellings, masons' camp; no temple |
-| `separate_mound` | First mound / Edificio B foundation |
-| `expansion` | U-shaped wings |
-| `consolidation` | Finished Edificio B |
-| `plazas` | Circular Plaza |
-| `black_white` | Edificio A foundation, Portada and Plaza Mayor |
-| `apogee` | Finished Edificio A, fair and pilgrims |
-| `support` | Maintenance works |
-| `decline` | The fair goes out and the fires die |
+| Phase            | Stands                                         |
+| ---------------- | ---------------------------------------------- |
+| `community`      | Dwellings, masons' camp; no temple             |
+| `separate_mound` | First mound / Edificio B foundation            |
+| `expansion`      | U-shaped wings                                 |
+| `consolidation`  | Finished Edificio B                            |
+| `plazas`         | Circular Plaza                                 |
+| `black_white`    | Edificio A foundation, Portada and Plaza Mayor |
+| `apogee`         | Finished Edificio A, fair and pilgrims         |
+| `support`        | Maintenance works                              |
+| `decline`        | The fair goes out and the fires die            |
 
 Every piece's `since`/`until` must be in the plan (tested). `raisesPhase` is presentation only: each work
 turn also has a `site_phase` trigger effect. Heritage cards stand from their phase
@@ -77,15 +76,33 @@ until Act II.
 
 ## Economy
 
-- `allowedBuildings`: `HOUSE`, `MILL`, `FARM`, `MARKET`. `allowedUnits`: `WORKER`, `SCOUT`.
+- `allowedBuildings`: `HOUSE`, `MILL`, `FARM`, `SAWMILL` (pottery), `INSTITUTE` (llama corral), `SMELTER` (bone and
+  shell workshop), `MARKET`. `allowedUnits`: `WORKER`, `SCOUT`.
 - `MILL` is the Depósito: it takes food, wood and stone; the work turns consume from it.
 - Three explicit stockpiles (first mound, expansion, plazas) plus work-turn material consumption for the
   later stages. Quantities are game numbers, not measured volumes.
-- No shicras, no irrigation tech, no silver mine. The silver granted with the great pilgrimage is the
+- No shicras, no irrigation tech, no silver mine. The silver the visitors leave is the
   game's abstraction of long-distance goods (spondylus, obsidian, fine ceramics), not literal silver.
 - Chacras feed the crews. No andenes: no Formative agricultural terraces are documented at Chavín, so neither
   the FARM nor the terrain shows them. The chacra grows potato, quinoa and a little maize.
 - `chavin_stonework` replaces `chavin_pilgrimage`: the Lanzón is a gallery, not a technology.
+
+## The living city
+
+`CHAVIN_CITY` wakes with the first mound (the shared `City` system; Burger 2019 describes country people moving in
+around the centre to provide for it and its visitors).
+
+| Part           | Evidence                                                                                                                                                              | In the game                                                                                 |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Dwellings      | Wacheqsa: cane and mud on low stone footings, later the craftsmen's «Cuartos de piedra» (Mesía Montenegro 2023). La Banda: rooms about a stone patio (Rosenfeld 2023) | Three levels that improve near a river, with food, then bowls and a workshop near           |
+| Llamas         | Bones turn from deer to llama (Miller and Burger 1995)                                                                                                                | Corral: a feast and the bone carvers take llamas                                            |
+| Bowls          | A midden of large meals with over half bowls (Mesía Montenegro 2023)                                                                                                  | Pottery: dwellings and feasts take bowls                                                    |
+| Bone and shell | La Banda's workshop: 152 worked bones (Rosenfeld 2023); unfinished Spondylus beads (Burger 2019)                                                                      | Workshop: takes llamas and the visitors' goods; its pieces are the offering                 |
+| Visitors       | Pilgrimage is an interpretation                                                                                                                                       | Groups with a countdown; received, they leave goods and the renown rises; ignored, it falls |
+| Drainage       | The canals drained the rain; supply is a hypothesis                                                                                                                   | The gate must stay open; the dwellings drink from the rivers                                |
+
+Families per dwelling, quantities, times, group sizes, renown and the pottery's and corral's plans are the game's.
+The visitors on the road are the group the panel counts, with a llama for every three or so.
 
 ## Water and galleries
 
@@ -99,9 +116,9 @@ until Act II.
 
 ## Pilgrims, ceremony and pututos
 
-- Caravans arrive after the centre stands (Act III visitors and great pilgrimage, Act IV fair).
-- The exchange is the `MARKET` labelled «Ramadas de intercambio» plus a two-worker exchange hold: building
-  the space alone is not the exchange. No market or fair is attested; the goods are.
+- Visitors come in groups of 6, 9 and 12 as the plaza, the Portada and the Edificio A stand; see «The living city».
+- The exchange is the `MARKET` labelled «Ramadas de intercambio»: with it each group leaves half as much again. No
+  market or fair is attested; the goods are.
 - The pututu cue is a synthesized conch-trumpet sound in `AudioEngine` (`pututu()`), fired by the
   `ritual` effect's `sound: 'pututu'`. It is not a recording and no specific ceremony is invented.
 - No Chavín–Paracas war: the enemy seat is inactive and shares the player's civilization.
@@ -116,11 +133,12 @@ until Act II.
 
 ## Tutorial
 
-Twelve non-blocking steps: crew, site, Depósito, stone, first mound, water, gallery, chacras, plaza,
-Lanzón, pututos and the final tour. They advance on what the player does and never repeat the briefing.
+Fifteen non-blocking steps in the «Cómo se juega» panel. They only explain controls and the city; the story is
+told by the community's voice in the middle of the screen.
 
 ## Persistence and compatibility
 
+- `SAVE_VERSION` 51 drops m2 saves from before the living city: their later works would wait for goals never opened.
 - `SAVE_VERSION` 39 drops m2 saves from the old pilgrim-camp mission; the new sequence cannot be placed
   in them.
 - The mission id, campaign gate and progress key are unchanged.
@@ -128,6 +146,7 @@ Lanzón, pututos and the final tour. They advance on what the player does and ne
 ## Tests
 
 - `tests/chavin-acts.test.ts`: the four-act flow, the empty-store pause and the phase restore.
+- `tests/chavin-city.test.ts` and `tests/site-crew-group.test.ts`: dwellings, drainage, visitors and workshops.
 - `tests/chavin-architecture-kit.test.ts`: phase plan, layout frame and phase-name consistency.
 - `tests/campaign.test.ts`: community opening, stockpiles, water objectives, priest-led Lanzón, late
   pilgrims and tech allowlist.
@@ -138,9 +157,8 @@ Lanzón, pututos and the final tour. They advance on what the player does and ne
 ## Status
 
 The mission data, site phases, canal gate, tutorial, tech replacement, pututu cue and save migration
-are implemented. The automated no-cheat playtest completes all twenty required objectives and the
-documented decline in **54 min of simulated time** (band 12-60): above the 30-40 min target, recorded as
-an exception because the bot hauls inefficiently and the campaign has four construction acts. A human
-playtest may be shorter. The chapter-card and epilogue captures were regenerated on the new phases
+are implemented. The automated no-cheat playtest completes every required objective and the
+documented decline in **25 and 33 min of simulated time** in two runs (band 12-40; it was 54 before the living city, whose growing
+population raises the works faster). No human playtest has been timed yet. The chapter-card and epilogue captures were regenerated on the new phases
 (`capture_chavin_intro.mjs`); human art review of the captures is pending and the existing kit pieces
 are reused.

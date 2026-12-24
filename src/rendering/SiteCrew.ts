@@ -21,6 +21,11 @@ export interface CrewCast {
 export interface SiteCrewOptions {
   /** Figures in each site phase (0 hides the crew). */
   countForPhase?: (phase: string) => number;
+  /**
+   * A group that comes, stays at the route's end and goes back: how many figures it has now (0 while nobody is
+   * there). It replaces the phases' coming and going crowd, so the road is empty between two groups.
+   */
+  group?: () => number;
   /** Stationary workers out of `target` figures; the rest walk the route. */
   workersFor?: (target: number) => number;
   /** The rig of figure `index`. */
@@ -56,6 +61,8 @@ export const CREW_LABEL_FALLBACK: CrewLabel = { title: 'Gente del lugar', detall
 export const CREW_PICK_PX = 18;
 /** Metres from each route end over which a walker's lane closes onto the route. */
 const LANE_TAPER = 4;
+/** Metres between two figures of a group that travels together. */
+const GROUP_GAP = 0.9;
 
 const CARAL_CAST = (index: number): CrewCast => ({
   asset: HUMAN_BASE_ASSET_ID,
@@ -76,6 +83,8 @@ interface Actor {
   walkClip: 'walk' | 'walk_carry';
   /** Drawing the far geometry. */
   far: boolean;
+  /** A group's figure on the move, against one standing at the road's end. */
+  walking: boolean;
   /** Offset (metres, across the route) of this walker's lane at full width. */
   lane: number;
   /** This walker's pace against the crew's (0.85–1.15): no two walk in step. */
@@ -100,6 +109,7 @@ export class SiteCrew {
   private readonly marks: number[] = [0];
   private readonly length: number;
   private readonly countFor: (phase: string) => number;
+  private readonly groupSize?: () => number;
   private readonly workersFor: (target: number) => number;
   private readonly cast: (index: number) => CrewCast;
   private readonly carry: boolean;
@@ -118,6 +128,7 @@ export class SiteCrew {
     options: SiteCrewOptions = {},
   ) {
     this.countFor = options.countForPhase ?? crewCountForPhase;
+    this.groupSize = options.group;
     // Four carriers and two kneeling workers at the full camp; two carriers and one worker when reduced.
     this.workersFor =
       options.workersFor ?? ((target) => (stations.length ? (target >= 6 ? 2 : target >= 3 ? 1 : 0) : 0));
@@ -158,7 +169,7 @@ export class SiteCrew {
     if (this.disposed || assets.every((a) => !a)) return false;
     this.loaded = true;
     this.syncActors();
-    return this.actors.length > 0 || this.countFor(this.phase) === 0;
+    return this.actors.length > 0 || this.targetCount() === 0;
   }
 
   setPhase(phase: string): void {
@@ -173,9 +184,10 @@ export class SiteCrew {
   update(dt: number, focus?: { x: number; z: number }, eye?: THREE.Vector3): void {
     if (this.disposed || !this.loaded) return;
     const far = focus ? Math.hypot(this.center.x - focus.x, this.center.y - focus.z) > this.visibleDistance : false;
-    this.group.visible = this.countFor(this.phase) > 0 && !far && this.actors.length > 0;
-    if (!this.group.visible) return;
     const step = Math.min(Math.max(0, dt), MAX_DT);
+    if (this.groupSize) this.updateGroup(this.groupSize(), step);
+    this.group.visible = this.targetCount() > 0 && !far && this.actors.length > 0;
+    if (!this.group.visible) return;
     for (const actor of this.actors) {
       actor.rig.update(step);
       if (eye) {
@@ -185,7 +197,7 @@ export class SiteCrew {
           setRigFar(actor.rig.root, far);
         }
       }
-      if (actor.mode === 'work') continue;
+      if (actor.mode === 'work' || this.groupSize) continue;
       if (actor.dwell > 0) {
         actor.dwell -= step;
         if (actor.dwell <= 0) {
@@ -206,6 +218,34 @@ export class SiteCrew {
       }
       this.placeWalker(actor);
     }
+  }
+
+  /** Figures the crew shows now: the phase's, or the group on the road. */
+  private targetCount(): number {
+    return this.groupSize ? Math.max(this.groupSize(), this.actors.length) : this.countFor(this.phase);
+  }
+
+  /** Walk the group in from the road's far end, keep it at the near one, and walk it out when it leaves. */
+  private updateGroup(size: number, step: number): void {
+    if (size > 0 && !this.actors.length) this.syncActors();
+    if (!this.actors.length) return;
+    this.actors.forEach((actor, index) => {
+      // They stand one behind another at the end of the road, and set out in the same order.
+      const gap = (index * GROUP_GAP) / this.length;
+      const goal = size > 0 ? Math.max(0, 1 - gap) : -gap;
+      const left = goal - actor.progress;
+      const walking = Math.abs(left) > 1e-4;
+      if (walking !== actor.walking) actor.rig.play(walking ? actor.walkClip : this.dwellClip);
+      actor.walking = walking;
+      if (!walking) return;
+      actor.dir = left > 0 ? 1 : -1;
+      actor.progress += Math.sign(left) * Math.min(Math.abs(left), (this.speed * step) / this.length);
+      this.placeWalker(actor);
+      actor.rig.root.visible = actor.progress >= 0;
+    });
+    if (size > 0 || this.actors.some((actor) => actor.progress > 0)) return;
+    for (const actor of this.actors) actor.rig.dispose();
+    this.actors = [];
   }
 
   /**
@@ -249,7 +289,8 @@ export class SiteCrew {
    */
   private syncActors(): void {
     if (this.disposed) return;
-    const target = this.countFor(this.phase);
+    if (this.groupSize && this.actors.length) return;
+    const target = this.groupSize ? this.groupSize() : this.countFor(this.phase);
     if (this.actors.length === target) {
       if (!target) this.group.visible = false;
       return;
@@ -278,8 +319,14 @@ export class SiteCrew {
       const actor: Actor = {
         rig,
         mode,
-        progress: mode === 'carry' ? (index % Math.max(1, walkers)) / Math.max(1, walkers) : 0,
-        dir: index % 2 === 0 ? 1 : -1,
+        // A group enters the road in single file, one figure behind another.
+        progress: this.groupSize
+          ? -(index * GROUP_GAP) / this.length
+          : mode === 'carry'
+            ? (index % Math.max(1, walkers)) / Math.max(1, walkers)
+            : 0,
+        dir: this.groupSize || index % 2 === 0 ? 1 : -1,
+        walking: true,
         dwell: 0,
         station,
         walkClip: carrying ? 'walk_carry' : 'walk',

@@ -32,13 +32,16 @@
   terraza, sin templo ni peregrinos, y construye el centro:
   1. **Acto I**: explora la terraza y la confluencia; levanta el Depósito; localiza la cantera local y la de
      piedra fina; reúne piedra, madera y alimentos; construye el primer montículo y su galería.
-  2. **Acto II**: amplía las plataformas en U; abre la compuerta de drenaje (estación húmeda); despeja y
-     ventila la galería; prepara chacras; consolida las terrazas.
-  3. **Acto III**: acarrea piedra fina; investiga la cantería; construye la Plaza Circular y la Portada con
-     la Plaza Mayor; recibe a los primeros visitantes (opcional); cierra y reabre la compuerta para el rito
-     del agua; desciende a la Galería del Lanzón con un especialista; acoge la gran peregrinación.
-  4. **Acto IV**: completa el Edificio A; toca los pututos; levanta las ramadas de intercambio e intercambia bienes en ellas;
-     recorre las obras; realiza el mantenimiento; cierra con la última reunión y el declive documentado.
+  2. **Acto II**: prepara chacras; aloja junto al Wacheqsa a las familias que se mudan al centro; amplía las
+     plataformas en U; abre la compuerta de drenaje (estación húmeda); despeja y ventila la galería; consolida
+     las terrazas.
+  3. **Acto III**: levanta la alfarería y el corral de llamas; acarrea piedra fina; investiga la cantería;
+     construye la Plaza Circular y la Portada con la Plaza Mayor; da de comer al primer grupo de visitantes;
+     cierra y reabre la compuerta para el rito del agua; desciende a la Galería del Lanzón con un especialista;
+     sostiene la gran peregrinación.
+  4. **Acto IV**: completa el Edificio A; toca los pututos; levanta las ramadas de intercambio; recibe más
+     visitantes; ofrenda adornos de hueso y concha; realiza el mantenimiento; cierra con la última reunión y el
+     declive documentado.
 
   La peregrinación y las ofrendas ya no abren la campaña: aparecen en las etapas avanzadas. Las cantidades
   de materiales, los turnos, los obreros y la división acto por acto son abstracciones del juego.
@@ -55,20 +58,29 @@
 | Lanzón empotrado en su cámara cruciforme | Documentado (Rick et al. 1998) | Reconstrucción propia; no es la malla escaneada de CyArk. |
 | Canales: drenaje pluvial | Documentado | Compuerta de drenaje y estación húmeda. |
 | Canales: función ritual | Interpretación plausible (Bustamante, Crousillat y Rick 2021) | Secuencia de cierre y apertura para el rito del agua, sin ceremonia inventada. |
-| Canales: abastecimiento de agua | Hipótesis | No se implementa como mecánica obligatoria. |
+| Canales: abastecimiento de agua | Hipótesis | No se implementa: las viviendas toman el agua de los ríos y el canal solo drena. |
 | Cauces del Mosna y Wacheqsa modificados | Documentado / interpretado (Contreras 2007; Rick 2005) | Paisaje y canal; la traza es representativa. |
 | Materiales: cuarcita, arenisca, granito blanco, caliza negra | Documentado; procedencia discutida | Cantera local y cantera fina lejana, marcadas como abstracción. |
 | Canteras concretas | No cartografiadas | Dos zonas abstractas; no se afirma que sean yacimientos reales. |
 | Andenes del Formativo en Chavín | No documentados | No hay andenes: el edificio agrícola es la «Chacra», sin muros de contención, y el paisaje no pinta terrazas en las laderas. |
 | Dieta basada en papa y quinua, con poco maíz | Documentado (isótopos; Burger y van der Merwe 1990) | La chacra muestra papa, quinua y un surco de maíz; ni algodón ni acequia. |
 | Bienes de larga distancia: Spondylus y Strombus, obsidiana de Quispisisa, cinabrio, cerámica de otras regiones (Galería de las Ofrendas) | Documentado (Lumbreras; Burger; Rick) | Ramadas de intercambio con esos bienes sobre mantas y cargas de caravana. |
-| Peregrinación como vía de llegada de visitantes y bienes | Interpretación (Burger 1992) | Caravanas tardías y ofrenda opcional. |
+| Peregrinación como vía de llegada de visitantes y bienes | Interpretación (Burger 1992, 2019) | Grupos de visitantes que hay que recibir. Su número, su frecuencia, la «fama» y lo que dejan son del juego. |
 | Mercado o feria | No atestiguados | El edificio se llama «Ramadas de intercambio» y su forma es abstracción; no se usa «feria». |
 | Pututos de Strombus | Documentados como objetos; la acústica es interpretación | Señal sonora sintetizada en el ritual, no una grabación. |
 | Especialistas rituales | Documentados como categoría; sin cargos nombrados | Unidad `PRIEST` por refuerzo; sin altar ni cargo inventado. |
 | Declive | Documentado; causas debatidas | Fase `decline`; la comunidad permanece, sin destrucción. |
 | Números, turnos, obreros, fases y cantidades | Abstracción de juego | Se declaran en el diseño y en el Codex. |
 | Ocupación doméstica en la periferia inmediata (Wacheqsa, La Banda): cuartos de piedra de campo sobre terrazas de nivelación | Documentado (Mesía-Montenegro 2022; Sayre) | Vivienda, Depósito y Recinto comunal de pirca con techo de paja; planta y techo inferidos. |
+| Gente del campo que se muda alrededor del centro para proveerlo a él y a sus visitantes | Interpretación (Burger 2019) | La ciudad viva: las familias llegan desde el Acto II. |
+| Población: hasta 2000–3000 personas hacia 700–400 a.C. | Estimación (Burger 2019) | Unas pocas familias las representan. |
+| Vivienda del sector Wacheqsa: primero quincha y barro sobre cimientos bajos de piedra; después, «Cuartos de piedra» de una comunidad de artesanos | Documentado (Mesía Montenegro 2023) | Primer y segundo nivel de vivienda. Que una casa «mejore» es una regla del juego. |
+| Cuartos alrededor de un patio de piedra en La Banda | Documentado (Rosenfeld 2023) | Tercer nivel, «Conjunto con patio», con tres familias (cifra del juego). |
+| Basural con restos de comidas suprafamiliares: más de la mitad de la vajilla son cuencos | Documentado (Mesía Montenegro 2023); que fueran banquetes es la lectura de su autor | Banquete para cada grupo: comida, cuencos y llamas. |
+| Paso de la caza del venado a la cría de llamas | Documentado (Miller y Burger 1995; Burger 2019) | Caza al inicio y corral después. No se ha excavado un corral. |
+| Alfarería: quién hacía los cuencos y dónde | No se sabe con seguridad | Patio de alfareros, abstracción del juego. |
+| Taller de hueso junto a un patio con fogón en La Banda: 152 huesos trabajados en distintas etapas | Documentado (Rosenfeld 2023); su destino al templo es interpretación | Taller de hueso y concha y ofrenda del Acto IV. |
+| Cuentas y piezas de Spondylus sin acabar | Documentado (Burger 2019) | El taller gasta los bienes que dejan los visitantes. |
 | Almacenes en Chavín | No documentados | El Depósito es abstracción: cuarto de piedra con ramada, cántaros y una vara de secado. |
 | Cabezas clavas, hiladas alternas, bloques labrados y techos de losas | Documentados solo en la arquitectura monumental | No se ponen en viviendas, depósito ni recinto comunal. |
 
@@ -84,6 +96,9 @@ Los edificios que levanta el jugador siguen la vivienda de la periferia, no el t
 - Rick, J. W. et al. (2009). «La cronología de Chavín de Huántar y sus implicancias para el Periodo Formativo». _Boletín de Arqueología PUCP_.
 - Burger, R. L. (1992). _Chavín and the Origins of Andean Civilization_. Londres: Thames & Hudson (reed. en rústica, 1995).
 - Burger, R. L. (2019). «Understanding the Socioeconomic Trajectory of Chavín de Huántar: A New Radiocarbon Sequence and Its Wider Implications». _Latin American Antiquity_ 30(2): 373–392. <https://doi.org/10.1017/laq.2019.17>.
+- Mesía Montenegro, C. (2023). «To Convince, Indoctrinate, and Rule: Religion and the Exercise of Power in Chavín de Huántar over an Intermediate Area in the Middle and Late Andean Formative». _Senri Ethnological Studies_ 112: 55–88. <https://doi.org/10.15021/00010045>.
+- Rosenfeld, S. A. (2023). «Bone Craft Production at Chavín de Huántar, Peru». _Senri Ethnological Studies_ 112: 89–106. <https://doi.org/10.15021/00010046>.
+- Miller, G. R. y Burger, R. L. (1995). «Our Father the Cayman, Our Dinner the Llama: Animal Utilization at Chavín de Huántar, Peru». _American Antiquity_ 60(3): 421–458.
 - Kembel, S. R. (2001). _Architectural Sequence and Chronology at Chavín de Huántar, Perú_ (tesis doctoral, Stanford University).
 - Kembel, S. R. (2008). «The Architecture at the Monumental Center of Chavín de Huántar: Sequence, Transformations, and Chronology». En _Chavín: Art, Architecture, and Culture_ (Monograph 61), Cotsen Institute of Archaeology, UCLA, pp. 35–84.
 - Bustamante, J., Crousillat, E. y Rick, J. (2021). «Nuevos conceptos sobre la secuencia constructiva y usos de la red de canales de Chavín de Huántar». _Devenir_ 8(15): 75–94. <https://doi.org/10.21754/devenir.v8i15.874>.

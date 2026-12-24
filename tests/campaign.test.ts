@@ -192,6 +192,7 @@ describe('campaign educational content', () => {
               'research',
               'canal_open',
               'canal_closed',
+              'city',
               'supply',
             ];
       for (const o of mis.objectives) expect(nonCombat, `${id}/${o.id}`).toContain(o.kind);
