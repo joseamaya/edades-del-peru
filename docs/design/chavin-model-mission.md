@@ -165,3 +165,11 @@ documented decline in **25 and 33 min of simulated time** in two runs (band 12-4
 population raises the works faster). No human playtest has been timed yet. The chapter-card and epilogue captures were regenerated on the new phases
 (`capture_chavin_intro.mjs`); human art review of the captures is pending and the existing kit pieces
 are reused.
+
+## Building scale
+
+`MissionDef.buildingScale` raises the player's buildings larger than their kind: the communal seat 1.5, the
+store, workshops and exchange 1.22, the dwellings 1.12. Model, footprint, spacing and door reach grow together,
+the opening dwellings stand on a wider ring (10 m) with a lane beside the seat, and the opening groves keep 20 m
+from it so no crown hides the village. The sizes are a game choice: no published room measurements were found.
+A building saves its scale, so a match begun before this keeps its town. The mission's other numbers are the same.
