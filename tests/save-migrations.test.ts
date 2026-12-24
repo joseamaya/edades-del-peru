@@ -324,6 +324,13 @@ describe('save migrations', () => {
     const controlV50 = snapshot(50);
     controlV50.settings = { missionId: 'skirmish' } as never;
     expect(migrateSave(controlV50).status).toBe('migrated');
+    // Wari becomes a living city with provincial centres.
+    const oldWariCity = snapshot(51);
+    oldWariCity.settings = { missionId: 'm4_wari' } as never;
+    expect(migrateSave(oldWariCity).status).toBe('too-old');
+    const controlV51 = snapshot(51);
+    controlV51.settings = { missionId: 'skirmish' } as never;
+    expect(migrateSave(controlV51).status).toBe('migrated');
     const controlV45 = snapshot(45);
     controlV45.settings = { missionId: 'skirmish' } as never;
     expect(migrateSave(controlV45).status).toBe('migrated');

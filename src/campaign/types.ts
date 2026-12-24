@@ -529,6 +529,10 @@ export interface ObjectiveDef {
     homes?: { level: number; count: number };
     /** Groups of visitors the city has fed and served since the mission began. */
     hosted?: number;
+    /** Provincial centres (these ones, or any) whose bond reaches `bond`. */
+    provinces?: { count: number; bond: number; ids?: readonly string[] };
+    /** Seconds all of the above must last; what is won so far is kept while something falls short. */
+    sustain?: number;
   };
   /** Technology a `research` objective waits for. */
   tech?: string;

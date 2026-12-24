@@ -485,6 +485,9 @@ export class Mission {
 
   private updateHoldTimers(dt: number): void {
     for (const o of this.def.objectives) {
+      if (o.kind === 'city' && o.city?.sustain && this.objState.get(o.id) === 'activo' && this.cityReached(o)) {
+        this.holdTimers.set(o.id, (this.holdTimers.get(o.id) ?? 0) + dt);
+      }
       if (o.kind !== 'hold' || this.objState.get(o.id) !== 'activo') continue;
       if (!o.pos && !o.workAt) continue;
       const need = o.minUnits ?? 1;
@@ -880,8 +883,8 @@ export class Mission {
         return visited && (!o.pos || this.reached(o)) ? 'win' : 'ok';
       }
       case 'city': {
-        const { current, target, wellbeing } = this.cityProgress(o);
-        return current >= target && (!wellbeing || wellbeing.current >= wellbeing.need) ? 'win' : 'ok';
+        if (o.city?.sustain) return (this.holdTimers.get(o.id) ?? 0) >= o.city.sustain ? 'win' : 'ok';
+        return this.cityReached(o) ? 'win' : 'ok';
       }
       case 'canal_open':
       case 'canal_closed':
@@ -1707,9 +1710,15 @@ export class Mission {
     return state === 'activo' || state === 'completed';
   }
 
+  /** Whether the city meets everything a `city` goal asks right now. */
+  private cityReached(o: ObjectiveDef): boolean {
+    const { current, target, wellbeing } = this.cityProgress(o);
+    return current >= target && (!wellbeing || wellbeing.current >= wellbeing.need);
+  }
+
   /** How much of a `city` goal the city has reached: families, wellbeing points and pieces in store. */
   private cityProgress(o: ObjectiveDef): ObjectiveProgress {
-    const { families, wellbeing, goods, homes, hosted } = o.city ?? {};
+    const { families, wellbeing, goods, homes, hosted, provinces } = o.city ?? {};
     const basket = goods ? this.basketGoods(goods) : [];
     const have = this.city?.families() ?? 0;
     const mood = Math.floor(this.city?.wellbeing ?? 0);
@@ -1719,13 +1728,22 @@ export class Mission {
           .slice(homes.level)
           .reduce((sum, n) => sum + n, 0) ?? 0)
       : 0;
+    const bonded = provinces
+      ? Math.min(provinces.count, this.city?.provinces?.bonded(provinces.bond, provinces.ids) ?? 0)
+      : 0;
     return {
       current:
         Math.min(have, families ?? 0) +
         Math.min(fine, homes?.count ?? 0) +
         Math.min(this.city?.groupsHosted() ?? 0, hosted ?? 0) +
+        bonded +
         basket.reduce((sum, g) => sum + Math.min(g.have, g.need), 0),
-      target: (families ?? 0) + (homes?.count ?? 0) + (hosted ?? 0) + basket.reduce((sum, g) => sum + g.need, 0),
+      target:
+        (families ?? 0) +
+        (homes?.count ?? 0) +
+        (hosted ?? 0) +
+        (provinces?.count ?? 0) +
+        basket.reduce((sum, g) => sum + g.need, 0),
       format: 'count',
       ...(goods ? { goods: basket } : {}),
       ...(wellbeing ? { wellbeing: { current: mood, need: wellbeing } } : {}),
@@ -1897,8 +1915,14 @@ export class Mission {
           format: 'count',
           ...(o.clearEnemies ? { enemies: this.enemiesInside(o) } : {}),
         };
-      case 'city':
-        return this.cityProgress(o);
+      case 'city': {
+        const progress = this.cityProgress(o);
+        if (!o.city?.sustain) return progress;
+        // Every condition is met: the time it has lasted is what is left to see.
+        if (progress.current >= progress.target)
+          return { ...progress, current: this.holdTimers.get(o.id) ?? 0, target: o.city.sustain, format: 'time' };
+        return progress;
+      }
       case 'reach_era':
         return { current: p.era, target: o.era ?? 0, format: 'count' };
       case 'research':

@@ -1,5 +1,6 @@
 import type { City, CityNeedId, CityNeedWords } from '../campaign/City';
 import type { HomePlaceNeed } from '../campaign/CityHomes';
+import { WEAK_BOND } from '../campaign/CityProvinces';
 import type { Mission } from '../campaign/Mission';
 import { escapeHtml } from '../util/escapeHtml';
 import { t } from '../i18n';
@@ -47,8 +48,34 @@ export const CITY_PANEL_CSS = `
   #ed-city .goods { border-top: 1px solid rgba(232,195,106,.2); padding-top: 6px; }
   #ed-city .advice { margin-top: 6px; line-height: 1.35; color: #cdbf9c; }
   #ui-root:has(#ed-city.show) #ed-alerts { top: 240px; }
-  @media (min-width: 1700px) { #ed-city { top: 66px; width: 310px; font-size: 14px; } #ui-root:has(#ed-city.show) #ed-alerts { top: 280px; } }
+  #ui-root:has(#ed-city.show .bonds) #ed-alerts { top: 326px; }
+  @media (min-width: 1700px) { #ed-city { top: 66px; width: 310px; font-size: 14px; } #ui-root:has(#ed-city.show) #ed-alerts { top: 280px; } #ui-root:has(#ed-city.show .bonds) #ed-alerts { top: 390px; } }
 `;
+
+/** Below this bond a centre is worth the player's attention. */
+const BOND_TIGHT = 50;
+
+/** What the most distant centre is waiting for, or null while they are all close enough. */
+function bondsAdvice(city: City, names: Record<string, string>): string | null {
+  const provinces = city.provinces;
+  const far = provinces?.states().sort((a, b) => a.bond - b.bond)[0];
+  if (!provinces || !far) return null;
+  if (!provinces.seated()) return t('city.advice.bondSeat');
+  if (provinces.caravans() === 0) return t('city.advice.bondCaravan');
+  if (far.bond >= BOND_TIGHT || far.coming > 0 || !far.short) return null;
+  return t('city.advice.bondGoods', { name: far.def.name, good: (names[far.short] ?? far.short).toLowerCase() });
+}
+
+/** The provincial centres and how close each one is; a llama marks those with goods on the way. */
+function bondsRow(city: City): string {
+  const states = city.provinces?.states() ?? [];
+  if (!states.length) return '';
+  const rows = states.map(({ def, bond, coming }) => {
+    const state = bond >= BOND_TIGHT ? 'ok' : bond >= WEAK_BOND ? 'tight' : 'bad';
+    return `<span class="need ${state}">${escapeHtml(def.name)}${coming ? ' 🦙' : ''} <b>${Math.round(bond)}</b></span>`;
+  });
+  return `<div class="row goods bonds" title="${t('city.bonds.tip')}">${rows.join('')}</div>`;
+}
 
 /** What the player should do now: the worst need first, then room, then who is on the way. */
 function advice(city: City, food: number, names: Record<string, string>): string {
@@ -69,6 +96,8 @@ function advice(city: City, food: number, names: Record<string, string>): string
       });
     if (food < guests.food) return t('city.advice.guestsFood', { people: guests.people, food: guests.food });
   }
+  const bonds = bondsAdvice(city, names);
+  if (bonds) return bonds;
   if (city.crowded()) return t('city.advice.crowded');
   const held = city.homes.heldBack();
   if (held?.need === 'water') return homesAdvice(city, 'water', held.count);
@@ -137,7 +166,7 @@ export class CityPanel {
     const html =
       `<h4><span>${t('city.title')}</span><span>${t('city.families', { count: city.families() })}</span></h4>` +
       `<div class="mood" title="${t('city.moodTip')}"><span>${t('city.mood')}</span><div class="bar"><i style="width:${mood}%"></i></div><b>${mood}</b></div>` +
-      `<div class="row">${needs}</div><div class="row goods homes" title="${t('city.homesTip')}">${homes}</div><div class="row goods">${goods}</div>${visitorsRow(city, food)}<div class="advice">${advice(city, food, mission.def.goodNames ?? {})}</div>`;
+      `<div class="row">${needs}</div><div class="row goods homes" title="${t('city.homesTip')}">${homes}</div><div class="row goods">${goods}</div>${bondsRow(city)}${visitorsRow(city, food)}<div class="advice">${advice(city, food, mission.def.goodNames ?? {})}</div>`;
     if (html === this.shown) return;
     this.shown = html;
     this.el.classList.toggle('bad', mood < 40);
