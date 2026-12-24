@@ -427,7 +427,6 @@ describe('authored campaign sites', () => {
       'fair',
     ]);
     expect(tutorialForMission('m2_chavin')?.steps.map((s) => s.id)).toEqual([
-      'site',
       'depot',
       'stone',
       'mound',

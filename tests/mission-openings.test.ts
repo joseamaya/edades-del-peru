@@ -13,14 +13,23 @@ function opening(id: string) {
 }
 
 describe('Chavín opening', () => {
-  it('knows its dwellings and the Wacheqsa, and leaves the terrace and the quarry to act I', () => {
+  it('knows its dwellings, its river, its quarry and its terrace, and leaves the Mosna to be found', () => {
     const { mission, known, goal } = opening('m2_chavin');
     const size = mission.map!.size!;
     const { base, site } = mission.layout!;
     expect(known({ dx: base!.x * size, dz: base!.z * size })).toBe(true);
     expect(known({ dx: 0.36 * size, dz: 0.2 * size })).toBe(true);
-    expect(known(goal('a1_canteras'))).toBe(false);
-    expect(known({ dx: site!.focus!.x * size, dz: site!.focus!.z * size })).toBe(false);
+    expect(known(goal('a1_acopio'))).toBe(true);
+    expect(known({ dx: 0.79 * size, dz: 0.62 * size })).toBe(false);
+    expect(known({ dx: site!.focus!.x * size, dz: site!.focus!.z * size })).toBe(true);
+  });
+
+  it('gathers beside the store and sends the crew to the terrace only once', () => {
+    const { mission, goal } = opening('m2_chavin');
+    const apart = (a: string, b: string) => Math.hypot(goal(a).dx - goal(b).dx, goal(a).dz - goal(b).dz);
+    expect(mission.objectives.slice(0, 3).map((o) => o.id)).toEqual(['a1_deposito', 'a1_acopio', 'a1_monticulo']);
+    expect(apart('a1_deposito', 'a1_acopio')).toBeLessThan(25);
+    expect(apart('a1_deposito', 'a1_monticulo')).toBeLessThan(75);
   });
 });
 

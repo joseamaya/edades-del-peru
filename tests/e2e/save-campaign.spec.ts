@@ -202,10 +202,8 @@ test('saves and loads the Chavín work turn, canal and site phase', async ({ pag
       }
     };
     tick(5);
-    at('a1_explorar');
-    tick(2);
-    g.spawnScriptedBuilding('mill', 0, anchor.x - 16, anchor.z + 30);
-    at('a1_canteras');
+    const store = m.getObjectiveAnchor('a1_deposito');
+    g.spawnScriptedBuilding('mill', 0, store.x, store.z);
     tick(2);
     g.players[0].resources = { food: 1000, wood: 1000, silver: 0, stone: 1000 };
     tick(2);

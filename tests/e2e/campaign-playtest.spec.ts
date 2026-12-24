@@ -1814,9 +1814,9 @@ test('plays m2 Chavín from the community through the centre and the documented 
       city: { ...m.city.toSave(), families: m.city.families(), needs: m.city.needs, visitors: m.city.visitors() },
     });
 
-    const site = m.getObjectiveAnchor('a1_explorar') as { x: number; z: number };
+    const site = g.resolveMissionPoint({ ref: 'site', dx: 0, dz: 0 }) as { x: number; z: number };
     const base = g.playerCenter(0);
-    const quarry = point('a1_canteras');
+    const quarry = point('a1_acopio');
     const templeB = point('a1_monticulo');
     const templeA = point('a3_portada');
     const fine = point('a3_piedra_fina');
@@ -1824,17 +1824,9 @@ test('plays m2 Chavín from the community through the centre and the documented 
     const minutes: Record<string, number> = {};
     const mark = (name: string) => (minutes[name] = Math.round(bot.time() / 6) / 10);
 
-    // Act I: explore, the Depósito, the quarry, the stockpile, the first mound.
-    runFor('a1_explorar', 180, () =>
-      bot.move(
-        workers().map((u) => u.id),
-        site.x,
-        site.z,
-      ),
-    );
-    const mill = place('mill', { x: base.x + 16, z: base.z + 12 }, workers()[0]);
+    // Act I: the Depósito beside the quarry, the stockpile, the first mound.
+    const mill = place('mill', point('a1_deposito'), workers()[0]);
     waitBuilt(mill);
-    runFor('a1_canteras', 240, () => bot.move([workers()[0].id], quarry.x, quarry.z));
     bot.move(
       workers().map((u) => u.id),
       quarry.x,

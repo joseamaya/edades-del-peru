@@ -821,8 +821,8 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     origin: chavinPoint({ x: 96, z: 96 }),
     anchor: chavinPoint({ x: 110, z: 84 }),
     cameraHeight: chavinLength(60),
-    // The flight comes down the Wacheqsa, which the community knows; the terrace is still to be explored.
-    openingSeat: { height: 60, flightSeconds: 4.5, from: { x: 122, z: 92, height: 80 } },
+    // From the terrace the community will build on, down to its people.
+    openingSeat: { height: 60, flightSeconds: 4.5 },
     framing: 'site-biased',
     heightField: {
       size: CHAVIN_HEIGHTMAP_SIZE,

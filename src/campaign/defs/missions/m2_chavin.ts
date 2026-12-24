@@ -55,14 +55,18 @@ const CHAVIN_SITE_AT = world(CHAVIN_SITE_FOCUS);
 const CHAVIN_FORD_AT = world({ x: CHAVIN_FORD_X, z: CHAVIN_RIVER_Z });
 const CHAVIN_MOSNA_AT = world({ x: CHAVIN_MOSNA_X, z: 0.62 });
 /**
- * Ground the community knows from the start: its dwellings and the Wacheqsa it drinks from. The terrace and the
- * quarry stay unknown, since finding them is act I. The extent is the game's.
+ * Ground the community knows from the start: its dwellings, the Wacheqsa it drinks from, the slope it quarries and
+ * the terrace it has worked for generations. The Mosna and La Banda are still to be found. The extent is the game's.
  */
 const CHAVIN_HOME_GROUND = [
   { x: CHAVIN_BASE_AT.x, z: CHAVIN_BASE_AT.z, radius: 34 },
+  { x: CHAVIN_QUARRY_LOCAL_AT.x, z: CHAVIN_QUARRY_LOCAL_AT.z, radius: 30 },
   { x: 112, z: 118, radius: 34 },
+  { x: CHAVIN_SITE_AT.x - 6, z: CHAVIN_SITE_AT.z, radius: 54 },
   { x: CHAVIN_FORD_AT.x, z: CHAVIN_FORD_AT.z + 8, radius: 36 },
 ] as const;
+/** Where the first Depósito goes: a short haul from the quarry, beside the dwellings. */
+const CHAVIN_STORE_AT = { x: 84, z: 172 } as const;
 const CHAVIN_TEMPLE_B_POINT = { dx: CHAVIN_TEMPLE_B.x, dz: CHAVIN_TEMPLE_B.z };
 const CHAVIN_TEMPLE_A_POINT = { dx: CHAVIN_TEMPLE_A.x, dz: CHAVIN_TEMPLE_A.z };
 const CHAVIN_GALLERY_POINT = { dx: CHAVIN_GALLERY.x, dz: CHAVIN_GALLERY.z };
@@ -318,11 +322,6 @@ export const m2Chavin: MissionDef = {
     ],
     base: { ...CHAVIN_BASE },
     opening: { ...CHAVIN_OPENING },
-    // The Edificio B project card opens the mission; the late plazas are found by scouting.
-    discoveries: [
-      { heritageId: 'chavin_edificio_b', initial: true },
-      { heritageId: 'chavin_plaza_circular', radius: chavinLength(55) },
-    ],
     quarries: [
       { ...CHAVIN_QUARRY_LOCAL, amount: 600 },
       { ...CHAVIN_QUARRY_FINE, amount: 600 },
@@ -462,32 +461,20 @@ export const m2Chavin: MissionDef = {
   objectives: [
     // --- Act I: the community and the first mound (Separate Mound) ---
     {
-      id: 'a1_explorar',
-      kind: 'reach',
-      pos: { ref: 'site', dx: 0, dz: 0 },
-      radius: chavinLength(16),
-      title: 'Acto I · Explora la terraza ceremonial: está en la confluencia de los ríos',
-    },
-    {
       id: 'a1_deposito',
       kind: 'build',
       buildingKind: BuildingKind.MILL,
       count: 1,
-      hidden: true,
-      title: 'Acto I · Levanta el Depósito comunal para la obra',
-    },
-    {
-      id: 'a1_canteras',
-      kind: 'reach',
-      pos: { dx: CHAVIN_QUARRY_LOCAL_AT.x, dz: CHAVIN_QUARRY_LOCAL_AT.z },
-      radius: 20,
-      hidden: true,
-      title: 'Acto I · Localiza la cantera de piedra: está en la ladera occidental',
+      pos: { dx: CHAVIN_STORE_AT.x, dz: CHAVIN_STORE_AT.z },
+      radius: 16,
+      title: 'Acto I · Levanta el Depósito comunal: entre las casas y la cantera',
     },
     {
       id: 'a1_acopio',
       kind: 'gather',
       stockpile: CHAVIN_FIRST_WORKS,
+      pos: { dx: CHAVIN_QUARRY_LOCAL_AT.x, dz: CHAVIN_QUARRY_LOCAL_AT.z },
+      radius: 14,
       hidden: true,
       title: 'Acto I · Reúne piedra, madera y alimentos en el Depósito',
     },
@@ -811,34 +798,13 @@ export const m2Chavin: MissionDef = {
       ],
     },
     {
-      id: 't_a1_explorar',
-      condition: { type: 'objective', objectiveId: 'a1_explorar', state: 'completed' },
-      effects: [
-        {
-          type: 'dialogue',
-          text: 'La terraza está entre el Wacheqsa y el Mosna. Levantemos un Depósito para guardar la piedra, la madera y los alimentos, y busquemos una cantera en la ladera.',
-        },
-        { type: 'objective', objectiveId: 'a1_deposito', state: 'activate', announce: true },
-        { type: 'objective', objectiveId: 'a1_canteras', state: 'activate', announce: true },
-      ],
-    },
-    {
-      id: 't_a1_deposito',
+      // Its own id, not the former `t_a1_deposito`: a save where that one already ran still gets the stockpile.
+      id: 't_a1_almacen',
       condition: { type: 'objective', objectiveId: 'a1_deposito', state: 'completed' },
       effects: [
         {
           type: 'dialogue',
-          text: 'El Depósito está listo. Los obreros llevan aquí la piedra de la cantera y la madera del valle; desde aquí se paga cada turno de obra.',
-        },
-      ],
-    },
-    {
-      id: 't_a1_canteras',
-      condition: { type: 'objective', objectiveId: 'a1_canteras', state: 'completed' },
-      effects: [
-        {
-          type: 'dialogue',
-          text: 'La piedra de la ladera sirve para los muros. Reunamos piedra, madera y comida antes de tocar el terreno del montículo.',
+          text: 'El Depósito está listo, con la cantera al lado. Reunamos piedra, madera y comida: desde aquí se paga cada turno de obra.',
         },
         { type: 'objective', objectiveId: 'a1_acopio', state: 'activate', announce: true },
       ],
@@ -849,8 +815,9 @@ export const m2Chavin: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'Todo está en el Depósito. Es hora de levantar el primer montículo, piedra sobre piedra, entre todos.',
+          text: 'Todo está en el Depósito. Subamos a la terraza, entre los dos ríos, a levantar el primer montículo, piedra sobre piedra.',
         },
+        { type: 'camera', pos: CHAVIN_TEMPLE_B_POINT, zoom: 60, seconds: 2.4 },
       ],
     },
     {
