@@ -891,6 +891,14 @@ decline`) share the generic `standsAt` rule. `{ type: 'environment', event: 'dro
   at the capital for the most distant one, and `CityVisitorsDef.bond`. `city` goals accept `provinces` and `sustain`.
   `SAVE_VERSION` 52 rejects older m4 saves. Guards: `tests/wari-city.test.ts`, `tests/e2e/wari-campaign.spec.ts` and
   the m4 bot in `tests/e2e/campaign-playtest.spec.ts`.
+- **City hardship** (`CityDef.hardship`, `src/campaign/CityHardship.ts`): missing food or water empties the dwellings
+  one by one and can lose the mission. Only `MOCHE_CITY` declares it. Its save fields are optional, so the versions
+  stay. Guard: `tests/moche-acts.test.ts`.
+- **Disasters on the ground** (`MissionLayout.hazards`, `src/model/defs/hazards.ts`): flood and dune patches driven by
+  the named environmental events, so a save restores them. The simulation reads `sandAt` for the fields' yield;
+  `src/rendering/HazardLayer.ts` draws the same patches with a ragged shore, and `FieldWither` and `LeavingFamilies` the
+  dry fields and the families that go. A new disaster needs its patch as well as its losses. `REPLAY_VERSION` 97.
+  Guards: `tests/hazards.test.ts`, `tests/e2e/moche-campaign.spec.ts`.
 - **Caral prosperity, sealing and the dry grove** (issue 392): the city enters `in_use` when `a3_fuego`
   completes (fair, pilgrims, sacred fire) and Act IV waits for a 20 s `wait` objective (`a3_prosperidad`),
   so the prosperous city exists before the crisis; `activatedAt` (saved with the mission) makes the beat

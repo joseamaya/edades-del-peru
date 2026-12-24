@@ -24,6 +24,8 @@ export interface HomeLevelDef {
 export interface CityHomesDef {
   /** From the plainest to the finest; every new dwelling starts at the first. */
   levels: readonly HomeLevelDef[];
+  /** A dwelling its families left; without it, it keeps the plainest level's model. */
+  emptyModel?: ModelSpec;
   /** Metres to an open canal, and to a workshop, that count as near. Without the first, the canal gives no water. */
   waterReach?: number;
   workshopReach: number;
@@ -49,6 +51,8 @@ export interface HomeSupply {
   running: boolean;
   /** A drought has dried the canal. */
   dry: boolean;
+  /** Hunger or thirst is driving families away: nobody moves into an empty dwelling. */
+  leaving?: boolean;
 }
 
 export interface HomeCheck {
@@ -66,6 +70,8 @@ export interface HomeState {
   checks: HomeCheck[];
   /** It lacks something its own level needs, and will fall back if it lasts. */
   failing: boolean;
+  /** Its families left; others move in once the city can keep them. */
+  empty: boolean;
 }
 
 interface Home {
@@ -73,9 +79,10 @@ interface Home {
   /** Seconds of good life toward the next level, and of a missing need toward the previous one. */
   growth: number;
   lapse: number;
+  empty?: boolean;
 }
 
-export type HomeSave = [id: number, level: number, growth: number, lapse: number];
+export type HomeSave = [id: number, level: number, growth: number, lapse: number, empty?: boolean];
 
 /** The dwellings of a living city, each with its own level. */
 export class CityHomes {
@@ -100,14 +107,50 @@ export class CityHomes {
 
   families(): number {
     let n = 0;
-    for (const b of this.dwellings()) n += this.def.levels[this.levelOf(b.id)].families;
+    for (const b of this.dwellings()) n += this.familiesIn(b.id);
     return n;
   }
 
-  /** Dwellings standing at each level, plainest first. */
+  private familiesIn(id: number): number {
+    return this.isEmpty(id) ? 0 : this.def.levels[this.levelOf(id)].families;
+  }
+
+  isEmpty(id: number): boolean {
+    return !!this.homes.get(id)?.empty;
+  }
+
+  /** Dwellings nobody lives in. */
+  empty(): number {
+    let n = 0;
+    for (const b of this.dwellings()) if (this.isEmpty(b.id)) n++;
+    return n;
+  }
+
+  /** Where somebody lives. */
+  lived(): { x: number; z: number }[] {
+    return [...this.dwellings()].filter((b) => !this.isEmpty(b.id)).map((b) => ({ x: b.pos.x, z: b.pos.z }));
+  }
+
+  inhabited(): number {
+    return this.census().reduce((a, b) => a + b, 0);
+  }
+
+  /** The families of one dwelling leave, the plainest and newest first; which one it was, or null if nobody is left. */
+  vacate(): Building | null {
+    let last: Building | null = null;
+    for (const b of this.dwellings())
+      if (!this.isEmpty(b.id) && (!last || this.levelOf(b.id) <= this.levelOf(last.id))) last = b;
+    if (!last) return null;
+    this.homes.set(last.id, { level: 0, growth: 0, lapse: 0, empty: true });
+    this.dress(last, 0);
+    last.providesPop = 0;
+    return last;
+  }
+
+  /** Inhabited dwellings at each level, plainest first. */
   census(): number[] {
     const count = this.def.levels.map(() => 0);
-    for (const b of this.dwellings()) count[this.levelOf(b.id)]++;
+    for (const b of this.dwellings()) if (!this.isEmpty(b.id)) count[this.levelOf(b.id)]++;
     return count;
   }
 
@@ -147,8 +190,7 @@ export class CityHomes {
   workshopPace(at: { x: number; z: number }): number {
     let near = 0;
     for (const b of this.dwellings())
-      if (distance2D(at.x, at.z, b.pos.x, b.pos.z) <= this.def.workshopReach)
-        near += this.def.levels[this.levelOf(b.id)].families;
+      if (distance2D(at.x, at.z, b.pos.x, b.pos.z) <= this.def.workshopReach) near += this.familiesIn(b.id);
     return 1 + Math.min(this.def.handsMax, near * this.def.handsPace);
   }
 
@@ -180,6 +222,7 @@ export class CityHomes {
       progress: next ? Math.min(1, (home?.growth ?? 0) / every) : 1,
       checks: (next ?? levels[level]).needs.map((need) => ({ need, ok: this.meets(need, b.pos) })),
       failing: levels[level].needs.some((need) => !this.meets(need, b.pos)),
+      empty: !!home?.empty,
     };
   }
 
@@ -187,6 +230,7 @@ export class CityHomes {
   heldBack(): { need: HomePlaceNeed; count: number } | null {
     const count: Record<HomePlaceNeed, number> = { water: 0, workshop: 0, fire: 0 };
     for (const b of this.dwellings()) {
+      if (this.isEmpty(b.id)) continue;
       const missing = this.def.levels[this.levelOf(b.id) + 1]?.needs.filter((need) => !this.meets(need, b.pos)) ?? [];
       if (missing.includes('water')) count.water++;
       else if (missing.length === 1 && (missing[0] === 'workshop' || missing[0] === 'fire')) count[missing[0]]++;
@@ -204,6 +248,13 @@ export class CityHomes {
       standing.add(b.id);
       let home = this.homes.get(b.id);
       if (!home) this.homes.set(b.id, (home = { level: 0, growth: 0, lapse: 0 }));
+      if (home.empty) {
+        home.growth = supply.leaving ? 0 : home.growth + (supply.fed ? dt : 0);
+        b.providesPop = 0;
+        if (home.growth < every) continue;
+        Object.assign(home, { empty: false, growth: 0, lapse: 0 });
+        this.dress(b, home.level);
+      }
       const failing = levels[home.level].needs.some((need) => !this.meets(need, b.pos));
       home.lapse = failing ? home.lapse + dt : 0;
       const next = levels[home.level + 1];
@@ -226,19 +277,22 @@ export class CityHomes {
   }
 
   private dress(b: Building, level: number): void {
-    this.game.dressBuilding?.(b.id, this.def.levels[level].model);
+    const { levels, emptyModel } = this.def;
+    this.game.dressBuilding?.(b.id, (this.isEmpty(b.id) && emptyModel) || levels[level].model);
   }
 
   toSave(): HomeSave[] {
-    return [...this.homes].map(([id, h]) => [id, h.level, h.growth, h.lapse]);
+    return [...this.homes].map(([id, h]) =>
+      h.empty ? [id, h.level, h.growth, h.lapse, true] : [id, h.level, h.growth, h.lapse],
+    );
   }
 
   applySave(saved: HomeSave[]): void {
-    this.homes = new Map(saved.map(([id, level, growth, lapse]) => [id, { level, growth, lapse }]));
+    this.homes = new Map(saved.map(([id, level, growth, lapse, empty]) => [id, { level, growth, lapse, empty }]));
     for (const b of this.dwellings()) {
       const level = this.levelOf(b.id);
-      b.providesPop = this.def.levels[level].population;
-      if (level > 0) this.dress(b, level);
+      b.providesPop = this.isEmpty(b.id) ? 0 : this.def.levels[level].population;
+      if (level > 0 || this.isEmpty(b.id)) this.dress(b, level);
     }
   }
 }

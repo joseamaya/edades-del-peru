@@ -39,10 +39,12 @@
   2. **Los constructores de adobe**: la ciudad despierta y sus familias piden agua y comida. Una partida recuay
      retiene una caravana en la ruta y una escolta sube a liberarla mientras los obreros acopian; caen las lluvias
      de El Niño y hay que cubrir los adobes y cerrar la compuerta a la vez, pero sin agua la ciudad pasa sed.
+     Al escampar queda barro que se puede sembrar antes de que se seque, con manos que también espera la obra.
      Después, el cierre del Templo Viejo y el Templo Nuevo al este.
   3. **La ciudad de las huacas**: dieciséis familias que vivan bien, tres talleres que producen solos, una plaza de
      intercambio en cada extremo de la ruta y la Huaca del Sol. Las partidas asaltan el puesto hasta que el jugador
-     compra el paso con vasijas y textiles o asalta su campamento en la quebrada.
+     compra el paso con vasijas y textiles o asalta su campamento en la quebrada. La arena avanza sobre las chacras
+     del primer turno: se limpia, o se dejan y se siembra en la otra acequia.
   4. **La ruta de la sierra**: la batalla por el puesto y la renovación de los frisos con la comunidad en la plaza;
      después, la transformación ambiental y social.
   El combate se da **en la ruta y su quebrada**: ninguna partida recuay baja a las huacas.
@@ -72,6 +74,15 @@
 | Templo Nuevo al este del Viejo, tras un episodio tipo El Niño hacia 600 d.C. | Documentado | Uceda y Morales 2010; _Latin American Antiquity_ |
 | El Niño destruyendo adobes y chacras durante la obra | Hipótesis plausible: el episodio está documentado; el daño concreto es del juego | Uceda y otros 2021; este dossier |
 | Una sequía y grandes lluvias alternadas entre c. 560 y 600 d.C. en la costa norte | Documentado; su peso en los cambios moche se debate | Bawden; Uceda y otros 2021 |
+| Escasez y descontento cuando los líderes no pudieron alimentar a su gente, entre sequías y crecidas (c. 560–600 d.C.) | Interpretación de Bawden, no un dato excavado | Bawden, curso en línea |
+| Que el clima causara el abandono de la ciudad de las huacas | Rechazado por sus excavadores: tras el episodio de c. 600 d.C. se levantó el Templo Nuevo y creció la Huaca del Sol | Uceda y otros 2021 (resumen) |
+| Los artesanos del núcleo urbano comían de lo que otros cultivaban | Inferido: allí faltan herramientas agrícolas | Chapdelaine, conocido por reseñas |
+| Las casas que se vacían una a una por hambre o sed, los talleres que paran, la ciudad que se pierde y todos sus tiempos | Abstracción jugable; no hay una hambruna documentada en la ciudad | Este dossier |
+| Dunas sobre campos de cultivo al sur del río y canales arrasados en el valle de Moche (c. 560–600 d.C.) | Documentado según Bawden | Bawden, curso en línea |
+| Que la arena avance en dos minutos y medio sobre las chacras del primer turno, y elegir entre limpiarla o sembrar en la otra acequia | Abstracción jugable: no hay evidencia de esa faena ni de esa decisión | Este dossier |
+| Cultivo con el agua de las crecidas de El Niño, unido a los canales, durante unos 2000 años | Documentado en la Pampa de Mocán (valle de Chicama), no en el valle de Moche; solo se consultó el resumen | Caramanica y otros 2020 |
+| Sembrar el barro junto al canal, 300 de comida en un minuto; el juego no dice qué se siembra | Abstracción jugable; se avisa en la partida de que viene de otro valle | Este dossier |
+| La casa sin techo, las familias que salen con bultos hacia el sur, las chacras amarillas y el alcance del agua y del barro | Imagen del juego para que el desastre se vea; no reproduce un hallazgo | Este dossier |
 | Combate cuerpo a cuerpo y captura de vencidos en la iconografía moche | Documentado (imágenes) | Lau 2004 (_CAJ_); Bourget 2016 |
 | Personas sacrificadas en la Huaca de la Luna, leídas como cautivos de guerra | Documentado el hallazgo; la lectura es de Bourget y otros autores | Bourget 2016 (Plaza 3A) |
 | Que esos sacrificios respondieran a El Niño | Debatido; el juego no lo afirma ni los representa | Bourget 2016 y análisis posteriores de la estratigrafía de la plaza |
@@ -112,5 +123,7 @@ La **Vivienda** tiene tres niveles, una lectura jugable de esas diferencias. La 
 - Hastings, C. M. y Moseley, M. E. (1975). «The Adobes of Huaca del Sol and Huaca de la Luna». _American Antiquity_ 40(2): 196–203.
 - Billman, B. R. (1996). _The Evolution of Prehistoric Political Organizations in the Moche Valley, Peru_. Tesis doctoral, UC Santa Barbara.
 - Uceda, S., Gayoso, H., Castillo, F. y Rengifo, C. (2021). «Climate and Social Changes: Reviewing the Equation with Data from the Huacas de Moche Archaeological Complex, Peru». _Latin American Antiquity_ 32(4): 705–722. <https://doi.org/10.1017/laq.2021.35>.
+- Bawden, G. [Late Moche Society: Disruption, Reconstitution, and End](https://www.unm.edu/~gbawden/324-MLateA/324-MLateA.htm). Universidad de Nuevo México.
+- Caramanica, A. y otros (2020). [El Niño resilience farming on the north coast of Peru](https://doi.org/10.1073/pnas.2006519117). _PNAS_. Consultado solo el resumen.
 - Bourget, S. (2016). _Sacrifice, Violence, and Ideology Among the Moche: The Rise of Social Complexity in Ancient Peru_. Austin: University of Texas Press.
 - Wikipedia: [Cultura moche](https://es.wikipedia.org/wiki/Cultura_moche), [Huacas del Sol y de la Luna](https://es.wikipedia.org/wiki/Huacas_del_Sol_y_de_la_Luna), [Intermedio Temprano](https://es.wikipedia.org/wiki/Intermedio_Temprano).

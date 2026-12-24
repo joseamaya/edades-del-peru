@@ -352,3 +352,86 @@ test('m3 build cards and placement wait for their materials', async ({ page }) =
   expect(out.rich.disabled).toBe(false);
   expect(out.rich.placing).toBe(true);
 });
+
+test('m3 hunger warns in the panel, empties the city and says why it was lost', async ({ page }) => {
+  await page.goto('/?mission=m3_moche_recuay&seed=400&fog=0&low=1&noloop=1&intro=0');
+  await page.getByRole('button', { name: /COMENZAR MISIÓN/i }).click({ timeout: 30_000 });
+  await page.waitForFunction(() => !!(window as unknown as { game?: any }).game?.mission?.city, null, {
+    timeout: 30_000,
+  });
+  const starve = (seconds: number) =>
+    page.evaluate((secs) => {
+      const g = (window as unknown as { game: any }).game;
+      g.loop.stop();
+      if (g.getPaused()) g.togglePause();
+      g.mission.city.active = true;
+      for (let i = 0; i < secs * 30 && !g.mission.ended; i++) {
+        g.players[0].resources.food = 0;
+        document.querySelector<HTMLElement>('.ed-mission-card')?.click();
+        g.update(1 / 30, i / 30);
+      }
+    }, seconds);
+  await starve(20);
+  await expect(page.locator('#ed-city .advice')).toContainText('Sin comida, las familias se irán');
+  await starve(60);
+  await expect(page.locator('#ed-city .homes')).toContainText('🚪');
+  await starve(140);
+  await expect(page.locator('.ed-overlay')).toContainText('Las casas han quedado vacías');
+});
+
+test('m3 disasters show on the ground: flood, silt, crop, sand, dry fields and families leaving', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => m.type() === 'error' && /shader|WebGL/i.test(m.text()) && errors.push(m.text()));
+  await start(page);
+  const out = await page.evaluate(async () => {
+    const g = (window as unknown as { game: any }).game;
+    g.loop.stop();
+    const set = (levels: Record<string, number>) => {
+      for (const [event, level] of Object.entries(levels)) g.environment[event] = g.environmentTargets[event] = level;
+    };
+    const shown = () => {
+      const names = new Set<string>();
+      g.scene.traverse((o: any) => o.name?.startsWith('hazard_') && o.visible && names.add(o.name));
+      return [...names].sort();
+    };
+    const pass = (seconds: number) => {
+      for (let i = 0; i < seconds; i++) g.updateHazards(1, i);
+      g.renderer.render(g.scene, g.camera.camera);
+      return shown();
+    };
+    const farm = g.spawnScriptedBuilding('farm', 0, 107, 179);
+    g.camera.moveTo(107, 176, true);
+    const calm = pass(1);
+    g.canalOpen = g.canalBranches[0].open = true;
+    set({ el_nino: 1 });
+    pass(90);
+    const open = g.hazardLayer.floodOn(1);
+    const flood = shown();
+    g.canalOpen = false;
+    pass(30);
+    const shut = g.hazardLayer.floodOn(1);
+    set({ clearing: 1, silt: 1, flood_crop: 1 });
+    const crop = pass(30);
+    set({ flood_harvest: 1, dunes: 0.5 });
+    const sand = pass(1);
+    set({ dunes_cleared: 1 });
+    pass(120);
+    const parched = farm ? g.fieldWither.parchedAt(farm.id) : -1;
+    g.familyLeaves({ x: 150, z: 165 }, g.mission.def.city.hardship.leavers.to, [
+      'moche_villager_m',
+      'moche_villager_f',
+    ]);
+    for (let i = 0; i < 100 && !g.leavers?.count; i++) await new Promise((r) => setTimeout(r, 100));
+    return { calm, open, flood, shut, crop, sand, parched, leaving: g.leavers?.count };
+  });
+  expect(out.calm).toEqual([]);
+  expect(out.open).toBe(1);
+  expect(out.flood).toEqual(['hazard_water']);
+  expect(out.shut, 'a shut gate drains the fields').toBe(0);
+  expect(out.crop).toEqual(['hazard_crop', 'hazard_silt']);
+  expect(out.sand).toEqual(['hazard_dunes', 'hazard_silt']);
+  expect(out.parched).toBe(1);
+  expect(out.leaving).toBe(2);
+  expect(errors).toEqual([]);
+});

@@ -14,6 +14,7 @@ import {
 } from '../core/types';
 import type { GeographicRegion, MapOverrides, TreeVariant } from '../model/defs/profiles';
 import type { PortraitId } from '../model/defs/commanders';
+import type { HazardPatch } from '../model/defs/hazards';
 import type { LandmarkId } from '../model/defs/landmarks';
 import type { TerrainLayout } from '../model/defs/terrainLayout';
 import type { AuthoredHeightField } from '../model/defs/authoredTerrain';
@@ -271,6 +272,8 @@ export interface MissionLayout {
    * canopy over its slopes without turning them into a gatherable labyrinth.
    */
   groves?: readonly MissionGrove[];
+  /** Ground the mission's disasters take, drawn as it happens (`HazardLayer`). */
+  hazards?: readonly HazardPatch[];
 }
 
 export interface MissionGrove {
@@ -454,6 +457,11 @@ export interface ObjectiveDef {
    * anchoveta banks cannot end the act on their own.
    */
   minUnits?: number;
+  /**
+   * For a `hold`: only hands taken off their trade count, standing there or on their way. Fields and trees inside
+   * the circle would otherwise finish it with whoever already works them.
+   */
+  handsFree?: boolean;
   /**
    * For a `hold`: a unit of this kind must also stand inside the circle, or the timer does not advance (a
    * rite needs the priest who leads it; Caral's fire offering and the sealing of the Pyramid Mayor).
@@ -661,8 +669,9 @@ export type TriggerEffect =
       entityTag?: string;
     }
   /**
-   * A flood takes the player's `count` nearest buildings of a kind around `pos` (the chacras by an acequia
-   * left open under an El Niño rain). A real loss: what falls has to be built again.
+   * A flood or a dune takes the player's `count` nearest buildings of a kind around `pos` (the chacras by an
+   * acequia left open under an El Niño rain, or under the sand).
+   * Draw what takes them with a `MissionLayout.hazards` patch over the same ground. A real loss: what falls has to be built again.
    */
   | { type: 'flood'; pos: MissionPoint; radius: number; buildingKind: BuildingKind; count: number }
   /** Time passes between two acts: a side's wounded recover. Fire it with an act card. */

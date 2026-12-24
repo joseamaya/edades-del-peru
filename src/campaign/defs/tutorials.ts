@@ -282,7 +282,7 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
       {
         id: 'ciudad',
-        text: 'El panel de la izquierda es tu ciudad. Con el bienestar en 60 o más llegan obreros solos y las huacas suben más rápido. Las viviendas mejoran solas y alojan a más familias: primero piden comida y un canal abierto cerca; luego, vasijas y un taller cerca.',
+        text: 'El panel de la izquierda es tu ciudad. Con el bienestar en 60 o más llegan obreros solos y las huacas suben más rápido. Las viviendas mejoran solas y alojan a más familias: primero piden comida y un canal abierto cerca; luego, vasijas y un taller cerca. Si se acaba la comida, los talleres paran y las casas se vacían.',
         gateObjective: 'a2_acopio',
         check: { type: 'objectiveCompleted', objectiveId: 'a2_acopio' },
       },

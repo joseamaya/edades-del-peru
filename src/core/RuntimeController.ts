@@ -118,7 +118,7 @@ export class RuntimeController {
     const mis = this.game.mission?.def;
     if (mis) {
       if (win) this.game.hud.saveCampaignProgress(mis.id);
-      this.game.hud.showVictory(win, mis.victory, mis.defeat);
+      this.game.hud.showVictory(win, mis.victory, this.game.mission?.lostTo ?? mis.defeat);
     } else {
       this.game.hud.showVictory(win);
     }
@@ -1257,6 +1257,7 @@ export class RuntimeController {
     this.game.water.update(realTime);
     this.updateCanalFlow(d);
     this.game.updateRain(realTime);
+    this.game.updateHazards(d, realTime);
     this.game.terrain.setSunLight(this.game.sky.sunDir, this.game.sky.getSunColor());
     const hemi = this.game.sky.getHemi();
     this.game.terrain.setHemisphere(hemi.color, hemi.groundColor, hemi.intensity);

@@ -1,3 +1,5 @@
+import { SAND_YIELD_LOSS } from './hazards';
+
 /**
  * Farm yield from the terrain under it — a gameplay abstraction of how Andean
  * agriculture adapted to the ground (terraces, fertile valleys, irrigation).
@@ -13,6 +15,8 @@ export interface FarmYieldFactors {
   canal: number;
   /** Drought strength (0 none .. 1). The crops wither and the irrigation is gone; defaults to 0. */
   drought?: number;
+  /** Cover of blown sand over the field (0..1). */
+  sand?: number;
 }
 
 const TERRACE_BONUS = 0.8;
@@ -32,7 +36,7 @@ export function droughtYieldFactor(drought: number): number {
 export function farmYieldMultiplier(t: FarmYieldFactors): number {
   const bonus =
     TERRACE_BONUS * clamp01(t.terrace) + MOISTURE_BONUS * clamp01(t.moisture) + CANAL_BONUS * clamp01(t.canal);
-  return (1 + bonus) * droughtYieldFactor(t.drought ?? 0);
+  return (1 + bonus) * droughtYieldFactor(t.drought ?? 0) * (1 - SAND_YIELD_LOSS * clamp01(t.sand ?? 0));
 }
 
 /** Strongest canal within reach of a point (8 directions, so a diagonal canal still counts). */

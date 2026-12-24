@@ -179,7 +179,9 @@ export interface CitySave {
   guardTimers: [string, number][];
   routeTimer: number;
   /** Each dwelling's level and how far it is from the next or the previous one. */
-  homes?: [id: number, level: number, growth: number, lapse: number][];
+  homes?: [id: number, level: number, growth: number, lapse: number, empty?: boolean][];
+  /** How long food or water has been missing, and how close the city is to being lost. */
+  hardship?: { missing: ['water' | 'food' | 'sea' | 'valley' | 'household', number][]; leave: number; ruin: number };
   /** Food left of the sea and of the valley, each with what had been harvested at the last count. */
   larder?: [sea: number, seaSeen: number, valley: number, valleySeen: number];
   /** The visitors' group on its way or at the centre, the centre's renown and the groups received. */

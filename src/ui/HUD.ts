@@ -2922,13 +2922,15 @@ export class HUD {
   private homeSignature(b: Building): string {
     const home = this.game.mission?.city?.homes.stateOf(b);
     if (!home) return '';
-    return `:h${home.level}${Math.floor(home.progress * 10)}${Number(home.failing)}${home.checks.map((c) => Number(c.ok)).join('')}`;
+    return `:h${home.level}${Math.floor(home.progress * 10)}${Number(home.failing)}${Number(home.empty)}${home.checks.map((c) => Number(c.ok)).join('')}`;
   }
 
   /** A living city's dwelling: who lives in it, and what the next level still asks for. */
   private homeDesc(b: Building): string {
     const home = this.game.mission?.city?.homes.stateOf(b);
     if (!home) return '';
+    if (home.empty)
+      return `<br><b>${home.def.icon} ${home.def.name}</b><br><span style="color:var(--red)">${t('city.home.empty')}</span>`;
     const needs = home.checks.map((c) => `${c.ok ? '✓' : '✗'} ${this.homeNeedText(c.need)}`).join(' · ');
     const goal = home.next
       ? `${t('city.home.next', { name: home.next.name, count: home.next.families })} ${t('city.home.progress', { percent: Math.floor(home.progress * 10) * 10 })}`
@@ -2975,7 +2977,7 @@ export class HUD {
 
   /** What keeps a living city's workshop idle. */
   private workshopStatus(idle: NonNullable<CityWorkshopState['idle']>): string {
-    if (idle === 'paused' || idle === 'full') return t(`city.workshop.${idle}`);
+    if (idle === 'paused' || idle === 'full' || idle === 'hungry') return t(`city.workshop.${idle}`);
     if (typeof idle === 'object') return t('city.workshop.short', { resource: this.goodName(idle.good).toLowerCase() });
     return t('city.workshop.short', { resource: this.game.resourceInfo(idle).name.toLowerCase() });
   }
