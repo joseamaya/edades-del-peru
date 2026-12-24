@@ -24,8 +24,11 @@ const BRENA_CONCEPCION = { x: 0.6, z: 0.37 } as const;
 const BRENA_AYACUCHO = { x: 0.28, z: 0.78 } as const;
 // The road north out of the valley, toward Jauja and La Oroya: where the evacuating column is harassed.
 const BRENA_OROYA = { x: 0.64, z: 0.2 } as const;
-// South of Concepción on the east bank, toward Huancayo: where the evacuating column starts its march.
-const BRENA_HUANCAYO_ROAD = { x: 0.7, z: 0.55 } as const;
+// On the east bank, south of Concepción.
+const BRENA_HUANCAYO = { x: 0.7, z: 0.55 } as const;
+// The outpost Cáceres attacked on 9 July: the evacuating column starts its march here, about 60 m south of the
+// communities' depot, so the player sees it coming and can cover the crew or send it north (the way back to the camp crosses the column's road).
+const BRENA_PUCARA = { x: 0.7, z: 0.72 } as const;
 /** An anchor (0..1) as a world point on the 256 m map. */
 const brenaWorld = (a: { x: number; z: number }) => ({ x: a.x * 256, z: a.z * 256 });
 const brenaWorldOffset = (a: { x: number; z: number }) => ({ dx: a.x * 256, dz: a.z * 256 });
@@ -63,8 +66,8 @@ export const mBrena: MissionDef = {
       { text: 'Sicaya', x: BRENA_COMMUNITY_1.x, z: BRENA_COMMUNITY_1.z, kind: 'region' },
       { text: 'Chupaca', x: BRENA_COMMUNITY_2.x, z: BRENA_COMMUNITY_2.z, kind: 'region' },
       { text: 'Comas', x: BRENA_COMMUNITY_3.x, z: BRENA_COMMUNITY_3.z, kind: 'region' },
-      { text: 'Huancayo', x: BRENA_HUANCAYO_ROAD.x, z: BRENA_HUANCAYO_ROAD.z, kind: 'region' },
-      { text: 'Pucará', x: 0.7, z: 0.72, kind: 'region' },
+      { text: 'Huancayo', x: BRENA_HUANCAYO.x, z: BRENA_HUANCAYO.z, kind: 'region' },
+      { text: 'Pucará', x: BRENA_PUCARA.x, z: BRENA_PUCARA.z, kind: 'region' },
       { text: 'Marcavalle', x: 0.68, z: 0.86, kind: 'region' },
       { text: 'Concepción', x: BRENA_CONCEPCION.x, z: BRENA_CONCEPCION.z, kind: 'region' },
       { text: 'Río Mantaro', x: 0.54, z: 0.24, kind: 'region' },
@@ -564,7 +567,7 @@ export const mBrena: MissionDef = {
           type: 'dialogue',
           speaker: 'Cáceres',
           duration: 9,
-          text: '—Las cargas están listas. Los chilenos marchan al norte por la margen este: a La Oroya, sin darles respiro.',
+          text: '—Las cargas están listas. Los chilenos suben desde Pucará por la margen este y pasarán junto al acopio. Que los comuneros se retiren al norte, más allá de Concepción; nosotros, a La Oroya, sin darles respiro.',
         },
         { type: 'objective', objectiveId: 'a4_oroya', state: 'activate', announce: true },
         {
@@ -577,7 +580,7 @@ export const mBrena: MissionDef = {
           ],
           formation: 'open',
           tactic: { kind: 'volley', seconds: 15, standoff: 14 },
-          spawn: { dx: BRENA_HUANCAYO_ROAD.x * 256, dz: BRENA_HUANCAYO_ROAD.z * 256 },
+          spawn: { dx: BRENA_PUCARA.x * 256, dz: BRENA_PUCARA.z * 256 },
           pos: { dx: BRENA_OROYA.x * 256, dz: BRENA_OROYA.z * 256 },
           radius: 8,
           target: { dx: BRENA_OROYA.x * 256, dz: BRENA_OROYA.z * 256 },
