@@ -1,5 +1,6 @@
 import type { MissionContext } from './MissionContext';
 import { BuildingKind, UnitKind } from '../core/types';
+import { t } from '../i18n';
 import { DEFAULT_KEYMAP, keyFor, type HotkeyAction, type HotkeyMap } from '../core/hotkeys';
 import { distance2D } from '../util/math';
 import type { TutorialSave, TutorialBase } from '../game/saveTypes';
@@ -21,7 +22,7 @@ export function tutorialText(text: string, hotkeys: HotkeyMap = DEFAULT_KEYMAP):
 /**
  * Data-driven guided tutorial. It observes the game state and advances when the
  * player performs each action. It is independent of mission objectives and
- * respects the «Mostrar consejos» setting.
+ * respects the «Pistas» setting.
  */
 export class Tutorial {
   private game: MissionContext;
@@ -224,17 +225,20 @@ export class Tutorial {
     }
     this.visible = true;
     const text = tutorialText(paso.text, this.game.settings.hotkeys);
-    this.game.hud.showTutorialStep(text, this.idx, this.pasos.length, () => this.finish(), this.advisor);
+    this.game.hud.showTutorialStep(text, this.idx, this.pasos.length, () => this.finish(true), this.advisor);
     if (paso.highlight) this.game.hud.highlightHud(paso.highlight);
     else this.game.hud.clearHudHighlight();
   }
 
-  private finish(): void {
+  private finish(skipped = false): void {
     if (this.finished) return;
     this.finished = true;
     this.visible = false;
     this.game.hud.hideTutorial();
-    this.game.hud.showToast('🎓 Tutorial completado. ¡Buena suerte, estratega!', 'success');
+    if (skipped) {
+      const key = keyFor('objectives', this.game.settings.hotkeys).toUpperCase();
+      this.game.hud.showToast(t('hud.tutorial.skipped', { key }), 'info');
+    } else this.game.hud.showToast(t('hud.tutorial.done'), 'success');
   }
 
   /** Snapshot the tutorial progress (used by save/load). */

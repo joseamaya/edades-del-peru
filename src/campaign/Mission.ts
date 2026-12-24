@@ -1843,7 +1843,7 @@ export class Mission {
       this.complete(id);
       return true;
     }
-    if (announce) this.game.hud?.announceObjective('new', def.title, this.getObjectiveAnchor(id));
+    if (announce) this.game.hud?.announceObjective('new', def.title, this.getObjectiveAnchor(id), id);
     return true;
   }
 

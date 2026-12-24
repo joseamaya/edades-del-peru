@@ -107,6 +107,14 @@ import {
 } from '../core/hotkeys';
 import { DialogueQueue } from './dialogueQueue';
 import { ACT_TITLE, splitGoalTitle } from './objectiveTitle';
+import {
+  BANNER_GOALS,
+  bannerSeconds,
+  joinsBanner,
+  takeBanner,
+  type Banner,
+  type BannerNotice,
+} from './objectiveBanner';
 
 const ACT_ORDER = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'].map((n) => `Acto ${n}`);
 
@@ -119,6 +127,8 @@ const HERITAGE_SLOT = { gate: 0, branch: 1, exchange: 3, delivery: 4, call: 5, a
 
 /** How long a met goal stays ticked in the current list before it moves to the archive. */
 const OBJ_LINGER_MS = 4000;
+/** Goals announced this soon after a plaque came up belong to the same moment and join its list. */
+const BANNER_JOIN_MS = 250;
 
 const svg = (body: string): string =>
   `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
@@ -664,7 +674,21 @@ const CSS = /* css */ `${CITY_PANEL_CSS}
   /* Final screens, the pause menu and every other modal own the screen: the objectives column
      must not show through the veil, not even its sticky archive summary (issue 415). */
   #ui-root:has(> .ed-overlay:not(.hidden)) #ed-right-column { display: none; }
-  #ed-objectives { position: static; order: 0; flex: 0 1 auto; max-height: 100%; min-height: 104px; display: flex; flex-direction: column; width: 100%; overflow: hidden; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.5); }
+  /* The mission's goals: a modal at the start and on demand; the column only keeps the tracker. */
+  #ed-objectives-modal { position: absolute; inset: 0; z-index: 70; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(6,8,12,.6); pointer-events: auto; }
+  #ed-objectives-modal.open { display: flex; }
+  #ed-obj-tracker { order: 0; flex: 0 0 auto; display: block; width: 100%; padding: 8px 11px 9px; text-align: left; font: inherit; color: #eae2cc; cursor: pointer; border: 1px solid rgba(232,195,106,.45); border-radius: 3px; background: linear-gradient(180deg, rgba(33,26,16,.92), rgba(12,10,7,.92)); box-shadow: 0 4px 16px rgba(0,0,0,.45); }
+  #ed-obj-tracker:hover, #ed-obj-tracker:focus-visible { border-color: var(--gold); outline: none; }
+  #ed-obj-tracker.fresh { box-shadow: 0 0 0 1px var(--gold), 0 0 14px rgba(232,195,106,.45); }
+  #ed-obj-tracker .head { display: flex; align-items: center; gap: 8px; font: 700 11px Georgia, serif; letter-spacing: 2px; text-transform: uppercase; color: var(--gold); }
+  #ed-obj-tracker .head .act { font-size: 10px; letter-spacing: 1px; color: #cdbf9c; }
+  #ed-obj-tracker kbd { margin-left: auto; padding: 0 5px; border: 1px solid rgba(232,195,106,.4); border-radius: 3px; font: 600 10px system-ui, sans-serif; letter-spacing: 0; color: #cdbf9c; }
+  #ed-obj-tracker .line { display: flex; gap: 8px; margin-top: 5px; font-size: 12px; line-height: 1.35; }
+  #ed-obj-tracker .line .ttl { flex: 1; min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  #ed-obj-tracker .line em { flex: 0 0 auto; font-style: normal; color: var(--gold); font-variant-numeric: tabular-nums; }
+  #ed-obj-tracker .needs { display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: 10.5px; color: #f0a070; }
+  #ed-obj-tracker .others { margin-top: 3px; font-size: 10.5px; color: #a89c80; }
+  #ed-objectives { flex: 0 1 auto; max-height: min(100%, 640px); min-height: 104px; box-sizing: border-box; display: flex; flex-direction: column; width: min(560px, 100%); overflow: hidden; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.5); }
   #ed-objectives .obj-list { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; overflow: hidden; padding-right: 2px; }
   /* Active goals size to their content: the panel grows into the column's free space and the archive
      yields first. A percentage cap here cut the list through a line (issue 421). */
@@ -730,14 +754,31 @@ const CSS = /* css */ `${CITY_PANEL_CSS}
   @keyframes obj-done { 0% { background: rgba(232,195,106,.28); } 100% { background: transparent; } }
   #ed-objectives .obj.failed .mark { background: rgba(120,20,20,.5); color: #ffb4a8; box-shadow: 0 0 0 1px rgba(224,90,70,.6); }
   #ed-objectives details.obj-archive > summary { background: rgba(14,12,8,.96); }
+  #ed-objectives { padding: 20px 22px 18px; }
+  #ed-objectives h4 { font-size: 17px; }
+  #ed-objectives h4 .act { font-size: 12px; }
+  #ed-objectives .obj { font-size: 14px; }
+  #ed-objectives .obj .how, #ed-objectives .obj .reward { font-size: 12.5px; }
+  #ed-objectives .obj .needs, #ed-objectives .obj .bar em { font-size: 12px; }
+  #ed-objectives .obj-mission { margin: 0 0 8px; font: italic 13px Georgia, serif; color: #cdbf9c; }
+  /* The finished goals give way first: opening them must not squeeze the goals in hand. */
+  #ed-objectives details.obj-archive { flex: 0 999 auto; max-height: none; scrollbar-width: thin; scrollbar-color: var(--gold-dim) rgba(0,0,0,.25); }
+  #ed-objectives details.obj-archive[open] { min-height: 110px; }
+  #ed-objectives .obj-foot { flex: 0 0 auto; display: flex; align-items: center; gap: 14px; margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(232,195,106,.25); }
+  #ed-objectives .obj-foot p { flex: 1; margin: 0; font-size: 12px; line-height: 1.4; color: #a89c80; }
+  #ed-objectives .obj-foot .ed-primary { flex: 0 0 auto; margin: 0; }
 
-  /* The announcement banner: a plaque under the top bar, one goal at a time. */
+  /* The announcement banner: a plaque under the top bar, one moment at a time. */
   #ed-obj-banner { position: absolute; top: 74px; left: 50%; z-index: 40; transform: translateX(-50%); min-width: min(420px, 80vw); max-width: min(620px, 90vw); padding: 12px 34px 14px; text-align: center; pointer-events: none; opacity: 0;
     border: 1px solid rgba(232,195,106,.7); border-radius: 3px; background: linear-gradient(180deg, rgba(36,28,16,.96), rgba(12,10,7,.96));
     box-shadow: inset 0 0 0 3px rgba(8,7,5,.92), inset 0 0 0 4px rgba(232,195,106,.3), 0 18px 50px rgba(0,0,0,.65); }
   #ed-obj-banner::before { content: ''; position: absolute; top: -8px; left: 50%; width: 14px; height: 14px; transform: translateX(-50%) rotate(45deg); background: linear-gradient(135deg, #fff0bf, #e8c36a 50%, #9c6f2a); border: 1px solid #2a1d0b; box-shadow: 0 0 0 3px rgba(8,7,5,.9), 0 0 14px rgba(232,195,106,.55); }
   #ed-obj-banner .k { font: 700 11px Georgia, serif; letter-spacing: 4px; text-transform: uppercase; color: var(--gold); }
   #ed-obj-banner .t { margin-top: 5px; font: 700 18px/1.3 Georgia, serif; color: #f6ecd2; text-shadow: 0 2px 8px rgba(0,0,0,.9); }
+  #ed-obj-banner .n { margin-top: 10px; font: 700 11px Georgia, serif; letter-spacing: 2px; text-transform: uppercase; color: #cdbf9c; }
+  #ed-obj-banner .l { margin: 7px 0 0; padding: 0; list-style: none; font: 600 15px/1.45 Georgia, serif; color: #f6ecd2; text-shadow: 0 2px 8px rgba(0,0,0,.9); }
+  #ed-obj-banner .l .more { font-size: 12.5px; color: #a89c80; }
+  #ed-obj-banner :empty { display: none; }
   #ed-obj-banner.completed .k { color: #f3d88f; }
   #ed-obj-banner.completed { border-color: #f3d88f; box-shadow: inset 0 0 0 3px rgba(8,7,5,.92), inset 0 0 0 4px rgba(243,216,143,.45), 0 0 40px rgba(232,195,106,.3), 0 18px 50px rgba(0,0,0,.65); }
   #ed-obj-banner.failed { border-color: rgba(224,90,70,.8); }
@@ -748,8 +789,7 @@ const CSS = /* css */ `${CITY_PANEL_CSS}
   #ed-obj-banner.act { padding: 16px 44px 18px; border-color: #f3d88f; }
   #ed-obj-banner.act .k { font-size: 12.5px; color: #f3d88f; }
   #ed-obj-banner.act .t { font-size: clamp(24px, 2.4vw, 32px); }
-  #ed-obj-banner.act.show { animation-duration: 5.5s; }
-  @media (prefers-reduced-motion: reduce) { #ed-obj-banner.show { animation: obj-banner-still 3.6s step-end both; } #ed-obj-banner.act.show { animation-duration: 5.5s; } }
+  @media (prefers-reduced-motion: reduce) { #ed-obj-banner.show { animation: obj-banner-still 3.6s step-end both; } }
   @keyframes obj-banner-still { 0% { opacity: 1; transform: translateX(-50%); } 100% { opacity: 0; } }
 
   /* The tutorial as an advisor: a bronze plaque with the advisor's medallion and the step's pips. */
@@ -789,6 +829,9 @@ const CSS = /* css */ `${CITY_PANEL_CSS}
     #ed-obj-banner.act { top: 48px; min-width: 0; padding: 5px 22px 6px; }
     #ed-obj-banner.act .k { font-size: 10px; letter-spacing: 1.5px; white-space: nowrap; }
     #ed-obj-banner.act .t { margin-top: 2px; font-size: 17px; line-height: 1.15; }
+    #ed-obj-banner .n { margin-top: 3px; font-size: 9.5px; letter-spacing: 1px; }
+    #ed-obj-banner .l { margin-top: 3px; font-size: 12px; line-height: 1.25; }
+    #ed-obj-banner.act .l { display: none; }
     #ed-dialogue .txt { font-size: 13px; line-height: 1.35; }
   }
 
@@ -820,9 +863,11 @@ const CSS = /* css */ `${CITY_PANEL_CSS}
     .speed-btn { width: 30px; height: 30px; }
     #ed-alerts { top: 66px; width: 290px; }
     #ed-right-column { top: 66px; right: var(--bar-gap); width: 300px; gap: 10px; }
-    #ed-objectives { padding: 12px 14px; min-height: 120px; }
-    #ed-objectives .obj { font-size: 14px; }
-    #ed-objectives details.obj-archive > summary { font-size: 12px; }
+    #ed-objectives { width: min(660px, 100%); max-height: min(100%, 780px); }
+    #ed-objectives .obj { font-size: 16px; }
+    #ed-objectives .obj .how, #ed-objectives .obj .reward { font-size: 14px; }
+    #ed-objectives details.obj-archive > summary { font-size: 13px; }
+    #ed-obj-tracker .line { font-size: 14px; }
     #ed-right-column:has(#ed-tutorial.show) { width: 360px; }
     #ed-tutorial { padding: 14px 18px; }
     #ed-tutorial .tut-head { font-size: 12px; }
@@ -850,7 +895,7 @@ const CSS = /* css */ `${CITY_PANEL_CSS}
  * screen edge, and its widgets keep `pointer-events:auto`, so hovering them still blocks the pan.
  */
 const EDGE_GUARD_SELECTOR =
-  '#ed-bottom, #ed-minimap-wrap, #ed-objectives, #ed-city, #ed-tutorial, #ed-help, #ed-help-open, #ed-fps, #ed-toasts, #ed-alerts, #ed-dialogue';
+  '#ed-bottom, #ed-minimap-wrap, #ed-obj-tracker, #ed-city, #ed-tutorial, #ed-help, #ed-help-open, #ed-fps, #ed-toasts, #ed-alerts, #ed-dialogue';
 
 /** Visible toast stack cap: repeated events refresh one toast instead of flooding the screen. */
 const MAX_TOASTS = 4;
@@ -902,9 +947,15 @@ export class HUD {
   private rightColumnEl!: HTMLElement;
   private cityPanel!: CityPanel;
   private objPanelEl!: HTMLElement;
+  private objModalEl!: HTMLElement;
+  private objTrackerEl!: HTMLButtonElement;
+  /** The briefing was just closed: the goals open once the title card and the opening flight are over. */
+  private objectivesAtStart = false;
   private objBannerEl!: HTMLElement;
-  private objBannerQueue: { kind: 'new' | 'completed' | 'failed' | 'act'; title: string; kicker?: string }[] = [];
-  private objBannerBusy = false;
+  private objBannerQueue: BannerNotice[] = [];
+  /** The plaque on screen, and when it came up: goals of the same instant still join it. */
+  private objBanner: Banner | null = null;
+  private objBannerAt = 0;
   /** When each goal was first seen met, so it lingers ticked in the current list before archiving. */
   private objDoneAt = new Map<string, number>();
   private objListEl!: HTMLElement;
@@ -947,7 +998,7 @@ export class HUD {
     this.buildToasts();
     this.buildObjectiveBanner();
     this.buildEraBanner();
-    // Objectives, tutorial and shortcuts share one right-hand column (they must never overlap).
+    // The objective tracker, the hints and the shortcuts share one right-hand column (they must never overlap).
     this.rightColumnEl = this.el('div', '', this.root);
     this.rightColumnEl.id = 'ed-right-column';
     this.buildHelp();
@@ -1311,21 +1362,23 @@ export class HUD {
     this.objBannerEl = this.el('div', '');
     this.objBannerEl.id = 'ed-obj-banner';
     this.objBannerEl.setAttribute('role', 'status');
-    this.objBannerEl.innerHTML = `<div class="k"></div><div class="t"></div>`;
+    this.objBannerEl.innerHTML = `<div class="k"></div><div class="t"></div><div class="n"></div><ul class="l"></ul>`;
     this.objBannerEl.addEventListener('animationend', () => {
-      this.objBannerEl.classList.remove('show');
-      this.objBannerBusy = false;
-      if (this.objBannerQueue.length === 0) {
-        this.toastsEl.classList.remove('below-banner');
-        this.toastsEl.style.removeProperty('--toasts-below-banner');
-      }
+      this.hideObjectiveBanner();
       this.nextObjectiveBanner();
     });
   }
 
+  private hideObjectiveBanner(): void {
+    this.objBannerEl.classList.remove('show');
+    this.objBanner = null;
+    this.toastsEl.classList.remove('below-banner');
+    this.toastsEl.style.removeProperty('--toasts-below-banner');
+  }
+
   /**
    * Announce a goal as a campaign RTS does: a banner under the top bar, a sound and a ping on the minimap
-   * where the goal is. Banners queue, so a burst of goals reads one at a time.
+   * where the goal is. A burst of goals reads as one list (`takeBanner`).
    */
   announceObjective(
     kind: 'new' | 'completed' | 'failed',
@@ -1333,27 +1386,59 @@ export class HUD {
     at?: { x: number; z: number } | null,
     id?: string,
   ): void {
-    this.objBannerQueue.push({ kind, title });
     if (kind === 'completed' && id) this.objDoneAt.set(id, performance.now());
     if (at && kind !== 'failed') this.pingMap(at.x, at.z, kind === 'new');
-    if (kind === 'new') this.game.audio?.objectiveNew?.();
-    else if (kind === 'completed') this.game.audio?.objectiveDone?.();
-    else this.game.audio?.objectiveFailed?.();
+    if (kind === 'new') this.objTrackerEl.classList.add('fresh');
+    // A loss is heard at once; the other sounds come with their plaque, one for the whole list.
+    if (kind === 'failed') this.game.audio?.objectiveFailed?.();
+    const up = this.objBanner;
+    if (up && joinsBanner(up.kind, kind) && performance.now() - this.objBannerAt < BANNER_JOIN_MS) {
+      up.goals.push(title);
+      if (up.act && up.goals.length === 1) this.game.audio?.objectiveNew?.();
+      this.renderObjectiveBanner(up);
+      return;
+    }
+    this.objBannerQueue.push({ kind, title, id });
     this.nextObjectiveBanner();
   }
 
   private nextObjectiveBanner(): void {
-    if (this.objBannerBusy) return;
-    const next = this.objBannerQueue.shift();
+    if (this.objBanner) return;
+    const mis = this.game.mission;
+    const next = takeBanner(this.objBannerQueue, (id) => !mis || mis.getObjectiveState(id) === 'activo');
     if (!next) return;
-    this.objBannerBusy = true;
-    const act = ACT_TITLE.exec(next.title)?.[1];
-    const label = next.kind === 'act' ? (next.kicker ?? '') : t(`hud.objective.banner.${next.kind}`);
+    this.objBanner = next;
+    this.objBannerAt = performance.now();
+    if (next.kind === 'completed') this.game.audio?.objectiveDone?.();
+    else if (next.kind !== 'failed' && next.goals.length) this.game.audio?.objectiveNew?.();
     this.objBannerEl.className = next.kind;
-    (this.objBannerEl.querySelector('.k') as HTMLElement).textContent = act ? `${label} · ${act}` : label;
-    (this.objBannerEl.querySelector('.t') as HTMLElement).textContent = splitGoalTitle(next.title).goal;
+    this.renderObjectiveBanner(next);
     void this.objBannerEl.offsetWidth;
     this.objBannerEl.classList.add('show');
+  }
+
+  private renderObjectiveBanner({ kind, act, goals }: Banner): void {
+    const part = (cls: string): HTMLElement => this.objBannerEl.querySelector(`.${cls}`) as HTMLElement;
+    const count = goals.length;
+    const goalKind = kind === 'act' ? 'new' : kind;
+    const label = t(`hud.objective.banner.${goalKind}${count > 1 ? 'Many' : ''}`, { count });
+    const acts = new Set(goals.map((title) => ACT_TITLE.exec(title)?.[1]));
+    const [goalAct] = acts.size === 1 ? acts : [];
+    const names = goals.map((title) => splitGoalTitle(title).goal);
+    // One goal alone is the plaque's own title; several, or those of an act, are listed under it.
+    const listed = act || count > 1 ? names : [];
+    part('k').textContent = act ? act.kicker : goalAct ? `${label} · ${goalAct}` : label;
+    part('t').textContent = act ? act.title : count > 1 ? '' : (names[0] ?? '');
+    part('n').textContent = act && count ? label : '';
+    part('l').innerHTML =
+      listed
+        .slice(0, BANNER_GOALS)
+        .map((name) => `<li>${escapeHtml(name)}</li>`)
+        .join('') +
+      (count > BANNER_GOALS && listed.length
+        ? `<li class="more">${t('hud.objectives.others', { count: count - BANNER_GOALS })}</li>`
+        : '');
+    this.objBannerEl.style.animationDuration = `${bannerSeconds({ kind, act, goals })}s`;
     this.toastsEl.classList.add('below-banner');
     this.toastsEl.style.setProperty(
       '--toasts-below-banner',
@@ -1367,16 +1452,34 @@ export class HUD {
   }
 
   private buildObjectivesPanel(): void {
-    this.objPanelEl = this.el('div', '', this.rightColumnEl);
+    this.objTrackerEl = this.el('button', '', this.rightColumnEl) as HTMLButtonElement;
+    this.objTrackerEl.id = 'ed-obj-tracker';
+    this.objTrackerEl.type = 'button';
+    this.objTrackerEl.style.display = 'none';
+    this.objTrackerEl.addEventListener('click', () => this.openObjectives());
+    this.objModalEl = this.el('div', '');
+    this.objModalEl.id = 'ed-objectives-modal';
+    this.objModalEl.addEventListener('click', (e) => {
+      if (e.target === this.objModalEl) this.closeObjectives();
+    });
+    this.objModalEl.addEventListener('keydown', (e) => this.trapObjectivesFocus(e));
+    this.objPanelEl = this.el('div', '', this.objModalEl);
     this.objPanelEl.id = 'ed-objectives';
-    this.objPanelEl.style.display = 'none';
-    this.objPanelEl.innerHTML = `<h4><span>${t('hud.objectives.title')}</span><span class="act"></span></h4>`;
+    this.objPanelEl.setAttribute('role', 'dialog');
+    this.objPanelEl.setAttribute('aria-modal', 'true');
+    this.objPanelEl.setAttribute('aria-label', t('hud.objectives.title'));
+    this.objPanelEl.innerHTML = `<h4><span>${t('hud.objectives.title')}</span><span class="act"></span></h4><div class="obj-mission"></div>`;
     this.objListEl = this.el('div', 'obj-list', this.objPanelEl);
     // The active list is rebuilt on every refresh, so listen on the stable container (capture).
     this.objListEl.addEventListener('scroll', () => this.syncObjectivesFade(), true);
     // Opening a fold changes how much the list holds: it must show that it scrolls.
     this.objListEl.addEventListener('toggle', () => this.syncObjectivesScroll(), true);
-    // A row click opens the goal, brightens its ring and takes the camera there.
+    const foot = this.el('div', 'obj-foot', this.objPanelEl);
+    this.el('p', '', foot);
+    const close = this.el('button', 'ed-primary', foot) as HTMLButtonElement;
+    close.type = 'button';
+    close.addEventListener('click', () => this.closeObjectives());
+    // A row click brightens the goal's ring, returns to the match and takes the camera there.
     const focusRow = (row: HTMLElement): void => {
       const mis = this.game.mission;
       const id = row.dataset.obj;
@@ -1385,6 +1488,7 @@ export class HUD {
       this.objPicked = id;
       this.objSignature = '';
       const at = mis.hasGroundMarker(id) ? mis.focusedGoal() : mis.getObjectiveAnchor(id);
+      this.closeObjectives();
       if (at) this.game.camera.focusOn(at.x, at.z);
     };
     this.objListEl.addEventListener('click', (e) => {
@@ -1396,8 +1500,57 @@ export class HUD {
       const row = (e.target as HTMLElement).closest<HTMLElement>('.obj[data-obj]');
       if (!row) return;
       e.preventDefault();
+      // The modal closes here: the same key must not reach the match behind it.
+      e.stopPropagation();
       focusRow(row);
     });
+  }
+
+  isObjectivesOpen(): boolean {
+    return this.objModalEl.classList.contains('open');
+  }
+
+  /** The mission's goals in a modal, with the match stopped behind it. */
+  openObjectives(atStart = false): void {
+    if (!this.game.mission || this.game.getPaused() || this.hasBlockingOverlay()) return;
+    this.objTrackerEl.classList.remove('fresh');
+    // The list says it all: nothing read here is announced again afterwards.
+    this.objBannerQueue.length = 0;
+    this.hideObjectiveBanner();
+    (this.objPanelEl.querySelector('.obj-mission') as HTMLElement).textContent = this.game.mission.def.title;
+    (this.objPanelEl.querySelector('.obj-foot p') as HTMLElement).textContent = t('hud.objectives.hint', {
+      key: this.objectivesKey(),
+    });
+    const close = this.objPanelEl.querySelector('.obj-foot button') as HTMLButtonElement;
+    close.textContent = t(atStart ? 'hud.objectives.start' : 'hud.objectives.close');
+    this.objModalEl.classList.add('open');
+    this.game.audio.hold('paused', true);
+    this.refreshObjectives();
+    close.focus({ preventScroll: true });
+  }
+
+  closeObjectives(): void {
+    if (!this.isObjectivesOpen()) return;
+    this.objModalEl.classList.remove('open');
+    this.game.audio.hold('paused', false);
+    // A hidden button keeps the focus in some browsers, and Enter would press it.
+    (document.activeElement as HTMLElement | null)?.blur();
+  }
+
+  private objectivesKey(): string {
+    return keyFor('objectives', this.game.settings.hotkeys).toUpperCase();
+  }
+
+  /** Tab stays inside the modal: the HUD behind it is covered. */
+  private trapObjectivesFocus(e: KeyboardEvent): void {
+    if (e.key !== 'Tab') return;
+    const stops = [...this.objPanelEl.querySelectorAll<HTMLElement>('[tabindex="0"], summary, button')].filter(
+      (el) => el.offsetParent !== null,
+    );
+    const edge = e.shiftKey ? stops[0] : stops[stops.length - 1];
+    if (document.activeElement !== edge) return;
+    e.preventDefault();
+    (e.shiftKey ? stops[stops.length - 1] : stops[0])?.focus();
   }
 
   private buildDialogue(): void {
@@ -1500,7 +1653,6 @@ export class HUD {
   private refreshObjectives(): void {
     const mis = this.game.mission;
     if (!mis || this.isMissionCardOpen()) return;
-    this.objPanelEl.style.display = '';
     // `wait` beats (Caral's prosperity) are narrative; a countdown would read as a chore.
     const items = mis.activeObjectives.filter(({ def }) => def.kind !== 'wait');
     const titles = this.objectiveTitles(items.map(({ def }) => def));
@@ -1558,11 +1710,10 @@ export class HUD {
       const focus = open
         ? ` data-obj="${row.def.id}" tabindex="0" role="button" title="${t('hud.objectives.goTo')}"`
         : '';
-      const opened = row === focusRow;
       const extra =
-        (opened && how ? `<span class="how">${escapeHtml(how)}</span>` : '') +
+        (open && how ? `<span class="how">${escapeHtml(how)}</span>` : '') +
         (open && row.def.reward ? `<span class="reward">★ ${escapeHtml(row.def.reward)}</span>` : '');
-      return `<div class="obj ${cls}"${focus}><span class="mark">${mark}</span><div class="txt"><span class="ttl">${escapeHtml(goal)}</span>${extra}${row.progress && (row.progress.format === 'time' || row.progress.target > 1) ? this.objectiveBar(row.progress) : ''}${row.state === 'activo' && row.progress ? this.objectiveNeeds(row.progress, !opened) : ''}</div></div>`;
+      return `<div class="obj ${cls}"${focus}><span class="mark">${mark}</span><div class="txt"><span class="ttl">${escapeHtml(goal)}</span>${extra}${row.progress && (row.progress.format === 'time' || row.progress.target > 1) ? this.objectiveBar(row.progress) : ''}${row.state === 'activo' && row.progress ? this.objectiveNeeds(row.progress) : ''}</div></div>`;
     };
     const main = current.filter((row) => !row.def.optional);
     const bonus = current.filter((row) => row.def.optional);
@@ -1592,7 +1743,7 @@ export class HUD {
     const rest = current.filter((row) => !shown.includes(row));
     const more = (key: string, label: string, list: typeof current): string =>
       list.length
-        ? `<details class="obj-more" data-more="${key}"${moreOpen.get(key) ? ' open' : ''}><summary>${label} · ${list.length}</summary>${list.map(rowHtml).join('')}</details>`
+        ? `<details class="obj-more" data-more="${key}"${(moreOpen.get(key) ?? key === 'bonus') ? ' open' : ''}><summary>${label} · ${list.length}</summary>${list.map(rowHtml).join('')}</details>`
         : '';
     // The heading names the current act: the latest one among the main goals (an earlier act's bonus goal
     // may still be open), or among the bonus goals when no main goal is left.
@@ -1604,6 +1755,23 @@ export class HUD {
         .reduce<string | undefined>((a, b) => (a && ACT_ORDER.indexOf(a) > ACT_ORDER.indexOf(b) ? a : b), undefined);
     const act = actOf(main) ?? actOf(bonus);
     (this.objPanelEl.querySelector('h4 .act') as HTMLElement).textContent = act ?? '';
+    // The tracker keeps the goal in hand and every running clock: a deadline must be read while playing.
+    const tracked = [...new Set([focusRow, ...shown.filter(ticking)])].filter(
+      (row): row is (typeof rows)[number] => row !== null,
+    );
+    const others = current.filter((row) => row.state === 'activo' && !tracked.includes(row)).length;
+    const line = (row: (typeof rows)[number]): string => {
+      const p = row.progress;
+      const count = p && (p.format === 'time' || p.target > 1) ? `<em>${this.objectiveProgressText(p)}</em>` : '';
+      const { goal } = splitGoalTitle(row.title.replace(t('hud.objectives.optionalSuffix'), ''));
+      return `<div class="line"><span class="ttl">${escapeHtml(goal)}</span>${count}</div>${p ? this.objectiveNeeds(p, true) : ''}`;
+    };
+    const key = this.objectivesKey();
+    this.objTrackerEl.title = t('hud.objectives.openTitle', { key });
+    this.objTrackerEl.innerHTML =
+      `<div class="head"><span>${t('hud.objectives.title')}</span><span class="act">${act ?? ''}</span><kbd>${escapeHtml(key)}</kbd></div>` +
+      (tracked.map(line).join('') || `<div class="line">${t('hud.objectives.allDone')}</div>`) +
+      (others ? `<div class="others">${t('hud.objectives.others', { count: others })}</div>` : '');
     const archive = done.length
       ? `<details class="obj-archive"${archiveWasOpen ? ' open' : ''}><summary>${this.archiveSummary(rows, done.length)}</summary>${done
           .map(rowHtml)
@@ -2013,7 +2181,7 @@ export class HUD {
 
   /** True if a modal menu is open (other than the pause panel). */
   hasBlockingOverlay(): boolean {
-    if (this.isMissionCardOpen()) return true;
+    if (this.isMissionCardOpen() || this.isObjectivesOpen()) return true;
     return [...this.root.querySelectorAll('.ed-overlay')].some(
       (o) => o.id !== 'ed-paused' && !o.classList.contains('hidden'),
     );
@@ -4328,6 +4496,10 @@ export class HUD {
         this.clearOverlays();
         onStart();
         if (this.game.introEnabled) this.showMissionTitle(mis);
+        // `goals=0` and the trailer director film the opening: a modal would stop the match on them.
+        const params = new URLSearchParams(location.search);
+        const filming = params.get('goals') === '0' || params.get('director') === '1';
+        this.objectivesAtStart = this.game.introEnabled && !filming;
       },
       onBack: () => this.showCampaignHub(campaign?.id),
     });
@@ -4795,7 +4967,8 @@ export class HUD {
     // Reading time is real time: the campaign pace and the 3× speed the valley up, not the reader. It waits
     // under a title card.
     const { pace, speed } = this.game.loop;
-    if (!this.isMissionCardOpen() && this.dialogue.update(dt / (pace * speed))) this.renderDialogue();
+    const reading = this.isMissionCardOpen() || this.isObjectivesOpen();
+    if (!reading && this.dialogue.update(dt / (pace * speed))) this.renderDialogue();
     // campaign objectives panel (tick shared with the minimap); the chapter card
     // owns the screen until the player dismisses it
     if (this.game.mission) {
@@ -4806,10 +4979,14 @@ export class HUD {
         this.root.classList.add('help-collapsed');
       }
       const cardOpen = this.isMissionCardOpen();
-      this.objPanelEl.style.display = cardOpen ? 'none' : '';
+      this.objTrackerEl.style.display = cardOpen ? 'none' : '';
       if (!cardOpen && this.updateAcc > 0.15) this.refreshObjectives();
+      if (this.objectivesAtStart && !this.game.isCinematicActive()) {
+        this.objectivesAtStart = false;
+        this.openObjectives(true);
+      }
     } else {
-      this.objPanelEl.style.display = 'none';
+      this.objTrackerEl.style.display = 'none';
     }
     if (this.updateAcc > 0.15) {
       this.updateAcc = 0;

@@ -1068,6 +1068,13 @@ export class InputController {
     if (this.game.gameEnded) return;
     // Esc: close the pause menu, cancel a placement/rally, or open the pause menu. It is handled
     // before the paused guard so it can also close the menu that paused the match.
+    if (this.game.hud.isObjectivesOpen()) {
+      if (k === 'escape' || k === this.key('objectives')) {
+        e.preventDefault();
+        this.game.hud.closeObjectives();
+      }
+      return;
+    }
     if (k === 'escape') {
       if (this.game.hud.isPauseMenuOpen()) {
         this.togglePause();
@@ -1172,6 +1179,11 @@ export class InputController {
     if (k === this.key('techTree')) {
       e.preventDefault();
       this.game.hud.showTechTree();
+      return;
+    }
+    if (k === this.key('objectives')) {
+      e.preventDefault();
+      this.game.hud.openObjectives();
       return;
     }
     const speedDown = this.key('speedDown');

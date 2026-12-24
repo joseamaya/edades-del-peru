@@ -47,13 +47,19 @@ test('camera bookmarks save and recall the view with F2-F4', { tag: '@smoke' }, 
 test('remapping a shortcut persists in settings', { tag: '@smoke' }, async ({ page }) => {
   await boot(page);
   await page.evaluate(() => (window as unknown as { game: any }).game.hud.showOptions('main'));
-  await page.locator('.ed-hotkey-row button').first().click();
+  const helpKey = page.locator('.ed-hotkey-row button').first();
+  // F9 already opens the goals, so it is refused and the shortcut keeps its key.
+  await helpKey.click();
   await page.keyboard.press('F9');
+  await expect(helpKey).toHaveText('?');
+  await helpKey.click();
+  await page.keyboard.press('F10');
+  await expect(helpKey).toHaveText('F10');
   const saved = await page.evaluate(() => {
     const raw = localStorage.getItem('peru-settings');
     return raw ? JSON.parse(raw).hotkeys.toggleHelp : null;
   });
-  expect(saved).toBe('f9');
+  expect(saved).toBe('f10');
 });
 
 test('the tech tree opens from the match', { tag: '@smoke' }, async ({ page }) => {

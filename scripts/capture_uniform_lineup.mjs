@@ -44,7 +44,7 @@ try {
       .click({ timeout: 8000 })
       .catch(() => {});
     await page
-      .getByRole('button', { name: /omitir tutorial/i })
+      .getByRole('button', { name: /omitir pistas/i })
       .click({ timeout: 2000 })
       .catch(() => {});
     await page.waitForTimeout(1500);

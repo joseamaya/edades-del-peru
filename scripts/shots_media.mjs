@@ -9,7 +9,7 @@ import { launchChromium, withViteServer } from './lib.mjs';
 const OUT = path.resolve('docs/media');
 const SCENES = [
   { name: 'hero', url: '/?civ=moche&period=2&seed=777&fog=0', view: 'close' },
-  { name: 'chavin', url: '/?mission=m2_chavin&seed=900&fog=0', view: 'close' },
+  { name: 'chavin', url: '/?mission=m2_chavin&seed=900&fog=0&goals=0', view: 'close' },
 ];
 
 const { base, close } = await withViteServer();

@@ -261,9 +261,14 @@ Definition of Done and the building audit see
   plays headless, with `?intro=0` or with `?noloop=1`, and the mission clock stays paused behind it.
   Guarded by `tests/cinema-intro.test.ts` (every released mission, one map and two 1920×1080 stills under 160 KB, view crop, readable durations, escaped labels) and the `@smoke`
   `tests/e2e/cinema-intro.spec.ts` (one advance per key, the map beat, Escape to the briefing).
-- **HUD right column** (issues 401–402): `#ed-objectives`, `#ed-tutorial` and `#ed-help` share one
+- **Objectives modal**: the goals (`#ed-objectives`) live in `#ed-objectives-modal`. It opens once when a mission
+  starts, after the title card and the opening flight, and on demand with F9 (`objectives` in `src/core/hotkeys.ts`)
+  or a click on `#ed-obj-tracker`, the compact line that stays in the right column with the goal in hand and any
+  running clock. `RuntimeController.update` holds the simulation while it is open. `?intro=0`, `?noloop=1`,
+  `?goals=0` and the trailer director skip the opening one. Guarded by `tests/e2e/objectives-modal.spec.ts`.
+- **HUD right column** (issues 401–402): `#ed-obj-tracker`, `#ed-tutorial` (shown to the player as «Pistas») and `#ed-help` share one
   `#ed-right-column` flex stack whose bottom is the live command-bar height (`--ed-command-bar-h`), so the
-  panels can never cover each other or reach the bar. The objectives panel hugs its content and the
+  panels can never cover each other or reach the bar. In the modal, the objectives panel hugs its content and the
   active goals size to theirs, so they are never capped at a fraction of a shrunken list (issue 421); the
   archive, not the active list, is the flex item that yields. When even the active list does not fit, it
   scrolls with a thin thumb and a faded bottom edge (`is-scrollable`), and its height ends on a row

@@ -51,7 +51,7 @@ export async function stageShot(page, shot, { vertical }) {
         // Narration, objectives and tutorial cards cover the play in a gameplay shot; hide them by id, not
         // by size (the 9:16 layout moved them past every size rule).
         const style = document.createElement('style');
-        style.textContent = '#ed-dialogue,#ed-objectives,#ed-tutorial,.obj-list{display:none!important}';
+        style.textContent = '#ed-dialogue,#ed-obj-tracker,#ed-tutorial,.obj-list{display:none!important}';
         document.head.appendChild(style);
       }
       if (!shot.hud) {

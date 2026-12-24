@@ -12,7 +12,7 @@ const PANELS = [
   'ed-dialogue',
   'ed-bottom',
   'ed-minimap-wrap',
-  'ed-objectives',
+  'ed-obj-tracker',
   'ed-tutorial',
   'ed-help',
   'ed-help-open',
@@ -68,7 +68,7 @@ async function bootMission(page: Page, missionId: string): Promise<void> {
         card.click();
         return false;
       }
-      const objectives = document.getElementById('ed-objectives');
+      const objectives = document.getElementById('ed-obj-tracker');
       return !!objectives && getComputedStyle(objectives).display !== 'none' && !!objectives.textContent?.trim();
     },
     null,
@@ -247,7 +247,7 @@ function bandViolations(state: State, width: number, height: number): string[] {
   for (const id of [
     'ed-bottom',
     'ed-minimap-wrap',
-    'ed-objectives',
+    'ed-obj-tracker',
     'ed-tutorial',
     'ed-help',
     'ed-help-open',
@@ -262,10 +262,10 @@ function bandViolations(state: State, width: number, height: number): string[] {
   return found;
 }
 
-/** The objectives panel must end above the command bar. */
+/** The objective tracker must end above the command bar. */
 function objectivesFit(state: State): string[] {
   const found: string[] = [];
-  const panel = state['ed-objectives'];
+  const panel = state['ed-obj-tracker'];
   const bar = state['ed-bottom'];
   if (panel && bar && panel.y + panel.h > bar.y + 0.5) {
     found.push(`objectives end at ${panel.y + panel.h} over the command bar at ${bar.y}`);
@@ -289,7 +289,7 @@ for (const { width, height, missions } of RESOLUTIONS) {
         const snap = await snapshots(page);
 
         // The check is only meaningful if the panels under test are actually laid out.
-        expect(snap.initial['ed-objectives'], 'objectives panel is not visible').not.toBeNull();
+        expect(snap.initial['ed-obj-tracker'], 'objective tracker is not visible').not.toBeNull();
         expect(snap.initial['ed-tutorial'], 'tutorial panel is not visible').not.toBeNull();
         expect(snap.initial['ed-minimap-wrap'], 'minimap is not visible').not.toBeNull();
         expect(snap.dialogue['ed-dialogue'], 'dialogue box is not visible').not.toBeNull();
@@ -298,9 +298,9 @@ for (const { width, height, missions } of RESOLUTIONS) {
         expect(snap.postTutorial['ed-help'], 'the shortcuts start folded in a campaign (issue 402)').toBeNull();
         expect(snap.postTutorial['ed-help-open'], 'the "?" button gives access to the shortcuts').not.toBeNull();
         expect(snap.helpOpen['ed-help'], 'the shortcuts open on demand').not.toBeNull();
-        expect(snap.archive['ed-objectives'], 'the late-mission objectives are visible').not.toBeNull();
+        expect(snap.archive['ed-obj-tracker'], 'the late-mission objectives are visible').not.toBeNull();
         // Issue 402: objectives, tutorial and shortcuts coexist without overlapping.
-        expect(snap.threePanels['ed-objectives']).not.toBeNull();
+        expect(snap.threePanels['ed-obj-tracker']).not.toBeNull();
         expect(snap.threePanels['ed-tutorial']).not.toBeNull();
         expect(snap.threePanels['ed-help']).not.toBeNull();
 
@@ -342,6 +342,7 @@ for (const { width, height, missions } of RESOLUTIONS) {
 
         // The focused goal is the row the panel keeps open; it must stay wholly visible, even with the
         // archive open. The other goals are folded by design.
+        await page.evaluate(() => (window as unknown as { game: any }).game.hud.openObjectives());
         const fit = await page.evaluate(() => {
           const panel = document.getElementById('ed-objectives')!;
           const current = panel.querySelector('.obj-current')!;
@@ -447,6 +448,7 @@ test.describe('objectives at 1280x720', () => {
         10,
       );
       const settle = () => new Promise<void>((resolve) => setTimeout(resolve, 80));
+      g.hud.openObjectives();
       for (let i = 0; i < 3; i++) {
         g.hud.update(0.2, 0);
         await settle();
@@ -455,12 +457,8 @@ test.describe('objectives at 1280x720', () => {
       }
       const panel = document.getElementById('ed-objectives')!;
       const current = panel.querySelector<HTMLElement>('.obj-current')!;
-      const tutorial = document.getElementById('ed-tutorial')!;
-      const bar = document.getElementById('ed-bottom')!;
       const cr = current.getBoundingClientRect();
       const pr = panel.getBoundingClientRect();
-      const tr = tutorial.getBoundingClientRect();
-      const br = bar.getBoundingClientRect();
       const rows = [...current.querySelectorAll<HTMLElement>('.obj')].map((el) => {
         const r = el.getBoundingClientRect();
         return {
@@ -476,12 +474,9 @@ test.describe('objectives at 1280x720', () => {
         texts: rows.map((row) => row.text),
         current: { top: cr.top, bottom: cr.bottom, height: cr.height, scrollHeight: current.scrollHeight },
         panel: { top: pr.top, bottom: pr.bottom, height: pr.height },
-        tutorial: { top: tr.top, bottom: tr.bottom },
-        bar: { top: br.top },
         scrollable: current.classList.contains('is-scrollable'),
         scrollbar: getComputedStyle(current).scrollbarWidth,
         straddling: rows.filter((row) => row.top < cr.bottom - 1.5 && row.bottom > cr.bottom + 1.5).length,
-        overlap: pr.bottom > tr.top + 0.5 && pr.top < tr.bottom - 0.5,
       };
     });
 
@@ -490,7 +485,7 @@ test.describe('objectives at 1280x720', () => {
    * used to be capped at 60 % of a shrunken panel and cut a row through the middle. The active list
    * must now size to its content, or show a real scroll affordance instead of a silent cut.
    */
-  test('the Act III goals stay whole above the archive', { tag: '@smoke' }, async ({ page }) => {
+  test('the Act III goals stay whole in the modal', { tag: '@smoke' }, async ({ page }) => {
     test.setTimeout(120_000);
     await bootMission(page, 'm1_caral');
     const state = await act3State(page);
@@ -498,11 +493,9 @@ test.describe('objectives at 1280x720', () => {
     expect(state.texts.join(' | ')).toContain('Reúne piedra, madera y caña, y comida');
     expect(state.texts.join(' | ')).toContain('Convoca una asamblea comunal');
     expect(state.rows).toHaveLength(3);
-    // The panel hugs its content and never reaches the command bar or the tutorial.
-    expect(state.overlap, 'objectives overlap the tutorial').toBe(false);
-    expect(state.panel.bottom).toBeLessThanOrEqual(state.tutorial.top + 1);
-    expect(state.panel.bottom).toBeLessThanOrEqual(state.bar.top + 1);
-    expect(state.panel.height, 'the panel should not stretch to the whole column').toBeLessThan(420);
+    // The modal hugs its content and stays on the screen.
+    expect(state.panel.top).toBeGreaterThanOrEqual(0);
+    expect(state.panel.bottom).toBeLessThanOrEqual(720);
     const allInside = state.rows.every((row) => row.inside);
     if (!allInside) {
       expect(state.scrollable, 'a clipped active list must advertise its scroll').toBe(true);
@@ -536,6 +529,7 @@ test.describe('objectives at 1280x720', () => {
         10,
       );
       const settle = () => new Promise<void>((resolve) => setTimeout(resolve, 80));
+      g.hud.openObjectives();
       for (let i = 0; i < 3; i++) {
         g.hud.update(0.2, 0);
         await settle();
@@ -573,12 +567,10 @@ test.describe('objectives at 1280x720', () => {
       const atEnd = measure();
       const last = atEnd.rows[atEnd.rows.length - 1];
       const panel = document.getElementById('ed-objectives')!;
-      const bar = document.getElementById('ed-bottom')!;
       return {
         before,
         atEnd,
         panelBottom: panel.getBoundingClientRect().bottom,
-        barTop: bar.getBoundingClientRect().top,
         active: before.rows.length,
         lastVisibleAtEnd: !!last && last.bottom <= atEnd.bottom + 1,
       };
@@ -592,7 +584,7 @@ test.describe('objectives at 1280x720', () => {
       'the list rests on a row boundary, not on half a line',
     ).toHaveLength(0);
     expect(state.lastVisibleAtEnd, 'the last goal is reachable by scrolling').toBe(true);
-    expect(state.panelBottom).toBeLessThanOrEqual(state.barTop + 1);
+    expect(state.panelBottom).toBeLessThanOrEqual(720);
   });
 
   /** Fixing the overflow must not make a one-goal panel stretch to the command bar. */
@@ -610,21 +602,18 @@ test.describe('objectives at 1280x720', () => {
         { id: number } | undefined;
       if (!worker) throw new Error('the mission has no player worker');
       g.selectUnits([worker.id]);
+      g.hud.openObjectives();
       g.hud.update(0.2, 0);
       await new Promise<void>((resolve) => setTimeout(resolve, 120));
       g.hud.update(0.2, 0);
       const panel = document.getElementById('ed-objectives')!.getBoundingClientRect();
-      const bar = document.getElementById('ed-bottom')!.getBoundingClientRect();
       return {
         panelHeight: panel.height,
-        panelBottom: panel.bottom,
-        barTop: bar.top,
         scrollable: document.querySelector('#ed-objectives .obj-current')!.classList.contains('is-scrollable'),
       };
     });
     expect(state.scrollable).toBe(false);
-    expect(state.panelHeight, 'one goal should not produce an empty full-column panel').toBeLessThan(220);
-    expect(state.panelBottom).toBeLessThanOrEqual(state.barTop + 1);
+    expect(state.panelHeight, 'one goal should not produce an empty tall panel').toBeLessThan(340);
   });
 });
 
@@ -632,9 +621,8 @@ test.describe('final screen layering', () => {
   test.use({ viewport: { width: 1280, height: 720 } });
 
   /**
-   * Issue 415: the archive summary is `position: sticky; z-index: 1`, so it out-painted the final
-   * screen veil while `.ed-overlay` had no z-index. Probe the archived line (and the column under
-   * it) with elementFromPoint while the pause menu, victory and defeat own the screen.
+   * Issue 415: a panel of the right column out-painted the final screen veil while `.ed-overlay` had
+   * no z-index. Probe the objective tracker with elementFromPoint while the pause menu, victory and defeat own the screen.
    */
   test(
     'the objectives column never paints over the pause menu, victory or defeat',
@@ -662,9 +650,7 @@ test.describe('final screen layering', () => {
 
         const summary = document.querySelector<HTMLElement>('#ed-objectives details.obj-archive > summary');
         if (!summary) throw new Error('the late mission has no archive summary');
-        summary.click();
-        await settle();
-        const box = summary.getBoundingClientRect();
+        const box = document.getElementById('ed-obj-tracker')!.getBoundingClientRect();
         const point = { x: box.left + box.width / 2, y: box.top + box.height / 2 };
         const column = document.getElementById('ed-right-column')!;
         const probe = () => {
@@ -753,6 +739,8 @@ for (const [width, height] of [
         .find((tr: { id: string }) => tr.id === 't_resistir')
         .effects.find((fx: { type: string }) => fx.type === 'act');
       g.hud.showActPlaque(act.kicker, act.title);
+      // With the goals a crowded act opens at once.
+      for (let i = 1; i <= 5; i++) g.hud.announceObjective('new', `Acto III · Funda dos centros provinciales, ${i}`);
       g.hud.dialogue.lines = [];
       g.hud.showDialogue('Defensores de Tarapacá', act.text, 5);
       await new Promise<void>((resolve) => setTimeout(resolve, 600));

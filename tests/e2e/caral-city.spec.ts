@@ -332,7 +332,7 @@ test('the Caral objectives reveal in acts, announce the assembly with the city a
   await selectMayor();
   await expect(plaza).toContainText('Convocar asamblea');
   // The tour opens once the five complexes stand beside the Mayor.
-  await expect(objectives).not.toContainText('0/6');
+  await expect(objectives).not.toContainText(/(?<!\d)0\/6(?!\d)/);
   for (const id of ['central', 'quarry', 'lesser', 'gallery']) await advance(`a3_complejo_${id}`);
   // The last one closes through the mission itself, which is what opens the goals waiting for it.
   await page.evaluate(() => (window as unknown as { game: any }).game.mission.complete('a3_complejo_huanca'));
@@ -1133,7 +1133,7 @@ test('the Caral HUD keeps the tutorial and objectives separate at both review si
   ]) {
     await page.setViewportSize(viewport);
     const tutorial = await page.locator('#ed-tutorial').boundingBox();
-    const objectives = await page.locator('#ed-objectives').boundingBox();
+    const objectives = await page.locator('#ed-obj-tracker').boundingBox();
     expect(tutorial).not.toBeNull();
     expect(objectives).not.toBeNull();
     const overlap =

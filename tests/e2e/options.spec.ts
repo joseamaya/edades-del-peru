@@ -26,7 +26,7 @@ test('the Options panel toggles sound, music and hints', async ({ page }) => {
     };
     const sound = toggle('Sonido');
     const music = toggle('Música');
-    const hints = toggle('Consejos');
+    const hints = toggle('Pistas');
     const before = [sound.textContent, music.textContent, hints.textContent];
     sound.click();
     music.click();
