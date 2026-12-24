@@ -447,6 +447,8 @@ describe('Moche clay bank', () => {
       expect(wells.length).toBeGreaterThanOrEqual(authored.length);
       // The authored banks are the large outcrops; the scattered stone stays small.
       expect(wells.filter((n) => n.scale > 1).length).toBe(authored.length);
+      // The mark in the middle of so wide a ring stands on clay too.
+      expect(wells.some((n) => Math.hypot(n.pos.x - at.dx, n.pos.z - at.dz) < 5)).toBe(true);
     } finally {
       game.destroy();
       setAutoStart(true);

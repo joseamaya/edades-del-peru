@@ -745,7 +745,16 @@ describe('mission delivery objectives', () => {
     // The panel's top goal owns the ring; the rest wait under the fold.
     expect(m.focusedObjectiveId()).toBe('uno');
     expect(m.focusedGoal()?.id).toBe('uno');
+    // The goal left for later keeps a fainter ring, so the player can still find it.
+    expect(m.ringGoals().map((g) => [g.id, !!g.faint])).toEqual([
+      ['uno', false],
+      ['dos', true],
+    ]);
     m.setFocusedObjective('dos');
+    expect(m.ringGoals().map((g) => [g.id, !!g.faint])).toEqual([
+      ['dos', false],
+      ['uno', true],
+    ]);
     expect(m.focusedGoal()?.id).toBe('dos');
     // A call that still waits on requiresAll is not offered, so it never takes the ring.
     expect(m.activeGoals().map((goal) => goal.id)).not.toContain('llamada');

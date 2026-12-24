@@ -63,7 +63,7 @@ test('m3 loads the authored Huacas de Moche site on the 320 m map', { tag: '@smo
   expect(out.names.some((name) => /Moche_LOD1_(Apron|Terrain)/.test(name))).toBe(false);
 });
 
-test('m3 keeps one objective ring and lets the panel switch it', async ({ page }) => {
+test('m3 rings every open goal, one per place, and the panel picks the bright one', async ({ page }) => {
   await start(page);
   const out = await page.evaluate(() => {
     const g = (window as unknown as { game: any }).game;
@@ -76,7 +76,8 @@ test('m3 keeps one objective ring and lets the panel switch it', async ({ page }
     // Bands are the base rings (renderOrder 2); a work turn adds a brighter progress arc on top.
     const bands = () =>
       g.scene.getObjectByName('mission-rings').children.filter((o: any) => o.renderOrder === 2).length;
-    const before = { rings: bands(), focused: m.focusedObjectiveId() };
+    const bright = () => m.ringGoals().filter((goal: any) => !goal.faint).length;
+    const before = { rings: bands(), bright: bright(), focused: m.focusedObjectiveId() };
     // Every main goal under way is in sight, outside any fold.
     const inSight = [...document.querySelectorAll<HTMLElement>('.obj-current > .obj[data-obj]')].map(
       (row) => row.dataset.obj,
@@ -92,12 +93,12 @@ test('m3 keeps one objective ring and lets the panel switch it', async ({ page }
       order: [...document.querySelectorAll<HTMLElement>('.obj-current > .obj[data-obj]')].map((row) => row.dataset.obj),
       opened: document.querySelector<HTMLElement>('.obj.focused')?.dataset.obj,
       cameraOff: Math.hypot(target.x - goal.x, target.z - goal.z),
-      after: { rings: bands(), focused: m.focusedObjectiveId() },
+      after: { rings: bands(), bright: bright(), focused: m.focusedObjectiveId() },
     };
   });
-  // One band for the focused goal, never one per open goal.
-  expect(out.before.rings).toBe(1);
-  expect(out.after.rings).toBe(1);
+  // The canal gate, the road's two plazas and one circle for the two Sol turns, which share their ground.
+  expect(out.before).toMatchObject({ rings: 4, bright: 1, focused: 'obj_canal' });
+  expect(out.after).toMatchObject({ rings: 4, bright: 1 });
   expect(out.after.focused).toBe('a3_sol_cumbre');
   expect(out.inSight).toEqual(expect.arrayContaining(['a3_ruta', 'a3_sol_cuerpo', 'a3_sol_cumbre']));
   expect(out.order, 'a click never shuffles the list').toEqual(out.inSight);

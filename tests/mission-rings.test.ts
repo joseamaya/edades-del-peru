@@ -55,6 +55,20 @@ describe('mission goal rings', () => {
     ringsFx.dispose();
   });
 
+  it('marks the centre of a zone too wide to see its edge from the middle', () => {
+    const scene = new THREE.Scene();
+    const ringsFx = new MissionRings(scene, () => 0);
+    const nearest = () => {
+      const at = (rings(scene)[0] as THREE.Mesh).geometry.getAttribute('position');
+      return Math.min(...Array.from({ length: at.count }, (_, i) => Math.hypot(at.getX(i), at.getZ(i))));
+    };
+    ringsFx.sync([{ id: 'a2_acopio', x: 0, z: 0, radius: 46 }]);
+    expect(nearest()).toBeLessThan(5);
+    ringsFx.sync([{ id: 'a2_acopio', x: 0, z: 0, radius: 12 }]);
+    expect(nearest()).toBeGreaterThan(10);
+    ringsFx.dispose();
+  });
+
   it('drapes a wide ring over rolling ground instead of floating a flat disc', () => {
     // Junín: a 40 m hold zone on rolling ground showed as a loose golden arc.
     const ground = (x: number, z: number) => Math.sin(x * 0.2) * 4 + z * 0.15;

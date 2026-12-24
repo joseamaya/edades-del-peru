@@ -218,7 +218,7 @@ const INTRO_CAMERA = { offset: 34, fromHeight: 52, toZoom: 30, seconds: 2.6 } as
 const DROUGHT_SECONDS = 40;
 /** Drought level change that deserves a farm-yield rescale (about half a dozen steps per ramp). */
 const DROUGHT_YIELD_STEP = 0.05;
-/** `?rings=all` draws every active objective ring instead of the focused one (the old behaviour). */
+/** `?rings=all` draws every active objective ring at full strength, overlaps included. */
 const ALL_RINGS = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('rings') === 'all';
 /** Keep guaranteed fishing searches inside the authored river and map edge. */
 
@@ -3145,9 +3145,7 @@ export class Game {
     const running = this.runtime.update(dt, time);
     if (!this.headless) this.updateAudio();
     if (this.missionRings) {
-      // One ring at a time by default (the focused goal); `?rings=all` restores every active marker.
-      const focused = this.mission?.focusedGoal();
-      const goals = ALL_RINGS ? (this.mission?.activeGoals() ?? []) : focused ? [focused] : [];
+      const goals = (ALL_RINGS ? this.mission?.activeGoals() : this.mission?.ringGoals()) ?? [];
       this.missionRings.sync(goals);
       this.missionRings.pulse(time);
     }

@@ -148,9 +148,9 @@ pieces (`since`/`until`/`grows`), and the work turns raise the phase with `raise
   authored banks stand inside the `a2_acopio` ring, so the circled ground always has clay to dig whatever the seed
   scatters. Each monumental turn is a `hold` with `consume.materials` and `raisesPhase`; an empty store pauses the
   turn without resetting or double-charging it. Pottery uses the same clay, so the player chooses between both.
-- **One ring at a time.** The HUD keeps one objective in focus (the panel's top row, or the row the player
-  clicks) and the world draws only that goal's ground ring; the rest wait under a fold. `?rings=all` restores
-  every ring for debugging. A work turn's ring also waits for its whole `requiresAll` gate, so a card that
+- **A ring for every open goal** (`Mission.ringGoals`). The focused one (the panel's top row, or the row the player
+  clicks) is bright and the rest are faint, so leaving the caravan for later does not hide where the next goals
+  are. Goals on the same ground share one circle. `?rings=all` draws them all at full strength for debugging. A work turn's ring also waits for its whole `requiresAll` gate, so a card that
   would refuse the call does not ask the player to walk there.
 - **Works turns.** The Luna's fill and Templo Nuevo in one, the Sol's first body, its summit and the frieze
   renovation, each called from the huaca's card. Quantities are game numbers, not volumes.

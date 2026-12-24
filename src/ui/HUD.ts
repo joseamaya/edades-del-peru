@@ -1374,7 +1374,7 @@ export class HUD {
     this.objListEl.addEventListener('scroll', () => this.syncObjectivesFade(), true);
     // Opening a fold changes how much the list holds: it must show that it scrolls.
     this.objListEl.addEventListener('toggle', () => this.syncObjectivesScroll(), true);
-    // A row click opens the goal, focuses its ring (one marker at a time) and takes the camera there.
+    // A row click opens the goal, brightens its ring and takes the camera there.
     const focusRow = (row: HTMLElement): void => {
       const mis = this.game.mission;
       const id = row.dataset.obj;
