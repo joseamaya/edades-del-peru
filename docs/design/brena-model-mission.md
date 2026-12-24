@@ -11,7 +11,7 @@ Huamachuco and the Treaty of Ancón. Sources and certainty: [`docs/historia/camp
 
 ## Acts
 
-The mission follows the Caral four-act pattern (2026-12-08): an act card opens each act, the later acts'
+The mission follows the Caral four-act pattern (2026-12-08): an act plaque (`model-mission-pattern.md` §11) opens each act, the later acts'
 objectives stay hidden until they start, and the communities' own works rise as site phases through
 deliveries and worker work turns ([`brenaWorks.ts`](../../src/model/defs/brenaWorks.ts)).
 

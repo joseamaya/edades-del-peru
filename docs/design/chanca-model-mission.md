@@ -24,7 +24,7 @@ take the image of Uscovilca, win the open battle of Ichupampa, carry the spoils 
 | III · La segunda batalla | Ichupampa (open field)           | March, optionally scout, beat Tomay Huaraca's wing or go straight for Asto Huaraca before his recruits arrive; open the route                             | Both sinchis die in the field                                                                       |
 | IV · Los despojos        | Viracocha's camp, the Inticancha | Take the spoils to Viracocha, return past Urco's people, receive the fringe; depot, stockpile and two work turns; gather at the court                     | Viracocha treads the spoils; the quarrel with Urco's men; Pachacútec rebuilds the House of the Sun  |
 
-Each act's goals are hidden until a trigger reveals them with its chapter card (Act I's first goal opens with
+Each act's goals are hidden until a trigger reveals them with its plaque (Act I's first goal opens with
 the mission).
 
 - **The clock.** `a1_plazo` is a 270 s `defend`, so the panel shows it; a warning comes 60 s before the end. The

@@ -938,7 +938,7 @@ export const mTambotoco: MissionDef = {
           kicker: 'Acto II · La peregrinación',
           title: 'Ayar Uchu en Huanacaure',
           image: 'media/tambotoco/intro-huanacaure.webp',
-          text: 'Sin Ayar Cachi, el camino sube al cerro de Huanacaure. La tradición cuenta que allí Ayar Uchu se sienta sobre una huaca, se convierte en piedra y queda como huaca él mismo: el lugar marca el paso de la peregrinación al valle.',
+          text: 'Sin Ayar Cachi, el camino sube al cerro de Huanacaure. La tradición cuenta que allí Ayar Uchu se sienta sobre una huaca, se convierte en piedra y queda como huaca él mismo.',
         },
         { type: 'objective', objectiveId: 'a2_huanacaure', state: 'activate', announce: true },
         { type: 'objective', objectiveId: 'a2_manantial', state: 'activate', announce: true },
@@ -1004,7 +1004,7 @@ export const mTambotoco: MissionDef = {
           kicker: 'Acto III · El valle',
           title: 'Un valle habitado',
           image: 'media/tambotoco/intro-valle.webp',
-          text: 'El valle del Cusco ya tiene ayllus: huallas, sauaseray y alcabizas, con sus chacras, andenes y acequia. Sarmiento cuenta que los recién llegados tomaron sus tierras por la fuerza; el número de guerreros y el curso de cada choque son una representación del juego.',
+          text: 'El valle del Cusco ya tiene ayllus: huallas, sauaseray y alcabizas, con sus chacras, andenes y acequia. Sarmiento cuenta que los recién llegados tomaron sus tierras por la fuerza; el curso de cada choque es del juego.',
         },
         {
           type: 'camera',
@@ -1274,7 +1274,7 @@ export const mTambotoco: MissionDef = {
           kicker: 'Acto IV · La fundación',
           title: 'Ayar Auca en Inticancha',
           image: 'media/tambotoco/intro-traza.webp',
-          text: 'Ayar Auca ya es piedra de posesión del sitio y le da nombre. Los ayllus ocupan las tierras de huallas y sauaseray y trazan Inticancha en cuatro canchas. Cerca viven los alcabizas, que guardan el agua. La leyenda del Cusco empieza aquí.',
+          text: 'Ayar Auca ya es piedra de posesión del sitio y le da nombre. Los ayllus ocupan las tierras de huallas y sauaseray y trazan Inticancha en cuatro canchas. Cerca viven los alcabizas, que guardan el agua.',
         },
         {
           type: 'camera',

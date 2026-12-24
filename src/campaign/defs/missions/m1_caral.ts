@@ -981,7 +981,6 @@ export const m1Caral: MissionDef = {
           type: 'act',
           kicker: 'Acto II · Generaciones después',
           title: 'El valle de Supe',
-          brief: true,
           text: 'Han pasado generaciones. Aquí el río corre pocos meses al año, entre sauces y huarangos. Con canales, el valle da algodón, mates, zapallos y frijoles; el pescado sube desde la costa y el algodón baja hacia las redes.',
         },
         { type: 'objective', objectiveId: 'a2_campos', state: 'activate', announce: true },
@@ -1053,7 +1052,6 @@ export const m1Caral: MissionDef = {
           type: 'act',
           kicker: 'Acto III · c. 2600 a.C.',
           title: 'La gran obra',
-          brief: true,
           text: 'Con excedentes guardados, la comunidad dedica brazos a una obra que dura generaciones. En la terraza desértica, a salvo de las crecidas, se reserva el lugar de una gran pirámide. Antes hay que reunir piedra, madera, fibra y comida en el depósito comunal.',
         },
         // A glide from wherever the player is to the empty terrace, which any pan of the player cancels.
@@ -1215,6 +1213,7 @@ export const m1Caral: MissionDef = {
           type: 'act',
           kicker: 'Acto IV · c. 1800 a.C.',
           title: 'La crisis',
+          pause: true,
           image: 'media/caral/intro-sequia.webp',
           text: 'Tras siglos de vida, el valle se arruina: los estudios apuntan a un gran sismo, a lluvias torrenciales de El Niño que desbordan los ríos y a años secos; la arena avanza sobre los campos. La comunidad decide cerrar su ciudad: entierra sus pirámides bajo piedra y muchos parten hacia la costa. La piedra para sellarlas sale otra vez del depósito comunal, y un sacerdote dirige el entierro.',
         },

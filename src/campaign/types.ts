@@ -663,11 +663,11 @@ export type TriggerEffect =
   | { type: 'rest'; owner?: 0 | 1 }
   | { type: 'dialogue'; text: string; duration?: number; speaker?: string }
   /**
-   * A new act of the mission. By default a full-screen chapter card that pauses the mission clock while open.
-   * `brief` names the act on a plaque under the top bar and gives `text` to the narrator, and play goes on: for
-   * an act that continues what the player is doing. Keep the card for a break the player should stop at.
+   * A new act of the mission. A plaque under the top bar names it, `speaker` (the narrator by default) tells
+   * `text`, and play goes on. `pause` stops the mission clock behind a full-screen card painted with `image`: at
+   * most one per mission, for a jump of months or years or a change of the whole world.
    */
-  | { type: 'act'; kicker: string; title: string; text: string; image?: string; brief?: boolean }
+  | { type: 'act'; kicker: string; title: string; text: string; image?: string; speaker?: string; pause?: boolean }
   /** Construction phase of the authored site's main monument. */
   | { type: 'site_phase'; phase: string }
   /** Clear (or force) the fog animation over an authored discovery. */

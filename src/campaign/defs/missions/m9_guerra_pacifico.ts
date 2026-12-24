@@ -473,7 +473,7 @@ export const m9GuerraPacifico: MissionDef = {
           kicker: 'Acto II · 6 de junio de 1880',
           title: 'El bombardeo',
           image: 'media/arica/intro-bombardeo.webp',
-          text: 'La artillería chilena y la escuadra bombardean la plaza; el Manco Cápac responde. Los defensores se aferran a los fuertes del Este mientras la infantería enemiga se concentra para el asalto.',
+          text: 'La artillería chilena y la escuadra bombardean la plaza; el Manco Cápac responde. La infantería enemiga se concentra para el asalto.',
         },
         {
           type: 'dialogue',
@@ -517,6 +517,7 @@ export const m9GuerraPacifico: MissionDef = {
           type: 'act',
           kicker: 'Acto III · Noche del 6 de junio',
           title: 'El Morro',
+          pause: true,
           image: 'media/arica/intro-morro.webp',
           text: 'El bombardeo cesa por la tarde. Elmore, prisionero, trae una segunda propuesta de rendición, y Bolognesi no la acepta. De noche, Lagos mueve su infantería hacia el este sin que la plaza lo advierta. La última línea será la cumbre del Morro: lleva sacos y piedra a su parapeto y levántalo antes de que amanezca.',
         },
@@ -550,7 +551,7 @@ export const m9GuerraPacifico: MissionDef = {
           kicker: 'Acto IV · 7 de junio de 1880',
           title: 'El asalto',
           image: 'media/arica/intro-asalto.webp',
-          text: 'Antes del alba, la infantería de Pedro Lagos asalta la Ciudadela y el fuerte Este y sigue hacia el Morro. Bolognesi se repliega a la cumbre, donde More manda las baterías: la resistencia no cambiará el desenlace, pero sí la memoria de Arica.',
+          text: 'Antes del alba, la infantería de Pedro Lagos asalta la Ciudadela y el fuerte Este y sigue hacia el Morro. Bolognesi se repliega a la cumbre, donde More manda las baterías.',
         },
         // The assault opened before first light and ended in daylight.
         { type: 'environment', event: 'dawn' },

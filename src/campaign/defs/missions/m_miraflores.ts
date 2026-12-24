@@ -383,7 +383,7 @@ export const mMiraflores: MissionDef = {
           kicker: 'Acto II · Mañana del 15 de enero',
           title: 'La fajina',
           image: 'media/miraflores/intro-trinchera.webp',
-          text: 'Los reductos de tierra y fajina están guarnecidos. En el sector de Cáceres, junto al mar, la obra entre los reductos 1 y 2 sigue abierta: lleva madera para la fajina y que los reservistas la cierren antes de que se rompa la tregua.',
+          text: 'En el sector de Cáceres, junto al mar, la obra entre los reductos 1 y 2 sigue abierta: lleva madera para la fajina y que los reservistas la cierren antes de que se rompa la tregua.',
         },
         { type: 'objective', objectiveId: 'a2_fajina', state: 'activate', announce: true },
         { type: 'camera', pos: TRINCHERA, seconds: 2.5 },
@@ -412,7 +412,7 @@ export const mMiraflores: MissionDef = {
           kicker: 'Acto III · Miraflores, 14:30',
           title: 'La línea de fuego',
           image: 'media/miraflores/intro-reductos.webp',
-          text: 'Hacia las 14:30 se rompe la tregua. La división de Lagos ataca desde Barranco los reductos junto al mar, con la escuadra batiendo la costa; los reservistas y el sector derecho de Cáceres deben sostenerlos.',
+          text: 'Se rompe la tregua. La división de Lagos ataca desde Barranco los reductos junto al mar, con la escuadra batiendo la costa.',
         },
         { type: 'objective', objectiveId: 'a3_linea', state: 'activate', announce: true },
         {
@@ -455,7 +455,7 @@ export const mMiraflores: MissionDef = {
           kicker: 'Acto IV · La dispersión',
           title: 'La línea cede',
           image: 'media/miraflores/intro-retirada.webp',
-          text: 'La línea cede al caer la tarde y Piérola da el ejército por disuelto. Cáceres está herido: lleva víveres a la ambulancia del camino de Lima, ármala y llévalo de vuelta a la ciudad. La sierra tendrá que esperar.',
+          text: 'La línea cede al caer la tarde y Piérola da el ejército por disuelto. Cáceres está herido: lleva víveres a la ambulancia del camino de Lima, ármala y llévalo de vuelta a la ciudad.',
         },
         { type: 'objective', objectiveId: 'a4_viveres', state: 'activate', announce: true },
         // The Chilean horse sweeps the dispersed defenders behind the broken line.

@@ -20,6 +20,7 @@ function stubGame() {
       announceObjective: () => {},
       showDialogue: () => {},
       showActCard: () => {},
+      showActPlaque: () => {},
       isMissionCardOpen: () => false,
     },
     audio: { uiClick: () => {} },

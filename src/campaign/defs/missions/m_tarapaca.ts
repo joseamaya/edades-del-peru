@@ -477,7 +477,7 @@ export const mTarapaca: MissionDef = {
           kicker: 'Acto III · Mediodía',
           title: 'La pausa',
           image: 'media/tarapaca/intro-rancho.webp',
-          text: 'Las alturas y los cañones Krupp quedan en manos peruanas. Al mediodía el combate se detiene: los dos ejércitos están agotados y los chilenos bajan a beber a la quebrada. En el juego, lleva comida al rancho del oasis y que la tropa coma antes de volver al combate por la tarde.',
+          text: 'Al mediodía el combate se detiene: los dos ejércitos están agotados y los chilenos bajan a beber a la quebrada. En el juego, lleva comida al rancho del oasis y que la tropa coma antes de volver al combate.',
         },
         { type: 'objective', objectiveId: 'a3_viveres', state: 'activate', announce: true },
         {
@@ -553,7 +553,7 @@ export const mTarapaca: MissionDef = {
           kicker: 'Acto IV · Noche del 27 de noviembre',
           title: 'La retirada',
           image: 'media/tarapaca/intro-convoy.webp',
-          text: 'La quebrada es peruana, pero la provincia no: el ejército no tiene con qué sostenerla. Eleuterio Ramírez ha muerto en el pueblo y los cañones tomados se entierran por falta de mulas. Esa misma noche emprende la retirada hacia Arica por la sierra, veinte días de marcha. Lleva víveres al convoy y arma las cargas.',
+          text: 'La quebrada es peruana, pero el ejército no tiene con qué sostenerla. Eleuterio Ramírez ha muerto en el pueblo y los cañones tomados se entierran por falta de mulas. Lleva víveres al convoy: esta noche empieza la retirada hacia Arica, veinte días por la sierra.',
         },
         { type: 'objective', objectiveId: 'a4_viveres', state: 'activate', announce: true },
         { type: 'camera', pos: CONVOY, seconds: 2.5 },

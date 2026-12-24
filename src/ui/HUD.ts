@@ -782,6 +782,13 @@ const CSS = /* css */ `${CITY_PANEL_CSS}
   #ed-dialogue .body { flex: 1; min-width: 0; }
   #ed-dialogue .next { flex: 0 0 auto; align-self: flex-end; margin: 0; padding: 4px 10px; font-size: 11.5px; }
   #ed-dialogue .pic:empty { display: none; }
+  /* A phone held sideways: the act's plaque and the line that tells it share the height, neither over the other. */
+  @media (max-height: 480px) {
+    #ed-obj-banner.act { top: 54px; min-width: 0; padding: 7px 22px 8px; }
+    #ed-obj-banner.act .k { font-size: 10px; letter-spacing: 1.5px; white-space: nowrap; }
+    #ed-obj-banner.act .t { margin-top: 2px; font-size: 17px; line-height: 1.15; }
+    #ed-dialogue .txt { font-size: 13px; line-height: 1.35; }
+  }
 
   /* Hover tooltip and selection rectangle */
   #ed-hover { position: absolute; pointer-events: none; z-index: 60; background: rgba(10,12,16,0.94); border: 1px solid var(--line); border-left: 3px solid var(--gold); border-radius: 4px; padding: 6px 9px; font-size: 12px; color: var(--text); display: none; max-width: 240px; box-shadow: 0 4px 16px rgba(0,0,0,0.5); }
@@ -2217,7 +2224,7 @@ export class HUD {
     this.showChapterCard(kicker, title, text, false, image);
   }
 
-  /** Name a new act on the plaque under the top bar while play goes on; the narrator tells it (`act.brief`). */
+  /** Name a new act on the plaque under the top bar while play goes on; the narrator tells it. */
   showActPlaque(kicker: string, title: string): void {
     this.dialogue.startAct();
     this.renderDialogue();

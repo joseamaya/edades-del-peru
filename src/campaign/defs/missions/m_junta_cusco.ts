@@ -455,7 +455,7 @@ export const mJuntaCusco: MissionDef = {
           kicker: 'Acto II · 9–10 de noviembre de 1814',
           title: 'La Apacheta',
           image: 'media/junta/intro-apacheta.webp',
-          text: 'La columna de Pumacahua marcha sobre Arequipa; en el camino se le une Mariano Melgar. En La Apacheta derrota a las fuerzas de Picoaga y del intendente Moscoso, que caen prisioneros. La ciudad se rinde, pero el ejército de Ramírez ya baja del Alto Perú.',
+          text: 'La columna de Pumacahua marcha sobre Arequipa; en el camino se le une Mariano Melgar. En La Apacheta esperan las fuerzas de Picoaga y del intendente Moscoso.',
         },
         { type: 'objective', objectiveId: 'a2_apacheta', state: 'activate', announce: true },
       ],
@@ -496,8 +496,9 @@ export const mJuntaCusco: MissionDef = {
           type: 'act',
           kicker: 'Acto III · Marzo de 1815',
           title: 'La batería del Llalli',
+          pause: true,
           image: 'media/junta/intro-bateria.webp',
-          text: 'Meses después, ya en el altiplano de Puno, la división de Ramírez alcanza a la Junta junto al río Llalli, en el llano de Umachiri. Melgar dirige la artillería rebelde. En el juego, lleva piedra a la orilla y cava la batería frente al vado antes de que la infantería realista cruce.',
+          text: 'Picoaga y Moscoso cayeron prisioneros y Arequipa se rindió, pero el ejército de Ramírez ya bajaba del Alto Perú. Meses después, ya en el altiplano de Puno, alcanza a la Junta junto al río Llalli, en el llano de Umachiri. Melgar dirige la artillería rebelde. En el juego, lleva piedra a la orilla y cava la batería frente al vado antes de que la infantería realista cruce.',
         },
         {
           type: 'dialogue',
@@ -563,7 +564,7 @@ export const mJuntaCusco: MissionDef = {
           kicker: 'Acto IV · 11 de marzo de 1815',
           title: 'Umachiri',
           image: 'media/junta/intro-umachiri.webp',
-          text: 'Por la mañana la infantería veterana de Ramírez cruza el Llalli bajo el fuego de la batería, con el agua al pecho, y carga. La línea de la Junta, con pocos fusiles, se rompe. En el juego, resiste el tiempo que los líderes necesitan para retirarse.',
+          text: 'La infantería veterana de Ramírez cruza el Llalli bajo el fuego de la batería, con el agua al pecho, y carga. La Junta tiene pocos fusiles: resiste el tiempo que los líderes necesitan para retirarse.',
         },
         {
           type: 'dialogue',

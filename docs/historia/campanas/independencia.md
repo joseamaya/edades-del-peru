@@ -44,22 +44,23 @@
 
 ## Certeza
 
-| Afirmación                                                                                            | Certeza                     | Base                                                                                   |
-| ----------------------------------------------------------------------------------------------------- | --------------------------- | -------------------------------------------------------------------------------------- |
-| San Martín proclama la independencia en Lima (1821)                                                   | Documentado                 | Actas y crónicas                                                                       |
-| Batalla de Junín (6 de agosto de 1824)                                                                | Documentado                 | Basadre y fuentes contemporáneas                                                       |
-| Junín: solo caballería, sin armas de fuego                                                            | Documentado                 | Parte de Junín; la infantería y la artillería estaban a dos leguas.                    |
-| Batalla de Ayacucho y rendición realista (9 de diciembre de 1824)                                     | Documentado                 | Basadre y fuentes contemporáneas                                                       |
-| Sucre al mando del ejército patriota en Ayacucho                                                      | Documentado                 | Basadre                                                                                |
-| Bolívar al mando en Junín; Necochea y Miller con la caballería; Sucre con la infantería, sin combatir | Documentado                 | Batalla de Junín (Wikipedia); Sherwell, _Antonio José de Sucre_ (1924), cap. VII       |
-| La orden de Rázuri que provocó la carga de Suárez                                                     | Debatido                    | Tradición recogida por la historiografía                                               |
-| Los realistas bajan del Condorcunca; La Serna herido y prisionero; capitulación firmada por Canterac  | Documentado                 | Batalla de Ayacucho y Capitulación de Ayacucho (Wikipedia)                             |
-| Huamanga rebautizada Ayacucho (15 de febrero de 1825)                                                 | Documentado                 | Decreto de Bolívar (Biblioteca Bicentenario)                                           |
-| Las cifras de efectivos                                                                               | Tradicional, no verificable | Crónicas                                                                               |
-| Revista del Ejército Unido en Rancas (2 de agosto de 1824)                                            | Documentado                 | Basadre; Batalla de Junín (Wikipedia)                                                  |
-| Acción de Corpahuaico o Matará (3 de diciembre de 1824)                                               | Documentado                 | Batalla de Ayacucho (Wikipedia); Sherwell 1924                                         |
-| Raciones, campamento de la revista y vivac de la Quinua                                               | Inferido                    | Abstracciones jugables del abastecimiento y del campamento; su trazado no tiene fuente |
-| Los actos, los holds y la marcha                                                                      | Abstracción jugable         | Este dossier y `docs/design/independencia-model-mission.md`                            |
+| Afirmación                                                                                            | Certeza                     | Base                                                                                                   |
+| ----------------------------------------------------------------------------------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------ |
+| San Martín proclama la independencia en Lima (1821)                                                   | Documentado                 | Actas y crónicas                                                                                       |
+| Batalla de Junín (6 de agosto de 1824)                                                                | Documentado                 | Basadre y fuentes contemporáneas                                                                       |
+| Junín: solo caballería, sin armas de fuego                                                            | Documentado                 | Parte de Junín; la infantería y la artillería estaban a dos leguas.                                    |
+| Batalla de Ayacucho y rendición realista (9 de diciembre de 1824)                                     | Documentado                 | Basadre y fuentes contemporáneas                                                                       |
+| Sucre al mando del ejército patriota en Ayacucho                                                      | Documentado                 | Basadre                                                                                                |
+| Bolívar al mando en Junín; Necochea y Miller con la caballería; Sucre con la infantería, sin combatir | Documentado                 | Batalla de Junín (Wikipedia); Sherwell, _Antonio José de Sucre_ (1924), cap. VII                       |
+| La orden de Rázuri que provocó la carga de Suárez                                                     | Debatido                    | Tradición recogida por la historiografía                                                               |
+| Los realistas bajan del Condorcunca; La Serna herido y prisionero; capitulación firmada por Canterac  | Documentado                 | Batalla de Ayacucho y Capitulación de Ayacucho (Wikipedia)                                             |
+| Huamanga rebautizada Ayacucho (15 de febrero de 1825)                                                 | Documentado                 | Decreto de Bolívar (Biblioteca Bicentenario)                                                           |
+| Las cifras de efectivos                                                                               | Tradicional, no verificable | Crónicas                                                                                               |
+| Revista del Ejército Unido en Rancas (2 de agosto de 1824)                                            | Documentado                 | Basadre; Batalla de Junín (Wikipedia)                                                                  |
+| Acción de Corpahuaico o Matará (3 de diciembre de 1824)                                               | Documentado                 | Batalla de Ayacucho (Wikipedia); Sherwell 1924                                                         |
+| Raciones, campamento de la revista y vivac de la Quinua                                               | Inferido                    | Abstracciones jugables del abastecimiento y del campamento; su trazado no tiene fuente                 |
+| La división de Jacinto Lara en reserva en Ayacucho                                                    | Documentado                 | Batalla de Ayacucho (Wikipedia); en el juego son ocho fusileros que entran en línea al empezar el acto |
+| Los actos, los holds y la marcha                                                                      | Abstracción jugable         | Este dossier y `docs/design/independencia-model-mission.md`                                            |
 
 ## Fuentes
 

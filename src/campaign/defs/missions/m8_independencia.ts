@@ -390,8 +390,9 @@ export const m8Independencia: MissionDef = {
           type: 'act',
           kicker: 'Acto II · 6 de agosto de 1824',
           title: 'Junín',
+          speaker: 'Crónica de la campaña',
           image: 'media/independencia/intro-junin.webp',
-          text: 'En la pampa de Junín, la caballería de Necochea sale al llano y Canterac carga primero: según la tradición, casi no se dispara, todo es lanza y sable. Resiste la carga realista y protege a Miller.',
+          text: 'En la pampa de Junín, Canterac carga primero: según la tradición, casi no se dispara, todo es lanza y sable. Resiste la carga realista y protege a Miller.',
         },
         { type: 'objective', objectiveId: 'obj_junin', state: 'activate', announce: true },
         {
@@ -436,6 +437,7 @@ export const m8Independencia: MissionDef = {
           type: 'act',
           kicker: 'Acto III · Agosto–diciembre de 1824',
           title: 'La marcha',
+          pause: true,
           image: 'media/independencia/intro-marcha.webp',
           text: 'Junín resiste. Bolívar marcha a la costa para recuperar Lima y deja el ejército a Sucre, que marcha al sureste por la sierra. En la pampa de la Quinua, al pie del Condorcunca, el ejército acampa: lleva leña al vivac antes de la batalla.',
         },
@@ -540,8 +542,9 @@ export const m8Independencia: MissionDef = {
           type: 'act',
           kicker: 'Acto IV · 9 de diciembre de 1824',
           title: 'Ayacucho',
+          speaker: 'Crónica de la campaña',
           image: 'media/independencia/intro-ayacucho.webp',
-          text: 'Bolívar está en Lima y Sucre manda el ejército en la pampa. La Serna y Canterac bajan del Condorcunca a atacar: resiste en la pampa y contraataca. Miller debe seguir con vida.',
+          text: 'Bolívar está en Lima y Sucre manda el ejército, con la división de Lara en reserva. La Serna y Canterac bajan del Condorcunca a atacar: resiste en la pampa y contraataca. Miller debe seguir con vida.',
         },
         { type: 'objective', objectiveId: 'obj_ayacucho', state: 'activate', announce: true },
         { type: 'objective', objectiveId: 'obj_kill', state: 'activate' },
@@ -549,6 +552,15 @@ export const m8Independencia: MissionDef = {
           type: 'dialogue',
           speaker: 'Antonio José de Sucre',
           text: '—Que bajen del cerro. Los esperamos en la pampa.',
+        },
+        // Jacinto Lara's division was the reserve at Ayacucho. Without it the bot's hold was a coin toss.
+        {
+          type: 'reinforce',
+          owner: 0,
+          units: [{ kind: UnitKind.RIFLEMAN, count: 8 }],
+          formation: 'line',
+          pos: INDEPENDENCE_AYACUCHO,
+          radius: independenceLength(6),
         },
         // The royalist attack: down from the camp at the foot of the Condorcunca onto the patriot line.
         {

@@ -1263,10 +1263,11 @@ export class Mission {
         this.triggerDialogue(fx.text, fx.duration ?? 5, fx.speaker);
         break;
       case 'act':
-        if (fx.brief) {
+        if (fx.pause) this.game.hud.showActCard(fx.kicker, fx.title, fx.text, fx.image);
+        else {
           this.game.hud.showActPlaque(fx.kicker, fx.title);
-          this.triggerDialogue(fx.text, 5);
-        } else this.game.hud.showActCard(fx.kicker, fx.title, fx.text, fx.image);
+          this.triggerDialogue(fx.text, 5, fx.speaker);
+        }
         break;
       case 'site_phase':
         this.game.setSitePhase(fx.phase);
