@@ -30,8 +30,8 @@
   documentada en ese final.
 - **En el juego**: cuatro actos. El jugador empieza como **comunidad** en la margen occidental de la
   terraza, sin templo ni peregrinos, y construye el centro:
-  1. **Acto I**: explora la terraza y la confluencia; levanta el Depósito; localiza la cantera local y la de
-     piedra fina; reúne piedra, madera y alimentos; construye el primer montículo y su galería.
+  1. **Acto I**: levanta el Depósito junto a la cantera local; reúne piedra, madera y alimentos; sube a la terraza y
+     construye el primer montículo y su galería.
   2. **Acto II**: prepara chacras; aloja junto al Wacheqsa a las familias que se mudan al centro; amplía las
      plataformas en U; abre la compuerta de drenaje (estación húmeda); despeja y ventila la galería; consolida
      las terrazas.
@@ -71,7 +71,7 @@
 | Especialistas rituales | Documentados como categoría; sin cargos nombrados | Unidad `PRIEST` por refuerzo; sin altar ni cargo inventado. |
 | Declive | Documentado; causas debatidas | Fase `decline`; la comunidad permanece, sin destrucción. |
 | Números, turnos, obreros, fases y cantidades | Abstracción de juego | Se declaran en el diseño y en el Codex. |
-| Que la comunidad conozca desde el inicio sus casas y la orilla del Wacheqsa, y tenga que explorar la terraza | Abstracción de juego | Terreno visible al empezar (`start.explored`). |
+| Que la comunidad conozca desde el inicio sus casas, la orilla del Wacheqsa, la cantera local y la terraza | Abstracción de juego | Terreno visible al empezar (`start.explored`). |
 | Ocupación doméstica en la periferia inmediata (Wacheqsa, La Banda): cuartos de piedra de campo sobre terrazas de nivelación | Documentado (Mesía-Montenegro 2022; Sayre) | Vivienda, Depósito y Recinto comunal de pirca con techo de paja; planta y techo inferidos. |
 | Gente del campo que se muda alrededor del centro para proveerlo a él y a sus visitantes | Interpretación (Burger 2019) | La ciudad viva: las familias llegan desde el Acto II. |
 | Población: hasta 2000–3000 personas hacia 700–400 a.C. | Estimación (Burger 2019) | Unas pocas familias las representan. |

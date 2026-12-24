@@ -789,19 +789,15 @@ test('m2 community opens the first mound act', async ({ page }) => {
       if (p) unit.pos.set(p.x, g.terrain.getHeight(p.x, p.z), p.z);
     };
     tick(5);
-    at('a1_explorar');
-    tick(2);
-    g.spawnScriptedBuilding('mill', 0, anchor.x - 16, anchor.z + 30);
-    at('a1_canteras');
+    const store = m.getObjectiveAnchor('a1_deposito');
+    g.spawnScriptedBuilding('mill', 0, store.x, store.z);
     tick(2);
     g.players[0].resources = { food: 2000, wood: 2000, silver: 0, stone: 2000 };
     tick(2);
     return {
       anchor: true,
       unit: true,
-      explore: m.getObjectiveState('a1_explorar') as string,
       depot: m.getObjectiveState('a1_deposito') as string,
-      quarry: m.getObjectiveState('a1_canteras') as string,
       stock: m.getObjectiveState('a1_acopio') as string,
       callable: (m.callableAt('chavin_edificio_b') as { def: { id: string }; ready: boolean }[]).map((c) => ({
         id: c.def.id,

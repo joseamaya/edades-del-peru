@@ -41,9 +41,10 @@ import type { BuildingKind, CombatStance, Order, OrderTarget, UnitKind } from '.
  * player's workers go on by themselves when a resource, a chacra, a building or a work turn ends; 96: Caral's living city, and units
  * walk around the whole plan of the wide Caral, Chavín and Moche buildings; 97: hunger empties the Moche city, its
  * flood silt can be sown and the dunes of Act III take the fields;
- * 98: Wari's administrative sector and Cheqo Wasi wait for the patios).
+ * 98: Wari's administrative sector and Cheqo Wasi wait for the patios; 99: Chavín's first act
+ * goes from the quarry's store to the terrace once).
  */
-export const REPLAY_VERSION = 98;
+export const REPLAY_VERSION = 99;
 
 /** Stable localStorage key (see AGENTS: keep storage keys stable). */
 const STORAGE_KEY = 'peru-replay';

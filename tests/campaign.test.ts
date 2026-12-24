@@ -460,7 +460,7 @@ describe('campaign educational content', () => {
     // The opening is the community: no deliver objective can gate Act I and no pilgrim starts the story.
     expect(m2.title).not.toContain('Oráculo');
     expect(m2.layout?.site?.phase).toBe('community');
-    expect(m2.objectives[0]?.id).toBe('a1_explorar');
+    expect(m2.objectives[0]?.id).toBe('a1_deposito');
     expect(m2.objectives.some((o) => o.kind === 'deliver' && o.hidden !== true)).toBe(false);
     // The monumental projects are work turns fed by the Depósito, with stockpiles before them.
     expect(m2.objectives.some((o) => o.kind === 'gather' && o.stockpile)).toBe(true);

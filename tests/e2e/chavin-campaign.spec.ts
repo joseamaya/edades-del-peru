@@ -113,11 +113,9 @@ test('m2 plays the four acts from the community to the documented decline', asyn
       }
     };
     tick(5);
-    // Act I: explore, the Depósito, the quarry, the stockpile and the first mound.
-    at('a1_explorar');
-    tick(2);
-    g.spawnScriptedBuilding('mill', 0, anchor.x - 16, anchor.z + 30);
-    at('a1_canteras');
+    // Act I: the Depósito, the stockpile and the first mound.
+    const store = m.getObjectiveAnchor('a1_deposito');
+    g.spawnScriptedBuilding('mill', 0, store.x, store.z);
     tick(2);
     g.players[0].resources = { food: 2000, wood: 2000, silver: 0, stone: 2000 };
     tick(2);
@@ -251,15 +249,15 @@ test('m2 briefing hides later acts and the advisor teaches the community opening
   await expect(briefing).not.toContainText('Acarrea piedra fina');
   await expect(briefing).not.toContainText('toque de pututos');
   // Only Act I's opening goal is visible; the stockpile and the works stay hidden.
-  await expect(briefing).toContainText('Explora la terraza ceremonial');
+  await expect(briefing).toContainText('Levanta el Depósito comunal');
   await expect(briefing).not.toContainText('Reúne piedra, madera y alimentos');
   await briefing.getByRole('button', { name: /COMENZAR MISIÓN/ }).click();
   await tick(2);
   const tutorial = page.locator('#ed-tutorial');
   await expect(tutorial).toBeVisible({ timeout: 30_000 });
   await expect(tutorial).toContainText('Cómo se juega');
-  await expect(tutorial).toContainText('Lleva obreros con clic derecho');
-  await expect(tutorial).toContainText('Paso 1 / 15');
+  await expect(tutorial).toContainText('colócalo en el círculo dorado');
+  await expect(tutorial).toContainText('Paso 1 / 14');
 });
 
 test('m2 opens the Plaza Circular card before the plaza stands', async ({ page }) => {
