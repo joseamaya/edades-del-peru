@@ -239,7 +239,13 @@ describe('Chavín model mission', () => {
     }
     expect(mission.recordGoodsDelivery('a4_ofrenda')).toBe(1);
     stock(game, { food: 4000, wood: 2000, stone: 2000 });
-    tick(60);
+    // Two more pairs of hands: the quake asks for a crew of six.
+    for (const id of [90, 91, 92])
+      game.units.set(id, { id, tag: '', owner: 0, dead: false, kind: UnitKind.WORKER, pos: { x: 0, z: 0 } });
+    // The quake, the timbers and the gallery, the support walls and the last gathering.
+    tick(110);
+    expect(mission.getObjectiveState('a4_apuntalar')).toBe('completed');
+    expect(mission.getObjectiveState('a4_levantar'), 'nothing fell').toBe('pendiente');
     expect(game.sitePhase).toBe('decline');
     expect(won).toBe(true);
   });
@@ -248,7 +254,7 @@ describe('Chavín model mission', () => {
     const tour = CHAVIN.objectives.find((o) => o.id === 'a4_recorrido')!;
     expect(tour.optional).toBe(true);
     const works = CHAVIN.objectives.find((o) => o.id === 'a4_mantenimiento')!;
-    expect(works.requiresAll).toEqual(['a4_pututos', 'a4_feria', 'a4_patios', 'a4_ofrenda']);
+    expect(works.requiresAll).not.toContain('a4_recorrido');
     // The tour's own trigger is flavour only: it must not be what unlocks the ending.
     const recorrido = CHAVIN.triggers.find((t) => t.id === 't_a4_recorrido')!;
     expect(recorrido.effects.some((e) => e.type === 'objective')).toBe(false);

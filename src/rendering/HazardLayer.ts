@@ -4,10 +4,13 @@ import {
   DUNE_FRONT,
   duneLevel,
   siltState,
+  stoneLevel,
   type DunePatch,
   type FloodPatch,
   type HazardPatch,
+  type StonePatch,
 } from '../model/defs/hazards';
+import { FallenStones } from './FallenStones';
 import { applyFow, type FowUniforms } from './FowMaterial';
 
 /** Squares along each side of a patch's sheet; the sheet follows the relief under it. */
@@ -138,7 +141,7 @@ class Sheet {
   constructor(
     scene: THREE.Scene,
     kind: Kind,
-    patch: HazardPatch,
+    patch: FloodPatch | DunePatch,
     size: number,
     heightAt: (x: number, z: number) => number,
     fow: FowUniforms,
@@ -277,11 +280,13 @@ export interface HazardView {
 
 /**
  * Disasters drawn where they happen: brown water that spreads over the fields while the gate stands open under
- * the rain, the silt it leaves (wet, sown, cracked), and dunes that walk over chacras and acequia. Presentation
+ * the rain, the silt it leaves (wet, sown, cracked), dunes that walk over chacras and acequia, and the stones a
+ * tremor brings down. Presentation
  * only: losses and yields are the simulation's, from the same patches (`model/defs/hazards.ts`).
  */
 export class HazardLayer {
   private readonly sheets = new Map<string, Sheet>();
+  private readonly stones = new Map<HazardPatch, FallenStones>();
   private readonly crops = new Map<HazardPatch, SiltCrop>();
   /** Water standing on each flood patch now; null until the first frame, which takes a loaded match as it is. */
   private readonly water = new Map<HazardPatch, number>();
@@ -299,6 +304,7 @@ export class HazardLayer {
   update(dt: number, time: number, view: HazardView): void {
     this.patches.forEach((patch, i) => {
       if (patch.kind === 'dunes') this.updateDunes(patch, i, dt, time, view);
+      else if (patch.kind === 'stones') this.updateStones(patch, dt, view);
       else this.updateFlood(patch, i, dt, time, view);
     });
   }
@@ -308,7 +314,24 @@ export class HazardLayer {
     return this.water.get(this.patches[index]!) ?? 0;
   }
 
-  private sheet(kind: Kind, patch: HazardPatch, i: number, level: number): Sheet | null {
+  private updateStones(patch: StonePatch, dt: number, view: HazardView): void {
+    const { level, cleared } = stoneLevel(view.environment, patch);
+    let stones = this.stones.get(patch);
+    if (!stones && level > 0)
+      this.stones.set(patch, (stones = new FallenStones(this.scene, patch, this.size, this.heightAt, this.fow)));
+    stones?.set(level, cleared);
+    // The face smokes while it comes down.
+    if (patch.look !== 'rubble' || level <= 0 || level >= 1) return;
+    this.dustTimer += dt;
+    if (this.dustTimer < 0.06) return;
+    this.dustTimer = 0;
+    const turn = ++this.dustTurn;
+    const x = (patch.x + (((turn * 0.618034) % 1) * 2 - 1) * patch.rx) * this.size;
+    const z = (patch.z + (((turn * 0.754877) % 1) * 2 - 1) * patch.rz) * this.size;
+    view.dust(x, this.heightAt(x, z) + ((turn * 0.569) % 1) * patch.top * 0.6, z);
+  }
+
+  private sheet(kind: Kind, patch: FloodPatch | DunePatch, i: number, level: number): Sheet | null {
     const key = `${kind}:${i}`;
     let sheet = this.sheets.get(key);
     // Built the first time it is needed: most of a mission has no disaster.
@@ -359,6 +382,8 @@ export class HazardLayer {
   dispose(): void {
     for (const sheet of this.sheets.values()) sheet.dispose();
     for (const crop of this.crops.values()) crop.dispose();
+    for (const stones of this.stones.values()) stones.dispose();
+    this.stones.clear();
     this.sheets.clear();
     this.crops.clear();
     this.water.clear();

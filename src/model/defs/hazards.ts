@@ -1,6 +1,8 @@
+import type { EnvironmentEventId } from '../../core/environment';
+
 /**
  * Ground a disaster takes: flood water that stands on low fields and the silt it leaves, or a dune that
- * walks over them. A patch is data in the mission's layout; how far it has come is read from the named
+ * walks over them, or the stones a tremor brings down. A patch is data in the mission's layout; how far it has come is read from the named
  * environmental events, so a save restores it and the simulation and the drawing agree on the same metre.
  */
 export interface HazardArea {
@@ -27,7 +29,24 @@ export interface DunePatch extends HazardArea {
   wind: { x: number; z: number };
 }
 
-export type HazardPatch = FloodPatch | DunePatch;
+/**
+ * Ground at the foot of a monument's face: the stones that fall from it, the timbers that shore it or the wall that
+ * ends up holding it.
+ */
+export interface StonePatch extends HazardArea {
+  kind: 'stones';
+  look: 'rubble' | 'props' | 'wall';
+  /** What brings it, and the works that take it away. */
+  event: EnvironmentEventId;
+  clears?: EnvironmentEventId;
+  /** Which way the face looks: one of the four axes. The face runs along the patch's inner edge. */
+  out: { x: -1 | 0 | 1; z: -1 | 0 | 1 };
+  /** Metres above the ground the stones fall from, or the timbers and the wall reach. */
+  top: number;
+  color?: number;
+}
+
+export type HazardPatch = FloodPatch | DunePatch | StonePatch;
 
 /** Share of a field's yield lost under a full cover of sand. */
 export const SAND_YIELD_LOSS = 0.8;
@@ -39,6 +58,14 @@ const smooth = (a: number, b: number, v: number): number => {
   const t = clamp01((v - a) / (b - a));
   return t * t * (3 - 2 * t);
 };
+
+/** How far a stone patch has come, and how much of it has been carried away. */
+export function stoneLevel(environment: Environment, patch: StonePatch): { level: number; cleared: number } {
+  return {
+    level: clamp01(environment[patch.event] ?? 0),
+    cleared: patch.clears ? clamp01(environment[patch.clears] ?? 0) : 0,
+  };
+}
 
 /** How far a dune has come (0..1); `dunes_cleared` is the crews carrying it away again. */
 export function duneLevel(environment: Environment, event: DunePatch['event']): number {

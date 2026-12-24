@@ -201,6 +201,15 @@ test('m2 plays the four acts from the community to the documented decline', asyn
       g.visitHeritage(id);
       tick(1);
     }
+    // The quake: a crew of six shores the face, then opens the gallery.
+    const camp = m.getObjectiveAnchor('a4_apuntalar') as { x: number; z: number };
+    for (let i = 0; i < 6; i++) g.spawnScriptedUnit('worker', 0, camp.x, camp.z);
+    g.players[0].resources = { food: 4000, wood: 3000, silver: 200, stone: 3000 };
+    tick(12);
+    at('a4_apuntalar');
+    tick(47);
+    at('a4_galeria');
+    tick(47);
     at('a4_mantenimiento');
     tick(19);
     recordPhase();

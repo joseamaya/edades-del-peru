@@ -1,4 +1,4 @@
-import type { CityDef } from './City';
+import type { CityBlow, CityDef } from './City';
 import type { CinematicBeat } from './defs/cinematics';
 import {
   Era,
@@ -700,6 +700,8 @@ export type TriggerEffect =
   | { type: 'memory'; tag: string; pos: MissionPoint; label: string }
   /** A named environmental event (drought, flood, ...). */
   | { type: 'environment'; event: string }
+  /** A blow or a relief for the living city: families who leave, bonds that cool, spirits that rise (`City.suffer`). */
+  | ({ type: 'city' } & CityBlow)
   | { type: 'resources'; player?: 0 | 1; amount: Partial<Resources> }
   | { type: 'objective'; objectiveId: string; state: 'activate' | 'complete' | 'fail'; announce?: boolean }
   /**

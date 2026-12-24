@@ -81,6 +81,31 @@ const CHAVIN_FIRST_WORKS = { stone: 120, wood: 60, food: 80 } as const;
 const CHAVIN_EXPANSION_WORKS = { stone: 150, wood: 80, food: 100 } as const;
 const CHAVIN_PLAZA_WORKS = { stone: 170, wood: 60, food: 110 } as const;
 
+/**
+ * The great earthquake (docs/historia/campanas/chavin.md): the west walls of Buildings A, B and C were damaged,
+ * patched and propped around 500 BC (Kembel; Rick). That one great quake did it is the excavators' reading. The
+ * aftershock, the blocked gallery, the choice and every number are the game's.
+ */
+const CHAVIN_FACADE = { x: 135.5, z: 140 } as const;
+const CHAVIN_FACADE_POINT = { dx: CHAVIN_FACADE.x - 6, dz: CHAVIN_FACADE.z } as const;
+/** The ground at the foot of a west face, `deep` metres to each side of its middle and `half` along it. */
+const chavinFace = (at: { x: number; z: number }, deep: number, half: number) =>
+  ({
+    x: (at.x - deep) / CHAVIN_MAP_SIZE,
+    z: at.z / CHAVIN_MAP_SIZE,
+    rx: deep / CHAVIN_MAP_SIZE,
+    rz: half / CHAVIN_MAP_SIZE,
+    out: { x: -1, z: 0 },
+  }) as const;
+/** Seconds the ground gives before its aftershock: enough for one crew at one place, not for one at both. */
+const CHAVIN_AFTERSHOCK = 80;
+const CHAVIN_QUAKE_TIME = 45;
+/** A crew large enough that two of them leave nobody at the fields. */
+const CHAVIN_QUAKE_CREW = 6;
+/** The square the visitors leave, and the ford of the Mosna they go home by. */
+const CHAVIN_SQUARE_POINT = { dx: 172, dz: 140 } as const;
+const CHAVIN_ROAD_POINT = { dx: 222, dz: 187 } as const;
+
 function chavinWorkTurn(materials: { stone?: number; wood?: number }) {
   return {
     time: CHAVIN_TURN_TIME,
@@ -172,6 +197,16 @@ const CHAVIN_CITY: CityDef = {
   growth: { min: 60, every: 50, maxWorkers: 16 },
   decline: { below: 30, every: 45, minWorkers: 6 },
   drains: 'a2_canal',
+  closure: {
+    from: 'a4_sismo',
+    until: 'a4_galeria',
+    advice: 'La galería y su drenaje están obstruidos: hasta despejarlos no vuelven los visitantes.',
+    leavers: {
+      at: CHAVIN_SQUARE_POINT,
+      to: CHAVIN_ROAD_POINT,
+      people: ['chavin_villager_m', 'chavin_villager_f', 'chavin_villager_m', 'chavin_villager_f'],
+    },
+  },
   // The Wacheqsa midden kept the remains of meals too large for one family: many bowls, and camelid bone (Mesía
   // Montenegro 2023).
   visitors: {
@@ -349,6 +384,46 @@ export const m2Chavin: MissionDef = {
       // The community opens with no monument: every temple piece stands from its later phase.
       phase: 'community',
     },
+    hazards: [
+      // The stones fall from the west faces of Buildings B and A, and at the gallery's mouth.
+      {
+        kind: 'stones',
+        look: 'rubble',
+        ...chavinFace(CHAVIN_FACADE, 4, 10),
+        event: 'earthquake',
+        clears: 'rubble_cleared',
+        top: 9,
+      },
+      {
+        kind: 'stones',
+        look: 'rubble',
+        ...chavinFace(CHAVIN_FACADE, 7, 10),
+        event: 'facade_falls',
+        clears: 'rubble_cleared',
+        top: 11,
+      },
+      {
+        kind: 'stones',
+        look: 'props',
+        ...chavinFace(CHAVIN_FACADE, 2, 9),
+        event: 'shored',
+        clears: 'buttressed',
+        top: 6,
+      },
+      { kind: 'stones', look: 'wall', ...chavinFace(CHAVIN_FACADE, 1, 9.5), event: 'buttressed', top: 3.5 },
+      {
+        kind: 'stones',
+        look: 'rubble',
+        x: 161 / CHAVIN_MAP_SIZE,
+        z: 140 / CHAVIN_MAP_SIZE,
+        rx: 3 / CHAVIN_MAP_SIZE,
+        rz: 5 / CHAVIN_MAP_SIZE,
+        out: { x: 1, z: 0 },
+        event: 'earthquake',
+        clears: 'gallery_cleared',
+        top: 6,
+      },
+    ],
     canal: {
       // Chavín's channels are stone-lined (the temple's galleries and drains).
       lining: 'stone',
@@ -767,17 +842,78 @@ export const m2Chavin: MissionDef = {
       reward: 'Solo historia: cómo creció el templo',
     },
     {
+      // The quake itself: it comes with the centre at its height.
+      id: 'a4_sismo',
+      kind: 'wait',
+      time: 10,
+      optional: true,
+      hidden: true,
+      title: 'Acto IV · Tiembla la tierra',
+    },
+    {
+      id: 'a4_replica',
+      kind: 'wait',
+      time: CHAVIN_AFTERSHOCK,
+      optional: true,
+      hidden: true,
+      title: 'Acto IV · La tierra puede volver a temblar',
+    },
+    {
+      id: 'a4_apuntalar',
+      kind: 'hold',
+      group: 'a4_fachada',
+      pos: CHAVIN_FACADE_POINT,
+      radius: chavinLength(10),
+      ...chavinWorkTurn({ stone: 20, wood: 50 }),
+      time: CHAVIN_QUAKE_TIME,
+      minUnits: CHAVIN_QUAKE_CREW,
+      unitKind: UnitKind.WORKER,
+      deadline: CHAVIN_AFTERSHOCK,
+      afterPhase: 'support',
+      hidden: true,
+      reward: 'La fachada aguanta la réplica',
+      title: `Acto IV · Apuntala la fachada oeste: ${CHAVIN_QUAKE_CREW} obreros, madera y piedra, antes de la réplica`,
+    },
+    {
+      id: 'a4_levantar',
+      kind: 'hold',
+      group: 'a4_fachada',
+      pos: CHAVIN_FACADE_POINT,
+      radius: chavinLength(10),
+      ...chavinWorkTurn({ stone: 110, wood: 50 }),
+      time: 60,
+      minUnits: CHAVIN_QUAKE_CREW,
+      unitKind: UnitKind.WORKER,
+      afterPhase: 'support',
+      hidden: true,
+      title: `Acto IV · Levanta la fachada caída: ${CHAVIN_QUAKE_CREW} obreros y mucha más piedra`,
+    },
+    {
+      id: 'a4_galeria',
+      kind: 'hold',
+      pos: CHAVIN_GALLERY_POINT,
+      radius: chavinLength(10),
+      ...chavinWorkTurn({}),
+      time: CHAVIN_QUAKE_TIME,
+      minUnits: CHAVIN_QUAKE_CREW,
+      unitKind: UnitKind.WORKER,
+      afterPhase: 'support',
+      hidden: true,
+      reward: 'Vuelven los visitantes y drena la terraza',
+      title: `Acto IV · Despeja la galería y su drenaje: ${CHAVIN_QUAKE_CREW} obreros sacan las piedras`,
+    },
+    {
       id: 'a4_mantenimiento',
       kind: 'hold',
-      pos: { ref: 'site', dx: 0, dz: 0 },
+      pos: CHAVIN_FACADE_POINT,
       radius: chavinLength(16),
       ...chavinWorkTurn({ stone: 30, wood: 15 }),
       unitKind: UnitKind.WORKER,
       hidden: true,
-      // The centre is at its height before it needs shoring up.
-      requiresAll: ['a4_pututos', 'a4_feria', 'a4_patios', 'a4_ofrenda'],
+      // The timbers, or what was raised again after the collapse: either branch of the façade's group counts.
+      requiresAll: ['a4_pututos', 'a4_feria', 'a4_patios', 'a4_ofrenda', 'a4_apuntalar', 'a4_galeria'],
       raisesPhase: 'support',
-      title: 'Acto IV · Refuerza el centro con muros de apoyo',
+      title: 'Acto IV · Refuerza el centro con muros de apoyo: que sostengan la fachada dañada',
     },
     {
       id: 'a4_cierre',
@@ -1110,12 +1246,99 @@ export const m2Chavin: MissionDef = {
       ],
     },
     {
+      // Read from the four goals and not from the pututos' trigger, so a match saved in this act gets it too.
+      id: 't_a4_sismo',
+      condition: { type: 'objective', objectiveId: 'a4_ofrenda', state: 'completed' },
+      requiresAll: ['a4_pututos', 'a4_feria', 'a4_patios'],
+      unlessAny: ['a4_mantenimiento'],
+      effects: [
+        { type: 'environment', event: 'earthquake' },
+        { type: 'camera', pos: CHAVIN_FACADE_POINT, zoom: chavinLength(40), seconds: 1.4 },
+        { type: 'objective', objectiveId: 'a4_sismo', state: 'activate' },
+        {
+          type: 'dialogue',
+          text: '¡Tiembla la tierra! Caen piedras de la fachada oeste y el polvo sale de las galerías.',
+          duration: 7,
+        },
+      ],
+    },
+    {
+      id: 't_a4_decidir',
+      condition: { type: 'objective', objectiveId: 'a4_sismo', state: 'completed' },
+      effects: [
+        { type: 'objective', objectiveId: 'a4_replica', state: 'activate' },
+        { type: 'objective', objectiveId: 'a4_apuntalar', state: 'activate', announce: true },
+        { type: 'objective', objectiveId: 'a4_galeria', state: 'activate', announce: true },
+        {
+          type: 'dialogue',
+          text: 'La fachada ha quedado suelta y otra sacudida puede tumbarla. Pero la galería y su drenaje están obstruidos y los visitantes se marchan. ¿Adónde va primero la cuadrilla: a la fachada o a la galería?',
+          duration: 12,
+        },
+      ],
+    },
+    {
+      id: 't_a4_apuntalar',
+      condition: { type: 'objective', objectiveId: 'a4_apuntalar', state: 'completed' },
+      effects: [
+        { type: 'environment', event: 'shored' },
+        { type: 'environment', event: 'rubble_cleared' },
+        { type: 'dialogue', text: 'Los puntales muerden la fachada. Si la tierra vuelve a temblar, aguantará.' },
+      ],
+    },
+    {
+      id: 't_a4_replica_aguanta',
+      condition: { type: 'objective', objectiveId: 'a4_replica', state: 'completed' },
+      requiresAll: ['a4_apuntalar'],
+      effects: [
+        { type: 'environment', event: 'aftershock' },
+        {
+          type: 'dialogue',
+          text: 'Otra sacudida. La madera cruje, pero la fachada sigue en pie.',
+        },
+      ],
+    },
+    {
+      id: 't_a4_derrumbe',
+      condition: { type: 'objective', objectiveId: 'a4_apuntalar', state: 'failed' },
+      effects: [
+        { type: 'environment', event: 'aftershock' },
+        { type: 'environment', event: 'facade_falls' },
+        {
+          type: 'dialogue',
+          text: 'Otra sacudida, y la fachada sin puntales se viene abajo. Habrá que levantarla con mucha más piedra. (La réplica y esta elección son del juego.)',
+          duration: 9,
+        },
+        { type: 'objective', objectiveId: 'a4_levantar', state: 'activate', announce: true },
+      ],
+    },
+    {
+      id: 't_a4_levantar',
+      condition: { type: 'objective', objectiveId: 'a4_levantar', state: 'completed' },
+      effects: [
+        { type: 'environment', event: 'shored' },
+        { type: 'environment', event: 'rubble_cleared' },
+        { type: 'dialogue', text: 'La fachada está en pie otra vez, con parches a la vista.' },
+      ],
+    },
+    {
+      id: 't_a4_galeria',
+      condition: { type: 'objective', objectiveId: 'a4_galeria', state: 'completed' },
+      effects: [
+        { type: 'environment', event: 'gallery_cleared' },
+        {
+          type: 'dialogue',
+          text: 'El agua vuelve a salir por el drenaje y la galería respira. La noticia corre por los caminos: los visitantes regresan. (La galería obstruida es una escena del juego.)',
+          duration: 9,
+        },
+      ],
+    },
+    {
       id: 't_a4_recorrido',
       condition: { type: 'objective', objectiveId: 'a4_recorrido', state: 'completed' },
       effects: [
         {
           type: 'dialogue',
-          text: 'Hemos recorrido el centro. Plazas, galerías, portada y templos están en pie. Falta la última etapa: los muros de apoyo que sostienen lo construido.',
+          text: 'Hemos recorrido el centro. Plazas, galerías, portada y templos están en pie. Todo lo construido pide cuidado: piedra, drenaje y manos.',
         },
       ],
     },
@@ -1124,9 +1347,11 @@ export const m2Chavin: MissionDef = {
       condition: { type: 'objective', objectiveId: 'a4_mantenimiento', state: 'completed' },
       effects: [
         { type: 'site_phase', phase: 'support' },
+        { type: 'environment', event: 'buttressed' },
         {
           type: 'dialogue',
-          text: 'La última etapa añade muros de apoyo que refuerzan y sostienen lo construido. Después, la comunidad se reúne una última vez.',
+          text: 'Los muros de apoyo abrazan la fachada dañada. En los edificios A, B y C se ven aún los muros parchados y apuntalados de hacia 500 a.C. Después, la comunidad se reúne una última vez.',
+          duration: 9,
         },
         { type: 'objective', objectiveId: 'a4_cierre', state: 'activate', announce: true },
       ],
@@ -1138,7 +1363,7 @@ export const m2Chavin: MissionDef = {
         { type: 'site_phase', phase: 'decline' },
         {
           type: 'dialogue',
-          text: 'El centro deja de convocar peregrinos y las obras se detienen. La comunidad sigue en el valle; hacia 500–400 a.C. la función ceremonial de Chavín se apaga y su influencia se fragmenta. No hay guerra ni destrucción documentada en este final.',
+          text: 'El centro deja de convocar peregrinos y las obras se detienen. La comunidad sigue en el valle; hacia 500–400 a.C. la función ceremonial de Chavín se apaga y su influencia se fragmenta. No hay guerra documentada en este final; cuánto pesó el sismo en el abandono se discute.',
         },
       ],
     },

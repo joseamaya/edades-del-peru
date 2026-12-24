@@ -190,6 +190,8 @@ describe('campaign educational content', () => {
               'canal_closed',
               'city',
               'supply',
+              // The quake at Chavín and its aftershock.
+              ...(id === 'm2_chavin' ? ['wait'] : []),
             ];
       for (const o of mis.objectives) expect(nonCombat, `${id}/${o.id}`).toContain(o.kind);
       expect(

@@ -44,6 +44,8 @@ export function dressCaravan(rig: RigInstance): RigVariantHandle | null {
     [new THREE.BoxGeometry(0.02, 0.16, 0.42).translate(-0.16, -0.06, 0), blanket],
     [new THREE.BoxGeometry(0.024, 0.03, 0.43).translate(0.16, -0.1, 0), stripe],
     [new THREE.BoxGeometry(0.024, 0.03, 0.43).translate(-0.16, -0.1, 0), stripe],
+  ];
+  const loadPieces: [THREE.BufferGeometry, THREE.Color][] = [
     // The bales hang against the flaps, each tied with two bands.
     [bale(0.25), sack],
     [bale(-0.25), sack],
@@ -56,7 +58,8 @@ export function dressCaravan(rig: RigInstance): RigVariantHandle | null {
   ];
 
   const merged = mergeColoredGeometry(packPieces);
-  if (!merged) {
+  const bales = mergeColoredGeometry(loadPieces);
+  if (!merged || !bales) {
     tools.dispose();
     return null;
   }
@@ -65,5 +68,14 @@ export function dressCaravan(rig: RigInstance): RigVariantHandle | null {
   pack.name = 'attire_caravan_pack';
   tools.attach('Back', pack, back.clone().add(new THREE.Vector3(0, 0.18, 0)));
 
-  return { dispose: tools.dispose };
+  const load = new THREE.Mesh(tools.track(bales), pack.material);
+  load.name = 'attire_caravan_load';
+  tools.attach('Back', load, back.clone().add(new THREE.Vector3(0, 0.18, 0)));
+
+  return {
+    dispose: tools.dispose,
+    setCarrying: (carrying: boolean): void => {
+      load.visible = carrying;
+    },
+  };
 }

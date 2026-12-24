@@ -33,6 +33,10 @@ Four acts in one `MissionDef` (`src/campaign/defs/missions/m2_chavin.ts`).
 - Act objectives are hidden and revealed by triggers except Act I's opening goals.
 - Acts open on a plaque without stopping play.
 - Optional goals: the gallery visit (Act I) and the tour (Act IV). They never gate victory.
+- **The quake** (Act IV): with the centre at its height the ground shakes, stones fall from the west face and the
+  gallery and its drain are choked. A crew of six has 80 s before the aftershock: shoring the face first
+  (`a4_apuntalar`, 45 s) saves it; clearing the gallery first (`a4_galeria`) brings the visitors and the drain back
+  sooner (`CityDef.closure`), but the face falls and `a4_levantar` costs far more stone. Both end in the support walls.
 - The narrator is «Voz de la comunidad»; no ruler or priest is named.
 
 ## Map

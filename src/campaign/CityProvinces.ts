@@ -147,7 +147,12 @@ export class CityProvinces {
 
   /** Leaders feasted at the capital go home closer to it: every centre that stands gains. */
   celebrate(points: number): void {
-    for (const [id, bond] of this.bonds) this.bonds.set(id, Math.min(100, bond + points));
+    this.shift(points);
+  }
+
+  /** Every centre that stands comes closer or drifts away at once (what the capital shares, or keeps, in a drought). */
+  shift(points: number): void {
+    for (const [id, bond] of this.bonds) this.bonds.set(id, Math.max(0, Math.min(100, bond + points)));
   }
 
   /** The player's caravans, wherever they are. */
@@ -202,10 +207,13 @@ export class CityProvinces {
       if (u.owner !== 0 || u.dead || u.kind !== UnitKind.CARAVAN || u.orderQueue.length > 0) continue;
       const at = (b: Building) => distance2D(u.pos.x, u.pos.z, b.pos.x, b.pos.z) <= (b.radius ?? 3) + 9;
       const loaded = this.cargo.get(u.id);
+      const waiting = !loaded && at(seat);
+      (u as Unit).unladen = waiting;
       if (loaded) this.send(u as Unit, seat, markets.get(loaded)!);
       else if (at(seat)) {
         const next = this.neediest();
         if (!next || !this.stores.spend(next.asks)) continue;
+        (u as Unit).unladen = false;
         this.cargo.set(u.id, next.id);
         this.send(u as Unit, seat, markets.get(next.id)!);
       } else {

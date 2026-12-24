@@ -136,7 +136,7 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     sector: 'Caral Alto',
     role: 'Complejo ceremonial principal',
     summary:
-      'La Pirámide Mayor y la Plaza Central articulan el sector ceremonial del Caral Alto. La reconstrucción combina la planta documentada con remates y techos inferidos. En el juego la obra empieza como una terraza vacía y crece por fases con piedra y fibra reunidas en el depósito comunal; esa secuencia y la asamblea comunal de la plaza son abstracciones jugables.',
+      'La Pirámide Mayor y la Plaza Central articulan el sector ceremonial del Caral Alto. La reconstrucción combina la planta documentada con remates y techos inferidos. En el juego la obra empieza como una terraza vacía y crece por fases con piedra y fibra reunidas en el depósito comunal; esa secuencia y la asamblea comunal de la plaza son abstracciones jugables. Su cima muestra daños que se atribuyen a un gran sismo; el ritmo de la crisis y la elección de las familias son del juego.',
     confidence: 'documentado en planta; remates inferidos',
     citation: 'Dossier de Caral · UNESCO / Zona Arqueológica Caral',
     operation: 'assembly',
@@ -248,7 +248,7 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     sector: 'Chavín',
     role: 'Galería y santuario interior',
     summary:
-      'El Edificio B alberga la Galería del Lanzón. El Lanzón es una reconstrucción propia y simplificada, no la malla escaneada de CyArk; su escala y posición siguen las fuentes publicadas. Se interpreta que los visitantes llegaban como peregrinos y aportaban bienes y trabajo (Burger 1992); en el juego, las entregas al templo son una abstracción.',
+      'El Edificio B alberga la Galería del Lanzón. El Lanzón es una reconstrucción propia y simplificada, no la malla escaneada de CyArk; su escala y posición siguen las fuentes publicadas. Se interpreta que los visitantes llegaban como peregrinos y aportaban bienes y trabajo (Burger 1992); en el juego, las entregas al templo son una abstracción. Los muros del lado oeste se dañaron y se apuntalaron hacia 500 a.C.; que fuera por un gran sismo es una interpretación, y la réplica y la galería obstruida son del juego.',
     confidence: 'planta documentada; escultura y cubierta interpretadas',
     citation: 'Dossier de Chavín · Rick et al. 1998 / UNESCO 330',
     sources: ['docs/historia/civilizaciones/chavin.md', 'docs/historia/campanas/chavin.md'],
@@ -469,7 +469,7 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     sector: 'Wari',
     role: 'Agua y agricultura de altura',
     summary:
-      'Los wari encauzaron el agua del valle para regar sus andenes y campos, y con ella sostuvieron una población agrícola densa. La compuerta es una abstracción jugable del control del agua; no se reconstruye un canal específico.',
+      'Los wari encauzaron el agua del valle para regar sus andenes y campos, y con ella sostuvieron una población agrícola densa. La compuerta es una abstracción jugable del control del agua; no se reconstruye un canal específico. La sequía del Quelccaya (c. 562–594 d.C.) fue anterior al auge wari; repartir o guardar la comida es una escena del juego.',
     confidence: 'documentado; trazado y compuerta abstraídos',
     citation: 'Dossier de Wari · Ministerio de Cultura',
     operation: 'toggle-canal',
