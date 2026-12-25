@@ -42,6 +42,17 @@ export function distanceToPolyline(x: number, z: number, path: Polyline): number
   return best;
 }
 
+/** Shortest XZ distance from a point to a river: its channel or any of the streams beside it. */
+export function distanceToRiver(
+  x: number,
+  z: number,
+  river: { path: Polyline; tributaries?: readonly Polyline[] },
+): number {
+  let best = distanceToPolyline(x, z, river.path);
+  for (const line of river.tributaries ?? []) best = Math.min(best, distanceToPolyline(x, z, line));
+  return best;
+}
+
 /** Shortest XZ distance from a point to a polyline of object points. */
 export function distanceToPath(x: number, z: number, path: readonly { x: number; z: number }[]): number {
   let best = Infinity;

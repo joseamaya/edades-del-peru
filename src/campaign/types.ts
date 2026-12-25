@@ -274,6 +274,8 @@ export interface MissionLayout {
   groves?: readonly MissionGrove[];
   /** Ground the mission's disasters take, drawn as it happens (`HazardLayer`). */
   hazards?: readonly HazardPatch[];
+  /** A lord who is carried on a litter until `litter_down` sets it on the ground (`RoyalLitter`). */
+  litter?: { tag: string; halt: { x: number; z: number } };
 }
 
 export interface MissionGrove {
@@ -619,6 +621,11 @@ export type TriggerEffect =
        * position instead); needs `formation`.
        */
       tactic?: WaveTactic;
+      /**
+       * Keep coming: a man left without orders marches on to the objective, and a broken wave rallies to
+       * attack again. For missions with the enemy AI's attacks off, where nobody else would order it.
+       */
+      press?: boolean;
     }
   | {
       type: 'reinforce';
@@ -958,6 +965,11 @@ export interface MissionDef {
     attacks?: boolean;
     /** Its men stay where they were posted: no recall to the base and no march on the player's buildings. */
     keepsPost?: boolean;
+    /**
+     * No AI at all: every enemy follows the script (waves with `press`, garrisons with `hold_works`). The side is
+     * still hostile and named; `active: false` is for a mission with no enemy.
+     */
+    scripted?: boolean;
     /** With `economy` on: what the enemy may build, train and research (omit a list for no limit). */
     roster?: AIRoster;
   };
