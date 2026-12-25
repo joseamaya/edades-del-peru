@@ -75,6 +75,7 @@ export const es = {
   'hud.objectives.archiveOther': 'Otros',
   'hud.objectives.alternative': 'o ',
   'hud.objectives.optionalSuffix': ' (opcional)',
+  'hud.act.closed': 'Termina el {act}',
   'hud.objective.banner.new': 'Nuevo objetivo',
   'hud.objective.banner.newMany': '{count} objetivos nuevos',
   'hud.objective.deadline': 'Quedan {seconds} s',

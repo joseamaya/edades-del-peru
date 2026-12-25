@@ -102,6 +102,13 @@ describe('campaign educational content', () => {
       'Acto III',
       'Acto IV',
     ]);
+    // Each takes leave of the act before it, in one line that says what it rests on.
+    const closings = acts.map((fx) => (fx.type === 'act' ? fx.closing : undefined));
+    expect(closings.map((c) => c?.act)).toEqual(['Acto I', 'Acto II', 'Acto III']);
+    for (const closing of closings) {
+      expect(closing!.text.length, closing!.act).toBeLessThanOrEqual(115);
+      expect(closing!.basis, closing!.act).toBeTruthy();
+    }
     const phases = caral.triggers.flatMap((t) =>
       t.effects.flatMap((fx) => (fx.type === 'site_phase' ? [fx.phase] : [])),
     );

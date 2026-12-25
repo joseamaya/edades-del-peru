@@ -1290,9 +1290,9 @@ export class Mission {
         this.triggerDialogue(fx.text, fx.duration ?? 5, fx.speaker);
         break;
       case 'act':
-        if (fx.pause) this.game.hud.showActCard(fx.kicker, fx.title, fx.text, fx.image);
+        if (fx.pause) this.game.hud.showActCard(fx.kicker, fx.title, fx.text, fx.image, fx.closing);
         else {
-          this.game.hud.showActPlaque(fx.kicker, fx.title);
+          this.game.hud.showActPlaque(fx.kicker, fx.title, fx.closing);
           this.triggerDialogue(fx.text, 5, fx.speaker);
         }
         break;

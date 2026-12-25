@@ -1072,6 +1072,11 @@ export const m1Caral: MissionDef = {
         {
           type: 'act',
           kicker: 'Acto II · Generaciones después',
+          closing: {
+            act: 'Acto I',
+            text: 'La Huaca de los Ídolos creció sobre sí misma, y bajo el piso nuevo quedaron las ofrendas de arcilla.',
+            basis: 'Áspero: figurillas de arcilla halladas bajo un piso (Feldman)',
+          },
           title: 'El valle de Supe',
           text: 'Han pasado generaciones. Aquí el río corre pocos meses al año, entre sauces y huarangos. Con canales, el valle da algodón, mates, zapallos y frijoles; el pescado sube desde la costa y el algodón baja hacia las redes.',
         },
@@ -1144,6 +1149,11 @@ export const m1Caral: MissionDef = {
         {
           type: 'act',
           kicker: 'Acto III · c. 2600 a.C.',
+          closing: {
+            act: 'Acto II',
+            text: 'El pescado subió al valle y el algodón bajó al mar: ni la costa ni el campo vivieron solos.',
+            basis: 'Intercambio entre Áspero y Caral (Shady; Zona Arqueológica Caral)',
+          },
           title: 'La gran obra',
           text: 'Con excedentes guardados, la comunidad dedica brazos a una obra que dura generaciones. En la terraza desértica, a salvo de las crecidas, se reserva el lugar de una gran pirámide. Antes hay que reunir piedra, madera, fibra y comida en el depósito comunal.',
         },
@@ -1304,6 +1314,11 @@ export const m1Caral: MissionDef = {
         {
           type: 'act',
           kicker: 'Acto IV · c. 1800 a.C.',
+          closing: {
+            act: 'Acto III',
+            text: 'Caral vivió casi mil años: casas rehechas una y otra vez, pirámides cada vez más altas y ninguna guerra conocida.',
+            basis: 'Caral, c. 3000–1800 a.C. (Shady; Zona Arqueológica Caral)',
+          },
           title: 'La crisis',
           pause: true,
           image: 'media/caral/intro-sequia.webp',

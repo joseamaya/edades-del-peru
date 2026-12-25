@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bannerSeconds, takeBanner, type BannerNotice } from '../src/ui/objectiveBanner';
+import { bannerSeconds, closeAct, takeBanner, type BannerNotice } from '../src/ui/objectiveBanner';
 
 const goal = (kind: BannerNotice['kind'], id: string): BannerNotice => ({ kind, id, title: id });
 const act = (title: string): BannerNotice => ({ kind: 'act', title, kicker: 'Acto III' });
@@ -29,6 +29,21 @@ describe('objective banner', () => {
     const isOpen = (id: string) => id !== 'gate';
     expect(takeBanner(queue, isOpen)).toEqual({ kind: 'new', goals: ['farm'] });
     expect(takeBanner(queue, isOpen)).toEqual({ kind: 'completed', goals: ['gate'] });
+  });
+
+  it('takes leave of an act in place of its waiting goals, all but the losses, and before the next act', () => {
+    const queue = [goal('completed', 'a'), goal('failed', 'x'), goal('new', 'old')];
+    closeAct(queue, { kind: 'close', title: 'Quedó la ofrenda', kicker: 'Termina el Acto I', basis: 'Feldman' });
+    queue.push(act('El valle'), goal('new', 'b'));
+    expect(takeBanner(queue, open)).toEqual({ kind: 'failed', goals: ['x'] });
+    const leave = takeBanner(queue, open)!;
+    expect(leave).toEqual({
+      kind: 'close',
+      act: { title: 'Quedó la ofrenda', kicker: 'Termina el Acto I', basis: 'Feldman' },
+      goals: [],
+    });
+    expect(bannerSeconds(leave)).toBeGreaterThan(3);
+    expect(takeBanner(queue, open)).toMatchObject({ kind: 'act', goals: ['b'] });
   });
 
   it('stays up longer for a list, within a limit', () => {
