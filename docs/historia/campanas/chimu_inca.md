@@ -60,7 +60,8 @@ Cinco actos sobre un mapa propio de 320 m con cuatro valles (Paramonga, Huarmey,
    Chan Chan. En Paramonga se levanta la fortaleza.
 
 **Inventado por el juego y declarado en su ficha**: la decisión sobre los cautivos y sus efectos (protegerlos: 8
-aliados se van y el Santa resiste con menos gente; entregarlos: siguen todos y el Santa resiste con más); el
+aliados se van y el Santa resiste con menos gente; entregarlos: siguen todos y el Santa resiste con más); las
+dos columnas que vuelven sobre Paramonga (Garcilaso habla de varios combates por la entrada, no de su forma); el
 ataque por el flanco y las dos vueltas del Santa; que el refuerzo llegue en el peor momento; la tropa formada para
 recibir al señor; que el jugador abra la acequia.
 
