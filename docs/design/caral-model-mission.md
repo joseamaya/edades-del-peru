@@ -397,6 +397,10 @@ Dialogue speaker labels must not say "Comandante" in this mission.
   Mayor back, buries its summit under a stone mound (`sealed_summit`), retires the fair tents
   (`ArchPlacement.until`) and stops the summit fire and the cooking smoke: the abandonment is visible
   instead of implied.
+- **Farewell**: the mission won, the camera goes over Áspero, the fields, the dwellings and the sealed Mayor
+  before the epilogue (`farewell` of the mission, `FarewellTour`). It frames the buildings the player really has,
+  counts them and skips a stop with none; the valley goes on under it, without fog or goal rings. The victory is
+  saved before it starts, and its button or Escape goes straight to the epilogue.
 - **Water**: the sea keeps its level all year; only the Supe (and any inland water) follows the seasons.
   `Water` masks the visual offset with the authored coastline (`caralHeightmap.ts`), so the Pacific neither
   floods nor dries with the river, and the fishing banks (always placed in the sea) keep their rings and nets

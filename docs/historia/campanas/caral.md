@@ -220,6 +220,7 @@ Estas afirmaciones deben presentarse como **interpretaciones**, no como hechos c
 | Madera del juego como «Madera y caña»: postes y caña brava de la quincha, y también la fibra vegetal de las shicras | Abstracción del recurso           |
 | Cañaverales de caña brava y carrizo en las orillas y totorales en la desembocadura, que se cortan como madera | Abstracción del recurso; las plantas y sus usos están documentados (monte ribereño, oconales) |
 | Cañaveral junto a Áspero, en la orilla cercana del Supe | Abstracción del juego: la caña brava ribereña está documentada; su lugar exacto, no |
+| Recorrido final de la cámara por Áspero, las chacras, las casas y la Pirámide Mayor         | Cultivos, casas rehechas sobre sus cuartos y pirámide cubierta de piedra: documentados (Shady; ZAC). El recorrido y su redacción son del juego |
 | Nombres de personas                                                                 | No documentado; no se inventan    |
 | Que la gente de Áspero fundara Caral (la misión empieza en Áspero sin nada en el valle) | Suposición del juego; Áspero es coetáneo y ninguna fuente afirma que fundara Caral |
 | Terraza de Caral Alto vacía hasta el acto III                                       | Abstracción del juego (secuencia de juego, no cronología) |

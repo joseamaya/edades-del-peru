@@ -293,6 +293,38 @@ export const m1Caral: MissionDef = {
   // Saves made before the v32 rework of acts III and IV are dropped (saveMigrations.ts), so no legacy phase rules.
   // In-engine recreations (scripts/capture_caral_intro.mjs), never historical photographs.
   epilogueImage: 'media/caral/intro-partida.webp',
+  farewell: [
+    {
+      pos: { dx: ASPERO_OPENING.x, dz: ASPERO_OPENING.z },
+      zoom: 62,
+      seconds: 4,
+      title: 'Áspero',
+      text: 'Aquí, junto al mar, tejiste redes, llenaste el depósito de pescado e hiciste crecer la Huaca de los Ídolos.',
+    },
+    {
+      pos: { ref: 'canal', dx: 0, dz: 0 },
+      raised: { kind: BuildingKind.FARM, radius: 60 },
+      zoom: 46,
+      seconds: 5,
+      title: 'Las chacras del valle',
+      text: 'Con el agua del Supe, estos campos dieron algodón, mates, zapallos y frijoles.',
+    },
+    {
+      pos: { dx: CARAL_HOUSE_ZONE.x, dz: CARAL_HOUSE_ZONE.z },
+      raised: { kind: BuildingKind.HOUSE, radius: CARAL_HOUSE_ZONE.rz + 12 },
+      zoom: 58,
+      seconds: 5,
+      title: 'Las casas de Caral',
+      text: 'Levantaste {count} casas para las familias que vinieron a la obra. Las rehicieron una y otra vez sobre sus propios cuartos.',
+    },
+    {
+      pos: { dx: CARAL_SITE_ANCHOR.x, dz: CARAL_SITE_ANCHOR.z },
+      zoom: 118,
+      seconds: 5,
+      title: 'La Pirámide Mayor',
+      text: 'La comunidad la cubrió de piedra antes de marcharse. Casi cuatro mil años después, sigue en pie.',
+    },
+  ],
   // Played as a letterboxed film (scripts/capture_cinema.mjs): Áspero at dawn, a map of the transect drawn
   // from this mission's own geometry (the base, the canal, the valley goal and the site), then the crew at
   // the Pyramid Mayor. There is no documented war, so the map has no enemy: only the way up the valley and

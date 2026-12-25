@@ -2,6 +2,8 @@ import type { MissionContext } from './MissionContext';
 import { unitSpacing, type Unit } from '../entities/Unit';
 import type { Building } from '../entities/Building';
 import {
+  FarewellShot,
+  FarewellStop,
   MissionDef,
   ObjectiveDef,
   ObjectiveKind,
@@ -248,6 +250,46 @@ export class Mission {
 
   private resolvePoint(p: MissionPoint): { x: number; z: number } {
     return this.game.resolveMissionPoint(p);
+  }
+
+  /**
+   * Where the camera must look to frame a point. The RTS camera looks at sea level, so a subject on an elevated
+   * site projects above the screen centre: aim `ground / tan(pitch)` short of it along the current yaw.
+   */
+  private framed(p: { x: number; z: number }): { x: number; z: number } {
+    const lift = (this.game.terrain?.getHeight(p.x, p.z) ?? 0) / Math.tan(CAMERA_PITCH);
+    const yaw = this.game.camera.getYaw();
+    return { x: p.x - Math.sin(yaw) * lift, z: p.z - Math.cos(yaw) * lift };
+  }
+
+  /** A farewell shot looks a little short of its subject, which stands clear of the words under it. */
+  private shotAt(p: { x: number; z: number }, stop: FarewellStop, text: string): FarewellShot {
+    const aim = this.framed(p);
+    const yaw = this.game.camera.getYaw();
+    const { zoom, seconds, title } = stop;
+    const short = zoom * 0.1;
+    return { x: aim.x + Math.sin(yaw) * short, z: aim.z + Math.cos(yaw) * short, zoom, seconds, title, text };
+  }
+
+  /** The farewell of a won mission, over what the player really raised. */
+  farewellShots(): FarewellShot[] {
+    return (this.def.farewell ?? []).flatMap((stop) => {
+      const at = this.resolvePoint(stop.pos);
+      const { raised, text } = stop;
+      if (!raised) return [this.shotAt(at, stop, text)];
+      const works = [...this.game.buildings.values()].filter(
+        (b) =>
+          b.owner === 0 &&
+          b.kind === raised.kind &&
+          b.constructionComplete &&
+          !b.dead &&
+          Math.hypot(b.pos.x - at.x, b.pos.z - at.z) <= raised.radius,
+      );
+      if (!works.length) return [];
+      const mean = (axis: 'x' | 'z') => works.reduce((sum, b) => sum + b.pos[axis], 0) / works.length;
+      const middle = { x: mean('x'), z: mean('z') };
+      return [this.shotAt(middle, stop, text.replace('{count}', String(works.length)))];
+    });
   }
 
   private objective(id: string): ObjectiveDef | undefined {
@@ -1352,20 +1394,10 @@ export class Mission {
         const p = this.resolvePoint(fx.pos);
         if (fx.zoom === undefined && fx.seconds === undefined) this.game.camera.focusOn(p.x, p.z);
         else {
-          // The RTS camera looks at sea level, so a subject on an elevated site projects above the screen
-          // centre. Aim `ground / tan(pitch)` short of it along the current yaw so the authored point is
-          // framed. `seconds` without `zoom` glides at the current framing.
-          const ground = this.game.terrain?.getHeight(p.x, p.z) ?? 0;
-          const lift = ground / Math.tan(CAMERA_PITCH);
-          const yaw = this.game.camera.getYaw();
+          // `seconds` without `zoom` glides at the current framing.
+          const aim = this.framed(p);
           const zoom = fx.zoom ?? this.game.camera.getZoom();
-          this.game.camera.flyTo(
-            p.x - Math.sin(yaw) * lift,
-            p.z - Math.cos(yaw) * lift,
-            zoom,
-            fx.seconds ?? 1.8,
-            false,
-          );
+          this.game.camera.flyTo(aim.x, aim.z, zoom, fx.seconds ?? 1.8, false);
         }
         if (fx.reveal) {
           // A narrated look at the valley/Inticancha: show it explored even before a unit walks there,
