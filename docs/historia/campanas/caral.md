@@ -191,9 +191,6 @@ Estas afirmaciones deben presentarse como **interpretaciones**, no como hechos c
 | Sismo, lluvias, arena y sequía seguidos, en pocos minutos                            | Procesos propuestos por Sandweiss et al. 2009 y Shady a lo largo de generaciones; el orden cerrado y el ritmo son abstracción del juego |
 | Llevar a las familias a Áspero o repartir la despensa en Caral                       | Elección inventada para el juego, con sus cantidades; el desplazamiento hacia la costa es interpretación |
 | Casas que se vacían una tras otra durante la sequía                                  | Abandono documentado; ritmo y orden son abstracción del juego |
-| Frase de cierre del acto I: la Huaca de los Ídolos crece sobre sí misma, con ofrendas de arcilla bajo el piso | Documentado (Feldman): crecimiento por fases y figurillas de arcilla sin cocer; la redacción es del juego |
-| Frase de cierre del acto II: el pescado sube al valle y el algodón baja al mar             | Intercambio documentado (Shady; ZAC); que ninguno viviera solo es interpretación de esa complementariedad |
-| Frase de cierre del acto III: casi mil años, casas rehechas, pirámides cada vez más altas y ninguna guerra conocida | Documentados la duración, las remodelaciones y las plataformas superpuestas; no hay guerra atestiguada |
 | Replanteo de las plazas con estacas y cordel                                        | No documentado; reconstrucción    |
 | Campamento de obra y cuadrilla de acarreadores                                      | Supuesto plausible                |
 | Caminos de aproximación desde el valle y Áspero hasta la terraza                    | Abstracción del juego; caminos documentados sin trazado |
@@ -223,6 +220,9 @@ Estas afirmaciones deben presentarse como **interpretaciones**, no como hechos c
 | Madera del juego como «Madera y caña»: postes y caña brava de la quincha, y también la fibra vegetal de las shicras | Abstracción del recurso           |
 | Cañaverales de caña brava y carrizo en las orillas y totorales en la desembocadura, que se cortan como madera | Abstracción del recurso; las plantas y sus usos están documentados (monte ribereño, oconales) |
 | Cañaveral junto a Áspero, en la orilla cercana del Supe | Abstracción del juego: la caña brava ribereña está documentada; su lugar exacto, no |
+| Frase de cierre del acto I: la Huaca de los Ídolos crece sobre sí misma, con ofrendas de arcilla bajo el piso | Documentado (Feldman): crecimiento por fases y figurillas de arcilla sin cocer; la redacción es del juego |
+| Frase de cierre del acto II: el pescado sube al valle y el algodón baja al mar             | Intercambio documentado (Shady; ZAC); que ninguno viviera solo es interpretación de esa complementariedad |
+| Frase de cierre del acto III: casi mil años, casas rehechas, pirámides cada vez más altas y ninguna guerra conocida | Documentados la duración, las remodelaciones y las plataformas superpuestas; no hay guerra atestiguada |
 | Nombres de personas                                                                 | No documentado; no se inventan    |
 | Que la gente de Áspero fundara Caral (la misión empieza en Áspero sin nada en el valle) | Suposición del juego; Áspero es coetáneo y ninguna fuente afirma que fundara Caral |
 | Terraza de Caral Alto vacía hasta el acto III                                       | Abstracción del juego (secuencia de juego, no cronología) |
