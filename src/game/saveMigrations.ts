@@ -355,6 +355,13 @@ const STEPS: Record<number, Step> = {
     if (settings?.missionId === 'm4_wari') return null;
     return { ...save, version: 52 };
   },
+  // v52 → v53 moves La Guerra del Norte to its own four valleys, with other acts: an m6 save would stand on ground
+  // that is no longer there.
+  52: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm6_chimu_inca') return null;
+    return { ...save, version: 53 };
+  },
 };
 
 export type MigrationResult =

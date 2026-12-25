@@ -98,7 +98,7 @@ export enum UnitKind {
   RECUAY_WARRIOR = 'recuay_warrior', // unique Recuay infantry
   WARI_GUARDIAN = 'wari_guardian', // unique Wari infantry
   CHANCA_WARRIOR = 'chanca_warrior', // unique Chanca infantry
-  CHIMU_FIXI = 'chimu_fixi', // unique Chimú infantry
+  CHIMU_FIXI = 'chimu_fixi', // unique Chimú infantry; the id is kept for saves, the unsourced word is not shown
   INCA_WARRIOR = 'inca_warrior', // unique Inca infantry
   INCA_SLINGER = 'inca_slinger', // unique Inca ranged (sling; not a firearm)
 

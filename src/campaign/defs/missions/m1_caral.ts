@@ -231,6 +231,8 @@ const CARAL_CITY: CityDef = {
         model: { type: 'house_caral_platform', scale: 1 },
       },
     ],
+    // Each stage goes up on the same spot, over the rooms it replaces: that is documented, the works' pace is not.
+    builders: CARAL_PEOPLE,
     // The canal reaches the half of the residential sector that looks at the valley, not the one by the pyramids.
     waterReach: 46,
     workshopReach: 34,

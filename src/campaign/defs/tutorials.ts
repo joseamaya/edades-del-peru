@@ -532,7 +532,7 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
     ],
   },
-  // Heroes, winning a siege by cutting the water, and holding for a surrender.
+  // Heroes, a choice made on the ground, and one army split between two fords.
   m6_chimu_inca: {
     advisor: { name: 'Túpac Yupanqui', portrait: 'tupac_yupanqui' },
     steps: [
@@ -542,17 +542,22 @@ export const TUTORIALS: Record<string, TutorialDef> = {
         check: { type: 'selectUnit', unitKind: UnitKind.INCA_WARRIOR },
       },
       {
-        id: 'canal',
-        text: 'Los campos de Chan Chan viven del riego. Lleva piedra a la bocatoma, deja obreros en el dique hasta que lo levanten, y luego abre la ficha del canal y cierra la compuerta. Un asedio puede ganarse sin asaltar los muros.',
-        highlight: `[data-tutorial="${tutorialTarget.canal('gate')}"]`,
-        gateObjective: 'a2_piedra',
-        check: { type: 'objectiveCompleted', objectiveId: 'obj_canal' },
+        id: 'entrada',
+        text: 'La entrada se gana peleando y se conserva: lleva a Túpac Yupanqui y a siete más al círculo y quédate hasta que no queden enemigos cerca. Los honderos rinden más detrás de los guerreros.',
+        gateObjective: 'a1_entrada',
+        check: { type: 'objectiveCompleted', objectiveId: 'a1_entrada' },
       },
       {
-        id: 'rendicion',
-        text: 'La rendición se recibe, no se arranca: deja al menos cuatro unidades dentro del círculo de Chan Chan y mantenlas hasta que el contador llegue al final.',
-        gateObjective: 'obj_rendicion',
-        check: { type: 'objectiveCompleted', objectiveId: 'obj_rendicion' },
+        id: 'cautivos',
+        text: 'Decides caminando: Túpac Yupanqui junto a los cautivos los protege; Túpac Yupanqui en el campamento de los aliados deja que se los lleven. El panel dice qué cambia con cada camino.',
+        gateObjective: 'a2_libres',
+        check: { type: 'objectiveGroupCompleted', group: 'cautivos' },
+      },
+      {
+        id: 'santa',
+        text: 'En el Santa atacan por dos vados. Parte tu ejército: selecciona un grupo y pulsa Ctrl + 1, otro con Ctrl + 2, y recupéralos con 1 y 2. Entre ataque y ataque, tres obreros en el campamento curan a la tropa.',
+        gateObjective: 'a3_frente',
+        check: { type: 'objectiveCompleted', objectiveId: 'a3_vuelta2' },
       },
     ],
   },

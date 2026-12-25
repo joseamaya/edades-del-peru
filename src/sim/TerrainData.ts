@@ -1,5 +1,5 @@
 import { generateHeightField, CANAL_WIDTH_CELLS } from './heightField';
-import { clamp, distanceToPolyline, lerp, terrainSlope } from '../util/math';
+import { clamp, distanceToRiver, lerp, terrainSlope } from '../util/math';
 import type { HistoricalMapProfile } from '../model/defs/profiles';
 import type { TerrainLayout } from '../model/defs/terrainLayout';
 import {
@@ -135,7 +135,7 @@ export class TerrainData {
   isRiver(wx: number, wz: number): boolean {
     const river = this.river;
     if (!river || !this.isWater(wx, wz)) return false;
-    return distanceToPolyline(wx, wz, river.path) <= river.halfWidth;
+    return distanceToRiver(wx, wz, river) <= river.halfWidth;
   }
 
   /** Water west of the authored coastline; without an authored coast every water cell is sea. */

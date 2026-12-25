@@ -9,7 +9,7 @@ import {
   MOCHE_HUACA_SOL_ANCHOR,
   MOCHE_LUNA_WORKS,
   MOCHE_URBAN_CORE,
-} from '../../../model/defs/mocheChimuCity';
+} from '../../../model/defs/mocheCity';
 
 // The Moche valley reads west to east: the sea and the fishing hamlet, the irrigated fan and the
 // community, the huacas terrace at the foot of Cerro Blanco, and the sierra route in the south-east.

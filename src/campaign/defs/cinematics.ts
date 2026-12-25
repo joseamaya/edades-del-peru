@@ -133,8 +133,8 @@ export const INCA_PROLOGUE: CinematicBeat[] = [
   },
   {
     kicker: 'COSTA NORTE · c. 1460–1470',
-    title: 'El agua como arma',
-    text: 'Túpac Yupanqui avanza sobre el Reino Chimú. Según algunas versiones, cortar el canal que riega los campos de Chan Chan dobló a la ciudad: sin cosechas, no podía sostener un asedio.',
+    title: 'Los valles del norte',
+    text: 'Túpac Yupanqui sube por la costa contra el reino de Chimor. Valle a valle, la guerra es tan dura que el príncipe pide veinte mil hombres más al Cusco.',
     seconds: 7,
     source: 'docs/historia/campanas/chimu_inca.md',
   },

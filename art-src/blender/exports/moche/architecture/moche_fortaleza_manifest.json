@@ -1,12 +1,12 @@
 {
-  "asset_id": "moche_dam",
+  "asset_id": "moche_fortaleza",
   "source_scene": "scenes/moche_architecture_kit.blend",
   "script": "scripts/blender/build_moche_architecture_kit.py",
   "scale": 1.0,
   "up": "Y",
   "front": "+Z",
   "pivot": "footprint centre at ground level",
-  "collision": "mocheCityBlockers / chimuCityBlockers in src/model/defs/mocheChimuCity.ts",
+  "collision": "mocheCityBlockers in src/model/defs/mocheCity.ts, chimuCityBlockers in src/model/defs/chimuCity.ts",
   "confidence": "inferred",
   "sources": [
     "docs/historia/arquitectura.md",
@@ -19,68 +19,67 @@
   ],
   "license": "project-owned procedural geometry (no third-party asset)",
   "budget": {
-    "LOD0": 5000,
-    "LOD1": 1500
+    "LOD0": 8000,
+    "LOD1": 2400
   },
   "reviewed": false,
   "lods": {
     "LOD0": {
-      "triangles": 320,
+      "triangles": 800,
       "draw_calls": 4,
       "materials": [
-        "MAT-Arch_MocheAdobeDark",
-        "MAT-Arch_MocheCane",
+        "MAT-Arch_MocheAdobe",
         "MAT-Arch_MocheEarth",
-        "MAT-Arch_MocheWood"
+        "MAT-Arch_MocheOchre",
+        "MAT-Arch_MochePlaster"
       ],
       "bounds": {
         "min": [
-          -3.5,
-          -1.7,
+          -12.3,
+          -10.6,
           0.0
         ],
         "max": [
-          3.5,
-          1.7,
-          2.0
+          12.3,
+          9.6,
+          9.08
         ],
         "size": [
-          7.0,
-          3.4,
-          2.0
+          24.6,
+          20.2,
+          9.08
         ]
       },
-      "file": "moche_dam_lod0.glb",
-      "bytes": 31496
+      "file": "moche_fortaleza_lod0.glb",
+      "bytes": 66852
     },
     "LOD1": {
-      "triangles": 122,
-      "draw_calls": 4,
+      "triangles": 390,
+      "draw_calls": 3,
       "materials": [
-        "MAT-Arch_MocheAdobeDark",
-        "MAT-Arch_MocheCane",
+        "MAT-Arch_MocheAdobe",
         "MAT-Arch_MocheEarth",
-        "MAT-Arch_MocheWood"
+        "MAT-Arch_MochePlaster"
       ],
       "bounds": {
         "min": [
-          -3.5,
-          -1.7,
+          -12.3,
+          -10.6,
           0.0
         ],
         "max": [
-          3.5,
-          1.7,
-          2.0
+          12.3,
+          9.6,
+          9.08
         ],
         "size": [
-          7.0,
-          3.4,
-          2.0
+          24.6,
+          20.2,
+          9.08
         ]
       },
-      "file": "moche_dam_lod1.glb",
-      "bytes": 15092
+      "file": "moche_fortaleza_lod1.glb",
+      "bytes": 34720
     }
   }
 }

@@ -35,46 +35,59 @@
   _Historia anónima de Trujillo_, 1604) y le sucede Chumuncaur; orfebres chimúes son trasladados al Cusco
   (Cieza, cap. LVIII). El territorio chimú queda bajo el Tahuantinsuyo. La revuelta de Querrotumi de 1475 es
   tradición de fuente tardía.
-- **Mapa**: `costa` con canal y Chan Chan.
-- **En el juego**: el canal arranca abierto y su compuerta solo responde cuando el dique está en pie (field
-  card `chimu_canal`). Cuatro actos: I tomar **Paramonga**, en el borde sur del mapa; II llevar 150 de piedra
-  a la toma del canal, levantar un dique en un turno de trabajo, cerrar la compuerta y sostener el dique
-  contra la columna que sale de la ciudad; III marchar a la ciudadela y sostener la capitulación, que es una
-  tregua; IV llevar 200 de plata al conjunto (los orfebres que van al Cusco), trazar y levantar un **centro
-  administrativo inca** junto a la ciudad conquistada. El mapa comprime los ~400 km de costa entre Paramonga y
-  el valle de Moche, y lo declara en la intro y en el acto II. El contraataque chimú sale del lado de la
-  ciudad y ya no se atribuye a Querrotumi. Cerrar el agua no termina la misión. Chan Chan se representa con
-  el centro enemigo, un compuesto de adobe y una ciudadela con muro perimetral de una sola entrada y
-  depósitos; la geometría del canal, el dique y el centro inca son visual-only. La línea a distancia inca es
-  de **honderos** (`INCA_SLINGER`); no se añaden arqueros ni mercado, y el arsenal se etiqueta «Casa de
-  armas».
-- **El centro inca**: tras la conquista, el Tahuantinsuyo gobernó la costa norte desde centros
-  administrativos nuevos o reformados, como **Farfán** en el valle de Jequetepeque, donde un recinto de
-  estilo chimú recibió arquitectura y funciones incas (Mackey 2010). El centro del juego (kallanka, ushnu y
-  recinto de adobe) es una composición inferida de esos rasgos, no la reconstrucción de un sitio concreto, y
-  se coloca junto a Chan Chan por compresión del mapa.
-- **Pendiente**: en la realidad los canales de Chan Chan salen del río Moche, al este y sureste de la
-  ciudad. En el mapa el canal queda al suroeste de Chan Chan, sobre el corredor tallado en
-  `scripts/build_chimu_heightmap.py`; moverlo exige regenerar el heightmap.
+- **El relato de Garcilaso que sigue la misión** (lib. VI, caps. XXXII–XXXIII): treinta mil hombres al mando del
+  príncipe; en Parmunca, embajada, respuesta del señor de Chimu (morirá con las armas en la mano y no quiere
+  dioses nuevos) y combates con muchos muertos de ambas partes por la entrada del valle y el sitio del
+  campamento; petición de veinte mil hombres más; los yungas de Cuismancu y Chuquimancu pelean con más saña por
+  su vieja enemistad con Chimu, que les hacía guerra para tomar esclavos; Huallmi; Santa, la gente más belicosa;
+  el señor de Chimu llama a los hombres de sus otros valles; llega el refuerzo y los suyos pierden el ánimo;
+  parientes y capitanes lo convencen; se postra, dos capitanes lo levantan y el príncipe lo confirma en su
+  señorío, le regala ropa, manda retirar los ídolos de peces y animales, sacar nuevas acequias y levantar en
+  Parmunca una fortaleza como trofeo.
+- **El jefe**: Garcilaso lo llama «príncipe Inca Yupanqui»; Cieza y Sarmiento ponen en la costa norte a **Túpac
+  Yupanqui**. El juego usa Túpac Yupanqui y lo dice en la introducción.
+- **La muralla del Santa** no se presenta como defensa chimú: Proulx la relaciona con el Horizonte Medio.
+
+## En el juego
+
+Cinco actos sobre un mapa propio de 320 m con cuatro valles (Paramonga, Huarmey, Santa y Chimu), de sur a norte:
+
+1. **Paramonga**: embajada, primer choque en el vado, toma de la entrada y dos columnas que quieren recobrarla.
+2. **Huarmey**: Cuismancu y Chuquimancu se suman; persecución y decisión sobre los cautivos.
+3. **El Santa**: ataque por dos vados y dos vueltas al combate; los obreros sostienen el campamento.
+4. **Valle de Chimu**: la hueste de todos los valles, la llegada del refuerzo y el contraataque.
+5. **La rendición**: Minchancaman llega en litera y se postra; el jugador abre una acequia nueva. No hay asalto a
+   Chan Chan. En Paramonga se levanta la fortaleza.
+
+**Inventado por el juego y declarado en su ficha**: la decisión sobre los cautivos y sus efectos (protegerlos: 8
+aliados se van y el Santa resiste con menos gente; entregarlos: siguen todos y el Santa resiste con más); las
+dos columnas que vuelven sobre Paramonga (Garcilaso habla de varios combates por la entrada, no de su forma); el
+ataque por el flanco y las dos vueltas del Santa; que el refuerzo llegue en el peor momento; la tropa formada para
+recibir al señor; que el jugador abra la acequia.
+
+**Inferido**: la ropa de los yungas aliados (algodón crudo con ocre), el dibujo de la litera y de su respaldo, y
+las medidas de la fortaleza. Cieza sí cuenta que los señores de estos valles iban en andas.
+
+**Retirado en diciembre de 2026**: el corte del canal como mecánica (queda solo en la ficha de las acequias, como
+tradición sin confirmar), el centro administrativo inca, y el nombre «fixi» para el guerrero chimú, sin fuente.
 
 ## Certeza
 
-| Afirmación                                                          | Certeza                                                                               | Base                                                       |
-| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| La campaña inca contra Chimor                                       | Documentado por las crónicas                                                          | Cieza cap. LVIII; Sarmiento caps. XXXVIII, XLIV; Garcilaso |
-| El avance de sur a norte por Paramonga, Huarmey y el Santa          | Una de tres versiones (Garcilaso)                                                     | Garcilaso, lib. VI                                         |
-| El corte del canal                                                  | Tradición tardía, no confirmada en Cieza ni Sarmiento; trazado y compuerta abstraídos | es.wikipedia sin cita; Moseley y Day 1982                  |
-| El canal abastecía de agua potable a la ciudad                      | Incorrecto: la ciudad bebía de pozos; los canales regaban                             | Moseley y Day 1982; Ortloff et al. 1982                    |
-| La capitulación de Chan Chan y el traslado de Minchancaman al Cusco | Documentado                                                                           | Rowe 1948; Cieza cap. LVIII                                |
-| Querrotumi, su papel en Paramonga y la revuelta de 1475             | Tradición, fuente tardía                                                              | Calancha 1638                                              |
-| Fecha c. 1460–1470                                                  | Cronología tradicional                                                                | Rowe 1948; Ogburn 2012                                     |
-| Paramonga a la distancia del mapa                                   | Abstracción (son ~400 km)                                                             | Este dossier                                               |
-| El trazado exacto del canal y la compuerta                          | Abstracción jugable                                                                   | Este dossier y `docs/design/chimu-model-mission.md`        |
-| Los actos, la rendición de 30 s y la toma opcional del centro       | Abstracción jugable                                                                   | Este dossier                                               |
-| El dique de tierra y piedra en la toma del canal                    | Abstracción jugable: convierte el corte en una tarea; no es una estructura registrada | Este dossier                                               |
-| El traslado de orfebres chimúes al Cusco                            | Documentado                                                                           | Cieza cap. LVIII                                           |
-| Centros administrativos incas en la costa norte (p. ej. Farfán)     | Documentado por la arqueología                                                        | Mackey 2010                                                |
-| El centro inca junto a Chan Chan, su forma y su construcción        | Inferido: composición de rasgos incas, ubicada por compresión del mapa                | Este dossier y `docs/design/chimu-model-mission.md`        |
+| Afirmación                                                       | Certeza                                                          | Base                                                       |
+| ---------------------------------------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------- |
+| La campaña inca contra Chimor                                    | Documentado por las crónicas                                     | Cieza cap. LVIII; Sarmiento caps. XXXVIII, XLIV; Garcilaso |
+| El avance de sur a norte por Paramonga, Huarmey y el Santa       | Una de tres versiones (Garcilaso)                                | Garcilaso, lib. VI, caps. XXXII–XXXIII                     |
+| Los dos señores yungas aliados y su enemistad con Chimu          | Relato de Garcilaso                                              | Garcilaso, lib. VI, cap. XXXII                             |
+| Una batalla que los incas casi pierden en el valle de Chimu      | Relato de Cieza                                                  | Cieza cap. LVIII                                           |
+| La rendición, el perdón, las acequias y la fortaleza-trofeo      | Relato de Garcilaso; Cieza coincide en el perdón y la fortaleza  | Garcilaso VI.33; Cieza cap. LVIII                          |
+| Minchancaman llevado al Cusco                                    | Otra versión, contraria al perdón de Garcilaso                   | Rowe 1948, sobre la Historia anónima de Trujillo           |
+| El traslado de orfebres chimúes al Cusco                         | Documentado                                                      | Cieza cap. LVIII                                           |
+| El corte del canal                                               | Tradición tardía, no confirmada en Garcilaso, Cieza ni Sarmiento | es.wikipedia sin cita; Moseley y Day 1982                  |
+| El canal abastecía de agua potable a la ciudad                   | Incorrecto: la ciudad bebía de pozos; los canales regaban        | Moseley y Day 1982; Ortloff et al. 1982                    |
+| La autoría inca y la función de Paramonga                        | En debate                                                        | Garcilaso VI.33; Cieza; arqueología                        |
+| Querrotumi y la revuelta de 1475                                 | Tradición, fuente tardía                                         | Calancha 1638                                              |
+| Fecha c. 1460–1470                                               | Cronología tradicional                                           | Rowe 1948; Ogburn 2012                                     |
+| Las distancias, las cifras de tropa y el trazado de las acequias | Abstracción jugable                                              | Este dossier y `docs/design/chimu-model-mission.md`        |
 
 ## Fuentes
 
@@ -82,11 +95,11 @@
   https://www.gutenberg.org/ebooks/48785
 - Sarmiento de Gamboa, P. _Historia de los Incas_ (1572), caps. XXXVIII y XLIV. Trad. Markham, 1907:
   https://www.gutenberg.org/ebooks/20218
-- Garcilaso de la Vega, I. _Comentarios reales_ (1609), lib. VI.
+- Garcilaso de la Vega, I. _Comentarios reales_ (1609), lib. VI, caps. XXXII–XXXIII:
+  https://museogarcilaso.culturacusco.gob.pe/mediaelement/pdf/3-ComentariosReales.pdf
+- Proulx, D. A., sobre la muralla del Santa: https://people.umass.edu/proulx/online_pubs/Cross_and_Roosevelt.pdf
 - Calancha, A. de la (1638). _Corónica moralizada del orden de San Agustín en el Perú_.
 - Rowe, J. H. (1948). «The Kingdom of Chimor». _Acta Americana_ 6: 26–59.
-- Mackey, C. J. (2010). «The Socioeconomic and Ideological Transformation of Farfán under Inka Rule». En
-  M. Malpass y S. Alconini (eds.), _Distant Provinces in the Inka Empire_. Univ. of Iowa Press.
 - Moseley, M. E. y Day, K. C. (eds.) (1982). _Chan Chan: Andean Desert City_. Univ. of New Mexico Press.
 - Ortloff, C., Moseley, M. y Feldman, R. (1982). «Hydraulic Engineering Aspects of the Chimu Chicama-Moche
   Intervalley Canal». _American Antiquity_ 47(3): 572–595. https://doi.org/10.2307/280236

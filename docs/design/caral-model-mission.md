@@ -106,6 +106,10 @@ separate missions.
 - A dwelling grows through three stages, each its own model: cane-and-mud room, plastered and painted rooms
   (needs the sacred-fire altar near), and a compound on a stone platform (needs cotton cloth and the store's
   stone). The families per house (1, 2, 3) are a game figure.
+- An improving dwelling is **rebuilt before the player's eyes** (`HomeWorks`, `CityHomesDef.builders`): the old walls
+  come down into a fill of stone and earth and the new house rises over it, in 18 s of game time. The level counts
+  from the start, a load finds the house finished, at most three houses are rebuilt in view at once (any
+  other just changes) and two of them show people at work (each figure is a skinned rig). Falling back a stage shows no works.
 - Two workshops open with `a3_bienes`: cotton cloth, which the houses use, and beads.
 - Goals: `a3_viviendas`, `a3_familias` (20 families at wellbeing 60), `a3_bienes` and `a3_conjuntos` (three
   compounds on a stone platform) before the prosperity beat.

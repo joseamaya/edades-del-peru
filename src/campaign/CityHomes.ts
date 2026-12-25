@@ -3,6 +3,7 @@ import type { Building } from '../entities/Building';
 import type { ModelSpec } from '../model/defs/units';
 import { distance2D } from '../util/math';
 import type { MissionContext } from './MissionContext';
+import type { RigVariant } from '../model/defs/modelAssets';
 import type { MissionPoint } from './types';
 
 /** What a dwelling needs around it, or inside it, to reach and keep a level. */
@@ -30,6 +31,8 @@ export interface CityHomesDef {
   levels: readonly HomeLevelDef[];
   /** A dwelling its families left; without it, it keeps the plainest level's model. */
   emptyModel?: ModelSpec;
+  /** Who is seen rebuilding a dwelling over its old rooms when it improves; without it, the new model just appears. */
+  builders?: readonly RigVariant[];
   /** Metres to an open canal, and to a workshop, that count as near. Without the first, the canal gives no water. */
   waterReach?: number;
   workshopReach: number;
@@ -302,13 +305,13 @@ export class CityHomes {
     const level = home.level + step;
     const first = step > 0 && ![...this.homes.values()].some((other) => other.level >= level);
     Object.assign(home, { level, growth: 0, lapse: 0 });
-    this.dress(b, level);
+    this.dress(b, level, step > 0 ? this.def.builders : undefined);
     this.changed(this.def.levels[level], step > 0, first);
   }
 
-  private dress(b: Building, level: number): void {
+  private dress(b: Building, level: number, builders?: readonly RigVariant[]): void {
     const { levels, emptyModel } = this.def;
-    this.game.dressBuilding?.(b.id, (this.isEmpty(b.id) && emptyModel) || levels[level].model);
+    this.game.dressBuilding?.(b.id, (this.isEmpty(b.id) && emptyModel) || levels[level].model, builders);
   }
 
   toSave(): HomeSave[] {

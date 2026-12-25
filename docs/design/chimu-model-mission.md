@@ -8,112 +8,67 @@ references them.
 
 ## The historical problem
 
-After the Collao and the highlands up to Cajamarca (and, in Garcilaso, the central coast), the Inca state
-still lacked the north coast, held by Chimor under Minchancaman. The mission follows **Garcilaso's version**:
-a south-to-north advance by Paramonga, Huarmey and the Santa valley (Cieza brings Túpac down the coast from
-Túmbez; Sarmiento has Cápac Yupanqui strike first at Cajamarca). The **canal cut is a late tradition**, not in
-Cieza or Sarmiento; Chan Chan drank from wells and its canals watered fields, so the gate threatens harvests,
-not drinking water. Minchancaman was taken to Cusco. Querrotumi appears only in Calancha (1638). The
-mission's mechanic is water as power: advance, raise a bank across the intake, close the gate, hold the bank
-against the city's answer, receive the surrender, and then build the Inca order on the conquered coast.
+The mission follows **Garcilaso** (_Comentarios reales_, VI, 32–33): a long war up four valleys, from Paramonga to
+the valley of Chimu, won in the field and closed by a surrender. The first version of the mission turned on
+cutting the canal of Chan Chan, a late tradition that neither Garcilaso, Cieza nor Sarmiento tells; it was
+rewritten in December 2026 after comparing the Inca missions with the pace of a modern RTS.
 
 ## Acts
 
-| Act                   | Place           | Player action                                                                                             | Historical idea                                                      |
-| --------------------- | --------------- | --------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| I · Paramonga         | North coast     | Advance to Paramonga and keep Túpac Yupanqui alive                                                        | The first clash and the curaca reinforcements open the campaign      |
-| II · El canal         | Chan Chan canal | Carry 150 stone to the intake, work a 25 s turn to raise the bank, close the gate, hold the bank for 60 s | Water is the city's lifeline and the campaign's lever                |
-| III · La capitulación | Chan Chan       | March to the ciudadela and hold the surrender for 30 s                                                    | The desert capital capitulates into a truce                          |
-| IV · La costa inca    | The Inca centre | Bring 200 silver to the compound, mark the centre, carry 200 stone, work a 35 s turn                      | The goldsmiths go to Cusco; an Inca centre rules the conquered coast |
+| Act                    | Ground                | Player action                                                                                     | Source                                                    |
+| ---------------------- | --------------------- | ------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| I · Paramonga          | First ford and valley | Beat the first charge, win the entrance and hold it against two columns                           | Garcilaso: a hard fight for the entrance and the camp     |
+| II · Huarmey           | Second valley         | Pursue with two allied yunga bodies; decide about the captives by walking the prince to one place | The allies' old enmity; the decision is ours              |
+| III · El Santa         | Third valley          | Hold two fords, then two returns; feed the army with the workers                                  | The most warlike people; the flank and returns are ours   |
+| IV · El valle de Chimu | Fourth valley         | Hold against 50 men in three hosts until the relief from Cusco, then break the lord's own 18      | The call to all valleys; Cieza's near defeat              |
+| V · La rendición       | Before Chan Chan      | Form the troops, receive the lord on his litter, open the new acequia                             | The prostration, the new acequias and the trophy fortress |
 
-Act II's goals are hidden until the previous one completes (`requires` + trigger `activate`), so the canal
-gate (`layout.canal.lockedUntilObjective: 'obj_canal'`) only answers once the bank stands. Closing it sends a
-column of six warriors and three honderos from the city side at the intake (`t_wave_1`), and the bank must be
-held with at least four units and the ground cleared (`a2_defensa`, `clearEnemies`). The surrender
-(`t_rendicion`) is a `truce`: Chan Chan joins the Inca side and Act IV is built in peace. Victory is the
-finished centre; the optional inspection of the compound, the centre and the canal adds Codex depth.
-
-Optional: take Chan Chan's centre if it resists, or inspect the three heritage places in Act IV. The epilogue narrates
-Minchancaman's transfer; Querrotumi's 1475 revolt is marked as Calancha's late tradition.
+- Every wave is made of real units with a `tag`; the beaten men seen running to Huarmey are the ones who fight there.
+- The captives are people of the scene (`CHIMU_CREWS.captives`), never units.
+- `t_apuro` brings the relief early if the prince falls below 45 % health.
+- `enemy.scripted` leaves Chimor without an AI (it turned the waves on the camp), so they carry `press: true`: a man
+  left without orders marches on, and a broken wave rallies to come back until too few are left.
+- `unlessAny` tells the two answers apart. `requiresAll` cannot: a goal of a `group` counts as met by its sibling.
+- There is no assault on Chan Chan: the war is won in the field.
 
 ## Map
 
-A 256 m transect generated by [`scripts/build_chimu_heightmap.py`](../../scripts/build_chimu_heightmap.py),
-sampling the former 192 m composition 4/3 larger:
-
-- **Pacific shore and the Inca camp** (west), the irrigated valley and the canal corridor.
-- **Paramonga and the Chimú approach** (centre-east), with the enemy camp and the adobe compound.
-- **Chan Chan** (east): the authored `chimu_site`, the capital in the desert.
-- **Dunes, ridges and the canal** frame the coastal transect.
-
-Painted ground uses `CHIMU_GROUND` (beach sand, valley grass, terrace dirt, foothills rock) sampled at
-128 × 128 over 256 m. The worker crosses in ≈2:22 (`unitSpeedScale: 0.75`), inside the model-mission band.
-The horizontal composition scales 4/3 (start offsets, wave centres and radii, canal length and gate radius,
-and Paramonga as its own point on the map's south edge (world 150, 200: the fortress is ~400 km south of Chan
-Chan, a compressed march), plus the counterattack's city-side entry point,
-site proxies and corridor included). The heightfield keeps the 192 m vertical amplitude, so slopes read
-gentler. The kit pieces are placed in world metres on the flat Chimú terrace. Both are presentation
-trade-offs, not a survey.
+[`scripts/build_chimu_heightmap.py`](../../scripts/build_chimu_heightmap.py) builds the 320 m field natively. World
+metres, x east, z south; named points in [`chimuSite.ts`](../../src/model/defs/chimuSite.ts). Four rivers cross it
+(`river.tributaries`), each with a road ford at x≈130 and another upstream at x≈214. `unitSpeedScale` is 0.9, so a
+worker crosses in the model-mission band. The crops are `field` patches of `MissionLayout.hazards`
+(`FieldCrops.ts`): they stand on the painted plots, and the new land's grow with the `acequia_crop` event.
 
 ## Site
 
-`chimu_site` (anchor `(190.4, 86.7)`, camera height 73.3) draws the compound from the shared Moche kit
-([`moche-chimu-sites.md`](./moche-chimu-sites.md)); its heritage proxies, blockers and corridor follow the same
-layout. The city itself is not built by the player — Chan Chan is a living capital — but the site now moves
-through four phases (`CHIMU_PHASE_PLAN`), set by the mission's `site_phase` triggers:
+[`chimuCity.ts`](../../src/model/defs/chimuCity.ts): three walled ciudadelas with a single north doorway each,
+quarters outside the walls, a village in every valley, and the fortress of Paramonga.
 
-| Phase        | Set by                 | What stands                                                                                                      |
-| ------------ | ---------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `chimor`     | start                  | The compound, the ciudadela wall with its single north doorway and two depósitos, the crew's heaps at the intake |
-| `dam`        | `a2_dique` (work turn) | The heaps give way to the bank across the canal (`moche_dam`)                                                    |
-| `inca_works` | `a4_trazo`             | The Inca centre's footings and scaffolds on the level strip west of the city (`inca_tambo_works`)                |
-| `inca_admin` | `a4_obra` (work turn)  | The finished centre: kallanka, ushnu and enclosure (`inca_tambo`), with its officials                            |
+| Phase                 | Set by              | What changes                                               |
+| --------------------- | ------------------- | ---------------------------------------------------------- |
+| `chimor`              | start               | Townspeople and farmers at work                            |
+| `cautivos`            | Huarmey taken       | Its people held by the river                               |
+| `llevados` / `libres` | the player's choice | They are gone, or back in their village                    |
+| `valles`              | Act IV              | Nobody works the land: the men have been called up         |
+| `rendicion`           | Act V               | Crews at the new acequia                                   |
+| `fortaleza`           | the acequia is open | The fortress of Paramonga stands on its hill (`fortaleza`) |
 
-The crews (`CHIMU_CREWS`) follow the phases: Chimú townspeople at the heaps and the bank, Inca masons at the
-works, officials at the finished centre. The centre gets its own heritage proxy (`chimu_tambo`, since
-`inca_works`) so Act IV's stone is delivered at its doorway (`CHIMU_TAMBO_GATE`). Objectives that follow a
-phase change carry `afterPhase`, so an old save is repaired to the right phase. `tests/chimu-inca.test.ts`
-keeps the intake, the centre doorway and the ciudadela doorway reachable in every phase.
+## Characters
+
+- Túpac Yupanqui, Cuismancu, Chuquimancu and Minchancaman are commanders with their own dress.
+- The allied bodies wear the mission-side culture `yungas` (`MISSION_TAG_CULTURE`), apart from the Inca's.
+- `RoyalLitter.ts` carries Minchancaman with four bearers (`MissionLayout.litter`). `litter_down` sets it on the
+  ground and `homage` bows him before the prince (`courtPose.ts`). Both are saved events, so a loaded match agrees.
 
 ## Economy and units
 
-- Inca workers, warriors and honderos; the Chimú side fields warriors and honderos. No archers, no market
-  and no Spanish techs: the Inca line is `UnitKind.INCA_SLINGER`; the legacy `MUSKETEER` remains the
-  Chimú slinger, not a firearm.
-- The canal gate is Act II's mechanic (`canal_closed`, heritage `chimu_canal`); the water is an abstraction
-  of the documented cut, not a reconstructed canal trace. The bank is the game's way of making the cut a
-  task: a sedimentation-and-earth dam at the intake, inferred, not a recorded structure.
-- Deliveries go through the field card «Entregar materiales» (a worker inside the radius); the work turns are
-  worker holds that consume 1.5 food/s. The army brings two extra workers; stone and silver come from the
-  valley nodes (start: 1000 food, 700 wood, 120 silver, 60 stone).
-- Chan Chan keeps its centre and houses — the capital is not a camp — but it does not run the generic
-  economy: `enemy.economy: false` and `start.enemyOpeningUnits: false` remove the peasant crew, sawmill and
-  mill. `enemy.attacks: false` keeps the authored counterattack on its authored target instead of letting
-  the AI re-issue it at a building of its choosing, and leaves the token watch on its post (it still presses
-  enemies within 20 m); the opening before the Paramonga column is deliberately quiet. Closing the gate
-  sends the authored column at the bank. The watch is outside the 24 m
-  surrender circle, so
-  the optional «take Chan Chan if it resists» is a fight and the capital is not empty, and the other pressure
-  is the column that answers the cut. The surrender opens Act IV; the finished Inca centre is the victory.
-- The narrator is **Túpac Yupanqui**, a documented commander.
+Workers, warriors and honderos; no archers, market or Spanish techs. `enemy.economy` and `enemy.attacks` are off:
+the lord of Chimu fights with the hosts the script calls up.
 
 ## Opening and closing
 
-- Cinema intro (`introStyle: 'cinema'`, as the Tarapacá pilot): the Chan Chan enclosures on the coast
-  (`cine-costa`, push-in); a campaign map with the advance from `CHIMU_CAMP` to `CHIMU_PARAMONGA_WORLD`, the
-  canal and the Chimú answer from the city side towards the intake; the Inca vanguard leaving the camp with the
-  canal ahead (`cine-vanguardia`, pan). It states the campaign, not the capitulation. Regenerate with
-  `node scripts/capture_cinema.mjs --mission=m6_chimu_inca [--only=cine-vanguardia]`.
-- The four act cards captured in engine by
-  [`scripts/capture_chimu_intro.mjs`](../../scripts/capture_chimu_intro.mjs), each at its site phase:
-  Paramonga, the bank across the canal (`dam`), the ciudadela (`dam`) and the Inca centre (`intro-tambo`,
-  `inca_admin`), plus a dusk epilogue with the centre standing.
-- `MISSION_ART` (`m6_chimu_inca` → `media/generated/campaigns/la-senda-del-sol/m6_chimu/intro.webp`) and the
-  briefing use the approved Chan Chan render.
-- Victory: the Inca centre is finished after the canal was closed and Chan Chan capitulated; the Act IV
-  card uses the centre capture. The epilogue (`media/chimu/intro-epilogo.webp`) narrates Minchancaman's transfer;
-  Querrotumi's revolt is told as Calancha's late tradition. Defeat: the
-  Inca column or Túpac Yupanqui is lost.
+Cinema intro (`introStyle: 'cinema'`): two in-engine stills and the campaign map. The stills, the four act cards and
+the epilogue are captured with `node scripts/capture_cinema.mjs --mission=m6_chimu_inca`.
 
 ## Intro render
 
@@ -124,42 +79,9 @@ keeps the intake, the centre doorway and the ciudadela doorway reachable in ever
   WebP and the in-engine captures remain evidence.
 - Regenerate with `blender --background --python scripts/blender/build_site_intro.py -- --mission=m6_chimu_inca`.
 
-## Tutorial
-
-The non-blocking steps cover selection, Paramonga, the canal (now gated on `a2_piedra`: it explains the
-stone, the work turn and the gate) and Chan Chan; the historical context stays in
-the briefing, the chapter cards and the Codex.
-
 ## Tests and evidence
 
-- Data: `tests/campaign.test.ts`, `tests/campaign-layout.test.ts`, `tests/authored-sites.test.ts`,
-  `tests/chimu-inca.test.ts` (phases, kit pieces, reachability, the four-act chain) and
-  `tests/moche-architecture-kit.test.ts`.
-- Scale: `tests/campaign-scale.test.ts` enforces 256 m, 128² painted ground and the crossing band.
-- E2E: `campaign.spec.ts` (the locked gate, the bank's defence and the surrender into truce),
-  `campaign-playtest.spec.ts` (all four acts with real orders, deliveries through the field card and the
-  pacing lock), `campaign-completable.spec.ts`, `save-campaign.spec.ts` (save/load while the Inca centre goes
-  up) and `hud-layout.spec.ts`.
-- Bench (`--gpu`, 2026-12-06): the opening measures 425,747 tris / 256 calls (cap 470k / 282) and the late
-  scene, set to `inca_admin`, 545,190 / 477 (cap 600k / 525); `yarn bench:check`.
-- Evidence: `yarn record --mission=m6_chimu_inca --mode=clip` and the intro/epilogue captures.
-- Save compatibility: `SAVE_VERSION` 10 rejects v9 m6 saves (their 192 m coordinates cannot be carried
-  over); `SAVE_VERSION` 15 rejects v14 m6 saves (the three-act objectives do not map onto four acts);
-  `REPLAY_VERSION` 68.
-
-## Pacing
-
-The real-command bot plays the four acts in about 10.4 min of simulated time (Paramonga at 1:12, the bank's
-stone at 1:48, the bank at 2:12, the defence at 3:45, the surrender at 4:55, the silver at 6:07, the centre
-marked at 6:33, its stone at 9:50 and the work turn at 10:23). `campaign-playtest.spec.ts` locks the run to
-9–20 min, so a change that collapses or bloats an act fails. A human player, who also explores and fights the
-optional centre, should land in the 20–30 min band; that still needs a human playtest.
-
-## Open items
-
-1. Human art review of the mission's in-engine art: done on 2026-11-23 (site view approved); the intro render
-   is approved and the
-   in-engine captures are recorded in PROVENANCE and are not a Blender-render claim.
-2. Real-GPU performance measured on the reference iGPU:
-   [`../development/site-view-performance.md`](../development/site-view-performance.md).
-3. A human playtest to measure the full path.
+- `tests/chimu-inca.test.ts` (ground, phases, acts, the choice), `tests/campaign-scale.test.ts`,
+  `tests/authored-sites.test.ts`, `tests/moche-architecture-kit.test.ts`.
+- `campaign-playtest.spec.ts` plays the five acts twice with real orders, once for each answer to the captives.
+- `SAVE_VERSION` 53 rejects older m6 saves: they would stand on ground that is no longer there.

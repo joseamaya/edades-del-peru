@@ -16,8 +16,11 @@ export interface AuthoredHeightField {
   ground?: { size: number; weights: Uint8Array; variant?: Uint8Array };
   /** Optional rocks read from the relief, packed 6 bytes each (`decodeAuthoredRocks`). Visual only. */
   rocks?: Uint8Array;
-  /** Optional carved river channel: centreline in world metres and its half-width. */
-  river?: { path: Polyline; halfWidth: number };
+  /**
+   * Optional carved river: its centreline in world metres, its half-width and any other channels of the same
+   * width (La Guerra del Norte crosses four).
+   */
+  river?: { path: Polyline; halfWidth: number; tributaries?: readonly Polyline[] };
   /** Optional coastline as the waterline x sampled every `step` metres along z. */
   coast?: { step: number; x: readonly number[] };
   /**

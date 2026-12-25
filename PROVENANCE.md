@@ -853,23 +853,16 @@ re-encoded as Vorbis 112 kbps, 44.1 kHz stereo. Licence: <https://creativecommon
 - **Review**: the intro render was approved by a recorded human review (`yarn art:review`); the reused
   Chanca GLB is tracked in #343 and is not a manifest record.
 
-### Chimú (m6) intro and epilogue images (in-engine recreations)
+### Chimú (m6) act cards and epilogue (in-engine recreations)
 
-- **Location**: `public/media/chimu/intro-{paramonga,canal,rendicion,tambo,epilogo}.webp` (960x540, WebP q58).
-- **Source**: captured from the game itself by `scripts/capture_chimu_intro.mjs` on the 256 m north-coast
-  transect, each at its site phase: Paramonga, the bank across the canal, the ciudadela and the Inca
-  centre, plus a dusk epilogue. Rendered without the
-  HUD or character nameplates at 1600x900 and resized with `sharp`. Regenerate with
-  `node scripts/capture_chimu_intro.mjs` (one with `--only=ID`) after art changes.
+- **Location**: `public/media/chimu/{acto-aliados,acto-santa,acto-valle,acto-rendicion,intro-epilogo}.webp` (960x540).
+- **Source**: captured from the game itself on the 320 m map of the four valleys, with staged troops and each at its
+  site phase, without the HUD. Regenerate with `node scripts/capture_cinema.mjs --mission=m6_chimu_inca`
+  (one with `--only=ID`) after art changes; the shots live in `scripts/cinema-shots/inca.mjs`.
 - **Runtime**: the briefing and the campaign path's mission list use the approved Blender render
-  `media/generated/campaigns/la-senda-del-sol/m6_chimu/intro.webp`. The act cards use the Paramonga, canal,
-  ciudadela and Inca-centre captures; the intro beats are cinema stills (`cine-*`, below); the victory epilogue
-  uses `intro-epilogo`.
-- **Content**: project-owned game captures (authored Chimú heightfield, the `chimu_site` compound with
-  the Moche-kit ciudadela, bank and Inca-centre pieces, and the procedural camps). The captures are recreations of the game's own scenes: never historical
-  photographs and not Blender renders. The briefing render is the `m6_chimu-intro` manifest record.
-- **Review**: no human art-review gate applies to the in-engine captures; the authored briefing render was
-  approved by a recorded human review, and the reused Chimú GLB is tracked in #343, not in the manifest.
+  `media/generated/campaigns/la-senda-del-sol/m6_chimu/intro.webp`; the intro beats are cinema stills (`cine-*`, below).
+- **Content**: project-owned captures of the game's own scenes: never historical photographs and not Blender renders.
+  The briefing render is the `m6_chimu-intro` manifest record.
 
 ### Inca civil war (m6b) intro and epilogue images (in-engine recreations)
 
@@ -1248,7 +1241,7 @@ re-encoded as Vorbis 112 kbps, 44.1 kHz stereo. Licence: <https://creativecommon
   `yarn shot` commands in `docs/design/moche-chimu-sites.md` and `scripts/sites_sheet.mjs`. The
   `cine-huacas`, `cine-plaza` and `cine-costa` stills were regenerated with
   `node scripts/capture_cinema.mjs --mission=<id> --only=<shot>`, and the briefing/epilogue stills with
-  `node scripts/capture_{moche,chimu}_intro.mjs`, because they still showed the retired GLBs. The Moche
+  `node scripts/capture_moche_intro.mjs` (and `capture_cinema.mjs` for m6), because they still showed the retired GLBs. The Moche
   phase sheet is `docs/media/moche-works-2026-12-10.webp` (`scripts/capture_moche_works.mjs`).
 
 ### Republican architecture kit (m9_guerra_pacifico, m_real_felipe, m_tarapaca)

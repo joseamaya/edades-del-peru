@@ -23,6 +23,11 @@ const HERO_MIGHT: Readonly<Record<string, HeroMight>> = {
   chanan_curi_coca: { hp: 2.5, attack: 1.6 },
   asto_huaraca: { hp: 8, attack: 2 },
   tomay_huaraca: { hp: 6, attack: 1.8 },
+  // La Guerra del Norte (Garcilaso, VI, 32–33): the prince leads the host through every valley, and the two yunga
+  // lords fight at the head of their men.
+  tupac_yupanqui: { hp: 10, attack: 2 },
+  cuismancu: { hp: 4, attack: 1.5 },
+  chuquimancu: { hp: 4, attack: 1.5 },
 };
 
 export function heroMight(tag: string | null | undefined): HeroMight | undefined {

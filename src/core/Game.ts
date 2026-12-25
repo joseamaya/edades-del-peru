@@ -19,8 +19,10 @@ import {
   type EnvironmentEventId,
 } from './environment';
 import { Rain } from '../rendering/Rain';
+import { RoyalLitter } from '../rendering/RoyalLitter';
 import { HazardLayer } from '../rendering/HazardLayer';
 import { FieldWither } from '../rendering/FieldWither';
+import { HomeWorks } from '../rendering/HomeWorks';
 import { LeavingFamilies } from '../rendering/LeavingFamilies';
 import { duneLevel, sandAt } from '../model/defs/hazards';
 import type { RigVariant } from '../model/defs/modelAssets';
@@ -102,7 +104,7 @@ import {
 import { getCiv } from '../model/defs/civs';
 import { CANAL_PROP_MARGIN, DEFAULT_CANAL_WIDTH, canalEdgeHalfWidth } from '../model/defs/canal';
 import { RNG } from '../util/rng';
-import { distance2D, distanceToPath, distanceToPolyline, smoothPolyline } from '../util/math';
+import { distance2D, distanceToPath, distanceToRiver, smoothPolyline } from '../util/math';
 import { archProfileFor } from '../model/defs/architecture';
 import { createFowUniforms, applyFowToObject } from '../rendering/FowMaterial';
 import type { HeritageBuildingDef, HeritageBuildingId } from '../model/defs/heritage';
@@ -348,8 +350,11 @@ export class Game {
   private rain: Rain | null = null;
   /** Flood, silt and dunes over the mission's `hazards`; fields that wither; families that walk away. */
   hazardLayer: HazardLayer | null = null;
+  royalLitter: RoyalLitter | null = null;
   readonly fieldWither = new FieldWither();
   leavers: LeavingFamilies | null = null;
+  /** Dwellings being rebuilt over their old rooms. */
+  homeWorks: HomeWorks | null = null;
   /** Dune levels the fields' yields were last computed at. */
   private sandFarmLevel = 0;
   /** Construction phase of the authored site's main monument (mission-driven; the city follows it). */
@@ -665,7 +670,7 @@ export class Game {
     const tutorialDef = mis ? tutorialForMission(mis.id) : undefined;
     this.tutorial =
       mis && mis.tutorial && tutorialDef && this.settings.showHints ? new Tutorial(this, tutorialDef) : null;
-    if (!mis || mis.enemy.active) {
+    if (!mis || (mis.enemy.active && !mis.enemy.scripted)) {
       this.addAI(1, mis?.enemy.difficulty, {
         aggression: mis?.enemy.aggression,
         economy: mis?.enemy.economy,
@@ -1760,7 +1765,7 @@ export class Game {
     const reach = this.siteDef?.life?.dryGroveRadius ?? 26;
     for (const node of this.resourceNodes.values()) {
       if (node.kind !== 'tree' || node.dead || node.depleted) continue;
-      if (distanceToPolyline(node.pos.x, node.pos.z, river.path) > reach) continue;
+      if (distanceToRiver(node.pos.x, node.pos.z, river) > reach) continue;
       node.nodeView?.setDry();
     }
   }
@@ -2005,7 +2010,12 @@ export class Game {
     return sandAt(this.missionLayout?.hazards, this.settings.mapSize, this.environment, x, z);
   }
 
-  /** Draw the disasters where they happen (per frame, presentation only). */
+  /** Whether the authored ground is painted as a sown plot at a point (its grass weight). */
+  private isSownPlot(x: number, z: number): boolean {
+    return (this.terrain.data.getAuthoredGround(x, z)?.[0] ?? 0) > 0.12;
+  }
+
+  /** Draw what stands or happens on the ground: crops, disasters and a lord's litter (per frame, presentation only). */
   updateHazards(dt: number, time: number): void {
     const patches = this.missionLayout?.hazards;
     if (patches?.length) {
@@ -2015,6 +2025,7 @@ export class Game {
         this.settings.mapSize,
         (x, z) => this.terrain.getHeight(x, z),
         this.fowUniforms,
+        (x, z) => this.isSownPlot(x, z),
       );
       this.hazardLayer.update(dt, time, {
         environment: this.environment,
@@ -2037,7 +2048,19 @@ export class Game {
       });
     }
     this.fieldWither.update(dt, this.buildings.values(), (farm) => this.fieldDryness(farm.pos.x, farm.pos.z));
+    const litter = this.missionLayout?.litter;
+    if (litter) {
+      this.royalLitter ??= new RoyalLitter(
+        this.scene,
+        litter,
+        (x, z) => this.terrain.getHeight(x, z),
+        this.fowUniforms,
+      );
+      const lord = [...this.units.values()].find((u) => u.tag === litter.tag && !u.dead);
+      this.royalLitter.update(dt, lord, this.environment);
+    }
     this.leavers?.update(dt);
+    this.homeWorks?.update(dt, this.camera.camera.position);
   }
 
   /** How parched a field looks: a drought, an acequia shut or buried. Rain waters every field. */
@@ -2099,12 +2122,38 @@ export class Game {
     this.world.applyAtmosphere();
   }
 
-  /** Give one building its own model (a dwelling that improved). */
-  dressBuilding(id: number, model: ModelSpec): void {
+  /** Give one building its own model (a dwelling that improved); `builders` are seen rebuilding it. */
+  dressBuilding(id: number, model: ModelSpec, builders?: readonly RigVariant[]): void {
     const b = this.buildings.get(id);
     if (!b) return;
+    // Works under way end with the house they were raising.
+    this.homeWorks?.finish(id);
     b.look = model;
-    if (!this.headless) rebuildBuilding(b, this.makeBuildContext(b.owner));
+    if (this.headless) return;
+    const raise = () => rebuildBuilding(b, this.makeBuildContext(b.owner));
+    if (!builders?.length) return raise();
+    this.homeWorks ??= new HomeWorks({
+      scene: this.scene,
+      fow: this.fowUniforms,
+      heightAt: (x, z) => this.terrain.getHeight(x, z),
+      seen: (x, z) => this.isExploredAt(x, z),
+      walkable: (x, z) => this.pathfinder.componentAt(x, z) === this.pathfinder.mainComponent(),
+      dust: (x, y, z) =>
+        this.particles.emit({
+          x,
+          y,
+          z,
+          count: 2,
+          color: 0xd8c39a,
+          kind: 'dust',
+          speed: 0.5,
+          life: 1.4,
+          size: 0.9,
+          grow: 1,
+          spread: 0.8,
+        }),
+    });
+    this.homeWorks.start(b, builders, raise);
   }
 
   /** Rebuild the standing fields when the late period starts. */
@@ -2681,7 +2730,7 @@ export class Game {
     if (!field?.river || !fords?.length) return false;
     // Cheap z test first: the polyline distance runs for every path cell at bake time.
     if (!fords.some((ford) => Math.abs(z - ford.z) <= ford.halfWidth)) return false;
-    if (distanceToPolyline(x, z, field.river.path) > field.river.halfWidth + 2) return false;
+    if (distanceToRiver(x, z, field.river) > field.river.halfWidth + 2) return false;
     // Only the shallow bar is wadeable: a ford never makes a deep channel walkable.
     return this.terrain.getHeight(x, z) > this.terrain.waterLevel - 0.75;
   }
@@ -3014,8 +3063,12 @@ export class Game {
     this.rain = null;
     this.hazardLayer?.dispose();
     this.hazardLayer = null;
+    this.royalLitter?.dispose();
+    this.royalLitter = null;
     this.leavers?.dispose();
     this.leavers = null;
+    this.homeWorks?.dispose();
+    this.homeWorks = null;
     this.stormBaseAtmosphere = undefined;
     this.particles.dispose();
     this.debris.dispose();

@@ -1018,6 +1018,9 @@ export class Mission {
   private fireCompletionTriggers(): void {
     for (const tr of this.def.triggers) {
       if (this.fired.has(tr.id) || tr.condition.type !== 'objective' || !this.evalCond(tr.condition)) continue;
+      // The road not taken stays closed on the last tick as well.
+      if (tr.requiresAll?.some((id) => !this.met(id))) continue;
+      if (tr.unlessAny?.some((id) => this.objState.get(id) === 'completed')) continue;
       this.markFired(tr);
       for (const fx of tr.effects) this.applyEffect(fx);
     }
@@ -1177,6 +1180,7 @@ export class Mission {
         fx.owner,
         units.map((u) => u.id),
         origin,
+        fx.press ? { ...objective } : undefined,
       );
     if (fx.type === 'wave' && fx.tactic) {
       // The halt line never falls behind the spawn: a short approach halts half way.

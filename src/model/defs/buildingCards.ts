@@ -40,7 +40,7 @@ const MISSION_ECONOMY_CARDS: BuildingCardDef[] = [
     name: 'Vivienda · casas que se rehacen',
     role: 'Vida doméstica',
     summary:
-      'Las casas de Caral eran de postes y caña brava trenzada, cubiertas de barro y pintadas, y se rehacían una y otra vez: entre 20 y 25 fases de promedio. En Miraya, los cuartos viejos quedaron bajo una plataforma de piedra y encima se levantaron otros. Las de la periferia, al borde del valle, eran las más pequeñas: Shady cree que allí vivía la mayor parte de quienes trabajaban en la ciudad. Cuántas familias tenía cada casa no se sabe; las cifras son del juego.',
+      'Las casas de Caral eran de postes y caña brava trenzada, cubiertas de barro y pintadas, y se rehacían una y otra vez: entre 20 y 25 fases de promedio. En Miraya, los cuartos viejos quedaron bajo una plataforma de piedra y encima se levantaron otros. Las de la periferia, al borde del valle, eran las más pequeñas: Shady cree que allí vivía la mayor parte de quienes trabajaban en la ciudad. Cuántas familias tenía cada casa no se sabe; las cifras son del juego. La obra que ves al mejorar una casa, sus gestos y su duración son del juego.',
     confidence: 'documentado',
     citation: 'Shady 2006 · Shady y otros 2016 (Miraya)',
     sources: ['docs/historia/campanas/caral.md'],

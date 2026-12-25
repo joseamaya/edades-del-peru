@@ -181,6 +181,8 @@ Estas afirmaciones deben presentarse como **interpretaciones**, no como hechos c
 | Viviendas de la ciudad levantadas por el jugador (cuatro casas)                     | Abstracción del juego             |
 | Conjuntos residenciales de distinto tamaño (mitad alta, mitad baja y periferia) y viviendas remodeladas en muchas fases | Documentado (Shady, 2006) |
 | Casa que pasa de quincha a cuartos pintados y a un conjunto sobre plataforma de piedra | Inspirado en las remodelaciones de Caral y Miraya; las tres etapas y su orden son abstracción del juego |
+| Rehacer la casa en su mismo sitio, sobre los cuartos anteriores                      | Documentado (Shady, 2006; Miraya, 2025) |
+| Cómo se ve esa obra: muros que bajan, relleno de piedra y tierra, dos personas trabajando y unos segundos de duración | No documentado; abstracción del juego. No se muestra ningún rito: el enterramiento ritual consta en edificios públicos |
 | Número de familias por casa (1, 2 y 3) y total de familias de la ciudad              | No documentado; cifra del juego   |
 | Tamaño del recinto comunal, las viviendas, el depósito, los talleres y el altar que levanta el jugador | Abstracción del juego: el recinto, a 1,5 veces su talla común, y los demás algo mayores, para que se lean desde la cámara; no reproduce medidas excavadas |
 | Despensa doble de la ciudad: pescado del litoral y cosecha del valle                 | Intercambio documentado; consumo y reservas son abstracción del juego |

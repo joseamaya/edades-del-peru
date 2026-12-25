@@ -106,7 +106,7 @@ test('a tech-only civ sees its unique technology', async ({ page }) => {
 test('chapter II civs train their unique units', async ({ page }) => {
   for (const [civ, name, kind] of [
     ['chanca', 'Guerrero Chanca', 'chanca_warrior'],
-    ['chimu', 'Fixi Chimú', 'chimu_fixi'],
+    ['chimu', 'Guerrero Chimú', 'chimu_fixi'],
   ] as const) {
     await boot(page, civ, 4);
     const barracksId = await spawnBarracks(page);

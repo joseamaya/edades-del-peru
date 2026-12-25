@@ -1,3 +1,4 @@
+import { CourtPoser, type CourtPose } from './courtPose';
 import { CHARACTER_SCALE } from './characterScale';
 import * as THREE from 'three';
 import { EntityView } from '../entities/EntityView';
@@ -69,6 +70,9 @@ export class UnitView {
   private heroAttire: RigAttireTools | null = null;
   /** Keeps a hero's staff upright in the hand; null for every other prop. */
   private heroStaff: UprightStaff | null = null;
+  /** How a lord's court holds him this frame (`RoyalLitter`); null for everyone else. */
+  private court: CourtPose | null = null;
+  private courtPoser: CourtPoser | null = null;
   private identityDressed = false;
   private mounted = false;
 
@@ -582,6 +586,17 @@ export class UnitView {
     });
   }
 
+  /** Seat the figure on a litter or bow it to the ground (presentation only). */
+  setCourtPose(court: CourtPose): void {
+    this.court = court.seated > 0 || court.prostrate > 0 ? court : null;
+    if (this.court && this.rig) this.courtPoser ??= new CourtPoser(this.rig);
+    else if (this.courtPoser && this.rig) {
+      this.courtPoser.reset();
+      this.rig.root.position.y = 0;
+      this.courtPoser = null;
+    }
+  }
+
   /** Pick the rig's level of detail from the camera position (rigLod.ts); procedural models have one. */
   updateLod(eye: THREE.Vector3): void {
     if (!this.rig) return;
@@ -625,13 +640,15 @@ export class UnitView {
         brisk,
         chopping: CHOP_NODES.has(u.lastGather?.kind ?? ''),
       });
-      this.rig.play(state);
+      this.rig.play(this.court ? 'idle' : state);
       if (!u.dead && u.hitReact > 0 && !this.rig.hitPlaying) this.rig.playHit();
       this.animateFishing(state === 'gather', time);
       const reference = this.rig.referenceSpeed(state);
       const maxRate = state === 'run' ? RUN_CLIP_RATE_MAX : WALK_CLIP_RATE_MAX;
       this.rig.setPlaybackRate(reference ? clamp(speed / reference, WALK_CLIP_RATE_MIN, maxRate) : 1);
+      this.courtPoser?.reset();
       this.rig.update(dt);
+      if (this.court) this.courtPoser?.apply(this.court, this.view.group.scale.y);
       if (!u.dead) this.heroStaff?.(state);
       this.bobY = 0;
       return;
