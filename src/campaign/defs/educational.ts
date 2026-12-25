@@ -276,26 +276,32 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
   },
   m6_chimu_inca: {
     briefing:
-      'Costa norte, c. 1460–1470 (cronología tradicional). Túpac Yupanqui avanza sobre el Reino Chimú. Toma ' +
-      'Paramonga y corta el canal que riega los campos de Chan Chan. El Guerrero Inca y el Fixi Chimú son las ' +
-      'unidades únicas de cada bando.',
+      'Costa norte, c. 1460–1470 (cronología tradicional). Con Túpac Yupanqui, gana la entrada de Paramonga, sube ' +
+      'por Huarmey y el Santa con dos señores aliados y resiste en el valle de Chimu hasta que Minchancaman se ' +
+      'rinda. El Guerrero Inca y el Guerrero Chimú son las unidades únicas de cada bando.',
     context:
-      'Hacia 1460–1470, según la cronología tradicional de Rowe, los incas del auqui Túpac Yupanqui sometieron ' +
-      'el Reino Chimú de Minchancaman. Las crónicas lo cuentan de tres maneras: Garcilaso narra un avance desde ' +
-      'el sur por Paramonga, Huarmey y el Santa, que es el que sigue la misión; Cieza, un descenso por la costa ' +
-      'desde Túmbez, con una batalla muy reñida en el valle de Chimu; y Sarmiento atribuye el primer choque a ' +
-      'Cápac Yupanqui en Cajamarca. Garcilaso llama al jefe «el príncipe Inca Yupanqui» y Cieza lo presenta ya como Inca; la identificación con el auqui Túpac Yupanqui sigue a Sarmiento y a Rowe. Algunas versiones tardías cuentan que los incas cortaron el agua de riego; ' +
-      'ni Cieza ni Sarmiento lo mencionan, y Chan Chan bebía sobre todo de pozos que llegaban a la capa ' +
-      'freática, de modo que el corte amenazaba las cosechas, no el agua de beber. Paramonga está unos 350 km ' +
-      'de costa al sur de Chan Chan: el mapa comprime esa marcha. Según la Historia anónima de Trujillo (1604), que sigue Rowe, Minchancaman fue llevado preso al Cusco; Garcilaso cuenta, en cambio, que el príncipe lo perdonó y le dejó su señorío. Los orfebres chimúes fueron llevados al Cusco (Cieza). El asalto a Chan Chan es una variante opcional del juego.',
+      'La misión sigue a Garcilaso (Comentarios reales, VI, 32–33): treinta mil hombres, un combate muy duro en ' +
+      'Paramonga, veinte mil más pedidos al Cusco, la resistencia del Santa y la batalla del valle de Chimu, hasta ' +
+      'que los capitanes convencen a su señor de rendirse. Garcilaso llama al jefe «el príncipe Inca Yupanqui»; ' +
+      'Cieza y Sarmiento ponen en la costa norte a Túpac Yupanqui, y ese nombre usa el juego. Las crónicas no ' +
+      'concuerdan: Cieza lo hace bajar desde Túmbez, de norte a sur, con una batalla en el valle de Chimu en la ' +
+      'que casi pierde; Sarmiento cuenta antes una campaña de Cápac Yupanqui. El mapa junta en un solo terreno ' +
+      'cuatro valles repartidos en unos 350 km de costa. Las cifras de tropa son simbólicas.\n' +
+      'Son invención del juego: tu decisión sobre los cautivos de Huarmey y sus efectos, el ataque por el flanco ' +
+      'y las dos vueltas del Santa, que el refuerzo llegue en el peor momento, la tropa formada para la rendición ' +
+      'y que tú abras la acequia. La ropa de los aliados y el dibujo de la litera son una inferencia.',
     didYouKnow:
-      'Chan Chan tenía más de 140 pozos escalonados que alcanzaban la capa freática: sus canales regaban campos, no abastecían de agua potable a la ciudad.',
+      'Chan Chan bebía sobre todo de pozos, más de 140. Por eso cortar las acequias, como cuenta una tradición tardía, ' +
+      'habría arruinado las cosechas, pero no dejado sin agua a la ciudad.',
     epilogue:
-      'Chan Chan capituló; según la Historia anónima de Trujillo, Minchancaman fue llevado preso al Cusco (Garcilaso dice que conservó su señorío), y el territorio chimú quedó bajo el ' +
-      'Tahuantinsuyo. Según Calancha, una fuente agustina tardía (1638), un capitán chimú llamado Querrotumi ' +
-      'resistió y luego se sublevó; ese episodio no está confirmado. La costa norte quedó integrada al Tahuantinsuyo.',
+      'Según Garcilaso, el príncipe confirmó a su rival en el señorío, le regaló ropa, mandó sacar acequias y levantó ' +
+      'en Paramonga una fortaleza como trofeo. Cieza añade que muchos plateros fueron llevados al Cusco. La Historia ' +
+      'anónima de Trujillo (1604), que sigue Rowe, da otro final: Minchancaman fue llevado al Cusco y gobernó un hijo suyo.',
     sources: [
-      { text: 'Wikipedia: Guerra chimú-inca', url: 'https://es.wikipedia.org/wiki/Guerra_chim%C3%BA-inca' },
+      {
+        text: 'Garcilaso de la Vega, Comentarios reales de los incas, libro VI, caps. XXXII–XXXIII',
+        url: 'https://museogarcilaso.culturacusco.gob.pe/mediaelement/pdf/3-ComentariosReales.pdf',
+      },
       { text: 'Cieza de León, P. El señorío de los Incas, cap. LVIII', url: 'https://www.gutenberg.org/ebooks/48785' },
       {
         text: 'Sarmiento de Gamboa, P. Historia de los Incas (1572), caps. XXXVIII y XLIV',

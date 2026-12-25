@@ -43,6 +43,11 @@ export const ENVIRONMENT_EVENTS = {
   buttressed: { labelKey: 'hud.environment.buttressed', duration: 16, quiet: true },
   rubble_cleared: { labelKey: 'hud.environment.rubbleCleared', duration: 14, quiet: true },
   gallery_cleared: { labelKey: 'hud.environment.galleryCleared', duration: 14, quiet: true },
+  /** The crops of new land once its acequia runs (La Guerra del Norte). */
+  acequia_crop: { labelKey: 'hud.environment.acequiaCrop', duration: 20, quiet: true },
+  /** A lord's litter is set down, and he bows before the one who receives him (`RoyalLitter`). */
+  litter_down: { labelKey: 'hud.environment.litterDown', duration: 5, quiet: true },
+  homage: { labelKey: 'hud.environment.homage', duration: 14, quiet: true },
 } as const satisfies Record<string, EnvironmentEventDef>;
 
 export type EnvironmentEventId = keyof typeof ENVIRONMENT_EVENTS;

@@ -6,10 +6,12 @@ import {
   siltState,
   stoneLevel,
   type DunePatch,
+  type FieldPatch,
   type FloodPatch,
   type HazardPatch,
   type StonePatch,
 } from '../model/defs/hazards';
+import { FieldCrops } from './FieldCrops';
 import { FallenStones } from './FallenStones';
 import { applyFow, type FowUniforms } from './FowMaterial';
 
@@ -288,6 +290,7 @@ export class HazardLayer {
   private readonly sheets = new Map<string, Sheet>();
   private readonly stones = new Map<HazardPatch, FallenStones>();
   private readonly crops = new Map<HazardPatch, SiltCrop>();
+  private readonly fields = new Map<HazardPatch, FieldCrops>();
   /** Water standing on each flood patch now; null until the first frame, which takes a loaded match as it is. */
   private readonly water = new Map<HazardPatch, number>();
   private dustTimer = 0;
@@ -299,12 +302,15 @@ export class HazardLayer {
     private readonly size: number,
     private readonly heightAt: (x: number, z: number) => number,
     private readonly fow: FowUniforms,
+    /** Whether a point is a sown plot of the painted ground. */
+    private readonly sownAt: (x: number, z: number) => boolean = () => true,
   ) {}
 
   update(dt: number, time: number, view: HazardView): void {
     this.patches.forEach((patch, i) => {
       if (patch.kind === 'dunes') this.updateDunes(patch, i, dt, time, view);
       else if (patch.kind === 'stones') this.updateStones(patch, dt, view);
+      else if (patch.kind === 'field') this.updateField(patch, view);
       else this.updateFlood(patch, i, dt, time, view);
     });
   }
@@ -312,6 +318,17 @@ export class HazardLayer {
   /** Water standing on a patch (0..1), for tests and captures. */
   floodOn(index: number): number {
     return this.water.get(this.patches[index]!) ?? 0;
+  }
+
+  private updateField(patch: FieldPatch, view: HazardView): void {
+    const level = patch.grows ? Math.min(1, view.environment[patch.grows] ?? 0) : 1;
+    let crops = this.fields.get(patch);
+    if (!crops && level > 0)
+      this.fields.set(
+        patch,
+        (crops = new FieldCrops(this.scene, patch, this.size, this.heightAt, this.sownAt, this.fow)),
+      );
+    crops?.set(level, view.focus);
   }
 
   private updateStones(patch: StonePatch, dt: number, view: HazardView): void {
@@ -386,6 +403,8 @@ export class HazardLayer {
     this.stones.clear();
     this.sheets.clear();
     this.crops.clear();
+    for (const field of this.fields.values()) field.dispose();
+    this.fields.clear();
     this.water.clear();
   }
 }

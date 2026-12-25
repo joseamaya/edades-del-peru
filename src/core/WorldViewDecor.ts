@@ -87,19 +87,14 @@ import {
   ARICA_INDEPENDENCE_WORKS_LAYOUT,
   ARICA_REPUBLIC_WORKS_LAYOUT,
 } from '../model/defs/aricaWorks';
-import {
-  CHIMU_CREWS,
-  CHIMU_PHASE_PLAN,
-  MOCHE_CREWS,
-  MOCHE_LAYOUTS,
-  MOCHE_PHASE_PLAN,
-} from '../model/defs/mocheChimuCity';
+import { MOCHE_CREWS, MOCHE_CITY_LAYOUT, MOCHE_PHASE_PLAN } from '../model/defs/mocheCity';
+import { CHIMU_CITY_LAYOUT, CHIMU_CREWS, CHIMU_PHASE_PLAN } from '../model/defs/chimuCity';
 import { HIGHLAND_PHASE_PLAN, WARI_CREWS, WARI_LAYOUTS, WARI_PHASE_PLAN } from '../model/defs/wariChancaCity';
 import { YAHUAR_CREWS, YAHUAR_CUSCO_LAYOUT, YAHUAR_KILLKE_LAYOUT, YAHUAR_PHASE_PLAN } from '../model/defs/yahuarCusco';
 import { standsIn, type SitePhasePlan } from '../model/defs/sitePhases';
 import { fishingApproach, type Obstacle } from '../game/Pathfinding';
 import { loadDecorModel } from '../rendering/decorModels';
-import { SiteCrew, type CrewCast } from '../rendering/SiteCrew';
+import { SiteCrew, type CrewCast, type SiteCrewOptions } from '../rendering/SiteCrew';
 import { HUMAN_BASE_ASSET_ID } from '../model/defs/modelAssets';
 import { buildCanalGeometry, canalFlowTexture, canalFoamTexture, type CanalMeshGeometry } from '../rendering/canal';
 import { MaterialTex } from '../rendering/Textures';
@@ -864,13 +859,11 @@ export class WorldViewDecor {
     if (def.style === 'moche') {
       // The Huacas de Moche and the Chimú compound share the north-coast adobe kit; the composition is
       // chosen by id, and the same layout owns its blockers.
-      const layout = MOCHE_LAYOUTS[def.id as keyof typeof MOCHE_LAYOUTS];
-      if (layout) {
-        const plan = def.id === 'moche_site' ? MOCHE_PHASE_PLAN : CHIMU_PHASE_PLAN;
-        spawnKitCity('moche_city', 'moche', layout, plan, (city) => {
-          this.game.mocheCity = city;
-        });
-      }
+      const [layout, plan] =
+        def.id === 'moche_site' ? [MOCHE_CITY_LAYOUT, MOCHE_PHASE_PLAN] : [CHIMU_CITY_LAYOUT, CHIMU_PHASE_PLAN];
+      spawnKitCity('moche_city', 'moche', layout, plan, (city) => {
+        this.game.mocheCity = city;
+      });
       if (def.id === 'moche_site' && !this.game.headless) {
         const heightAt = (x: number, z: number) => this.game.terrain.getHeight(x, z);
         const worker = (index: number): CrewCast => ({
@@ -924,27 +917,23 @@ export class WorldViewDecor {
       }
       if (def.id === 'chimu_site' && !this.game.headless) {
         const heightAt = (x: number, z: number) => this.game.terrain.getHeight(x, z);
-        // The Inca masons at the administrative centre's works.
-        const mason = (index: number): CrewCast => ({
+        // North-coast dress: the farmers and the crews at the acequia, and the townspeople with a guard now and then.
+        const farmer = (index: number): CrewCast => ({
           asset: HUMAN_BASE_ASSET_ID,
-          variant: index % 2 === 0 ? 'inca_worker_m' : 'inca_worker_f',
+          variant: index % 2 === 0 ? 'chimu_worker_m' : 'chimu_worker_f',
         });
-        // The people of Chan Chan (north-coast dress, shared with the Moche cast) and a guard now and then.
-        const chimu = (index: number): CrewCast => {
-          if (index % 6 === 2) return { asset: HUMAN_BASE_ASSET_ID, variant: 'moche_soldier_m' };
-          if (index % 7 === 5) return { asset: HUMAN_BASE_ASSET_ID, variant: 'moche_amauta_m' };
-          return { asset: HUMAN_BASE_ASSET_ID, variant: index % 2 === 0 ? 'chimu_villager_m' : 'chimu_villager_f' };
-        };
-        // Under the Inca order: officials and soldiers of the Inca among the Chimú townspeople.
-        const officials = (index: number): CrewCast => {
-          if (index % 3 === 0) return { asset: HUMAN_BASE_ASSET_ID, variant: 'inca_amauta_m' };
-          if (index % 4 === 1) return { asset: HUMAN_BASE_ASSET_ID, variant: 'inca_soldier_m' };
-          return chimu(index);
-        };
-        const crew = (spec: (typeof CHIMU_CREWS)[keyof typeof CHIMU_CREWS], options = {}) =>
+        const villager = (index: number): CrewCast => ({
+          asset: HUMAN_BASE_ASSET_ID,
+          variant: index % 3 === 0 ? 'chimu_villager_m' : 'chimu_villager_f',
+        });
+        const townsfolk = (index: number): CrewCast =>
+          index % 6 === 2 ? { asset: HUMAN_BASE_ASSET_ID, variant: 'chimu_soldier_m' } : villager(index);
+        // The crew at the new acequia: the Inca's men show the work, the people of the valley do it with them.
+        const diggers = (index: number): CrewCast =>
+          index % 3 === 0 ? { asset: HUMAN_BASE_ASSET_ID, variant: 'inca_worker_m' } : farmer(index);
+        const crew = (spec: (typeof CHIMU_CREWS)[keyof typeof CHIMU_CREWS], options: SiteCrewOptions) =>
           new SiteCrew(this.game.scene, heightAt, spec.route, spec.stations, {
-            countForPhase: (phase) => spec.phases[phase] ?? 0,
-            cast: mason,
+            countForPhase: (phase) => (spec.phases as Record<string, number>)[phase] ?? 0,
             ...options,
           });
         const walkers = {
@@ -957,21 +946,35 @@ export class WorldViewDecor {
           laneWidth: TOWN_LANES,
         };
         this.spawnSiteCrews(current, [
-          crew(CHIMU_CREWS.masons, {
-            label: { title: 'Albañiles del Inca', detalle: 'Levantan el centro administrativo' },
-            laneWidth: WORK_LANES,
-          }),
           crew(CHIMU_CREWS.townspeople, {
             ...walkers,
-            cast: chimu,
+            cast: townsfolk,
             countForPhase: crowdFor(CHIMU_CREWS.townspeople.phases, CROWD_CHIMU),
-            label: { title: 'Pobladores de Chan Chan', detalle: 'Van y vienen por la ciudad' },
+            label: { title: 'Pobladores de Chan Chan', detalle: 'Entran y salen de la ciudadela' },
           }),
-          crew(CHIMU_CREWS.officials, {
+          crew(CHIMU_CREWS.farmers, {
+            cast: farmer,
+            visibleDistance: 120,
+            laneWidth: WORK_LANES,
+            label: { title: 'Campesinos de Chimu', detalle: 'Trabajan las chacras de la acequia' },
+          }),
+          crew(CHIMU_CREWS.captives, {
             ...walkers,
-            cast: officials,
-            countForPhase: crowdFor(CHIMU_CREWS.officials.phases, CROWD_CHIMU),
-            label: { title: 'Funcionarios y soldados del Inca', detalle: 'Recorren la ciudad bajo el orden inca' },
+            cast: villager,
+            speed: 0.5,
+            dwell: [25, 60],
+            label: { title: 'Gente de Huarmey', detalle: 'Cautivos: esperan lo que decida el príncipe' },
+          }),
+          crew(CHIMU_CREWS.freed, {
+            ...walkers,
+            cast: villager,
+            label: { title: 'Gente de Huarmey', detalle: 'Volvieron a su pueblo y a sus chacras' },
+          }),
+          crew(CHIMU_CREWS.acequia, {
+            cast: diggers,
+            visibleDistance: 120,
+            laneWidth: WORK_LANES,
+            label: { title: 'Cavadores de la acequia', detalle: 'Limpian el cauce hasta las tierras nuevas' },
           }),
         ]);
       }
@@ -2495,10 +2498,12 @@ export class WorldViewDecor {
     }
     const river = this.game.siteDef?.heightField?.river;
     if (river) {
-      for (let i = 0; i < river.path.length - 1; i++) {
-        const [ax, az] = river.path[i];
-        const [bx, bz] = river.path[i + 1];
-        scatter(ax, az, bx, bz, 4, river.halfWidth + 0.7, 1.4, 0.5, [0.5, 1.0]);
+      for (const line of [river.path, ...(river.tributaries ?? [])]) {
+        for (let i = 0; i < line.length - 1; i++) {
+          const [ax, az] = line[i];
+          const [bx, bz] = line[i + 1];
+          scatter(ax, az, bx, bz, 4, river.halfWidth + 0.7, 1.4, 0.5, [0.5, 1.0]);
+        }
       }
     }
     return out;

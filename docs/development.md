@@ -79,7 +79,7 @@ Definition of Done and the building audit see
   optional `obj_asamblea` hold; a worker must remain in the plaza for 20 seconds.
 - **Authored preinca sites**: `m1_caral` and `m2_chavin` load their own GLB through
   `src/rendering/siteModels.ts`; `m3_moche_recuay` draws its site from the Moche architecture kit
-  (`mocheChimuCity.ts`, 1 m grid, blockers from the layout, a walked south-west approach and a canal gate)
+  (`mocheCity.ts`, 1 m grid, blockers from the layout, a walked south-west approach and a canal gate)
   on a 320 m map (the 256 m composition stretches ×1.25). The site is a project-owned reconstruction; the
   pre-kit master stays in `art-src/blender/moche/` and the retired GLB is a fallback. The huacas are built
   by Depósito-fed work turns (`raisesPhase`, `Game.workCity.setRising`): the Luna's fill and its Templo
@@ -159,7 +159,7 @@ Definition of Done and the building audit see
 - **Site landmarks retired** (2026-11-25): the procedural `SiteLandmarks` composition and
   `MissionLayout.siteLandmarks` are gone. Every authored site draws its buildings from an architecture kit:
   Cusco, colonial, Republican (`republicCity.ts`), Independence (`independenceCity.ts`), Moche/Chimú
-  (`mocheChimuCity.ts`), Wari/Chanca/Vilcabamba (`wariChancaCity.ts`, whose domestic pieces build the
+  (`mocheCity.ts`), Wari/Chanca/Vilcabamba (`wariChancaCity.ts`, whose domestic pieces build the
   refuge) and Tambotoco (`tambotocoCity.ts`, Killke/ayllu). `AuthoredSiteDef.hideModel` drops the bundled GLB;
   the retired GLBs stay in the registry. Guarded by `tests/site-landmarks.test.ts` and the per-kit tests.
 - **Palettized ground**: the model-mission pattern wants painted ground at ~2 m per point, and a 128 x 128 RGBA
@@ -736,7 +736,7 @@ decline`) share the generic `standsAt` rule. `{ type: 'environment', event: 'dro
   plaza and the temple share one 5.0 m bench. This changes m4/m5 pathing, so `REPLAY_VERSION` is 49; guarded
   by `tests/wari-architecture-kit.test.ts`, `tests/heightmap-identity.test.ts` and the m4/m5 specs.
 - **Moche/Chimú kit** (2026-11-25): the Huacas del Sol y de la Luna and the Chan Chan compound draw from
-  `mocheChimuCity.ts` (9 pieces, 8 materials) built by `build_moche_architecture_kit.py` on the shared
+  `mocheCity.ts` (9 pieces, 8 materials) built by `build_moche_architecture_kit.py` on the shared
   `arch_kit.py`; both sites set `simulationCollision` and the old site GLBs stay as fallbacks. The Moche
   layouts keep the south-west approach and the Chimú gate open, and the access ramps are part of the
   footprints so units walk around them. This changes m3/m6 pathing, so `REPLAY_VERSION` is 48; guarded by

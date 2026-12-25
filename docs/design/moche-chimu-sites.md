@@ -20,7 +20,7 @@ representative massings, **not surveys and not historical photographs**.
 - Uncompressed exports and per-piece manifests (triangles, materials, bounds, budget, `confidence`,
   sources, collision, review state) in `art-src/blender/exports/moche/architecture/`; the
   game copies are meshopt-compressed with `yarn art:models --only=architecture/moche/<file>.glb`.
-- Layout: [`../../src/model/defs/mocheChimuCity.ts`](../../src/model/defs/mocheChimuCity.ts) places both
+- Layout: [`../../src/model/defs/mocheCity.ts`](../../src/model/defs/mocheCity.ts) places both
   compositions and derives each site's blockers from the same placements (`layoutBlockers`).
   `WorldViewDecor` bakes them with `ArchitectureCity`; the sites set `hideModel` and `simulationCollision`,
   so the headless match blocks the same buildings. The old `moche_site` and `chimu_compound` GLBs stay in
@@ -101,13 +101,11 @@ monument pieces
   [`moche-sacred-site.md`](./moche-sacred-site.md)): the Templo Viejo in use, the adobe yard, the fill and
   then the **Templo Nuevo east of the old one**, plus the Sol's own bodies and summit, raised by the
   player's work turns. The adobes come from the valley's clay bank, not from stone quarries.
-- **Chan Chan (`m6_chimu_inca`).** A 24 × 17 m compound plaza, the terraced platform with the audiencia on
-  its summit, two niched walls on the flanks, two on the north and two on the south with the **6 m central
-  gate** the approach passes through. Around it stands a **ciudadela**: a perimeter of `ciudadela_wall`
-  runs on the north, south and west with the single doorway (`ciudadela_gate`) in the north wall and two
-  `depositos` inside. West of the city, on the level strip, the canal intake carries `dam_works` until the
-  `dam` phase and then the `dam`; the Inca centre (`inca_tambo_works`, then `inca_tambo` in `inca_admin`)
-  faces east towards the city. See [`chimu-site.md`](./chimu-site.md) for the four phases.
+- **Chan Chan (`m6_chimu_inca`).** Three walled ciudadelas (`ciudadela_wall`, `ciudadela_gate`) with a street
+  between each pair. The central one holds the lord's compound: plaza, terraced platform with the audiencia on its
+  summit and niched walls; its neighbours have plazas, audiencias, `depositos` and a burial platform. Houses and
+  workshops stand outside the walls and in the valleys on the way, and the `fortaleza` of Paramonga stands on its
+  hill from the `fortaleza` phase. See [`chimu-site.md`](./chimu-site.md).
 
 At Chan Chan the ramps are solid and included in the footprints. At the Huacas de Moche the Luna and Sol
 ramps stay walkable so units reach the façade foot; the Sol's front arm is solid.
@@ -125,8 +123,7 @@ ramps stay walkable so units reach the façade foot; the Sol's front arm is soli
 | Chan Chan compound and audiencias           | Documented adobe compounds and audiencias                                        | Niched walls, terraced platform and audiencia.                    |
 | Ciudadela perimeter and single entrance     | Documented: high battered walls with one north entrance                          | A compressed perimeter with one doorway; height and run inferred. |
 | Storerooms (depósitos)                      | Documented rows of storerooms inside the ciudadelas                              | Two blocks with trapezoid niches; counts inferred.                |
-| The bank at the intake                      | Not recorded; a playable abstraction of the canal cut                            | Heaps, then a stone-and-earth bank.                               |
-| Inca administrative centre                  | Documented on the north coast (Farfán, Mackey 2010); this one is inferred        | Kallanka, ushnu and enclosure; not a specific site.               |
+| Fortress of Paramonga                       | Ruin with stepped terraces and corner bastions documented; authorship debated    | Three battered terraces with bastions, on a hill.                 |
 | Exact dimensions, tier counts, niche counts | Not reproduced                                                                   | Marked `inferred` in the manifests; never a survey.               |
 
 ## Evidence

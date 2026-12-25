@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Generate the authored Chimú / Chan Chan heightfield (m6, 256 m map).
+"""Generate the authored Guerra del Norte heightfield (m6, native 320 m map).
 
-The map reads west to east as the lower Moche valley's north bank: the Pacific shore with its beach, the
-wachaques (sunken gardens dug to the water table behind the beach), the desert plain crossed by the canal
-of Chan Chan and its irrigated plots, the Inca camp terrace, the ciudadela terrace, and the dry foothills
-that close the valley on the east. Low dunes run along the north and south edges.
+South to north the map crosses four valleys of the north coast, each with its river, its fields and the
+desert that parts it from the next: Paramonga (Parmunca), Huarmey (Huallmi), the Santa, and the valley of
+Chimu with Chan Chan at the back. The Pacific closes it on the west and the dry foothills on the east.
+The order of the valleys is Garcilaso's (Comentarios reales, VI, 32-33); their distances are compressed.
+World metres throughout: x east, z south.
 """
 
 from __future__ import annotations
@@ -18,407 +19,349 @@ import numpy as np
 import terrain_lib
 from reencode_heightmaps import reencode_file
 
-SIZE = 256
-# The composition was authored for the former 192 m map; sample it 4/3 larger on the 256 m transect.
-SOURCE_SIZE = 192
-SCALE = SIZE / SOURCE_SIZE
-N = SIZE + 1
-# 2 m paint, as Moche: the gullies stay legible on the foothills.
-GROUND_SIZE = 128
-SITE_Y = 5.0
-COAST = 1.0
-VALLEY = 3.0
-# The map's sea level (Terrain.waterLevel on the coast maps).
+SIZE = 320
+N = 257
+CELL = SIZE / (N - 1)
+# 2 m paint, so the plots' borders stay legible.
+GROUND_SIZE = 160
 WATER = 2.2
+SEABED = 1.0
+VALLEY_Y = 3.4
+DESERT_Y = 4.6
+CITY_Y = 5.0
+CAMP_Y = 4.6
+RIVER_BED = 1.05
+# A ford's bed lies under the waterline and above `waterLevel - 0.75`, which is what `Game.isFordAt` reads.
+FORD_BED = 2.15
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'src/model/defs/chimuHeightmap.ts'
 
-# Terraces (x0, x1, z0, z1) in the 192 m frame, the flat cores the mission was laid on (feathered).
-BASE = (56.0, 84.0, 112.0, 134.0)
-SITE = (134.0, 158.0, 54.0, 78.0)
-APPROACH = (92.0, 130.0, 74.0, 98.0)
-# Mission points in the 192 m frame (world metres x 0.75): Paramonga, the canal intake, the Inca centre, the
-# Chimú counter-column's start, the ciudadela's north doorway and the Chimú centre.
-PARAMONGA = (112.5, 150.0)
-INTAKE = (111.9, 92.8)
-TAMBO = (117.0, 81.0)
-COUNTER = (147.0, 85.5)
-DOORWAY = (142.8, 51.0)
-CITY = (156.3, 65.0)
-CAMP = (67.2, 119.0)
-# The canal of Chan Chan: its line at z = 96 from x = 84 to 154 (the mission canal sits on it).
-CANAL_Z = 96.0
-CANAL_X = (84.0, 154.0)
-# Deepest gully the erosion may cut and highest fan it may build (metres).
-MAX_CUT = 2.0
+# name -> (z at x = 130, meander phase, carved half-width, half-depth of the green valley)
+RIVERS = {
+    'paramonga': (264.0, 0.4, 4.0, 17.0),
+    'huarmey': (204.0, 2.1, 3.4, 15.0),
+    'santa': (149.0, 3.7, 6.0, 19.0),
+    'chimu': (106.0, 5.2, 4.0, 15.0),
+}
+# Water and flow share one half-width (the site's `river`).
+RIVER_HALF_WIDTH = 5.0
+# Fords: x and half-length along the river. The road's, and one upstream where a flank can be turned.
+FORDS = (130.0, 214.0)
+FORD_HALF = 9.0
+# The camp, the ground each act is fought on, and Chan Chan's terrace.
+CAMP = (120.0, 292.0, 30.0)
+CITY = (70.0, 238.0, 10.0, 62.0)
+HILL = (172.0, 233.0)
+GROUNDS = ((134.0, 240.0, 18.0), (134.0, 184.0, 20.0), (134.0, 170.0, 18.0), (138.0, 84.0, 22.0), (138.0, 124.0, 14.0))
+# The fields of Chimu: watered from the old acequia, and the dry land the new one opens (x0, x1, z0, z1).
+FIELDS = (74.0, 150.0, 68.0, 95.0)
+NEW_FIELDS = (164.0, 208.0, 74.0, 94.0)
+MAX_CUT = 2.2
 MAX_FILL = 0.9
 
-
-def smoothstep(a: float, b: float, x: float) -> float:
-    t = max(0.0, min(1.0, (x - a) / (b - a)))
-    return t * t * (3.0 - 2.0 * t)
+ss = terrain_lib.smoothstep
 
 
-def rect_mask(x: float, z: float, r: tuple[float, float, float, float], feather: float) -> float:
+def rect(x, z, r, f):
     x0, x1, z0, z1 = r
-    return smoothstep(x0 - feather, x0, x) * (1.0 - smoothstep(x1, x1 + feather, x)) * smoothstep(
-        z0 - feather, z0, z
-    ) * (1.0 - smoothstep(z1, z1 + feather, z))
+    return ss(x0 - f, x0, x) * (1 - ss(x1, x1 + f, x)) * ss(z0 - f, z0, z) * (1 - ss(z1, z1 + f, z))
 
 
-def disc(x: float, z: float, p: tuple[float, float], r0: float, r1: float) -> float:
-    return 1.0 - smoothstep(r0, r1, math.hypot(x - p[0], z - p[1]))
+def disc(x, z, cx, cz, r0, r1):
+    return 1 - ss(r0, r1, np.hypot(x - cx, z - cz))
 
 
-def segment(x: float, z: float, a: tuple[float, float], b: tuple[float, float]) -> float:
-    vx, vz = b[0] - a[0], b[1] - a[1]
-    t = max(0.0, min(1.0, ((x - a[0]) * vx + (z - a[1]) * vz) / (vx * vx + vz * vz)))
-    return math.hypot(x - (a[0] + vx * t), z - (a[1] + vz * t))
+def coast(z):
+    """x of the waterline: a gently curving shore with a bay off each river mouth."""
+    return 33.0 + 3.0 * np.sin(z * 0.022 + 0.6) + 1.6 * np.sin(z * 0.07 + 2.0)
 
 
-def noise(x: float, z: float) -> float:
-    return (
-        math.sin(x * 0.18 + z * 0.12) * 0.2
-        + math.sin(x * 0.057 - z * 0.16 + 1.2) * 0.13
-        + math.sin(x * 0.33 + z * 0.27 + 0.5) * 0.06
-    )
+def river_z(name, x):
+    z0, phase, _, _ = RIVERS[name]
+    bend = 3.0 * np.sin(x * 0.034 + phase) + 1.2 * np.sin(x * 0.085 + phase * 1.7)
+    at = 3.0 * math.sin(130.0 * 0.034 + phase) + 1.2 * math.sin(130.0 * 0.085 + phase * 1.7)
+    # Down from the sierra: the upper reach comes in from a little further north.
+    return z0 + bend - at - 0.03 * (x - 130.0)
 
 
-def coast(z: float) -> float:
-    """x of the waterline (192 m frame): a gently curving shore, a little bay off the wachaques."""
-    return 17.0 + 1.8 * math.sin(z * 0.04 + 0.6) + 0.9 * math.sin(z * 0.12 + 2.0)
+def plots(x, z, w, d):
+    """1 on a sown plot, 0.35 on a resting one, 0 on the borders and the bare plots."""
+    fx, fz = x / w, z / d
+    ux, uz = fx - np.floor(fx), fz - np.floor(fz)
+    border = np.minimum(np.minimum(ux, 1 - ux) * w, np.minimum(uz, 1 - uz) * d) < 1.1
+    turn = np.mod(np.floor(fx) * 7 + np.floor(fz) * 13, 6)
+    return np.where(border | (turn == 0), 0.0, np.where(turn == 1, 0.35, 1.0))
 
 
-def canal_band(x: float, z: float, width: float) -> float:
-    along = smoothstep(CANAL_X[0] - 30.0, CANAL_X[0], x) * (1.0 - smoothstep(CANAL_X[1], CANAL_X[1] + 6.0, x))
-    return math.exp(-(((z - CANAL_Z) / width) ** 2)) * along
+class Land:
+    """The masks of the composition on a grid of points."""
+
+    def __init__(self, x, z):
+        self.x, self.z = x, z
+        self.c = coast(z)
+        self.valley = np.zeros_like(x)
+        self.fields = np.zeros_like(x)
+        self.bank = np.zeros_like(x)
+        self.channel = np.zeros_like(x)
+        # The plots follow each river's bends, sheared a little differently in every valley.
+        self.plots = np.zeros_like(x)
+        self.ford = np.zeros_like(x)
+        for name, (_, _, half, reach) in RIVERS.items():
+            d = np.abs(z - river_z(name, x))
+            across = z - river_z(name, x)
+            mine = d < reach + 4
+            lie = 0.35 * math.sin(RIVERS[name][1] * 2.0)
+            self.plots = np.where(mine, plots(x + across * lie + RIVERS[name][1] * 9, across + x * 0.02, 13.0, 6.5), self.plots)
+            self.valley = np.maximum(self.valley, 1 - ss(reach - 4, reach + 6, d))
+            self.fields = np.maximum(self.fields, ss(half + 3, half + 5, d) * (1 - ss(reach - 3, reach, d)))
+            self.bank = np.maximum(self.bank, 1 - ss(half + 1.5, half + 5, d))
+            # The channel opens to the sea and narrows to a stream in the foothills.
+            self.channel = np.maximum(self.channel, 1 - ss(half - 1.2, half + 1.6, d))
+        for fx in FORDS:
+            # The bar shelves into the deep water on a ragged edge.
+            off = np.abs(x - fx + 5.0 * terrain_lib.fbm(x / 9.0, z / 5.0, 3, seed=283))
+            self.ford = np.maximum(self.ford, 1 - ss(FORD_HALF - 2, FORD_HALF + 8, off))
+        self.city = rect(x, z, CITY, 8.0)
+        edge = 7.0 * terrain_lib.fbm(x / 17.0, z / 17.0, 4, seed=271)
+        # The trodden ground of the city and the camp frays into the desert.
+        self.trodden = np.maximum(rect(x + edge, z + edge, CITY, 6.0), disc(x + edge, z - edge, CAMP[0], CAMP[1], 14.0, 30.0))
+        self.camp = disc(x, z, CAMP[0], CAMP[1], CAMP[2] - 8, CAMP[2])
+        self.old = rect(x, z, FIELDS, 1.0)
+        self.new = rect(x, z, NEW_FIELDS, 1.0)
+        self.shore = 1 - ss(self.c + 1, self.c + 12, x)
+        grounds = np.zeros_like(x)
+        for gx, gz, r in GROUNDS:
+            grounds = np.maximum(grounds, disc(x, z, gx, gz, r, r + 8))
+        # The coast road, from the camp to the fields of Chimu.
+        self.road = 1 - ss(3.0, 5.0, np.abs(x - road_x(z)))
+        self.flat = np.max(np.stack([self.city, self.camp, grounds, 1 - ss(12, 20, np.abs(x - road_x(z)))]), axis=0)
+        self.hill = disc(x, z, HILL[0], HILL[1], 15.0, 24.0)
+        # The Andean foothills in the east, with a spur of them between each pair of valleys.
+        self.east = ss(236.0, 292.0, x + 8 * np.sin(z * 0.05)) * (1 - self.valley)
+        self.spur = ss(206.0, 256.0, x) * (1 - self.valley) * (1 - self.city) * (1 - self.camp)
 
 
-def height(x: float, z: float) -> float:
-    c = coast(z)
-    # A sand beach rising out of the surf to the desert plain.
-    shore = smoothstep(c - 7.0, c + 8.0, x)
-    h = COAST + (VALLEY + 0.15 * noise(x, z) - COAST) * shore
-
-    flat = max(rect_mask(x, z, BASE, 8.0), rect_mask(x, z, SITE, 8.0), rect_mask(x, z, APPROACH, 8.0))
-    h = h * (1.0 - flat) + SITE_Y * flat
-
-    # The dry foothills east of the ciudadela and the low dunes along the north and south edges.
-    east = smoothstep(158.0, 186.0, x) * (8.0 + 2.4 * math.sin(z * 0.1 + 0.9))
-    north = smoothstep(16.0, 0.0, z) * (2.5 + 1.2 * math.sin(x * 0.11))
-    south = smoothstep(158.0, 188.0, z) * (4.0 + 1.8 * math.sin(x * 0.12 + 0.5))
-    h += east + north + south
-
-    # The canal corridor stays low and readable without becoming a wall.
-    h -= 0.5 * math.exp(-((z - CANAL_Z) / 3.0) ** 2) * smoothstep(84.0, 100.0, x) * (1.0 - smoothstep(136.0, 154.0, x))
-    return max(0.9, h)
+def road_x(z):
+    return 130.0 + 5.0 * np.sin(z * 0.045)
 
 
-def wachaque(x: float, z: float) -> float:
-    """The sunken gardens behind the beach (paint only): a strip of plots between the beach and the plain."""
-    c = coast(z)
-    return smoothstep(c + 6.0, c + 9.0, x) * (1.0 - smoothstep(c + 24.0, c + 30.0, x)) * smoothstep(36.0, 46.0, z) * (
-        1.0 - smoothstep(104.0, 114.0, z)
-    )
-
-
-def plots(x: float, z: float, w: float, d: float, ox: float, oz: float) -> float:
-    fx, fz = (x + ox) / w, (z + oz) / d
-    ux, uz = fx - math.floor(fx), fz - math.floor(fz)
-    if min(ux, 1.0 - ux, uz, 1.0 - uz) < 0.14:
-        return 0.0
-    plot = (math.floor(fx) * 7 + math.floor(fz) * 13) % 5
-    return 0.0 if plot == 0 else (0.35 if plot == 1 else 1.0)
-
-
-def ground(x: float, z: float, relief: 'Relief') -> tuple[tuple[float, float, float, float], tuple[float, float, float, float]]:
-    """(weights, variant) in the 192 m frame: grass, dirt, sand, rock weights, and the share of each drawn
-    with the site's variant material (sites.ts `variants`: desert gravel, river cobbles, layered rock)."""
-    c = coast(z)
-    beach = 1.0 - smoothstep(c + 1.0, c + 8.0, x)
-    terrace = max(rect_mask(x, z, BASE, 8.0), rect_mask(x, z, SITE, 8.0), rect_mask(x, z, APPROACH, 8.0))
-    east = smoothstep(158.0, 186.0, x)
-    dune = max(smoothstep(16.0, 0.0, z), smoothstep(158.0, 192.0, z))
-    # The canal waters a band of plots on both banks; the wachaques are green squares behind the beach.
-    canal = canal_band(x, z, 11.0) * (1.0 - terrace * 0.8)
-    wach = wachaque(x, z)
-    irrigated = max(canal * plots(x, z, 8.0, 6.0, 1.3, 0.7), wach * plots(x, z, 6.0, 9.0, 0.4, 2.1)) * (1.0 - dune)
-    watered = max(canal, wach) * (1.0 - dune)
-    desert = (1.0 - beach) * (1.0 - watered)
-    mottle = 0.85 + 0.3 * (0.5 + 0.5 * math.sin(x * 0.11 + 0.8) * math.sin(z * 0.09 + 0.4))
-
-    sand = max(0.03, beach * 1.1 + dune * 0.9 + desert * (1.0 - terrace) * 0.6 * mottle)
-    dirt = max(0.04, terrace * 0.9 + watered * (1.0 - irrigated) * 0.8 + desert * 0.25 * (1.0 - irrigated))
-    rock = max(0.02, east * 0.6 * (1.0 - dune))
-    # The plots read green from the camera: the crop outweighs the earth between the rows.
-    grass = max(0.02, irrigated * 2.2 * mottle)
-
-    # Relief-driven paint on the foothills, as Moche's Cerro Blanco: bare rock on steep faces and crests,
-    # sand down the gullies, scree at the foot.
-    tx, tz = x * SCALE, z * SCALE
-    s, cv, fa, hills = relief.sample(tx, tz)
-    steep = smoothstep(0.25, 0.7, s)
-    crest = smoothstep(0.03, 0.25, cv)
-    gully = smoothstep(0.03, 0.2, -cv) * smoothstep(1.8, 4.0, fa)
-    open_ground = (1.0 - watered) * (1.0 - beach) * (1.0 - terrace)
-    rough = hills * open_ground
-    sand *= 1.0 - 0.9 * rough
-    dirt *= 1.0 - 0.85 * rough
-    rock = rock * (1.0 - rough) + rough * (1.0 + 1.6 * steep + 1.2 * crest) * (1.0 - 0.8 * gully)
-    sand += rough * 1.3 * gully
-    grass *= 1.0 - rough
-    foot = smoothstep(0.08, 0.3, hills) * (1.0 - smoothstep(0.45, 0.8, hills)) * open_ground
-    dirt += foot * 0.5
-    rock += foot * 0.25 * steep
-    # Dry washes where the flow off the foothills gathers on the plain.
-    wash = smoothstep(4.0, 6.5, fa) * (1.0 - rough) * open_ground * desert
-    sand += wash * 1.3
-    # Desert pavement: a fractal mottle of gravel over the sand plain; the dunes keep clean sand.
-    pav = relief.mottle(tx, tz) * open_ground * (1.0 - rough) * desert * (1.0 - dune)
-    dirt += pav * 0.7 * (1.0 - wash)
-    sand *= 1.0 - 0.35 * pav * (1.0 - wash)
-    # Under water the refraction shows the bed: keep it dark so the sea reads as water.
-    under = 1.0 - smoothstep(WATER - 0.4, WATER + 0.1, relief.height(tx, tz))
-    grass = grass * (1.0 - under) + under * 0.8
-    sand *= 1.0 - under
-    dirt = dirt * (1.0 - under) + under * 0.2
-    rock *= 1.0 - under
-    total = max(1e-6, grass + dirt + sand + rock)
-    # Variants: desert gravel on the plain, the foothills and their scree (the terraces and the plots keep
-    # plain earth); river cobbles in the washes, the gullies and the canal's banks; layered rock on the hills.
-    dry = desert * (1.0 - terrace)
-    v_dirt = min(1.0, 0.8 * dry + 0.7 * rough + 0.6 * foot)
-    v_sand = min(1.0, wash * 0.8 + 0.95 * rough * gully + 0.5 * canal_band(x, z, 3.0))
-    v_rock = min(1.0, 0.9 * rough + 0.6 * east)
-    weights = (grass / total, dirt / total, sand / total, rock / total)
-    return weights, (0.0, v_dirt * (1.0 - under), v_sand * (1.0 - under), v_rock * (1.0 - under))
-
-
-def protect_mask(x: float, z: float) -> tuple[float, float]:
-    """(keep, hills) in the 192 m frame. ``keep`` is 0 where the mission needs the authored shape (the
-    terraces, the canal, the beach, Paramonga, the intake, the Inca centre, the Chimú column's march and
-    the routes between them), 1 on open ground. ``hills`` is 1 on the eastern foothills."""
-    shore = 1.0 - smoothstep(coast(z) + 10.0, coast(z) + 18.0, x)
-    terraces = max(rect_mask(x, z, BASE, 14.0), rect_mask(x, z, SITE, 14.0), rect_mask(x, z, APPROACH, 12.0))
-    canal = canal_band(x, z, 10.0)
-    points = max(
-        disc(x, z, PARAMONGA, 12.0, 20.0),
-        disc(x, z, INTAKE, 8.0, 14.0),
-        disc(x, z, TAMBO, 10.0, 16.0),
-        disc(x, z, COUNTER, 10.0, 16.0),
-        disc(x, z, DOORWAY, 8.0, 14.0),
-        disc(x, z, CITY, 14.0, 22.0),
-        disc(x, z, CAMP, 16.0, 24.0),
-    )
-    route = 1.0 - smoothstep(
-        8.0,
-        14.0,
-        min(segment(x, z, CAMP, PARAMONGA), segment(x, z, PARAMONGA, INTAKE), segment(x, z, COUNTER, INTAKE)),
-    )
-    keep = (1.0 - shore) * (1.0 - terraces) * (1.0 - canal) * (1.0 - points) * (1.0 - route)
-    hills = keep * smoothstep(6.5, 9.5, height(x, z)) * smoothstep(150.0, 166.0, x)
-    return keep, hills
+def base_height(land):
+    x, z = land.x, land.z
+    swell = 0.2 * np.sin(x * 0.12 + z * 0.09) + 0.12 * np.sin(x * 0.05 - z * 0.13 + 1.2)
+    h = DESERT_Y + swell + (VALLEY_Y - DESERT_Y) * land.valley
+    h = h + (CITY_Y - h) * land.city
+    h = h + (CAMP_Y - h) * land.camp
+    h = h + 9.0 * land.east + 5.0 * land.spur
+    # The hill of Paramonga, flat on top.
+    h = h + 6.5 * land.hill * (1 - land.valley * 0.4)
+    # The Pacific and its beach.
+    beach = ss(land.c - 9, land.c + 10, x)
+    h = SEABED + (h - SEABED) * beach
+    return h
 
 
 class Relief:
-    """The authored base heights plus fractal relief and erosion on the hills, on the 256 m transect grid."""
-
-    def __init__(self) -> None:
-        coords = np.arange(N) * SIZE / (N - 1)
-        src = coords / SCALE
-        self.base_grid = np.array([[height(x, z) for x in src] for z in src])
-        masks = np.array([[protect_mask(x, z) for x in src] for z in src])
-        keep = masks[..., 0]
-        hills = masks[..., 1]
-        zz, xx = np.meshgrid(coords, coords, indexing='ij')
-
-        # The foothills' granite: warped ridged noise gives spurs and saddles.
-        wx, wz = terrain_lib.warp(xx / 30.0, zz / 30.0, 0.55, 0.6, seed=211)
-        crests = terrain_lib.ridged(wx, wz, 5, seed=223) - 0.42
-        rough = terrain_lib.fbm(xx / 12.0, zz / 12.0, 4, seed=227)
-        relief = hills * (6.5 * crests + 1.4 * rough)
-        # Open desert keeps a gentle swell; the dunes along the edges get wind-drawn crests across the
-        # prevailing south wind (ridges run east-west), never on the mission's ground.
-        swell = keep * (1.0 - hills) * (
-            0.25 * terrain_lib.fbm(xx / 22.0, zz / 22.0, 3, seed=229) + 0.04 * terrain_lib.fbm(xx / 4.0, zz / 4.0, 2, seed=233)
-        )
-        src_z = zz / SCALE
-        dunes = np.maximum(
-            terrain_lib.smoothstep(16.0, 2.0, src_z), terrain_lib.smoothstep(156.0, 176.0, src_z)
-        ) * keep * (1.0 - hills)
-        dwx, dwz = terrain_lib.warp(xx / 18.0, zz / 18.0, 0.8, 0.5, seed=239)
-        ripple = np.abs(np.sin(dwz * 2.4 + 0.6 * dwx)) - 0.5
-        swell = swell + dunes * (1.1 * ripple + 0.6 * terrain_lib.fbm(xx / 14.0, zz / 14.0, 3, seed=241))
-        shaped = self.base_grid + relief + swell
-
-        eroded = terrain_lib.hydraulic_erosion(shaped, 50000, seed=251, spawn=hills + 0.02, radius=2, max_steps=80)
-        eroded = terrain_lib.thermal_erosion(eroded, 1.0, talus=1.1, iterations=12)
-        change = np.clip(eroded - shaped, -MAX_CUT, MAX_FILL)
-        cut = np.minimum(change, 0.0) * terrain_lib.smoothstep(7.0, 9.5, self.base_grid)
-        fill = np.maximum(change, 0.0) * terrain_lib.smoothstep(5.0, 8.0, self.base_grid)
-        self.grid = np.maximum(0.9, shaped + (cut + fill) * keep)
-
-        self.cell = SIZE / (N - 1)
-        self.slope = terrain_lib.slope(self.grid, self.cell)
-        self.curv = terrain_lib.curvature(self.grid, self.cell, radius=2)
+    def __init__(self):
+        axis = np.arange(N) * CELL
+        zz, xx = np.meshgrid(axis, axis, indexing='ij')
+        land = Land(xx, zz)
+        base = base_height(land)
+        keep = (1 - land.flat) * (1 - land.valley) * (1 - land.shore) * (1 - land.hill) * (1 - land.old) * (1 - land.new)
+        hills = keep * np.clip(np.maximum(land.east, land.spur), 0, 1)
+        wx, wz = terrain_lib.warp(xx / 34.0, zz / 34.0, 0.55, 0.6, seed=211)
+        relief = hills * (8.0 * (terrain_lib.ridged(wx, wz, 5, seed=223) - 0.42) + 1.6 * terrain_lib.fbm(xx / 13.0, zz / 13.0, 4, seed=227))
+        # Wind-drawn dunes on the open desert between the valleys, their crests across the south wind.
+        dwx, dwz = terrain_lib.warp(xx / 20.0, zz / 20.0, 0.8, 0.5, seed=239)
+        dunes = keep * (1 - hills) * (0.9 * (np.abs(np.sin(dwz * 2.4 + 0.6 * dwx)) - 0.45) + 0.5 * terrain_lib.fbm(xx / 16.0, zz / 16.0, 3, seed=241))
+        shaped = base + relief + dunes
+        eroded = terrain_lib.hydraulic_erosion(shaped, 50000, seed=251, spawn=hills + 0.01, radius=2, max_steps=80)
+        eroded = terrain_lib.thermal_erosion(eroded, CELL, talus=1.1, iterations=12)
+        change = np.clip(eroded - shaped, -MAX_CUT, MAX_FILL) * keep * ss(5.5, 8.5, base)
+        grid = shaped + change
+        # The rivers are carved last: a deep bed, and gravel bars at the fords.
+        bed = RIVER_BED + (FORD_BED - RIVER_BED) * land.ford
+        grid = grid + (bed - grid) * land.channel * (grid > bed)
+        self.grid = np.maximum(0.9, grid)
+        self.keep, self.hills = keep, hills
+        self.slope = terrain_lib.slope(self.grid, CELL)
+        self.curv = terrain_lib.curvature(self.grid, CELL, radius=2)
         self.flow = np.log1p(terrain_lib.flow_accumulation(self.grid))
-        self.hills = hills
-        self.keep = keep
-        self.pavement = terrain_lib.smoothstep(-0.2, 0.5, terrain_lib.fbm(xx / 9.0, zz / 9.0, 4, seed=257))
 
-    def _bilinear(self, a: np.ndarray, x: float, z: float) -> float:
-        fx = min(N - 1.001, max(0.0, x / self.cell))
-        fz = min(N - 1.001, max(0.0, z / self.cell))
-        ix, iz = int(fx), int(fz)
+    def at(self, a, x, z):
+        fx = np.clip(np.asarray(x) / CELL, 0, N - 1.001)
+        fz = np.clip(np.asarray(z) / CELL, 0, N - 1.001)
+        ix, iz = fx.astype(int), fz.astype(int)
         tx, tz = fx - ix, fz - iz
         top = a[iz, ix] * (1 - tx) + a[iz, ix + 1] * tx
-        bottom = a[iz + 1, ix] * (1 - tx) + a[iz + 1, ix + 1] * tx
-        return float(top * (1 - tz) + bottom * tz)
+        low = a[iz + 1, ix] * (1 - tx) + a[iz + 1, ix + 1] * tx
+        return top * (1 - tz) + low * tz
 
-    def height(self, x: float, z: float) -> float:
-        return self._bilinear(self.grid, x, z)
 
-    def sample(self, x: float, z: float) -> tuple[float, float, float, float]:
-        return (
-            self._bilinear(self.slope, x, z),
-            self._bilinear(self.curv, x, z),
-            self._bilinear(self.flow, x, z),
-            self._bilinear(self.hills, x, z),
-        )
+def paint(relief):
+    axis = (np.arange(GROUND_SIZE) + 0.5) * SIZE / GROUND_SIZE
+    zz, xx = np.meshgrid(axis, axis, indexing='ij')
+    land = Land(xx, zz)
+    s, cv, fa = (relief.at(a, xx, zz) for a in (relief.slope, relief.curv, relief.flow))
+    hills, height = relief.at(relief.hills, xx, zz), relief.at(relief.grid, xx, zz)
+    inland = ss(land.c + 14, land.c + 24, xx) * (1 - ss(236, 262, xx))
+    clear = (1 - land.trodden) * (1 - land.road * 0.9) * (1 - land.hill)
+    sown = np.maximum(land.fields * inland, land.old) * clear
+    crop = sown * np.where(land.old > 0.5, plots(xx + zz * 0.12, zz - xx * 0.06, 14.0, 8.5), land.plots)
+    # The new land is laid out in plots and bare: it waits for its water.
+    tilled = land.new * (0.25 + 0.75 * (plots(xx + zz * 0.12, zz - xx * 0.06, 14.0, 8.5) > 0))
+    riparian = land.bank * (1 - land.channel) * inland
+    green = np.maximum(crop, riparian * 0.8)
+    wet = np.maximum(np.maximum(sown, riparian), land.new)
+    terrace = np.maximum(land.trodden * (0.65 + 0.35 * ss(-0.4, 0.4, terrain_lib.fbm(xx / 7.0, zz / 7.0, 3, seed=277))), land.road * 0.8)
+    beach = 1 - ss(land.c + 2, land.c + 13, xx)
+    desert = (1 - beach) * (1 - wet) * (1 - terrace)
+    mottle = 0.85 + 0.3 * (0.5 + 0.5 * np.sin(xx * 0.11 + 0.8) * np.sin(zz * 0.09 + 0.4))
+    steep, crest = ss(0.25, 0.7, s), ss(0.03, 0.25, cv)
+    gully = ss(0.03, 0.2, -cv) * ss(1.8, 4.0, fa)
+    rough = np.clip(hills * 1.3, 0, 1) * desert
+    foot = ss(0.08, 0.3, hills) * (1 - ss(0.45, 0.8, hills)) * desert
+    pav = ss(-0.2, 0.5, terrain_lib.fbm(xx / 9.0, zz / 9.0, 4, seed=257)) * desert * (1 - rough)
 
-    def mottle(self, x: float, z: float) -> float:
-        return self._bilinear(self.pavement, x, z)
-
-    def protect(self, x: float, z: float) -> float:
-        return self._bilinear(self.keep, x, z)
+    sand = np.maximum(0.03, beach * 1.1 + desert * 0.95 * mottle) * (1 - 0.35 * pav) * (1 - 0.9 * rough) + rough * 1.3 * gully
+    dirt = np.maximum(0.04, terrace * 0.9 + wet * (1 - green) * 0.8 + tilled * 0.6 + desert * 0.2) * (1 - 0.85 * rough) + pav * 0.7 + foot * 0.5
+    rock = 0.02 + rough * (1.0 + 1.6 * steep + 1.2 * crest) * (1 - 0.8 * gully) + foot * 0.25 * steep + land.hill * steep * 0.8
+    grass = np.maximum(0.02, green * 4.0 * mottle) * (1 - rough)
+    # A trace of green marks the plots of the new land: the crops come up there (`CHIMU_DRY_LAND`).
+    grass = grass + land.new * 0.35 * (plots(xx + zz * 0.12, zz - xx * 0.06, 14.0, 8.5) > 0)
+    # Under water the refraction shows the bed: dark at sea, cobbles in the rivers.
+    under = 1 - ss(WATER - 0.4, WATER + 0.1, height)
+    river = under * land.channel * (xx > land.c + 4)
+    sea = under * (1 - river)
+    grass = grass * (1 - under) + sea * 0.8
+    dirt = dirt * (1 - under) + sea * 0.2 + river * 0.3
+    sand = sand * (1 - under) + river * 0.8
+    rock = rock * (1 - under)
+    weights = np.stack([grass, dirt, sand, rock], axis=-1)
+    weights = weights / weights.sum(axis=-1, keepdims=True)
+    variant = np.stack([
+        np.zeros_like(xx),
+        np.clip(0.8 * desert + 0.7 * rough + 0.6 * foot, 0, 1) * (1 - under),
+        np.clip(0.95 * rough * gully + 0.8 * riparian + river, 0, 1) * (1 - sea),
+        np.clip(0.9 * rough + 0.6 * land.east, 0, 1) * (1 - under),
+    ], axis=-1)
+    # 16 levels per channel (steps of 17), as Caral; the dominant one takes the rounding remainder.
+    levels = np.clip(np.round(weights * 15) * 17, 0, 255).astype(int)
+    top = weights.argmax(axis=-1)
+    iz, ix = np.indices(top.shape)
+    levels[iz, ix, top] = np.clip(levels[iz, ix, top] + 255 - levels.sum(axis=-1), 0, 255)
+    return levels.astype(np.uint8), (np.round(variant * 15) * 17).astype(np.uint8)
 
 
 # Rocks: 0 outcrop (a layered slab on the crests and steep faces), 1 boulder, 2 stone (scree, gully beds).
-ROCK_OUTCROP, ROCK_BOULDER, ROCK_STONE = 0, 1, 2
-# Transect metres (the map stretches them to 320 m): (min, max) size per kind.
-ROCK_SIZES = {ROCK_OUTCROP: (2.4, 5.0), ROCK_BOULDER: (0.9, 1.8), ROCK_STONE: (0.25, 0.6)}
+ROCK_SIZES = ((2.4, 5.0), (0.9, 1.8), (0.25, 0.6))
 
 
-def plan_rocks(relief: Relief) -> list[tuple[float, float, float, int, float]]:
-    """(x, z, size, kind, yaw) in transect metres, from the eroded relief, only on open ground."""
+def plan_rocks(relief):
+    """(x, z, size, kind, yaw), from the eroded relief, only on open ground."""
     rng = np.random.default_rng(263)
-    rocks: list[tuple[float, float, float, int, float]] = []
-    step = 2.0
+    rocks = []
 
-    def size(kind: int) -> float:
+    def add(x, z, kind):
+        if not (1 < x < SIZE - 1 and 1 < z < SIZE - 1):
+            return
+        if relief.at(relief.keep, x, z) < 0.9 or relief.at(relief.grid, x, z) < WATER + 0.6:
+            return
         lo, hi = ROCK_SIZES[kind]
-        return float(lo + (hi - lo) * rng.random() ** 1.6)
+        rocks.append((x, z, float(lo + (hi - lo) * rng.random() ** 1.6), kind, float(rng.random() * math.tau)))
 
-    def add(x: float, z: float, kind: int) -> None:
-        if not (1.0 < x < SIZE - 1.0 and 1.0 < z < SIZE - 1.0):
-            return
-        if relief.protect(x, z) < 0.9 or relief.height(x, z) < WATER + 0.6:
-            return
-        rocks.append((x, z, size(kind), kind, float(rng.random() * math.tau)))
-
+    step = 2.5
     for gz in np.arange(step / 2, SIZE, step):
         for gx in np.arange(step / 2, SIZE, step):
-            x = float(gx + (rng.random() - 0.5) * step)
-            z = float(gz + (rng.random() - 0.5) * step)
-            if relief.protect(x, z) < 0.9:
+            x, z = float(gx + (rng.random() - 0.5) * step), float(gz + (rng.random() - 0.5) * step)
+            if relief.at(relief.keep, x, z) < 0.9:
                 continue
-            s, cv, fa, hills = relief.sample(x, z)
-            steep = smoothstep(0.25, 0.7, s)
-            crest = smoothstep(0.03, 0.25, cv)
-            gully = smoothstep(0.03, 0.2, -cv) * smoothstep(1.8, 4.0, fa)
-            foot = smoothstep(0.08, 0.3, hills) * (1.0 - smoothstep(0.45, 0.8, hills))
+            s, cv, fa, hills = (float(relief.at(a, x, z)) for a in (relief.slope, relief.curv, relief.flow, relief.hills))
+            steep, crest = ss(0.25, 0.7, s), ss(0.03, 0.25, cv)
+            gully = ss(0.03, 0.2, -cv) * ss(1.8, 4.0, fa)
+            foot = ss(0.08, 0.3, hills) * (1 - ss(0.45, 0.8, hills))
             roll = rng.random()
             if roll < hills * (0.6 * crest + 0.45 * steep) * 0.07:
-                add(x, z, ROCK_OUTCROP)
+                add(x, z, 0)
                 for _ in range(int(rng.integers(1, 4))):
-                    a = rng.random() * math.tau
-                    r = 1.6 + rng.random() * 2.6
-                    add(x + math.cos(a) * r, z + math.sin(a) * r, ROCK_BOULDER)
+                    a, r = rng.random() * math.tau, 1.6 + rng.random() * 2.6
+                    add(x + math.cos(a) * r, z + math.sin(a) * r, 1)
             elif roll < hills * (0.25 + steep) * 0.045 + foot * 0.015:
-                add(x, z, ROCK_BOULDER)
-            elif roll < foot * 0.3 + hills * gully * 0.4 + hills * steep * 0.08:
-                for _ in range(int(rng.integers(2, 6))):
-                    add(x + (rng.random() - 0.5) * step, z + (rng.random() - 0.5) * step, ROCK_STONE)
+                add(x, z, 1)
+            elif roll < foot * 0.2 + hills * gully * 0.35 + hills * steep * 0.08:
+                for _ in range(int(rng.integers(2, 5))):
+                    add(x + (rng.random() - 0.5) * step, z + (rng.random() - 0.5) * step, 2)
     return rocks
 
 
-RELIEF = Relief()
+def b64(data) -> str:
+    return base64.b64encode(bytes(data)).decode('ascii')
 
-ground_bytes = bytearray()
-variant_bytes = bytearray()
-# Texel centres, matching `sampleAuthoredGround`; 16 levels per channel (steps of 17), as Caral.
-for iz in range(GROUND_SIZE):
-    z = (iz + 0.5) * SIZE / GROUND_SIZE
-    for ix in range(GROUND_SIZE):
-        x = (ix + 0.5) * SIZE / GROUND_SIZE
-        weights, variant = ground(x / SCALE, z / SCALE, RELIEF)
-        levels = [max(0, min(255, round(w * 15) * 17)) for w in weights]
-        # The dominant channel takes the rounding remainder, so every texel's weights still sum to 255.
-        top = max(range(4), key=lambda i: weights[i])
-        levels[top] = max(0, min(255, levels[top] + 255 - sum(levels)))
-        ground_bytes.extend(levels)
-        for v in variant:
-            variant_bytes.append(max(0, min(255, round(v * 15) * 17)))
-ground_b64 = base64.b64encode(ground_bytes).decode('ascii')
-variant_b64 = base64.b64encode(variant_bytes).decode('ascii')
 
-ROCKS = plan_rocks(RELIEF)
-rock_bytes = bytearray()
-for rx, rz, rsize, rkind, ryaw in ROCKS:
-    # 6 bytes a rock: x and z as 16-bit fractions of the map, size in 2.5 cm steps, kind and yaw (64 steps).
-    rock_bytes.extend(min(65535, round(rx / SIZE * 65535)).to_bytes(2, 'little'))
-    rock_bytes.extend(min(65535, round(rz / SIZE * 65535)).to_bytes(2, 'little'))
-    rock_bytes.append(max(1, min(255, round(rsize * 40))))
-    rock_bytes.append((rkind << 6) | (round(ryaw / math.tau * 64) & 63))
-rocks_b64 = base64.b64encode(rock_bytes).decode('ascii')
-print('rocks:', {k: sum(1 for r in ROCKS if r[3] == k) for k in (ROCK_OUTCROP, ROCK_BOULDER, ROCK_STONE)})
+def pairs(points) -> str:
+    return '[\n' + ''.join(f'  [{x:.1f}, {z:.1f}],\n' for x, z in points) + ']'
 
-values = [round(float(v) * 1000.0) for v in RELIEF.grid.ravel()]
 
-raw = bytearray()
-for v in values:
-    raw.extend(int(v).to_bytes(2, 'little'))
-b64 = base64.b64encode(raw).decode('ascii')
+def bytes_const(name, data) -> str:
+    return f"export const {name} = Uint8Array.from(\n  atob(\n    '{b64(data)}',\n  ),\n  (c) => c.charCodeAt(0),\n);\n"
 
-OUT.write_text(
-    '// Generated by scripts/build_chimu_heightmap.py. Do not edit by hand.\n'
-    'export const CHIMU_HEIGHTMAP_SIZE = ' + str(N) + ';\n'
-    'export const CHIMU_HEIGHTMAP_WORLD_SIZE = ' + str(SIZE) + ';\n'
-    'export const CHIMU_HEIGHTMAP_SCALE = 0.001;\n'
-    'const B64 =\n  \'' + b64 + '\';\n'
-    'function decode(): Float32Array {\n'
-    '  const bin = atob(B64);\n'
-    '  const out = new Float32Array(' + str(len(values)) + ');\n'
-    '  for (let i = 0; i < out.length; i++) {\n'
-    '    out[i] = (bin.charCodeAt(i * 2) | (bin.charCodeAt(i * 2 + 1) << 8)) * CHIMU_HEIGHTMAP_SCALE;\n'
-    '  }\n'
-    '  return out;\n'
-    '}\n'
-    'export const CHIMU_HEIGHTMAP = decode();\n'
-    '/** RGBA ground weights (grass, dirt, sand, rock) on a ' + str(GROUND_SIZE) + ' x ' + str(GROUND_SIZE) + ' grid. */\n'
-    'export const CHIMU_GROUND_SIZE = ' + str(GROUND_SIZE) + ';\n'
-    'export const CHIMU_GROUND = Uint8Array.from(\n'
-    '  atob(\n'
-    "    '" + ground_b64 + "',\n"
-    '  ),\n'
-    '  (c) => c.charCodeAt(0),\n'
-    ');\n'
-    '/** RGBA share of grass, dirt, sand and rock drawn with the site variant (sites.ts `variants`), same grid. */\n'
-    'export const CHIMU_GROUND_VARIANT = Uint8Array.from(\n'
-    '  atob(\n'
-    "    '" + variant_b64 + "',\n"
-    '  ),\n'
-    '  (c) => c.charCodeAt(0),\n'
-    ');\n'
-    '/** Rocks from the relief, 6 bytes each (authoredTerrain.ts `decodeAuthoredRocks`). */\n'
-    'export const CHIMU_ROCKS = Uint8Array.from(\n'
-    '  atob(\n'
-    "    '" + rocks_b64 + "',\n"
-    '  ),\n'
-    '  (c) => c.charCodeAt(0),\n'
-    ');\n',
-    encoding='utf-8',
-)
-print(f'wrote {OUT} ({len(b64)} base64 chars, {len(values)} samples)')
 
-reencode_file(OUT)
+def main() -> None:
+    relief = Relief()
+    weights, variant = paint(relief)
+    rocks = plan_rocks(relief)
+    print('rocks:', [sum(1 for r in rocks if r[3] == k) for k in range(3)])
+    packed = bytearray()
+    for x, z, size, kind, yaw in rocks:
+        # 6 bytes a rock: x and z as 16-bit fractions of the map, size in 2.5 cm steps, kind and yaw (64 steps).
+        packed.extend(min(65535, round(x / SIZE * 65535)).to_bytes(2, 'little'))
+        packed.extend(min(65535, round(z / SIZE * 65535)).to_bytes(2, 'little'))
+        packed.append(max(1, min(255, round(size * 40))))
+        packed.append((kind << 6) | (round(yaw / math.tau * 64) & 63))
+    values = [round(float(v) * 1000.0) for v in relief.grid.ravel()]
+    raw = bytearray()
+    for v in values:
+        raw.extend(v.to_bytes(2, 'little'))
+    # Each river flows from the foothills (the east edge) to the sea.
+    xs = list(range(SIZE + 4, 20, -8))
+    paths = {name: [(float(x), float(river_z(name, float(x)))) for x in xs] for name in RIVERS}
+    bands = []
+    for name, points in paths.items():
+        zs = [z for _, z in points]
+        mid = (min(zs) + max(zs)) / 2
+        bands.append(f'  {{ z: {mid:.1f}, halfWidth: {(max(zs) - min(zs)) / 2 + RIVER_HALF_WIDTH + 2:.1f} }}, // {name}\n')
+    step = 10
+    shore = ', '.join(f'{float(coast(float(z))):.1f}' for z in range(0, SIZE + 1, step))
+    OUT.write_text(
+        '// Generated by scripts/build_chimu_heightmap.py. Do not edit by hand.\n'
+        "import type { Polyline } from '../../util/math';\n"
+        f'export const CHIMU_HEIGHTMAP_SIZE = {N};\n'
+        f'export const CHIMU_HEIGHTMAP_WORLD_SIZE = {SIZE};\n'
+        'export const CHIMU_HEIGHTMAP_SCALE = 0.001;\n'
+        f"const B64 =\n  '{b64(raw)}';\n"
+        'function decode(): Float32Array {\n'
+        f'  return new Float32Array({len(values)});\n'
+        '}\n'
+        'export const CHIMU_HEIGHTMAP = decode();\n'
+        f'/** RGBA ground weights (grass, dirt, sand, rock) on a {GROUND_SIZE} x {GROUND_SIZE} grid. */\n'
+        f'export const CHIMU_GROUND_SIZE = {GROUND_SIZE};\n'
+        + bytes_const('CHIMU_GROUND', weights.tobytes())
+        + '/** RGBA share of each material drawn with the site variant (sites.ts `variants`), same grid. */\n'
+        + bytes_const('CHIMU_GROUND_VARIANT', variant.tobytes())
+        + '/** Rocks from the relief, 6 bytes each (authoredTerrain.ts `decodeAuthoredRocks`). */\n'
+        + bytes_const('CHIMU_ROCKS', packed)
+        + '/** The four rivers, each from the foothills to the sea (world metres). */\n'
+        + ''.join(f'export const CHIMU_RIVER_{n.upper()}: Polyline = {pairs(p)};\n' for n, p in paths.items())
+        + f'export const CHIMU_RIVER_HALF_WIDTH = {RIVER_HALF_WIDTH};\n'
+        '/** The z band of each river: only its gravel bars are shallow enough to wade (`Game.isFordAt`). */\n'
+        'export const CHIMU_FORD_BANDS = [\n' + ''.join(bands) + '];\n'
+        f'/** The waterline x every {step} m of z. */\n'
+        f'export const CHIMU_COAST_STEP = {step};\n'
+        f'export const CHIMU_COAST_X = [{shore}];\n',
+        encoding='utf-8',
+    )
+    print(f'wrote {OUT} ({len(values)} samples)')
+    reencode_file(OUT)
+
+
+if __name__ == '__main__':
+    main()

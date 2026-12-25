@@ -563,7 +563,7 @@ test('the network objective needs both provincial nodes', async ({ page }) => {
   expect(out.bothNodes).toBe('completed');
 });
 
-test('m6 cuts the canal to force Chan Chan to surrender', async ({ page }) => {
+test('m6 receives the lord of Chimu on his litter and opens the new acequia', async ({ page }) => {
   await page.goto('/?mission=m6_chimu_inca&seed=777&fog=0&low=1&noloop=1&intro=0');
   await page.waitForFunction(() => (window as unknown as { game?: any }).game?.mission !== undefined, null, {
     timeout: 30_000,
@@ -572,146 +572,60 @@ test('m6 cuts the canal to force Chan Chan to surrender', async ({ page }) => {
   await start.waitFor({ state: 'visible', timeout: 15_000 });
   await start.click();
   await start.waitFor({ state: 'detached', timeout: 15_000 });
-  const setup = await page.evaluate(() => {
+  const out = await page.evaluate(() => {
     const g = (window as unknown as { game: any }).game;
     g.loop.stop();
     if (g.getPaused()) g.togglePause();
     const m = g.mission;
-    const tupac = [...g.units.values()].find((u: any) => u.tag === 'tupac_yupanqui') as any;
-    const canal = g.canalSite as { x: number; z: number } | null;
-    const setPos = (x: number, z: number) => tupac.pos.set(x, g.terrain.getHeight(x, z), z);
-    const group = g.scene.getObjectByName('canal');
     let t = 0;
-    const run = (seconds: number) => {
-      for (let i = 0; i < Math.ceil(seconds * 60) && !m.ended; i++) {
+    const run = (seconds: number, until?: () => boolean) => {
+      for (let i = 0; i < Math.ceil(seconds * 60) && !m.ended && !until?.(); i++) {
         document.querySelector<HTMLElement>('.ed-mission-card')?.click();
+        if (g.getPaused()) g.togglePause();
         g.update(1 / 60, t);
         t += 1 / 60;
       }
     };
-    // The gate is locked until the bank stands: reaching Paramonga only opens the stone deliveries.
-    const lockedOpen = g.toggleCanal() as boolean;
-    const paramonga = m.getObjectiveAnchor('obj_avanzar') as { x: number; z: number };
-    setPos(paramonga.x, paramonga.z);
-    run(0.5);
-    const afterParamonga = {
-      piedra: m.getObjectiveState('a2_piedra') as string,
-      canal: m.getObjectiveState('obj_canal') as string,
-      stillLocked: g.toggleCanal() as boolean,
+    const mine = [...g.units.values()].filter((u: any) => u.owner === 0 && u.kind !== 'worker') as any[];
+    const place = (id: string) => {
+      const p = m.getObjectiveAnchor(id) as { x: number; z: number };
+      mine.forEach((u, i) => {
+        const x = p.x + ((i % 6) - 2.5) * 1.5;
+        const z = p.z + Math.floor(i / 6) * 1.5;
+        u.pos.set(x, g.terrain.getHeight(x, z), z);
+      });
     };
-    // The deliveries and the work turn are played in campaign-playtest: mark them done so the bank stands.
-    for (const id of ['a2_piedra', 'a2_dique']) m.objState.set(id, 'completed');
+    const lockedAtStart = !g.toggleCanalBranch(0);
+    // The war itself is played in campaign-playtest: mark Acts I to IV done.
+    for (const o of m.def.objectives) if (/^(a[1-4]_)/.test(o.id)) m.objState.set(o.id, 'completed');
     run(1);
-    if (!canal) return { afterParamonga, canal: false, won: m.won as boolean | null };
-    // Reaching the canal is not cutting it: the objective stays active and the water keeps running.
-    const gate = m.getObjectiveAnchor('obj_canal') as { x: number; z: number };
-    setPos(gate.x, gate.z);
-    run(0.2);
-    // Open the field card the way clicking the canal does, so the HUD renders its action.
-    g.selectedUnits = [];
-    g.selectedBuilding = null;
-    g.selectedHeritage = 'chimu_canal';
-    g.refreshSelectionVisuals();
-    // Let the stopped loop's HUD tick render the field card before the click.
-    for (let i = 1; i <= 12; i++) g.update(1 / 60, t + i / 60);
-    t += 0.25;
-    document.querySelector<HTMLElement>('.ed-mission-card')?.click();
-    return {
-      afterParamonga,
-      canal: true,
-      lockedOpen,
-      phase: g.sitePhase as string,
-      atCanal: m.getObjectiveState('obj_canal') as string,
-      openAtCanal: g.isCanalOpen() as boolean,
-      wonAtCanal: m.won as boolean | null,
-      canalVisual: !!group,
-      waterVisual: !!group?.getObjectByName('canal_water'),
-      gateVisual: !!group?.getObjectByName('canal_gate'),
-      canalHeritage: group?.userData.heritageId ?? null,
-      chimuSite: g.siteDef?.id === 'chimu_site',
-    };
+    const teams = g.players.map((p: any) => p.team);
+    const phase = g.sitePhase as string;
+    place('a5_formar');
+    run(12, () => m.getObjectiveState('a5_formar') === 'completed');
+    run(60, () => m.getObjectiveState('a5_litera') === 'completed');
+    const lord = [...g.units.values()].find((u: any) => u.tag === 'minchancaman') as any;
+    const litter = !!g.scene.getObjectByName('royal_litter');
+    run(60, () => m.getObjectiveState('a5_homenaje') === 'completed');
+    run(1);
+    place('a5_acequia');
+    run(1);
+    const opened = g.toggleCanalBranch(0) as boolean;
+    run(2);
+    const acequia = m.getObjectiveState('a5_acequia') as string;
+    run(30);
+    return { lockedAtStart, teams, phase, lord: !!lord, litter, opened, acequia, end: g.sitePhase, won: m.won };
   });
-  expect(setup.canal).toBe(true);
-  expect(setup.lockedOpen, 'the gate is locked before Paramonga').toBe(true);
-  expect(setup.afterParamonga).toEqual({ piedra: 'activo', canal: 'pendiente', stillLocked: true });
-  expect(setup.phase, 'the work turn raised the bank').toBe('dam');
-  expect(setup.atCanal, 'reaching the canal does not complete the objective').toBe('activo');
-  expect(setup.openAtCanal).toBe(true);
-  expect(setup.wonAtCanal, 'the mission cannot be won from the canal alone').not.toBe(true);
-  expect(setup.canalVisual).toBe(true);
-  expect(setup.waterVisual).toBe(true);
-  expect(setup.gateVisual).toBe(true);
-  expect(setup.canalHeritage).toBe('chimu_canal');
-  expect(setup.chimuSite).toBe(true);
-
-  // The player closes the gate through the field card, not through a debug API.
-  await page.getByRole('button', { name: /Cerrar compuerta/ }).click();
-  const closed = await page.evaluate(() => {
-    const g = (window as unknown as { game: any }).game;
-    g.update(1 / 60, 0.02);
-    document.querySelector<HTMLElement>('.ed-mission-card')?.click();
-    g.update(1 / 60, 0.04);
-    return {
-      closed: !g.isCanalOpen(),
-      canalObjective: g.mission.getObjectiveState('obj_canal') as string,
-      defence: g.mission.getObjectiveState('a2_defensa') as string,
-      surrender: g.mission.getObjectiveState('obj_rendicion') as string,
-      won: g.mission.won as boolean | null,
-    };
-  });
-  expect(closed.closed).toBe(true);
-  expect(closed.canalObjective).toBe('completed');
-  expect(closed.defence, 'closing the gate brings Chan Chan out against the bank').toBe('activo');
-  expect(closed.surrender).toBe('pendiente');
-  expect(closed.won).not.toBe(true);
-
-  // Act III: once the bank is held, the army marches to Chan Chan and holds the surrender.
-  const surrender = await page.evaluate(() => {
-    const g = (window as unknown as { game: any }).game;
-    const m = g.mission;
-    m.objState.set('a2_defensa', 'completed');
-    // The whole army marches: the commander is a required protect objective.
-    const army = [...g.units.values()].filter((u: any) => u.owner === 0 && !u.dead) as any[];
-    const placeAt = (point: { x: number; z: number }): void => {
-      for (const u of army) u.pos.set(point.x, g.terrain.getHeight(point.x, point.z), point.z);
-    };
-    const dt = 1 / 60;
-    let t = 0.1;
-    for (let i = 0; i < 30; i++) {
-      document.querySelector<HTMLElement>('.ed-mission-card')?.click();
-      g.update(dt, t);
-      t += dt;
-    }
-    // The surrender anchors on the mission focus (Chan Chan), not on the kit's composition anchor.
-    const anchor = m.getObjectiveAnchor('obj_rendicion') as { x: number; z: number };
-    const hold = { x: anchor.x, z: anchor.z };
-    placeAt(hold);
-    // The hold is 30 s; leave margin for the act card.
-    for (let i = 0; i < Math.ceil(36 / dt) && m.getObjectiveState('obj_rendicion') !== 'completed'; i++) {
-      document.querySelector<HTMLElement>('.ed-mission-card')?.click();
-      placeAt(hold);
-      g.update(dt, t);
-      t += dt;
-    }
-    for (let i = 0; i < 30; i++) {
-      document.querySelector<HTMLElement>('.ed-mission-card')?.click();
-      g.update(dt, t);
-      t += dt;
-    }
-    return {
-      surrender: m.getObjectiveState('obj_rendicion') as string,
-      won: m.won as boolean | null,
-      teams: g.players.map((p: any) => p.team),
-      goldsmiths: m.getObjectiveState('a4_orfebres') as string,
-      layout: m.getObjectiveState('a4_trazo') as string,
-      progress: m.getObjectiveProgress('obj_rendicion'),
-    };
-  });
-  expect(surrender.surrender, JSON.stringify(surrender)).toBe('completed');
-  expect(surrender.won, 'the surrender opens the Inca centre, not victory').not.toBe(true);
-  expect(surrender.teams[1], 'Chan Chan capitulates into a truce').toBe(surrender.teams[0]);
-  expect(surrender.goldsmiths).toBe('activo');
-  expect(surrender.layout).toBe('activo');
+  const why = JSON.stringify(out);
+  expect(out.lockedAtStart, 'the new acequia waits for the surrender').toBe(true);
+  expect(out.teams[1], 'Chimor surrenders into a truce').toBe(out.teams[0]);
+  expect(out.phase).toBe('rendicion');
+  expect(out.lord, why).toBe(true);
+  expect(out.litter, 'the litter is drawn').toBe(true);
+  expect(out.opened, why).toBe(true);
+  expect(out.acequia, why).toBe('completed');
+  expect(out.end, 'the fortress of Paramonga is the trophy').toBe('fortaleza');
+  expect(out.won, why).toBe(true);
 });
 
 test('authored campaign geography spawns its local base and features', async ({ context }) => {
@@ -722,7 +636,7 @@ test('authored campaign geography spawns its local base and features', async ({ 
     { id: 'm4_wari', flats: true, decor: 'mission_decor_tiahuanaco_complex', canal: true, quarries: 2 },
     { id: 'm_tambotoco', flats: true, decor: null, site: 'tambotoco_site', canal: true },
     { id: 'm5_yahuar_pampa', flats: true, decor: null, site: 'chanca_site', canal: false },
-    { id: 'm6_chimu_inca', flats: true, decor: null, site: 'chimu_site', canal: true },
+    { id: 'm6_chimu_inca', decor: null, site: 'chimu_site', canal: true },
     // Quipaipán's ground is its authored site heightfield (320 m map): no layout flats.
     { id: 'm6b_guerra_civil', decor: null, site: 'quipaipan_site', canal: false },
     { id: 'm_lima', flats: true, decor: null, site: 'lima_site', canal: false },

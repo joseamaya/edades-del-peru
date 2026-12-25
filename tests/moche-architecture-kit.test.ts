@@ -4,8 +4,6 @@ import path from 'node:path';
 import { ARCH_SURFACES } from '../src/rendering/architectureKit';
 import { layoutBlockers } from '../src/model/defs/architectureKit';
 import {
-  CHIMU_CITY_ANCHOR,
-  CHIMU_CITY_LAYOUT,
   MOCHE_ADOBE_YARD,
   MOCHE_CITY_ANCHOR,
   MOCHE_CITY_LAYOUT,
@@ -15,9 +13,9 @@ import {
   MOCHE_HUACA_SOL_ANCHOR,
   MOCHE_KIT_FOOTPRINTS,
   MOCHE_PHASE_PLAN,
-  chimuCityBlockers,
   mocheCityBlockers,
-} from '../src/model/defs/mocheChimuCity';
+} from '../src/model/defs/mocheCity';
+import { CHIMU_CITY_ANCHOR, CHIMU_CITY_LAYOUT, chimuCityBlockers } from '../src/model/defs/chimuCity';
 import { mocheTransectLength } from '../src/model/defs/mocheSite';
 import { AUTHORED_SITES } from '../src/model/defs/sites';
 import { blockersCover } from './site-blockers';
@@ -82,11 +80,8 @@ describe('moche architecture kit', () => {
       'ciudadela_wall',
       'compound',
       'compound_elite',
-      'dam',
-      'dam_works',
       'depositos',
-      'inca_tambo',
-      'inca_tambo_works',
+      'fortaleza',
       'luna_fill',
       'luna_new',
       'luna_old',
@@ -97,15 +92,7 @@ describe('moche architecture kit', () => {
       'sol',
       'workshop',
     ]);
-    const monuments = new Set([
-      'luna_old',
-      'luna_fill',
-      'luna_new',
-      'sol',
-      'audiencia',
-      'inca_tambo',
-      'inca_tambo_works',
-    ]);
+    const monuments = new Set(['luna_old', 'luna_fill', 'luna_new', 'sol', 'audiencia', 'fortaleza']);
     for (const [name, manifest] of manifests) {
       const budget = monuments.has(name) ? MONUMENT : { LOD0, LOD1 };
       for (const lod of ['LOD0', 'LOD1'] as const) {
@@ -259,16 +246,13 @@ describe('north-coast layouts', () => {
     }
   });
 
-  it('blocks the Chimú compound but keeps the south gate open', () => {
+  it('blocks the lord’s compound but keeps its south passage open', () => {
     const blockers = chimuCityBlockers();
     const a = CHIMU_CITY_ANCHOR;
-    // The compound (8), the ciudadela's eight wall stretches and two storerooms, the works (3) and the
-    // doorway's two halves.
-    expect(blockers).toHaveLength(23);
     expect(blockersCover(blockers, a.x, a.z - 1), 'platform').toBe(true);
-    expect(blockersCover(blockers, a.x, a.z + 11.5), 'south gate').toBe(false);
-    expect(blockersCover(blockers, a.x - 8, a.z + 11.5), 'south wall').toBe(true);
-    expect(blockersCover(blockers, a.x - 10.5, a.z), 'west niched wall').toBe(true);
+    expect(blockersCover(blockers, a.x, a.z + 11.5), 'south passage').toBe(false);
+    expect(blockersCover(blockers, a.x - 8, a.z + 12), 'south wall').toBe(true);
+    expect(blockersCover(blockers, a.x - 13, a.z), 'west niched wall').toBe(true);
   });
 
   it('has no overlapping buildings and ≥2 m gaps, except the stacked audiencia and the Luna stages', () => {

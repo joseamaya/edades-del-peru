@@ -10,7 +10,7 @@ import { CINEMA_SHOTS } from './cinema-shots/index.mjs';
  * public/media/<dir>/<id>.webp. The intro pans and zooms over them, so they keep their full resolution.
  *
  * The shots live in scripts/cinema-shots/<campaign>.mjs, one entry per mission:
- *   { mission, dir, shots: [{ id, center, eye, look, fov, time, phase?, buildings?, stage }] }
+ *   { mission, dir, shots: [{ id, center, eye, look, fov, time, width?, phase?, buildings?, stage }] }
  * `center` is the world point the camera is placed around; `eye` and `look` are offsets from it (y is height
  * above the ground). `phase` sets the site phase (`Game.setSitePhase`) before the shot; `fires: true` lights the mission fires; `buildings` places finished
  * buildings (`{ kind, owner, at: [x, z] }`, e.g. the redoubts a mission asks the player to build). `stage` lists troops to place before the shot: `kind`, `owner`, a row from `from` to `to`
@@ -64,7 +64,8 @@ try {
           if (g.worldLabels) g.worldLabels.root.style.display = 'none';
           const hideRings = () =>
             g.scene.traverse((o) => {
-              if (/ring|selection|marker/i.test(o.name ?? '')) o.visible = false;
+              // The x-ray copies of units behind a tree are an aid of the game view as well.
+              if (/ring|selection|marker/i.test(o.name ?? '') || o.userData?.silhouette) o.visible = false;
             });
           hideRings();
           // The scripted waves must not walk into the shot.
@@ -98,7 +99,8 @@ try {
               const len = Math.hypot(fx, fz) || 1;
               const x = row.from[0] + (row.to[0] - row.from[0]) * k - (fx / len) * r * 1.9;
               const z = row.from[1] + (row.to[1] - row.from[1]) * k - (fz / len) * r * 1.9;
-              const unit = g.spawnScriptedUnit(row.kind, row.owner, x, z);
+              // A tag picks the dress of a named leader or of an allied people.
+              const unit = g.spawnScriptedUnit(row.kind, row.owner, x, z, row.tag);
               ids.push(unit.id);
             }
             g.executeCommand(
@@ -182,10 +184,12 @@ try {
       // ADR 0008 fits forty stills in about 3 MB, so each aims at ~80 KB (the test allows 160 KB). Busy ground (forest,
       // grass) compresses badly, so the quality steps down until the still fits.
       let quality = 80;
-      let webp = await sharp(png).webp({ quality, effort: 6 }).toBuffer();
+      // Act cards are stored small (`width`); the intro stills keep their full resolution.
+      const still = shot.width ? await sharp(png).resize(shot.width).png().toBuffer() : png;
+      let webp = await sharp(still).webp({ quality, effort: 6 }).toBuffer();
       while (webp.length > TARGET_BYTES && quality > MIN_QUALITY) {
         quality -= 5;
-        webp = await sharp(png).webp({ quality, effort: 6 }).toBuffer();
+        webp = await sharp(still).webp({ quality, effort: 6 }).toBuffer();
       }
       fs.writeFileSync(file, webp);
       console.log(`captured ${path.relative(process.cwd(), file)} (${webp.length} bytes, q${quality})`);

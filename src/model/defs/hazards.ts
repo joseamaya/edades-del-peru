@@ -46,7 +46,13 @@ export interface StonePatch extends HazardArea {
   color?: number;
 }
 
-export type HazardPatch = FloodPatch | DunePatch | StonePatch;
+/** Standing crops on the plots painted in a rectangle of a valley: always there, or grown by an event. */
+export interface FieldPatch extends HazardArea {
+  kind: 'field';
+  grows?: EnvironmentEventId;
+}
+
+export type HazardPatch = FloodPatch | DunePatch | StonePatch | FieldPatch;
 
 /** Share of a field's yield lost under a full cover of sand. */
 export const SAND_YIELD_LOSS = 0.8;

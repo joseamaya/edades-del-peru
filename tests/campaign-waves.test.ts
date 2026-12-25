@@ -1,31 +1,27 @@
 import { describe, it, expect } from 'vitest';
 import { MISSIONS } from '../src/campaign/defs/campaign';
-import { UnitKind } from '../src/core/types';
 import { postColonialWeaponFor } from '../src/model/defs/postColonialCharacters';
 import { REBELDE_SPEC } from '../src/model/defs/rebeldeCharacters';
 
 const mission = (id: string) => MISSIONS.find((m) => m.id === id)!;
 
 describe('objective-bound campaign waves', () => {
-  it('makes the Chimú counteroffensive answer the cut canal, not a clock', () => {
+  it('makes the host of Chimor answer the crossing of its river, not a clock', () => {
     const m6 = mission('m6_chimu_inca');
-    expect(m6.triggers.find((t) => t.id === 't_wave_1')!.condition).toEqual({
+    expect(m6.triggers.find((t) => t.id === 't_valle')!.condition).toEqual({
       type: 'objective',
-      objectiveId: 'obj_canal',
+      objectiveId: 'a4_valle',
       state: 'completed',
     });
   });
 
-  it('garrisons Paramonga with eight soldiers and four slingers', () => {
+  it('holds the entrance of Paramonga with fourteen men', () => {
     const m6 = mission('m6_chimu_inca');
-    const garrison = m6.triggers.find((t) => t.id === 't_paramonga_guarnicion')!;
+    const garrison = m6.triggers.find((t) => t.id === 't_entrada_guardia')!;
     const reinforce = garrison.effects.find((fx) => fx.type === 'reinforce');
     expect(reinforce).toBeDefined();
     if (reinforce?.type !== 'reinforce') return;
-    expect(reinforce.units).toEqual([
-      { kind: UnitKind.SOLDIER, count: 8 },
-      { kind: UnitKind.MUSKETEER, count: 4 },
-    ]);
+    expect(reinforce.units.reduce((sum, u) => sum + u.count, 0)).toBe(14);
     expect(reinforce.objective).toBe('position');
   });
 

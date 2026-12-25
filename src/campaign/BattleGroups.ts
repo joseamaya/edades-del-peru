@@ -48,6 +48,8 @@ export interface WaveBodySave {
   home: { x: number; z: number };
   /** Seconds since it broke; null while it still stands. */
   routedFor: number | null;
+  /** Where a wave told to `press` keeps going: its idle men march on, and once rallied it comes back. */
+  goal?: { x: number; z: number };
 }
 
 export interface BattleHost {
@@ -84,6 +86,8 @@ const ROUT_LOSS = 0.5;
 const ROUT_MIN = 4;
 /** Seconds a broken wave runs before its officers rally it to hold its home. */
 const RALLY = 25;
+/** A pressing wave's man left without orders this far from the objective is sent on to it (metres). */
+const AT_GOAL = 6;
 
 /** Seconds the wave holds its fire beat before it charges (none for a squadron's charge). */
 function holdSeconds(t: GroupTactic): number {
@@ -114,9 +118,16 @@ export class BattleGroups {
   }
 
   /** Track a formed enemy wave's morale from its spawn (`home`). */
-  track(owner: number, ids: number[], home: { x: number; z: number }): void {
+  track(owner: number, ids: number[], home: { x: number; z: number }, goal?: { x: number; z: number }): void {
     if (ids.length < ROUT_MIN) return;
-    this.bodies.push({ owner, ids: [...ids], start: ids.length, home: { ...home }, routedFor: null });
+    this.bodies.push({
+      owner,
+      ids: [...ids],
+      start: ids.length,
+      home: { ...home },
+      routedFor: null,
+      ...(goal && { goal }),
+    });
   }
 
   /**
@@ -202,12 +213,27 @@ export class BattleGroups {
     b.ids = alive.map((u) => u.id);
     if (alive.length === 0) return false;
     if (b.routedFor === null) {
-      if (alive.length > b.start * (1 - ROUT_LOSS)) return true;
+      if (alive.length > b.start * (1 - ROUT_LOSS)) {
+        this.press(b, alive);
+        return true;
+      }
       this.rout(b, alive);
       return true;
     }
     b.routedFor += step;
     if (b.routedFor < RALLY) return true;
+    // Too few to form again: they stay beaten, out of the fight for good.
+    if (b.goal && alive.length < ROUT_MIN) return false;
+    if (b.goal) {
+      // A pressing wave rallies to fight again, and breaks again once it has lost half of who is left.
+      for (const u of alive) {
+        u.routed = false;
+        u.issueOrder({ kind: OrderKind.ATTACK_MOVE, target: { ...b.goal } });
+      }
+      b.start = alive.length;
+      b.routedFor = null;
+      return true;
+    }
     // Rallied: the officers re-form the men at home and they hold it. A broken column of the period did not
     // go back into the same fight; left loose where they stood, the survivors would hunt the field one by one.
     for (const u of alive) {
@@ -216,6 +242,16 @@ export class BattleGroups {
       u.issueOrder({ kind: OrderKind.MOVE, target: b.home });
     }
     return false;
+  }
+
+  /** A man whose foe fell or slipped away has no orders left: with no AI to give them, he marches on. */
+  private press(b: WaveBodySave, alive: Unit[]): void {
+    // Men still under a tactic (waiting on the halt line, firing) answer to their group.
+    if (!b.goal || this.groups.some((g) => g.members.some((m) => b.ids.includes(m.id)))) return;
+    for (const u of alive) {
+      if (u.orderQueue.length > 0 || distance2D(u.pos.x, u.pos.z, b.goal.x, b.goal.z) <= AT_GOAL) continue;
+      u.issueOrder({ kind: OrderKind.ATTACK_MOVE, target: { ...b.goal } });
+    }
   }
 
   /** The wave breaks: its men leave any formed group and run for home, turning on no one. */
@@ -385,10 +421,20 @@ export class BattleGroups {
   }
 
   bodiesToSave(): WaveBodySave[] {
-    return this.bodies.map((b) => ({ ...b, ids: [...b.ids], home: { ...b.home } }));
+    return this.bodies.map((b) => ({
+      ...b,
+      ids: [...b.ids],
+      home: { ...b.home },
+      ...(b.goal && { goal: { ...b.goal } }),
+    }));
   }
 
   applyBodies(bodies: WaveBodySave[] | undefined): void {
-    this.bodies = (bodies ?? []).map((b) => ({ ...b, ids: [...b.ids], home: { ...b.home } }));
+    this.bodies = (bodies ?? []).map((b) => ({
+      ...b,
+      ids: [...b.ids],
+      home: { ...b.home },
+      ...(b.goal && { goal: { ...b.goal } }),
+    }));
   }
 }

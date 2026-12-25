@@ -45,6 +45,8 @@ describe('dialogue speakers', () => {
     // Labels that are not a person, so they have no portrait: Tambotoco's chorus, and Moche's trades (no
     // Moche name is known and none is invented).
     const CHORUS = new Set([
+      // The narrator of La Guerra del Norte: what the chronicles tell, said by no one on the field.
+      'Crónica',
       'Memoria de los Ayar',
       'Repartidor del agua',
       'Maestra de los adobes',
