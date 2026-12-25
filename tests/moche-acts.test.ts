@@ -3,7 +3,7 @@ import { cityWorkPace } from '../src/campaign/City';
 import { Mission } from '../src/campaign/Mission';
 import { MISSIONS } from '../src/campaign/defs/campaign';
 import { BuildingKind, Era, UnitKind } from '../src/core/types';
-import { MOCHE_PHASE_PLAN } from '../src/model/defs/mocheChimuCity';
+import { MOCHE_PHASE_PLAN } from '../src/model/defs/mocheCity';
 
 const MOCHE = MISSIONS.find((m) => m.id === 'm3_moche_recuay')!;
 

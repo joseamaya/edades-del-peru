@@ -7,7 +7,8 @@ import { sampleAuthoredGround } from '../src/model/defs/authoredTerrain';
 import { MOCHE_COMPOSITION_SCALE, mocheTransectLength } from '../src/model/defs/mocheSite';
 import { WARI_COMPOSITION_SCALE } from '../src/model/defs/wariSite';
 import { CHANCA_COMPOSITION_SCALE, YAHUAR_STRETCH } from '../src/model/defs/chancaSite';
-import { CHIMU_COMPOSITION_SCALE } from '../src/model/defs/chimuSite';
+import { CHIMU_SITE_ANCHOR } from '../src/model/defs/chimuCity';
+import { CHIMU_SOWN } from '../src/model/defs/chimuSite';
 import { CUSCO_INCA_COMPOSITION_SCALE } from '../src/model/defs/cuscoIncaSite';
 import { INDEPENDENCE_COMPOSITION_SCALE } from '../src/model/defs/independenceSite';
 import { COLONIAL_KIT_FOOTPRINTS, colonialLayoutAt } from '../src/model/defs/colonialCity';
@@ -83,22 +84,20 @@ describe('authored campaign sites', () => {
 
   it('keeps the Chimú mission on its authored site and heightfield', () => {
     const site = getAuthoredSite('chimu_site')!;
-    expect(site.scale).toBeCloseTo(0.7 * CHIMU_COMPOSITION_SCALE, 3);
     // The anchor is the walkable plaza point south of the platform, not the platform centre.
-    expect(site.anchor.x).toBeCloseTo(142.8 * CHIMU_COMPOSITION_SCALE, 3);
-    expect(site.anchor.z).toBeCloseTo(86.667 + 4.5, 3);
-    expect(site.heightField?.worldSize).toBe(256);
-    expect(site.heightField?.ground?.size).toBe(128);
-    expect(site.heightField?.ground?.weights.length).toBe(128 * 128 * 4);
+    expect(site.anchor).toEqual(CHIMU_SITE_ANCHOR);
+    expect(site.heightField?.worldSize).toBe(320);
+    expect(site.heightField?.ground?.size).toBe(160);
+    expect(site.heightField?.ground?.weights.length).toBe(160 * 160 * 4);
     const painted = sampleAuthoredGround(site.heightField!, site.anchor.x, site.anchor.z)!;
     expect(painted.reduce((sum, w) => sum + w, 0)).toBeCloseTo(1, 2);
     expect(painted[1], 'the Chan Chan terrace is painted dirt').toBeGreaterThan(0.2);
     // The beach above the surf (the seabed under the waterline is painted dark, as Moche's).
     const beachSand = Math.max(
-      ...Array.from({ length: 16 }, (_, i) => sampleAuthoredGround(site.heightField!, 20 + i * 1.5, 128)![2]),
+      ...Array.from({ length: 16 }, (_, i) => sampleAuthoredGround(site.heightField!, 30 + i * 1.5, 130)![2]),
     );
     expect(beachSand, 'the Pacific shore is painted sand').toBeGreaterThan(0.6);
-    // Only the canal's plots and the wachaques behind the beach are green; the plain is desert.
+    // Only the valleys are green; between them the coast is desert.
     const greenest = (x0: number, z0: number, x1: number, z1: number) => {
       let best = 0;
       for (let x = x0; x <= x1; x += 2) {
@@ -106,13 +105,13 @@ describe('authored campaign sites', () => {
       }
       return best;
     };
-    expect(greenest(90, 116, 200, 140), 'the canal waters its plots').toBeGreaterThan(0.6);
-    expect(greenest(36, 64, 60, 140), 'the wachaques are green').toBeGreaterThan(0.6);
-    const desert = sampleAuthoredGround(site.heightField!, 150, 40)!;
-    expect(desert[0], 'the open plain is desert').toBeLessThan(0.1);
-    expect(site.heritageProxies.map((p) => p.id)).toEqual(['chimu_compound', 'chimu_tambo']);
-    expect(site.heritageProxies[0]?.w).toBeCloseTo(24, 3);
-    expect(site.walkableCorridor?.width).toBeCloseTo(10.667, 3);
+    for (const field of CHIMU_SOWN)
+      expect(
+        greenest(field.x - field.rx, field.z - field.rz, field.x + field.rx, field.z + field.rz),
+        `the field at ${field.x},${field.z} is sown`,
+      ).toBeGreaterThan(0.6);
+    expect(greenest(150, 224, 160, 228), 'the plain between valleys is desert').toBeLessThan(0.2);
+    expect(site.heritageProxies.map((p) => p.id)).toEqual(['chimu_compound', 'chimu_paramonga']);
     const mission = MISSIONS.find((m) => m.id === 'm6_chimu_inca')!;
     expect(mission.layout?.site?.id).toBe('chimu_site');
   });

@@ -1048,7 +1048,7 @@ test('saves and loads m5 during the House of the Sun rebuild', async ({ page }) 
   expect(after).toEqual(before);
 });
 
-test('saves and loads m6 while the Inca centre goes up', async ({ page }) => {
+test('saves and loads m6 while the lord of Chimu bows before the prince', async ({ page }) => {
   await page.goto('/?mission=m6_chimu_inca&seed=777&fog=0&low=1&intro=0');
   await startMission(page);
   await page.waitForFunction(
@@ -1061,14 +1061,15 @@ test('saves and loads m6 while the Inca centre goes up', async ({ page }) => {
   );
   const snapshot = () => {
     const g = (window as unknown as { game: any }).game;
+    const lord = [...g.units.values()].find((u: any) => u.tag === 'minchancaman') as any;
     return {
       phase: g.sitePhase as string,
       teams: g.players.map((p: any) => p.team),
-      canal: g.mission.getObjectiveState('obj_canal'),
-      trazo: g.mission.getObjectiveState('a4_trazo'),
-      adobes: g.mission.getObjectiveState('a4_adobes'),
-      progress: g.mission.getObjectiveProgress('a4_adobes'),
-      orfebres: g.mission.getObjectiveState('a4_orfebres'),
+      captives: g.mission.getObjectiveState('a2_libres'),
+      homage: g.mission.getObjectiveState('a5_homenaje'),
+      acequia: g.mission.getObjectiveState('a5_acequia'),
+      lord: lord ? [Math.round(lord.pos.x), Math.round(lord.pos.z)] : null,
+      events: Object.keys(g.environment).sort(),
       tutorialStep: g.tutorial?.toSave().stepId ?? null,
     };
   };
@@ -1076,30 +1077,28 @@ test('saves and loads m6 while the Inca centre goes up', async ({ page }) => {
     const g = (window as unknown as { game: any }).game;
     g.loop.stop();
     if (g.getPaused()) g.togglePause();
-    // Acts I–III (Paramonga, the canal bank, the capitulation) are played in campaign-playtest: mark them done
-    // so the save lands in Act IV, with the bank standing and Chan Chan under truce.
-    for (const id of ['obj_avanzar', 'a2_piedra', 'a2_dique', 'obj_canal', 'a2_defensa', 'obj_rendicion'])
-      g.mission.objState.set(id, 'completed');
-    const dt = 1 / 60;
+    const m = g.mission;
     let t = 0;
-    const run = (seconds: number) => {
-      for (let i = 0; i < Math.ceil(seconds / dt) && !g.mission.ended; i++) {
+    const run = (seconds: number, until?: () => boolean) => {
+      for (let i = 0; i < Math.ceil(seconds * 60) && !m.ended && !until?.(); i++) {
         document.querySelector<HTMLElement>('.ed-mission-card')?.click();
-        g.update(dt, t);
-        t += dt;
+        if (g.getPaused()) g.togglePause();
+        g.update(1 / 60, t);
+        t += 1 / 60;
       }
     };
+    // Acts I to IV are played in campaign-playtest: mark them done so the save lands in the homage.
+    for (const o of m.def.objectives) if (/^(a[1-4]_|a5_formar)/.test(o.id)) m.objState.set(o.id, 'completed');
+    run(90, () => m.getObjectiveState('a5_homenaje') === 'activo');
     run(2);
-    g.mission.objState.set('a4_trazo', 'completed');
-    run(3);
     g.saveMatch();
     return new Function(`return (${snap})()`)();
   }, snapshot.toString());
-  expect(before.phase).toBe('inca_works');
-  expect(before.trazo).toBe('completed');
-  expect(before.adobes).toBe('activo');
-  expect(before.orfebres).toBe('activo');
-  expect(before.teams[1], 'Chan Chan capitulated into a truce').toBe(before.teams[0]);
+  expect(before.phase).toBe('rendicion');
+  expect(before.homage).toBe('activo');
+  expect(before.acequia).toBe('pendiente');
+  expect(before.lord).not.toBeNull();
+  expect(before.teams[1], 'Chimor surrendered into a truce').toBe(before.teams[0]);
 
   await page.goto('/?load=1');
   await page.waitForFunction(
