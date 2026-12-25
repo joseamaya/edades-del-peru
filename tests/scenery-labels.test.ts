@@ -9,7 +9,7 @@ import {
 } from '../src/model/defs/sceneryLabels';
 import { ASPERO_LAYOUT, CARAL_CITY_LAYOUT, CARAL_FAIR_TENTS, SUPE_HAMLETS } from '../src/model/defs/caralCity';
 import { CHAVIN_CITY_LAYOUT } from '../src/model/defs/chavinCity';
-import { MOCHE_CITY_LAYOUT } from '../src/model/defs/mocheChimuCity';
+import { MOCHE_CITY_LAYOUT } from '../src/model/defs/mocheCity';
 import { WARI_CITY_LAYOUT } from '../src/model/defs/wariChancaCity';
 import { getAuthoredSite, type AuthoredSiteId } from '../src/model/defs/sites';
 
