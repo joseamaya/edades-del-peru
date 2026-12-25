@@ -393,6 +393,18 @@ const MISSION_RIVAL_CULTURE: Readonly<Record<string, Partial<Record<AndeanCultur
   m6b_guerra_civil: { inca: 'inca_cusco' },
 };
 
+/** Contingents of a mission that fight beside the player's own army, by the tag their wave gives them. */
+const MISSION_TAG_CULTURE: Readonly<Record<string, Readonly<Record<string, AndeanCulture>>>> = {
+  m6_chimu_inca: {
+    cuismancu: 'yungas',
+    chuquimancu: 'yungas',
+    hombres_cuismancu: 'yungas',
+    hombres_chuquimancu: 'yungas',
+    parten_cuismancu: 'yungas',
+    parten_chuquimancu: 'yungas',
+  },
+};
+
 export function unitModelAsset(
   kind: UnitKind,
   era: Era,
@@ -407,6 +419,11 @@ export function unitModelAsset(
   const unitGender = gender ?? genderForId(id);
   const heroRig = tag && missionId ? MISSION_HERO_RIGS[missionId]?.[tag] : undefined;
   if (heroRig) return heroRig;
+  const contingent = tag && missionId ? MISSION_TAG_CULTURE[missionId]?.[tag] : undefined;
+  if (contingent) {
+    const role = kind === UnitKind.INCA_SLINGER ? UnitKind.MUSKETEER : UnitKind.SOLDIER;
+    return andeanRigChoice(contingent, role, unitGender);
+  }
   // The hueste's Andean allies are scripted, not trained: an Andean rig instead of the Spanish one.
   // They wear a palette of their own, so they never read as the Inca army they fight.
   if (civ === CivId.HUESTE_INDIANA && kind === UnitKind.INCA_WARRIOR) {

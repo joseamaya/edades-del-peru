@@ -1,0 +1,150 @@
+import * as THREE from 'three';
+import type { MissionLayout } from '../campaign/types';
+import type { Unit } from '../entities/Unit';
+import { HUMAN_BASE_ASSET_ID } from '../model/defs/modelAssets';
+import { applyFow, type FowUniforms } from './FowMaterial';
+import { mergeColoredGeometry } from './rigAttire';
+import { acquireRig } from './ModelAssets';
+import { CHARACTER_SCALE } from './characterScale';
+import type { RigInstance } from './RigInstance';
+import { createRigPose, type RigPose } from './rigPose';
+
+/** Heights in the bearers' own metres: the poles on their shoulders, and the bed resting on its feet. */
+const SHOULDER = 1.43;
+const RESTING = 0.3;
+const SEAT = 0.24;
+const BEARERS = [
+  [-0.62, 1.55],
+  [0.62, 1.55],
+  [-0.62, -1.55],
+  [0.62, -1.55],
+] as const;
+
+/**
+ * The litter of a north-coast lord and its four bearers. The unit walks and the litter goes with it; when
+ * `litter_down` runs the bearers lower it, and from then on it stands where it was left. The chronicles give
+ * the litter (Cieza on the lords of the valleys); its drawing is an abstraction.
+ */
+export class RoyalLitter {
+  private readonly group = new THREE.Group();
+  private readonly bed: THREE.Mesh;
+  private readonly bearers: { rig: RigInstance; pose: RigPose }[] = [];
+
+  constructor(
+    private readonly scene: THREE.Scene,
+    private readonly def: NonNullable<MissionLayout['litter']>,
+    private readonly heightAt: (x: number, z: number) => number,
+    fow: FowUniforms,
+  ) {
+    this.group.name = 'royal_litter';
+    this.group.scale.setScalar(CHARACTER_SCALE);
+    const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: THREE.DoubleSide });
+    applyFow(material, fow);
+    this.bed = new THREE.Mesh(litterGeometry(), material);
+    this.bed.castShadow = true;
+    this.bed.receiveShadow = true;
+    this.group.add(this.bed);
+    for (const [x, z] of BEARERS) {
+      const rig = acquireRig(HUMAN_BASE_ASSET_ID, 'chimu_villager_m');
+      if (!rig) continue;
+      rig.root.position.set(x, 0, z);
+      this.group.add(rig.root);
+      this.bearers.push({ rig, pose: createRigPose(rig, ['upperarm_l', 'upperarm_r', 'lowerarm_l', 'lowerarm_r']) });
+    }
+    scene.add(this.group);
+  }
+
+  update(dt: number, unit: Unit | undefined, environment: Readonly<Record<string, number>>): void {
+    const down = Math.min(1, environment.litter_down ?? 0);
+    const view = unit && !unit.dead ? unit.unitView : null;
+    // Set down, it stays where it was left; the lord walks on from it.
+    const landed = down >= 1;
+    if (landed || !unit || !view) {
+      this.group.visible = landed;
+      this.place(this.def.halt.x, this.def.halt.z);
+    } else {
+      this.group.visible = view.view.group.visible;
+      this.place(unit.pos.x, unit.pos.z);
+      this.group.rotation.y = unit.yaw;
+    }
+    // Lowered in the first three quarters; then the lord gets up from it.
+    const lowered = THREE.MathUtils.smoothstep(down, 0, 0.7);
+    const bedY = THREE.MathUtils.lerp(SHOULDER, RESTING, lowered);
+    this.bed.position.y = bedY;
+    if (view) {
+      const homage = environment.homage ?? 0;
+      view.setCourtPose({
+        seated: 1 - THREE.MathUtils.smoothstep(down, 0.75, 1),
+        seatHeight: (bedY + SEAT) * CHARACTER_SCALE,
+        // Down, a long moment, and two captains raise him (Garcilaso, VI, 33).
+        prostrate: THREE.MathUtils.smoothstep(homage, 0, 0.18) * (1 - THREE.MathUtils.smoothstep(homage, 0.82, 1)),
+      });
+    }
+    if (!this.group.visible) return;
+    const speed = landed || !unit ? 0 : Math.hypot(unit.vel.x, unit.vel.z);
+    this.bearers.forEach(({ rig, pose }, i) => {
+      pose.reset();
+      rig.play(speed > 0.15 ? 'walk' : 'idle');
+      const reference = rig.referenceSpeed('walk') ?? 1;
+      rig.setPlaybackRate(speed > 0.15 ? THREE.MathUtils.clamp(speed / reference, 0.6, 1.4) : 1);
+      rig.update(dt);
+      // The hand on the pole's side goes up to it while they carry.
+      const inner = BEARERS[i]![0] < 0 ? 'l' : 'r';
+      pose.turn(`upperarm_${inner}`, 'x', -58 * (1 - lowered));
+      pose.turn(`lowerarm_${inner}`, 'x', -96 * (1 - lowered));
+    });
+  }
+
+  private place(x: number, z: number): void {
+    this.group.position.set(x, this.heightAt(x, z), z);
+  }
+
+  dispose(): void {
+    this.scene.remove(this.group);
+    for (const { rig } of this.bearers) rig.dispose();
+    this.bed.geometry.dispose();
+    (this.bed.material as THREE.Material).dispose();
+  }
+}
+
+/** Poles, bed, a low seat with its stepped backrest, and a fringe of feathers; the origin is the poles' height. */
+function litterGeometry(): THREE.BufferGeometry {
+  const wood = new THREE.Color(0x5e3f26);
+  const gold = new THREE.Color(0xc99a3c);
+  const red = new THREE.Color(0x9c3a26);
+  const cream = new THREE.Color(0xe6d6b0);
+  const teal = new THREE.Color(0x3c7a78);
+  const box = (w: number, h: number, d: number, x: number, y: number, z: number) =>
+    new THREE.BoxGeometry(w, h, d).translate(x, y, z);
+  const pieces: [THREE.BufferGeometry, THREE.Color][] = [];
+  for (const x of [-0.44, 0.44]) {
+    pieces.push([new THREE.CylinderGeometry(0.045, 0.045, 4.1, 7).rotateX(Math.PI / 2).translate(x, 0, 0), wood]);
+    for (const z of [-2.05, 2.05]) pieces.push([box(0.11, 0.11, 0.1, x, 0, z), gold]);
+    // Short feet, so it stands level on the ground.
+    for (const z of [-0.6, 0.6]) pieces.push([box(0.08, 0.3, 0.08, x, -0.15, z), wood]);
+  }
+  pieces.push([box(1.0, 0.08, 1.5, 0, 0.07, 0), wood]);
+  pieces.push([box(1.06, 0.05, 1.56, 0, 0.12, 0), red]);
+  pieces.push([box(0.56, 0.1, 0.5, 0, 0.19, -0.1), cream]);
+  // The backrest, stepped like the painted ones of the coast.
+  for (const [w, y] of [
+    [0.98, 0.3],
+    [0.74, 0.56],
+    [0.44, 0.8],
+  ] as const) {
+    pieces.push([box(w, 0.27, 0.07, 0, y, -0.56), gold]);
+    pieces.push([box(w - 0.14, 0.13, 0.09, 0, y, -0.56), red]);
+  }
+  for (let i = 0; i < 7; i++) {
+    const x = (i - 3) * 0.07;
+    pieces.push([
+      new THREE.ConeGeometry(0.035, 0.34 - Math.abs(i - 3) * 0.03, 5).translate(x, 1.08, -0.56),
+      i % 2 ? cream : teal,
+    ]);
+  }
+  // The feather fringe along both sides.
+  for (let i = 0; i < 12; i++)
+    for (const x of [-0.53, 0.53])
+      pieces.push([box(0.03, 0.17, 0.1, x, 0.02, -0.68 + i * 0.124), [teal, cream, red][i % 3]!]);
+  return mergeColoredGeometry(pieces)!;
+}

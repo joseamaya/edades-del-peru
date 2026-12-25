@@ -617,7 +617,7 @@ export const TECHS: TechDef[] = [
   {
     id: 'chimu_tumi',
     name: 'Tumi Ceremonial',
-    description: 'La orfebrería chimú refuerza el equipo de sus fixi: +10% de ataque.',
+    description: 'La orfebrería chimú refuerza el equipo de sus guerreros: +10% de ataque.',
     cost: cost({ silver: 150, stone: 80 }),
     time: 55,
     minPeriod: HistoricalPeriod.LATE_INTERMEDIATE,
