@@ -21,6 +21,7 @@ import {
 import { Rain } from '../rendering/Rain';
 import { HazardLayer } from '../rendering/HazardLayer';
 import { FieldWither } from '../rendering/FieldWither';
+import { HomeWorks } from '../rendering/HomeWorks';
 import { LeavingFamilies } from '../rendering/LeavingFamilies';
 import { Neighbours } from '../rendering/Neighbours';
 import { duneLevel, sandAt } from '../model/defs/hazards';
@@ -357,6 +358,8 @@ export class Game {
   leavers: LeavingFamilies | null = null;
   /** The people of the player's dwellings about their day, in the cities that draw them. */
   neighbours: Neighbours | null = null;
+  /** Dwellings being rebuilt over their old rooms. */
+  homeWorks: HomeWorks | null = null;
   /** Dune levels the fields' yields were last computed at. */
   private sandFarmLevel = 0;
   /** Construction phase of the authored site's main monument (mission-driven; the city follows it). */
@@ -2040,6 +2043,7 @@ export class Game {
     }
     this.fieldWither.update(dt, this.buildings.values(), (farm) => this.fieldDryness(farm.pos.x, farm.pos.z));
     this.leavers?.update(dt);
+    this.homeWorks?.update(dt, this.camera.camera.position);
     this.updateNeighbours(dt);
   }
 
@@ -2136,12 +2140,38 @@ export class Game {
     this.world.applyAtmosphere();
   }
 
-  /** Give one building its own model (a dwelling that improved). */
-  dressBuilding(id: number, model: ModelSpec): void {
+  /** Give one building its own model (a dwelling that improved); `builders` are seen rebuilding it. */
+  dressBuilding(id: number, model: ModelSpec, builders?: readonly RigVariant[]): void {
     const b = this.buildings.get(id);
     if (!b) return;
+    // Works under way end with the house they were raising.
+    this.homeWorks?.finish(id);
     b.look = model;
-    if (!this.headless) rebuildBuilding(b, this.makeBuildContext(b.owner));
+    if (this.headless) return;
+    const raise = () => rebuildBuilding(b, this.makeBuildContext(b.owner));
+    if (!builders?.length) return raise();
+    this.homeWorks ??= new HomeWorks({
+      scene: this.scene,
+      fow: this.fowUniforms,
+      heightAt: (x, z) => this.terrain.getHeight(x, z),
+      seen: (x, z) => this.isExploredAt(x, z),
+      walkable: (x, z) => this.pathfinder.componentAt(x, z) === this.pathfinder.mainComponent(),
+      dust: (x, y, z) =>
+        this.particles.emit({
+          x,
+          y,
+          z,
+          count: 2,
+          color: 0xd8c39a,
+          kind: 'dust',
+          speed: 0.5,
+          life: 1.4,
+          size: 0.9,
+          grow: 1,
+          spread: 0.8,
+        }),
+    });
+    this.homeWorks.start(b, builders, raise);
   }
 
   /** Rebuild the standing fields when the late period starts. */
@@ -3055,6 +3085,8 @@ export class Game {
     this.leavers = null;
     this.neighbours?.dispose();
     this.neighbours = null;
+    this.homeWorks?.dispose();
+    this.homeWorks = null;
     this.stormBaseAtmosphere = undefined;
     this.particles.dispose();
     this.debris.dispose();

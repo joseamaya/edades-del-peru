@@ -110,8 +110,8 @@ export interface MissionContext extends SimWorld {
   readonly environment?: Readonly<Record<string, number>>;
   setSitePhase(phase: string): void;
   addSiteBuild(id: string): void;
-  /** Give one building its own model, e.g. a dwelling that improved. */
-  dressBuilding?(id: number, model: ModelSpec): void;
+  /** Give one building its own model, e.g. a dwelling that improved; with `builders`, it is rebuilt before the eyes. */
+  dressBuilding?(id: number, model: ModelSpec, builders?: readonly RigVariant[]): void;
   /** A family walks away from the city (presentation only: its people are already off the board). */
   familyLeaves?(from: { x: number; z: number }, to: MissionPoint, people: readonly RigVariant[]): void;
   isCanalOpen(branch?: number): boolean;
