@@ -9,8 +9,8 @@
 - **Organización**: estado centralizado y jerárquico gobernado por el **Cie-quich**; burocracia y tributos.
 - **Arte y tecnología**: **orfebrería** sobresaliente en oro, plata y bronce (tumi, orejeras, máscaras);
   cerámica en molde; arquitectura de adobe con altorrelieves.
-- **Militar**: ejército (**fixi**; la auditoría de la campaña 2 no halló la fuente de este término, y el mochica
-  _fiixlca_ de Carrera, 1644, significa «principal»: pendiente de verificar) y expansionismo; **Guerra Chimú–Inca** (c. 1460–1470, cronología tradicional).
+- **Militar**: ejército y expansionismo. El juego llama a su guerrero «Guerrero Chimú»: el nombre anterior, «fixi», no
+  tenía fuente (el mochica _fiixlca_ de Carrera, 1644, significa «principal»). **Guerra Chimú–Inca** (c. 1460–1470, cronología tradicional).
 - **Personajes**: **Taycanamo** (fundador mítico), **Guacricur**, **Ñancen Pinco** (expansión), **Minchancaman**
   (último Cie-quich, derrotado por los incas c. 1460–1470); **Querrotumi** (lugarteniente según Calancha, 1638, fuente
   tardía; su revuelta de 1475 no está confirmada).

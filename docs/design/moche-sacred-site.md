@@ -17,7 +17,7 @@ and **not** a historical photograph.
 
 - Architecture kit: [`moche-chimu-sites.md`](./moche-chimu-sites.md) (`src/assets/architecture/moche/`,
   thirteen pieces, built by `scripts/blender/build_moche_architecture_kit.py`).
-- Layout and blockers: `MOCHE_CITY_LAYOUT` / `mocheCityBlockers()` in `src/model/defs/mocheChimuCity.ts`;
+- Layout and blockers: `MOCHE_CITY_LAYOUT` / `mocheCityBlockers()` in `src/model/defs/mocheCity.ts`;
   the site sets `hideModel` and `simulationCollision`.
 - The retired `moche_site` GLB (`src/assets/sites/moche/`, `scripts/blender/build_moche_site.py`) stays in
   the registry as a fallback and is no longer drawn.
@@ -77,7 +77,7 @@ driven by the mission's triggers:
 | `late` | final transformation | The drought tint and the late city | Fewer people; the city in decline |
 
 The fill, the Templo Nuevo and the Sol rise with their work turn's timer (`ArchPlacement.grows`,
-`Game.workCity.setRising`). The crews are `SiteCrew` rigs (`MOCHE_CREWS` in `mocheChimuCity.ts`, spawned in
+`Game.workCity.setRising`). The crews are `SiteCrew` rigs (`MOCHE_CREWS` in `mocheCity.ts`, spawned in
 `WorldViewDecor`): never units, obstacles or selectable. Heritage cards: the Sol, the Luna, the Templo Nuevo
 (from `new_temple`), the plaza, the façade of the friezes, the urban core, the adobe yard (from `adobe_yard`)
 and the canal.

@@ -134,21 +134,21 @@ export const SHOTS = {
     mission: 'm6_chimu_inca',
     time: 0.36,
     warmup: 0.4,
-    hero: { tag: 'tupac_yupanqui', at: [154, 90], to: [178, 89], order: 'move' },
+    hero: { tag: 'tupac_yupanqui', at: [138, 104], to: [138, 80], order: 'move' },
     rows: [
-      { kind: 'inca_warrior', owner: 0, count: 20, at: [150, 90], to: [176, 89], order: 'move' },
-      { kind: 'inca_slinger', owner: 0, count: 8, at: [144, 91], to: [170, 90], order: 'move' },
-      { kind: 'chimu_fixi', owner: 1, count: 8, at: [190, 87], to: [190, 87], order: 'hold' },
+      { kind: 'inca_warrior', owner: 0, count: 20, at: [136, 108], to: [136, 84], order: 'move' },
+      { kind: 'inca_slinger', owner: 0, count: 8, at: [140, 114], to: [140, 90], order: 'move' },
+      { kind: 'chimu_fixi', owner: 1, count: 8, at: [138, 62], to: [138, 62], order: 'hold' },
     ],
-    // Behind the army, looking east at the citadel (the site sits at 190, 87): the walls rise ahead of it.
+    // Behind the army, looking north at the ciudadelas: the walls rise ahead of it.
     clearLens: true,
     eye: [
-      [140, 4, 98],
-      [145, 7, 99],
+      [128, 5, 122],
+      [132, 8, 116],
     ],
     look: [
-      [168, 1, 90],
-      [184, 1, 88],
+      [137, 1, 90],
+      [138, 1, 70],
     ],
     fov: 44,
   },

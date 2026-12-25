@@ -180,7 +180,10 @@ const BUDGETS = {
   // coastal pack's huarango draws here as at Caral and Lima: 73,872 / 14 (software). Scene 444,091 / 243.
   // 2026-12-07 (`--gpu`, period battles rollout): the doubled garrison stands in this view; measured 537,177 / 314.
   // ~5 draws per added rig (no instancing); re-recorded ~7 % over.
-  m6_chimu_inca: { sceneTriangles: 575_000, sceneDrawCalls: 340, kitTriangles: 85_000, kitDrawCalls: 16 },
+  // 2026-12-24 (`--gpu`, La Guerra del Norte): the prince opens the war with 36 real fighters, the first host stands
+  // across the ford and the map holds four green valleys, so the crops and groves of Paramonga fill the view.
+  // Measured 632,044 / 557 with a 104,280 / 30 kit; re-recorded ~5 % / ~7 % over.
+  m6_chimu_inca: { sceneTriangles: 665_000, sceneDrawCalls: 595, kitTriangles: 110_000, kitDrawCalls: 32 },
   // Inca civil war opening: the Quito camp and Quipaipan. Measured 689,709 / 418; over the 600k target.
   // This row was a 0/0 placeholder: the pampa keeps primitive broad/needle trees, but the Inca household
   // dressing (#679) draws at the measured frame as 1,552 tris / 4 calls (four LOD draws, no shadow pass).
@@ -350,7 +353,8 @@ const BUDGETS = {
   // 2026-12-07: the huarango grove (see the opening row) measures 70,476 / 14 late; scene 571,802 / 482.
   // 2026-12-07 (`--gpu`, period battles rollout): the doubled garrison stands in this view; measured 654,944 / 539.
   // ~5 draws per added rig (no instancing); re-recorded ~7 % over.
-  m6_chimu_inca_late: { sceneTriangles: 700_000, sceneDrawCalls: 580, kitTriangles: 85_000, kitDrawCalls: 16 },
+  // 2026-12-24 (`--gpu`, the surrender in the valley of Chimu): 675,216 / 451 with a 55,368 / 22 kit.
+  m6_chimu_inca_late: { sceneTriangles: 700_000, sceneDrawCalls: 580, kitTriangles: 85_000, kitDrawCalls: 24 },
   // The battle of Quipaipan: measured ~967k / 673 before the mission-scoped arroyo and field. The late scene
   // includes the 0.5 s opening garrison (`t_guarnicion`); the probe disables the intro guard so the settle
   // updates advance the mission and it is always present. Idle runs measure 1,011,049 / 722 (five runs);
@@ -400,7 +404,7 @@ const BATTLE_STAGES = {
   // The Recuay party on the highland route. 't_templo' brought the battle until #798 moved the waves out of
   // the temple acts; since then it raised no men and the view framed the map corner (0, 0).
   m3_moche_recuay: { triggers: ['t_frontera'], seconds: 20 },
-  m6_chimu_inca: { triggers: ['t_wave_1'], seconds: 20 },
+  m6_chimu_inca: { triggers: ['t_valle', 't_ola2'], seconds: 15 },
   m6b_guerra_civil: { triggers: ['t_quipaipan'], seconds: 15 },
   m_lima: { triggers: ['t_obra'], seconds: 20 },
   m_cusco_1536: { triggers: ['t_sacsay', 't_jinetes'], seconds: 15 },
@@ -591,8 +595,8 @@ try {
                 : mission === 'm_lima'
                   ? 'ciudad'
                   : mission === 'm6_chimu_inca'
-                    ? // Act IV: the bank and the finished Inca centre stand beside the capitulated city.
-                      'inca_admin'
+                    ? // Act V: the crews at the new acequia, before the city that surrendered.
+                      'rendicion'
                     : mission === 'm6b_guerra_civil'
                       ? // Act IV: the qollqas and the finished camp at Quiuipay stand by the city.
                         'quiuipay'
@@ -650,7 +654,7 @@ try {
             g.spawnScriptedUnit(kind, 1, site.x + 10 + (i % 4) * 5, site.z - 10 + Math.floor(i / 4) * 4);
           }
         } else if (mission === 'm6_chimu_inca') {
-          // Act III: the surrender of Chan Chan. `musketeer` is the legacy ranged id (hondero), not a firearm.
+          // The hosts of Chimor before their capital. `musketeer` is the legacy ranged id (hondero), not a firearm.
           for (let i = 0; i < 14; i++) {
             const kind = i % 4 === 0 ? 'rifleman' : 'soldier';
             g.spawnScriptedUnit(kind, 0, site.x - 16 + (i % 5) * 5, site.z + 10 + Math.floor(i / 5) * 4);
