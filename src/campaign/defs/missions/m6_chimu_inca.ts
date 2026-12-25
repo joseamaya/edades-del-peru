@@ -1,98 +1,193 @@
 import { Era, CivId, HistoricalPeriod, UnitKind, BuildingKind } from '../../../core/types';
-import type { MissionDef } from '../../types';
-import { CHIMU_MAP_SIZE, chimuLength } from '../../../model/defs/chimuSite';
-import { CHIMU_INTAKE, CHIMU_TAMBO_GATE } from '../../../model/defs/mocheChimuCity';
+import type { MissionAnchor, MissionDef, MissionPoint, TriggerEffect } from '../../types';
+import {
+  CHIMU_ACEQUIA,
+  CHIMU_ALLIES_CAMP,
+  CHIMU_CAMP,
+  CHIMU_CAPTIVES,
+  CHIMU_DRY_LAND,
+  CHIMU_GATE,
+  CHIMU_HOMAGE,
+  CHIMU_HUARMEY,
+  CHIMU_LITTER_HALT,
+  CHIMU_LITTER_TURN,
+  CHIMU_MAP_SIZE,
+  CHIMU_NEW_ACEQUIA,
+  CHIMU_PARAMONGA,
+  CHIMU_PRINCE,
+  CHIMU_SANTA,
+  CHIMU_SANTA_CAMP,
+  CHIMU_SANTA_FORD,
+  CHIMU_SANTA_UPSTREAM,
+  CHIMU_SOWN,
+  CHIMU_VALLEY,
+  CHIMU_VALLEY_SOUTH,
+} from '../../../model/defs/chimuSite';
+import { CHIMU_CITY_ANCHOR } from '../../../model/defs/chimuCity';
 
-// Paramonga is its own point on the advance (world metres), on the map's south edge: the fortress stands in
-// the Fortaleza valley, some 350 km of coast south-south-east of Chan Chan (Cieza, Señorío ch. LVIII, n. 219: near the
-// coast, south of Huarmey). The map compresses that march; it no longer sits beside the Chimú capital.
-const CHIMU_PARAMONGA_WORLD = { dx: 150, dz: 200 } as const;
-/** The Inca camp, the Chan Chan canal, the city and the Chimú centre (normalized). */
-const CHIMU_CAMP = { x: 0.35, z: 0.62 } as const;
-const CHIMU_CANAL = { x: 0.5, z: 0.5 } as const;
-const CHIMU_CHAN_CHAN = { x: 0.744, z: 0.339 } as const;
-const CHIMU_CITY = { x: 0.814, z: 0.339 } as const;
+type Ground = Readonly<{ x: number; z: number }>;
+/** A world-metre place as the layout's fraction, and as an effect's absolute point. */
+const fraction = (p: Ground): MissionAnchor => ({ x: p.x / CHIMU_MAP_SIZE, z: p.z / CHIMU_MAP_SIZE });
+const at = (p: Ground, dx = 0, dz = 0): MissionPoint => ({ dx: p.x + dx, dz: p.z + dz });
+const ellipse = (p: Ground & { rx: number; rz: number }) => ({
+  ...fraction(p),
+  rx: p.rx / CHIMU_MAP_SIZE,
+  rz: p.rz / CHIMU_MAP_SIZE,
+});
 
-/** The canal intake, where the stone is handed over and the bank is thrown across (world metres). */
-const INTAKE = { dx: CHIMU_INTAKE.x, dz: CHIMU_INTAKE.z } as const;
-/** In front of the Inca centre's doorway, west of the ciudadela. */
-const TAMBO_GATE = { dx: CHIMU_TAMBO_GATE.x, dz: CHIMU_TAMBO_GATE.z } as const;
-/** The Chimú column that answers the cut: it leaves the city by the south and marches on the bank. */
-const CHIMU_DAM_COUNTER = { dx: 196, dz: 114 } as const;
-/** Like Caral's work turns: the crew eats from the store while it works. */
-const CHIMU_WORK_TURN = { time: 25, consume: { resource: 'food' as const, perSecond: 1.5 } };
+/** East of the ciudadelas, in the open quarter between them and the foothills. */
+const CHIMU_SEAT = { x: 226, z: 34 } as const;
+/** Where the men of the other valleys gather before they cross the fields. */
+const HOST_WEST = { x: 60, z: 62 } as const;
+const HOST_EAST = { x: 214, z: 64 } as const;
+/** Where the litter comes into sight, round the east wall of the city. */
+const CHIMU_LITTER_START = { x: 206, z: 48 } as const;
+/** The last line of Chimor, between the fields and the walls. */
+const CHIMU_GUARD = { x: 138, z: 61 } as const;
 
-/** A normalized layout point, or a world-metre offset, as a world point for the cinema map. */
-const world = (p: { x: number; z: number }) => ({ x: p.x * CHIMU_MAP_SIZE, z: p.z * CHIMU_MAP_SIZE });
-const at = (p: { dx: number; dz: number }) => ({ x: p.dx, z: p.dz });
+const line = (speaker: string, text: string, duration?: number): TriggerEffect => ({
+  type: 'dialogue',
+  speaker,
+  text,
+  ...(duration ? { duration } : {}),
+});
+const TUPAC = 'Túpac Yupanqui';
+const objective = (
+  objectiveId: string,
+  state: 'activate' | 'complete' | 'fail',
+  announce?: boolean,
+): TriggerEffect => ({
+  type: 'objective',
+  objectiveId,
+  state,
+  ...(announce === undefined ? {} : { announce }),
+});
+
+/** A Chimú body: warriors in front, a third of them slingers. */
+const chimu = (tag: string, soldiers: number, slingers: number, elite = 0) => [
+  ...(elite ? [{ kind: UnitKind.CHIMU_FIXI, count: elite, tag }] : []),
+  { kind: UnitKind.SOLDIER, count: soldiers, tag },
+  { kind: UnitKind.MUSKETEER, count: slingers, tag },
+];
+
+/** One wave of the men called up from every valley (Garcilaso, VI, 33). */
+const hostWave = (spawn: Ground, soldiers: number, slingers: number, elite: number): TriggerEffect => ({
+  type: 'wave',
+  owner: 1,
+  units: chimu('hueste_chimu', soldiers, slingers, elite),
+  spawn: at(spawn),
+  pos: at(CHIMU_VALLEY),
+  target: at(CHIMU_VALLEY),
+  radius: 8,
+  formation: 'host',
+  tactic: { kind: 'barrage', seconds: 8, standoff: 22 },
+  press: true,
+});
+
+/** The march to the Santa opens whichever way the captives were settled. */
+const OPEN_SANTA: TriggerEffect[] = [
+  objective('a3_marcha', 'activate'),
+  { type: 'explore', pos: at(CHIMU_SANTA), radius: 26 },
+];
+
+/** Twenty thousand more men came from Cusco (Garcilaso, VI, 32-33); here, a symbolic body. */
+const RELIEF: TriggerEffect[] = [
+  {
+    type: 'wave',
+    owner: 0,
+    units: [
+      { kind: UnitKind.INCA_WARRIOR, count: 10, tag: 'refuerzo_cusco' },
+      { kind: UnitKind.SOLDIER, count: 12, tag: 'refuerzo_cusco' },
+      { kind: UnitKind.INCA_SLINGER, count: 8, tag: 'refuerzo_cusco' },
+    ],
+    spawn: at(CHIMU_VALLEY_SOUTH),
+    pos: at(CHIMU_VALLEY),
+    target: at(CHIMU_VALLEY, 0, 8),
+    radius: 8,
+    formation: 'host',
+  },
+  // The lord's own men stand before the city: the counterattack has ground to win.
+  {
+    type: 'wave',
+    owner: 1,
+    units: chimu('hueste_chimu', 8, 5, 5),
+    spawn: at(CHIMU_GUARD, 28, -2),
+    pos: at(CHIMU_GUARD),
+    radius: 6,
+    objective: 'position',
+    formation: 'host',
+    tactic: { kind: 'hold_works' },
+  },
+  { type: 'explore', pos: at(CHIMU_GUARD), radius: 22 },
+  { type: 'ritual', pos: at(CHIMU_VALLEY_SOUTH), sound: 'pututu' },
+  line(
+    'Crónica',
+    'Los veinte mil hombres pedidos al Cusco cruzan el vado. La gente de Chimu pierde el ánimo al verlos.',
+  ),
+  line(TUPAC, '¡Ahora! ¡Todos adelante!'),
+  { type: 'camera', pos: at(CHIMU_VALLEY_SOUTH), zoom: 52, seconds: 2 },
+  objective('a4_romper', 'activate'),
+];
 
 export const m6ChimuInca: MissionDef = {
   id: 'm6_chimu_inca',
-  commanders: ['tupac_yupanqui', 'minchancaman'],
+  commanders: ['tupac_yupanqui', 'cuismancu', 'chuquimancu', 'minchancaman'],
   title: 'La Guerra del Norte',
   subtitle: 'Costa norte · c. 1460–1470',
   history:
-    'Hacia 1460–1470, según la cronología tradicional, el Tahuantinsuyo ya domina el Collao y la sierra hasta Cajamarca; según Garcilaso, también la costa central. Al norte queda el poderoso Reino Chimú de Minchancaman.\n' +
-    'Al mando del auqui Túpac Yupanqui y, según Garcilaso, avanza por Paramonga, Huarmey y el valle del Santa hasta el valle de Moche. Una tradición tardía cuenta que cortó el canal que regaba los campos de Chan Chan: sin cosechas, la ciudad no podría sostener un asedio largo.',
+    'Al norte de los valles ya ganados por el Tahuantinsuyo está Chimor, el reino más poderoso de la costa, con su capital en Chan Chan.\n' +
+    'Según Garcilaso, el príncipe marcha con treinta mil hombres y con dos señores yungas, viejos enemigos de Chimu. Valle a valle, de Paramonga al valle de Chimu, la guerra es de las más duras que pelearon los incas.',
   victory:
-    'Chan Chan capitula. Los orfebres chimúes parten al Cusco, y el Tahuantinsuyo se extiende por la costa norte.',
-  defeat: 'La resistencia chimú detiene al ejército inca y la costa norte permanece libre.',
+    'Minchancaman se rinde y conserva su señorío. El agua corre hacia tierras nuevas, y en Paramonga se levanta una fortaleza como trofeo.',
+  defeat: 'Túpac Yupanqui cae en el norte y el ejército vuelve al Cusco sin haber vencido a Chimor.',
   period: HistoricalPeriod.LATE_HORIZON,
   tutorial: true,
   modelMission: true,
   narrator: 'Túpac Yupanqui',
-  // Played as a letterboxed film: two in-engine stills and a campaign map drawn from this terrain. The advance,
-  // the counterattack from Paramonga and the canal are the mission's own points. The intro states the campaign,
-  // not its outcome: the capitulation and Minchancaman's fate belong to the act cards and the epilogue.
+  // Played as a letterboxed film: the prince, the campaign map drawn from this terrain and the order to march. The
+  // intro says which chronicle it follows and does not give the outcome away.
   introStyle: 'cinema',
   intro: [
     {
       kicker: 'Costa norte · c. 1460–1470',
       title: 'La Guerra del Norte',
-      text: 'El Tahuantinsuyo ya domina el Collao y la sierra hasta Cajamarca; según Garcilaso, también la costa central. Al norte queda el poderoso Reino Chimú de Minchancaman, con su capital en Chan Chan.',
-      seconds: 11,
+      text: 'Más allá de los valles ganados está Chimor. Túpac Yupanqui sube por la costa a pedirle obediencia. Garcilaso, a quien sigue esta historia, llama al jefe «príncipe Inca Yupanqui».',
+      seconds: 12,
       source: 'docs/historia/campanas/chimu_inca.md',
       image: 'media/chimu/cine-costa.webp',
       motion: 'push',
     },
     {
-      kicker: 'Paramonga',
-      title: 'El camino a Chan Chan',
-      text: 'Según Garcilaso, la vanguardia sube desde Paramonga, en el sur, por Huarmey y el Santa hacia Chan Chan. El mapa comprime unos 350 km de costa.',
+      kicker: 'De sur a norte',
+      title: 'Cuatro valles',
+      text: 'Paramonga, Huarmey, el Santa y el valle de Chimu: ríos verdes separados por arena. El mapa junta unos 350 km de costa. Cieza cuenta la campaña al revés, de norte a sur.',
       seconds: 13,
       source: 'docs/historia/campanas/chimu_inca.md',
       map: {
-        // The advance runs north from Paramonga on the south edge to the canal, toward the Chimú capital.
-        view: { x: 66, z: 52, size: 168 },
+        view: { x: 0, z: 0, size: 320 },
         marks: [
-          { ...at(CHIMU_PARAMONGA_WORLD), label: 'Paramonga', side: 'place' },
-          { ...world(CHIMU_CANAL), label: 'Canal de Chan Chan', side: 'place' },
-          { ...world(CHIMU_CHAN_CHAN), label: 'Chan Chan', side: 'place' },
-          { ...world(CHIMU_CAMP), label: 'Túpac Yupanqui', side: 'player', delay: 0.6 },
-          { ...world(CHIMU_CITY), label: 'Minchancaman', side: 'enemy', delay: 1 },
+          { ...CHIMU_PARAMONGA, label: 'Paramonga', side: 'place' },
+          { ...CHIMU_HUARMEY, label: 'Huarmey', side: 'place' },
+          { ...CHIMU_SANTA_FORD, label: 'Santa', side: 'place' },
+          { ...CHIMU_CAMP, label: 'Túpac Yupanqui', side: 'player', delay: 0.6 },
+          { ...CHIMU_CITY_ANCHOR, label: 'Minchancaman', side: 'enemy', delay: 1 },
         ],
         routes: [
           {
             side: 'player',
             label: 'Avance',
-            points: [at(CHIMU_PARAMONGA_WORLD), world(CHIMU_CANAL)],
+            points: [CHIMU_CAMP, CHIMU_PARAMONGA, CHIMU_HUARMEY, CHIMU_SANTA, CHIMU_VALLEY].map((p) => ({ ...p })),
             delay: 1.6,
-            draw: 2.6,
-          },
-          {
-            side: 'enemy',
-            label: 'Contraataque chimú',
-            points: [at(CHIMU_DAM_COUNTER), at(INTAKE)],
-            delay: 4.6,
+            draw: 3.4,
           },
         ],
       },
     },
     {
       kicker: 'Tu mando',
-      title: 'Avanza hasta Paramonga',
-      text: 'Túpac Yupanqui manda la vanguardia y los obreros siguen al ejército. Llévalo hasta Paramonga y mantenlo con vida; mientras tanto, que los obreros saquen piedra de la cantera para el canal: Minchancaman no se someterá, y el camino a Chan Chan empieza en la costa.',
-      seconds: 15,
+      title: 'La entrada de Paramonga',
+      text: 'Tú mandas con Túpac Yupanqui: si cae, la guerra termina. Los guerreros de Chimu esperan al otro lado del río. Cruza el vado y gana la entrada del valle.',
+      seconds: 12,
       source: 'docs/historia/campanas/chimu_inca.md',
       image: 'media/chimu/cine-vanguardia.webp',
       motion: 'pan-right',
@@ -102,83 +197,99 @@ export const m6ChimuInca: MissionDef = {
   playerCiv: CivId.INCA,
   enemyCiv: CivId.CHIMU,
   map: { seed: 1470, type: 'coast', size: CHIMU_MAP_SIZE },
-  // 256 m / (2.4 m/s × 0.75) ≈ 2:22, the model-mission crossing band.
-  unitSpeedScale: 0.75,
+  // 320 m / (2.4 m/s × 0.9) ≈ 2:28, the model-mission crossing band.
+  unitSpeedScale: 0.9,
   region: 'north_coast',
   layout: {
     labels: [
-      { text: 'Chan Chan', x: CHIMU_CHAN_CHAN.x, z: CHIMU_CHAN_CHAN.z, kind: 'settlement' },
-      {
-        text: 'Paramonga',
-        x: CHIMU_PARAMONGA_WORLD.dx / CHIMU_MAP_SIZE,
-        z: CHIMU_PARAMONGA_WORLD.dz / CHIMU_MAP_SIZE,
-        kind: 'region',
-      },
-      { text: 'Canal de Chan Chan', x: CHIMU_CANAL.x, z: CHIMU_CANAL.z, kind: 'water' },
+      { text: 'Chan Chan', ...fraction(CHIMU_CITY_ANCHOR), kind: 'settlement' },
+      { text: 'Paramonga', ...fraction(CHIMU_PARAMONGA), kind: 'region' },
+      { text: 'Huarmey', ...fraction(CHIMU_HUARMEY), kind: 'region' },
+      { text: 'Santa', ...fraction(CHIMU_SANTA), kind: 'region' },
+      { text: 'Valle de Chimu', ...fraction(CHIMU_VALLEY), kind: 'region' },
     ],
-    base: { x: CHIMU_CAMP.x, z: CHIMU_CAMP.z },
-    enemyBase: { x: CHIMU_CITY.x, z: CHIMU_CITY.z },
+    base: fraction(CHIMU_CAMP),
+    enemyBase: fraction(CHIMU_SEAT),
     site: {
       id: 'chimu_site',
       y: 5,
-      focus: { x: CHIMU_CHAN_CHAN.x, z: CHIMU_CHAN_CHAN.z },
-      // The ciudadela with the open ground before its north doorway, the Inca centre and the canal intake.
+      focus: fraction(CHIMU_CITY_ANCHOR),
+      // The city with its quarters, the villages, the fields and the hill of the fortress: no scattered trees there.
       keepout: [
-        { x: CHIMU_CHAN_CHAN.x, z: 0.33, rx: 0.088, rz: 0.1 },
-        { x: 0.609, z: 0.422, rx: 0.055, rz: 0.065 },
-        { x: 0.57, z: 0.49, rx: 0.03, rz: 0.03 },
+        { x: 138 / CHIMU_MAP_SIZE, z: 36 / CHIMU_MAP_SIZE, rx: 0.27, rz: 0.12 },
+        ...CHIMU_SOWN.map(ellipse),
+        // The ground the army forms on, before the ford.
+        ellipse({ x: 128, z: 270, rx: 14, rz: 7 }),
+        ...[CHIMU_PARAMONGA, CHIMU_HUARMEY, CHIMU_SANTA, CHIMU_VALLEY].map((p) => ellipse({ ...p, rx: 16, rz: 11 })),
+        ellipse(CHIMU_DRY_LAND),
+        { ...fraction({ x: 172, z: 233 }), rx: 0.06, rz: 0.05 },
       ],
       buildKeepout: [
-        { x: CHIMU_CHAN_CHAN.x, z: 0.33, rx: 0.08, rz: 0.09 },
-        { x: 0.609, z: 0.422, rx: 0.045, rz: 0.055 },
-        { x: 0.57, z: 0.49, rx: 0.025, rz: 0.025 },
+        { x: 138 / CHIMU_MAP_SIZE, z: 36 / CHIMU_MAP_SIZE, rx: 0.27, rz: 0.12 },
+        ellipse(CHIMU_DRY_LAND),
+        { ...fraction({ x: 172, z: 233 }), rx: 0.05, rz: 0.045 },
+      ],
+      phase: 'chimor',
+    },
+    // The old acequia already runs; the new one waits for the prince's order (Garcilaso, VI, 33).
+    canal: {
+      name: 'Acequia del valle de Chimu',
+      ...fraction({ x: 150, z: 66 }),
+      path: CHIMU_ACEQUIA.map(fraction),
+      width: 2.2,
+      initiallyOpen: true,
+      irrigation: true,
+      heritageId: 'chimu_canal',
+      lockedUntilObjective: 'a5_acequia',
+      lockedHint: 'Esta acequia ya riega las chacras del valle: no hay que tocarla.',
+      branches: [
+        {
+          name: 'Acequia nueva',
+          path: CHIMU_NEW_ACEQUIA.map(fraction),
+          width: 1.8,
+          lockedUntilObjective: 'a5_acequia',
+          lockedHint: 'La acequia nueva se abrirá cuando el valle esté en paz.',
+        },
       ],
     },
-    // The gate answers once Paramonga falls: closing it is the mission's own mechanic.
-    canal: {
-      name: 'Canal de Chan Chan',
-      x: CHIMU_CANAL.x,
-      z: CHIMU_CANAL.z,
-      length: chimuLength(28),
-      yaw: 0.2,
-      initiallyOpen: true,
-      heritageId: 'chimu_canal',
-      lockedUntilObjective: 'obj_canal',
-      lockedHint: 'Primero lleva piedra a la bocatoma y levanta el dique: la compuerta sola no corta el agua.',
-    },
+    hazards: [
+      ...CHIMU_SOWN.map((field) => ({ kind: 'field' as const, ...ellipse(field) })),
+      { kind: 'field', ...ellipse(CHIMU_DRY_LAND), grows: 'acequia_crop' },
+    ],
+    litter: { tag: 'minchancaman', halt: { ...CHIMU_LITTER_HALT } },
     terrain: {
       flats: [
-        { name: 'Canal de Chan Chan', x: CHIMU_CANAL.x, z: CHIMU_CANAL.z, rx: 0.14, rz: 0.09 },
-        { name: 'Costa de Chan Chan', x: CHIMU_CHAN_CHAN.x, z: CHIMU_CHAN_CHAN.z, rx: 0.085, rz: 0.075 },
+        { name: 'Paramonga', ...fraction(CHIMU_PARAMONGA), rx: 0.08, rz: 0.05 },
+        { name: 'Valle de Chimu', ...fraction(CHIMU_VALLEY), rx: 0.12, rz: 0.05 },
       ],
     },
   },
   mapOverrides: { culturalLandscape: null },
-  atmosphere: { fogDensity: 0.0016, sunWarmth: 1.04, skyTint: '#e2d8c6' },
-  // Morning light: the low dusk sun turned the adobe grey-blue and cost more to draw.
+  atmosphere: { fogDensity: 0.0014, sunWarmth: 1.04, skyTint: '#e2d8c6' },
   timeOfDay: 'morning',
   startingEra: Era.TAHUANTINSUYO,
-  // The army carries food; the stone for the bank and the centre, and the silver for the Chimú goldsmiths,
-  // come from the valley's quarries and seams.
-  startingResources: { food: 1000, wood: 700, silver: 120, stone: 60 },
+  // The army carries its food; the workers who follow it feed it again at the Santa.
+  startingResources: { food: 900, wood: 500, silver: 120, stone: 120 },
   start: {
     enemyOpeningUnits: false,
+    // Thirty-six fighters for Garcilaso's thirty thousand.
     units: [
-      { kind: UnitKind.INCA_WARRIOR, dx: chimuLength(10), dz: -chimuLength(4), count: 1, tag: 'tupac_yupanqui' },
-      { kind: UnitKind.INCA_SLINGER, dx: chimuLength(12), dz: -chimuLength(8), count: 2 },
-      { kind: UnitKind.INCA_SLINGER, dx: chimuLength(6), dz: chimuLength(10), count: 4 },
-      { kind: UnitKind.INCA_SLINGER, dx: chimuLength(4), dz: -chimuLength(6), count: 8 },
-      // The workers who follow the army: with the base's four, six hands for the bank and the centre.
-      { kind: UnitKind.WORKER, dx: -chimuLength(3), dz: chimuLength(2), count: 2 },
+      // Behind his line: the first charge breaks on his men, not on him.
+      { kind: UnitKind.INCA_WARRIOR, dx: 6, dz: -3, count: 1, tag: 'tupac_yupanqui' },
+      { kind: UnitKind.INCA_WARRIOR, dx: 9, dz: -14, count: 5 },
+      { kind: UnitKind.SOLDIER, dx: 6, dz: -17, count: 18 },
+      { kind: UnitKind.INCA_SLINGER, dx: 3, dz: -10, count: 12 },
+      { kind: UnitKind.WORKER, dx: -8, dz: 4, count: 2 },
     ],
   },
   mark: [
     { tag: 'chan_chan', kind: BuildingKind.CENTER, owner: 1 },
     { tag: 'campamento', kind: BuildingKind.CENTER, owner: 0 },
   ],
-  // Chan Chan keeps its centre and houses (a capital, not a camp), but it does not play the skirmish
-  // economy: its defence is the authored counterattack from Paramonga.
-  enemy: { active: true, difficulty: 'hard', aggression: 1.2, economy: false, attacks: false },
+  // The lord of Chimu fights with the hosts the script calls up, not with a skirmish economy.
+  // Every man of Chimor follows the script (`press`, `hold_works`). The AI would turn a wave that sees no one yet
+  // on the nearest building, a hundred metres behind the battle.
+  enemy: { active: true, difficulty: 'hard', aggression: 1.2, economy: false, attacks: false, scripted: true },
   // The Inca line is melee and slings: no bow (RIFLEMAN) and no market economy in the northern war.
   allowedUnits: [
     UnitKind.WORKER,
@@ -204,364 +315,760 @@ export const m6ChimuInca: MissionDef = {
     BuildingKind.INSTITUTE,
   ],
   allowedTechs: ['irrigation_canal', 'andean_loom', 'quipus_watchers', 'amauta_words', 'swift_chasquis'],
-  // The silver slot is prestige goods (Chimú metalwork and cloth), never coin; the sawmill is the valley's firewood.
+  // The silver slot is prestige goods (metalwork and cloth), never coin; the sawmill is the valley's firewood.
   resourceNames: { silver: 'Bienes de prestigio' },
   resourceIcons: { silver: '🧶' },
   buildingNames: {
+    [BuildingKind.CENTER]: 'Campamento del príncipe',
     [BuildingKind.FORTRESS]: 'Pucará',
     [BuildingKind.ARSENAL]: 'Casa de armas',
     [BuildingKind.SAWMILL]: 'Depósito de leña',
   },
   objectives: [
-    // --- Act I: Paramonga (Garcilaso, Comentarios reales, book VI) ---
-    {
-      id: 'obj_avanzar',
-      kind: 'reach',
-      entityTag: 'tupac_yupanqui',
-      pos: CHIMU_PARAMONGA_WORLD,
-      radius: chimuLength(8),
-      title: 'Acto I · Avanza hasta Paramonga',
-    },
     {
       id: 'obj_comandante',
       kind: 'protect',
       entityTag: 'tupac_yupanqui',
       title: 'Mantén con vida a Túpac Yupanqui',
     },
-    // --- Act II: the canal (a late tradition; see the dossier) ---
+    // --- Act I: Paramonga (Garcilaso, Comentarios reales, VI, 32) ---
     {
-      id: 'a2_piedra',
-      kind: 'deliver',
-      resource: 'stone',
-      count: 150,
-      step: 50,
-      heritageId: 'chimu_canal',
-      pos: INTAKE,
-      radius: 12,
-      hidden: true,
-      requires: 'obj_avanzar',
-      title: 'Acto II · Entrega 150 de piedra en la bocatoma del canal',
-    },
-    {
-      // Throwing the bank across the intake is a work turn: the crew eats from the store while it works.
-      id: 'a2_dique',
+      id: 'a1_entrada',
       kind: 'hold',
-      pos: INTAKE,
-      radius: 10,
-      unitKind: UnitKind.WORKER,
-      ...CHIMU_WORK_TURN,
-      afterPhase: 'dam',
-      hidden: true,
-      requires: 'a2_piedra',
-      title: 'Acto II · Levanta el dique: mantén obreros en la bocatoma',
-    },
-    {
-      id: 'obj_canal',
-      kind: 'canal_closed',
-      // The gate is at the canal's end by the intake: the crew that raised the bank closes it from where it stands.
-      pos: INTAKE,
-      radius: 14,
-      hidden: true,
-      requires: 'a2_dique',
-      title: 'Acto II · Corta el riego de Chan Chan: cierra la compuerta',
-    },
-    {
-      // The column from the city tries to reopen the intake: hold the bank with soldiers, not workers.
-      id: 'a2_defensa',
-      kind: 'hold',
-      pos: INTAKE,
-      radius: 14,
-      time: 60,
-      minUnits: 4,
+      pos: at(CHIMU_PARAMONGA),
+      radius: 15,
+      leadTag: 'tupac_yupanqui',
+      minUnits: 8,
+      time: 12,
       clearEnemies: true,
-      hidden: true,
-      requires: 'obj_canal',
-      title: 'Acto II · Defiende el dique del contraataque chimú',
-    },
-    // --- Act III: the capitulation (Rowe 1948; Cieza, Señorío ch. LVIII) ---
-    {
-      id: 'obj_rendicion',
-      kind: 'hold',
-      pos: { ref: 'site', dx: 0, dz: 0 },
-      radius: chimuLength(18),
-      time: 30,
-      minUnits: 4,
-      hidden: true,
-      requires: 'a2_defensa',
-      title: 'Acto III · Recibe la capitulación de Chan Chan',
+      clearRadius: 24,
+      title: 'Acto I · Gana la entrada de Paramonga: Túpac Yupanqui y 7 más en el círculo, sin enemigos cerca',
     },
     {
-      id: 'obj_kill',
+      id: 'a1_sostener',
       kind: 'destroy',
-      entityTag: 'chan_chan',
-      optional: true,
-      title: 'Toma Chan Chan si resiste',
-      reward: 'El enemigo pierde su centro',
-    },
-    // --- Act IV: the Inca order on the north coast (Cieza, Señorío ch. LVIII; Mackey 2010) ---
-    {
-      // The goldsmiths of Chimor go to Cusco with the metal they will work there.
-      id: 'a4_orfebres',
-      kind: 'deliver',
-      resource: 'silver',
-      count: 200,
-      step: 50,
-      heritageId: 'chimu_compound',
-      pos: { ref: 'site', dx: 0, dz: 0 },
-      radius: 22,
+      entityTag: 'vuelven_paramonga',
+      routCounts: true,
+      pos: at(CHIMU_PARAMONGA),
+      radius: 100,
       hidden: true,
-      requires: 'obj_rendicion',
-      title: 'Acto IV · Reúne 200 de bienes de prestigio: los orfebres chimúes parten con ellos al Cusco',
+      requires: 'a1_entrada',
+      title: 'Acto I · Vuelven por la entrada del valle: recházalos',
+    },
+    // --- Act II: Huarmey and the allied lords (VI, 32) ---
+    {
+      id: 'a2_huarmey',
+      kind: 'destroy',
+      entityTag: 'huarmey',
+      routCounts: true,
+      pos: at(CHIMU_HUARMEY),
+      radius: 34,
+      hidden: true,
+      requires: 'a1_sostener',
+      title: 'Acto II · Persíguelos y vuelve a romperlos en Huarmey',
     },
     {
-      // The ground is laid out before the walls go up.
-      id: 'a4_trazo',
+      // The two ways are walked, not clicked: the prince goes to the captives or to the allies' camp.
+      id: 'a2_libres',
       kind: 'hold',
-      pos: TAMBO_GATE,
-      radius: 10,
-      unitKind: UnitKind.WORKER,
-      time: 20,
-      afterPhase: 'inca_works',
+      group: 'cautivos',
+      pos: at(CHIMU_CAPTIVES),
+      radius: 8,
+      leadTag: 'tupac_yupanqui',
+      time: 5,
       hidden: true,
-      requires: 'obj_rendicion',
-      title: 'Acto IV · Traza el centro administrativo inca: mantén obreros en su puerta',
+      requires: 'a2_huarmey',
+      title: 'Acto II · Protege a los cautivos: lleva a Túpac Yupanqui junto a ellos',
+      reward: '8 aliados se marchan; el Santa resiste con menos gente',
     },
     {
-      id: 'a4_adobes',
-      kind: 'deliver',
-      resource: 'stone',
-      count: 200,
-      step: 50,
-      heritageId: 'chimu_tambo',
-      pos: TAMBO_GATE,
+      id: 'a2_llevados',
+      kind: 'hold',
+      group: 'cautivos',
+      pos: at(CHIMU_ALLIES_CAMP),
+      radius: 8,
+      leadTag: 'tupac_yupanqui',
+      time: 5,
+      hidden: true,
+      requires: 'a2_huarmey',
+      title: 'Acto II · Deja que los aliados se los lleven: lleva a Túpac Yupanqui a su campamento',
+      reward: 'Los aliados siguen todos; el Santa resiste con más gente',
+    },
+    // --- Act III: the Santa, the most warlike (VI, 32) ---
+    // A man outside the radius counts as beaten: it reaches the far ford, but not the city where the wounded go.
+    {
+      id: 'a3_marcha',
+      kind: 'reach',
+      entityTag: 'tupac_yupanqui',
+      pos: at(CHIMU_SANTA),
       radius: 12,
       hidden: true,
-      requires: 'a4_trazo',
-      title: 'Acto IV · Entrega 200 de adobes para el centro inca: en el juego son piedra',
+      title: 'Acto III · Lleva el ejército al Santa: Túpac Yupanqui debe ir con él',
     },
     {
-      id: 'a4_obra',
-      kind: 'hold',
-      pos: TAMBO_GATE,
-      radius: 10,
-      unitKind: UnitKind.WORKER,
-      ...CHIMU_WORK_TURN,
-      time: 35,
-      afterPhase: 'inca_admin',
+      id: 'a3_frente',
+      kind: 'destroy',
+      entityTag: 'santa_frente',
+      routCounts: true,
+      pos: at(CHIMU_SANTA),
+      radius: 100,
       hidden: true,
-      requires: 'a4_adobes',
-      title: 'Acto IV · Levanta el centro inca: mantén obreros en la obra',
+      requires: 'a3_marcha',
+      title: 'Acto III · Rechaza a los que cruzan el vado del camino',
     },
     {
-      id: 'a4_recorrido',
-      kind: 'inspect',
-      heritageIds: ['chimu_compound', 'chimu_tambo', 'chimu_canal'],
+      id: 'a3_flanco',
+      kind: 'destroy',
+      entityTag: 'santa_flanco',
+      routCounts: true,
+      pos: at(CHIMU_SANTA),
+      radius: 100,
+      hidden: true,
+      requires: 'a3_marcha',
+      title: 'Acto III · Rechaza a los que vienen por el vado del este',
+    },
+    {
+      id: 'a3_rancho',
+      kind: 'hold',
+      pos: at(CHIMU_SANTA_CAMP),
+      radius: 9,
+      unitKind: UnitKind.WORKER,
+      minUnits: 3,
+      time: 20,
+      consume: { resource: 'food', perSecond: 4 },
       optional: true,
       hidden: true,
-      requires: 'obj_rendicion',
-      title: 'Acto IV · Recorre la ciudadela, el centro inca y el canal',
-      reward: 'Solo historia: la ciudad bajo el orden inca',
+      requires: 'a3_flanco',
+      title: 'Acto III · Sostén el campamento: mantén 3 obreros en él',
+      reward: 'Cura a todo el ejército',
     },
+    { id: 'a3_paso1', kind: 'wait', time: 35, hidden: true, title: 'La gente del Santa se rehace' },
+    {
+      id: 'a3_vuelta1',
+      kind: 'destroy',
+      entityTag: 'santa_vuelta1',
+      routCounts: true,
+      pos: at(CHIMU_SANTA),
+      radius: 100,
+      hidden: true,
+      requires: 'a3_paso1',
+      title: 'Acto III · Vuelven al ataque por el camino: recházalos',
+    },
+    { id: 'a3_paso2', kind: 'wait', time: 22, hidden: true, title: 'El Santa junta a sus últimos hombres' },
+    {
+      id: 'a3_vuelta2',
+      kind: 'destroy',
+      entityTag: 'santa_vuelta2',
+      routCounts: true,
+      pos: at(CHIMU_SANTA),
+      radius: 100,
+      hidden: true,
+      requires: 'a3_paso2',
+      title: 'Acto III · Último ataque del Santa, por los dos vados: recházalo',
+    },
+    // --- Act IV: the valley of Chimu (Garcilaso, VI, 33; Cieza, Señorío, ch. LVIII) ---
+    {
+      id: 'a4_valle',
+      kind: 'reach',
+      entityTag: 'tupac_yupanqui',
+      pos: at(CHIMU_VALLEY),
+      radius: 12,
+      hidden: true,
+      requires: 'a3_vuelta2',
+      title: 'Acto IV · Entra en el valle de Chimu: cruza el río con Túpac Yupanqui',
+    },
+    {
+      // `survive` counts from the start of the mission; this stand counts from the crossing of the river.
+      id: 'a4_aguantar',
+      kind: 'defend',
+      entityTag: 'tupac_yupanqui',
+      time: 125,
+      hidden: true,
+      requires: 'a4_valle',
+      title: 'Acto IV · Aguanta: acude la gente de todos los valles',
+    },
+    { id: 'a4_ola2', kind: 'wait', time: 38, optional: true, hidden: true, title: 'Llega otra hueste por el este' },
+    { id: 'a4_ola3', kind: 'wait', time: 78, optional: true, hidden: true, title: 'Llega la última hueste' },
+    {
+      id: 'a4_romper',
+      kind: 'destroy',
+      entityTag: 'hueste_chimu',
+      routCounts: true,
+      pos: at(CHIMU_VALLEY),
+      radius: 84,
+      hidden: true,
+      requires: 'a4_valle',
+      title: 'Acto IV · Contraataca con el refuerzo del Cusco: rompe la hueste de Chimu',
+    },
+    // --- Act V: the surrender (Garcilaso, VI, 33) ---
+    {
+      id: 'a5_formar',
+      kind: 'hold',
+      pos: at(CHIMU_PRINCE, 0, 4),
+      radius: 13,
+      leadTag: 'tupac_yupanqui',
+      minUnits: 10,
+      time: 5,
+      hidden: true,
+      requires: 'a4_romper',
+      title: 'Acto V · Recibe a Minchancaman: forma a Túpac Yupanqui y 9 más frente a la ciudad',
+    },
+    {
+      id: 'a5_litera',
+      kind: 'reach',
+      entityTag: 'minchancaman',
+      pos: at(CHIMU_LITTER_HALT),
+      radius: 3,
+      hidden: true,
+      requires: 'a5_formar',
+      title: 'Acto V · Minchancaman viene en su litera',
+    },
+    { id: 'a5_baja', kind: 'wait', time: 6, hidden: true, title: 'Minchancaman baja de la litera' },
+    { id: 'a5_homenaje', kind: 'wait', time: 16, hidden: true, title: 'Minchancaman se postra ante el príncipe' },
+    {
+      id: 'a5_acequia',
+      kind: 'canal_open',
+      branch: 0,
+      pos: at(CHIMU_GATE),
+      radius: 12,
+      hidden: true,
+      requires: 'a5_homenaje',
+      title: 'Acto V · Abre la acequia nueva: lleva gente a su compuerta',
+    },
+    { id: 'a5_riego', kind: 'wait', time: 24, hidden: true, title: 'El agua llega a las tierras nuevas' },
   ],
   triggers: [
+    // --- Act I ---
     {
-      // A token watch stands in the city, ~31 m from the surrender anchor: the capital is not empty, and
-      // the optional "take Chan Chan if it resists" is a fight without breaking the 24 m surrender circle.
-      id: 't_guarnicion',
+      id: 't_entrada_guardia',
       condition: { type: 'time', seconds: 0.5 },
       effects: [
         {
           type: 'reinforce',
           owner: 1,
           units: [
-            { kind: UnitKind.SOLDIER, count: 4 },
-            { kind: UnitKind.MUSKETEER, count: 4 },
-          ],
-          formation: 'host',
-          tactic: { kind: 'hold_works' },
-          pos: { ref: 'site', dx: chimuLength(22), dz: chimuLength(8) },
-          radius: chimuLength(2),
-          objective: 'position',
-        },
-      ],
-    },
-    {
-      // Paramonga is a defended strongpoint, not a label: the advance has to clear it before the canal.
-      id: 't_paramonga_guarnicion',
-      condition: { type: 'time', seconds: 0.5 },
-      effects: [
-        {
-          type: 'reinforce',
-          owner: 1,
-          units: [
+            { kind: UnitKind.CHIMU_FIXI, count: 2 },
             { kind: UnitKind.SOLDIER, count: 8 },
             { kind: UnitKind.MUSKETEER, count: 4 },
           ],
           formation: 'host',
+          facing: at(CHIMU_CAMP),
           tactic: { kind: 'hold_works' },
-          pos: CHIMU_PARAMONGA_WORLD,
-          radius: chimuLength(4),
+          pos: at(CHIMU_PARAMONGA),
+          radius: 6,
           objective: 'position',
         },
+        { type: 'explore', pos: at(CHIMU_PARAMONGA), radius: 30 },
       ],
     },
     {
-      id: 't_dial_0',
+      id: 't_embajada',
+      condition: { type: 'time', seconds: 3 },
+      effects: [
+        line(
+          TUPAC,
+          'Decidle al señor de Chimu que deje sus ídolos y tome la ley de mi padre, el Sol. Si la acepta, seguirá mandando en su tierra.',
+          7,
+        ),
+      ],
+    },
+    {
+      id: 't_respuesta',
+      condition: { type: 'time', seconds: 11 },
+      effects: [
+        line(
+          'Minchancaman',
+          'Moriré con las armas en la mano por mis leyes y mis costumbres. No quiero dioses nuevos.',
+          7,
+        ),
+      ],
+    },
+    {
+      // The Chimú do not wait to be attacked: a body crosses the ford on the Inca camp.
+      id: 't_primer_choque',
       condition: { type: 'time', seconds: 20 },
       effects: [
         {
-          type: 'dialogue',
-          text: 'Túpac Yupanqui: —Minchancaman no se someterá. Toma Paramonga y sube por los valles hasta los campos de Chan Chan.',
-        },
-      ],
-    },
-    {
-      id: 't_cam_1',
-      condition: { type: 'time', seconds: 60 },
-      effects: [{ type: 'camera', pos: { ref: 'enemy', dx: 0, dz: 0 } }],
-    },
-    {
-      id: 't_paramonga',
-      condition: { type: 'objective', objectiveId: 'obj_avanzar', state: 'completed' },
-      effects: [
-        {
-          type: 'act',
-          kicker: 'Acto II · El canal',
-          title: 'El riego de Chan Chan',
-          speaker: 'Crónica',
-          image: 'media/chimu/intro-canal.webp',
-          text: 'Llegan los refuerzos pedidos al Cusco; los curacas de Pachacámac y Runahuanac, que se sumaron en el Rímac, combaten a su lado. Tras semanas de marcha, el ejército alcanza el valle de Moche.',
-        },
-        {
-          type: 'dialogue',
-          text: 'Túpac Yupanqui: —¡Paramonga ha caído! Al norte, el canal de Chan Chan: piedra a la bocatoma, y que los obreros levanten el dique.',
-        },
-        {
-          type: 'reinforce',
-          owner: 0,
-          units: [
-            { kind: UnitKind.INCA_WARRIOR, count: 8 },
-            { kind: UnitKind.INCA_SLINGER, count: 4 },
-          ],
+          type: 'wave',
+          owner: 1,
+          units: chimu('vado_paramonga', 7, 3),
+          spawn: at(CHIMU_PARAMONGA, -2, 2),
+          pos: at(CHIMU_CAMP, 6, -12),
+          target: at(CHIMU_CAMP, 6, -18),
+          radius: 5,
           formation: 'host',
-          pos: CHIMU_PARAMONGA_WORLD,
-          radius: chimuLength(4),
-          objective: 'position',
+          tactic: { kind: 'barrage', seconds: 4, standoff: 18 },
+          press: true,
         },
-        { type: 'objective', objectiveId: 'a2_piedra', state: 'activate' },
-        { type: 'camera', pos: INTAKE, zoom: 48, seconds: 2.5 },
+        line(TUPAC, '¡Cruzan el vado! ¡Guerreros adelante, honderos detrás!'),
       ],
     },
     {
-      id: 't_piedra',
-      condition: { type: 'objective', objectiveId: 'a2_piedra', state: 'completed' },
+      // Garcilaso has them fight more than once for the entrance and for the site of the camp.
+      id: 't_vuelven',
+      condition: { type: 'objective', objectiveId: 'a1_entrada', state: 'completed' },
       effects: [
-        { type: 'objective', objectiveId: 'a2_dique', state: 'activate' },
-        {
-          type: 'dialogue',
-          text: 'La piedra está en la bocatoma. Que los obreros echen tierra, piedra y fajina de orilla a orilla.',
-        },
-      ],
-    },
-    {
-      id: 't_dique',
-      condition: { type: 'objective', objectiveId: 'a2_dique', state: 'completed' },
-      effects: [
-        { type: 'site_phase', phase: 'dam' },
-        { type: 'objective', objectiveId: 'obj_canal', state: 'activate' },
-        { type: 'dialogue', text: 'El dique está en pie. Ahora cierra la compuerta: abre su ficha junto al canal.' },
-      ],
-    },
-    {
-      // The counteroffensive answers the cut canal, not a clock: it marches on the bank the player must hold.
-      id: 't_wave_1',
-      condition: { type: 'objective', objectiveId: 'obj_canal', state: 'completed' },
-      effects: [
-        { type: 'objective', objectiveId: 'a2_defensa', state: 'activate' },
         {
           type: 'wave',
           owner: 1,
-          // The Chimú army's own warriors lead the counterattack on the bank.
-          units: [
-            { kind: UnitKind.CHIMU_FIXI, count: 3 },
-            { kind: UnitKind.SOLDIER, count: 9 },
-            { kind: UnitKind.MUSKETEER, count: 6 },
-          ],
+          units: chimu('vuelven_paramonga', 10, 4, 1),
+          spawn: at(CHIMU_PARAMONGA, 2, -34),
+          pos: at(CHIMU_PARAMONGA),
+          target: at(CHIMU_PARAMONGA),
+          radius: 6,
           formation: 'host',
-          tactic: { kind: 'barrage', seconds: 12, standoff: 25 },
-          spawn: CHIMU_DAM_COUNTER,
-          pos: INTAKE,
-          target: INTAKE,
-          radius: chimuLength(5),
+          tactic: { kind: 'barrage', seconds: 8, standoff: 20 },
+          press: true,
         },
-        { type: 'dialogue', text: '¡Los chimúes salen de Chan Chan a romper el dique! ¡Sostenedlo!' },
+        {
+          type: 'wave',
+          owner: 1,
+          units: chimu('vuelven_paramonga', 6, 2),
+          spawn: at({ x: 206, z: 218 }),
+          pos: at(CHIMU_PARAMONGA, 10, 0),
+          target: at(CHIMU_PARAMONGA, 8, 0),
+          radius: 5,
+          formation: 'host',
+          tactic: { kind: 'barrage', seconds: 4, standoff: 20 },
+          press: true,
+        },
+        objective('a1_sostener', 'activate'),
+        line(TUPAC, 'No nos dejarán la entrada tan fácil. ¡Formad de cara al norte, y vigilad el este!'),
       ],
     },
     {
-      id: 't_canal',
-      condition: { type: 'objective', objectiveId: 'a2_defensa', state: 'completed' },
+      id: 't_acto2',
+      condition: { type: 'objective', objectiveId: 'a1_sostener', state: 'completed' },
       effects: [
         {
           type: 'act',
-          kicker: 'Acto III · La capitulación',
-          title: 'Chan Chan se rinde',
+          kicker: 'Acto II · Huarmey',
+          title: 'Dos señores contra Chimu',
           speaker: 'Crónica',
-          image: 'media/chimu/intro-rendicion.webp',
-          text: 'Una tradición tardía dice que, sin cosechas, la ciudad no pudo sostener un asedio. Marcha a Chan Chan y recibe la capitulación de Minchancaman.',
+          image: 'media/chimu/acto-aliados.webp',
+          text: 'La entrada se ganó con muchos muertos y heridos de los dos lados. El príncipe pide al Cusco veinte mil hombres más. Mientras llegan, Cuismancu y Chuquimancu, señores de la costa y viejos enemigos de Chimu, pelean a su lado.',
+        },
+        { type: 'rest', owner: 0 },
+        {
+          type: 'wave',
+          owner: 0,
+          units: [
+            { kind: UnitKind.INCA_WARRIOR, count: 1, tag: 'cuismancu' },
+            { kind: UnitKind.INCA_WARRIOR, count: 5, tag: 'hombres_cuismancu' },
+            { kind: UnitKind.INCA_SLINGER, count: 3, tag: 'hombres_cuismancu' },
+            { kind: UnitKind.INCA_WARRIOR, count: 4, tag: 'parten_cuismancu' },
+          ],
+          spawn: at(CHIMU_CAMP, -4, -14),
+          pos: at(CHIMU_PARAMONGA, -10, 2),
+          target: at(CHIMU_PARAMONGA, -10, 2),
+          radius: 5,
+          formation: 'host',
         },
         {
-          type: 'dialogue',
-          text: 'Túpac Yupanqui: —El canal está cortado. Sin riego, Chan Chan no aguantará un asedio. ¡A la ciudad!',
+          type: 'wave',
+          owner: 0,
+          units: [
+            { kind: UnitKind.INCA_WARRIOR, count: 1, tag: 'chuquimancu' },
+            { kind: UnitKind.INCA_WARRIOR, count: 5, tag: 'hombres_chuquimancu' },
+            { kind: UnitKind.INCA_SLINGER, count: 3, tag: 'hombres_chuquimancu' },
+            { kind: UnitKind.INCA_WARRIOR, count: 4, tag: 'parten_chuquimancu' },
+          ],
+          spawn: at(CHIMU_CAMP, 18, -14),
+          pos: at(CHIMU_PARAMONGA, 10, 2),
+          target: at(CHIMU_PARAMONGA, 10, 2),
+          radius: 5,
+          formation: 'host',
         },
-        { type: 'objective', objectiveId: 'obj_rendicion', state: 'activate' },
+        // The beaten men are seen running up the road; the others wait for them in Huarmey.
+        {
+          type: 'wave',
+          owner: 1,
+          units: chimu('retirada', 6, 2),
+          spawn: at(CHIMU_PARAMONGA, 0, -26),
+          pos: at(CHIMU_HUARMEY, 0, -2),
+          radius: 5,
+          objective: 'position',
+        },
+        { type: 'withdraw', owner: 1, entityTag: 'retirada', pos: at(CHIMU_HUARMEY, 0, -2), rout: true },
+        {
+          type: 'wave',
+          owner: 1,
+          units: chimu('huarmey', 12, 5, 2),
+          spawn: at(CHIMU_HUARMEY, 0, -20),
+          pos: at(CHIMU_HUARMEY),
+          radius: 6,
+          objective: 'position',
+          formation: 'host',
+          tactic: { kind: 'hold_works' },
+        },
+        objective('a2_huarmey', 'activate'),
+        line('Cuismancu', 'Los de Chimu nos hacían guerra para llevarse esclavos. Hoy les toca a ellos.'),
       ],
     },
     {
-      id: 't_rendicion',
-      condition: { type: 'objective', objectiveId: 'obj_rendicion', state: 'completed' },
+      id: 't_cautivos',
+      condition: { type: 'objective', objectiveId: 'a2_huarmey', state: 'completed' },
       effects: [
-        { type: 'truce' },
+        { type: 'site_phase', phase: 'cautivos' },
+        { type: 'withdraw', owner: 1, pos: at(CHIMU_SANTA_FORD, 0, -20), rout: true },
+        { type: 'explore', pos: at(CHIMU_CAPTIVES), radius: 20 },
+        line('Chuquimancu', 'Esta gente es nuestra. Se llevaron a nuestros hijos y mujeres: nos los cobraremos.'),
+        line(TUPAC, 'Decidiré yo.'),
+        objective('a2_libres', 'activate'),
+        objective('a2_llevados', 'activate'),
+        { type: 'camera', pos: at(CHIMU_CAPTIVES), zoom: 46, seconds: 2.5 },
+      ],
+    },
+    {
+      id: 't_libres',
+      condition: { type: 'objective', objectiveId: 'a2_libres', state: 'completed' },
+      effects: [
+        objective('a2_llevados', 'fail', false),
+        { type: 'site_phase', phase: 'libres' },
+        line(TUPAC, 'Nadie se lleva a nadie. Que vuelvan a su pueblo y a sus chacras.'),
+        line('Cuismancu', 'Parte de mi gente no lo acepta: se vuelve a su valle.'),
+        { type: 'withdraw', owner: 0, entityTag: 'parten_cuismancu', pos: at(CHIMU_PARAMONGA, -20, 0) },
+        { type: 'withdraw', owner: 0, entityTag: 'parten_chuquimancu', pos: at(CHIMU_PARAMONGA, -14, 0) },
+        ...OPEN_SANTA,
+      ],
+    },
+    {
+      id: 't_llevados',
+      condition: { type: 'objective', objectiveId: 'a2_llevados', state: 'completed' },
+      effects: [
+        objective('a2_libres', 'fail', false),
+        { type: 'site_phase', phase: 'llevados' },
+        line(TUPAC, 'Lleváoslos. Os necesito a todos en el Santa.'),
+        line('Crónica', 'La noticia llega al Santa antes que el ejército: allí ya nadie piensa en rendirse.'),
+        ...OPEN_SANTA,
+      ],
+    },
+    // --- Act III ---
+    {
+      id: 't_acto3',
+      condition: { type: 'objective', objectiveId: 'a3_marcha', state: 'activate' },
+      effects: [
         {
           type: 'act',
-          kicker: 'Acto IV · El orden inca',
-          title: 'La costa del Tahuantinsuyo',
+          kicker: 'Acto III · El Santa',
+          title: 'Los más guerreros de la costa',
+          speaker: 'Crónica',
+          image: 'media/chimu/acto-santa.webp',
+          text: 'La gente del Santa es la más guerrera del reino. Defienden su tierra con valor y vuelven al combate una y otra vez.',
+        },
+      ],
+    },
+    {
+      id: 't_santa',
+      condition: { type: 'objective', objectiveId: 'a3_marcha', state: 'completed' },
+      effects: [
+        {
+          type: 'wave',
+          owner: 1,
+          units: chimu('santa_frente', 10, 6, 1),
+          spawn: at(CHIMU_SANTA_FORD, 0, -18),
+          pos: at(CHIMU_SANTA),
+          target: at(CHIMU_SANTA),
+          radius: 6,
+          formation: 'host',
+          tactic: { kind: 'barrage', seconds: 9, standoff: 22 },
+          press: true,
+        },
+        {
+          type: 'wave',
+          owner: 1,
+          units: chimu('santa_flanco', 7, 3),
+          spawn: at(CHIMU_SANTA_UPSTREAM, 0, -6),
+          pos: at(CHIMU_SANTA, 16, 0),
+          target: at(CHIMU_SANTA, 12, 0),
+          radius: 5,
+          formation: 'host',
+          tactic: { kind: 'barrage', seconds: 4, standoff: 20 },
+          press: true,
+        },
+        objective('a3_frente', 'activate'),
+        objective('a3_flanco', 'activate'),
+        line(TUPAC, '¡Vienen por el vado del camino, y otros por el de arriba! ¡Que no nos rodeen!'),
+      ],
+    },
+    {
+      id: 't_parten',
+      condition: { type: 'objective', objectiveId: 'a3_marcha', state: 'completed' },
+      unlessAny: ['a2_llevados'],
+      effects: [
+        // Those who left are far down the road by now, and no order brings them back.
+        {
+          type: 'withdraw',
+          owner: 0,
+          entityTag: 'parten_cuismancu',
+          pos: at(CHIMU_CAMP),
+          disband: true,
+        },
+        {
+          type: 'withdraw',
+          owner: 0,
+          entityTag: 'parten_chuquimancu',
+          pos: at(CHIMU_CAMP),
+          disband: true,
+        },
+      ],
+    },
+    {
+      id: 't_rancho',
+      condition: { type: 'objective', objectiveId: 'a3_rancho', state: 'completed' },
+      effects: [{ type: 'rest', owner: 0 }, line(TUPAC, 'Comed y curad las heridas.')],
+    },
+    {
+      id: 't_paso1',
+      condition: { type: 'objective', objectiveId: 'a3_frente', state: 'completed' },
+      requiresAll: ['a3_flanco'],
+      effects: [
+        objective('a3_paso1', 'activate'),
+        // The lull is for the camp: its food heals the army before the next attack.
+        objective('a3_rancho', 'activate'),
+        line(TUPAC, 'Han huido, pero volverán. ¡Que los obreros den de comer a la gente!'),
+      ],
+    },
+    {
+      id: 't_vuelta1',
+      condition: { type: 'objective', objectiveId: 'a3_paso1', state: 'completed' },
+      effects: [
+        {
+          type: 'wave',
+          owner: 1,
+          units: chimu('santa_vuelta1', 8, 3),
+          spawn: at(CHIMU_SANTA_FORD, 0, -18),
+          pos: at(CHIMU_SANTA),
+          target: at(CHIMU_SANTA),
+          radius: 6,
+          formation: 'host',
+          tactic: { kind: 'barrage', seconds: 4, standoff: 20 },
+          press: true,
+        },
+        objective('a3_vuelta1', 'activate'),
+      ],
+    },
+    {
+      id: 't_paso2',
+      condition: { type: 'objective', objectiveId: 'a3_vuelta1', state: 'completed' },
+      effects: [objective('a3_paso2', 'activate')],
+    },
+    {
+      id: 't_vuelta2',
+      condition: { type: 'objective', objectiveId: 'a3_paso2', state: 'completed' },
+      effects: [
+        {
+          type: 'wave',
+          owner: 1,
+          units: chimu('santa_vuelta2', 6, 3),
+          spawn: at(CHIMU_SANTA_UPSTREAM, 0, -6),
+          pos: at(CHIMU_SANTA, 14, 0),
+          target: at(CHIMU_SANTA, 10, 0),
+          radius: 5,
+          formation: 'host',
+          tactic: { kind: 'barrage', seconds: 7, standoff: 20 },
+          press: true,
+        },
+        objective('a3_vuelta2', 'activate'),
+      ],
+    },
+    {
+      // What the player allowed in Huarmey comes back here: more men, and the best ones, at the road ford.
+      // `unlessAny`, not `requiresAll`: a goal of a group counts as met by the road not taken as well.
+      id: 't_vuelta2_llevados',
+      condition: { type: 'objective', objectiveId: 'a3_paso2', state: 'completed' },
+      unlessAny: ['a2_libres'],
+      effects: [
+        {
+          type: 'wave',
+          owner: 1,
+          units: chimu('santa_vuelta2', 6, 2, 3),
+          spawn: at(CHIMU_SANTA_FORD, 0, -18),
+          pos: at(CHIMU_SANTA),
+          target: at(CHIMU_SANTA),
+          radius: 5,
+          formation: 'host',
+          tactic: { kind: 'barrage', seconds: 4, standoff: 20 },
+          press: true,
+        },
+        line('Crónica', 'Gritan los nombres de los de Huarmey. Nadie quiere ser el próximo cautivo.'),
+      ],
+    },
+    {
+      id: 't_vuelta2_libres',
+      condition: { type: 'objective', objectiveId: 'a3_paso2', state: 'completed' },
+      unlessAny: ['a2_llevados'],
+      effects: [
+        {
+          type: 'wave',
+          owner: 1,
+          units: chimu('santa_vuelta2', 3, 1),
+          spawn: at(CHIMU_SANTA_FORD, 0, -18),
+          pos: at(CHIMU_SANTA),
+          target: at(CHIMU_SANTA),
+          radius: 4,
+          formation: 'host',
+          tactic: { kind: 'barrage', seconds: 4, standoff: 20 },
+          press: true,
+        },
+        line('Crónica', 'Los de Huarmey volvieron a sus casas, y en el Santa se sabe: muchos ya no acuden.'),
+      ],
+    },
+    // --- Act IV ---
+    {
+      id: 't_acto4',
+      condition: { type: 'objective', objectiveId: 'a3_vuelta2', state: 'completed' },
+      effects: [
+        {
+          type: 'act',
+          kicker: 'Acto IV · El valle de Chimu',
+          title: 'La gente de todos los valles',
+          speaker: 'Crónica',
+          image: 'media/chimu/acto-valle.webp',
+          text: 'El señor de Chimu llama a los hombres de todos sus valles. Cieza cuenta que aquí los incas estuvieron a punto de perder la guerra.',
+        },
+        { type: 'rest', owner: 0 },
+        { type: 'site_phase', phase: 'valles' },
+        { type: 'withdraw', owner: 1, pos: at(HOST_WEST), rout: true },
+        { type: 'explore', pos: at(CHIMU_VALLEY), radius: 28 },
+        objective('a4_valle', 'activate'),
+      ],
+    },
+    {
+      id: 't_valle',
+      condition: { type: 'objective', objectiveId: 'a4_valle', state: 'completed' },
+      effects: [
+        hostWave(HOST_WEST, 10, 5, 2),
+        objective('a4_aguantar', 'activate'),
+        objective('a4_ola2', 'activate'),
+        objective('a4_ola3', 'activate'),
+        line('Minchancaman', '¡Hombres de Chimor! ¡Que no beban de nuestro río!'),
+        line(TUPAC, '¡Formad aquí! El refuerzo del Cusco ya está en camino.'),
+      ],
+    },
+    {
+      id: 't_ola2',
+      condition: { type: 'objective', objectiveId: 'a4_ola2', state: 'completed' },
+      effects: [hostWave(HOST_EAST, 10, 5, 2), line(TUPAC, '¡Más por el este! ¡Cerrad la línea!')],
+    },
+    {
+      id: 't_ola3',
+      condition: { type: 'objective', objectiveId: 'a4_ola3', state: 'completed' },
+      effects: [hostWave(HOST_WEST, 9, 4, 3)],
+    },
+    {
+      // The prince about to fall: the relief does not wait for the clock.
+      id: 't_apuro',
+      condition: { type: 'entity_hurt', entityTag: 'tupac_yupanqui', below: 0.45 },
+      requiresAll: ['a4_valle'],
+      unlessAny: ['a4_aguantar'],
+      effects: [objective('a4_aguantar', 'complete')],
+    },
+    {
+      id: 't_refuerzo',
+      condition: { type: 'objective', objectiveId: 'a4_aguantar', state: 'completed' },
+      effects: RELIEF,
+    },
+    // --- Act V ---
+    {
+      id: 't_acto5',
+      condition: { type: 'objective', objectiveId: 'a4_romper', state: 'completed' },
+      effects: [
+        {
+          type: 'act',
+          kicker: 'Acto V · La rendición',
+          title: 'Los capitanes hablan con su señor',
           pause: true,
-          image: 'media/chimu/intro-tambo.webp',
-          text: 'Minchancaman capitula, y los orfebres de Chimor parten al Cusco. El Tahuantinsuyo gobernó la costa norte a través de señores locales y desde centros nuevos o rehechos sobre los chimúes, como Farfán en el valle de Jequetepeque; el mapa levanta uno cerca de Chan Chan.',
+          image: 'media/chimu/acto-rendicion.webp',
+          text: 'Los parientes y capitanes de Minchancaman le ruegan que no deje morir a más gente y le recuerdan que el Inca perdona a quien se rinde. Él se resiste, y al fin cede. No hay asalto a Chan Chan: su señor sale al encuentro del príncipe.',
         },
-        {
-          type: 'dialogue',
-          text: 'Minchancaman capitula. Chan Chan se rinde y el norte queda integrado al Tahuantinsuyo.',
-        },
-        { type: 'objective', objectiveId: 'a4_orfebres', state: 'activate' },
-        { type: 'objective', objectiveId: 'a4_trazo', state: 'activate' },
-        { type: 'objective', objectiveId: 'a4_recorrido', state: 'activate' },
-        { type: 'camera', pos: TAMBO_GATE, zoom: 50, seconds: 2.5 },
+        { type: 'withdraw', owner: 1, pos: at(CHIMU_SEAT), disband: true },
+        { type: 'truce' },
+        { type: 'rest', owner: 0 },
+        { type: 'site_phase', phase: 'rendicion' },
+        { type: 'explore', pos: at(CHIMU_HOMAGE), radius: 40 },
+        objective('a5_formar', 'activate'),
+        { type: 'camera', pos: at(CHIMU_PRINCE), zoom: 48, seconds: 2 },
       ],
     },
     {
-      id: 't_trazo',
-      condition: { type: 'objective', objectiveId: 'a4_trazo', state: 'completed' },
+      id: 't_litera',
+      condition: { type: 'objective', objectiveId: 'a5_formar', state: 'completed' },
       effects: [
-        { type: 'site_phase', phase: 'inca_works' },
-        { type: 'objective', objectiveId: 'a4_adobes', state: 'activate' },
-        { type: 'dialogue', text: 'El trazo está hecho. Traed adobes para los muros y la kallanka.' },
+        {
+          type: 'wave',
+          owner: 1,
+          units: [
+            { kind: UnitKind.CHIMU_FIXI, count: 1, tag: 'minchancaman' },
+            { kind: UnitKind.CHIMU_FIXI, count: 2, tag: 'capitanes_chimu' },
+          ],
+          spawn: at(CHIMU_LITTER_START),
+          pos: at(CHIMU_LITTER_HALT),
+          radius: 3,
+          objective: 'position',
+        },
+        { type: 'withdraw', owner: 1, entityTag: 'minchancaman', pos: at(CHIMU_LITTER_TURN) },
+        { type: 'withdraw', owner: 1, entityTag: 'capitanes_chimu', pos: at(CHIMU_LITTER_TURN, 4, -1) },
+        objective('a5_litera', 'activate'),
+        line('Crónica', 'Minchancaman sale de la ciudad en su litera, con sus capitanes.'),
+        { type: 'camera', pos: at(CHIMU_LITTER_HALT), zoom: 34, seconds: 3 },
       ],
     },
     {
-      id: 't_adobes',
-      condition: { type: 'objective', objectiveId: 'a4_adobes', state: 'completed' },
-      effects: [{ type: 'objective', objectiveId: 'a4_obra', state: 'activate' }],
+      id: 't_cruza_acequia',
+      condition: { type: 'unit_near', entityTag: 'minchancaman', pos: at(CHIMU_LITTER_TURN), radius: 1.6 },
+      effects: [
+        { type: 'withdraw', owner: 1, entityTag: 'minchancaman', pos: at(CHIMU_LITTER_HALT) },
+        { type: 'withdraw', owner: 1, entityTag: 'capitanes_chimu', pos: at(CHIMU_LITTER_HALT, 4, 1) },
+      ],
     },
     {
-      id: 't_obra',
-      condition: { type: 'objective', objectiveId: 'a4_obra', state: 'completed' },
+      id: 't_baja',
+      condition: { type: 'unit_near', entityTag: 'minchancaman', pos: at(CHIMU_LITTER_HALT), radius: 1.6 },
       effects: [
-        { type: 'site_phase', phase: 'inca_admin' },
-        {
-          type: 'dialogue',
-          text: 'El centro inca está en pie. Desde centros como este, y con los señores locales, se gobernó la costa norte.',
-        },
+        objective('a5_litera', 'complete', false),
+        { type: 'environment', event: 'litter_down' },
+        objective('a5_baja', 'activate'),
+      ],
+    },
+    {
+      id: 't_camina',
+      condition: { type: 'objective', objectiveId: 'a5_baja', state: 'completed' },
+      effects: [{ type: 'withdraw', owner: 1, entityTag: 'minchancaman', pos: at(CHIMU_HOMAGE) }],
+    },
+    {
+      id: 't_homenaje',
+      condition: { type: 'unit_near', entityTag: 'minchancaman', pos: at(CHIMU_HOMAGE), radius: 1.6 },
+      requiresAll: ['a5_baja'],
+      effects: [
+        { type: 'environment', event: 'homage' },
+        objective('a5_homenaje', 'activate'),
+        line('Minchancaman', 'Perdona mi porfía. Serviré al hijo del Sol.', 6),
+        line(TUPAC, 'No vine a quitarte tu señorío, sino a mejorarlo. Levantadlo.', 6),
+        { type: 'camera', pos: at(CHIMU_HOMAGE), zoom: 26, seconds: 2 },
+      ],
+    },
+    {
+      id: 't_acequia',
+      condition: { type: 'objective', objectiveId: 'a5_homenaje', state: 'completed' },
+      effects: [
+        line(TUPAC, 'Que se saquen acequias y se siembre la tierra que hoy es arena.'),
+        objective('a5_acequia', 'activate'),
+        { type: 'camera', pos: at(CHIMU_GATE), zoom: 42, seconds: 2.5 },
+      ],
+    },
+    {
+      id: 't_riego',
+      condition: { type: 'objective', objectiveId: 'a5_acequia', state: 'completed' },
+      effects: [
+        { type: 'environment', event: 'acequia_crop' },
+        { type: 'site_phase', phase: 'fortaleza' },
+        objective('a5_riego', 'activate'),
+        line(
+          'Crónica',
+          'El agua entra en las tierras nuevas. En Paramonga, donde empezó la guerra, se levanta la fortaleza.',
+        ),
+        { type: 'camera', pos: at(CHIMU_DRY_LAND), zoom: 44, seconds: 3 },
       ],
     },
   ],

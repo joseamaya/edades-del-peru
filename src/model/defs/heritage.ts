@@ -40,7 +40,7 @@ export type HeritageBuildingId =
   | 'yahuar_carmenca'
   | 'chimu_compound'
   | 'chimu_canal'
-  | 'chimu_tambo'
+  | 'chimu_paramonga'
   | 'colonial_church'
   | 'cusco_cabildo_1814'
   | 'independence_chapel'
@@ -522,36 +522,37 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
   },
   chimu_compound: {
     id: 'chimu_compound',
-    name: 'Conjunto chimú y Chan Chan',
+    name: 'Ciudadela de Chan Chan',
     sector: 'Chimú',
-    role: 'Centro político y residencia real',
+    role: 'Residencia y sede del señor de Chimu',
     summary:
-      'Chan Chan fue la capital del Reino Chimú, con conjuntos amurallados, audiencias y depósitos. La reconstrucción representa un conjunto adobe genérico de esa tradición; no reproduce una ciudadela real.',
-    confidence: 'tradición documentada; planta y remates plausibles',
-    citation: 'Dossier de la Guerra chimú-inca · fuentes coloniales y arqueología',
+      'Chan Chan, capital del reino de Chimor, tenía nueve o diez grandes recintos de adobe, cada uno con muros altos y una sola entrada por el norte. Dentro había patios, audiencias, depósitos, pozos y una plataforma funeraria. El juego levanta tres, muy reducidos, y las casas de caña y adobe de la gente común fuera de los muros. Garcilaso no cuenta ningún asalto a la ciudad: la guerra se decidió en el campo.',
+    confidence: 'recintos y piezas documentados; número, tamaño y planta comprimidos',
+    citation: 'Moseley y Day (1982), Chan Chan: Andean Desert City; Garcilaso, Comentarios reales, VI, 33',
     sources: ['docs/historia/campanas/chimu_inca.md', 'docs/historia/arquitectura.md'],
   },
   chimu_canal: {
     id: 'chimu_canal',
-    name: 'Canal que regaba los campos de Chan Chan',
+    name: 'Acequias del valle de Chimu',
     sector: 'Chimú',
-    role: 'Riego de los campos de la capital',
+    role: 'Riego de las chacras de la capital',
     summary:
-      'Algunas versiones cuentan que los incas cortaron el agua de riego de Chan Chan; Cieza solo habla de una batalla muy reñida en el valle de Chimu, y Sarmiento no menciona el corte. La ciudad bebía sobre todo de más de 140 pozos escalonados: los canales, salidos del río Moche, regaban campos, así que cortarlos amenazaba las cosechas, no el agua de beber. La compuerta es una abstracción jugable; no se reconstruye el trazado real.',
-    confidence: 'tradición tardía, no confirmada en Cieza ni Sarmiento; trazado y compuerta abstraídos',
-    citation: 'Dossier de la Guerra chimú-inca · Cieza, Señorío, cap. LVIII; Moseley y Day 1982; Ortloff et al. 1982',
+      'Acequias sacadas del río regaban las chacras; la ciudad bebía sobre todo de pozos que bajaban hasta el agua del subsuelo, más de 140. Garcilaso cuenta que, tras la rendición, el príncipe mandó sacar nuevas acequias para ganar tierras de cultivo: es la que abres aquí. Una tradición tardía dice, en cambio, que los incas vencieron cortando el agua de Chan Chan; ni Garcilaso, ni Cieza, ni Sarmiento lo cuentan, y por eso el juego no lo usa.',
+    confidence:
+      'orden de abrir acequias en Garcilaso; trazado y compuerta abstraídos; el corte del agua, sin confirmar',
+    citation: 'Garcilaso, Comentarios reales, VI, 33; Moseley y Day (1982); Ortloff et al. (1982)',
     operation: 'toggle-canal',
     sources: ['docs/historia/campanas/chimu_inca.md', 'docs/historia/arquitectura.md'],
   },
-  chimu_tambo: {
-    id: 'chimu_tambo',
-    name: 'Centro administrativo inca',
+  chimu_paramonga: {
+    id: 'chimu_paramonga',
+    name: 'Fortaleza de Paramonga',
     sector: 'Chimú',
-    role: 'Sede del orden inca en el valle de Moche',
+    role: 'Trofeo de la guerra, en el primer valle ganado',
     summary:
-      'Tras la conquista, los incas gobernaron la costa norte desde centros administrativos levantados junto a los centros chimúes, con adobe de la costa y formas del Cusco: portadas y nichos trapezoidales, una kallanka y un ushnu. En el valle de Jequetepeque, Farfán se rehízo así sobre un centro chimú. El juego levanta uno al oeste de Chan Chan; su sitio y su planta son una abstracción.',
-    confidence: 'práctica documentada en la costa norte (Farfán); sitio y planta abstraídos',
-    citation: 'Mackey 2010, Farfán bajo el dominio inca; dossier de la Guerra chimú-inca',
+      'Garcilaso cuenta que el príncipe mandó levantar una fortaleza en el valle de Parmunca como trofeo de la victoria, porque allí empezó la guerra y fue muy reñida. Cieza la vio pintada y ya en ruinas. Sobre un cerro quedan terrazas de adobe escalonadas con salientes en las esquinas. Quién la construyó, y si fue fortaleza o templo, se discute; el juego la levanta al final, como en Garcilaso.',
+    confidence: 'ruina y relato documentados; autoría y función en debate; medidas comprimidas',
+    citation: 'Garcilaso, Comentarios reales, VI, 33; Cieza, Crónica del Perú, cap. LXX',
     sources: ['docs/historia/campanas/chimu_inca.md'],
   },
   colonial_church: {
