@@ -1,4 +1,4 @@
-import { distanceToPolyline, smoothstep, type Polyline } from '../util/math';
+import { distanceToRiver, smoothstep, type Polyline } from '../util/math';
 
 /** Box radius (in grid vertices) of the curvature sample: ~3 m on the 320 m maps. */
 export const CAVITY_RADIUS = 3;
@@ -19,7 +19,7 @@ export function buildReliefAttribute(
   resolution: number,
   size: number,
   waterLevel: number,
-  river?: { path: Polyline; halfWidth: number },
+  river?: { path: Polyline; halfWidth: number; tributaries?: readonly Polyline[] },
 ): Float32Array {
   const n = resolution + 1;
   const out = new Float32Array(n * n * 2);
@@ -50,7 +50,7 @@ export function buildReliefAttribute(
       const h = heights[i]!;
       out[i * 2] = h - mean;
       if (river && h < waterLevel + 2.2) {
-        const d = distanceToPolyline(x * step, z * step, river.path);
+        const d = distanceToRiver(x * step, z * step, river);
         const near = 1 - smoothstep(river.halfWidth + 1.5, river.halfWidth + 6, d);
         out[i * 2 + 1] = near * (1 - smoothstep(0.5, 2.0, h - waterLevel));
       }

@@ -6,7 +6,7 @@
   "up": "Y",
   "front": "+Z",
   "pivot": "footprint centre at ground level",
-  "collision": "mocheCityBlockers / chimuCityBlockers in src/model/defs/mocheChimuCity.ts",
+  "collision": "mocheCityBlockers in src/model/defs/mocheCity.ts, chimuCityBlockers in src/model/defs/chimuCity.ts",
   "confidence": "inferred",
   "sources": [
     "docs/historia/arquitectura.md",

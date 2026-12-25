@@ -1,14 +1,14 @@
 """Build the north-coast adobe architecture kit: the Huacas de Moche and Chan Chan.
 
-One script, twenty pieces and two LODs, following the Caral method (art-direction §4.2): modelled volumes,
+One script, seventeen pieces and two LODs, following the Caral method (art-direction §4.2): modelled volumes,
 box-projected UVs, a per-vertex tint and shared PBR detail sets at runtime. The Huaca de la Luna has three
 stages (the old temple, the fill that encases it and the new temple), as the mission's phases rebuild it.
 Run with
 
     blender --background --python scripts/blender/build_moche_architecture_kit.py -- --only=luna_new
 
-The pieces are placed by `src/model/defs/mocheChimuCity.ts`, which also derives the site blockers from the
-same layout. Sources: `docs/historia/arquitectura.md`, `docs/design/moche-sacred-site.md`,
+The pieces are placed by `src/model/defs/mocheCity.ts` and `chimuCity.ts`, which also derive the site
+blockers from the same layouts. Sources: `docs/historia/arquitectura.md`, `docs/design/moche-sacred-site.md`,
 `docs/design/chimu-site.md`, `docs/historia/civilizaciones/moche.md` and the Chimú campaign notes.
 """
 
@@ -74,10 +74,7 @@ CONFIDENCE = {
     'ciudadela_wall': 'documented',
     'ciudadela_gate': 'inferred',
     'depositos': 'inferred',
-    'dam_works': 'inferred',
-    'dam': 'inferred',
-    'inca_tambo_works': 'inferred',
-    'inca_tambo': 'inferred',
+    'fortaleza': 'inferred',
 }
 
 BUDGET = {
@@ -86,8 +83,7 @@ BUDGET = {
     'luna_new': ak.MONUMENT_BUDGET,
     'sol': ak.MONUMENT_BUDGET,
     'audiencia': ak.MONUMENT_BUDGET,
-    'inca_tambo_works': ak.MONUMENT_BUDGET,
-    'inca_tambo': ak.MONUMENT_BUDGET,
+    'fortaleza': ak.MONUMENT_BUDGET,
 }
 
 
@@ -411,7 +407,7 @@ def audiencia(mats, lod):
     return kit
 
 
-# ------------------------------------------------------------------------- Chan Chan and the Inca order
+# ------------------------------------------------------------------------- Chan Chan and Paramonga
 
 def battered(kit, cx, cy, length, base, top, height, key):
     """A wall along X whose section narrows from `base` at the foot to `top` at the coping: the batter of
@@ -508,141 +504,34 @@ def depositos(mats, lod):
     return kit
 
 
-def dam_works(mats, lod):
-    """The Inca crew's yard at the canal intake before the cut: heaps of earth and fieldstone, bundles of
-    cane and the stakes that will hold them, laid out beside the gate."""
-    kit = ak.Kit(mats, MATERIALS, lod, 431)
-    kit.frustum(-1.6, 0.6, 2.6, 2.0, 0.0, 0.9, 0.7, 'earth')
-    kit.frustum(1.4, 0.9, 2.2, 1.8, 0.0, 0.7, 0.55, 'earth')
-    stones = ((0.2, -1.0), (0.8, -1.3), (-0.5, -1.4), (1.6, -0.8), (-1.4, -1.0), (2.2, -1.5))
-    for i, (x, y) in enumerate(stones):
-        size = 0.42 + 0.1 * (i % 3)
-        kit.box(x, y, 0.0, size, size * 0.9, size * 0.7, 'adobe_dark')
-    for i in range(4 if lod == 0 else 2):
-        kit.box(-2.4 + i * 0.5, -0.4, 0.0, 0.32, 2.2, 0.3, 'cane')
-    for i in range(6 if lod == 0 else 3):
-        kit.cylinder(2.6 + (i % 2) * 0.3, -0.2 + i * 0.25, 0.0, 1.4, 0.06, 'wood', 5 if lod == 0 else 4)
-    return kit
-
-
-def dam(mats, lod):
-    """The cut: an earth and stone bank thrown across the canal at its intake, faced with fieldstone on the
-    upstream side and pinned by rows of stakes and cane fascines. Its form is an abstraction; the cut itself
-    is a late tradition (see the dossier)."""
-    kit = ak.Kit(mats, MATERIALS, lod, 441)
-    length, base, crest, height = 7.0, 3.4, 1.4, 1.5
-    battered(kit, 0.0, 0.0, length, base, crest, height, 'earth')
-    face = -base / 2 + 0.35
-    for i in range(9 if lod == 0 else 4):
-        x = -length / 2 + 0.5 + i * (length - 1.0) / (8 if lod == 0 else 3)
-        kit.box(x, face, 0.0, 0.62, 0.5, 0.8 + 0.15 * (i % 2), 'adobe_dark')
-    for side in (-1, 1):
-        for i in range(8 if lod == 0 else 3):
-            x = -length / 2 + 0.4 + i * (length - 0.8) / (7 if lod == 0 else 2)
-            kit.cylinder(x, side * (crest / 2 + 0.1), height - 0.3, height + 0.5, 0.06, 'wood',
-                         5 if lod == 0 else 4)
-    kit.box(0.0, 0.0, height, length - 0.4, 0.5, 0.26, 'cane')
-    return kit
-
-
-TAMBO = (24.0, 18.0, 2.8, 0.7)
-
-
-def tambo_wall(kit, p0, p1, height, thick, door=None, key='plaster'):
-    """One wall of the Inca compound; `door` is (u centre, base width) for a trapezoidal doorway."""
-    length = math.dist(p0, p1)
-    if door:
-        uc, width = door
-        top = width * 0.72
-        outline = [(0.0, 0.0), (uc - width / 2, 0.0), (uc - top / 2, 2.3), (uc + top / 2, 2.3),
-                   (uc + width / 2, 0.0), (length, 0.0), (length, height), (0.0, height)]
-    else:
-        outline = [(0.0, 0.0), (length, 0.0), (length, height), (0.0, height)]
-    kit.slab(p0, p1, thick, outline, key)
-
-
-def kallanka(mats, lod, roofed=True, wall_h=2.6):
-    """The great hall of an Inca administrative centre: a long adobe room with doorways on its front and a
-    thatched gable roof."""
+def fortaleza(mats, lod):
+    """The fortress of Paramonga at game scale: battered adobe terraces stepping up a hilltop, bastions standing
+    out from the corners of the two lower ones, a stair on the front and rooms on the summit. The terraces, the
+    corner bastions and the painted walls are what the ruin shows; the sizes and the rooms are compressed."""
     kit = ak.Kit(mats, MATERIALS, lod, 451)
-    w, d = 15.0, 5.6
-    doors = [(x, 1.5, 2.0, 0.0) for x in (3.0, 7.5, 12.0)]
-    ak.wall(kit, w, d, wall_h, 0.6, front=doors if wall_h > 2.0 else (), wall_key='plaster',
-            hole_key='frieze_red')
-    if roofed:
-        ak.gable_roof(kit, w, d, wall_h, 2.1, 'cane')
-    else:
-        for x in (-w / 2 + 0.4, 0.0, w / 2 - 0.4):
-            kit.cylinder(x, 0.0, 0.0, wall_h + 1.9, 0.12, 'wood', 6 if lod == 0 else 4)
-        kit.box(0.0, 0.0, wall_h + 1.9, w, 0.22, 0.22, 'wood')
-    return kit
-
-
-def ushnu(kit, cx, cy):
-    """The ushnu: a small two-tier platform with a stair, where the Inca's representative presided."""
-    kit.frustum(cx, cy, 4.4, 4.4, 0.0, 0.8, 0.2, 'earth')
-    kit.frustum(cx, cy + 0.4, 3.0, 2.8, 0.8, 0.6, 0.15, 'plaster')
-    ak.stairs(kit, cx, cy - 3.2, cy - 2.0, 1.4, 0.8, 3 if kit.lod == 0 else 2, 'earth')
-
-
-def tambo_enclosure(kit, heights, lod):
-    """The compound's four walls; `heights` gives (front, right, back, left) so the works can stand lower."""
-    w, d, _, t = TAMBO
-    hx, hy = w / 2, d / 2
-    corners = [(-hx, -hy), (hx, -hy), (hx, hy), (-hx, hy)]
-    for i in range(4):
-        p0, p1 = corners[i], corners[(i + 1) % 4]
-        door = (w / 2, 2.0) if i == 0 and heights[0] > 2.3 else None
-        if i == 0 and heights[0] <= 2.3:
-            # The front still open on the works: two stubs either side of the gap.
-            tambo_wall(kit, (-hx, -hy), (-2.5, -hy), heights[0], t)
-            tambo_wall(kit, (2.5, -hy), (hx, -hy), heights[0], t)
-            continue
-        tambo_wall(kit, p0, p1, heights[i], t, door)
-    if lod == 0 and heights[0] > 2.3:
-        face = -hy - t / 2 - 0.02
-        for x in (-9.0, -6.0, -3.5, 3.5, 6.0, 9.0):
-            trapezoid_niche(kit, x, face, 0.9, 0.7, 1.1, 'frieze_red')
-        for sx in (-1, 1):
-            kit.box(sx * (w / 2 + 0.02), 0.0, 0.0, 0.06, d, 0.6, 'frieze_red')
-        kit.box(0.0, -hy - t / 2 - 0.04, 0.0, w, 0.06, 0.6, 'frieze_red')
-
-
-def inca_tambo(mats, lod):
-    """The Inca administrative centre beside the conquered capital, in coastal adobe with highland forms:
-    a walled compound entered by a trapezoidal doorway, the kallanka at the back, an ushnu in the court and a
-    row of storerooms. Its plan is inferred from the Inca centres of the north coast, such as Farfán in the
-    Jequetepeque valley, built over a Chimú centre (see the dossier)."""
-    kit = ak.Kit(mats, MATERIALS, lod, 461)
-    w, d, h, t = TAMBO
-    tambo_enclosure(kit, (h, h, h, h), lod)
-    kit.box(0.0, 0.0, 0.0, w - 2 * t, d - 2 * t, 0.06, 'earth')
-    ak.merge_kit(kit, kallanka(mats, lod), (0.0, d / 2 - 3.6, 0.0))
-    ushnu(kit, -6.0, -1.2)
-    for i in range(4):
-        x = w / 2 - 2.0
-        y = -d / 2 + 2.2 + i * 2.6
-        kit.box(x, y, 0.0, 2.4, 2.3, 2.2, 'plaster')
-        kit.box(x, y, 2.2, 2.6, 2.5, 0.16, 'earth')
+    tiers = ((21.0, 16.0, 2.4), (16.5, 12.0, 2.3), (12.0, 8.4, 2.2))
+    z = 0.0
+    for i, (w, d, h) in enumerate(tiers):
+        key = 'plaster' if i else 'adobe'
+        kit.frustum(0.0, 0.0, w, d, z, h, 0.22, key)
+        # The parapet round each terrace's edge, and the painted band under it.
+        enclosure(kit, 0.0, 0.0, z + h, w - 0.5, d - 0.5, 0.55, 0.35, 'adobe')
         if lod == 0:
-            kit.box(x - 1.23, y, 0.6, 0.06, 0.8, 1.0, 'frieze_red')
-    return kit
-
-
-def inca_tambo_works(mats, lod):
-    """The Inca centre going up: the compound walls at different heights and the front still open, the
-    kallanka's walls half raised with its posts and ridge pole waiting for the thatch, stacks of adobes, the
-    mud pit and an earth ramp against the back wall."""
-    kit = ak.Kit(mats, MATERIALS, lod, 471)
-    w, d, _, t = TAMBO
-    tambo_enclosure(kit, (1.2, 2.0, 2.4, 1.5), lod)
-    kit.box(0.0, 0.0, 0.0, w - 2 * t, d - 2 * t, 0.06, 'earth')
-    ak.merge_kit(kit, kallanka(mats, lod, roofed=False, wall_h=1.3), (0.0, d / 2 - 3.6, 0.0))
-    for x, y, layers in ((-7.5, -4.5, 6), (-4.5, -5.6, 4), (6.5, -5.0, 5), (8.6, -2.6, 3)):
-        adobe_stack(kit, x, y, 0.0, 3, 2, layers)
-    kit.box(4.0, 0.6, 0.0, 3.0, 2.4, 0.1, 'earth')
-    enclosure(kit, 4.0, 0.6, 0.0, 3.4, 2.8, 0.3, 0.3, 'adobe')
-    ak.stairs(kit, -8.0, d / 2 - 5.2, d / 2 - 0.4, 2.2, 2.4, 4 if lod == 0 else 2, 'earth')
+            kit.box(0.0, -d / 2 - 0.02, z + h - 0.75, w - 1.0, 0.1, 0.45, 'ochre')
+        if i < 2:
+            for sx in (-1, 1):
+                for sy in (-1, 1):
+                    bx, by = sx * (w / 2 - 0.4), sy * (d / 2 - 0.4)
+                    kit.frustum(bx, by, 4.4 - i * 0.8, 4.0 - i * 0.8, z, h + 0.35, 0.2, key)
+                    if lod == 0:
+                        enclosure(kit, bx, by, z + h + 0.35, 3.8 - i * 0.8, 3.4 - i * 0.8, 0.5, 0.3, 'adobe')
+        z += h
+    # The stair runs up the front through the two lower terraces.
+    ramp(kit, 0.0, -10.6, -7.6, 2.4, tiers[0][2], 'earth')
+    ramp(kit, 0.0, -7.6, -5.6, 2.2, tiers[0][2] + tiers[1][2], 'earth')
+    for x in (-3.2, 3.2):
+        enclosure(kit, x, 0.8, z, 4.2, 4.4, 2.0, 0.35, 'plaster')
+        kit.box(x, 0.8, z + 2.0, 4.5, 4.7, 0.18, 'earth')
     return kit
 
 
@@ -663,10 +552,7 @@ ASSETS = {
     'ciudadela_wall': ciudadela_wall,
     'ciudadela_gate': ciudadela_gate,
     'depositos': depositos,
-    'dam_works': dam_works,
-    'dam': dam,
-    'inca_tambo_works': inca_tambo_works,
-    'inca_tambo': inca_tambo,
+    'fortaleza': fortaleza,
 }
 
 def main():
@@ -686,7 +572,7 @@ def main():
             'docs/design/moche-sacred-site.md',
             'docs/design/chimu-site.md',
         ],
-        collision='mocheCityBlockers / chimuCityBlockers in src/model/defs/mocheChimuCity.ts',
+        collision='mocheCityBlockers in src/model/defs/mocheCity.ts, chimuCityBlockers in src/model/defs/chimuCity.ts',
         export_dir=EXPORT_DIR,
         game_dir=GAME_DIR,
         source_blend=SOURCE_BLEND,
