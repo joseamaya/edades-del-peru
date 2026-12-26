@@ -6,6 +6,7 @@ import { CITY_BUILDING_SCALE } from '../cityBuildingScale';
 import {
   CHAVIN_GALLERY,
   CHAVIN_MAP_SIZE,
+  CHAVIN_PLAZA_CIRCULAR,
   CHAVIN_TEMPLE_A,
   CHAVIN_TEMPLE_B,
   chavinKeepout,
@@ -119,6 +120,14 @@ function chavinWorkTurn(materials: { stone?: number; wood?: number }) {
 const CHAVIN_RIVERSIDE = { dx: chavinLength(112), dz: chavinLength(72) } as const;
 /** Metres from a river's course that its water serves. */
 const CHAVIN_BANK = 44;
+const CHAVIN_WACHEQSA = [0.28, 0.38, 0.48, 0.58, 0.68].map((x) => ({
+  dx: x * CHAVIN_MAP_SIZE,
+  dz: CHAVIN_RIVER_Z * CHAVIN_MAP_SIZE,
+}));
+const CHAVIN_MOSNA = [0.3, 0.4, 0.5, 0.6].map((z) => ({
+  dx: CHAVIN_MOSNA_X * CHAVIN_MAP_SIZE,
+  dz: z * CHAVIN_MAP_SIZE,
+}));
 
 const CHAVIN_CITY_GOODS = { cuencos: 3, llamas: 2 } as const;
 const CHAVIN_OFFERING = { adornos: 3 } as const;
@@ -128,6 +137,7 @@ const CHAVIN_PATIO_GROUPS = 3;
 /** Groups received: the first, those before the great pilgrimage, and all of them by the apogee. */
 const CHAVIN_GROUPS = { first: 1, pilgrimage: 3, apogee: 5 } as const;
 
+const CHAVIN_PEOPLE = ['chavin_worker_m', 'chavin_worker_f'] as const;
 const CHAVIN_CANE_HOUSE = { type: 'house_chavin_cane', scale: 1 } as const;
 
 /**
@@ -137,8 +147,8 @@ const CHAVIN_CANE_HOUSE = { type: 'house_chavin_cane', scale: 1 } as const;
  */
 const CHAVIN_CITY: CityDef = {
   startsAfter: 'a1_monticulo',
-  // The Wacheqsa sector went from cane and mud on low stone footings to the craftsmen's «Cuartos de piedra» (Mesía
-  // Montenegro 2023), and La Banda had rooms about a stone patio (Rosenfeld 2023). Families per dwelling: the game's.
+  // In the Wacheqsa sector, rooms of two or three rows of stone and mud walls stand above an older settlement of cane
+  // and mud (Mesía Montenegro 2023); La Banda had rooms about a stone patio (Rosenfeld 2023). Families: the game's.
   homes: {
     levels: [
       { name: 'Casa de barro y cañas', icon: '🛖', families: 1, population: 5, needs: [], model: CHAVIN_CANE_HOUSE },
@@ -159,17 +169,15 @@ const CHAVIN_CITY: CityDef = {
         model: { type: 'house_chavin_patio', scale: 1 },
       },
     ],
+    // The stone rooms rose above the older quarter, and were later cleaned, filled with cobbles and covered by a
+    // platform (Mesía Montenegro 2023). The household at work, its pace and the patio's own works are the game's.
+    builders: CHAVIN_PEOPLE,
     // No `waterReach`: the canal only drains the terrace. That it also brought drinking water is a hypothesis, so
     // the families drink from the Wacheqsa and the Mosna.
-    springs: [
-      ...[0.28, 0.38, 0.48, 0.58, 0.68].map((x) => ({
-        at: { dx: x * CHAVIN_MAP_SIZE, dz: CHAVIN_RIVER_Z * CHAVIN_MAP_SIZE },
-        radius: CHAVIN_BANK,
-      })),
-      ...[0.3, 0.4, 0.5, 0.6].map((z) => ({
-        at: { dx: CHAVIN_MOSNA_X * CHAVIN_MAP_SIZE, dz: z * CHAVIN_MAP_SIZE },
-        radius: CHAVIN_BANK,
-      })),
+    springs: [...CHAVIN_WACHEQSA, ...CHAVIN_MOSNA].map((at) => ({ at, radius: CHAVIN_BANK })),
+    rivers: [
+      { path: CHAVIN_WACHEQSA, bank: 3 },
+      { path: CHAVIN_MOSNA, bank: 6.5 },
     ],
     workshopReach: 34,
     every: 40,
@@ -197,6 +205,22 @@ const CHAVIN_CITY: CityDef = {
   ],
   growth: { min: 60, every: 50, maxWorkers: 16 },
   decline: { below: 30, every: 45, minWorkers: 6 },
+  // Alleys ran between the rooms of the Wacheqsa (Mesía Montenegro 2023) and a workshop opened off La Banda's patio
+  // (Rosenfeld 2023); who went where, and how many, is the game's. The ground that wears is the riverside quarter's.
+  streets: {
+    title: 'Vecinos de Chavín',
+    detail: 'Van por agua al río o al taller',
+    people: CHAVIN_PEOPLE,
+    familiesEach: 3.3,
+    max: 6,
+    soil: 0x9a8260,
+    ground: {
+      x: CHAVIN_RIVERSIDE.dx / CHAVIN_MAP_SIZE,
+      z: (CHAVIN_RIVERSIDE.dz - 3) / CHAVIN_MAP_SIZE,
+      rx: 46 / CHAVIN_MAP_SIZE,
+      rz: 24 / CHAVIN_MAP_SIZE,
+    },
+  },
   drains: 'a2_canal',
   closure: {
     from: 'a4_sismo',
@@ -257,6 +281,38 @@ export const m2Chavin: MissionDef = {
   period: HistoricalPeriod.EARLY_HORIZON,
   narrator: 'Voz de la comunidad',
   epilogueImage: 'media/chavin/intro-declive.webp',
+  farewell: [
+    {
+      pos: CHAVIN_RIVERSIDE,
+      raised: { kind: BuildingKind.HOUSE, radius: 48 },
+      zoom: 58,
+      seconds: 4,
+      title: 'Las casas del Wacheqsa',
+      text: 'Levantaste {count} casas junto al río. En este barrio, los cuartos de piedra se alzaron sobre las casas de barro y cañas, con callejones entre ellos.',
+    },
+    {
+      pos: CHAVIN_RIVERSIDE,
+      raised: { kind: BuildingKind.SMELTER, radius: 160 },
+      zoom: 40,
+      seconds: 4,
+      title: 'El taller de hueso y concha',
+      text: 'Aquí el hueso y la concha se volvieron cuentas y tubos. En La Banda se halló un taller así, con piezas a medio hacer.',
+    },
+    {
+      pos: { dx: CHAVIN_PLAZA_CIRCULAR.x, dz: CHAVIN_PLAZA_CIRCULAR.z },
+      zoom: 52,
+      seconds: 5,
+      title: 'La Plaza Circular',
+      text: 'Aquí sonaron los pututos. Veinte caracolas aparecieron en Chavín en 2001, pulidas por el uso.',
+    },
+    {
+      pos: { ref: 'site', dx: 0, dz: 0 },
+      zoom: 104,
+      seconds: 5,
+      title: 'El templo',
+      text: 'Lo levantaste por etapas y lo sostuviste cuando tembló la tierra. Casi tres mil años después, el Lanzón sigue dentro.',
+    },
+  ],
   introStyle: 'cinema',
   intro: [
     {
@@ -971,6 +1027,11 @@ export const m2Chavin: MissionDef = {
         {
           type: 'act',
           kicker: 'Acto II · Generaciones después',
+          closing: {
+            act: 'Acto I',
+            text: 'El primer montículo quedó en pie entre dos ríos, y el templo creció a partir de él.',
+            basis: 'Etapas de construcción del centro (modelo de Kembel)',
+          },
           title: 'La expansión en U y el agua',
           image: 'media/chavin/intro-templo.webp',
           text: 'Han pasado generaciones. Familias del campo se mudan junto al montículo para servirlo, y el templo crece: plataformas en U, nuevas galerías y canales para el agua de lluvia.',
@@ -998,7 +1059,7 @@ export const m2Chavin: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'Las primeras casas junto al Wacheqsa son de barro y cañas sobre cimientos de piedra. Con los años, quienes viven bien las levantan enteras de piedra.',
+          text: 'Las primeras casas junto al Wacheqsa son de barro y cañas. Con los años, sobre aquellas casas se alzan cuartos de piedra y barro.',
         },
       ],
     },
@@ -1065,6 +1126,11 @@ export const m2Chavin: MissionDef = {
         {
           type: 'act',
           kicker: 'Acto III · La piedra fina',
+          closing: {
+            act: 'Acto II',
+            text: 'Bajo el templo quedó una obra que casi nadie ve: canales de piedra que sacan la lluvia de la terraza.',
+            basis: 'Red de canales (Bustamante, Crousillat y Rick 2021)',
+          },
           title: 'Las plazas y las galerías',
           image: 'media/chavin/intro-nuevo.webp',
           text: 'Llegan las plazas y las grandes tallas. Su granito y su caliza vienen, probablemente, de fuentes más alejadas que la piedra de los muros. Acarrear esa piedra y abrir el interior del templo será la obra del acto.',
@@ -1181,6 +1247,11 @@ export const m2Chavin: MissionDef = {
         {
           type: 'act',
           kicker: 'Acto IV · El apogeo',
+          closing: {
+            act: 'Acto III',
+            text: 'En Chavín se comió en grande: junto al Wacheqsa quedaron cuencos rotos y huesos por montones.',
+            basis: 'Basural del Wacheqsa; que fueran banquetes es la lectura de Mesía Montenegro (2023)',
+          },
           title: 'El centro en uso',
           image: 'media/chavin/intro-declive.webp',
           text: 'Llegan visitantes de otras regiones con bienes de larga distancia; los pututos suenan en las reuniones y los especialistas rituales sostienen la vida ceremonial. Alrededor viven ya cientos de familias; en el juego, unas pocas las representan.',

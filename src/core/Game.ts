@@ -2079,7 +2079,7 @@ export class Game {
     this.neighbours.update(dt, streets, this.camera.getTarget(), this.camera.camera.position);
   }
 
-  private peopleTheStreets({ people, ground }: CityStreetsDef): Neighbours {
+  private peopleTheStreets({ people, ground, title, detail, soil }: CityStreetsDef): Neighbours {
     const size = this.settings.mapSize;
     const { pathfinder } = this;
     const stand = (p: { x: number; z: number }) =>
@@ -2102,6 +2102,8 @@ export class Game {
       },
       people,
       { x: ground.x * size, z: ground.z * size, rx: ground.rx * size, rz: ground.rz * size },
+      { title, detalle: detail },
+      soil,
     );
   }
 
