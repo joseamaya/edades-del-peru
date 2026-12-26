@@ -128,6 +128,7 @@ const CHAVIN_PATIO_GROUPS = 3;
 /** Groups received: the first, those before the great pilgrimage, and all of them by the apogee. */
 const CHAVIN_GROUPS = { first: 1, pilgrimage: 3, apogee: 5 } as const;
 
+const CHAVIN_PEOPLE = ['chavin_villager_m', 'chavin_villager_f'] as const;
 const CHAVIN_CANE_HOUSE = { type: 'house_chavin_cane', scale: 1 } as const;
 
 /**
@@ -159,6 +160,9 @@ const CHAVIN_CITY: CityDef = {
         model: { type: 'house_chavin_patio', scale: 1 },
       },
     ],
+    // The stone rooms rose above the older quarter, and were later cleaned, filled with cobbles and covered by a
+    // platform (Mesía Montenegro 2023). The household at work, its pace and the patio's own works are the game's.
+    builders: CHAVIN_PEOPLE,
     // No `waterReach`: the canal only drains the terrace. That it also brought drinking water is a hypothesis, so
     // the families drink from the Wacheqsa and the Mosna.
     springs: [

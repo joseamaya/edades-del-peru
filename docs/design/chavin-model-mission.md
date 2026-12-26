@@ -105,6 +105,9 @@ around the centre to provide for it and its visitors).
 | Visitors       | Pilgrimage is an interpretation                                                                                                                                       | Groups with a countdown; received, they leave goods and the renown rises; ignored, it falls |
 | Drainage       | The canals drained the rain; supply is a hypothesis                                                                                                                   | The gate must stay open; the dwellings drink from the rivers                                |
 
+An improving dwelling is rebuilt over its old rooms before the player's eyes (`homes.builders`, `HomeWorks`), as in
+Caral. The superposed quarters of the Wacheqsa are documented; the household at work and the patio's works are not.
+
 Families per dwelling, quantities, times, group sizes, renown and the pottery's and corral's plans are the game's.
 The visitors on the road are the group the panel counts, with a llama for every three or so.
 

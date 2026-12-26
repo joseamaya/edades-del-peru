@@ -64,6 +64,16 @@ describe('Chavín, the living city', () => {
     expect(city.homes.heldBack()).toEqual({ need: 'water', count: 1 });
   });
 
+  it('rebuilds an improving dwelling with its own people', () => {
+    const { game, build, run } = world();
+    const crews: (readonly string[] | undefined)[] = [];
+    game.dressBuilding = (_id: number, _model: unknown, builders?: readonly string[]) => crews.push(builders);
+    build(BuildingKind.HOUSE);
+    run(45);
+    expect(crews).toEqual([DEF.homes.builders]);
+    expect(DEF.homes.builders!.every((variant) => variant.startsWith('chavin_'))).toBe(true);
+  });
+
   it('asks for the drain only once it exists, and minds when the gate is shut', () => {
     const { game, build, run, need, met } = world([]);
     build(BuildingKind.HOUSE);
