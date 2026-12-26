@@ -1004,6 +1004,12 @@ export const m3MocheRecuay: MissionDef = {
         {
           type: 'act',
           kicker: 'Acto II · Los constructores de adobe',
+          closing: {
+            act: 'Acto I',
+            text: 'Los canales llevaron el río al desierto, y de esos campos comió una ciudad.',
+            basis:
+              'Canales del valle (Billman); que la ciudad comiera de lo que otros sembraban se infiere (Chapdelaine)',
+          },
           title: 'Del barro al templo',
           image: 'media/moche/intro-huacas.webp',
           text: 'La ciudad despierta: desde ahora sus familias comen, beben y esperan de ti. Si viven bien, llegan más manos. Las huacas se levantan con adobes secados al sol, muchos con marcas que suelen leerse como la señal de cada grupo de trabajo.',
@@ -1221,6 +1227,11 @@ export const m3MocheRecuay: MissionDef = {
         {
           type: 'act',
           kicker: 'Acto III · La ciudad de las huacas',
+          closing: {
+            act: 'Acto II',
+            text: 'En la Luna, un templo no se derribaba: se rellenaba de adobes y el siguiente se alzaba encima.',
+            basis: 'Cinco edificios sucesivos (Uceda 2010); el Templo Nuevo, en cambio, se levantó al este',
+          },
           title: 'La ciudad entre las huacas',
           image: 'media/moche/cine-plaza.webp',
           text: 'Entre las huacas crecen los conjuntos, los talleres y las calles. Los talleres trabajan solos mientras tengan materiales. En el valle hay poco mineral; el resto está en la sierra: abre pronto la ruta.',
@@ -1428,6 +1439,11 @@ export const m3MocheRecuay: MissionDef = {
         {
           type: 'act',
           kicker: 'Acto IV · La ruta de la sierra',
+          closing: {
+            act: 'Acto III',
+            text: 'Muchas marcas distintas quedaron en los adobes: quizá, la señal de cada grupo que los hizo.',
+            basis: 'Adobes de las dos huacas (Hastings y Moseley 1975); lo que significan se debate',
+          },
           title: 'El apogeo y la frontera',
           image: 'media/moche/intro-sierra.webp',
           text: 'Moche y Recuay fueron vecinos que comerciaron y también combatieron, más al sur, en Santa y Nepeña: el mapa acerca aquella frontera. La riqueza de la ciudad ha llamado a una hueste. Reúne a tus guerreros en el puesto.',
