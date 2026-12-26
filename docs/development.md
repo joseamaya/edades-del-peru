@@ -1435,7 +1435,7 @@ Match the cost of verification to the change (the full gate is in `AGENTS.md`):
 - **CI** — the **fast** E2E project on `main` is **sharded 4×** (~5–7 min), and the PR `@smoke` subset
   **sharded 2×**. The heavy specs (`ai`, `campaign-completable`, `campaign-playtest`, `caral-city`, `caral-scene`,
   `caral-worker`, `chavin-campaign`, `moche-campaign`, `wari-campaign`, `settlement`, `save`) run **nightly**
-  (`test:e2e:slow`), **sharded 4×** by test. A nightly failure opens or comments one `[nightly]` issue with the
+  (`test:e2e:slow`), in **six shards** by test, three of them for the playtests. A nightly failure opens or comments one `[nightly]` issue with the
   run, the failing specs and the shards that did not finish; the issue closes automatically on the next green run. The campaign playtests stay in the nightly
   for now; revisit moving `campaign-completable` to `main` once the nightly has been stable for a week.
 - **E2E parallelism**: 2 workers locally (`PW_WORKERS=n` overrides) and **1 per CI shard** — the software-WebGL
