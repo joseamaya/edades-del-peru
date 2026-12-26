@@ -11,7 +11,7 @@ const CASES: Array<{ mission: string; expected: Record<string, string> }> = [
     mission: 'm2_chavin',
     expected: {
       center: 'chavin_center',
-      house: 'chavin_house',
+      house: 'chavin_cane_house',
       mill: 'chavin_depot',
       farm: 'chavin_field',
       market: 'chavin_exchange',

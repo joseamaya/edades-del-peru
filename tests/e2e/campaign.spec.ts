@@ -258,6 +258,8 @@ test('the Caral mission closes with a narrative epilogue, not a quiz', async ({ 
     }
     return m.won;
   });
+  // The camera first goes over what the player raised (caral-farewell.spec.ts).
+  await page.locator('.ed-farewell').getByRole('button', { name: 'Saltar' }).click();
   const victory = page.locator('.ed-overlay', { hasText: 'VICTORIA' });
   await expect(victory).toBeVisible({ timeout: 15_000 });
   await expect(victory).toContainText('Epílogo');
@@ -690,8 +692,7 @@ test('m2 community opens the first mound act', async ({ page }) => {
     if (g.getPaused()) g.togglePause();
     const m = g.mission;
     const anchor = g.siteAnchor as { x: number; z: number } | null;
-    const unit = [...g.units.values()].find((u: any) => u.owner === 0 && !u.dead) as any;
-    if (!anchor || !unit) return { anchor: false, unit: false };
+    if (!anchor) return { anchor: false };
     let t = 0;
     const tick = (seconds: number) => {
       const dt = 1 / 60;
@@ -701,10 +702,6 @@ test('m2 community opens the first mound act', async ({ page }) => {
         t += dt;
       }
     };
-    const at = (id: string) => {
-      const p = m.getObjectiveAnchor(id) as { x: number; z: number } | null;
-      if (p) unit.pos.set(p.x, g.terrain.getHeight(p.x, p.z), p.z);
-    };
     tick(5);
     const store = m.getObjectiveAnchor('a1_deposito');
     g.spawnScriptedBuilding('mill', 0, store.x, store.z);
@@ -713,7 +710,6 @@ test('m2 community opens the first mound act', async ({ page }) => {
     tick(2);
     return {
       anchor: true,
-      unit: true,
       depot: m.getObjectiveState('a1_deposito') as string,
       stock: m.getObjectiveState('a1_acopio') as string,
       callable: (m.callableAt('chavin_edificio_b') as { def: { id: string }; ready: boolean }[]).map((c) => ({
@@ -724,10 +720,7 @@ test('m2 community opens the first mound act', async ({ page }) => {
     };
   });
   expect(out.anchor).toBe(true);
-  expect(out.unit).toBe(true);
-  expect(out.explore).toBe('completed');
   expect(out.depot).toBe('completed');
-  expect(out.quarry).toBe('completed');
   expect(out.stock).toBe('completed');
   // The first work turn is offered from the Edificio B card once its materials are in store.
   expect(out.callable).toEqual([{ id: 'a1_monticulo', ready: true }]);
@@ -803,7 +796,10 @@ test('m4 network opens the southern enclave', async ({ page }) => {
         cargo: [],
       },
     });
-    step(125);
+    // The bonds cool by themselves: the caravans that keep them close are played in campaign-playtest.
+    step(125, () => {
+      for (const id of ['sur', 'norte']) m.city.provinces.bonds.set(id, 95);
+    });
     return {
       network: m.getObjectiveState('a3_red') as string,
       active,

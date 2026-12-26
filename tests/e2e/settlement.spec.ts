@@ -14,22 +14,27 @@ function settlementSig(page: Page) {
     let meshes = 0;
     for (const o of overlays) o.group.traverse((m: any) => (m.isMesh ? (meshes += 1) : null));
     const plan = overlays[0]?.plan ?? null;
+    // The planned plots keep resources and props off their ground but are not drawn (`addSettlementOverlay`).
+    const base = [...g.buildings.values()].find((b: any) => b.owner === 0 && b.kind === 'center') as any;
+    const planned = base ? g.settlementPlanFor(0, base.pos.x, base.pos.z) : null;
     return {
       count: overlays.length,
       meshes,
       dwellings: plan ? plan.dwellings.length : 0,
-      fields: plan ? plan.fields.map((f: any) => ({ x: f.x, z: f.z })) : [],
+      fields: planned ? planned.fields.map((f: any) => ({ x: f.x, z: f.z })) : [],
+      drawnFields: plan ? plan.fields.length : 0,
       roads: plan ? plan.roads.length : 0,
     };
   });
 }
 
-test('a starting base carries its planned fields and roads', async ({ page }) => {
+test('a starting base plans its fields and draws only its roads', async ({ page }) => {
   await boot(page, '/?civ=moche&period=2&seed=777&fog=0&low=1&noloop=1');
   const s = await settlementSig(page);
   expect(s.count).toBeGreaterThan(0);
   expect(s.meshes).toBeGreaterThan(0);
   expect(s.fields.length).toBeGreaterThan(0);
+  expect(s.drawnFields).toBe(0);
   // a road to every dwelling (and then some fields)
   expect(s.roads).toBeGreaterThanOrEqual(s.dwellings);
 });
@@ -38,8 +43,10 @@ test('the settlement fields and roads sit on buildable, dry, gentle ground', asy
   await boot(page, '/?civ=inca&period=5&seed=777&fog=0&low=1&noloop=1');
   const bad = await page.evaluate(() => {
     const g = (window as unknown as { game: any }).game;
-    const plan = g.settlements?.[0]?.plan;
-    if (!plan) return -1;
+    const base = [...g.buildings.values()].find((b: any) => b.owner === 0 && b.kind === 'center') as any;
+    if (!base || !g.settlements?.[0]) return -1;
+    const plan = g.settlementPlanFor(0, base.pos.x, base.pos.z);
+    if (!plan.fields.length) return -1;
     const points = [...plan.fields, ...plan.roads.map((r: any) => r.to)];
     return points.filter(
       (p: any) =>

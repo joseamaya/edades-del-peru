@@ -92,9 +92,12 @@ for (const mis of COMPLETABLE_MISSIONS) {
               } else g.players[0].resources[o.resource ?? 'food'] = o.count ?? 0;
               break;
             case 'deliver':
-              // A craft basket is handed over only when its work turns produced the goods.
-              if (o.goods) m.recordGoodsDelivery(o.id);
-              else m.recordDelivery(o.resource ?? 'food', o.count ?? 0);
+              // A craft basket is handed over only when its work turns, or the city's workshops, produced the goods.
+              if (o.goods) {
+                for (const [good, n] of Object.entries(o.goods))
+                  m.city?.goods.set(good, Math.max(m.city.goods.get(good) ?? 0, n as number));
+                m.recordGoodsDelivery(o.id);
+              } else m.recordDelivery(o.resource ?? 'food', o.count ?? 0);
               break;
             case 'supply': {
               // A caravan arrival unloads goods from the stores into the centre, from the authored origin.
@@ -248,9 +251,10 @@ for (const mis of COMPLETABLE_MISSIONS) {
               }
               // A rite needs its leader too (Chavín's priest in the Lanzón gallery).
               if (o.leadKind) {
-                const lead = [...g.units.values()].find(
-                  (unit: any) => unit.owner === 0 && !unit.dead && unit.kind === o.leadKind,
-                ) as any;
+                const lead =
+                  ([...g.units.values()].find(
+                    (unit: any) => unit.owner === 0 && !unit.dead && unit.kind === o.leadKind,
+                  ) as any) ?? g.spawnScriptedUnit(o.leadKind, 0, tp.x, tp.z);
                 if (lead) lead.pos.set(tp.x, g.terrain.getHeight(tp.x, tp.z), tp.z);
               }
               // A named captain posts his men himself (the Guerra Civil's flanks): the hold waits for him.
@@ -338,6 +342,15 @@ for (const mis of COMPLETABLE_MISSIONS) {
                 g.spawnScriptedBuilding('house', 0, c.x + 8 + (k % 8) * 3, c.z + 8 + Math.floor(k / 8) * 3);
               for (const [good, n] of Object.entries(o.city?.goods ?? {})) m.city.goods.set(good, n);
               m.city.wellbeing = 100;
+              if (o.city?.homes) {
+                const { level, count } = o.city.homes;
+                for (const b of [...m.city.homes.dwellings()].slice(0, count))
+                  m.city.homes.homes.set(b.id, { level, growth: 0, lapse: 0 });
+              }
+              // Chavín's groups received and Wari's bonds with the centres that stand.
+              m.city.guests.hosted = Math.max(m.city.guests.hosted, o.city?.hosted ?? 0);
+              const bonds = m.city.provinces?.bonds as Map<string, number> | undefined;
+              for (const id of o.city?.provinces ? [...(bonds?.keys() ?? [])] : []) bonds!.set(id, 100);
               break;
             }
             case 'research':
