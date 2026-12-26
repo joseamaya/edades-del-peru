@@ -191,6 +191,7 @@ Estas afirmaciones deben presentarse como **interpretaciones**, no como hechos c
 | Sismo, lluvias, arena y sequía seguidos, en pocos minutos                            | Procesos propuestos por Sandweiss et al. 2009 y Shady a lo largo de generaciones; el orden cerrado y el ritmo son abstracción del juego |
 | Llevar a las familias a Áspero o repartir la despensa en Caral                       | Elección inventada para el juego, con sus cantidades; el desplazamiento hacia la costa es interpretación |
 | Casas que se vacían una tras otra durante la sequía                                  | Abandono documentado; ritmo y orden son abstracción del juego |
+| Vecinos que salen de sus casas por agua, al taller o al fuego, y sendas que se gastan a su paso | Documentados las viviendas, los talleres, los fogones y el mate como recipiente; quiénes iban, cuántos, por dónde y con qué gestos es abstracción del juego (figuras de ambiente, sin rito alguno junto al altar) |
 | Replanteo de las plazas con estacas y cordel                                        | No documentado; reconstrucción    |
 | Campamento de obra y cuadrilla de acarreadores                                      | Supuesto plausible                |
 | Caminos de aproximación desde el valle y Áspero hasta la terraza                    | Abstracción del juego; caminos documentados sin trazado |

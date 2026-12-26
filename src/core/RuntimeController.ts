@@ -18,7 +18,7 @@ import { BRISK_WALK_SPEED } from '../model/defs/modelAssets';
 import { detachBuilding, detachUnit, modernizeUnit } from '../rendering/RenderSync';
 import { elevationDamageMultiplier, flankMultiplier, ArmorProfile } from '../game/combat';
 import { Resources, PlayerState, UnitKind, BuildingKind, OrderKind, OrderTarget, RESOURCE_KEYS } from '../core/types';
-import { distance2D, distanceToPath } from '../util/math';
+import { distance2D, distanceToPath, nearestOnPath } from '../util/math';
 import { CANAL_DRY_DROUGHT, CANAL_IRRIGATION_REACH, CANAL_WET_FLOW, canalIrrigationAt } from '../model/defs/canal';
 import { getUnitStats, DamageClass, unitBaseKind, unitClassFor } from '../model/defs/units';
 import { getTech } from '../model/defs/techs';
@@ -157,6 +157,17 @@ export class RuntimeController {
     let best = path && path.length >= 2 ? distanceToPath(x, z, path) : Infinity;
     for (const branch of this.game.canalBranches)
       if (branch.open && branch.path.length >= 2) best = Math.min(best, distanceToPath(x, z, branch.path));
+    return best;
+  }
+
+  /** The nearest point of the canal or of an acequia with its own gate open. */
+  canalPoint(x: number, z: number): { x: number; z: number } | null {
+    const paths = [this.game.canalPath ?? [], ...this.game.canalBranches.filter((b) => b.open).map((b) => b.path)];
+    let best: { x: number; z: number } | null = null;
+    for (const path of paths) {
+      const p = nearestOnPath(x, z, path);
+      if (p && (!best || distance2D(x, z, p.x, p.z) < distance2D(x, z, best.x, best.z))) best = p;
+    }
     return best;
   }
 

@@ -14,7 +14,7 @@ const LOOKS: WorkerLoadLook[] = [
   { style: 'andean', cloth: [0xd8c8a0, 0xb02a2a, 0x2a2a2a] },
   { style: 'colonial' },
 ];
-const LOADS: WorkerLoad[] = ['food', 'fish', 'wood', 'stone', 'ore'];
+const LOADS: WorkerLoad[] = ['food', 'fish', 'wood', 'stone', 'ore', 'water'];
 
 const box = (geometry: THREE.BufferGeometry): THREE.Box3 => {
   geometry.computeBoundingBox();

@@ -24,6 +24,7 @@ import { HazardLayer } from '../rendering/HazardLayer';
 import { FieldWither } from '../rendering/FieldWither';
 import { HomeWorks } from '../rendering/HomeWorks';
 import { LeavingFamilies } from '../rendering/LeavingFamilies';
+import { Neighbours } from '../rendering/Neighbours';
 import { duneLevel, sandAt } from '../model/defs/hazards';
 import type { RigVariant } from '../model/defs/modelAssets';
 import { t } from '../i18n';
@@ -156,6 +157,7 @@ import {
 import { namedEntityName } from '../model/defs/commanders';
 import { getTech } from '../model/defs/techs';
 import { AudioEngine } from '../audio/AudioEngine';
+import type { CityStreetsDef } from '../campaign/CityStreets';
 import { Mission } from '../campaign/Mission';
 import { Tutorial } from '../campaign/Tutorial';
 import { tutorialForMission } from '../campaign/defs/tutorials';
@@ -217,6 +219,9 @@ export interface CanalBranchState {
   water: THREE.Mesh | null;
   gate: THREE.Mesh | null;
 }
+
+/** Metres from the middle of a dwelling to its doorstep, the closest free one, on the side the model opens. */
+const HOME_DOORSTEPS = [2.6, 3, 3.4, 3.8, 4.2];
 
 /** Why a canal gate does not answer its card: still locked by its act, or waiting for a crew. */
 export type CanalGateBlock = 'locked' | 'crew';
@@ -353,6 +358,8 @@ export class Game {
   royalLitter: RoyalLitter | null = null;
   readonly fieldWither = new FieldWither();
   leavers: LeavingFamilies | null = null;
+  /** The people of the player's dwellings about their day, in the cities that draw them. */
+  neighbours: Neighbours | null = null;
   /** Dwellings being rebuilt over their old rooms. */
   homeWorks: HomeWorks | null = null;
   /** Dune levels the fields' yields were last computed at. */
@@ -2061,6 +2068,41 @@ export class Game {
     }
     this.leavers?.update(dt);
     this.homeWorks?.update(dt, this.camera.camera.position);
+    this.updateNeighbours(dt);
+  }
+
+  private updateNeighbours(dt: number): void {
+    const city = this.mission?.city;
+    const streets = city?.streets();
+    if (!city || !streets || this.headless) return;
+    this.neighbours ??= this.peopleTheStreets(city.def.streets!);
+    this.neighbours.update(dt, streets, this.camera.getTarget(), this.camera.camera.position);
+  }
+
+  private peopleTheStreets({ people, ground }: CityStreetsDef): Neighbours {
+    const size = this.settings.mapSize;
+    const { pathfinder } = this;
+    const stand = (p: { x: number; z: number }) =>
+      pathfinder.isWalkable(p.x, p.z) ? p : pathfinder.nearestWalkablePoint(p.x, p.z);
+    return new Neighbours(
+      {
+        scene: this.scene,
+        fow: this.fowUniforms,
+        heightAt: (x, z) => this.terrain.getHeight(x, z),
+        seen: (x, z) => this.isExploredAt(x, z),
+        door: (home) => {
+          const step = HOME_DOORSTEPS.find((d) => pathfinder.isWalkable(home.x, home.z + d));
+          return stand({ x: home.x, z: home.z + (step ?? HOME_DOORSTEPS[HOME_DOORSTEPS.length - 1]!) });
+        },
+        route: (from, to) => {
+          const end = stand(to);
+          return end ? pathfinder.pathfind(from.x, from.z, end.x, end.z, 0) : [];
+        },
+        clear: (from, to) => pathfinder.segmentWalkable(from.x, from.z, to.x, to.z, 0),
+      },
+      people,
+      { x: ground.x * size, z: ground.z * size, rx: ground.rx * size, rz: ground.rz * size },
+    );
   }
 
   /** How parched a field looks: a drought, an acequia shut or buried. Rain waters every field. */
@@ -3067,6 +3109,8 @@ export class Game {
     this.royalLitter = null;
     this.leavers?.dispose();
     this.leavers = null;
+    this.neighbours?.dispose();
+    this.neighbours = null;
     this.homeWorks?.dispose();
     this.homeWorks = null;
     this.stormBaseAtmosphere = undefined;

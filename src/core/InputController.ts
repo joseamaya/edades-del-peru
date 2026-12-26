@@ -335,8 +335,8 @@ export class InputController {
   private pickCrew(sx: number, sy: number): CrewLabel | null {
     let best: CrewLabel | null = null;
     let bestD = Infinity;
-    const { siteCrews, leavers, homeWorks } = this.game;
-    for (const crew of [...siteCrews, ...(leavers ? [leavers] : []), ...(homeWorks ? [homeWorks] : [])]) {
+    const { siteCrews, leavers, homeWorks, neighbours } = this.game;
+    for (const crew of [...siteCrews, ...[leavers, homeWorks, neighbours].filter((g) => !!g)]) {
       const d = crew.figureNear(sx, sy, (x, y, z) => this.projectToScreen(x, y, z));
       if (d !== null && d < bestD) {
         bestD = d;

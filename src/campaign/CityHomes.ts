@@ -2,6 +2,7 @@ import { BuildingKind } from '../core/types';
 import type { Building } from '../entities/Building';
 import type { ModelSpec } from '../model/defs/units';
 import { distance2D } from '../util/math';
+import type { CityErrand } from './CityStreets';
 import type { MissionContext } from './MissionContext';
 import type { RigVariant } from '../model/defs/modelAssets';
 import type { MissionPoint } from './types';
@@ -96,6 +97,16 @@ interface Home {
 }
 
 export type HomeSave = [id: number, level: number, growth: number, lapse: number, empty?: boolean];
+
+/** Metres from the middle of the canal to where somebody stoops for water. */
+const CANAL_BANK = 1.9;
+
+/** The point `gap` metres short of `at`, coming from `from`. */
+function before(at: { x: number; z: number }, from: { x: number; z: number }, gap: number): { x: number; z: number } {
+  const d = distance2D(at.x, at.z, from.x, from.z);
+  const k = d > gap ? gap / d : 0;
+  return { x: at.x + (from.x - at.x) * k, z: at.z + (from.z - at.z) * k };
+}
 
 /** The dwellings of a living city, each with its own level. */
 export class CityHomes {
@@ -199,6 +210,36 @@ export class CityHomes {
       if (distance2D(x, z, b.pos.x, b.pos.z) <= this.def.workshopReach) return true;
     }
     return false;
+  }
+
+  /** Where the people of each inhabited dwelling go: the running canal, the nearest workshop and the nearest fire. */
+  errands(): CityErrand[][] {
+    return this.lived().map((home) => {
+      const errands: CityErrand[] = [];
+      const water =
+        this.supply.running && this.nearCanal(home.x, home.z) && this.game.runtime.canalPoint?.(home.x, home.z);
+      if (water) errands.push({ kind: 'water', home, to: before(water, home, CANAL_BANK), face: water });
+      const near = (kinds: readonly BuildingKind[], reach: number, kind: CityErrand['kind']) => {
+        let best: Building | null = null;
+        let bestD = reach;
+        for (const b of this.game.buildings.values()) {
+          if (b.owner !== 0 || b.dead || !b.constructionComplete || !kinds.includes(b.kind)) continue;
+          const d = distance2D(home.x, home.z, b.pos.x, b.pos.z);
+          if (d <= bestD) [best, bestD] = [b as Building, d];
+        }
+        if (!best) return;
+        const face = { x: best.pos.x, z: best.pos.z };
+        errands.push({ kind, home, to: before(face, home, best.radius + 0.7), face });
+      };
+      near(this.workshops, this.def.workshopReach, 'workshop');
+      near([BuildingKind.FIRE_ALTAR], this.def.fireReach ?? 0, 'fire');
+      return errands;
+    });
+  }
+
+  /** Whether the dwellings have a past: some improved, or were left empty. */
+  settled(): boolean {
+    return [...this.homes.values()].some((home) => home.level > 0 || home.empty);
   }
 
   /** Where the player stands with the building behind a place need, whatever the dwelling. */

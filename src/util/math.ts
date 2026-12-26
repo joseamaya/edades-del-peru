@@ -62,6 +62,25 @@ export function distanceToPath(x: number, z: number, path: readonly { x: number;
   return best;
 }
 
+/** The point of a polyline nearest to (x, z), or null without a segment. */
+export function nearestOnPath(
+  x: number,
+  z: number,
+  path: readonly { x: number; z: number }[],
+): { x: number; z: number } | null {
+  let best: { x: number; z: number } | null = null;
+  let bestD = Infinity;
+  for (let i = 1; i < path.length; i++) {
+    const [a, b] = [path[i - 1], path[i]];
+    const [dx, dz] = [b.x - a.x, b.z - a.z];
+    const t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1)));
+    const p = { x: a.x + dx * t, z: a.z + dz * t };
+    const d = Math.hypot(p.x - x, p.z - z);
+    if (d < bestD) [best, bestD] = [p, d];
+  }
+  return best;
+}
+
 /** Chaikin corner-cutting: smooth a polyline while keeping both endpoints. */
 export function smoothPolyline(
   points: readonly { x: number; z: number }[],

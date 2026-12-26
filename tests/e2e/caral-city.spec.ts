@@ -2240,6 +2240,51 @@ test('the act IV drought swaps the quincha dwellings for granodiorite', async ({
   expect(out.stone, 'the phase change re-bakes the dwellings').not.toBe(out.quincha);
 });
 
+test('the neighbours leave their dwellings, come home and wear the ground', async ({ page }) => {
+  const errors = await boot(page);
+  await page.evaluate(() => {
+    const g = (window as unknown as { game: any }).game;
+    g.loop.stop();
+    g.mission.city.active = true;
+    // Nobody is about in a hungry city.
+    g.mission.city.fillLarder();
+    g.players[0].resources.food = 1000;
+    g.canalOpen = true;
+    for (const [x, z] of [
+      [146, 122],
+      [158, 122],
+      [146, 146],
+      [158, 146],
+    ])
+      g.spawnScriptedBuilding('house', 0, x, z);
+    g.spawnScriptedBuilding('fire_altar', 0, 152, 134);
+    g.mission.city.update(1);
+    g.updateHazards(0.1, 0);
+  });
+  await page.waitForFunction(() => (window as unknown as { game: any }).game.neighbours?.ready, null, {
+    timeout: 30_000,
+  });
+  const out = await page.evaluate(() => {
+    const g = (window as unknown as { game: any }).game;
+    const units = g.units.size;
+    const seen = new Set<string>();
+    let most = 0;
+    for (let i = 0; i < 3000; i++) {
+      g.updateHazards(0.1, i / 10);
+      for (const p of g.neighbours.people) seen.add(p.state);
+      most = Math.max(most, g.neighbours.count);
+    }
+    const worn = g.neighbours.ground.mesh.visible;
+    g.runtime.render();
+    g.environment.drought = 1;
+    for (let i = 0; i < 1800; i++) g.updateHazards(0.1, i / 10);
+    return { seen: [...seen].sort(), most, worn, dry: g.neighbours.people.length, units: g.units.size - units };
+  });
+  // The families of the four houses and Áspero's own: two figures, and one of them once the canal is dry.
+  expect(out).toEqual({ seen: ['back', 'indoors', 'out', 'there'], most: 2, worn: true, dry: 1, units: 0 });
+  expect(errors).toEqual([]);
+});
+
 test('an improving dwelling is rebuilt over its old rooms, and a load finds it finished', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));

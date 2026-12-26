@@ -1,0 +1,95 @@
+import { describe, expect, it } from 'vitest';
+import * as THREE from 'three';
+import { peopleOut, pickErrand, type CityErrand } from '../src/campaign/CityStreets';
+import { MISSIONS } from '../src/campaign/defs/campaign';
+import { createFowUniforms } from '../src/rendering/FowMaterial';
+import { WornGround } from '../src/rendering/WornGround';
+import { nearestOnPath } from '../src/util/math';
+import { headlessMission } from './headless';
+
+const STREETS = MISSIONS.find((m) => m.id === 'm1_caral')!.city!.streets!;
+const errand = (kind: CityErrand['kind'], x: number): CityErrand => {
+  const at = { x, z: 0 };
+  return { kind, home: at, to: at, face: at };
+};
+
+describe('the people about the city', () => {
+  it('grow with the families and thin out in the drought', () => {
+    const city = { dry: false, indoors: false };
+    expect(peopleOut(STREETS, { ...city, families: 0 })).toBe(0);
+    expect(peopleOut(STREETS, { ...city, families: 4 })).toBe(1);
+    expect(peopleOut(STREETS, { ...city, families: 20 })).toBe(6);
+    expect(peopleOut(STREETS, { ...city, families: 60 })).toBe(STREETS.max);
+    expect(peopleOut(STREETS, { ...city, families: 20, dry: true })).toBe(3);
+    expect(peopleOut(STREETS, { ...city, families: 3, dry: true })).toBe(0);
+    expect(peopleOut(STREETS, { ...city, families: 20, indoors: true })).toBe(0);
+  });
+
+  it('take turns between dwellings and see every errand of each', () => {
+    const homes = [[errand('water', 1), errand('fire', 1)], [], [errand('workshop', 2), errand('fire', 2)]];
+    const seen = Array.from({ length: 8 }, (_, i) => pickErrand(homes, i)!);
+    expect(seen.slice(0, 4).map((e) => e.home.x)).toEqual([1, 2, 1, 2]);
+    expect(new Set(seen.map((e) => `${e.home.x}${e.kind}`)).size).toBe(4);
+    expect(pickErrand([[], []], 3)).toBeNull();
+  });
+
+  it('stay in while the city sleeps, and go for water only while the canal runs', () => {
+    const game: any = headlessMission('m1_caral');
+    const { city } = game.mission;
+    expect(city.streets()).toBeNull();
+    city.active = true;
+    game.canalOpen = true;
+    const home = game.spawnScriptedBuilding('house', 0, 146, 134);
+    game.spawnScriptedBuilding('fire_altar', 0, 152, 142);
+    city.update(1);
+    const kinds = () =>
+      new Set(
+        city
+          .streets()
+          .all()
+          .filter((e: CityErrand) => e.home.x === home.pos.x)
+          .map((e: CityErrand) => e.kind),
+      );
+    expect(kinds()).toEqual(new Set(['water', 'fire']));
+    game.environment.drought = 1;
+    city.update(1);
+    expect(kinds()).toEqual(new Set(['fire']));
+    game.dispose?.();
+  });
+
+  it('are asked for by Caral alone, for now', () => {
+    expect(MISSIONS.filter((m) => m.city?.streets).map((m) => m.id)).toEqual(['m1_caral']);
+  });
+});
+
+describe('the worn ground', () => {
+  it('shows only where somebody passed, more each time, and never beyond its patch', () => {
+    const scene = new THREE.Scene();
+    const ground = new WornGround(scene, { x: 50, z: 50, rx: 10, rz: 10 }, () => 0, createFowUniforms());
+    expect(ground.mesh.visible).toBe(false);
+    ground.tread(50, 50, 0.1);
+    const once = ground.at(50, 50);
+    for (let i = 0; i < 40; i++) ground.tread(50, 50, 0.1);
+    expect(once).toBeGreaterThan(0);
+    expect(ground.at(50, 50)).toBe(1);
+    expect(ground.at(53, 50)).toBe(0);
+    ground.tread(90, 50, 1);
+    ground.tread(40, 40, 1);
+    expect(ground.at(90, 50)).toBe(0);
+    ground.update(1);
+    expect(ground.mesh.visible).toBe(true);
+    ground.dispose();
+    expect(scene.children).toHaveLength(0);
+  });
+
+  it('finds the nearest bank of a trace', () => {
+    const path = [
+      { x: 0, z: 0 },
+      { x: 10, z: 0 },
+      { x: 10, z: 10 },
+    ];
+    expect(nearestOnPath(4, 3, path)).toEqual({ x: 4, z: 0 });
+    expect(nearestOnPath(20, 20, path)).toEqual({ x: 10, z: 10 });
+    expect(nearestOnPath(0, 0, [])).toBeNull();
+  });
+});
