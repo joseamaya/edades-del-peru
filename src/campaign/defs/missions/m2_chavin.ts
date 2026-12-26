@@ -137,8 +137,8 @@ const CHAVIN_CANE_HOUSE = { type: 'house_chavin_cane', scale: 1 } as const;
  */
 const CHAVIN_CITY: CityDef = {
   startsAfter: 'a1_monticulo',
-  // The Wacheqsa sector went from cane and mud on low stone footings to the craftsmen's «Cuartos de piedra» (Mesía
-  // Montenegro 2023), and La Banda had rooms about a stone patio (Rosenfeld 2023). Families per dwelling: the game's.
+  // In the Wacheqsa sector, rooms of two or three rows of stone and mud walls stand above an older settlement of cane
+  // and mud (Mesía Montenegro 2023); La Banda had rooms about a stone patio (Rosenfeld 2023). Families: the game's.
   homes: {
     levels: [
       { name: 'Casa de barro y cañas', icon: '🛖', families: 1, population: 5, needs: [], model: CHAVIN_CANE_HOUSE },
@@ -998,7 +998,7 @@ export const m2Chavin: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'Las primeras casas junto al Wacheqsa son de barro y cañas sobre cimientos de piedra. Con los años, quienes viven bien las levantan enteras de piedra.',
+          text: 'Las primeras casas junto al Wacheqsa son de barro y cañas. Con los años, sobre aquellas casas se alzan cuartos de piedra y barro.',
         },
       ],
     },
