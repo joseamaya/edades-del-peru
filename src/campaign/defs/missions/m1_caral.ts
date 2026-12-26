@@ -1,3 +1,4 @@
+import { CARAL_SCENERY } from '../../../model/defs/sceneryLabels';
 import { ASPERO_CANE_BRAKE } from '../../../model/defs/caralValley';
 import { Era, CivId, HistoricalPeriod, UnitKind, BuildingKind } from '../../../core/types';
 import type { MissionDef } from '../../types';
@@ -257,6 +258,9 @@ const CARAL_CITY: CityDef = {
   ],
   growth: { min: 60, every: 55, maxWorkers: 16 },
   decline: { below: 30, every: 45, minWorkers: 6 },
+  // Dwellings, workshops and hearths are documented; who went where, and how many, is the game's. The ground
+  // that wears runs from the canal to the far side of the residential sector.
+  streets: { people: CARAL_PEOPLE, familiesEach: 3.3, max: 6, ground: caralGround(138, 141, 33, 42) },
   droughtDries: true,
   abandoned: true,
   words: {
@@ -413,6 +417,7 @@ export const m1Caral: MissionDef = {
     // Geography of the west-to-east transect (docs/historia/campanas/caral.md, mapas.md):
     // the Supe runs south past Caral, then west through the wetlands to the Pacific. The sea
     // strip is too narrow for a readable label, so only the river, valley and settlements are named.
+    scenery: CARAL_SCENERY,
     labels: [
       { text: 'Río Supe', x: 70 / CARAL_TRANSECT_SIZE, z: 100 / CARAL_TRANSECT_SIZE, kind: 'water' },
       { text: 'Valle de Supe', x: 104 / CARAL_TRANSECT_SIZE, z: 138 / CARAL_TRANSECT_SIZE, kind: 'region' },
@@ -1104,6 +1109,11 @@ export const m1Caral: MissionDef = {
         {
           type: 'act',
           kicker: 'Acto II · Generaciones después',
+          closing: {
+            act: 'Acto I',
+            text: 'La Huaca de los Ídolos creció sobre sí misma, y bajo el piso nuevo quedaron las ofrendas de arcilla.',
+            basis: 'Áspero: figurillas de arcilla halladas bajo un piso (Feldman)',
+          },
           title: 'El valle de Supe',
           text: 'Han pasado generaciones. Aquí el río corre pocos meses al año, entre sauces y huarangos. Con canales, el valle da algodón, mates, zapallos y frijoles; el pescado sube desde la costa y el algodón baja hacia las redes.',
         },
@@ -1176,6 +1186,11 @@ export const m1Caral: MissionDef = {
         {
           type: 'act',
           kicker: 'Acto III · c. 2600 a.C.',
+          closing: {
+            act: 'Acto II',
+            text: 'El pescado subió al valle y el algodón bajó al mar: ni la costa ni el campo vivieron solos.',
+            basis: 'Intercambio entre Áspero y Caral (Shady; Zona Arqueológica Caral)',
+          },
           title: 'La gran obra',
           text: 'Con excedentes guardados, la comunidad dedica brazos a una obra que dura generaciones. En la terraza desértica, a salvo de las crecidas, se reserva el lugar de una gran pirámide. Antes hay que reunir piedra, madera, fibra y comida en el depósito comunal.',
         },
@@ -1336,6 +1351,11 @@ export const m1Caral: MissionDef = {
         {
           type: 'act',
           kicker: 'Acto IV · c. 1800 a.C.',
+          closing: {
+            act: 'Acto III',
+            text: 'Caral vivió casi mil años: casas rehechas una y otra vez, pirámides cada vez más altas y ninguna guerra conocida.',
+            basis: 'Caral, c. 3000–1800 a.C. (Shady; Zona Arqueológica Caral)',
+          },
           title: 'La crisis',
           pause: true,
           image: 'media/caral/intro-sequia.webp',

@@ -1,3 +1,4 @@
+import { MOCHE_SCENERY } from '../../../model/defs/sceneryLabels';
 import { Era, CivId, HistoricalPeriod, UnitKind, BuildingKind } from '../../../core/types';
 import type { MissionDef } from '../../types';
 import { CITY_BUILDING_SCALE } from '../cityBuildingScale';
@@ -8,7 +9,7 @@ import {
   MOCHE_HUACA_SOL_ANCHOR,
   MOCHE_LUNA_WORKS,
   MOCHE_URBAN_CORE,
-} from '../../../model/defs/mocheChimuCity';
+} from '../../../model/defs/mocheCity';
 
 // The Moche valley reads west to east: the sea and the fishing hamlet, the irrigated fan and the
 // community, the huacas terrace at the foot of Cerro Blanco, and the sierra route in the south-east.
@@ -334,6 +335,7 @@ export const m3MocheRecuay: MissionDef = {
   // Extra hands shorten the works: spare workers are worth training.
   crewSpeed: true,
   layout: {
+    scenery: MOCHE_SCENERY,
     labels: [
       { text: 'Valle de Moche', ...MOCHE_BASE, kind: 'settlement' },
       { text: 'Huacas del Sol y de la Luna', ...MOCHE_SITE_FOCUS, kind: 'region' },
@@ -414,7 +416,14 @@ export const m3MocheRecuay: MissionDef = {
       { kind: 'dunes', ...MOCHE_SAND.ciudad, event: 'dunes_city', wind: { x: 0.8, z: -0.6 } },
     ],
     // The highland piece marks the route to the sierra, not a Recuay occupation of the valley.
-    decor: { model: 'recuay_pashash', at: 'enemy', dx: mocheLength(10), dz: 0, scale: 1.05 },
+    decor: {
+      model: 'recuay_pashash',
+      at: 'enemy',
+      dx: mocheLength(10),
+      dz: 0,
+      scale: 1.05,
+      label: { title: 'Pashash', detalle: 'Centro recuay de la sierra; aquí solo marca el camino' },
+    },
   },
   mapOverrides: {
     // The Moche river is carved in the authored heightfield, not by the procedural generator.

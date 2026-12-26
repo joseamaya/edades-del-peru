@@ -5,6 +5,7 @@ import type { CitySave } from '../game/saveTypes';
 import { rainLevel } from '../core/environment';
 import { distance2D } from '../util/math';
 import { CityHomes, type CityHomesDef } from './CityHomes';
+import { peopleOut, pickErrand, type CityStreets, type CityStreetsDef } from './CityStreets';
 import type { RigVariant } from '../model/defs/modelAssets';
 import type { MissionContext } from './MissionContext';
 import { CityProvinces, type CityProvincesDef } from './CityProvinces';
@@ -155,6 +156,8 @@ export interface CityDef {
   /** Groups that come to see the centre and have to be received. */
   visitors?: CityVisitorsDef;
   closure?: CityClosureDef;
+  /** Its people seen about the city. */
+  streets?: CityStreetsDef;
   /** Provincial centres kept close by the caravans that leave the capital. */
   provinces?: CityProvincesDef;
   /**
@@ -556,6 +559,23 @@ export class City {
   /** The dwellings with a fire lit: those lived in, while there is food to cook. */
   hearths(): { x: number; z: number }[] {
     return !this.active || this.hardship?.isMissing('food') ? [] : this.homes.lived();
+  }
+
+  /** Who is about the city and where they go; null while it sleeps or in the missions that draw nobody. */
+  streets(): CityStreets | null {
+    const def = this.def.streets;
+    if (!def || !this.active) return null;
+    const hungry = this.needs.some((n) => (n.id === 'food' || n.id === 'sea' || n.id === 'valley') && n.met <= 0);
+    return {
+      people: peopleOut(def, {
+        families: this.families(),
+        dry: this.dry(),
+        indoors: hungry || this.flooded(),
+      }),
+      settled: this.homes.settled(),
+      errand: (turn) => pickErrand(this.homes.errands(), turn),
+      all: () => this.homes.errands().flat(),
+    };
   }
 
   /** Where the worker who leaves stood, or null when the city keeps its last hands. */

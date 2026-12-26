@@ -1,3 +1,4 @@
+import type { SceneryLabel, SceneryRule } from '../model/defs/sceneryLabels';
 import type { CityBlow, CityDef } from './City';
 import type { CinematicBeat } from './defs/cinematics';
 import {
@@ -138,6 +139,8 @@ export interface MissionDecor {
   dz: number;
   yaw?: number;
   scale?: number;
+  /** Names the piece in the tooltip. */
+  label?: SceneryLabel;
 }
 
 export interface MissionSiteKeepout {
@@ -264,6 +267,8 @@ export interface MissionLayout {
   quarries?: (MissionAnchor & { amount?: number; scale?: number })[];
   /** Visual-only landmark/decor placed relative to a base (one piece or a composition). */
   decor?: MissionDecor | readonly MissionDecor[];
+  /** Names in the tooltip for the site's own buildings, those that are neither the player's nor monuments. */
+  scenery?: readonly SceneryRule[];
   /** Visual-only roads that read the provincial network. */
   roads?: MissionRoad[];
   /**
@@ -274,6 +279,8 @@ export interface MissionLayout {
   groves?: readonly MissionGrove[];
   /** Ground the mission's disasters take, drawn as it happens (`HazardLayer`). */
   hazards?: readonly HazardPatch[];
+  /** A lord who is carried on a litter until `litter_down` sets it on the ground (`RoyalLitter`). */
+  litter?: { tag: string; halt: { x: number; z: number } };
 }
 
 export interface MissionGrove {
@@ -595,6 +602,13 @@ export type TriggerCond =
    */
   | { type: 'enemy_in_area'; pos: MissionPoint; radius: number; owner?: 0 | 1; unitKinds?: UnitKind[] };
 
+/** What an act leaves behind, in one line, and what that line rests on. */
+export interface ActClosing {
+  act: string;
+  text: string;
+  basis: string;
+}
+
 export type TriggerEffect =
   | {
       type: 'wave';
@@ -619,6 +633,11 @@ export type TriggerEffect =
        * position instead); needs `formation`.
        */
       tactic?: WaveTactic;
+      /**
+       * Keep coming: a man left without orders marches on to the objective, and a broken wave rallies to
+       * attack again. For missions with the enemy AI's attacks off, where nobody else would order it.
+       */
+      press?: boolean;
     }
   | {
       type: 'reinforce';
@@ -682,9 +701,19 @@ export type TriggerEffect =
   /**
    * A new act of the mission. A plaque under the top bar names it, `speaker` (the narrator by default) tells
    * `text`, and play goes on. `pause` stops the mission clock behind a full-screen card painted with `image`: at
-   * most one per mission, for a jump of months or years or a change of the whole world.
+   * most one per mission, for a jump of months or years or a change of the whole world. `closing` takes leave of the
+   * act that ends, before the new one is named.
    */
-  | { type: 'act'; kicker: string; title: string; text: string; image?: string; speaker?: string; pause?: boolean }
+  | {
+      type: 'act';
+      kicker: string;
+      title: string;
+      text: string;
+      image?: string;
+      speaker?: string;
+      pause?: boolean;
+      closing?: ActClosing;
+    }
   /** Construction phase of the authored site's main monument. */
   | { type: 'site_phase'; phase: string }
   /** Clear (or force) the fog animation over an authored discovery. */
@@ -975,6 +1004,11 @@ export interface MissionDef {
     attacks?: boolean;
     /** Its men stay where they were posted: no recall to the base and no march on the player's buildings. */
     keepsPost?: boolean;
+    /**
+     * No AI at all: every enemy follows the script (waves with `press`, garrisons with `hold_works`). The side is
+     * still hostile and named; `active: false` is for a mission with no enemy.
+     */
+    scripted?: boolean;
     /** With `economy` on: what the enemy may build, train and research (omit a list for no limit). */
     roster?: AIRoster;
   };

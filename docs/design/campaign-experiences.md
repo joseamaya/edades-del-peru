@@ -100,7 +100,7 @@ documented by palaeoclimate, never the single cause of the end.
 | m3 Moche–Recuay        | Valleys, canals and attested conflict    | Open the canal, rebuild the Luna, hold the huacas, sustain the exchange | Defend vs counter-raid             | Control or loss of the valley          |
 | m4 Wari                | Production, urban growth and a territorial network | Farm and craft at Conchopata, build the capital by sectors, provision the centres, coexist at Cerro Baúl | Produce vs build; expand vs sustain | A working network, not an invented war |
 | m5 Yahuar Pampa        | Defence of Cusco and the Chanca war       | Cover the accesses, hold the assault, counterattack, rebuild from the depot | Resist vs. sortie; stockpile vs. spend | Survival, Chanca integration and the new Cusco |
-| m6 Chimú–Inca          | Water as power                           | Advance, close the gate, force surrender          | Assault vs siege                   | Chan Chan capitulates                  |
+| m6 Chimú–Inca          | A war up four valleys                    | Win each valley, hold, then counterattack         | Free the captives vs keep allies   | Minchancaman surrenders on his litter  |
 | m6b Guerra Civil Inca  | Dynastic war and division                | Hold Quipaipan, capture Huáscar                   | Advance vs consolidate             | Atahualpa wins; the empire is weakened |
 | m7 Túpac Amaru         | Rebellion, the failed siege and memory   | Provision, win at Sangarará, dig in, withdraw     | Hold vs. withdraw                  | Defeat, execution and legacy           |
 | m_lima_1821           | Pressure and legitimacy in 1821          | Cut the roads, proclaim independence, hold Callao | Siege vs. assault                  | Independence proclaimed; war continues |
@@ -133,7 +133,7 @@ source.
 | m3 Moche–Recuay       | Guerrero Moche | Guerrero Recuay                                            |
 | m4 Wari               | — (network mission: no army) | — (Tiahuanaco has a documented gap; the enemy is inactive) |
 | m5 Yahuar Pampa       | Guerrero Inca  | Guerrero Chanca                                            |
-| m6 Chimú–Inca         | Guerrero Inca  | Fixi Chimú                                                 |
+| m6 Chimú–Inca         | Guerrero Inca  | Guerrero Chimú                                             |
 | m6b Guerra Civil Inca | Guerrero Inca  | Guerrero Inca                                              |
 
 The enemy AI may train its own unique unit when the mission has an active enemy. This is the same

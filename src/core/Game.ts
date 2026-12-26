@@ -19,10 +19,12 @@ import {
   type EnvironmentEventId,
 } from './environment';
 import { Rain } from '../rendering/Rain';
+import { RoyalLitter } from '../rendering/RoyalLitter';
 import { HazardLayer } from '../rendering/HazardLayer';
 import { FieldWither } from '../rendering/FieldWither';
 import { HomeWorks } from '../rendering/HomeWorks';
 import { LeavingFamilies } from '../rendering/LeavingFamilies';
+import { Neighbours } from '../rendering/Neighbours';
 import { duneLevel, sandAt } from '../model/defs/hazards';
 import type { RigVariant } from '../model/defs/modelAssets';
 import { t } from '../i18n';
@@ -103,7 +105,7 @@ import {
 import { getCiv } from '../model/defs/civs';
 import { CANAL_PROP_MARGIN, DEFAULT_CANAL_WIDTH, canalEdgeHalfWidth } from '../model/defs/canal';
 import { RNG } from '../util/rng';
-import { distance2D, distanceToPath, distanceToPolyline, smoothPolyline } from '../util/math';
+import { distance2D, distanceToPath, distanceToRiver, smoothPolyline } from '../util/math';
 import { archProfileFor } from '../model/defs/architecture';
 import { createFowUniforms, applyFowToObject } from '../rendering/FowMaterial';
 import type { HeritageBuildingDef, HeritageBuildingId } from '../model/defs/heritage';
@@ -155,6 +157,7 @@ import {
 import { namedEntityName } from '../model/defs/commanders';
 import { getTech } from '../model/defs/techs';
 import { AudioEngine } from '../audio/AudioEngine';
+import type { CityStreetsDef } from '../campaign/CityStreets';
 import { Mission } from '../campaign/Mission';
 import { Tutorial } from '../campaign/Tutorial';
 import { tutorialForMission } from '../campaign/defs/tutorials';
@@ -216,6 +219,9 @@ export interface CanalBranchState {
   water: THREE.Mesh | null;
   gate: THREE.Mesh | null;
 }
+
+/** Metres from the middle of a dwelling to its doorstep, the closest free one, on the side the model opens. */
+const HOME_DOORSTEPS = [2.6, 3, 3.4, 3.8, 4.2];
 
 /** Why a canal gate does not answer its card: still locked by its act, or waiting for a crew. */
 export type CanalGateBlock = 'locked' | 'crew';
@@ -349,8 +355,11 @@ export class Game {
   private rain: Rain | null = null;
   /** Flood, silt and dunes over the mission's `hazards`; fields that wither; families that walk away. */
   hazardLayer: HazardLayer | null = null;
+  royalLitter: RoyalLitter | null = null;
   readonly fieldWither = new FieldWither();
   leavers: LeavingFamilies | null = null;
+  /** The people of the player's dwellings about their day, in the cities that draw them. */
+  neighbours: Neighbours | null = null;
   /** Dwellings being rebuilt over their old rooms. */
   homeWorks: HomeWorks | null = null;
   /** Dune levels the fields' yields were last computed at. */
@@ -668,7 +677,7 @@ export class Game {
     const tutorialDef = mis ? tutorialForMission(mis.id) : undefined;
     this.tutorial =
       mis && mis.tutorial && tutorialDef && this.settings.showHints ? new Tutorial(this, tutorialDef) : null;
-    if (!mis || mis.enemy.active) {
+    if (!mis || (mis.enemy.active && !mis.enemy.scripted)) {
       this.addAI(1, mis?.enemy.difficulty, {
         aggression: mis?.enemy.aggression,
         economy: mis?.enemy.economy,
@@ -1692,6 +1701,11 @@ export class Game {
     return this.caralCity ?? this.chavinCity;
   }
 
+  /** The kit city whose own buildings the tooltip names (`MissionLayout.scenery`). */
+  get sceneryCity(): ArchitectureCity | null {
+    return this.workCity ?? this.wariCity;
+  }
+
   /** The kit city a work turn grows: Caral/Chavín's site city, or the north-coast adobe kit (Moche). */
   get workCity(): ArchitectureCity | null {
     return this.kitCity ?? this.mocheCity;
@@ -1758,7 +1772,7 @@ export class Game {
     const reach = this.siteDef?.life?.dryGroveRadius ?? 26;
     for (const node of this.resourceNodes.values()) {
       if (node.kind !== 'tree' || node.dead || node.depleted) continue;
-      if (distanceToPolyline(node.pos.x, node.pos.z, river.path) > reach) continue;
+      if (distanceToRiver(node.pos.x, node.pos.z, river) > reach) continue;
       node.nodeView?.setDry();
     }
   }
@@ -2003,7 +2017,12 @@ export class Game {
     return sandAt(this.missionLayout?.hazards, this.settings.mapSize, this.environment, x, z);
   }
 
-  /** Draw the disasters where they happen (per frame, presentation only). */
+  /** Whether the authored ground is painted as a sown plot at a point (its grass weight). */
+  private isSownPlot(x: number, z: number): boolean {
+    return (this.terrain.data.getAuthoredGround(x, z)?.[0] ?? 0) > 0.12;
+  }
+
+  /** Draw what stands or happens on the ground: crops, disasters and a lord's litter (per frame, presentation only). */
   updateHazards(dt: number, time: number): void {
     const patches = this.missionLayout?.hazards;
     if (patches?.length) {
@@ -2013,6 +2032,7 @@ export class Game {
         this.settings.mapSize,
         (x, z) => this.terrain.getHeight(x, z),
         this.fowUniforms,
+        (x, z) => this.isSownPlot(x, z),
       );
       this.hazardLayer.update(dt, time, {
         environment: this.environment,
@@ -2035,8 +2055,54 @@ export class Game {
       });
     }
     this.fieldWither.update(dt, this.buildings.values(), (farm) => this.fieldDryness(farm.pos.x, farm.pos.z));
+    const litter = this.missionLayout?.litter;
+    if (litter) {
+      this.royalLitter ??= new RoyalLitter(
+        this.scene,
+        litter,
+        (x, z) => this.terrain.getHeight(x, z),
+        this.fowUniforms,
+      );
+      const lord = [...this.units.values()].find((u) => u.tag === litter.tag && !u.dead);
+      this.royalLitter.update(dt, lord, this.environment);
+    }
     this.leavers?.update(dt);
     this.homeWorks?.update(dt, this.camera.camera.position);
+    this.updateNeighbours(dt);
+  }
+
+  private updateNeighbours(dt: number): void {
+    const city = this.mission?.city;
+    const streets = city?.streets();
+    if (!city || !streets || this.headless) return;
+    this.neighbours ??= this.peopleTheStreets(city.def.streets!);
+    this.neighbours.update(dt, streets, this.camera.getTarget(), this.camera.camera.position);
+  }
+
+  private peopleTheStreets({ people, ground }: CityStreetsDef): Neighbours {
+    const size = this.settings.mapSize;
+    const { pathfinder } = this;
+    const stand = (p: { x: number; z: number }) =>
+      pathfinder.isWalkable(p.x, p.z) ? p : pathfinder.nearestWalkablePoint(p.x, p.z);
+    return new Neighbours(
+      {
+        scene: this.scene,
+        fow: this.fowUniforms,
+        heightAt: (x, z) => this.terrain.getHeight(x, z),
+        seen: (x, z) => this.isExploredAt(x, z),
+        door: (home) => {
+          const step = HOME_DOORSTEPS.find((d) => pathfinder.isWalkable(home.x, home.z + d));
+          return stand({ x: home.x, z: home.z + (step ?? HOME_DOORSTEPS[HOME_DOORSTEPS.length - 1]!) });
+        },
+        route: (from, to) => {
+          const end = stand(to);
+          return end ? pathfinder.pathfind(from.x, from.z, end.x, end.z, 0) : [];
+        },
+        clear: (from, to) => pathfinder.segmentWalkable(from.x, from.z, to.x, to.z, 0),
+      },
+      people,
+      { x: ground.x * size, z: ground.z * size, rx: ground.rx * size, rz: ground.rz * size },
+    );
   }
 
   /** How parched a field looks: a drought, an acequia shut or buried. Rain waters every field. */
@@ -2706,7 +2772,7 @@ export class Game {
     if (!field?.river || !fords?.length) return false;
     // Cheap z test first: the polyline distance runs for every path cell at bake time.
     if (!fords.some((ford) => Math.abs(z - ford.z) <= ford.halfWidth)) return false;
-    if (distanceToPolyline(x, z, field.river.path) > field.river.halfWidth + 2) return false;
+    if (distanceToRiver(x, z, field.river) > field.river.halfWidth + 2) return false;
     // Only the shallow bar is wadeable: a ford never makes a deep channel walkable.
     return this.terrain.getHeight(x, z) > this.terrain.waterLevel - 0.75;
   }
@@ -3039,8 +3105,12 @@ export class Game {
     this.rain = null;
     this.hazardLayer?.dispose();
     this.hazardLayer = null;
+    this.royalLitter?.dispose();
+    this.royalLitter = null;
     this.leavers?.dispose();
     this.leavers = null;
+    this.neighbours?.dispose();
+    this.neighbours = null;
     this.homeWorks?.dispose();
     this.homeWorks = null;
     this.stormBaseAtmosphere = undefined;

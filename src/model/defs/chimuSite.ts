@@ -1,14 +1,94 @@
-import { CHIMU_HEIGHTMAP_WORLD_SIZE } from './chimuHeightmap';
-import { siteComposition } from './siteComposition';
+import {
+  CHIMU_COAST_STEP,
+  CHIMU_COAST_X,
+  CHIMU_FORD_BANDS,
+  CHIMU_HEIGHTMAP_WORLD_SIZE,
+  CHIMU_RIVER_CHIMU,
+  CHIMU_RIVER_HALF_WIDTH,
+  CHIMU_RIVER_HUARMEY,
+  CHIMU_RIVER_PARAMONGA,
+  CHIMU_RIVER_SANTA,
+} from './chimuHeightmap';
 
-/** The Chan Chan site was authored for the former 192 m map; the model mission samples it on 256 m. */
-const composition = siteComposition(CHIMU_HEIGHTMAP_WORLD_SIZE);
+/**
+ * La Guerra del Norte (`m6_chimu_inca`) on its own 320 m map: Garcilaso's four valleys, south to north
+ * (Comentarios reales, VI, 32-33), their distances compressed. World metres, x east, z south; the sea is west.
+ */
+export const CHIMU_MAP_SIZE = CHIMU_HEIGHTMAP_WORLD_SIZE;
 
-export const CHIMU_MAP_SIZE = composition.mapSize;
-export const CHIMU_COMPOSITION_SCALE = composition.scale;
+/** The four rivers: the valley of Chimu's is the channel, and the other three flow beside it to the same sea. */
+export const CHIMU_RIVER = {
+  path: CHIMU_RIVER_CHIMU,
+  halfWidth: CHIMU_RIVER_HALF_WIDTH,
+  tributaries: [CHIMU_RIVER_SANTA, CHIMU_RIVER_HUARMEY, CHIMU_RIVER_PARAMONGA],
+} as const;
+export const CHIMU_FORDS = CHIMU_FORD_BANDS;
+export const CHIMU_COAST = { step: CHIMU_COAST_STEP, x: CHIMU_COAST_X } as const;
 
-/** Scale a length in the former 192 m site frame into the 256 m map. */
-export const chimuLength = composition.length;
+/** The Inca camp on the south bank of the Paramonga river, where the war opens. */
+export const CHIMU_CAMP = { x: 120, z: 286 } as const;
+/** The entrance to the valley of Paramonga, north of its ford: the ground Garcilaso has them fight for. */
+export const CHIMU_PARAMONGA = { x: 132, z: 242 } as const;
+/** The hill of the fortress, raised as the trophy of the war. */
+export const CHIMU_FORTRESS = { x: 172, z: 233 } as const;
+/** Huarmey: the retreating men re-form north of its river. */
+export const CHIMU_HUARMEY = { x: 134, z: 184 } as const;
+/** The captives of Huarmey between the village and the river, and the camp of the allied lords. */
+export const CHIMU_CAPTIVES = { x: 160, z: 190 } as const;
+export const CHIMU_ALLIES_CAMP = { x: 104, z: 186 } as const;
+/** The Santa: the ground held on its south bank, its road ford and the ford upstream that turns the flank. */
+export const CHIMU_SANTA = { x: 134, z: 168 } as const;
+export const CHIMU_SANTA_FORD = { x: 131, z: 149 } as const;
+export const CHIMU_SANTA_UPSTREAM = { x: 214, z: 126 } as const;
+/** The field camp behind the line at the Santa, where the workers feed the army. */
+export const CHIMU_SANTA_CAMP = { x: 98, z: 176 } as const;
+/** The south bank of the river of Chimu, and the fields north of it where its army is met. */
+export const CHIMU_VALLEY_SOUTH = { x: 136, z: 122 } as const;
+export const CHIMU_VALLEY = { x: 138, z: 84 } as const;
+/** Where the lord of Chimu leaves his litter, and where he meets the prince (Garcilaso, VI, 33). */
+export const CHIMU_LITTER_HALT = { x: 140, z: 71 } as const;
+/** North of the old acequia, so that the bearers cross it straight on instead of wading along it. */
+export const CHIMU_LITTER_TURN = { x: 140, z: 59 } as const;
+export const CHIMU_HOMAGE = { x: 140, z: 76 } as const;
+/** The prince's place, his troops formed about him. */
+export const CHIMU_PRINCE = { x: 140, z: 79 } as const;
 
-/** Move a point from the former 192 m site frame into the 256 m map. */
-export const chimuPoint = composition.point;
+/** The old acequia, from the river above the city to the fields already sown. */
+export const CHIMU_ACEQUIA = [
+  { x: 236, z: 100 },
+  { x: 226, z: 91 },
+  { x: 214, z: 71 },
+  { x: 182, z: 66 },
+  { x: 150, z: 66 },
+  { x: 112, z: 65.5 },
+  { x: 76, z: 66 },
+] as const;
+/** The new acequia the prince orders (Garcilaso, VI, 33): it leaves the old one for the dry land. */
+export const CHIMU_NEW_ACEQUIA = [
+  { x: 214, z: 71 },
+  { x: 209, z: 82 },
+  { x: 198, z: 84.5 },
+  { x: 164, z: 84.5 },
+] as const;
+/** Beside the new acequia's gate, where the crew opens it. */
+export const CHIMU_GATE = { x: 208, z: 72 } as const;
+
+interface FieldRect {
+  x: number;
+  z: number;
+  rx: number;
+  rz: number;
+}
+/** The fields of the four valleys (centre and half-sides); the crops stand on the ground painted as plots. */
+export const CHIMU_SOWN: readonly FieldRect[] = [
+  { x: 112, z: 81.5, rx: 38, rz: 13.5 },
+  { x: 200, z: 116, rx: 44, rz: 6 },
+  { x: 82, z: 162, rx: 34, rz: 7 },
+  { x: 200, z: 156, rx: 44, rz: 8 },
+  { x: 84, z: 193, rx: 36, rz: 8 },
+  { x: 196, z: 190, rx: 46, rz: 11 },
+  { x: 80, z: 257, rx: 30, rz: 8 },
+  { x: 200, z: 254, rx: 44, rz: 7 },
+  { x: 200, z: 278, rx: 50, rz: 7 },
+];
+export const CHIMU_DRY_LAND: FieldRect = { x: 186, z: 84, rx: 21.5, rz: 9.5 };

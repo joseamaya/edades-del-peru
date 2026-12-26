@@ -42,11 +42,41 @@ export function distanceToPolyline(x: number, z: number, path: Polyline): number
   return best;
 }
 
+/** Shortest XZ distance from a point to a river: its channel or any of the streams beside it. */
+export function distanceToRiver(
+  x: number,
+  z: number,
+  river: { path: Polyline; tributaries?: readonly Polyline[] },
+): number {
+  let best = distanceToPolyline(x, z, river.path);
+  for (const line of river.tributaries ?? []) best = Math.min(best, distanceToPolyline(x, z, line));
+  return best;
+}
+
 /** Shortest XZ distance from a point to a polyline of object points. */
 export function distanceToPath(x: number, z: number, path: readonly { x: number; z: number }[]): number {
   let best = Infinity;
   for (let i = 1; i < path.length; i++) {
     best = Math.min(best, distanceToSegment(x, z, path[i - 1], path[i]));
+  }
+  return best;
+}
+
+/** The point of a polyline nearest to (x, z), or null without a segment. */
+export function nearestOnPath(
+  x: number,
+  z: number,
+  path: readonly { x: number; z: number }[],
+): { x: number; z: number } | null {
+  let best: { x: number; z: number } | null = null;
+  let bestD = Infinity;
+  for (let i = 1; i < path.length; i++) {
+    const [a, b] = [path[i - 1], path[i]];
+    const [dx, dz] = [b.x - a.x, b.z - a.z];
+    const t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1)));
+    const p = { x: a.x + dx * t, z: a.z + dz * t };
+    const d = Math.hypot(p.x - x, p.z - z);
+    if (d < bestD) [best, bestD] = [p, d];
   }
   return best;
 }

@@ -54,7 +54,7 @@ astronomía de la Puerta del Sol. — [`civilizaciones/caral.md`](./civilizacion
 | Civ | Unidad única | Base | Tecnología única | Fuente |
 |---|---|---|---|---|
 | Confederación Chanca | Guerrero Chanca | Guerrero (`soldier`) | Momia Ancestral | [`civilizaciones/chanca.md`](./civilizaciones/chanca.md), [`atuendos.md`](./atuendos.md) §2 |
-| Reino Chimú | Fixi Chimú | Guerrero (`soldier`) | Tumi Ceremonial | [`civilizaciones/chimu.md`](./civilizaciones/chimu.md), [`atuendos.md`](./atuendos.md) §2 |
+| Reino Chimú | Guerrero Chimú | Guerrero (`soldier`) | Tumi Ceremonial | [`civilizaciones/chimu.md`](./civilizaciones/chimu.md), [`atuendos.md`](./atuendos.md) §2 |
 | Tahuantinsuyo | Guerrero Inca | Guerrero (`soldier`) | Quipus y Vigías / Palabra del Amauta / Chasquis Veloces | [`civilizaciones/inca.md`](./civilizaciones/inca.md), [`atuendos.md`](./atuendos.md) §2 y §6 |
 
 ### Confederación Chanca
@@ -66,8 +66,8 @@ infantería; «Momia Ancestral» refuerza el ataque. —
 
 ### Reino Chimú
 
-El ejército chimú (**fixi**) y su orfebrería (tumi, orejeras) sostenían el expansionismo de Chan Chan. El
-«Fixi Chimú» es una infantería con bonus contra edificios; «Tumi Ceremonial» refuerza el ataque. —
+El ejército chimú y su orfebrería (tumi, orejeras) sostenían el expansionismo de Chan Chan. El
+«Guerrero Chimú» es una infantería con bonus contra edificios; «Tumi Ceremonial» refuerza el ataque. —
 [`civilizaciones/chimu.md`](./civilizaciones/chimu.md), [`atuendos.md`](./atuendos.md) §2.
 
 El ejército imperial inca reunía infantería, honderos y chasquis; el uncu con canesú rojo y la mochila/carga

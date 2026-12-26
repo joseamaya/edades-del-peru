@@ -102,6 +102,13 @@ describe('campaign educational content', () => {
       'Acto III',
       'Acto IV',
     ]);
+    // Each takes leave of the act before it, in one line that says what it rests on.
+    const closings = acts.map((fx) => (fx.type === 'act' ? fx.closing : undefined));
+    expect(closings.map((c) => c?.act)).toEqual(['Acto I', 'Acto II', 'Acto III']);
+    for (const closing of closings) {
+      expect(closing!.text.length, closing!.act).toBeLessThanOrEqual(115);
+      expect(closing!.basis, closing!.act).toBeTruthy();
+    }
     const phases = caral.triggers.flatMap((t) =>
       t.effects.flatMap((fx) => (fx.type === 'site_phase' ? [fx.phase] : [])),
     );
@@ -635,12 +642,12 @@ describe('campaign educational content', () => {
     expect(m3.triggers.some((t) => t.id === 't_renovacion')).toBe(true);
   });
 
-  it('m6 closes the Chan Chan gate and m6b captures Huáscar at his litter', () => {
+  it('m6 goes up four valleys to a surrender and m6b captures Huáscar at his litter', () => {
     const m6 = MISSIONS.find((m) => m.id === 'm6_chimu_inca')!;
     expect(m6.modelMission).toBe(true);
     expect(m6.narrator).toBe('Túpac Yupanqui');
-    expect(m6.map.size).toBe(256);
-    expect(m6.unitSpeedScale).toBe(0.75);
+    expect(m6.map.size).toBe(320);
+    expect(m6.unitSpeedScale).toBe(0.9);
     expect(m6.intro?.length).toBe(3);
     // Cinema intro: two in-engine stills of the mission and one campaign map.
     expect(m6.introStyle).toBe('cinema');
@@ -649,24 +656,9 @@ describe('campaign educational content', () => {
     expect(new Set(m6Stills).size, 'two distinct cinema stills').toBe(2);
     expect(m6Stills.every((image) => image.startsWith('media/chimu/cine-'))).toBe(true);
     expect(m6.epilogueImage).toContain('media/chimu/');
-    const actTitles = m6.triggers.flatMap((t) => t.effects.flatMap((e) => (e.type === 'act' ? [e.title] : [])));
-    // Four acts: Paramonga, the canal bank, the capitulation and the Inca centre.
-    expect(actTitles).toHaveLength(3);
-    expect(actTitles[1]).toContain('Chan Chan');
-    const surrender = m6.objectives.find((o) => o.id === 'obj_rendicion')!;
-    expect(surrender.kind).toBe('hold');
-    expect(surrender.requires).toBe('a2_defensa');
-    expect(surrender.hidden).toBe(true);
     expect(m6.layout?.canal?.heritageId).toBe('chimu_canal');
-    expect(m6.layout?.canal?.initiallyOpen).toBe(true);
-    expect(m6.layout?.canal?.lockedUntilObjective).toBe('obj_canal');
-    const gate = m6.objectives.find((o) => o.id === 'obj_canal')!;
-    expect(gate.kind).toBe('canal_closed');
-    expect(gate.entityTag).toBeUndefined();
-    expect(gate.pos, 'the ring sits at the intake, by the gate').toEqual(
-      m6.objectives.find((o) => o.id === 'a2_dique')!.pos,
-    );
-    expect(gate.radius).toBe(14);
+    // The five acts are covered in chimu-inca.test.ts.
+    expect(m6.objectives.filter((o) => /^Acto V ·/.test(o.title)).length).toBeGreaterThan(0);
 
     const m6b = MISSIONS.find((m) => m.id === 'm6b_guerra_civil')!;
     // The first day at Huanacu-pampa: the line holds, then Huáscar fires the grass (Sarmiento ch. LXIV).

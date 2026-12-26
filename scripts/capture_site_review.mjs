@@ -25,7 +25,7 @@ const MISSIONS = [
   { id: 'm3_moche_recuay', object: 'moche_site', phase: 'new_temple' },
   { id: 'm4_wari', object: 'wari_site', phase: 'in_use' },
   { id: 'm5_yahuar_pampa', object: 'chanca_site', phase: 'in_use', height: 45 },
-  { id: 'm6_chimu_inca', object: 'chimu_site', phase: 'in_use', height: 45 },
+  { id: 'm6_chimu_inca', object: 'chimu_site', phase: 'chimor', height: 45 },
   { id: 'm6b_guerra_civil', object: 'cusco_inca_site', phase: 'in_use' },
   { id: 'm7_tupac_amaru', object: 'colonial_site', phase: 'in_use', height: 42 },
   { id: 'm8_independencia', object: 'independence_site', phase: 'in_use', height: 45 },

@@ -14,7 +14,7 @@ const CROSSING_MIN = 120;
 const CROSSING_MAX = 160;
 /**
  * The 320 m maps (§3): Caral's, Chavín's, Moche's, Wari's, Cusco 1536's and Vilcabamba's transects, the civil
- * war's road to Cusco and Yahuar Pampa's field stretch over a larger map and their units walk faster, so the crossing stays in
+ * war's road to Cusco, Yahuar Pampa's field and the four valleys of the northern war stretch over a larger map and their units walk faster, so the crossing stays in
  * the band; the 128-sample ground is painted every ~2.5 m.
  */
 const PILOT_SIZES: Record<string, number> = {
@@ -24,6 +24,7 @@ const PILOT_SIZES: Record<string, number> = {
   m4_wari: 320,
   m_tambotoco: 320,
   m5_yahuar_pampa: 320,
+  m6_chimu_inca: 320,
   m6b_guerra_civil: 320,
   m_cusco_1536: 320,
   m_vilcabamba: 320,

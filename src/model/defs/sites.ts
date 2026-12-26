@@ -140,7 +140,7 @@ import {
   CHIMU_HEIGHTMAP_WORLD_SIZE,
   CHIMU_ROCKS,
 } from './chimuHeightmap';
-import { chimuLength, chimuPoint } from './chimuSite';
+import { CHIMU_COAST, CHIMU_FORDS, CHIMU_FORTRESS, CHIMU_MAP_SIZE, CHIMU_RIVER } from './chimuSite';
 import {
   COLONIAL_GROUND,
   COLONIAL_GROUND_SIZE,
@@ -209,10 +209,6 @@ import {
   independenceCityBlockers,
 } from './independenceCity';
 import {
-  CHIMU_CITY_ANCHOR,
-  CHIMU_SITE_ANCHOR,
-  CHIMU_PHASE_PLAN,
-  CHIMU_TAMBO,
   MOCHE_ADOBE_YARD,
   MOCHE_CITY_ANCHOR,
   MOCHE_HERITAGE_SINCE,
@@ -222,9 +218,9 @@ import {
   MOCHE_LUNA_FACADE,
   MOCHE_PHASE_PLAN,
   MOCHE_URBAN_CORE,
-  chimuCityBlockers,
   mocheCityBlockers,
-} from './mocheChimuCity';
+} from './mocheCity';
+import { CHIMU_CITY_ANCHOR, CHIMU_PHASE_PLAN, CHIMU_SITE_ANCHOR, chimuCityBlockers } from './chimuCity';
 import {
   CHANCA_CITY_ANCHOR,
   WARI_BAUL_ENCLAVE,
@@ -1171,15 +1167,15 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     modelName: 'chimu_site',
     hideModel: true,
     style: 'moche',
-    // The 192 m composition is scaled by 4/3 into the 256 m transect; the model, proxies and blockers
-    // scale with it so Chan Chan still covers its terrace.
-    scale: chimuLength(0.7),
-    origin: chimuPoint({ x: 142.8, z: 65 }),
+    // The retired GLB's scale stays for the registry fallback; the kit draws in world metres.
+    scale: 1,
+    origin: CHIMU_CITY_ANCHOR,
     anchor: CHIMU_SITE_ANCHOR,
     phases: CHIMU_PHASE_PLAN,
-    // The Inca centre's card answers once its works stand.
-    heritageSince: { chimu_tambo: 'inca_works' },
-    cameraHeight: chimuLength(55),
+    // The fortress answers once it stands.
+    heritageSince: { chimu_paramonga: 'fortaleza' },
+    cameraHeight: 90,
+    openingSeat: { height: 60, flightSeconds: 4.5 },
     framing: 'site-biased',
     heightField: {
       size: CHIMU_HEIGHTMAP_SIZE,
@@ -1187,33 +1183,26 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       heights: CHIMU_HEIGHTMAP,
       ground: { size: CHIMU_GROUND_SIZE, weights: CHIMU_GROUND, variant: CHIMU_GROUND_VARIANT },
       rocks: CHIMU_ROCKS,
+      river: CHIMU_RIVER,
+      coast: CHIMU_COAST,
+      fords: CHIMU_FORDS,
     },
     pathCellSize: 1,
     heritageProxies: [
-      {
-        id: 'chimu_compound',
-        ...CHIMU_CITY_ANCHOR,
-        w: 24,
-        d: 20,
-        h: 11,
-      },
-      // The Inca centre, turned to face the ciudadela (18 x 24 m on the ground).
-      { id: 'chimu_tambo', ...CHIMU_TAMBO, w: 18, d: 24, h: 4 },
+      { id: 'chimu_compound', ...CHIMU_CITY_ANCHOR, w: 24, d: 20, h: 11 },
+      { id: 'chimu_paramonga', ...CHIMU_FORTRESS, w: 24, d: 20, h: 9 },
     ],
-    // The kit composition around the compound; the same layout derives the blockers.
+    // The kit composition of the city and the villages; the same layout derives the blockers.
     blockers: chimuCityBlockers(),
     simulationCollision: true,
-    blockerPadding: chimuLength(0.5),
-    buildKeepout: [
-      { x: 0.744, z: 0.339, rx: 0.075, rz: 0.065 },
-      { x: 0.609, z: 0.422, rx: 0.042, rz: 0.052 },
-    ],
+    blockerPadding: 0.7,
+    buildKeepout: [{ x: CHIMU_CITY_ANCHOR.x / CHIMU_MAP_SIZE, z: 0.12, rx: 0.24, rz: 0.1 }],
     wallCollision: {
       // The north-coast kit owns its own merged geometry and blockers; the hidden GLB is no longer loaded.
       meshPatterns: [],
-      maxStartYAboveBase: chimuLength(1.2),
+      maxStartYAboveBase: 1.6,
     },
-    walkableCorridor: { width: chimuLength(8) },
+    walkableCorridor: { width: 10 },
     terrain: {
       ...DEFAULT_SITE_TERRAIN,
       // The same lower Moche valley as m3: pale grey-beige desert round the green plots.
@@ -1226,8 +1215,8 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
         rock: { slot: 'layered_rock', tint: [0.95, 1.45, 2.9] },
       },
       // Relief shading as in Moche: gullies and crests on the foothills, rock on their steep faces, wet banks
-      // along the canal and the plots broken into green, straw and bare patches.
-      shading: { cavity: 1, rockSlope: 1, wetBank: 1, meadow: 1, broadTone: 1 },
+      // along the canal; the plots are watered, so they stay greener than a dry meadow.
+      shading: { cavity: 1, rockSlope: 1, wetBank: 1, meadow: 0.35, broadTone: 1 },
       rockTint: [0.84, 1.0, 0.96],
       flatNormals: false,
       suppressSnow: true,
@@ -1238,7 +1227,7 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
         rock: 'rock',
         snow: 'snow',
       },
-      // The beach below the wachaques: pale sand above a narrow wet strip at the surf.
+      // The beach: pale sand above a narrow wet strip at the surf.
       beach: { color: '#e2d0a8', height: 2.4, wetHeight: 0.4 },
       // The Pacific as off Moche: smooth swell, wind ripples, whitecaps and surf on the beach.
       water: {
@@ -1250,6 +1239,7 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
         refraction: 0.2,
         surf: 1,
         seaDetail: 1,
+        river: { ...CHIMU_RIVER, deep: '#3d4a3e', shallow: '#8a8364', speed: 1.0 },
       },
     },
   },

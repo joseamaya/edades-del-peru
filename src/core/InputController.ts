@@ -2,6 +2,7 @@ import type { TreeVariant } from '../model/defs/profiles';
 import type { ReedSpecies } from '../model/defs/caralValley';
 import type { Game } from './Game';
 import type { CrewLabel } from '../rendering/SiteCrew';
+import { sceneryLabelFor, type SceneryLabel } from '../model/defs/sceneryLabels';
 import * as THREE from 'three';
 import { BuildingKind, OrderKind, UnitKind, type OrderTarget } from '../core/types';
 import { Unit } from '../entities/Unit';
@@ -58,6 +59,9 @@ const TREE_NAMES: Partial<Record<TreeVariant, string>> = {
 
 const WALL_SEGMENT_SPACING = 2;
 
+/** Metres past the ground point a piece still counts as hit: a low plaza's box can lie a little under it. */
+const SCENERY_GROUND_SLACK = 1.5;
+
 type PickResult = {
   resource: ResourceNode | null;
   unit?: Unit;
@@ -65,6 +69,8 @@ type PickResult = {
   heritage?: HeritageBuildingDef;
   /** A presentation crew's figure (`SiteCrew`): named in the tooltip, never selected or ordered. */
   crew?: CrewLabel;
+  /** A building of the place itself: named in the tooltip, never selected. */
+  scenery?: SceneryLabel;
 };
 
 const SELECTION_RING = {
@@ -284,8 +290,12 @@ export class InputController {
     const info = this.computeHover(picked);
     const hasSel = this.game.selectedUnits.length > 0 || this.game.selectedBuilding !== null;
     const icon = hasSel ? this.hoverAction(picked) : null;
-    // A crew's figure is named, not clickable: no pointer.
-    this.game.renderer.domElement.style.cursor = icon ? 'none' : info && !picked.crew ? 'pointer' : 'default';
+    // A crew's figure and the place's own buildings are named, not clickable: no pointer.
+    this.game.renderer.domElement.style.cursor = icon
+      ? 'none'
+      : info && !picked.crew && !picked.scenery
+        ? 'pointer'
+        : 'default';
     this.game.hud?.setHover(info, x, y);
     this.game.hud?.setCursor(icon, x, y);
   };
@@ -298,15 +308,35 @@ export class InputController {
     if (entity.unit || entity.building) return { resource: null, ...entity };
     const crew = this.pickCrew(sx, sy);
     if (crew) return { resource: null, ...entity, crew };
-    return { resource: null, ...entity, heritage: this.pickHeritage(sx, sy) ?? undefined };
+    const heritage = this.pickHeritage(sx, sy);
+    if (heritage) return { resource: null, ...entity, heritage };
+    return { resource: null, ...entity, scenery: this.pickScenery(sx, sy) ?? undefined };
+  }
+
+  /** The place's own building under the cursor, if the mission names it, on ground already explored. */
+  private pickScenery(sx: number, sy: number): SceneryLabel | null {
+    const rules = this.game.missionLayout?.scenery;
+    const decor = this.game.scenarioDecor;
+    if (!rules) return null;
+    const ground = this.screenToWorld(sx, sy);
+    const ray = this.raycaster.ray;
+    // What a hill hides is not under the cursor.
+    const reach = ground ? ground.distanceTo(ray.origin) + SCENERY_GROUND_SLACK : Infinity;
+    const known = (x: number, z: number): boolean => !this.game.fow.enabled || this.game.fow.isExplored(x, z);
+    const piece = this.game.sceneryCity?.pieceUnder(ray) ?? null;
+    const label = piece && piece.distance <= reach && known(piece.x, piece.z) ? sceneryLabelFor(rules, piece) : null;
+    if (label) return label;
+    if (!decor?.userData.sceneryLabel || !known(decor.position.x, decor.position.z)) return null;
+    const hit = this.raycaster.intersectObject(decor, true)[0];
+    return hit && hit.distance <= reach ? (decor.userData.sceneryLabel as SceneryLabel) : null;
   }
 
   /** The presentation crew whose figure is under the cursor, by screen distance (they are small and moving). */
   private pickCrew(sx: number, sy: number): CrewLabel | null {
     let best: CrewLabel | null = null;
     let bestD = Infinity;
-    const { siteCrews, leavers, homeWorks } = this.game;
-    for (const crew of [...siteCrews, ...(leavers ? [leavers] : []), ...(homeWorks ? [homeWorks] : [])]) {
+    const { siteCrews, leavers, homeWorks, neighbours } = this.game;
+    for (const crew of [...siteCrews, ...[leavers, homeWorks, neighbours].filter((g) => !!g)]) {
       const d = crew.figureNear(sx, sy, (x, y, z) => this.projectToScreen(x, y, z));
       if (d !== null && d < bestD) {
         bestD = d;
@@ -403,6 +433,10 @@ export class InputController {
     }
     if (picked.crew) {
       return { icon: '👥', title: picked.crew.title, detalle: `${picked.crew.detalle} · ${t('hud.hover.crew')}` };
+    }
+    if (picked.scenery) {
+      const { title, detalle } = picked.scenery;
+      return { icon: '🏘️', title, detalle: `${detalle} · ${t('hud.hover.scenery')}` };
     }
     if (picked.heritage) {
       return {

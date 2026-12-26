@@ -94,7 +94,11 @@ export const BRIEFING_MAPS: Record<string, BriefingMap> = {
   },
   m6_chimu_inca: {
     site: { label: 'Chan Chan', lat: -8.11, lon: -79.07, side: 'enemy' },
-    places: [{ label: 'Paramonga', lat: -10.67, lon: -77.83, side: 'player' }],
+    places: [
+      { label: 'Paramonga', lat: -10.67, lon: -77.83, side: 'player' },
+      { label: 'Huarmey', lat: -10.07, lon: -78.15 },
+      { label: 'Santa', lat: -8.98, lon: -78.6 },
+    ],
     // Túpac Yupanqui's advance by Paramonga and the Santa valley: Garcilaso's version, the one the mission follows
     // (Cieza brings him down the coast from Túmbez; Sarmiento has Cápac Yupanqui strike first at Cajamarca).
     routes: [

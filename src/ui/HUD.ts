@@ -70,6 +70,7 @@ import type {
   ObjectiveProgress,
   ObjState,
   TutorialAdvisor,
+  ActClosing,
 } from '../campaign/types';
 import { isGoodShort, seatStartsWithBase } from '../campaign/types';
 import {
@@ -112,6 +113,7 @@ import { ACT_TITLE, splitGoalTitle } from './objectiveTitle';
 import {
   BANNER_GOALS,
   bannerSeconds,
+  closeAct,
   joinsBanner,
   takeBanner,
   type Banner,
@@ -565,6 +567,10 @@ const CSS = /* css */ `${CITY_PANEL_CSS}${FAREWELL_CSS}
   .ed-mission-card .year { color: var(--gold); font-size: 14px; letter-spacing: 4px; text-transform: uppercase; text-shadow: 0 2px 10px rgba(0,0,0,.8); }
   .ed-mission-card h2 { margin: 10px 0 10px; color: #f4e7c2; font-size: clamp(38px, 7vw, 76px); line-height: .98; text-shadow: 0 4px 30px rgba(0,0,0,.7); }
   .ed-mission-card .place { color: #e6dcc0; font-family: Georgia, 'Times New Roman', serif; font-size: clamp(16px, 1.5vw, 20px); line-height: 1.55; max-width: 720px; margin: 0 auto; text-shadow: 0 2px 12px rgba(0,0,0,.85); }
+  .ed-mission-card .closing { max-width: 640px; margin: 0 auto 20px; padding-bottom: 18px; border-bottom: 1px solid rgba(232,195,106,.35); text-shadow: 0 2px 12px rgba(0,0,0,.85); }
+  .ed-mission-card .closing b { color: var(--gold); font: 700 11px Georgia, serif; letter-spacing: 3px; text-transform: uppercase; }
+  .ed-mission-card .closing p { margin: 6px 0; color: #f4e7c2; font: italic 19px/1.45 Georgia, serif; }
+  .ed-mission-card .closing i { color: #cdbf9c; font: 12px Georgia, serif; }
   .ed-mission-card .hint { margin-top: 22px; color: var(--gold-dim); font-size: 12px; letter-spacing: 2px; text-transform: uppercase; }
   @keyframes mission-card-in { from { opacity: 0; } to { opacity: 1; } }
 
@@ -792,6 +798,11 @@ const CSS = /* css */ `${CITY_PANEL_CSS}${FAREWELL_CSS}
   #ed-obj-banner.act { padding: 16px 44px 18px; border-color: #f3d88f; }
   #ed-obj-banner.act .k { font-size: 12.5px; color: #f3d88f; }
   #ed-obj-banner.act .t { font-size: clamp(24px, 2.4vw, 32px); }
+  /* The leave of an act: a sentence to read, with what it rests on in small under it. */
+  #ed-obj-banner.close { padding: 15px 40px 16px; border-color: #f3d88f; }
+  #ed-obj-banner.close .k { color: #f3d88f; }
+  #ed-obj-banner.close .t { font: italic 600 19px/1.45 Georgia, serif; text-wrap: balance; }
+  #ed-obj-banner.close .n { margin-top: 8px; font: 12px Georgia, serif; letter-spacing: .3px; text-transform: none; }
   @media (prefers-reduced-motion: reduce) { #ed-obj-banner.show { animation: obj-banner-still 3.6s step-end both; } }
   @keyframes obj-banner-still { 0% { opacity: 1; transform: translateX(-50%); } 100% { opacity: 0; } }
 
@@ -835,6 +846,15 @@ const CSS = /* css */ `${CITY_PANEL_CSS}${FAREWELL_CSS}
     #ed-obj-banner .n { margin-top: 3px; font-size: 9.5px; letter-spacing: 1px; }
     #ed-obj-banner .l { margin-top: 3px; font-size: 12px; line-height: 1.25; }
     #ed-obj-banner.act .l { display: none; }
+    #ed-obj-banner.close { top: 48px; min-width: 0; padding: 6px 22px 7px; }
+    #ed-obj-banner.close .t { margin-top: 2px; font-size: 14.5px; line-height: 1.3; }
+    #ed-obj-banner.close .n { margin-top: 3px; font-size: 10.5px; }
+    .ed-mission-card.with-art .inner { padding: 12px max(24px, 6vw); }
+    .ed-mission-card.with-art h2 { margin: 4px 0; font-size: 28px; }
+    .ed-mission-card.with-art .place { font-size: 14px; line-height: 1.4; }
+    .ed-mission-card.with-art .hint { margin-top: 10px; }
+    .ed-mission-card .closing { margin-bottom: 8px; padding-bottom: 8px; }
+    .ed-mission-card .closing p { margin: 3px 0; font-size: 15px; line-height: 1.3; }
     #ed-dialogue .txt { font-size: 13px; line-height: 1.35; }
   }
 
@@ -1378,6 +1398,7 @@ export class HUD {
     this.objBanner = null;
     this.toastsEl.classList.remove('below-banner');
     this.toastsEl.style.removeProperty('--toasts-below-banner');
+    this.renderDialogue();
   }
 
   /**
@@ -1424,7 +1445,7 @@ export class HUD {
   private renderObjectiveBanner({ kind, act, goals }: Banner): void {
     const part = (cls: string): HTMLElement => this.objBannerEl.querySelector(`.${cls}`) as HTMLElement;
     const count = goals.length;
-    const goalKind = kind === 'act' ? 'new' : kind;
+    const goalKind = kind === 'act' || kind === 'close' ? 'new' : kind;
     const label = t(`hud.objective.banner.${goalKind}${count > 1 ? 'Many' : ''}`, { count });
     const acts = new Set(goals.map((title) => ACT_TITLE.exec(title)?.[1]));
     const [goalAct] = acts.size === 1 ? acts : [];
@@ -1433,7 +1454,7 @@ export class HUD {
     const listed = act || count > 1 ? names : [];
     part('k').textContent = act ? act.kicker : goalAct ? `${label} · ${goalAct}` : label;
     part('t').textContent = act ? act.title : count > 1 ? '' : (names[0] ?? '');
-    part('n').textContent = act && count ? label : '';
+    part('n').textContent = act?.basis ?? (act && count ? label : '');
     part('l').innerHTML =
       listed
         .slice(0, BANNER_GOALS)
@@ -1575,10 +1596,14 @@ export class HUD {
     this.renderDialogue();
   }
 
+  private isActClosing(): boolean {
+    return this.objBanner?.kind === 'close' || this.objBannerQueue.some((q) => q.kind === 'close');
+  }
+
   private renderDialogue(): void {
     const line = this.dialogue.current;
-    // The chapter card has the screen to itself: the lines wait behind it.
-    const visible = !!line && !this.isMissionCardOpen();
+    // The chapter card has the screen to itself: the lines wait behind it, and behind the leave of an act.
+    const visible = !!line && !this.isMissionCardOpen() && !this.isActClosing();
     this.dialogueEl.classList.toggle('show', visible);
     if (!visible) return;
     const pic = this.dialogueEl.querySelector('.pic') as HTMLElement;
@@ -2418,14 +2443,24 @@ export class HUD {
   }
 
   /** Chapter card between the acts of one mission; the mission clock waits while it is open. */
-  showActCard(kicker: string, title: string, text: string, image?: string): void {
+  showActCard(kicker: string, title: string, text: string, image?: string, closing?: ActClosing): void {
     this.dialogue.startAct();
-    this.showChapterCard(kicker, title, text, false, image);
+    this.showChapterCard(kicker, title, text, false, image, closing);
   }
 
-  /** Name a new act on the plaque under the top bar while play goes on; the narrator tells it. */
-  showActPlaque(kicker: string, title: string): void {
+  /** Take leave of an act and name the next on the plaque under the top bar while play goes on; the narrator tells it. */
+  showActPlaque(kicker: string, title: string, closing?: ActClosing): void {
     this.dialogue.startAct();
+    if (closing) {
+      closeAct(this.objBannerQueue, {
+        kind: 'close',
+        title: closing.text,
+        kicker: t('hud.act.closed', { act: closing.act }),
+        basis: closing.basis,
+      });
+      // The goal that ended the act has just sounded: its line would only hold this one back.
+      if (this.objBanner && this.objBanner.kind !== 'failed') this.hideObjectiveBanner();
+    }
     this.renderDialogue();
     this.objBannerQueue.push({ kind: 'act', title, kicker });
     this.nextObjectiveBanner();
@@ -2494,7 +2529,14 @@ export class HUD {
     );
   }
 
-  private showChapterCard(kicker: string, title: string, text: string, autoDismiss: boolean, image?: string): void {
+  private showChapterCard(
+    kicker: string,
+    title: string,
+    text: string,
+    autoDismiss: boolean,
+    image?: string,
+    closing?: ActClosing,
+  ): void {
     this.missionCard?.remove();
     const card = this.el('div', 'ed-mission-card');
     if (image) {
@@ -2503,6 +2545,7 @@ export class HUD {
     }
     card.innerHTML = `
       <div class="inner">
+        ${closing ? `<div class="closing"><b>${t('hud.act.closed', { act: closing.act })}</b><p>${closing.text}</p><i>${closing.basis}</i></div>` : ''}
         <div class="year">${kicker}</div>
         <h2>${title}</h2>
         <div class="place">${text}</div>
@@ -4996,7 +5039,7 @@ export class HUD {
     // Reading time is real time: the campaign pace and the 3× speed the valley up, not the reader. It waits
     // under a title card.
     const { pace, speed } = this.game.loop;
-    const reading = this.isMissionCardOpen() || this.isObjectivesOpen();
+    const reading = this.isMissionCardOpen() || this.isObjectivesOpen() || this.isActClosing();
     if (!reading && this.dialogue.update(dt / (pace * speed))) this.renderDialogue();
     // campaign objectives panel (tick shared with the minimap); the chapter card
     // owns the screen until the player dismisses it

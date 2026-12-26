@@ -341,6 +341,10 @@ function footprintHeight(model: ArchModel): number {
 const CITY_LOD1_DISTANCE = 150;
 
 const _m = new THREE.Matrix4();
+const _inverse = new THREE.Matrix4();
+const _ray = new THREE.Ray();
+const _cityRay = new THREE.Ray();
+const _hit = new THREE.Vector3();
 const _q = new THREE.Quaternion();
 const _pos = new THREE.Vector3();
 const _scale = new THREE.Vector3();
@@ -372,6 +376,15 @@ export class ArchitectureCity {
     to: number;
     materials: THREE.Material[];
   } | null = null;
+  /** The baked pieces with their placed bounds, for the tooltip (`pieceUnder`). */
+  private standing: {
+    asset: ArchAssetId;
+    x: number;
+    z: number;
+    box: THREE.Box3;
+    matrix: THREE.Matrix4;
+    inverse: THREE.Matrix4;
+  }[] = [];
   /** Buildings the player has raised one by one (`ArchPlacement.build`). */
   private builds = new Set<string>();
 
@@ -429,6 +442,20 @@ export class ArchitectureCity {
     return this.placements
       .filter((p) => p.asset.startsWith('house_') && this.stands(p))
       .map((p) => ({ x: p.x, z: p.z }));
+  }
+
+  /** The standing piece a ray meets first, by its turned bounds, and how far along the ray. */
+  pieceUnder(ray: THREE.Ray): { asset: ArchAssetId; x: number; z: number; distance: number } | null {
+    this.group.updateWorldMatrix(true, false);
+    const local = _cityRay.copy(ray).applyMatrix4(_inverse.copy(this.group.matrixWorld).invert());
+    let best: { asset: ArchAssetId; x: number; z: number; distance: number } | null = null;
+    for (const { asset, x, z, box, matrix, inverse } of this.standing) {
+      const hit = _ray.copy(local).applyMatrix4(inverse).intersectBox(box, _hit);
+      if (!hit) continue;
+      const distance = hit.applyMatrix4(matrix).distanceTo(local.origin);
+      if (!best || distance < best.distance) best = { asset, x, z, distance };
+    }
+    return best;
   }
 
   get currentPhase(): string {
@@ -603,6 +630,7 @@ export class ArchitectureCity {
   }
 
   private bake(): void {
+    this.standing = [];
     for (let lod = 0; lod < 2; lod++) {
       const target = this.lodGroups[lod];
       for (const child of [...target.children]) {
@@ -617,6 +645,10 @@ export class ArchitectureCity {
         const y = this.seatY(p, model);
         _q.setFromAxisAngle(_up, p.rotY);
         _m.compose(_pos.set(p.x, y, p.z), _q, _scale.set(p.scale[0], p.scale[1], p.scale[2]));
+        if (lod === 0) {
+          const [matrix, inverse] = [_m.clone(), _m.clone().invert()];
+          this.standing.push({ asset: model.id, x: p.x, z: p.z, box: footprint(model), matrix, inverse });
+        }
         for (const [name, part] of model.lods[lod]) {
           const entry = byName.get(name) ?? { material: this.material(name, part.material), geometries: [] };
           entry.geometries.push(part.geometry.clone().applyMatrix4(_m));

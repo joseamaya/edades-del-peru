@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { RigClipState, RigVariant } from '../model/defs/modelAssets';
 import { MOUNTED_SPECS, isMountedVariant, type MountedRigVariant } from '../model/defs/mountedCharacters';
 import type { RigInstance } from './RigInstance';
+import { createRigPose } from './rigPose';
 import { createRigAttireTools, mergeColoredGeometry, type RigAttireTools } from './rigAttire';
 import { consolidateRig } from './modelConsolidation';
 import type { RigVariantHandle } from './rigVariants';
@@ -291,58 +292,23 @@ function dressMontonero(tools: RigAttireTools, riderRoot: THREE.Object3D): void 
   );
 }
 
+const SEAT_BONES = ['thigh_l', 'thigh_r', 'calf_l', 'calf_r', 'upperarm_l', 'upperarm_r', 'lowerarm_l', 'lowerarm_r'];
+
 /** Rotations applied after the clip, in the rider's space; bases restored before each mixer update. */
 function seatPose(rider: RigInstance): { reset(): void; apply(armsFree: boolean): void } {
-  const deg = THREE.MathUtils.degToRad;
-  const bone = (name: string) => rider.root.getObjectByName(name) ?? null;
-  const parts = {
-    thighL: bone('thigh_l'),
-    thighR: bone('thigh_r'),
-    calfL: bone('calf_l'),
-    calfR: bone('calf_r'),
-    upperArmL: bone('upperarm_l'),
-    upperArmR: bone('upperarm_r'),
-    lowerArmL: bone('lowerarm_l'),
-    lowerArmR: bone('lowerarm_r'),
-  };
-  const touched = Object.values(parts).filter((b): b is THREE.Object3D => b !== null);
-  // A bone without a track in the playing clip would accumulate the offset; restore its base each frame.
-  const bases = touched.map((b) => b.quaternion.clone());
-  const X = new THREE.Vector3(1, 0, 0);
-  const Z = new THREE.Vector3(0, 0, 1);
-  const parentQ = new THREE.Quaternion();
-  const delta = new THREE.Quaternion();
-  const axis = new THREE.Vector3();
-  const riderRoot = rider.root;
-  // The parent's orientation relative to the rider root, from local rotations only: no world-matrix walk.
-  const relative = (o: THREE.Object3D, out: THREE.Quaternion) => {
-    out.identity();
-    for (let q: THREE.Object3D | null = o; q && q !== riderRoot; q = q.parent) out.premultiply(q.quaternion);
-    return out;
-  };
-  const turn = (b: THREE.Object3D | null, around: THREE.Vector3, degrees: number) => {
-    if (!b?.parent) return;
-    axis.copy(around).applyQuaternion(relative(b.parent, parentQ).invert());
-    delta.setFromAxisAngle(axis, deg(degrees));
-    b.quaternion.premultiply(delta);
-  };
+  const pose = createRigPose(rider, SEAT_BONES);
   const p = RIDER_SEAT_POSE;
   return {
-    reset() {
-      touched.forEach((b, i) => b.quaternion.copy(bases[i]!));
-    },
+    reset: () => pose.reset(),
     apply(armsFree) {
-      turn(parts.thighL, Z, p.thighSpread);
-      turn(parts.thighR, Z, -p.thighSpread);
-      turn(parts.thighL, X, p.thighForward);
-      turn(parts.thighR, X, p.thighForward);
-      turn(parts.calfL, X, p.kneeBend);
-      turn(parts.calfR, X, p.kneeBend);
-      if (armsFree) return;
-      turn(parts.upperArmL, X, p.upperArmForward);
-      turn(parts.upperArmR, X, p.upperArmForward);
-      turn(parts.lowerArmL, X, p.forearmForward);
-      turn(parts.lowerArmR, X, p.forearmForward);
+      for (const side of ['l', 'r'] as const) {
+        pose.turn(`thigh_${side}`, 'z', side === 'l' ? p.thighSpread : -p.thighSpread);
+        pose.turn(`thigh_${side}`, 'x', p.thighForward);
+        pose.turn(`calf_${side}`, 'x', p.kneeBend);
+        if (armsFree) continue;
+        pose.turn(`upperarm_${side}`, 'x', p.upperArmForward);
+        pose.turn(`lowerarm_${side}`, 'x', p.forearmForward);
+      }
     },
   };
 }

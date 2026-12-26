@@ -25,6 +25,8 @@ export const ANDEAN_CULTURES = [
   'inca_cusco',
   // Mission-only: the Andean allies of the hueste (Huaylas, Cañari, Chachapoya contingents), never the Inca army.
   'aliados_andinos',
+  // Mission-only: the men of the valleys of Pachacámac and Runahuánac who march with the Inca (La Guerra del Norte).
+  'yungas',
 ] as const;
 /**
  * `villager` is never a unit: the townspeople, pilgrims and onlookers of the presentation crews (`SiteCrew`), in
@@ -81,6 +83,7 @@ const ANDEAN_CIV: Record<AndeanCulture, CivId> = {
   ayllus: CivId.AYLLUS,
   inca_cusco: CivId.INCA,
   aliados_andinos: CivId.HUESTE_INDIANA,
+  yungas: CivId.INCA,
 };
 
 /**
@@ -94,6 +97,9 @@ const ANDEAN_PALETTE_OVERRIDES: Partial<Record<AndeanCulture, { primary: string;
     // The hueste's allies fight beside the Spanish against the Inca army: green and cream, so neither side
     // takes them for Quizu Yupanqui's or Manco Inca's yellow-and-red troops. Not a documented colour.
     aliados_andinos: { primary: '#3f6a3a', secondary: '#e0d2b0', accent: '#8a2e1e' },
+    // The coast wove cotton: undyed cloth with an ochre border, apart from the Inca's red and from Chimu's own
+    // colours. Not a documented dress of either valley.
+    yungas: { primary: '#e6dcc2', secondary: '#b5702c', accent: '#3d5c4a' },
   };
 
 /** Cultures with a civ of their own, as opposed to a mission side such as `inca_cusco`. */
@@ -263,6 +269,7 @@ export const ANDEAN_SPECS: Record<AndeanCulture, AndeanSpec> = {
   ayllus: { ...GENERAL_ANDEAN_SPEC, shoulderSash: true },
   // A plain tunic, the band and the rodela: the Inca army's padded helmet stays with the Inca side.
   aliados_andinos: { ...GENERAL_ANDEAN_SPEC, shoulderSash: true },
+  yungas: { ...GENERAL_ANDEAN_SPEC, shoulderSash: true },
   inca_cusco: {
     metal: null,
     helmet: false,

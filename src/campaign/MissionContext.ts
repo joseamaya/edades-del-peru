@@ -8,7 +8,7 @@ import type { PortraitId } from '../model/defs/commanders';
 import type { HeritageBuildingId } from '../model/defs/heritage';
 import type { SitePhasePlan } from '../model/defs/sitePhases';
 import type { Mission } from './Mission';
-import type { MissionDef, MissionPoint, TutorialAdvisor } from './types';
+import type { ActClosing, MissionDef, MissionPoint, TutorialAdvisor } from './types';
 
 /**
  * What a mission and its tutorial see of the running match. `Game` satisfies it structurally. The presentation
@@ -25,9 +25,9 @@ export interface MissionHud extends SimNotifier {
     id?: string,
   ): void;
   showDialogue(name: string, text: string, duration?: number, portrait?: PortraitId): void;
-  showActCard(kicker: string, title: string, text: string, image?: string): void;
+  showActCard(kicker: string, title: string, text: string, image?: string, closing?: ActClosing): void;
   /** Name a new act without stopping play. */
-  showActPlaque(kicker: string, title: string): void;
+  showActPlaque(kicker: string, title: string, closing?: ActClosing): void;
   isMissionCardOpen(): boolean;
   showBriefing(mis: MissionDef, onStart: () => void): void;
   playMissionIntro(mis: MissionDef, done: () => void): void;
@@ -89,6 +89,8 @@ export interface MissionContext extends SimWorld {
     canalShare?(): number;
     /** Metres to the nearest canal or acequia whose own gate is open. */
     canalDistance?(x: number, z: number): number;
+    /** The nearest point of that water. */
+    canalPoint?(x: number, z: number): { x: number; z: number } | null;
   };
   readonly introEnabled: boolean;
   isCinematicActive(): boolean;
