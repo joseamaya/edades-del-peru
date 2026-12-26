@@ -108,6 +108,9 @@ around the centre to provide for it and its visitors).
 An improving dwelling is rebuilt over its old rooms before the player's eyes (`homes.builders`, `HomeWorks`), as in
 Caral. The superposed quarters of the Wacheqsa are documented; the household at work and the patio's works are not.
 
+Up to six neighbours leave the dwellings for the nearest river bank (`homes.rivers`) or workshop and wear the ground
+of the riverside quarter (`CityDef.streets`). Presentation only, never by an altar.
+
 Families per dwelling, quantities, times, group sizes, renown and the pottery's and corral's plans are the game's.
 The visitors on the road are the group the panel counts, with a llama for every three or so.
 

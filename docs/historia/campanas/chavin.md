@@ -84,6 +84,7 @@
 | Que en los cuartos de piedra vivieran artesanos | Probable para el autor (Mesía Montenegro 2023, p. 77) | No se afirma. |
 | Cuartos nuevos encima del barrio más antiguo; cuartos y callejones limpiados, rellenados con piedras y cubiertos por una plataforma | Documentado en el Wacheqsa (Mesía Montenegro 2023, pp. 60 y 77) | Al mejorar, la casa se entierra y la nueva sube encima. |
 | Que la rehaga la misma familia, en segundos y con dos personas a la vista; que el cuarto de piedra pase a conjunto con patio en su sitio | Inventado para el juego: los patios se excavaron en La Banda, ocupada pocos años (Rosenfeld 2023, p. 93) | La obra que se ve al mejorar cada casa, sin ningún rito. |
+| Vecinos que salen de sus casas por agua al río o al taller, y sendas que se gastan a su paso | Documentados las viviendas, los callejones y el taller junto a un patio; de dónde traían el agua, quiénes iban, cuántos y el mate en que la cargan son del juego | Figuras de ambiente, sin rito alguno. |
 | Cuartos alrededor de un patio de piedra en La Banda | Documentado (Rosenfeld 2023) | Tercer nivel, «Conjunto con patio», con tres familias (cifra del juego). |
 | Basural con restos de comidas suprafamiliares: más de la mitad de la vajilla son cuencos | Documentado (Mesía Montenegro 2023); que fueran banquetes es la lectura de su autor | Banquete para cada grupo: comida, cuencos y llamas. |
 | Paso de la caza del venado a la cría de llamas | Documentado (Miller y Burger 1995; Burger 2019) | Caza al inicio y corral después. No se ha excavado un corral. |

@@ -119,6 +119,14 @@ function chavinWorkTurn(materials: { stone?: number; wood?: number }) {
 const CHAVIN_RIVERSIDE = { dx: chavinLength(112), dz: chavinLength(72) } as const;
 /** Metres from a river's course that its water serves. */
 const CHAVIN_BANK = 44;
+const CHAVIN_WACHEQSA = [0.28, 0.38, 0.48, 0.58, 0.68].map((x) => ({
+  dx: x * CHAVIN_MAP_SIZE,
+  dz: CHAVIN_RIVER_Z * CHAVIN_MAP_SIZE,
+}));
+const CHAVIN_MOSNA = [0.3, 0.4, 0.5, 0.6].map((z) => ({
+  dx: CHAVIN_MOSNA_X * CHAVIN_MAP_SIZE,
+  dz: z * CHAVIN_MAP_SIZE,
+}));
 
 const CHAVIN_CITY_GOODS = { cuencos: 3, llamas: 2 } as const;
 const CHAVIN_OFFERING = { adornos: 3 } as const;
@@ -165,15 +173,10 @@ const CHAVIN_CITY: CityDef = {
     builders: CHAVIN_PEOPLE,
     // No `waterReach`: the canal only drains the terrace. That it also brought drinking water is a hypothesis, so
     // the families drink from the Wacheqsa and the Mosna.
-    springs: [
-      ...[0.28, 0.38, 0.48, 0.58, 0.68].map((x) => ({
-        at: { dx: x * CHAVIN_MAP_SIZE, dz: CHAVIN_RIVER_Z * CHAVIN_MAP_SIZE },
-        radius: CHAVIN_BANK,
-      })),
-      ...[0.3, 0.4, 0.5, 0.6].map((z) => ({
-        at: { dx: CHAVIN_MOSNA_X * CHAVIN_MAP_SIZE, dz: z * CHAVIN_MAP_SIZE },
-        radius: CHAVIN_BANK,
-      })),
+    springs: [...CHAVIN_WACHEQSA, ...CHAVIN_MOSNA].map((at) => ({ at, radius: CHAVIN_BANK })),
+    rivers: [
+      { path: CHAVIN_WACHEQSA, bank: 3 },
+      { path: CHAVIN_MOSNA, bank: 6.5 },
     ],
     workshopReach: 34,
     every: 40,
@@ -201,6 +204,21 @@ const CHAVIN_CITY: CityDef = {
   ],
   growth: { min: 60, every: 50, maxWorkers: 16 },
   decline: { below: 30, every: 45, minWorkers: 6 },
+  // Alleys ran between the rooms of the Wacheqsa (Mesía Montenegro 2023) and a workshop opened off La Banda's patio
+  // (Rosenfeld 2023); who went where, and how many, is the game's. The ground that wears is the riverside quarter's.
+  streets: {
+    title: 'Vecinos de Chavín',
+    detail: 'Van por agua al río o al taller',
+    people: CHAVIN_PEOPLE,
+    familiesEach: 3.3,
+    max: 6,
+    ground: {
+      x: CHAVIN_RIVERSIDE.dx / CHAVIN_MAP_SIZE,
+      z: (CHAVIN_RIVERSIDE.dz - 3) / CHAVIN_MAP_SIZE,
+      rx: 46 / CHAVIN_MAP_SIZE,
+      rz: 24 / CHAVIN_MAP_SIZE,
+    },
+  },
   drains: 'a2_canal',
   closure: {
     from: 'a4_sismo',

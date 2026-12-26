@@ -13,6 +13,9 @@ export interface CityErrand {
 
 /** The families seen about the city: presentation only, off unless the mission asks for it. */
 export interface CityStreetsDef {
+  /** Who they are and where they go, for the tooltip. */
+  title: string;
+  detail: string;
   people: readonly RigVariant[];
   /** Families behind each figure out of doors, and the most figures at once. */
   familiesEach: number;
