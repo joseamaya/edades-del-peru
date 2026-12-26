@@ -144,6 +144,8 @@ The visitors on the road are the group the panel counts, with a llama for every 
 - Cinema intro with three beats: the confluence and terrace, the community and the rivers, the work
   ahead. Existing in-engine captures are reused.
 - Chapter cards: Act II, III and IV. Each takes leave of the act before it in one line that names its basis (`closing`).
+- Farewell: the mission won, the camera goes over the riverside dwellings, the bone and shell workshop, the Circular
+  Plaza and the temple before the epilogue (`farewell`, `FarewellTour`), counting what the player really raised.
 - Epilogue: the documented decline; the community remains.
 - Briefing, Codex, dossier and certainty table all state the chronology debate and the abstractions.
 

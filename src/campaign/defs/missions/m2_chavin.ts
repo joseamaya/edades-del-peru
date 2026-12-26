@@ -6,6 +6,7 @@ import { CITY_BUILDING_SCALE } from '../cityBuildingScale';
 import {
   CHAVIN_GALLERY,
   CHAVIN_MAP_SIZE,
+  CHAVIN_PLAZA_CIRCULAR,
   CHAVIN_TEMPLE_A,
   CHAVIN_TEMPLE_B,
   chavinKeepout,
@@ -279,6 +280,38 @@ export const m2Chavin: MissionDef = {
   period: HistoricalPeriod.EARLY_HORIZON,
   narrator: 'Voz de la comunidad',
   epilogueImage: 'media/chavin/intro-declive.webp',
+  farewell: [
+    {
+      pos: CHAVIN_RIVERSIDE,
+      raised: { kind: BuildingKind.HOUSE, radius: 48 },
+      zoom: 58,
+      seconds: 4,
+      title: 'Las casas del Wacheqsa',
+      text: 'Levantaste {count} casas junto al río. En este barrio, los cuartos de piedra se alzaron sobre las casas de barro y cañas, con callejones entre ellos.',
+    },
+    {
+      pos: CHAVIN_RIVERSIDE,
+      raised: { kind: BuildingKind.SMELTER, radius: 160 },
+      zoom: 40,
+      seconds: 4,
+      title: 'El taller de hueso y concha',
+      text: 'Aquí el hueso y la concha se volvieron cuentas y tubos. En La Banda se halló un taller así, con piezas a medio hacer.',
+    },
+    {
+      pos: { dx: CHAVIN_PLAZA_CIRCULAR.x, dz: CHAVIN_PLAZA_CIRCULAR.z },
+      zoom: 52,
+      seconds: 5,
+      title: 'La Plaza Circular',
+      text: 'Aquí sonaron los pututos. Veinte caracolas aparecieron en Chavín en 2001, pulidas por el uso.',
+    },
+    {
+      pos: { ref: 'site', dx: 0, dz: 0 },
+      zoom: 104,
+      seconds: 5,
+      title: 'El templo',
+      text: 'Lo levantaste por etapas y lo sostuviste cuando tembló la tierra. Casi tres mil años después, el Lanzón sigue dentro.',
+    },
+  ],
   introStyle: 'cinema',
   intro: [
     {
