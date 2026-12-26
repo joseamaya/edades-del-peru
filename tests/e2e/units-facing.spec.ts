@@ -55,7 +55,7 @@ test('units face their movement direction and stop in idle', async ({ page }) =>
       const f = new THREE.Vector3(0, 0, 1).applyQuaternion(q);
       return { x: f.x, z: f.z };
     };
-    for (const unit of [worker, soldier]) {
+    const walk = (unit: any): void => {
       for (const dir of dirs) {
         unit.clearOrders();
         unit.vel.set(0, 0, 0);
@@ -72,8 +72,9 @@ test('units face their movement direction and stop in idle', async ({ page }) =>
           state: unit.rig?.currentState ?? null,
         });
       }
-    }
-
+    };
+    walk(worker);
+    // Measured straight after the walk: a worker left idle for 5 s goes back to work by itself.
     worker.clearOrders();
     worker.vel.set(0, 0, 0);
     worker.pos.set(start.x, g.terrain.getHeight(start.x, start.z), start.z);
@@ -82,10 +83,12 @@ test('units face their movement direction and stop in idle', async ({ page }) =>
     const idleStart = { x: worker.pos.x, z: worker.pos.z };
     step(120);
     const drift = Math.hypot(worker.pos.x - idleStart.x, worker.pos.z - idleStart.z);
+    const idleState = (worker.rig?.currentState ?? null) as string | null;
+    walk(soldier);
     return {
       ok: true,
       out,
-      idle: { drift, state: worker.rig?.currentState ?? null },
+      idle: { drift, state: idleState },
     };
   });
   expect(result.ok, result.reason).toBe(true);

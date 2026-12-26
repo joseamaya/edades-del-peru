@@ -15,6 +15,11 @@ async function dismissBriefing(page: Page): Promise<void> {
   });
 }
 
+/** The title card holds the opening flight; it may already have closed by itself on a slow machine. */
+async function dismissTitleCard(page: Page): Promise<void> {
+  await page.evaluate(() => document.querySelector<HTMLElement>('.ed-mission-card')?.click());
+}
+
 function target(page: Page): Promise<{ x: number; z: number }> {
   return page.evaluate(() => (window as unknown as { game: any }).game.camera.getTarget());
 }
@@ -72,7 +77,8 @@ test('the campaign intro flies the camera from an overview to the authored openi
   const b = await base(page);
   expect(Math.hypot(start.x - b.x, start.z - b.z)).toBeGreaterThan(25); // starts away from the base
 
-  // real-time flight (~2.6 s); poll until it settles on the base
+  // real-time flight (~2.6 s) once the title card goes; poll until it settles on the base
+  await dismissTitleCard(page);
   const view = await waitForOpeningFrame(page);
   const end = await target(page);
   const focus = await openingFocus(page);
@@ -91,6 +97,7 @@ test('the authored opening frame keeps the Supe channel at 1600x900', async ({ p
   await boot(page, '/?play=1&mission=m1_caral&seed=777&fog=0&low=1');
   await page.locator('.ed-cine button.skip').click({ timeout: 30_000 });
   await dismissBriefing(page);
+  await dismissTitleCard(page);
   const view = await waitForOpeningFrame(page);
   expect(view.zoom).toBeCloseTo(CARAL_SITE_CAMERA.height, 0);
   expect(view.rect.x).toBeLessThan(8);
@@ -134,7 +141,7 @@ test('Moche waits for its title card, then flies over the known valley and settl
   });
   expect(known).toBe(true);
 
-  await card.click();
+  await dismissTitleCard(page);
   await page.waitForFunction(() => !(window as unknown as { game: any }).game.isCinematicActive(), null, {
     timeout: 15_000,
   });
