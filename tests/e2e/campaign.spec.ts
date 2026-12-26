@@ -258,6 +258,8 @@ test('the Caral mission closes with a narrative epilogue, not a quiz', async ({ 
     }
     return m.won;
   });
+  // The camera first goes over what the player raised (caral-farewell.spec.ts).
+  await page.locator('.ed-farewell').getByRole('button', { name: 'Saltar' }).click();
   const victory = page.locator('.ed-overlay', { hasText: 'VICTORIA' });
   await expect(victory).toBeVisible({ timeout: 15_000 });
   await expect(victory).toContainText('Epílogo');

@@ -20,13 +20,20 @@ env:
 
 jobs:
   # Sharded by test, not by file (`--fully-parallel`): in one job the suite outgrew its 40 minutes and the
-  # last specs (saves, settlement) never ran.
+  # last specs (saves, settlement) never ran. The playthroughs take minutes each and are neighbours in the list:
+  # they get shards of their own, or one shard would hold nearly all of them.
   slow:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        suite: [playtest, rest]
+        shard: [1, 2, 3]
+        include:
+          - suite: playtest
+            select: --grep campaign-playtest.spec
+          - suite: rest
+            select: --grep-invert campaign-playtest.spec
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -45,18 +52,18 @@ jobs:
       - name: Install Playwright chromium
         if: steps.playwright-cache.outputs.cache-hit != 'true'
         run: npx playwright install --with-deps chromium
-      - name: E2E slow specs (shard ${{ matrix.shard }}/4)
+      - name: E2E slow specs (${{ matrix.suite }} ${{ matrix.shard }}/3)
         timeout-minutes: 40
-        run: yarn test:e2e:slow --fully-parallel --shard=${{ matrix.shard }}/4 --reporter=list,json
+        run: yarn test:e2e:slow --fully-parallel ${{ matrix.select }} --shard=${{ matrix.shard }}/3 --reporter=list,json
         env:
-          PLAYWRIGHT_JSON_OUTPUT_NAME: nightly-report-${{ matrix.shard }}.json
+          PLAYWRIGHT_JSON_OUTPUT_NAME: nightly-report-${{ matrix.suite }}-${{ matrix.shard }}.json
       - name: Upload Playwright report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-report-slow-${{ matrix.shard }}
+          name: playwright-report-slow-${{ matrix.suite }}-${{ matrix.shard }}
           path: |
-            nightly-report-${{ matrix.shard }}.json
+            nightly-report-${{ matrix.suite }}-${{ matrix.shard }}.json
             playwright-report/
             test-results/
           retention-days: 7
@@ -83,7 +90,7 @@ jobs:
             const flaky = [];
             const unfinished = [];
             const files = fs.existsSync('reports') ? fs.readdirSync('reports', { recursive: true }) : [];
-            for (const shard of [1, 2, 3, 4]) {
+            for (const shard of ['playtest', 'rest'].flatMap((suite) => [1, 2, 3].map((n) => `${suite}-${n}`))) {
               const file = files.find((f) => f.endsWith(`nightly-report-${shard}.json`));
               // Playwright writes the report at the end: a shard cut by its time limit leaves none.
               if (!file) {
