@@ -87,6 +87,7 @@ Cheqo Wasi, Conchopata's D-shaped precinct, Cerro Baúl and the Tiahuanaco secto
   leave four pots in store for the houses and feasts. The leaders of the centres come to the capital's feasts
   (`CityDef.visitors` with `bond`): a group received adds 8 points everywhere.
 - `city` goals accept `provinces` and `sustain`: seconds in which every condition is met, kept if one falls short.
+- **Closings.** Acts I–III end in one line on what they leave, with its basis (`act.closing`), before the next is named.
 - No enemy is active on the map: Tiahuanaco is a neighbouring sphere, not an army.
 
 ## Agriculture, water and the drought

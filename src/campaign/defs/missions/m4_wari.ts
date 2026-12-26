@@ -1084,6 +1084,11 @@ export const m4Wari: MissionDef = {
         {
           type: 'act',
           kicker: 'Acto II · La capital',
+          closing: {
+            act: 'Acto I',
+            text: 'De los talleres de Conchopata salieron urnas enormes que se rompieron a propósito, como ofrenda.',
+            basis: 'Depósitos excavados en Conchopata (Ochatoma y Cabrera 2000)',
+          },
           title: 'El corazón de Wari',
           image: 'media/wari/intro-complejo.webp',
           text: 'Con excedente, Conchopata sostiene la obra de la capital. Wari crece por sectores: patios, galerías, recintos amurallados y cámaras funerarias. Reúne materiales en el depósito y empieza por Moraduchayuq.',
@@ -1208,6 +1213,11 @@ export const m4Wari: MissionDef = {
         {
           type: 'act',
           kicker: 'Acto III · La red',
+          closing: {
+            act: 'Acto II',
+            text: 'Bajo los patios de Moraduchayuq quedó un templo hundido: la capital se construyó sobre sí misma.',
+            basis: 'Excavaciones en la capital (Isbell, Brewster-Wray y Spickard 1991)',
+          },
           title: 'Los caminos del estado',
           image: 'media/wari/cine-camino.webp',
           text: 'La capital está en uso y el estado sale del valle. En cada centro mandan, probablemente, jefes de la tierra: siguen cerca mientras les lleguen las túnicas y las vasijas de Wari. Cada región se integró a su manera; no fue una conquista militar uniforme.',
@@ -1295,6 +1305,11 @@ export const m4Wari: MissionDef = {
         {
           type: 'act',
           kicker: 'Acto IV · Cerro Baúl',
+          closing: {
+            act: 'Acto III',
+            text: 'Una sola túnica podía llevar casi treinta kilómetros de hilo: quizá vestirla decía de quién se era aliado.',
+            basis: 'Hilo: Museo Metropolitano de Arte; que señalara una alianza es una interpretación',
+          },
           title: 'Dos sociedades en la frontera',
           image: 'media/wari/intro-frontera.webp',
           text: 'En la ruta hacia Moquegua, Wari levantó Cerro Baúl junto a colonias tiahuanaco. No hubo allí una guerra permanente documentada: toca convivir a la vista del otro y mantener la mesa unida a la capital.',

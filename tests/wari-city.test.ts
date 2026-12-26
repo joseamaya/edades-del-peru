@@ -4,7 +4,8 @@ import { START_BOND } from '../src/campaign/CityProvinces';
 import { MISSIONS } from '../src/campaign/defs/campaign';
 import { BuildingKind, UnitKind } from '../src/core/types';
 
-const DEF = MISSIONS.find((m) => m.id === 'm4_wari')!.city!;
+const WARI = MISSIONS.find((m) => m.id === 'm4_wari')!;
+const DEF = WARI.city!;
 const PROVINCES = DEF.provinces!;
 const at = (id: string) => {
   const p = PROVINCES.centres.find((c) => c.id === id)!.at as { dx: number; dz: number };
@@ -89,6 +90,17 @@ function world(
   };
   return { game, city, make, caravan, arrive, run, seat, toasts };
 }
+
+describe('Wari, what it leaves behind', () => {
+  it('takes leave of each act before the last in one line, with its basis', () => {
+    const acts = WARI.triggers.flatMap((t) => t.effects.flatMap((fx) => (fx.type === 'act' ? [fx] : [])));
+    expect(acts.map((fx) => fx.closing?.act)).toEqual(['Acto I', 'Acto II', 'Acto III']);
+    for (const { closing } of acts) {
+      expect(closing!.text.length, closing!.act).toBeLessThanOrEqual(115);
+      expect(closing!.basis, closing!.act).toBeTruthy();
+    }
+  });
+});
 
 describe('Wari, the city and its provincial centres', () => {
   it('sends an idle caravan with goods to the most distant centre and brings its produce home', () => {

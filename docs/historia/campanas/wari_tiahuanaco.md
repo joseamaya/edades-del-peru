@@ -65,6 +65,7 @@
 | Cántaros medianos para llevar líquidos | Interpretación de los excavadores («al parecer») | Ochatoma y Cabrera 2000 |
 | Vecinos que van de sus casas al canal o al taller, y sendas que se gastan a su paso | Abstracción jugable: quiénes iban, cuántos, por dónde y el cántaro liso son del juego. En la capital no van por agua, porque no se sabe dónde se tomaba; no hacen rito alguno | Este dossier |
 | Los vínculos que se enfrían, lo que pide y devuelve cada centro, las familias por casa y todos los tiempos | Abstracción jugable | Este dossier |
+| Frases que despiden los actos I, II y III, con su base | Urnas rotas a propósito, templo hundido bajo los patios e hilo de las túnicas: documentados. Que las urnas salieran de los talleres de Conchopata es lo que se deduce de un poblado alfarero; que una túnica señalara una alianza es interpretación. La redacción es del juego | Ochatoma y Cabrera 2000; Isbell, Brewster-Wray y Spickard 1991; Museo Metropolitano de Arte |
 | Los actos, la red, las caravanas y la frontera | Abstracción jugable sobre la competencia por influencia | Este dossier y `docs/design/wari-model-mission.md` |
 | Que Conchopata conozca desde el inicio sus campos, el camino y la capital, y no los centros provinciales | Abstracción jugable | Este dossier |
 
