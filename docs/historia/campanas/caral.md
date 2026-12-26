@@ -226,6 +226,7 @@ Estas afirmaciones deben presentarse como **interpretaciones**, no como hechos c
 | Frase de cierre del acto III: casi mil años, casas rehechas, pirámides cada vez más altas y ninguna guerra conocida | Documentados la duración, las remodelaciones y las plataformas superpuestas; no hay guerra atestiguada |
 | Nombres de personas                                                                 | No documentado; no se inventan    |
 | Que la gente de Áspero fundara Caral (la misión empieza en Áspero sin nada en el valle) | Suposición del juego; Áspero es coetáneo y ninguna fuente afirma que fundara Caral |
+| Recorrido final de la cámara por Áspero, las chacras, las casas y la Pirámide Mayor         | Cultivos, casas rehechas sobre sus cuartos y pirámide cubierta de piedra: documentados (Shady; ZAC). El recorrido y su redacción son del juego |
 | Terraza de Caral Alto vacía hasta el acto III                                       | Abstracción del juego (secuencia de juego, no cronología) |
 | Piedra de las canteras acarreada y guardada en el depósito comunal antes de la obra | Abstracción del juego; el acopio previo no está documentado |
 | Decisión de «Iniciar construcción» y turnos de obra que gastan materiales guardados | Abstracción del juego             |

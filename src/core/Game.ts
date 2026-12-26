@@ -3334,7 +3334,7 @@ export class Game {
     const running = this.runtime.update(dt, time);
     if (!this.headless) this.updateAudio();
     if (this.missionRings) {
-      const goals = (ALL_RINGS ? this.mission?.activeGoals() : this.mission?.ringGoals()) ?? [];
+      const goals = this.gameEnded ? [] : ((ALL_RINGS ? this.mission?.activeGoals() : this.mission?.ringGoals()) ?? []);
       this.missionRings.sync(goals);
       this.missionRings.pulse(time);
     }

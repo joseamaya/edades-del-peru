@@ -748,6 +748,21 @@ export type TriggerEffect =
    */
   | { type: 'truce'; owner?: number };
 
+/** One place of the farewell. With `raised`, it frames what the player built there and is skipped if nothing stands. */
+export interface FarewellStop {
+  pos: MissionPoint;
+  raised?: { kind: BuildingKind; radius: number };
+  zoom: number;
+  /** Seconds of the glide there. */
+  seconds: number;
+  title: string;
+  /** `{count}` is how many of `raised` stand. */
+  text: string;
+}
+
+/** A farewell stop on the ground: where the camera looks, with its words filled in. */
+export type FarewellShot = Pick<FarewellStop, 'zoom' | 'seconds' | 'title' | 'text'> & { x: number; z: number };
+
 export interface TriggerDef {
   id: string;
   condition: TriggerCond;
@@ -872,6 +887,8 @@ export interface MissionDef {
    * animated campaign maps. Missing, the intro uses the classic slide player.
    */
   introStyle?: 'cinema';
+  /** Places the camera goes over once the mission is won, before the epilogue. */
+  farewell?: FarewellStop[];
   /** Backdrop of the victory epilogue (public asset path). */
   epilogueImage?: string;
   /** Show the step-by-step guided tutorial at start (e.g. the Caral mission). */

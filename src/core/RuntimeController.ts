@@ -116,8 +116,16 @@ export class RuntimeController {
     if (this.game.gameEnded) return;
     this.game.gameEnded = true;
     const mis = this.game.mission?.def;
+    // The victory is safe before the farewell: closing the page during it loses nothing.
+    if (win && mis) this.game.hud.saveCampaignProgress(mis.id);
+    const shots = win ? (this.game.mission?.farewellShots() ?? []) : [];
+    if (shots.length) this.game.hud.playFarewell(shots, () => this.showEnding(win));
+    else this.showEnding(win);
+  }
+
+  private showEnding(win: boolean): void {
+    const mis = this.game.mission?.def;
     if (mis) {
-      if (win) this.game.hud.saveCampaignProgress(mis.id);
       this.game.hud.showVictory(win, mis.victory, this.game.mission?.lostTo ?? mis.defeat);
     } else {
       this.game.hud.showVictory(win);

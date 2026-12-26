@@ -61,7 +61,9 @@ import { publicAsset } from '../util/publicAsset';
 import type { CityWorkshopState } from '../campaign/City';
 import type { HomeBuiltNeed, HomeNeed, HomeProvider } from '../campaign/CityHomes';
 import { CITY_PANEL_CSS, CityPanel } from './CityPanel';
+import { FAREWELL_CSS, FarewellTour } from './FarewellTour';
 import type {
+  FarewellShot,
   MissionDef,
   ObjectiveDef,
   ObjectiveKind,
@@ -229,7 +231,7 @@ const BUILDABLE_KINDS: BuildingKind[] = [
   BuildingKind.WONDER,
 ];
 
-const CSS = /* css */ `${CITY_PANEL_CSS}
+const CSS = /* css */ `${CITY_PANEL_CSS}${FAREWELL_CSS}
   .ed-place-hint { position: absolute; top: 0; left: 0; z-index: 5; padding: 6px 9px; border-radius: 3px; background: rgba(10,9,7,.9); border: 1px solid rgba(232,195,106,.45); color: #eae2cc; font-size: 12px; line-height: 1.5; white-space: nowrap; pointer-events: none; }
   .ed-place-hint .ok { color: var(--green); }
   .ed-place-hint .no { color: var(--gold); }
@@ -669,6 +671,7 @@ const CSS = /* css */ `${CITY_PANEL_CSS}
   #ui-root.menu-open #ed-minimap-wrap,
   #ui-root.menu-open #ed-right-column,
   #ui-root.menu-open #ed-fps { display: none; }
+  #ui-root.farewell > :not(.ed-farewell) { visibility: hidden !important; }
   .ed-keys { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; font-size: 13px; color: var(--text-dim); text-align: left; }
   .ed-keys b { color: var(--gold); font-weight: 700; }
 
@@ -1042,6 +1045,7 @@ export class HUD {
   }
 
   dispose(): void {
+    this.farewell?.dispose();
     this.commandBarObserver.disconnect();
     this.objectivesObserver.disconnect();
     window.removeEventListener('resize', this.onMinimapResize);
@@ -2206,6 +2210,7 @@ export class HUD {
 
   /** True if a modal menu is open (other than the pause panel). */
   hasBlockingOverlay(): boolean {
+    if (this.farewell?.isOpen()) return true;
     if (this.isMissionCardOpen() || this.isObjectivesOpen()) return true;
     return [...this.root.querySelectorAll('.ed-overlay')].some(
       (o) => o.id !== 'ed-paused' && !o.classList.contains('hidden'),
@@ -2239,6 +2244,30 @@ export class HUD {
     }
     const el = document.elementFromPoint(x, y);
     return !!el && this.root.contains(el);
+  }
+
+  private farewell: FarewellTour | null = null;
+
+  /** Go over what the player raised, at the reader's pace whatever speed the match runs at, then `done`. */
+  playFarewell(shots: readonly FarewellShot[], done: () => void): void {
+    const { loop, camera, runtime, settings } = this.game;
+    const { speed } = loop;
+    const fog = settings.fogOfWar;
+    loop.setSpeed(1);
+    // There is nothing left to scout: the whole valley is seen clear.
+    if (fog) runtime.setFogOfWar(false);
+    this.clearOverlays();
+    this.setMenuOpen(true);
+    this.root.classList.add('farewell');
+    const fly = (shot: FarewellShot, seconds: number): void => camera.flyTo(shot.x, shot.z, shot.zoom, seconds, false);
+    this.farewell = new FarewellTour(this.root, shots, fly, () => {
+      this.farewell = null;
+      loop.setSpeed(speed);
+      if (fog) runtime.setFogOfWar(true);
+      this.root.classList.remove('farewell');
+      this.setMenuOpen(false);
+      done();
+    });
   }
 
   showVictory(victory: boolean, winText?: string, loseText?: string): void {

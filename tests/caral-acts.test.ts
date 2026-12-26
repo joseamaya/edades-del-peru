@@ -726,4 +726,18 @@ describe('Caral model mission', () => {
     reloaded.applySave(mission.toSave());
     expect(reloaded.callableAt('caral_pyramid_mayor')[0]?.ready).toBe(true);
   });
+
+  it('says goodbye over what the player raised, and skips what no longer stands', () => {
+    const game = stubGame();
+    const mission = new Mission(game, CARAL, () => {});
+    game.mission = mission;
+    const places = () => mission.farewellShots().map((shot) => shot.title);
+    expect(places()).toEqual(['Áspero', 'La Pirámide Mayor']);
+    build(game, BuildingKind.HOUSE, 5);
+    build(game, BuildingKind.FARM, 2);
+    [...game.buildings.values()][0].dead = true;
+    [...game.buildings.values()][1].constructionComplete = false;
+    expect(places()).toEqual(['Áspero', 'Las chacras del valle', 'Las casas de Caral', 'La Pirámide Mayor']);
+    expect(mission.farewellShots()[2]!.text).toContain('Levantaste 3 casas');
+  });
 });
