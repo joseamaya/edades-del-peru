@@ -204,6 +204,18 @@ const MOCHE_CITY: CityDef = {
     handsPace: 0.04,
     handsMax: 0.5,
   },
+  // Canals brought water among the compounds (Chapdelaine, in Swenson and Chiguala 2018) and the workshops are
+  // excavated; who went, how many, their paths and the jar are the game's. They never go to the huacas.
+  streets: {
+    title: 'Vecinos de la ciudad',
+    detail: 'Van por agua a la acequia o al taller',
+    people: MOCHE_PEOPLE,
+    familiesEach: 3.3,
+    max: 6,
+    vessel: 'jar',
+    // From the community's fields to the workshop quarter.
+    ground: { x: 0.48, z: 0.525, rx: 0.18, rz: 0.115 },
+  },
   foodPerFamily: 0.11,
   household: { good: 'ceramica', lasts: 420, after: 'a3_familias' },
   workshops: [

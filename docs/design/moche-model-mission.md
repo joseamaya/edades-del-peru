@@ -59,6 +59,8 @@ and only Moche uses it.
   Each level also raises the population limit. One that lacks what its level needs for 170 s falls back; the El Niño
   rain is shorter, so shutting the gate costs none.
   An improving dwelling is rebuilt over its old rooms before the player's eyes (`homes.builders`, `HomeWorks`).
+- **Neighbours.** Up to six figures go from the dwellings to the acequia, with a clay jar, or to a workshop, and wear
+  the ground (`streets`, `Neighbours`). With the gate shut nobody goes for water.
 - **Place.** The main canal waters the west edge of the residential sector and the workshops lie east of it; the
   city's acequia brings both together. A label beside the cursor says what a spot has while a dwelling is placed. A
   workshop works 4 % faster per family within 40 m, up to 50 %.

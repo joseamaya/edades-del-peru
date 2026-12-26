@@ -20,6 +20,8 @@ export interface CityStreetsDef {
   /** Families behind each figure out of doors, and the most figures at once. */
   familiesEach: number;
   max: number;
+  /** What they fetch water in: a gourd by default, a clay jar among potters. */
+  vessel?: 'water' | 'jar';
   /** The ground that wears under them, as fractions of the map. */
   ground: { x: number; z: number; rx: number; rz: number };
   /** Colour of the bare earth, sand by default. */

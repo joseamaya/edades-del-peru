@@ -14,7 +14,7 @@ const LOOKS: WorkerLoadLook[] = [
   { style: 'andean', cloth: [0xd8c8a0, 0xb02a2a, 0x2a2a2a] },
   { style: 'colonial' },
 ];
-const LOADS: WorkerLoad[] = ['food', 'fish', 'wood', 'stone', 'ore', 'water'];
+const LOADS: WorkerLoad[] = ['food', 'fish', 'wood', 'stone', 'ore', 'water', 'jar'];
 
 const box = (geometry: THREE.BufferGeometry): THREE.Box3 => {
   geometry.computeBoundingBox();
@@ -28,6 +28,7 @@ describe('worker loads', () => {
     expect(workerLoadFor('wood')).toBe('wood');
     expect(workerLoadFor('stone')).toBe('stone');
     expect(workerLoadFor('silver')).toBe('ore');
+    expect(workerLoadFor('jar')).toBe('jar');
     expect(workerLoadFor(undefined)).toBe('food');
     expect(loadInArms('food', 'walk_carry')).toBe(true);
     expect(loadInArms('fish', 'walk_carry')).toBe(true);
