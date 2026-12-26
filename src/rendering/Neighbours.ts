@@ -68,9 +68,9 @@ export class Neighbours {
     private readonly variants: readonly RigVariant[],
     patch: GroundPatch,
     readonly label: CrewLabel,
-    soil?: number,
+    private readonly look: { soil?: number; vessel?: 'water' | 'jar' } = {},
   ) {
-    this.ground = new WornGround(world.scene, patch, (x, z) => world.heightAt(x, z), world.fow, soil);
+    this.ground = new WornGround(world.scene, patch, (x, z) => world.heightAt(x, z), world.fow, look.soil);
     void Promise.all([loadModelAsset(HUMAN_BASE_ASSET_ID), rigLodReady()]).then(([asset]) => {
       this.ready = !!asset && !this.disposed;
     });
@@ -147,7 +147,7 @@ export class Neighbours {
     p.path = [inside, door, ...path];
     p.next = 1;
     p.state = 'out';
-    p.rig.setCarrying(errand.kind === 'water', undefined, 'water');
+    p.rig.setCarrying(errand.kind === 'water', undefined, this.look.vessel ?? 'water');
     p.rig.play(errand.kind === 'water' ? 'walk_carry' : 'walk', 0);
     this.place(p, inside, door);
   }
@@ -159,7 +159,7 @@ export class Neighbours {
     p.next = 0;
     p.state = 'back';
     const loaded = p.errand!.kind === 'water';
-    p.rig.setCarrying(loaded, undefined, 'water');
+    p.rig.setCarrying(loaded, undefined, this.look.vessel ?? 'water');
     p.rig.play(loaded ? 'walk_carry' : 'walk');
   }
 

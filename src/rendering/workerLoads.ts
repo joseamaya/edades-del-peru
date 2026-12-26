@@ -21,14 +21,15 @@ import type { RigClipState } from '../model/defs/modelAssets';
  * - Colonial and republican workers: a cabuya sack for stone, a hide capacho for ore (the bag of the
  *   colonial mines), the same firewood bundle and baskets.
  *
- * - Water: a bottle gourd (mate) in the arms; gourds were vessels long before pottery.
+ * - Water: a bottle gourd (mate) in the arms, for gourds were vessels long before pottery; a clay jar (`jar`)
+ *   among people who had it.
  *
  * Every load is one vertex-coloured geometry shared by all workers of a look (never disposed), so a worker
  * carrying anything costs one draw with the attire's own vertex-colour material.
  */
 
-/** The load a worker shows: the resource, with food split into field food and fish; `water` is the townspeople's. */
-export type WorkerLoad = 'food' | 'fish' | 'wood' | 'stone' | 'ore' | 'water';
+/** The load a worker shows: the resource, with food split into field food and fish; `water` and `jar` are the townspeople's. */
+export type WorkerLoad = 'food' | 'fish' | 'wood' | 'stone' | 'ore' | 'water' | 'jar';
 
 export type WorkerLoadStyle = 'caral' | 'andean' | 'colonial';
 
@@ -56,7 +57,8 @@ export function workerLoadFor(resource: string | null | undefined): WorkerLoad {
     case 'silver':
       return 'ore';
     case 'water':
-      return 'water';
+    case 'jar':
+      return resource;
     default:
       return 'food';
   }
@@ -64,7 +66,7 @@ export function workerLoadFor(resource: string | null | undefined): WorkerLoad {
 
 /** Baskets go into the arms for the carry walk; everything else stays on the back. */
 export function loadInArms(load: WorkerLoad, task: RigClipState): boolean {
-  return task === 'walk_carry' && (load === 'food' || load === 'fish' || load === 'water');
+  return task === 'walk_carry' && (load === 'food' || load === 'fish' || load === 'water' || load === 'jar');
 }
 
 // Carry-frame coordinates: the attachment sits on `spine_03`, 2 cm below it and 17 cm behind it (the
@@ -301,6 +303,25 @@ function mate(): Piece[] {
   ];
 }
 
+/** A plain water jar: a round red-clay body, a narrow neck and a flared rim. */
+function cantaro(): Piece[] {
+  const profile = [
+    [0, -0.04],
+    [0.08, -0.025],
+    [0.15, 0.05],
+    [0.16, 0.12],
+    [0.12, 0.19],
+    [0.055, 0.225],
+    [0.05, 0.27],
+    [0.075, 0.3],
+  ].map(([r, y]) => new THREE.Vector2(r, y));
+  const [clay, soot] = [col(0xa8623c), col(0x7c4630)];
+  return [
+    [new THREE.LatheGeometry(profile, 14), (p) => (p.y < 0.03 ? soot : clay)],
+    [new THREE.CircleGeometry(0.06, 10).rotateX(-Math.PI / 2).translate(0, 0.288, 0), col(0x2e1a12)],
+  ];
+}
+
 function transform(pieces: readonly Piece[], matrix: THREE.Matrix4): Piece[] {
   return pieces.map(([geometry, paint]) => [geometry.applyMatrix4(matrix), paint] as const);
 }
@@ -325,10 +346,10 @@ function buildLoad(look: WorkerLoadLook, load: WorkerLoad, pose: LoadPose): THRE
   const fibre = col(0xa88c5c);
   const cordC = cordColour(look);
   const pieces: Piece[] = [];
-  if (load === 'water') {
-    const gourd = mate();
-    if (pose === 'walk') return paintAndMerge(transform(gourd, armsMatrix()));
-    pieces.push(...transform(gourd, backMatrix()), ...backCords(pose, cordC, 0.01));
+  if (load === 'water' || load === 'jar') {
+    const vessel = load === 'jar' ? cantaro() : mate();
+    if (pose === 'walk') return paintAndMerge(transform(vessel, armsMatrix()));
+    pieces.push(...transform(vessel, backMatrix()), ...backCords(pose, cordC, 0.01));
     return paintAndMerge(pieces);
   }
   if (load === 'food' || load === 'fish') {
