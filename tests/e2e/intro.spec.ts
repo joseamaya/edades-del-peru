@@ -50,10 +50,11 @@ async function waitForOpeningFrame(page: Page): Promise<OpeningFrame> {
     (focus) => {
       const g = (window as unknown as { game: any }).game;
       const t = g.camera.getTarget();
-      return Math.hypot(t.x - focus.x, t.z - focus.z) < 1.5;
+      // The target gets there before the zoom does: measure once the flight is over.
+      return !g.camera.isFlying() && Math.hypot(t.x - focus.x, t.z - focus.z) < 1.5;
     },
     focus,
-    { timeout: 10_000 },
+    { timeout: 30_000 },
   );
   return page.evaluate(() => {
     const g = (window as unknown as { game: any }).game;
