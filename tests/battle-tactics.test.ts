@@ -208,6 +208,23 @@ describe('period tactics: play', { timeout: 60_000 }, () => {
     }
   });
 
+  it('goes after the army that moved on from the ground a pressing wave was sent to', () => {
+    // Regression: the host of Chimu stood in the empty valley, 22 m behind the army and out of its sight, and
+    // the goal of breaking it stayed open for good.
+    const g = boot('m6_chimu_inca');
+    clearPlayer(g);
+    const wave = fire(g, 't_valle');
+    const valley = { x: 138, z: 84 };
+    const toValley = (u: Unit) => Math.hypot(u.pos.x - valley.x, u.pos.z - valley.z);
+    step(g, 60);
+    expect(wave.every((u) => toValley(u) < 12)).toBe(true);
+    const prince = [...g.units.values()].find((u) => u.tag === 'tupac_yupanqui')!;
+    prince.pos.set(valley.x, prince.pos.y, valley.z - 22);
+    const hp = prince.hp;
+    step(g, 12);
+    expect(prince.hp).toBeLessThan(hp);
+  });
+
   it('keeps a broken wave broken through save and load', () => {
     const g = boot('m_lima_1821');
     clearPlayer(g);

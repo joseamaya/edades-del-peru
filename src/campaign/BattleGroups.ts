@@ -1,4 +1,4 @@
-import { OrderKind } from '../core/types';
+import { OrderKind, UnitKind } from '../core/types';
 import type { Unit } from '../entities/Unit';
 import { distance2D } from '../util/math';
 import { slotToWorld, type FormationSlot, type GroupTactic } from './waveFormation';
@@ -88,6 +88,11 @@ const ROUT_MIN = 4;
 const RALLY = 25;
 /** A pressing wave's man left without orders this far from the objective is sent on to it (metres). */
 const AT_GOAL = 6;
+/**
+ * A pressing wave's man who reaches the objective and finds the army gone on looks for it this far (metres):
+ * well past his own sight, or the wave would stand on the empty ground and its goal would never close.
+ */
+const SEEK = 45;
 
 /** Seconds the wave holds its fire beat before it charges (none for a squadron's charge). */
 function holdSeconds(t: GroupTactic): number {
@@ -244,14 +249,33 @@ export class BattleGroups {
     return false;
   }
 
-  /** A man whose foe fell or slipped away has no orders left: with no AI to give them, he marches on. */
+  /**
+   * A man whose foe fell or slipped away has no orders left: with no AI to give them, he marches on to the
+   * objective, and from there to the nearest fighting man still in reach.
+   */
   private press(b: WaveBodySave, alive: Unit[]): void {
     // Men still under a tactic (waiting on the halt line, firing) answer to their group.
     if (!b.goal || this.groups.some((g) => g.members.some((m) => b.ids.includes(m.id)))) return;
     for (const u of alive) {
-      if (u.orderQueue.length > 0 || distance2D(u.pos.x, u.pos.z, b.goal.x, b.goal.z) <= AT_GOAL) continue;
-      u.issueOrder({ kind: OrderKind.ATTACK_MOVE, target: { ...b.goal } });
+      if (u.orderQueue.length > 0) continue;
+      const there = distance2D(u.pos.x, u.pos.z, b.goal.x, b.goal.z) <= AT_GOAL;
+      const target = there ? this.nearestFighter(u, b.owner) : b.goal;
+      if (target) u.issueOrder({ kind: OrderKind.ATTACK_MOVE, target: { x: target.x, z: target.z } });
     }
+  }
+
+  private nearestFighter(u: Unit, owner: number): { x: number; z: number } | null {
+    let best: Unit | null = null;
+    let bestD = Infinity;
+    for (const e of this.host.enemiesNear(u.pos.x, u.pos.z, SEEK, owner)) {
+      if (e.dead || e.kind === UnitKind.WORKER) continue;
+      const d = distance2D(u.pos.x, u.pos.z, e.pos.x, e.pos.z);
+      if (d < bestD) {
+        bestD = d;
+        best = e;
+      }
+    }
+    return best && best.pos;
   }
 
   /** The wave breaks: its men leave any formed group and run for home, turning on no one. */
