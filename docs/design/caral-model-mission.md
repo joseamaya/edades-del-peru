@@ -398,6 +398,9 @@ Dialogue speaker labels must not say "Comandante" in this mission.
 - **Living valley**: cooking smoke behind dwellings, the sacred fire on the Pyramid Mayor and a blaze for
   the Act III offering, temporary fair tents once the city is in use, two allied hamlets up the valley,
   riparian deer and birds, pelicans off Áspero, surf on the shore and a flute line for the era.
+- **Leave of an act**: acts I to III end on one sentence about what they leave behind, with what it rests on in
+  small (`closing` of the `act` effect). It takes the plaque under the top bar before the next act is named; play
+  goes on and the narrator waits for it. Act IV already stops on its card, so act III's line opens that card.
 - **Sealing**: completing `a4_sellar` moves the site to the `sealed` phase, which puts the bare-plaster
   Mayor back, buries its summit under a stone mound (`sealed_summit`), retires the fair tents
   (`ArchPlacement.until`) and stops the summit fire and the cooking smoke: the abandonment is visible

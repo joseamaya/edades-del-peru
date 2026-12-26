@@ -602,6 +602,13 @@ export type TriggerCond =
    */
   | { type: 'enemy_in_area'; pos: MissionPoint; radius: number; owner?: 0 | 1; unitKinds?: UnitKind[] };
 
+/** What an act leaves behind, in one line, and what that line rests on. */
+export interface ActClosing {
+  act: string;
+  text: string;
+  basis: string;
+}
+
 export type TriggerEffect =
   | {
       type: 'wave';
@@ -694,9 +701,19 @@ export type TriggerEffect =
   /**
    * A new act of the mission. A plaque under the top bar names it, `speaker` (the narrator by default) tells
    * `text`, and play goes on. `pause` stops the mission clock behind a full-screen card painted with `image`: at
-   * most one per mission, for a jump of months or years or a change of the whole world.
+   * most one per mission, for a jump of months or years or a change of the whole world. `closing` takes leave of the
+   * act that ends, before the new one is named.
    */
-  | { type: 'act'; kicker: string; title: string; text: string; image?: string; speaker?: string; pause?: boolean }
+  | {
+      type: 'act';
+      kicker: string;
+      title: string;
+      text: string;
+      image?: string;
+      speaker?: string;
+      pause?: boolean;
+      closing?: ActClosing;
+    }
   /** Construction phase of the authored site's main monument. */
   | { type: 'site_phase'; phase: string }
   /** Clear (or force) the fog animation over an authored discovery. */
