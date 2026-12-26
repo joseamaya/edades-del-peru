@@ -1039,8 +1039,7 @@ export const m3MocheRecuay: MissionDef = {
           closing: {
             act: 'Acto I',
             text: 'Los canales llevaron el río al desierto, y de esos campos comió una ciudad.',
-            basis:
-              'Canales del valle (Billman); que la ciudad comiera de lo que otros sembraban se infiere (Chapdelaine)',
+            basis: 'Canales del valle (Billman); quién alimentaba la ciudad se infiere (Chapdelaine)',
           },
           title: 'Del barro al templo',
           image: 'media/moche/intro-huacas.webp',
