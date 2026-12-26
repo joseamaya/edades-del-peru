@@ -1432,14 +1432,14 @@ Match the cost of verification to the change (the full gate is in `AGENTS.md`):
 - **Visible change** — `yarn evidence` lists the captures the diff needs (HUD, rendering, models, campaign,
   art provenance) as a PR-ready block; attach the PNG to the PR, because `review/` is gitignored. Audio has
   no screenshot: name the HUD state that triggers it and what to listen for.
-- **CI** — the **fast** E2E project on `main` is **sharded 4×** (~5–7 min), and the PR `@smoke` subset
+- **CI** — the **fast** E2E project on `main` runs in **six shards** (~8–15 min), three of them for its longest specs, and the PR `@smoke` subset
   **sharded 2×**. The heavy specs (`ai`, `campaign-completable`, `campaign-playtest`, `caral-city`, `caral-scene`,
   `caral-worker`, `chavin-campaign`, `moche-campaign`, `wari-campaign`, `settlement`, `save`) run **nightly**
   (`test:e2e:slow`), in **six shards** by test, three of them for the playtests. A nightly failure opens or comments one `[nightly]` issue with the
   run, the failing specs and the shards that did not finish; the issue closes automatically on the next green run. The campaign playtests stay in the nightly
   for now; revisit moving `campaign-completable` to `main` once the nightly has been stable for a week.
 - **E2E parallelism**: 2 workers locally (`PW_WORKERS=n` overrides) and **1 per CI shard** — the software-WebGL
-  runners are CPU-bound and two workers starve them; sharding (4× full, 2× smoke) provides the parallelism.
+  runners are CPU-bound and two workers starve them; sharding (6× full, 2× smoke) provides the parallelism.
   If a change only touches one area, run that spec instead of the suite.
 
 ## Performance benchmarks
