@@ -164,6 +164,7 @@ const WARI_CITY: CityDef = {
     familiesEach: 3.3,
     max: 6,
     vessel: 'jar',
+    soil: 0xa88a58,
     ground: [
       { ...WARI_BASE, z: WARI_BASE.z + 0.01, rx: 0.12, rz: 0.115 },
       // The capital's quarters, west and south of the ceremonial core.
@@ -281,8 +282,9 @@ export const m4Wari: MissionDef = {
       text: 'Levantaste {count} casas. Aquí los cuartos viejos se enterraban con cuidado, y se volvía a construir encima.',
     },
     {
-      pos: world(WARI_CITY_ANCHOR),
-      zoom: 84,
+      // Between the ceremonial core and the quarter the player's dwellings stand in.
+      pos: world({ x: WARI_CITY_ANCHOR.x - 10, z: WARI_CITY_ANCHOR.z + 14 }),
+      zoom: 96,
       seconds: 5,
       title: 'La capital',
       text: 'Patio a patio creció una de las mayores ciudades de los Andes antiguos. Casi toda sigue bajo tierra.',
