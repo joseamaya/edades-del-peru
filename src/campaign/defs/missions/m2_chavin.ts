@@ -993,6 +993,11 @@ export const m2Chavin: MissionDef = {
         {
           type: 'act',
           kicker: 'Acto II · Generaciones después',
+          closing: {
+            act: 'Acto I',
+            text: 'El primer montículo quedó en pie entre dos ríos, y el templo creció a partir de él.',
+            basis: 'Etapas de construcción del centro (modelo de Kembel)',
+          },
           title: 'La expansión en U y el agua',
           image: 'media/chavin/intro-templo.webp',
           text: 'Han pasado generaciones. Familias del campo se mudan junto al montículo para servirlo, y el templo crece: plataformas en U, nuevas galerías y canales para el agua de lluvia.',
@@ -1087,6 +1092,11 @@ export const m2Chavin: MissionDef = {
         {
           type: 'act',
           kicker: 'Acto III · La piedra fina',
+          closing: {
+            act: 'Acto II',
+            text: 'Bajo el templo quedó una obra que casi nadie ve: canales de piedra que sacan la lluvia de la terraza.',
+            basis: 'Red de canales (Bustamante, Crousillat y Rick 2021)',
+          },
           title: 'Las plazas y las galerías',
           image: 'media/chavin/intro-nuevo.webp',
           text: 'Llegan las plazas y las grandes tallas. Su granito y su caliza vienen, probablemente, de fuentes más alejadas que la piedra de los muros. Acarrear esa piedra y abrir el interior del templo será la obra del acto.',
@@ -1203,6 +1213,11 @@ export const m2Chavin: MissionDef = {
         {
           type: 'act',
           kicker: 'Acto IV · El apogeo',
+          closing: {
+            act: 'Acto III',
+            text: 'En Chavín se comió en grande: junto al Wacheqsa quedaron cuencos rotos y huesos por montones.',
+            basis: 'Basural del Wacheqsa; que fueran banquetes es la lectura de Mesía Montenegro (2023)',
+          },
           title: 'El centro en uso',
           image: 'media/chavin/intro-declive.webp',
           text: 'Llegan visitantes de otras regiones con bienes de larga distancia; los pututos suenan en las reuniones y los especialistas rituales sostienen la vida ceremonial. Alrededor viven ya cientos de familias; en el juego, unas pocas las representan.',

@@ -72,6 +72,7 @@
 | Muros del lado oeste de los edificios A, B y C dañados, parchados y apuntalados hacia 500 a.C. | Documentado (Kembel; Rick) | Fachada oeste que pierde piedras, puntales y muros de apoyo del Acto IV. |
 | Que la causa fuera un gran sismo | Interpretación de los excavadores (Kembel y Rick 2004; Rick et al.) | El sismo del Acto IV. Hubo otros sismos y flujos en 776–986 d.C.; el deslizamiento del Wacheqsa es anterior al centro (Contreras y Keefer 2009) y el aluvión de 1945 es moderno: ninguno se usa. |
 | Réplica, galería y drenaje obstruidos, visitantes que se marchan, elección entre fachada y galería, tiempos y materiales | Inventado para el juego | Crisis del Acto IV; el diálogo lo dice. |
+| Frases que despiden cada acto | Etapas (modelo de Kembel), canales de drenaje (Bustamante, Crousillat y Rick 2021) y basural del Wacheqsa (Mesía Montenegro 2023); la redacción es del juego | Una línea con su base al cerrar los actos I, II y III. |
 | Declive | Documentado; causas debatidas | Fase `decline`; la comunidad permanece. No se afirma que el sismo causara el abandono. |
 | Números, turnos, obreros, fases y cantidades | Abstracción de juego | Se declaran en el diseño y en el Codex. |
 | Que la comunidad conozca desde el inicio sus casas, la orilla del Wacheqsa, la cantera local y la terraza | Abstracción de juego | Terreno visible al empezar (`start.explored`). |

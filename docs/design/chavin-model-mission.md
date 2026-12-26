@@ -143,7 +143,7 @@ The visitors on the road are the group the panel counts, with a llama for every 
   the terrace, back west for the store and the quarry, and east again.
 - Cinema intro with three beats: the confluence and terrace, the community and the rivers, the work
   ahead. Existing in-engine captures are reused.
-- Chapter cards: Act II, III and IV.
+- Chapter cards: Act II, III and IV. Each takes leave of the act before it in one line that names its basis (`closing`).
 - Epilogue: the documented decline; the community remains.
 - Briefing, Codex, dossier and certainty table all state the chronology debate and the abstractions.
 
