@@ -137,7 +137,7 @@ const CHAVIN_PATIO_GROUPS = 3;
 /** Groups received: the first, those before the great pilgrimage, and all of them by the apogee. */
 const CHAVIN_GROUPS = { first: 1, pilgrimage: 3, apogee: 5 } as const;
 
-const CHAVIN_PEOPLE = ['chavin_villager_m', 'chavin_villager_f'] as const;
+const CHAVIN_PEOPLE = ['chavin_worker_m', 'chavin_worker_f'] as const;
 const CHAVIN_CANE_HOUSE = { type: 'house_chavin_cane', scale: 1 } as const;
 
 /**
