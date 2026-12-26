@@ -17,6 +17,7 @@ const CELL = 1.4;
 const LIFT = 0.07;
 /** Half width (m) of the ground a passer-by treads. */
 const TREAD = 0.62;
+const SAND = 0xc9b48f;
 /** Seconds between two uploads of the texture. */
 const UPLOAD_EVERY = 0.8;
 
@@ -35,6 +36,7 @@ export class WornGround {
     private readonly patch: GroundPatch,
     heightAt: (x: number, z: number) => number,
     fow: FowUniforms,
+    soil = SAND,
   ) {
     this.cols = Math.ceil((patch.rx * 2) / TEXEL);
     this.rows = Math.ceil((patch.rz * 2) / TEXEL);
@@ -43,7 +45,7 @@ export class WornGround {
     this.texture.magFilter = this.texture.minFilter = THREE.LinearFilter;
     this.texture.unpackAlignment = 1;
     this.texture.needsUpdate = true;
-    this.mesh = new THREE.Mesh(this.sheet(heightAt), wornMaterial(this.texture, fow));
+    this.mesh = new THREE.Mesh(this.sheet(heightAt), wornMaterial(this.texture, fow, soil));
     this.mesh.name = 'worn_ground';
     this.mesh.receiveShadow = true;
     // Under the water of the acequias and whatever a disaster lays over the ground.
@@ -111,9 +113,9 @@ export class WornGround {
   }
 }
 
-function wornMaterial(texture: THREE.Texture, fow: FowUniforms): THREE.MeshStandardMaterial {
+function wornMaterial(texture: THREE.Texture, fow: FowUniforms, soil: number): THREE.MeshStandardMaterial {
   const material = new THREE.MeshStandardMaterial({
-    color: 0xc9b48f,
+    color: soil,
     roughness: 1,
     transparent: true,
     depthWrite: false,

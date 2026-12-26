@@ -312,6 +312,31 @@ describe('Chavín model mission', () => {
     }
   });
 
+  it('takes leave of each act before the last in one line, with its basis', () => {
+    const acts = CHAVIN.triggers.flatMap((t) => t.effects.flatMap((fx) => (fx.type === 'act' ? [fx] : [])));
+    expect(acts.map((fx) => fx.closing?.act)).toEqual(['Acto I', 'Acto II', 'Acto III']);
+    for (const { closing } of acts) {
+      expect(closing!.text.length, closing!.act).toBeLessThanOrEqual(115);
+      expect(closing!.basis, closing!.act).toBeTruthy();
+    }
+  });
+
+  it('goes over what the player raised in its farewell, and skips what is not there', () => {
+    const game = stubGame();
+    const mission = new Mission(game, CHAVIN, () => {});
+    const places = () => mission.farewellShots().map((shot) => shot.title);
+    expect(places()).toEqual(['La Plaza Circular', 'El templo']);
+    build(game, BuildingKind.HOUSE, 6);
+    build(game, BuildingKind.SMELTER, 1);
+    expect(places()).toEqual([
+      'Las casas del Wacheqsa',
+      'El taller de hueso y concha',
+      'La Plaza Circular',
+      'El templo',
+    ]);
+    expect(mission.farewellShots()[0]!.text).toContain('Levantaste 6 casas');
+  });
+
   it('restores the site phase from the fired triggers of a save', () => {
     const game = stubGame();
     const mission = new Mission(game, CHAVIN, () => {});

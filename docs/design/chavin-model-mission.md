@@ -98,12 +98,18 @@ around the centre to provide for it and its visitors).
 
 | Part           | Evidence                                                                                                                                                              | In the game                                                                                 |
 | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| Dwellings      | Wacheqsa: cane and mud on low stone footings, later the craftsmen's «Cuartos de piedra» (Mesía Montenegro 2023). La Banda: rooms about a stone patio (Rosenfeld 2023) | Three levels that improve near a river, with food, then bowls and a workshop near           |
+| Dwellings      | Wacheqsa: cane and mud; above that quarter, rooms of stone and mud with alleys (Mesía Montenegro 2023). La Banda: rooms about a stone patio (Rosenfeld 2023)           | Three levels that improve near a river, with food, then bowls and a workshop near           |
 | Llamas         | Bones turn from deer to llama (Miller and Burger 1995)                                                                                                                | Corral: a feast and the bone carvers take llamas                                            |
 | Bowls          | A midden of large meals with over half bowls (Mesía Montenegro 2023)                                                                                                  | Pottery: dwellings and feasts take bowls                                                    |
 | Bone and shell | La Banda's workshop: 152 worked bones (Rosenfeld 2023); unfinished Spondylus beads (Burger 2019)                                                                      | Workshop: takes llamas and the visitors' goods; its pieces are the offering                 |
 | Visitors       | Pilgrimage is an interpretation                                                                                                                                       | Groups with a countdown; received, they leave goods and the renown rises; ignored, it falls |
 | Drainage       | The canals drained the rain; supply is a hypothesis                                                                                                                   | The gate must stay open; the dwellings drink from the rivers                                |
+
+An improving dwelling is rebuilt over its old rooms before the player's eyes (`homes.builders`, `HomeWorks`), as in
+Caral. The superposed quarters of the Wacheqsa are documented; the household at work and the patio's works are not.
+
+Up to six neighbours leave the dwellings for the nearest river bank (`homes.rivers`) or workshop and wear the ground
+of the riverside quarter (`CityDef.streets`). Presentation only, never by an altar.
 
 Families per dwelling, quantities, times, group sizes, renown and the pottery's and corral's plans are the game's.
 The visitors on the road are the group the panel counts, with a llama for every three or so.
@@ -137,7 +143,9 @@ The visitors on the road are the group the panel counts, with a llama for every 
   the terrace, back west for the store and the quarry, and east again.
 - Cinema intro with three beats: the confluence and terrace, the community and the rivers, the work
   ahead. Existing in-engine captures are reused.
-- Chapter cards: Act II, III and IV.
+- Chapter cards: Act II, III and IV. Each takes leave of the act before it in one line that names its basis (`closing`).
+- Farewell: the mission won, the camera goes over the riverside dwellings, the bone and shell workshop, the Circular
+  Plaza and the temple before the epilogue (`farewell`, `FarewellTour`), counting what the player really raised.
 - Epilogue: the documented decline; the community remains.
 - Briefing, Codex, dossier and certainty table all state the chronology debate and the abstractions.
 

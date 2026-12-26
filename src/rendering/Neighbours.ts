@@ -56,7 +56,6 @@ export interface NeighboursWorld {
  * and home again, wearing the ground where they pass. Figures in the scene, never units: nothing depends on them.
  */
 export class Neighbours {
-  readonly label: CrewLabel = { title: 'Vecinos de Caral', detalle: 'Van por agua, al taller o al fuego' };
   readonly ground: WornGround;
   private people: Neighbour[] = [];
   private ready = false;
@@ -68,8 +67,10 @@ export class Neighbours {
     private readonly world: NeighboursWorld,
     private readonly variants: readonly RigVariant[],
     patch: GroundPatch,
+    readonly label: CrewLabel,
+    soil?: number,
   ) {
-    this.ground = new WornGround(world.scene, patch, (x, z) => world.heightAt(x, z), world.fow);
+    this.ground = new WornGround(world.scene, patch, (x, z) => world.heightAt(x, z), world.fow, soil);
     void Promise.all([loadModelAsset(HUMAN_BASE_ASSET_ID), rigLodReady()]).then(([asset]) => {
       this.ready = !!asset && !this.disposed;
     });

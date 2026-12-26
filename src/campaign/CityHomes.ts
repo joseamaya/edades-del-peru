@@ -1,7 +1,7 @@
 import { BuildingKind } from '../core/types';
 import type { Building } from '../entities/Building';
 import type { ModelSpec } from '../model/defs/units';
-import { distance2D } from '../util/math';
+import { distance2D, nearestOnPath } from '../util/math';
 import type { CityErrand } from './CityStreets';
 import type { MissionContext } from './MissionContext';
 import type { RigVariant } from '../model/defs/modelAssets';
@@ -37,6 +37,8 @@ export interface CityHomesDef {
   /** Metres to an open canal, and to a workshop, that count as near. Without the first, the canal gives no water. */
   waterReach?: number;
   workshopReach: number;
+  /** Rivers people fetch water from: their course, and metres from it to where somebody stoops at the bank. */
+  rivers?: readonly { path: readonly MissionPoint[]; bank: number }[];
   /** Metres to a sacred-fire altar, where some level asks for one. */
   fireReach?: number;
   /** Springs, wetlands and river banks that give water without the canal, drought or not. */
@@ -212,13 +214,31 @@ export class CityHomes {
     return false;
   }
 
-  /** Where the people of each inhabited dwelling go: the running canal, the nearest workshop and the nearest fire. */
+  /** Where the people of a dwelling go for water, and the water they stoop over. */
+  private waterFor(home: { x: number; z: number }): Pick<CityErrand, 'to' | 'face'> | null {
+    const canal = this.supply.running && this.nearCanal(home.x, home.z);
+    const face = canal && this.game.runtime.canalPoint?.(home.x, home.z);
+    if (face) return { to: before(face, home, CANAL_BANK), face };
+    if (!this.atSpring(home.x, home.z)) return null;
+    let best: Pick<CityErrand, 'to' | 'face'> | null = null;
+    let bestD = Infinity;
+    for (const { path, bank } of this.def.rivers ?? []) {
+      const course = path.map((p) => this.game.resolveMissionPoint(p));
+      const water = nearestOnPath(home.x, home.z, course);
+      const d = water ? distance2D(home.x, home.z, water.x, water.z) : Infinity;
+      if (!water || d >= bestD) continue;
+      best = { to: before(water, home, bank), face: water };
+      bestD = d;
+    }
+    return best;
+  }
+
+  /** Where the people of each inhabited dwelling go: the river or the running canal, the nearest workshop and the nearest fire. */
   errands(): CityErrand[][] {
     return this.lived().map((home) => {
       const errands: CityErrand[] = [];
-      const water =
-        this.supply.running && this.nearCanal(home.x, home.z) && this.game.runtime.canalPoint?.(home.x, home.z);
-      if (water) errands.push({ kind: 'water', home, to: before(water, home, CANAL_BANK), face: water });
+      const water = this.waterFor(home);
+      if (water) errands.push({ kind: 'water', home, ...water });
       const near = (kinds: readonly BuildingKind[], reach: number, kind: CityErrand['kind']) => {
         let best: Building | null = null;
         let bestD = reach;

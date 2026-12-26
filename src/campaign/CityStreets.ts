@@ -13,12 +13,17 @@ export interface CityErrand {
 
 /** The families seen about the city: presentation only, off unless the mission asks for it. */
 export interface CityStreetsDef {
+  /** Who they are and where they go, for the tooltip. */
+  title: string;
+  detail: string;
   people: readonly RigVariant[];
   /** Families behind each figure out of doors, and the most figures at once. */
   familiesEach: number;
   max: number;
   /** The ground that wears under them, as fractions of the map. */
   ground: { x: number; z: number; rx: number; rz: number };
+  /** Colour of the bare earth, sand by default. */
+  soil?: number;
 }
 
 export interface CityStreets {

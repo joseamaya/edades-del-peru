@@ -260,7 +260,14 @@ const CARAL_CITY: CityDef = {
   decline: { below: 30, every: 45, minWorkers: 6 },
   // Dwellings, workshops and hearths are documented; who went where, and how many, is the game's. The ground
   // that wears runs from the canal to the far side of the residential sector.
-  streets: { people: CARAL_PEOPLE, familiesEach: 3.3, max: 6, ground: caralGround(138, 141, 33, 42) },
+  streets: {
+    title: 'Vecinos de Caral',
+    detail: 'Van por agua, al taller o al fuego',
+    people: CARAL_PEOPLE,
+    familiesEach: 3.3,
+    max: 6,
+    ground: caralGround(138, 141, 33, 42),
+  },
   droughtDries: true,
   abandoned: true,
   words: {

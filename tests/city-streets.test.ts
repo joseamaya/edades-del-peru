@@ -57,8 +57,27 @@ describe('the people about the city', () => {
     game.dispose?.();
   });
 
-  it('are asked for by Caral alone, for now', () => {
-    expect(MISSIONS.filter((m) => m.city?.streets).map((m) => m.id)).toEqual(['m1_caral']);
+  it('go to the near bank of the river in Chavín, never to the drain', () => {
+    const game: any = headlessMission('m2_chavin');
+    const { city } = game.mission;
+    city.active = true;
+    game.canalOpen = true;
+    const home = game.spawnScriptedBuilding('house', 0, 140, 90);
+    city.update(1);
+    const errands = () =>
+      city
+        .streets()
+        .all()
+        .filter((e: CityErrand) => e.home.x === home.pos.x);
+    expect(errands()).toHaveLength(1);
+    expect(errands()[0]).toMatchObject({ kind: 'water', to: { x: 140, z: 67 }, face: { x: 140, z: 64 } });
+    game.dispose?.();
+  });
+
+  it('are asked for by Caral and Chavín, each under its own name', () => {
+    const drawn = MISSIONS.filter((m) => m.city?.streets);
+    expect(drawn.map((m) => m.id)).toEqual(['m1_caral', 'm2_chavin']);
+    expect(new Set(drawn.map((m) => m.city!.streets!.title)).size).toBe(2);
   });
 });
 
