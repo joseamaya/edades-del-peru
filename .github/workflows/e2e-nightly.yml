@@ -19,8 +19,14 @@ env:
   RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
 
 jobs:
+  # Sharded by test, not by file (`--fully-parallel`): in one job the suite outgrew its 40 minutes and the
+  # last specs (saves, settlement) never ran.
   slow:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -39,32 +45,52 @@ jobs:
       - name: Install Playwright chromium
         if: steps.playwright-cache.outputs.cache-hit != 'true'
         run: npx playwright install --with-deps chromium
-      - name: E2E slow specs
-        id: e2e
+      - name: E2E slow specs (shard ${{ matrix.shard }}/4)
         timeout-minutes: 40
-        run: yarn test:e2e:slow --reporter=list,json
+        run: yarn test:e2e:slow --fully-parallel --shard=${{ matrix.shard }}/4 --reporter=list,json
         env:
-          PLAYWRIGHT_JSON_OUTPUT_NAME: nightly-report.json
+          PLAYWRIGHT_JSON_OUTPUT_NAME: nightly-report-${{ matrix.shard }}.json
       - name: Upload Playwright report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-report-slow
+          name: playwright-report-slow-${{ matrix.shard }}
           path: |
-            nightly-report.json
+            nightly-report-${{ matrix.shard }}.json
             playwright-report/
             test-results/
           retention-days: 7
+
+  # One issue for the whole night, whatever shards failed.
+  track:
+    needs: slow
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download the shard reports
+        if: ${{ needs.slow.result == 'failure' }}
+        uses: actions/download-artifact@v4
+        with:
+          pattern: playwright-report-slow-*
+          path: reports
       - name: Track nightly failure
-        if: ${{ failure() && steps.e2e.outcome == 'failure' && github.ref == 'refs/heads/main' }}
+        if: ${{ !cancelled() && needs.slow.result == 'failure' }}
         uses: actions/github-script@v7
         with:
           script: |
             const fs = require('fs');
             const failed = [];
             const flaky = [];
-            try {
-              const report = JSON.parse(fs.readFileSync('nightly-report.json', 'utf8'));
+            const unfinished = [];
+            const files = fs.existsSync('reports') ? fs.readdirSync('reports', { recursive: true }) : [];
+            for (const shard of [1, 2, 3, 4]) {
+              const file = files.find((f) => f.endsWith(`nightly-report-${shard}.json`));
+              // Playwright writes the report at the end: a shard cut by its time limit leaves none.
+              if (!file) {
+                unfinished.push(shard);
+                continue;
+              }
+              const report = JSON.parse(fs.readFileSync(`reports/${file}`, 'utf8'));
               const walk = (suite) => {
                 for (const spec of suite.specs ?? []) {
                   const label = `${spec.file}: ${spec.title}`;
@@ -74,18 +100,17 @@ jobs:
                 for (const child of suite.suites ?? []) walk(child);
               };
               for (const suite of report.suites ?? []) walk(suite);
-            } catch (error) {
-              core.warning(`Could not read nightly-report.json: ${error.message}`);
             }
             const today = new Date().toISOString().slice(0, 10);
             const body = [
               `The nightly E2E suite failed on \`${context.ref}\` (${today}).`,
               '',
               `**Run:** ${process.env.RUN_URL}`,
+              unfinished.length ? `**Shards that did not finish:** ${unfinished.join(', ')}` : '',
               failed.length ? `**Failed tests:**\n${failed.map((t) => `- \`${t}\``).join('\n')}` : '',
               flaky.length ? `**Flaky tests (passed on retry):**\n${flaky.map((t) => `- \`${t}\``).join('\n')}` : '',
               '',
-              'The Playwright report is attached to the run (`playwright-report-slow` artifact, kept for 7 days).',
+              'The Playwright report is attached to the run (`playwright-report-slow-*` artifacts, kept for 7 days).',
               '',
               'Refs #342. This issue closes automatically when the suite is green again.',
             ]
@@ -112,7 +137,7 @@ jobs:
               });
             }
       - name: Close nightly issue on green
-        if: ${{ !cancelled() && github.ref == 'refs/heads/main' && steps.e2e.outcome == 'success' }}
+        if: ${{ needs.slow.result == 'success' }}
         uses: actions/github-script@v7
         with:
           script: |
