@@ -198,6 +198,8 @@ test('m3 dwellings improve by their place, and the city goes on after the victor
     const near = g.spawnScriptedBuilding('house', 0, 143, 160);
     const far = g.spawnScriptedBuilding('house', 0, 164, 160);
     for (let i = 0; i < 45 * 4; i++) m.city.update(0.25);
+    // The compound goes up before the eyes: let its works end.
+    for (let i = 0; i < 200; i++) g.homeWorks?.update(0.1);
     const look = (b: any) => {
       const names: string[] = [];
       b.view.group.traverse((o: any) => names.push(o.name));

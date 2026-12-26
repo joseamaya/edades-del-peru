@@ -161,6 +161,8 @@ const MOCHE_HOME_GROUND = [
   { at: { x: 0.52, z: 0.62 }, radius: 40 },
 ] as const;
 
+/** The townspeople, as figures: whoever rebuilds a house, walks the streets or leaves the valley. */
+const MOCHE_PEOPLE = ['moche_worker_m', 'moche_worker_f'] as const;
 const MOCHE_QUINCHA = { type: 'house_moche_quincha', scale: 1 } as const;
 
 /** The living city (`City`): what its families use, what its workshops make and what its road brings back. */
@@ -189,6 +191,9 @@ const MOCHE_CITY: CityDef = {
         model: { type: 'house_moche_fine', scale: 1 },
       },
     ],
+    // Floors were covered with fill and laid again on top (Uceda 2010); that a cane house becomes an adobe
+    // compound on its own spot, in seconds, is the game's.
+    builders: MOCHE_PEOPLE,
     // The main canal waters the west edge of the residential sector and the workshops lie east of it: the city's
     // own acequia is what lets one place have both.
     waterReach: 18,
@@ -198,6 +203,18 @@ const MOCHE_CITY: CityDef = {
     patience: 170,
     handsPace: 0.04,
     handsMax: 0.5,
+  },
+  // Canals brought water among the compounds (Chapdelaine, in Swenson and Chiguala 2018) and the workshops are
+  // excavated; who went, how many, their paths and the jar are the game's. They never go to the huacas.
+  streets: {
+    title: 'Vecinos de la ciudad',
+    detail: 'Van por agua a la acequia o al taller',
+    people: MOCHE_PEOPLE,
+    familiesEach: 3.3,
+    max: 6,
+    vessel: 'jar',
+    // From the community's fields to the workshop quarter.
+    ground: { x: 0.48, z: 0.525, rx: 0.18, rz: 0.115 },
   },
   foodPerFamily: 0.11,
   household: { good: 'ceramica', lasts: 420, after: 'a3_familias' },
@@ -232,7 +249,7 @@ const MOCHE_CITY: CityDef = {
     every: 18,
     collapse: 60,
     // South, out of the valley by the coast.
-    leavers: { people: ['moche_villager_m', 'moche_villager_f'], to: objectiveAt({ x: 0.5, z: 0.95 }) },
+    leavers: { people: MOCHE_PEOPLE, to: objectiveAt({ x: 0.5, z: 0.95 }) },
     defeat:
       'Las casas han quedado vacías: sin comida ni agua, las familias buscaron otro lugar donde vivir. En la historia, la ciudad de las huacas siguió en pie después de las grandes lluvias.',
   },
@@ -272,6 +289,38 @@ export const m3MocheRecuay: MissionDef = {
   tutorial: true,
   modelMission: true,
   narrator: 'Voz de los valles moche',
+  farewell: [
+    {
+      pos: objectiveAt(MOCHE_HOUSE_ZONE),
+      raised: { kind: BuildingKind.HOUSE, radius: 60 },
+      zoom: 60,
+      seconds: 4,
+      title: 'Las casas de la ciudad',
+      text: 'Levantaste {count} casas. Bajo las de esta ciudad quedaron otras: piso sobre piso, durante siglos.',
+    },
+    {
+      pos: objectiveAt(MOCHE_HOUSE_ZONE),
+      raised: { kind: BuildingKind.SMELTER, radius: 160 },
+      zoom: 48,
+      seconds: 4,
+      title: 'Los talleres',
+      text: 'Aquí trabajaron el barro, el hilo y el metal. En la ciudad se hallaron moldes, martillos de piedra y restos de cobre.',
+    },
+    {
+      pos: { dx: MOCHE_LUNA_WORKS.x + mocheLength(12), dz: MOCHE_LUNA_WORKS.z },
+      zoom: 78,
+      seconds: 5,
+      title: 'La Huaca de la Luna',
+      text: 'El relleno que cerró los templos viejos guardó también sus muros pintados.',
+    },
+    {
+      pos: { dx: MOCHE_HUACA_SOL_ANCHOR.x, dz: MOCHE_HUACA_SOL_ANCHOR.z },
+      zoom: 96,
+      seconds: 5,
+      title: 'La Huaca del Sol',
+      text: 'La coronaste con la ciudad en pie. Siglos después desviaron el río para buscar oro, y se perdió la mayor parte.',
+    },
+  ],
   introStyle: 'cinema',
   intro: [
     {
@@ -987,6 +1036,11 @@ export const m3MocheRecuay: MissionDef = {
         {
           type: 'act',
           kicker: 'Acto II · Los constructores de adobe',
+          closing: {
+            act: 'Acto I',
+            text: 'Los canales llevaron el río al desierto, y de esos campos comió una ciudad.',
+            basis: 'Canales del valle (Billman); quién alimentaba la ciudad se infiere (Chapdelaine)',
+          },
           title: 'Del barro al templo',
           image: 'media/moche/intro-huacas.webp',
           text: 'La ciudad despierta: desde ahora sus familias comen, beben y esperan de ti. Si viven bien, llegan más manos. Las huacas se levantan con adobes secados al sol, muchos con marcas que suelen leerse como la señal de cada grupo de trabajo.',
@@ -1204,6 +1258,11 @@ export const m3MocheRecuay: MissionDef = {
         {
           type: 'act',
           kicker: 'Acto III · La ciudad de las huacas',
+          closing: {
+            act: 'Acto II',
+            text: 'En la Luna, un templo no se derribaba: se rellenaba de adobes y el siguiente se alzaba encima.',
+            basis: 'Cinco edificios sucesivos (Uceda 2010); el Templo Nuevo, en cambio, se levantó al este',
+          },
           title: 'La ciudad entre las huacas',
           image: 'media/moche/cine-plaza.webp',
           text: 'Entre las huacas crecen los conjuntos, los talleres y las calles. Los talleres trabajan solos mientras tengan materiales. En el valle hay poco mineral; el resto está en la sierra: abre pronto la ruta.',
@@ -1411,6 +1470,11 @@ export const m3MocheRecuay: MissionDef = {
         {
           type: 'act',
           kicker: 'Acto IV · La ruta de la sierra',
+          closing: {
+            act: 'Acto III',
+            text: 'Muchas marcas distintas quedaron en los adobes: quizá, la señal de cada grupo que los hizo.',
+            basis: 'Adobes de las dos huacas (Hastings y Moseley 1975); lo que significan se debate',
+          },
           title: 'El apogeo y la frontera',
           image: 'media/moche/intro-sierra.webp',
           text: 'Moche y Recuay fueron vecinos que comerciaron y también combatieron, más al sur, en Santa y Nepeña: el mapa acerca aquella frontera. La riqueza de la ciudad ha llamado a una hueste. Reúne a tus guerreros en el puesto.',

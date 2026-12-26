@@ -57,8 +57,48 @@ describe('the people about the city', () => {
     game.dispose?.();
   });
 
-  it('are asked for by Caral alone, for now', () => {
-    expect(MISSIONS.filter((m) => m.city?.streets).map((m) => m.id)).toEqual(['m1_caral']);
+  it('go to the near bank of the river in Chavín, never to the drain', () => {
+    const game: any = headlessMission('m2_chavin');
+    const { city } = game.mission;
+    city.active = true;
+    game.canalOpen = true;
+    const home = game.spawnScriptedBuilding('house', 0, 140, 90);
+    city.update(1);
+    const errands = () =>
+      city
+        .streets()
+        .all()
+        .filter((e: CityErrand) => e.home.x === home.pos.x);
+    expect(errands()).toHaveLength(1);
+    expect(errands()[0]).toMatchObject({ kind: 'water', to: { x: 140, z: 67 }, face: { x: 140, z: 64 } });
+    game.dispose?.();
+  });
+
+  it('go to the acequia in Moche, and stay away from it while the gate is shut', () => {
+    const game: any = headlessMission('m3_moche_recuay');
+    const { city } = game.mission;
+    city.active = true;
+    game.canalOpen = true;
+    const home = game.spawnScriptedBuilding('house', 0, 143, 160);
+    game.spawnScriptedBuilding('smelter', 0, 172, 172);
+    city.update(1);
+    const kinds = () =>
+      city
+        .streets()
+        .all()
+        .filter((e: CityErrand) => e.home.x === home.pos.x)
+        .map((e: CityErrand) => e.kind);
+    expect(kinds()).toEqual(['water', 'workshop']);
+    game.canalOpen = false;
+    city.update(1);
+    expect(kinds()).toEqual(['workshop']);
+    game.dispose?.();
+  });
+
+  it('are asked for by Caral, Chavín and Moche, each under its own name', () => {
+    const drawn = MISSIONS.filter((m) => m.city?.streets);
+    expect(drawn.map((m) => m.id)).toEqual(['m1_caral', 'm2_chavin', 'm3_moche_recuay']);
+    expect(new Set(drawn.map((m) => m.city!.streets!.title)).size).toBe(3);
   });
 });
 

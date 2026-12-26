@@ -147,6 +147,29 @@ function until(mission: Mission, id: string, state: string, cap = 60): void {
   expect(mission.getObjectiveState(id), id).toBe(state);
 }
 
+describe('Moche, what it leaves behind', () => {
+  it('takes leave of each act before the last in one line, with its basis', () => {
+    const acts = MOCHE.triggers.flatMap((t) => t.effects.flatMap((fx) => (fx.type === 'act' ? [fx] : [])));
+    expect(acts.map((fx) => fx.closing?.act)).toEqual(['Acto I', 'Acto II', 'Acto III']);
+    for (const { closing } of acts) {
+      expect(closing!.text.length, closing!.act).toBeLessThanOrEqual(115);
+      expect(closing!.basis, closing!.act).toBeTruthy();
+    }
+  });
+});
+
+it('goes over what the player raised in its farewell, and skips what is not there', () => {
+  const game = stubGame();
+  const mission = new Mission(game, MOCHE, () => {});
+  const places = () => mission.farewellShots().map((shot) => shot.title);
+  expect(places()).toEqual(['La Huaca de la Luna', 'La Huaca del Sol']);
+  [BuildingKind.HOUSE, BuildingKind.HOUSE, BuildingKind.SMELTER].forEach((kind, i) =>
+    game.buildings.set(900 + i, { id: 900 + i, owner: 0, kind, constructionComplete: true, pos: { x: 0, z: 0 } }),
+  );
+  expect(places()).toEqual(['Las casas de la ciudad', 'Los talleres', 'La Huaca de la Luna', 'La Huaca del Sol']);
+  expect(mission.farewellShots()[0]!.text).toContain('Levantaste 2 casas');
+});
+
 describe('Moche, the living city', () => {
   /** Act I done the community's way, with a stocked store. */
   function wakeCity(game: any, mission: Mission): void {
