@@ -38,6 +38,9 @@
 | Nombres de gobernantes wari o tiahuanaco | No se conocen; no se inventan | Silencio de las fuentes |
 | Conchopata: producción alfarera, patios y precinto ceremonial en D | Documentado | Ochatoma y Cabrera 2002 |
 | Nombres al señalar las construcciones del lugar (taller y patio de quema de Conchopata, andenes, cuartos, muros pintados) | Producción alfarera y recintos documentados; lugar de cada pieza, forma del patio y pinturas son del juego | Ochatoma y Cabrera 2002; este dossier |
+| En Conchopata los cuartos, patios y entradas se renovaban demoliendo y reconstruyendo, y las estructuras viejas se enterraban con cuidado | Documentado; que ese entierro fuera también ritual es lectura de los autores, y el juego no lo muestra | Tschauner e Isbell 2012 |
+| Hasta tres pisos de ocupación en un taller de alfareros de Conchopata | Documentado | Ochatoma y Cabrera 2000 |
+| Que una misma familia rehaga su cuarto como casa con patio y luego como grupo de patio, en segundos y a la vista | Abstracción jugable; sin rito alguno | Este dossier |
 | Grupo de patio: patio cuadrado con cuartos largos alrededor, muros altos enlucidos, a menudo de varios pisos | Documentado; techos inferidos | Isbell, Brewster-Wray y Spickard 1991; McEwan |
 | Tamaño del recinto, las viviendas, el depósito, los talleres y los centros administrativos que levanta el jugador | Abstracción jugable: el recinto, a 1,5 veces su talla común, y los demás algo mayores, para que se lean desde la cámara; no reproduce medidas excavadas (la cervecería de Cerro Baúl era mucho mayor) | Este dossier |
 | Almacenamiento estatal a gran escala | No documentado; las filas de cuartos de Pikillacta y Azángaro no eran depósitos | Anders 1991; McEwan 1991, 1998 |
@@ -79,4 +82,6 @@ Las viviendas crecen: cuarto de piedra y barro, casa con patio y **grupo de pati
 - Isbell, W. H., Brewster-Wray, C. y Spickard, L. E. (1991). «Architecture and Spatial Organization at Huari». En Isbell y McEwan (eds.), _Huari Administrative Structure_. Dumbarton Oaks.
 - Isbell, W. H. y McEwan, G. F. (eds.) (1991). _Huari Administrative Structure: Prehistoric Monumental Architecture and State Government_. Dumbarton Oaks.
 - Jennings, J. (2006). «Understanding Middle Horizon Peru». _Latin American Antiquity_ 17(3): 265–285.
+- Ochatoma, J. y Cabrera, M. (2000). [Arquitectura y áreas de actividad en Conchopata](https://revistas.pucp.edu.pe/index.php/boletindearqueologia/article/download/2238/2167). _Boletín de Arqueología PUCP_ 4: 449–488.
+- Tschauner, H. e Isbell, W. H. (2012). [Conchopata: urbanismo, producción artesanal e interacción interregional en el Horizonte Medio](https://revistas.pucp.edu.pe/index.php/boletindearqueologia/article/download/9167/pdf). _Boletín de Arqueología PUCP_ 16: 131–164.
 - Ochatoma Paravicino, J. y Cabrera Romero, M. (2002). «Religious Ideology and Military Organization in the Iconography of a D-shaped Ceremonial Precinct at Conchopata». En _Andean Archaeology II_.

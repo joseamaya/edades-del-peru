@@ -95,7 +95,9 @@ const WARI_HOLD = 120;
 const WARI_SHARE = { time: 100, crew: 3, bond: 18, home: 15 } as const;
 /** Between Conchopata's seat and its temple: nobody waiting at the seat takes the decision by standing still. */
 const WARI_LARDER_AT = { dx: 93, dz: 213 } as const;
-const WARI_LEAVING = { to: { dx: 20, dz: 262 }, people: ['wari_villager_f', 'wari_villager_m'] } as const;
+/** The townspeople, as figures: whoever rebuilds a house, walks the streets or leaves in the drought. */
+const WARI_PEOPLE = ['wari_worker_f', 'wari_worker_m'] as const;
+const WARI_LEAVING = { to: { dx: 20, dz: 262 }, people: WARI_PEOPLE } as const;
 const WARI_FEAST = { chicha: 4, vasijas: 4 } as const;
 
 /**
@@ -135,6 +137,9 @@ const WARI_CITY: CityDef = {
         model: { type: 'house_wari_patio', scale: 1 },
       },
     ],
+    // Conchopata renewed its rooms by demolition and rebuilding, over carefully buried ones (Tschauner and Isbell
+    // 2012); that one family goes from room to patio group, in seconds, is the game's.
+    builders: WARI_PEOPLE,
     waterReach: 24,
     // Conduits brought water into the capital; where each one ran is not known, so its two residential sectors and
     // the seat have it.

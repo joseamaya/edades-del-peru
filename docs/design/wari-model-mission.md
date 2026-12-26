@@ -76,6 +76,7 @@ Cheqo Wasi, Conchopata's D-shaped precinct, Cerro Baúl and the Tiahuanaco secto
   yard and the planned patio group. Conchopata drinks from the canal, which the drought dries; the capital's two
   quarters have conduits. Three workshops: pots (houses, feasts and centres), tapestry tunics (centres) and chicha
   (feasts only: it spoils, so no caravan carries it).
+  An improving dwelling is rebuilt over its old rooms before the player's eyes (`homes.builders`, `HomeWorks`).
 - **The bonds** (`CityProvincesDef`, `src/campaign/CityProvinces.ts`): each centre that stands has a bond of 0..100
   that starts at 40 and cools by 0.15/s, twice as fast in the drought and 30 % slower with the quipus. An idle
   caravan at the capital's centre loads what the most distant centre asks (one tunic, one pot; Baúl only cloth, since
