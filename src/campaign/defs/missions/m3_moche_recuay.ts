@@ -162,7 +162,7 @@ const MOCHE_HOME_GROUND = [
 ] as const;
 
 /** The townspeople, as figures: whoever rebuilds a house, walks the streets or leaves the valley. */
-const MOCHE_PEOPLE = ['moche_villager_m', 'moche_villager_f'] as const;
+const MOCHE_PEOPLE = ['moche_worker_m', 'moche_worker_f'] as const;
 const MOCHE_QUINCHA = { type: 'house_moche_quincha', scale: 1 } as const;
 
 /** The living city (`City`): what its families use, what its workshops make and what its road brings back. */

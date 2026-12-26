@@ -62,9 +62,12 @@ test('the neighbours go to the acequia and the workshop, and wear the ground', a
     const g = (window as unknown as { game: any }).game;
     const units = g.units.size;
     const errands = new Set<string>();
+    let jar = false;
     for (let i = 0; i < 4000; i++) {
       g.updateHazards(0.1, i / 10);
       for (const p of g.neighbours.people) {
+        if (p.state === 'back' && p.errand.kind === 'water')
+          jar ||= p.rig.hasState('gather') && !!p.rig.root.getObjectByName('attire_carry')?.visible;
         if (p.state !== 'there') continue;
         errands.add(p.errand.kind);
         const { x, z } = p.rig.root.position;
@@ -73,12 +76,19 @@ test('the neighbours go to the acequia and the workshop, and wear the ground', a
     }
     return {
       errands: [...errands].sort(),
+      jar,
       title: g.neighbours.label.title,
       worn: g.neighbours.ground.mesh.visible,
       units: g.units.size - units,
     };
   });
-  expect(out).toMatchObject({ errands: ['water', 'workshop'], title: 'Vecinos de la ciudad', worn: true, units: 0 });
+  expect(out).toMatchObject({
+    errands: ['water', 'workshop'],
+    jar: true,
+    title: 'Vecinos de la ciudad',
+    worn: true,
+    units: 0,
+  });
   expect(errors).toEqual([]);
 });
 
