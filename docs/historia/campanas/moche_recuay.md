@@ -94,6 +94,9 @@
 | Techos de caña y estera sobre vigas en la costa, no de paja de puna | Inferido (material costeño; los techos no se conservan) | Vivienda, Depósito, talleres y Plaza Mayor con techo de caña |
 | Varias familias en un mismo conjunto de adobe del núcleo urbano, con talleres y cuartos de almacén | Documentado; no hay una cifra de familias por conjunto: una, dos y tres son números del juego | Chapdelaine 2011 («occupied by several families»); Van Gijseghem 2001 |
 | Mejor construcción, hogares más grandes y ocupación más larga van juntos en las residencias | Documentado (análisis de materiales y superposición); que una casa «mejore» en segundos es del juego | Van Gijseghem 2001 |
+| Pisos de ocupación superpuestos en el núcleo urbano: los cinco edificios de la Luna corresponden a los pisos 4 a 12, y en el Conjunto 27 un piso se cubrió con relleno y se puso otro encima | Documentado (la correspondencia, leída en el artículo; el detalle del Conjunto 27, solo por un resumen) | Uceda 2010 |
+| Que los conjuntos mejor hechos se renovaran durante mucho tiempo y las casas sencillas se dejaran tras uno o dos pisos | Interpretación | Van Gijseghem 2001, citado por Swenson y Chiguala 2018 |
+| Que una familia entierre su casa de quincha y levante encima el conjunto de adobe, en segundos y a la vista | Abstracción jugable; sin rito alguno | Este dossier |
 | Quiénes formaban esos grupos: linajes, gremios de artesanos o ambos | Debatido; el juego solo dice «familias» | Van Gijseghem 2001; Chapdelaine |
 | Casas sencillas de caña embarrada (quincha) con piso de tierra | Documentado en Dos Cabezas (valle de Jequetepeque); en la ciudad de las huacas lo excavado es de adobe, y ponerlas allí es inferencia | Donnan, Dos Cabezas; Chapdelaine 2011 |
 | Muros de adobe enlucidos y a menudo pintados de blanco en las casas más elaboradas | Documentado en Dos Cabezas; en la ciudad de las huacas, representativo | Donnan, Dos Cabezas |
@@ -122,6 +125,8 @@ La **Vivienda** tiene tres niveles, una lectura jugable de esas diferencias. La 
 - Donnan, C. B. (2007). _Moche Tombs at Dos Cabezas_. Los Ángeles: Cotsen Institute of Archaeology, UCLA. <https://escholarship.org/uc/item/7mm1c87g>.
 - Wiersema, J. B. (2010). _The Architectural Vessels of the Moche of Peru (C.E. 200–850): Architecture for the Afterlife_. Tesis doctoral, University of Maryland. <https://drum.lib.umd.edu/bitstream/handle/1903/10412/Wiersema_umd_0117E_11257.pdf>.
 - Uceda, S. y Morales, R. (eds.) (2010). _Moche: pasado y presente_. Trujillo: PHVM / UNT.
+- Uceda, S. (2010). [Los contextos urbanos de producción artesanal en el complejo arqueológico de las huacas del Sol y de la Luna](https://journals.openedition.org/bifea/1930). _Bulletin de l'Institut français d'études andines_ 39(2): 243–297. Leídos los primeros 35 párrafos; el resto, por un resumen.
+- Swenson, E. y Chiguala, J. (2018). [Relaciones entre espacio ritual y doméstico en sitios Moche del valle Jequetepeque](https://www.redalyc.org/journal/126/12658512008/). _BIFEA_ 47(2): 195–216. Resume los trabajos de Chapdelaine, Uceda y Van Gijseghem en las Huacas de Moche.
 - Hastings, C. M. y Moseley, M. E. (1975). «The Adobes of Huaca del Sol and Huaca de la Luna». _American Antiquity_ 40(2): 196–203.
 - Billman, B. R. (1996). _The Evolution of Prehistoric Political Organizations in the Moche Valley, Peru_. Tesis doctoral, UC Santa Barbara.
 - Uceda, S., Gayoso, H., Castillo, F. y Rengifo, C. (2021). «Climate and Social Changes: Reviewing the Equation with Data from the Huacas de Moche Archaeological Complex, Peru». _Latin American Antiquity_ 32(4): 705–722. <https://doi.org/10.1017/laq.2021.35>.

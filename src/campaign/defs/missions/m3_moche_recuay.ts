@@ -161,6 +161,8 @@ const MOCHE_HOME_GROUND = [
   { at: { x: 0.52, z: 0.62 }, radius: 40 },
 ] as const;
 
+/** The townspeople, as figures: whoever rebuilds a house, walks the streets or leaves the valley. */
+const MOCHE_PEOPLE = ['moche_villager_m', 'moche_villager_f'] as const;
 const MOCHE_QUINCHA = { type: 'house_moche_quincha', scale: 1 } as const;
 
 /** The living city (`City`): what its families use, what its workshops make and what its road brings back. */
@@ -189,6 +191,9 @@ const MOCHE_CITY: CityDef = {
         model: { type: 'house_moche_fine', scale: 1 },
       },
     ],
+    // Floors were covered with fill and laid again on top (Uceda 2010); that a cane house becomes an adobe
+    // compound on its own spot, in seconds, is the game's.
+    builders: MOCHE_PEOPLE,
     // The main canal waters the west edge of the residential sector and the workshops lie east of it: the city's
     // own acequia is what lets one place have both.
     waterReach: 18,
@@ -232,7 +237,7 @@ const MOCHE_CITY: CityDef = {
     every: 18,
     collapse: 60,
     // South, out of the valley by the coast.
-    leavers: { people: ['moche_villager_m', 'moche_villager_f'], to: objectiveAt({ x: 0.5, z: 0.95 }) },
+    leavers: { people: MOCHE_PEOPLE, to: objectiveAt({ x: 0.5, z: 0.95 }) },
     defeat:
       'Las casas han quedado vacías: sin comida ni agua, las familias buscaron otro lugar donde vivir. En la historia, la ciudad de las huacas siguió en pie después de las grandes lluvias.',
   },

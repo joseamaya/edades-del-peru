@@ -58,6 +58,7 @@ and only Moche uses it.
   adobe compound (2: food, an open canal within 18 m) → great compound (3: also vessels and a workshop within 40 m).
   Each level also raises the population limit. One that lacks what its level needs for 170 s falls back; the El Niño
   rain is shorter, so shutting the gate costs none.
+  An improving dwelling is rebuilt over its old rooms before the player's eyes (`homes.builders`, `HomeWorks`).
 - **Place.** The main canal waters the west edge of the residential sector and the workshops lie east of it; the
   city's acequia brings both together. A label beside the cursor says what a spot has while a dwelling is placed. A
   workshop works 4 % faster per family within 40 m, up to 50 %.
