@@ -213,6 +213,7 @@ const CHAVIN_CITY: CityDef = {
     people: CHAVIN_PEOPLE,
     familiesEach: 3.3,
     max: 6,
+    soil: 0x9a8260,
     ground: {
       x: CHAVIN_RIVERSIDE.dx / CHAVIN_MAP_SIZE,
       z: (CHAVIN_RIVERSIDE.dz - 3) / CHAVIN_MAP_SIZE,

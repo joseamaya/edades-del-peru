@@ -68,8 +68,9 @@ export class Neighbours {
     private readonly variants: readonly RigVariant[],
     patch: GroundPatch,
     readonly label: CrewLabel,
+    soil?: number,
   ) {
-    this.ground = new WornGround(world.scene, patch, (x, z) => world.heightAt(x, z), world.fow);
+    this.ground = new WornGround(world.scene, patch, (x, z) => world.heightAt(x, z), world.fow, soil);
     void Promise.all([loadModelAsset(HUMAN_BASE_ASSET_ID), rigLodReady()]).then(([asset]) => {
       this.ready = !!asset && !this.disposed;
     });

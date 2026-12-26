@@ -22,6 +22,8 @@ export interface CityStreetsDef {
   max: number;
   /** The ground that wears under them, as fractions of the map. */
   ground: { x: number; z: number; rx: number; rz: number };
+  /** Colour of the bare earth, sand by default. */
+  soil?: number;
 }
 
 export interface CityStreets {
