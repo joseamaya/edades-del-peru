@@ -271,6 +271,38 @@ export const m4Wari: MissionDef = {
   tutorial: true,
   modelMission: true,
   narrator: 'Voz de los Andes',
+  farewell: [
+    {
+      pos: world(WARI_CONCHOPATA),
+      raised: { kind: BuildingKind.HOUSE, radius: 40, given: 3 },
+      zoom: 60,
+      seconds: 4,
+      title: 'Conchopata',
+      text: 'Levantaste {count} casas. Aquí los cuartos viejos se enterraban con cuidado, y se volvía a construir encima.',
+    },
+    {
+      pos: world(WARI_CITY_ANCHOR),
+      zoom: 84,
+      seconds: 5,
+      title: 'La capital',
+      text: 'Patio a patio creció una de las mayores ciudades de los Andes antiguos. Casi toda sigue bajo tierra.',
+    },
+    {
+      pos: WARI_NODE_A,
+      raised: { kind: BuildingKind.MARKET, radius: wariLength(16) },
+      zoom: 48,
+      seconds: 4,
+      title: 'Un centro de provincia',
+      text: 'Lejos de la capital, los centros repetían sus mismos patios y galerías.',
+    },
+    {
+      pos: WARI_BAUL_AT,
+      zoom: 66,
+      seconds: 5,
+      title: 'Cerro Baúl',
+      text: 'Wari y Tiahuanaco vivieron aquí a la vista uno del otro. No se conoce una guerra entre ellos.',
+    },
+  ],
   introStyle: 'cinema',
   intro: [
     {

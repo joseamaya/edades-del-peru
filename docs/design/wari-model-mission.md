@@ -88,6 +88,8 @@ Cheqo Wasi, Conchopata's D-shaped precinct, Cerro Baúl and the Tiahuanaco secto
   (`CityDef.visitors` with `bond`): a group received adds 8 points everywhere.
 - `city` goals accept `provinces` and `sustain`: seconds in which every condition is met, kept if one falls short.
 - **Closings.** Acts I–III end in one line on what they leave, with its basis (`act.closing`), before the next is named.
+- **Farewell.** The mission won, the camera goes over Conchopata's dwellings (counted, less the three given at the
+  opening), the capital, the southern centre and Cerro Baúl, and then the epilogue.
 - No enemy is active on the map: Tiahuanaco is a neighbouring sphere, not an army.
 
 ## Agriculture, water and the drought

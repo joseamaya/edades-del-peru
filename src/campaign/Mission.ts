@@ -285,10 +285,11 @@ export class Mission {
           !b.dead &&
           Math.hypot(b.pos.x - at.x, b.pos.z - at.z) <= raised.radius,
       );
-      if (!works.length) return [];
+      const count = works.length - (raised.given ?? 0);
+      if (count <= 0) return [];
       const mean = (axis: 'x' | 'z') => works.reduce((sum, b) => sum + b.pos[axis], 0) / works.length;
       const middle = { x: mean('x'), z: mean('z') };
-      return [this.shotAt(middle, stop, text.replace('{count}', String(works.length)))];
+      return [this.shotAt(middle, stop, text.replace('{count}', String(count)))];
     });
   }
 
