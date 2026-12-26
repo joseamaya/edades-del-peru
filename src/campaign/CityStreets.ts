@@ -22,8 +22,8 @@ export interface CityStreetsDef {
   max: number;
   /** What they fetch water in: a gourd by default, a clay jar among potters. */
   vessel?: 'water' | 'jar';
-  /** The ground that wears under them, as fractions of the map. */
-  ground: { x: number; z: number; rx: number; rz: number };
+  /** The ground that wears under them, one patch for each quarter, as fractions of the map. */
+  ground: readonly { x: number; z: number; rx: number; rz: number }[];
   /** Colour of the bare earth, sand by default. */
   soil?: number;
 }

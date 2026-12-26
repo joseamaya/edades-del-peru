@@ -95,7 +95,9 @@ const WARI_HOLD = 120;
 const WARI_SHARE = { time: 100, crew: 3, bond: 18, home: 15 } as const;
 /** Between Conchopata's seat and its temple: nobody waiting at the seat takes the decision by standing still. */
 const WARI_LARDER_AT = { dx: 93, dz: 213 } as const;
-const WARI_LEAVING = { to: { dx: 20, dz: 262 }, people: ['wari_villager_f', 'wari_villager_m'] } as const;
+/** The townspeople, as figures: whoever rebuilds a house, walks the streets or leaves in the drought. */
+const WARI_PEOPLE = ['wari_worker_f', 'wari_worker_m'] as const;
+const WARI_LEAVING = { to: { dx: 20, dz: 262 }, people: WARI_PEOPLE } as const;
 const WARI_FEAST = { chicha: 4, vasijas: 4 } as const;
 
 /**
@@ -135,6 +137,9 @@ const WARI_CITY: CityDef = {
         model: { type: 'house_wari_patio', scale: 1 },
       },
     ],
+    // Conchopata renewed its rooms by demolition and rebuilding, over carefully buried ones (Tschauner and Isbell
+    // 2012); that one family goes from room to patio group, in seconds, is the game's.
+    builders: WARI_PEOPLE,
     waterReach: 24,
     // Conduits brought water into the capital; where each one ran is not known, so its two residential sectors and
     // the seat have it.
@@ -149,6 +154,22 @@ const WARI_CITY: CityDef = {
     dryPatience: 150,
     handsPace: 0.04,
     handsMax: 0.5,
+  },
+  // Canals brought drinking water to Wari's towns (Tschauner and Isbell 2012); who went, how many, their paths and
+  // the jar are the game's. In the capital they only go to the workshops: where its water came out is not known.
+  streets: {
+    title: 'Vecinos de Wari',
+    detail: 'Van por agua al canal o al taller',
+    people: WARI_PEOPLE,
+    familiesEach: 3.3,
+    max: 6,
+    vessel: 'jar',
+    soil: 0xa88a58,
+    ground: [
+      { ...WARI_BASE, z: WARI_BASE.z + 0.01, rx: 0.12, rz: 0.115 },
+      // The capital's quarters, west and south of the ceremonial core.
+      { x: WARI_SITE_FOCUS.x - 0.06, z: WARI_SITE_FOCUS.z + 0.06, rx: 0.12, rz: 0.17 },
+    ],
   },
   foodPerFamily: 0.1,
   household: { good: 'vasijas', lasts: 700, after: 'a1_excedente' },
@@ -251,6 +272,39 @@ export const m4Wari: MissionDef = {
   tutorial: true,
   modelMission: true,
   narrator: 'Voz de los Andes',
+  farewell: [
+    {
+      pos: world(WARI_CONCHOPATA),
+      raised: { kind: BuildingKind.HOUSE, radius: 40, given: 3 },
+      zoom: 60,
+      seconds: 4,
+      title: 'Conchopata',
+      text: 'Levantaste {count} casas. Aquí los cuartos viejos se enterraban con cuidado, y se volvía a construir encima.',
+    },
+    {
+      // Between the ceremonial core and the quarter the player's dwellings stand in.
+      pos: world({ x: WARI_CITY_ANCHOR.x - 10, z: WARI_CITY_ANCHOR.z + 14 }),
+      zoom: 96,
+      seconds: 5,
+      title: 'La capital',
+      text: 'Patio a patio creció una de las mayores ciudades de los Andes antiguos. Casi toda sigue bajo tierra.',
+    },
+    {
+      pos: WARI_NODE_A,
+      raised: { kind: BuildingKind.MARKET, radius: wariLength(16) },
+      zoom: 48,
+      seconds: 4,
+      title: 'Un centro de provincia',
+      text: 'Lejos de la capital, los centros repetían sus mismos patios y galerías.',
+    },
+    {
+      pos: WARI_BAUL_AT,
+      zoom: 66,
+      seconds: 5,
+      title: 'Cerro Baúl',
+      text: 'Wari y Tiahuanaco vivieron aquí a la vista uno del otro. No se conoce una guerra entre ellos.',
+    },
+  ],
   introStyle: 'cinema',
   intro: [
     {
@@ -1064,6 +1118,11 @@ export const m4Wari: MissionDef = {
         {
           type: 'act',
           kicker: 'Acto II · La capital',
+          closing: {
+            act: 'Acto I',
+            text: 'De los talleres de Conchopata salieron urnas enormes que se rompieron a propósito, como ofrenda.',
+            basis: 'Depósitos excavados en Conchopata (Ochatoma y Cabrera 2000)',
+          },
           title: 'El corazón de Wari',
           image: 'media/wari/intro-complejo.webp',
           text: 'Con excedente, Conchopata sostiene la obra de la capital. Wari crece por sectores: patios, galerías, recintos amurallados y cámaras funerarias. Reúne materiales en el depósito y empieza por Moraduchayuq.',
@@ -1188,6 +1247,11 @@ export const m4Wari: MissionDef = {
         {
           type: 'act',
           kicker: 'Acto III · La red',
+          closing: {
+            act: 'Acto II',
+            text: 'Bajo los patios de Moraduchayuq quedó un templo hundido: la capital se construyó sobre sí misma.',
+            basis: 'Excavaciones en la capital (Isbell, Brewster-Wray y Spickard 1991)',
+          },
           title: 'Los caminos del estado',
           image: 'media/wari/cine-camino.webp',
           text: 'La capital está en uso y el estado sale del valle. En cada centro mandan, probablemente, jefes de la tierra: siguen cerca mientras les lleguen las túnicas y las vasijas de Wari. Cada región se integró a su manera; no fue una conquista militar uniforme.',
@@ -1275,6 +1339,11 @@ export const m4Wari: MissionDef = {
         {
           type: 'act',
           kicker: 'Acto IV · Cerro Baúl',
+          closing: {
+            act: 'Acto III',
+            text: 'Una sola túnica podía llevar casi treinta kilómetros de hilo: quizá vestirla decía de quién se era aliado.',
+            basis: 'Hilo: Museo Metropolitano de Arte; que señalara una alianza es una interpretación',
+          },
           title: 'Dos sociedades en la frontera',
           image: 'media/wari/intro-frontera.webp',
           text: 'En la ruta hacia Moquegua, Wari levantó Cerro Baúl junto a colonias tiahuanaco. No hubo allí una guerra permanente documentada: toca convivir a la vista del otro y mantener la mesa unida a la capital.',

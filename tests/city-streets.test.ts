@@ -95,10 +95,35 @@ describe('the people about the city', () => {
     game.dispose?.();
   });
 
-  it('are asked for by Caral, Chavín and Moche, each under its own name', () => {
+  it('fetch water at Conchopata until the drought, and only go to the workshops in the capital', () => {
+    const game: any = headlessMission('m4_wari');
+    const { city } = game.mission;
+    city.active = true;
+    game.canalOpen = true;
+    const capital = game.spawnScriptedBuilding('house', 0, 144, 182);
+    game.spawnScriptedBuilding('sawmill', 0, 168, 186);
+    city.update(1);
+    const kinds = (at: (x: number) => boolean) => [
+      ...new Set(
+        city
+          .streets()
+          .all()
+          .filter((e: CityErrand) => at(e.home.x))
+          .map((e: CityErrand) => e.kind),
+      ),
+    ];
+    expect(kinds((x) => x < 120)).toEqual(['water']);
+    expect(kinds((x) => x === capital.pos.x)).toEqual(['workshop']);
+    game.canalOpen = false;
+    city.update(1);
+    expect(kinds((x) => x < 120)).toEqual([]);
+    game.dispose?.();
+  });
+
+  it('are asked for by the four cities before the Incas, each under its own name', () => {
     const drawn = MISSIONS.filter((m) => m.city?.streets);
-    expect(drawn.map((m) => m.id)).toEqual(['m1_caral', 'm2_chavin', 'm3_moche_recuay']);
-    expect(new Set(drawn.map((m) => m.city!.streets!.title)).size).toBe(3);
+    expect(drawn.map((m) => m.id)).toEqual(['m1_caral', 'm2_chavin', 'm3_moche_recuay', 'm4_wari']);
+    expect(new Set(drawn.map((m) => m.city!.streets!.title)).size).toBe(4);
   });
 });
 

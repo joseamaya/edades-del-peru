@@ -80,7 +80,7 @@ test('the neighbours go to the river and the workshop, and wear the ground', asy
       atRiver,
       jar,
       title: g.neighbours.label.title,
-      worn: g.neighbours.ground.mesh.visible,
+      worn: g.neighbours.grounds[0].mesh.visible,
       units: g.units.size - units,
     };
   });

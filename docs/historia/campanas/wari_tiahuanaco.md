@@ -38,6 +38,9 @@
 | Nombres de gobernantes wari o tiahuanaco | No se conocen; no se inventan | Silencio de las fuentes |
 | Conchopata: producción alfarera, patios y precinto ceremonial en D | Documentado | Ochatoma y Cabrera 2002 |
 | Nombres al señalar las construcciones del lugar (taller y patio de quema de Conchopata, andenes, cuartos, muros pintados) | Producción alfarera y recintos documentados; lugar de cada pieza, forma del patio y pinturas son del juego | Ochatoma y Cabrera 2002; este dossier |
+| En Conchopata los cuartos, patios y entradas se renovaban demoliendo y reconstruyendo, y las estructuras viejas se enterraban con cuidado | Documentado; que ese entierro fuera también ritual es lectura de los autores, y el juego no lo muestra | Tschauner e Isbell 2012 |
+| Hasta tres pisos de ocupación en un taller de alfareros de Conchopata | Documentado | Ochatoma y Cabrera 2000 |
+| Que una misma familia rehaga su cuarto como casa con patio y luego como grupo de patio, en segundos y a la vista | Abstracción jugable; sin rito alguno | Este dossier |
 | Grupo de patio: patio cuadrado con cuartos largos alrededor, muros altos enlucidos, a menudo de varios pisos | Documentado; techos inferidos | Isbell, Brewster-Wray y Spickard 1991; McEwan |
 | Tamaño del recinto, las viviendas, el depósito, los talleres y los centros administrativos que levanta el jugador | Abstracción jugable: el recinto, a 1,5 veces su talla común, y los demás algo mayores, para que se lean desde la cámara; no reproduce medidas excavadas (la cervecería de Cerro Baúl era mucho mayor) | Este dossier |
 | Almacenamiento estatal a gran escala | No documentado; las filas de cuartos de Pikillacta y Azángaro no eran depósitos | Anders 1991; McEwan 1991, 1998 |
@@ -57,7 +60,13 @@
 | Caravanas de llamas entre los centros wari | Probable según los autores, no demostrado | Reid et al. 2025 |
 | Gobierno a través de jefes locales y trabajo por turnos | Probable según los autores | Reid et al. 2025 |
 | Agua llevada a la capital por conductos | Citado en síntesis; el trazado no se conoce aquí | World History Encyclopedia |
+| Canales que llevaban agua a los asentamientos wari para beber y regar | Documentado; en Ayacucho se conservan mal y se conocen mejor en Pikillacta y Cerro Baúl | Tschauner e Isbell 2012 |
+| Un canal abasteció la capital durante más de trescientos años | Documentado por excavación; aquí solo se ha consultado el resumen del artículo | Pérez y Salvatierra 2012 |
+| Cántaros medianos para llevar líquidos | Interpretación de los excavadores («al parecer») | Ochatoma y Cabrera 2000 |
+| Vecinos que van de sus casas al canal o al taller, y sendas que se gastan a su paso | Abstracción jugable: quiénes iban, cuántos, por dónde y el cántaro liso son del juego. En la capital no van por agua, porque no se sabe dónde se tomaba; no hacen rito alguno | Este dossier |
 | Los vínculos que se enfrían, lo que pide y devuelve cada centro, las familias por casa y todos los tiempos | Abstracción jugable | Este dossier |
+| Frases que despiden los actos I, II y III, con su base | Urnas rotas a propósito, templo hundido bajo los patios e hilo de las túnicas: documentados. Que las urnas salieran de los talleres de Conchopata es lo que se deduce de un poblado alfarero; que una túnica señalara una alianza es interpretación. La redacción es del juego | Ochatoma y Cabrera 2000; Isbell, Brewster-Wray y Spickard 1991; Museo Metropolitano de Arte |
+| Recorrido final por Conchopata, la capital, un centro de provincia y Cerro Baúl | Estructuras enterradas con cuidado, centros con patios y galerías y convivencia en Moquegua: documentados. Que casi toda la capital siga bajo tierra viene de una nota de prensa; su tamaño y su población varían mucho según la fuente y el juego no da cifras. El recorrido es del juego | Tschauner e Isbell 2012; Isbell y McEwan 1991; Williams 2001; _El Peruano_, 17 de mayo de 2022 |
 | Los actos, la red, las caravanas y la frontera | Abstracción jugable sobre la competencia por influencia | Este dossier y `docs/design/wari-model-mission.md` |
 | Que Conchopata conozca desde el inicio sus campos, el camino y la capital, y no los centros provinciales | Abstracción jugable | Este dossier |
 
@@ -79,4 +88,7 @@ Las viviendas crecen: cuarto de piedra y barro, casa con patio y **grupo de pati
 - Isbell, W. H., Brewster-Wray, C. y Spickard, L. E. (1991). «Architecture and Spatial Organization at Huari». En Isbell y McEwan (eds.), _Huari Administrative Structure_. Dumbarton Oaks.
 - Isbell, W. H. y McEwan, G. F. (eds.) (1991). _Huari Administrative Structure: Prehistoric Monumental Architecture and State Government_. Dumbarton Oaks.
 - Jennings, J. (2006). «Understanding Middle Horizon Peru». _Latin American Antiquity_ 17(3): 265–285.
+- Ochatoma, J. y Cabrera, M. (2000). [Arquitectura y áreas de actividad en Conchopata](https://revistas.pucp.edu.pe/index.php/boletindearqueologia/article/download/2238/2167). _Boletín de Arqueología PUCP_ 4: 449–488.
+- Pérez y Salvatierra (2012). «Canal Water Supplies Wari City, Ayacucho: Construction Process and Components of Functionality» (título en inglés de la ficha). _Arqueología y Sociedad_ 24. Solo el resumen.
+- Tschauner, H. e Isbell, W. H. (2012). [Conchopata: urbanismo, producción artesanal e interacción interregional en el Horizonte Medio](https://revistas.pucp.edu.pe/index.php/boletindearqueologia/article/download/9167/pdf). _Boletín de Arqueología PUCP_ 16: 131–164.
 - Ochatoma Paravicino, J. y Cabrera Romero, M. (2002). «Religious Ideology and Military Organization in the Iconography of a D-shaped Ceremonial Precinct at Conchopata». En _Andean Archaeology II_.

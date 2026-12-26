@@ -214,12 +214,14 @@ const CHAVIN_CITY: CityDef = {
     familiesEach: 3.3,
     max: 6,
     soil: 0x9a8260,
-    ground: {
-      x: CHAVIN_RIVERSIDE.dx / CHAVIN_MAP_SIZE,
-      z: (CHAVIN_RIVERSIDE.dz - 3) / CHAVIN_MAP_SIZE,
-      rx: 46 / CHAVIN_MAP_SIZE,
-      rz: 24 / CHAVIN_MAP_SIZE,
-    },
+    ground: [
+      {
+        x: CHAVIN_RIVERSIDE.dx / CHAVIN_MAP_SIZE,
+        z: (CHAVIN_RIVERSIDE.dz - 3) / CHAVIN_MAP_SIZE,
+        rx: 46 / CHAVIN_MAP_SIZE,
+        rz: 24 / CHAVIN_MAP_SIZE,
+      },
+    ],
   },
   drains: 'a2_canal',
   closure: {

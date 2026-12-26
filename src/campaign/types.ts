@@ -751,12 +751,13 @@ export type TriggerEffect =
 /** One place of the farewell. With `raised`, it frames what the player built there and is skipped if nothing stands. */
 export interface FarewellStop {
   pos: MissionPoint;
-  raised?: { kind: BuildingKind; radius: number };
+  /** Skipped when none stand; `given` of them were there at the opening, and are not the player's. */
+  raised?: { kind: BuildingKind; radius: number; given?: number };
   zoom: number;
   /** Seconds of the glide there. */
   seconds: number;
   title: string;
-  /** `{count}` is how many of `raised` stand. */
+  /** `{count}` is how many of `raised` the player put up. */
   text: string;
 }
 

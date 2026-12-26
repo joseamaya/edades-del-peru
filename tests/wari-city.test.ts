@@ -3,8 +3,10 @@ import { City } from '../src/campaign/City';
 import { START_BOND } from '../src/campaign/CityProvinces';
 import { MISSIONS } from '../src/campaign/defs/campaign';
 import { BuildingKind, UnitKind } from '../src/core/types';
+import { headlessMission } from './headless';
 
-const DEF = MISSIONS.find((m) => m.id === 'm4_wari')!.city!;
+const WARI = MISSIONS.find((m) => m.id === 'm4_wari')!;
+const DEF = WARI.city!;
 const PROVINCES = DEF.provinces!;
 const at = (id: string) => {
   const p = PROVINCES.centres.find((c) => c.id === id)!.at as { dx: number; dz: number };
@@ -89,6 +91,31 @@ function world(
   };
   return { game, city, make, caravan, arrive, run, seat, toasts };
 }
+
+describe('Wari, what it leaves behind', () => {
+  it('takes leave of each act before the last in one line, with its basis', () => {
+    const acts = WARI.triggers.flatMap((t) => t.effects.flatMap((fx) => (fx.type === 'act' ? [fx] : [])));
+    expect(acts.map((fx) => fx.closing?.act)).toEqual(['Acto I', 'Acto II', 'Acto III']);
+    for (const { closing } of acts) {
+      expect(closing!.text.length, closing!.act).toBeLessThanOrEqual(115);
+      expect(closing!.basis, closing!.act).toBeTruthy();
+    }
+  });
+});
+
+it('goes over what the player raised in its farewell, and does not count the houses given at the opening', () => {
+  const game: any = headlessMission('m4_wari');
+  const places = () => game.mission.farewellShots().map((shot: { title: string }) => shot.title);
+  expect([...game.buildings.values()].filter((b) => b.owner === 0 && b.kind === 'house')).toHaveLength(3);
+  expect(places()).toEqual(['La capital', 'Cerro Baúl']);
+  game.spawnScriptedBuilding('house', 0, 67, 230);
+  game.spawnScriptedBuilding('house', 0, 91, 230);
+  const { sur } = Object.fromEntries(PROVINCES.centres.map((c) => [c.id, game.resolveMissionPoint(c.at)]));
+  game.spawnScriptedBuilding('market', 0, sur.x, sur.z);
+  expect(places()).toEqual(['Conchopata', 'La capital', 'Un centro de provincia', 'Cerro Baúl']);
+  expect(game.mission.farewellShots()[0].text).toContain('Levantaste 2 casas');
+  game.dispose?.();
+});
 
 describe('Wari, the city and its provincial centres', () => {
   it('sends an idle caravan with goods to the most distant centre and brings its produce home', () => {

@@ -2274,7 +2274,7 @@ test('the neighbours leave their dwellings, come home and wear the ground', asyn
       for (const p of g.neighbours.people) seen.add(p.state);
       most = Math.max(most, g.neighbours.count);
     }
-    const worn = g.neighbours.ground.mesh.visible;
+    const worn = g.neighbours.grounds[0].mesh.visible;
     g.runtime.render();
     g.environment.drought = 1;
     for (let i = 0; i < 1800; i++) g.updateHazards(0.1, i / 10);
