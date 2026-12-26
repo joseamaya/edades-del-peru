@@ -76,6 +76,7 @@
 | Números, turnos, obreros, fases y cantidades | Abstracción de juego | Se declaran en el diseño y en el Codex. |
 | Que la comunidad conozca desde el inicio sus casas, la orilla del Wacheqsa, la cantera local y la terraza | Abstracción de juego | Terreno visible al empezar (`start.explored`). |
 | Ocupación doméstica en la periferia inmediata (Wacheqsa, La Banda): cuartos de piedra de campo sobre terrazas de nivelación | Documentado (Mesía-Montenegro 2022; Sayre) | Vivienda, Depósito y Recinto comunal de pirca con techo de paja; planta y techo inferidos. |
+| Nombres al señalar las construcciones del lugar («Casa del valle», «Casa de La Banda», patio de labrado y ramada de los canteros) | Casas inspiradas en la periferia documentada; su lugar, el patio y las ramadas son abstracción de juego | Texto que aparece junto al cursor. |
 | Gente del campo que se muda alrededor del centro para proveerlo a él y a sus visitantes | Interpretación (Burger 2019) | La ciudad viva: las familias llegan desde el Acto II. |
 | Población: hasta 2000–3000 personas hacia 700–400 a.C. | Estimación (Burger 2019) | Unas pocas familias las representan. |
 | Vivienda del sector Wacheqsa: primero quincha y barro sobre cimientos bajos de piedra; después, «Cuartos de piedra» de una comunidad de artesanos | Documentado (Mesía Montenegro 2023) | Primer y segundo nivel de vivienda. Que una casa «mejore» es una regla del juego. |

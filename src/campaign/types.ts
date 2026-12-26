@@ -1,3 +1,4 @@
+import type { SceneryLabel, SceneryRule } from '../model/defs/sceneryLabels';
 import type { CityBlow, CityDef } from './City';
 import type { CinematicBeat } from './defs/cinematics';
 import {
@@ -138,6 +139,8 @@ export interface MissionDecor {
   dz: number;
   yaw?: number;
   scale?: number;
+  /** Names the piece in the tooltip. */
+  label?: SceneryLabel;
 }
 
 export interface MissionSiteKeepout {
@@ -264,6 +267,8 @@ export interface MissionLayout {
   quarries?: (MissionAnchor & { amount?: number; scale?: number })[];
   /** Visual-only landmark/decor placed relative to a base (one piece or a composition). */
   decor?: MissionDecor | readonly MissionDecor[];
+  /** Names in the tooltip for the site's own buildings, those that are neither the player's nor monuments. */
+  scenery?: readonly SceneryRule[];
   /** Visual-only roads that read the provincial network. */
   roads?: MissionRoad[];
   /**
