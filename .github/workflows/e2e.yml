@@ -133,8 +133,10 @@ jobs:
             test-results/
           retention-days: 7
 
-  # main / manual: the fast project, sharded in four. The heavy specs
+  # main / manual: the fast project, in six shards. The heavy specs
   # (ai/campaign-completable/settlement/save) run in the nightly workflow.
+  # Three long specs are over half of the time and sit side by side in the list: sharded with the others by test
+  # count they would fall together, so they get three shards of their own.
   full:
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
@@ -142,7 +144,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        suite: [long, rest]
+        shard: [1, 2, 3]
+        include:
+          - suite: long
+            select: --grep "(campaign|hud-layout).spec"
+          - suite: rest
+            select: --grep-invert "(campaign|hud-layout).spec"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -161,13 +169,13 @@ jobs:
       - name: Install Playwright chromium
         if: steps.playwright-cache.outputs.cache-hit != 'true'
         run: npx playwright install --with-deps chromium
-      - name: E2E fast (shard ${{ matrix.shard }}/4)
-        run: yarn test:e2e:fast --shard=${{ matrix.shard }}/4
+      - name: E2E fast (${{ matrix.suite }} ${{ matrix.shard }}/3)
+        run: yarn test:e2e:fast ${{ matrix.select }} --shard=${{ matrix.shard }}/3
       - name: Upload Playwright report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-report-full-${{ matrix.shard }}
+          name: playwright-report-full-${{ matrix.suite }}-${{ matrix.shard }}
           path: |
             playwright-report/
             test-results/
