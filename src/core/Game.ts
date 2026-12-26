@@ -2101,7 +2101,7 @@ export class Game {
         clear: (from, to) => pathfinder.segmentWalkable(from.x, from.z, to.x, to.z, 0),
       },
       people,
-      { x: ground.x * size, z: ground.z * size, rx: ground.rx * size, rz: ground.rz * size },
+      ground.map(({ x, z, rx, rz }) => ({ x: x * size, z: z * size, rx: rx * size, rz: rz * size })),
       { title, detalle: detail },
       { soil, vessel },
     );

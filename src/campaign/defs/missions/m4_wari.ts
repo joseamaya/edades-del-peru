@@ -155,6 +155,21 @@ const WARI_CITY: CityDef = {
     handsPace: 0.04,
     handsMax: 0.5,
   },
+  // Canals brought drinking water to Wari's towns (Tschauner and Isbell 2012); who went, how many, their paths and
+  // the jar are the game's. In the capital they only go to the workshops: where its water came out is not known.
+  streets: {
+    title: 'Vecinos de Wari',
+    detail: 'Van por agua al canal o al taller',
+    people: WARI_PEOPLE,
+    familiesEach: 3.3,
+    max: 6,
+    vessel: 'jar',
+    ground: [
+      { ...WARI_BASE, z: WARI_BASE.z + 0.01, rx: 0.12, rz: 0.115 },
+      // The capital's quarters, west and south of the ceremonial core.
+      { x: WARI_SITE_FOCUS.x - 0.06, z: WARI_SITE_FOCUS.z + 0.06, rx: 0.12, rz: 0.17 },
+    ],
+  },
   foodPerFamily: 0.1,
   household: { good: 'vasijas', lasts: 700, after: 'a1_excedente' },
   words: {

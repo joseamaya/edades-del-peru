@@ -266,7 +266,7 @@ const CARAL_CITY: CityDef = {
     people: CARAL_PEOPLE,
     familiesEach: 3.3,
     max: 6,
-    ground: caralGround(138, 141, 33, 42),
+    ground: [caralGround(138, 141, 33, 42)],
   },
   droughtDries: true,
   abandoned: true,

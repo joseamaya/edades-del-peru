@@ -56,7 +56,7 @@ export interface NeighboursWorld {
  * and home again, wearing the ground where they pass. Figures in the scene, never units: nothing depends on them.
  */
 export class Neighbours {
-  readonly ground: WornGround;
+  readonly grounds: readonly WornGround[];
   private people: Neighbour[] = [];
   private ready = false;
   private disposed = false;
@@ -66,11 +66,13 @@ export class Neighbours {
   constructor(
     private readonly world: NeighboursWorld,
     private readonly variants: readonly RigVariant[],
-    patch: GroundPatch,
+    patches: readonly GroundPatch[],
     readonly label: CrewLabel,
     private readonly look: { soil?: number; vessel?: 'water' | 'jar' } = {},
   ) {
-    this.ground = new WornGround(world.scene, patch, (x, z) => world.heightAt(x, z), world.fow, look.soil);
+    this.grounds = patches.map(
+      (patch) => new WornGround(world.scene, patch, (x, z) => world.heightAt(x, z), world.fow, look.soil),
+    );
     void Promise.all([loadModelAsset(HUMAN_BASE_ASSET_ID), rigLodReady()]).then(([asset]) => {
       this.ready = !!asset && !this.disposed;
     });
@@ -87,7 +89,7 @@ export class Neighbours {
       this.started = true;
       if (streets.settled) this.wearIn(streets);
     }
-    this.ground.update(dt);
+    for (const ground of this.grounds) ground.update(dt);
     if (!this.ready) return;
     this.gather(streets.people);
     for (const p of this.people) {
@@ -175,7 +177,7 @@ export class Neighbours {
       p.stride += go;
       if (p.stride >= STEP - 1e-6) {
         p.stride = 0;
-        this.ground.tread(at.x, at.z, WEAR);
+        this.tread(at.x, at.z, WEAR);
       }
       if (gap - go > 1e-4) continue;
       p.next++;
@@ -207,6 +209,10 @@ export class Neighbours {
     if (Math.hypot(to.x - at.x, to.z - at.z) > 1e-3) p.rig.root.rotation.y = Math.atan2(to.x - at.x, to.z - at.z);
   }
 
+  private tread(x: number, z: number, amount: number): void {
+    for (const ground of this.grounds) ground.tread(x, z, amount);
+  }
+
   /** A match loaded with the city lived in finds its paths already there. */
   private wearIn(streets: CityStreets): void {
     for (const { home, to } of streets.all()) {
@@ -216,11 +222,7 @@ export class Neighbours {
       for (const point of this.world.route(door, to)) {
         const gap = Math.hypot(point.x - from.x, point.z - from.z);
         for (let d = 0; d < gap; d += STEP)
-          this.ground.tread(
-            from.x + ((point.x - from.x) * d) / gap,
-            from.z + ((point.z - from.z) * d) / gap,
-            WORN_PATH,
-          );
+          this.tread(from.x + ((point.x - from.x) * d) / gap, from.z + ((point.z - from.z) * d) / gap, WORN_PATH);
         from = point;
       }
     }
@@ -247,7 +249,7 @@ export class Neighbours {
     this.disposed = true;
     for (const { rig } of this.people) rig.dispose();
     this.people = [];
-    this.ground.dispose();
+    for (const ground of this.grounds) ground.dispose();
   }
 }
 

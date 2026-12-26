@@ -214,7 +214,7 @@ const MOCHE_CITY: CityDef = {
     max: 6,
     vessel: 'jar',
     // From the community's fields to the workshop quarter.
-    ground: { x: 0.48, z: 0.525, rx: 0.18, rz: 0.115 },
+    ground: [{ x: 0.48, z: 0.525, rx: 0.18, rz: 0.115 }],
   },
   foodPerFamily: 0.11,
   household: { good: 'ceramica', lasts: 420, after: 'a3_familias' },
