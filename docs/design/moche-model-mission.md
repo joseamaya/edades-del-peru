@@ -59,6 +59,8 @@ and only Moche uses it.
   Each level also raises the population limit. One that lacks what its level needs for 170 s falls back; the El Niño
   rain is shorter, so shutting the gate costs none.
   An improving dwelling is rebuilt over its old rooms before the player's eyes (`homes.builders`, `HomeWorks`).
+- **Farewell.** The mission won, the camera goes over the dwellings (counted), the workshops, the Luna and the Sol
+  before the epilogue (`farewell`, `FarewellTour`); it can be skipped.
 - **Neighbours.** Up to six figures go from the dwellings to the acequia, with a clay jar, or to a workshop, and wear
   the ground (`streets`, `Neighbours`). With the gate shut nobody goes for water.
 - **Place.** The main canal waters the west edge of the residential sector and the workshops lie east of it; the

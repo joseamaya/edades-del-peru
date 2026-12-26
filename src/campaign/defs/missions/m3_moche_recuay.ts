@@ -289,6 +289,38 @@ export const m3MocheRecuay: MissionDef = {
   tutorial: true,
   modelMission: true,
   narrator: 'Voz de los valles moche',
+  farewell: [
+    {
+      pos: objectiveAt(MOCHE_HOUSE_ZONE),
+      raised: { kind: BuildingKind.HOUSE, radius: 60 },
+      zoom: 60,
+      seconds: 4,
+      title: 'Las casas de la ciudad',
+      text: 'Levantaste {count} casas. Bajo las de esta ciudad quedaron otras: piso sobre piso, durante siglos.',
+    },
+    {
+      pos: objectiveAt(MOCHE_HOUSE_ZONE),
+      raised: { kind: BuildingKind.SMELTER, radius: 160 },
+      zoom: 48,
+      seconds: 4,
+      title: 'Los talleres',
+      text: 'Aquí trabajaron el barro, el hilo y el metal. En la ciudad se hallaron moldes, martillos de piedra y restos de cobre.',
+    },
+    {
+      pos: { dx: MOCHE_LUNA_WORKS.x + mocheLength(12), dz: MOCHE_LUNA_WORKS.z },
+      zoom: 78,
+      seconds: 5,
+      title: 'La Huaca de la Luna',
+      text: 'El relleno que cerró los templos viejos guardó también sus muros pintados.',
+    },
+    {
+      pos: { dx: MOCHE_HUACA_SOL_ANCHOR.x, dz: MOCHE_HUACA_SOL_ANCHOR.z },
+      zoom: 96,
+      seconds: 5,
+      title: 'La Huaca del Sol',
+      text: 'La coronaste con la ciudad en pie. Siglos después desviaron el río para buscar oro, y se perdió la mayor parte.',
+    },
+  ],
   introStyle: 'cinema',
   intro: [
     {

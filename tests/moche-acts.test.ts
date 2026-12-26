@@ -158,6 +158,18 @@ describe('Moche, what it leaves behind', () => {
   });
 });
 
+it('goes over what the player raised in its farewell, and skips what is not there', () => {
+  const game = stubGame();
+  const mission = new Mission(game, MOCHE, () => {});
+  const places = () => mission.farewellShots().map((shot) => shot.title);
+  expect(places()).toEqual(['La Huaca de la Luna', 'La Huaca del Sol']);
+  [BuildingKind.HOUSE, BuildingKind.HOUSE, BuildingKind.SMELTER].forEach((kind, i) =>
+    game.buildings.set(900 + i, { id: 900 + i, owner: 0, kind, constructionComplete: true, pos: { x: 0, z: 0 } }),
+  );
+  expect(places()).toEqual(['Las casas de la ciudad', 'Los talleres', 'La Huaca de la Luna', 'La Huaca del Sol']);
+  expect(mission.farewellShots()[0]!.text).toContain('Levantaste 2 casas');
+});
+
 describe('Moche, the living city', () => {
   /** Act I done the community's way, with a stocked store. */
   function wakeCity(game: any, mission: Mission): void {
