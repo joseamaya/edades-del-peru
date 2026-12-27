@@ -216,44 +216,48 @@ export class MissionMarkers {
     stones.into(group, this, new THREE.MeshStandardMaterial({ color: 0x8a8172, roughness: 0.95, flatShading: true }));
     const water = new Pieces();
     water.add(new THREE.CircleGeometry(1.5, 20).rotateX(-Math.PI / 2), def.pos.x, y + 0.2, def.pos.z);
-    for (let k = 1; k <= 7; k++) {
-      const x = def.pos.x + Math.sin(yaw) * (1.2 + k * 0.9);
-      const z = def.pos.z + Math.cos(yaw) * (1.2 + k * 0.9);
-      const wide = 0.55 - k * 0.04;
-      water.add(
-        new THREE.PlaneGeometry(wide, 1.05).rotateX(-Math.PI / 2).rotateY(yaw),
-        x,
-        this.groundAt(x, z) + 0.06,
-        z,
-      );
+    // The runnel wanders downhill and thins out in the grass.
+    for (let k = 1; k <= 30; k++) {
+      const turn = yaw + Math.sin(k * 0.33) * 0.22;
+      const x = def.pos.x + Math.sin(turn) * (1.1 + k * 0.23);
+      const z = def.pos.z + Math.cos(turn) * (1.1 + k * 0.23);
+      const pool = new THREE.CircleGeometry(0.44 - k * 0.0085, 10).scale(1, 1.35, 1).rotateX(-Math.PI / 2);
+      water.add(pool.rotateY(turn), x, this.groundAt(x, z) + 0.05, z);
     }
-    water.into(group, this, new THREE.MeshStandardMaterial({ color: 0x3f7f95, roughness: 0.12, metalness: 0.1 }));
+    water.into(group, this, new THREE.MeshStandardMaterial({ color: 0x35575a, roughness: 0.18, metalness: 0.15 }));
   }
 
   private buildStakes(group: THREE.Group, def: Extract<MissionMarker, { kind: 'stakes' }>): void {
     const wood = new Pieces();
     def.at.forEach((p, i) => {
       const stake = new THREE.CylinderGeometry(0.015, 0.075, 1.5, 6).translate(0, 0.55, 0);
-      stake.rotateX(0.72 + (i % 3) * 0.08).rotateY(def.yaw + ((i % 5) - 2) * 0.09);
+      stake.rotateX(0.5 + (i % 3) * 0.08).rotateY(def.yaw + ((i % 5) - 2) * 0.09);
       wood.add(stake, p.x, this.groundAt(p.x, p.z), p.z);
     });
     wood.into(group, this, new THREE.MeshStandardMaterial({ color: 0x4a3524, roughness: 0.9 }));
   }
 
   private buildPits(group: THREE.Group, def: Extract<MissionMarker, { kind: 'pits' }>): void {
+    const earth = new Pieces();
     const brush = new Pieces();
     def.at.forEach((p, i) => {
-      const y = this.groundAt(p.x, p.z) + 0.06;
-      for (let k = 0; k < 6; k++) {
-        const branch = new THREE.BoxGeometry(2.1, 0.05, 0.13).rotateY(i * 0.7 + (k % 2 ? 1.35 : 0));
-        brush.add(branch, p.x + ((k % 3) - 1) * 0.45, y + (k % 2) * 0.05, p.z + ((k % 3) - 1) * 0.4);
+      const y = this.groundAt(p.x, p.z);
+      earth.add(new THREE.CylinderGeometry(0.95, 1.5, 0.9, 11).rotateY(i), p.x, y - 0.37, p.z);
+      // Boughs thrown over it any way they fell, thicker towards the middle.
+      for (let k = 0; k < 22; k++) {
+        const angle = i * 1.7 + k * 2.4;
+        const out = 0.2 * (k % 5);
+        const bough = new THREE.CylinderGeometry(0.02, 0.05, 1.5 - (k % 4) * 0.2, 4).rotateZ(Math.PI / 2 - 0.05);
+        brush.add(bough.rotateY(angle), p.x + Math.cos(angle * 1.3) * out, y + 0.13, p.z + Math.sin(angle * 1.3) * out);
       }
     });
-    brush.into(group, this, new THREE.MeshStandardMaterial({ color: 0x6f6138, roughness: 1 }));
+    earth.into(group, this, new THREE.MeshStandardMaterial({ color: 0x8a7a55, roughness: 1 }));
+    brush.into(group, this, new THREE.MeshStandardMaterial({ color: 0x6b6638, roughness: 1, flatShading: true }));
   }
 
   private buildCamp(group: THREE.Group, def: Extract<MissionMarker, { kind: 'camp' }>): void {
     const hides = new Pieces();
+    const logs = new Pieces();
     const embers = new Pieces();
     def.at.forEach((p, i) => {
       const y = this.groundAt(p.x, p.z);
@@ -261,13 +265,17 @@ export class MissionMarkers {
       if (i % 2) return;
       const x = p.x + 2.6;
       const z = p.z + 1.2;
-      embers.add(new THREE.ConeGeometry(0.34, 0.6, 6), x, this.groundAt(x, z) + 0.3, z);
+      const ground = this.groundAt(x, z);
+      for (let k = 0; k < 4; k++)
+        logs.add(new THREE.CylinderGeometry(0.06, 0.07, 0.95, 5).rotateZ(1.25).rotateY(k * 1.57), x, ground + 0.12, z);
+      embers.add(new THREE.ConeGeometry(0.17, 0.5, 6), x, ground + 0.36, z);
     });
     hides.into(
       group,
       this,
       new THREE.MeshStandardMaterial({ color: 0x9a7f5b, roughness: 1, side: THREE.DoubleSide, flatShading: true }),
     );
+    logs.into(group, this, new THREE.MeshStandardMaterial({ color: 0x33261b, roughness: 1 }));
     embers.into(group, this, new THREE.MeshStandardMaterial({ color: 0xff8a3a, emissive: 0xd9561a }));
   }
 

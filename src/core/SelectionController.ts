@@ -41,6 +41,7 @@ export class SelectionController {
           u.owner === 0 &&
           u.kind === UnitKind.WORKER &&
           !u.dead &&
+          !u.bystander &&
           u.garrisonedIn === null &&
           u.isConstructing === null &&
           u.orderQueue.length === 0 &&
