@@ -49,6 +49,8 @@ export interface NeighboursWorld {
   door(home: Point): Point | null;
   route(from: Point, to: Point): Point[];
   clear(from: Point, to: Point): boolean;
+  /** An open canal, its banks included. */
+  channel(x: number, z: number): boolean;
 }
 
 /**
@@ -71,7 +73,15 @@ export class Neighbours {
     private readonly look: { soil?: number; vessel?: 'water' | 'jar' } = {},
   ) {
     this.grounds = patches.map(
-      (patch) => new WornGround(world.scene, patch, (x, z) => world.heightAt(x, z), world.fow, look.soil),
+      (patch) =>
+        new WornGround(
+          world.scene,
+          patch,
+          (x, z) => world.heightAt(x, z),
+          world.fow,
+          look.soil,
+          (x, z) => world.channel(x, z),
+        ),
     );
     void Promise.all([loadModelAsset(HUMAN_BASE_ASSET_ID), rigLodReady()]).then(([asset]) => {
       this.ready = !!asset && !this.disposed;

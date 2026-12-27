@@ -23,6 +23,8 @@ async function winCaral(page: Page): Promise<string[]> {
     ])
       g.spawnScriptedBuilding('farm', 0, x, z);
     g.loop.setSpeed(3);
+    // The opening line is not the one that closes the story.
+    g.hud.dialogue.lines = [];
     g.missionEnd(true);
   });
   return errors;

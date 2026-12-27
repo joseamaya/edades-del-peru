@@ -15,6 +15,24 @@ export const CANAL_BANK_WIDTH = 0.6;
 /** Margin kept free of props and resources beyond the bank edge (m). */
 export const CANAL_PROP_MARGIN = 2.5;
 
+/** Half the length of canal a crossing of slabs spans (m). */
+export const CANAL_CROSSING_HALF = 1.45;
+/** Beyond the water's edge people still step in the channel (m). */
+const CANAL_WADE_MARGIN = 0.25;
+
+/** Whether a point is in the water of a canal, away from the crossings laid over it. */
+export function wadesCanal(
+  path: readonly { x: number; z: number }[],
+  width: number,
+  crossings: readonly { x: number; z: number }[],
+  x: number,
+  z: number,
+): boolean {
+  const reach = width / 2 + CANAL_WADE_MARGIN;
+  if (distanceToPath(x, z, path) >= reach) return false;
+  return !crossings.some((c) => Math.hypot(c.x - x, c.z - z) < Math.hypot(reach, CANAL_CROSSING_HALF));
+}
+
 /** Half-width from the trace to the outer edge of the earth berms. */
 export function canalEdgeHalfWidth(width: number): number {
   return width / 2 + CANAL_BANK_WIDTH * 1.5;

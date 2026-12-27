@@ -73,7 +73,7 @@ export const WARI_CONCHOPATA_WORKSHOP = { x: 52, z: 204 };
 export const WARI_CONCHOPATA_PLAZA = { x: 95, z: 244 };
 
 /**
- * Cerro Baúl, the Wari enclave beside the Tiwanaku sphere on the southern route (~500 km south-east in
+ * Cerro Baúl, the Wari enclave beside the Tiwanaku sphere on the southern route (~575 km south-east in
  * reality, compressed here), and the shared terrace between both settlements.
  */
 export const WARI_BAUL = { x: 278.4, z: 268.8 };
@@ -123,7 +123,7 @@ const WARI_CORE: readonly ArchPlacement[] = [
 
 /** Moraduchayuq: the old temple until the works begin, then the compound's foundation and its patio groups. */
 const WARI_COMPOUND: readonly ArchPlacement[] = [
-  { asset: 'sunken_temple', ...WARI_MORADUCHAYUQ, rotY: 0, scale: ONE, until: 'patio_works' },
+  { asset: 'sunken_temple', ...WARI_MORADUCHAYUQ, rotY: 0, scale: ONE, until: 'patio_works', falls: true },
   {
     asset: 'patio_foundation',
     phaseAssets: { patio_groups: 'patio_group' },

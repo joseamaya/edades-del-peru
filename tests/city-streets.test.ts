@@ -147,6 +147,17 @@ describe('the worn ground', () => {
     expect(scene.children).toHaveLength(0);
   });
 
+  it('leaves no path over the water of a canal', () => {
+    const wet = (x: number) => Math.abs(x - 50) < 1.8;
+    const patch = { x: 50, z: 50, rx: 10, rz: 10 };
+    const ground = new WornGround(new THREE.Scene(), patch, () => 0, createFowUniforms(), undefined, wet);
+    for (let x = 44; x <= 56; x += 0.35) ground.tread(x, 50, 1);
+    for (const x of [48.5, 49, 50, 51, 51.5]) expect(ground.at(x, 50)).toBe(0);
+    expect(ground.at(46, 50)).toBeGreaterThan(0.5);
+    expect(ground.at(54, 50)).toBeGreaterThan(0.5);
+    ground.dispose();
+  });
+
   it('finds the nearest bank of a trace', () => {
     const path = [
       { x: 0, z: 0 },

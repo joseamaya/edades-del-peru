@@ -89,7 +89,7 @@ What the player does:
 4. **Cerro Baúl.** The southern enclave is founded, a caravan sustains it, goods are exchanged with the
    Tiahuanaco sector and the enclave holds while the Horizon transforms.
 
-The map compresses ~10 km (Conchopata) and ~500 km (Cerro Baúl) and says so. The drought is a pressure
+The map compresses ~10 km (Conchopata) and ~575 km (Cerro Baúl) and says so. The drought is a pressure
 documented by palaeoclimate, never the single cause of the end.
 
 ## Progression for the other missions

@@ -908,6 +908,13 @@ export class WorldViewDecor {
             countForPhase: crowdFor(MOCHE_CREWS.townspeople.phases),
             label: { title: 'Pobladores de Moche', detalle: 'Van y vienen entre las huacas' },
           }),
+          crew(MOCHE_CREWS.celebrants, {
+            ...walkers,
+            cast: (index: number) => townsfolk(index % 4),
+            workersFor: (target: number) => target,
+            stationClip: 'idle' as const,
+            label: { title: 'La comunidad en la plaza', detalle: 'Ha venido a ver los frisos nuevos' },
+          }),
           crew(MOCHE_CREWS.procession, {
             ...walkers,
             countForPhase: crowdFor(MOCHE_CREWS.procession.phases),
@@ -2034,7 +2041,9 @@ export class WorldViewDecor {
     const width = spec.width ?? DEFAULT_CANAL_WIDTH;
     const heightAt = (x: number, z: number) => this.game.terrain.getHeight(x, z);
     const waterLevel = this.game.terrain.waterLevel;
-    const geometry = buildCanalGeometry(path, width, heightAt, waterLevel);
+    const covered = (x: number, z: number) =>
+      (spec.covered ?? []).some((r) => Math.abs(x - r.x) <= r.halfX && Math.abs(z - r.z) <= r.halfZ);
+    const geometry = buildCanalGeometry(path, width, heightAt, waterLevel, covered, this.game.canalCrossings);
     if (!geometry) return false;
     const main = this.canalMeshes(geometry, '', spec.lining);
     group.add(main.bed, main.water, main.banks, main.gate, main.jambs, main.foam);

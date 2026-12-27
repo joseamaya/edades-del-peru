@@ -610,7 +610,7 @@ export const CARAL_FAIR_TENTS: readonly CaralArchPlacement[] = (
     [150, 84, 0.2],
     [157, 88, -0.1],
     [171, 86, 0.15],
-    [178, 90, -0.2],
+    [171, 93.5, -0.2],
     [164, 92, 0],
   ] as const
 ).map(([x, z, rotY]) => ({

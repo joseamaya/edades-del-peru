@@ -1009,7 +1009,7 @@ export const m1Caral: MissionDef = {
       hidden: true,
       deadline: CARAL_CHOICE_TIME,
       title: `Acto IV · Lleva a las familias a Áspero: ${CARAL_CHOICE_CREW} obreros les preparan sitio junto al mar`,
-      reward: 'Menos bocas y mejor ánimo, pero menos manos',
+      reward: 'Menos bocas y mejor ánimo, pero nadie más se suma a la obra',
     },
     {
       id: 'a4_despensa',
@@ -1093,7 +1093,7 @@ export const m1Caral: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'La madera, la caña y la comida están reunidas. La cuadrilla puede empezar la ampliación. Nadie levanta una huaca solo; la obra avanza mientras haya brazos a su pie.',
+          text: 'La madera, la caña y la comida están reunidas. Con ellas, la cuadrilla amplía la huaca. Nadie levanta una huaca solo; la obra avanza mientras haya brazos a su pie.',
         },
       ],
     },
@@ -1230,7 +1230,7 @@ export const m1Caral: MissionDef = {
         },
         {
           type: 'dialogue',
-          text: 'La obra se consagra con ritos; según Shady, los dirigían autoridades religiosas. Hace falta un altar del fuego en el barrio de viviendas y un sacerdote: él enterrará cada etapa de la obra con ofrendas y encenderá el fuego de la ciudad.',
+          text: 'La obra se consagra con ritos; según Shady, los dirigían autoridades religiosas. La obra necesita un altar del fuego en el barrio de viviendas y un sacerdote: él enterrará cada etapa de la obra con ofrendas y encenderá el fuego de la ciudad.',
         },
         { type: 'objective', objectiveId: 'a3_altar', state: 'activate', announce: true },
       ],
@@ -1289,7 +1289,7 @@ export const m1Caral: MissionDef = {
         { type: 'site_phase', phase: 'finished' },
         {
           type: 'dialogue',
-          text: 'La Pirámide Mayor está enlucida y pintada. Ahora la ciudad crece obra por obra, y antes de construir se planifica: como hicieron en El Molino, los especialistas modelan en arcilla los edificios antes de levantarlos; en el recinto comunal se planificarán las otras cinco pirámides de Caral Alto.',
+          text: 'La Pirámide Mayor está enlucida y pintada. Ahora la ciudad crece obra por obra, y antes de construir se planifica: como hicieron en El Molino, los especialistas modelan en arcilla los edificios antes de levantarlos; en el recinto comunal se planifican las otras cinco pirámides de Caral Alto.',
         },
         {
           type: 'dialogue',
@@ -1435,7 +1435,7 @@ export const m1Caral: MissionDef = {
         },
         {
           type: 'dialogue',
-          text: 'Las familias bajan hacia el mar con sus bultos; en Áspero las esperan. Quedamos menos para cubrir de piedra la Pirámide Mayor. (Esta elección es del juego.)',
+          text: 'Las familias bajan hacia el mar con sus bultos; en Áspero las esperan. Quedamos los de la obra, para cubrir de piedra la Pirámide Mayor. (Esta elección es del juego.)',
           duration: 9,
         },
         { type: 'objective', objectiveId: 'a4_sellar', state: 'activate', announce: true },

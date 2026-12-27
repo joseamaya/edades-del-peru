@@ -399,7 +399,10 @@ describe('Moche, the living city', () => {
       ...save,
       objState: save.objState.map(([id, state]) => [id, id === 'a3_ruta' ? 'completed' : state]),
     });
-    tick(mission);
+    // The guide is heard first: the first party only comes down a while after the road opens.
+    tick(mission, 20);
+    expect(enemies(game)).toHaveLength(1);
+    tick(mission, 10);
     expect(enemies(game)).toHaveLength(1 + 4);
     // Raids never pile up: the next one waits until this one is beaten, and then for its breather.
     tick(mission, 300);

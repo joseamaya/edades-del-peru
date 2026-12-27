@@ -469,7 +469,7 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     sector: 'Wari',
     role: 'Agua y agricultura de altura',
     summary:
-      'Los wari encauzaron el agua del valle para regar sus andenes y campos, y con ella sostuvieron una población agrícola densa. La compuerta es una abstracción jugable del control del agua; no se reconstruye un canal específico. La sequía del Quelccaya (c. 562–594 d.C.) fue anterior al auge wari; repartir o guardar la comida es una escena del juego.',
+      'Los wari encauzaron el agua del valle para regar sus andenes y campos, y con ella sostuvieron una población agrícola densa. La compuerta es una abstracción jugable del control del agua; no se reconstruye un canal específico, y los pasos de losas para cruzarlo son del juego. La sequía del Quelccaya (c. 562–594 d.C.) fue anterior al auge wari; repartir o guardar la comida es una escena del juego.',
     confidence: 'documentado; trazado y compuerta abstraídos',
     citation: 'Dossier de Wari · Ministerio de Cultura',
     operation: 'toggle-canal',

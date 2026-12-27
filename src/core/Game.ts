@@ -1,3 +1,4 @@
+import { buildSealedSummit } from '../rendering/SealedSummit';
 import { buildingObstacle } from '../model/defs/buildingFootprints';
 import type { CaralReedBed, ReedSpecies } from '../model/defs/caralValley';
 import type { ModelSpec } from '../model/defs/units';
@@ -103,9 +104,9 @@ import {
   type MapType,
 } from '../core/types';
 import { getCiv } from '../model/defs/civs';
-import { CANAL_PROP_MARGIN, DEFAULT_CANAL_WIDTH, canalEdgeHalfWidth } from '../model/defs/canal';
+import { CANAL_PROP_MARGIN, DEFAULT_CANAL_WIDTH, canalEdgeHalfWidth, wadesCanal } from '../model/defs/canal';
 import { RNG } from '../util/rng';
-import { distance2D, distanceToPath, distanceToRiver, smoothPolyline } from '../util/math';
+import { distance2D, nearestOnPath, distanceToPath, distanceToRiver, smoothPolyline } from '../util/math';
 import { archProfileFor } from '../model/defs/architecture';
 import { createFowUniforms, applyFowToObject } from '../rendering/FowMaterial';
 import type { HeritageBuildingDef, HeritageBuildingId } from '../model/defs/heritage';
@@ -290,7 +291,7 @@ export class Game {
   discoveries: Discoveries | null = null;
   /** Ground rings under the active reach/hold objectives (presentation only; follows the live fog). */
   missionRings: MissionRings | null = null;
-  /** Stone mound that buries the Mayor's summit once the city is sealed. */
+  /** Layer of stones that buries the Mayor's summit once the city is sealed. */
   private sealCap: THREE.Mesh | null = null;
   /** Authored canal target in world units (mission mechanic + visual). */
   canalSite: { x: number; z: number } | null = null;
@@ -298,6 +299,8 @@ export class Game {
   departureSite: { x: number; z: number } | null = null;
   /** Authored canal polyline in world units (intake first), when the mission defines one. */
   canalPath: { x: number; z: number }[] | null = null;
+  /** Where slabs are laid across the canal, on its trace. */
+  canalCrossings: { x: number; z: number }[] = [];
   canalGroup: THREE.Group | null = null;
   canalWater: THREE.Mesh | null = null;
   canalGate: THREE.Mesh | null = null;
@@ -796,6 +799,8 @@ export class Game {
           2,
         )
       : null;
+    const trace = this.canalPath ?? [];
+    this.canalCrossings = (canal.crossings ?? []).flatMap((p) => nearestOnPath(p.x * size, p.z * size, trace) ?? []);
     this.canalOpen = canal.initiallyOpen ?? false;
     this.canalBranches = (canal.branches ?? []).map((branch) => ({
       path: smoothPolyline(
@@ -806,6 +811,14 @@ export class Game {
       water: null,
       gate: null,
     }));
+  }
+
+  /** People go round by the crossings of the canal, where it has any. */
+  private markWadedCanal(): void {
+    const trace = this.canalPath;
+    if (!trace || !this.canalCrossings.length) return;
+    const width = this.missionLayout?.canal?.width ?? DEFAULT_CANAL_WIDTH;
+    this.pathfinder.setWaded((x, z) => wadesCanal(trace, width, this.canalCrossings, x, z));
   }
 
   private initWorld(): void {
@@ -979,6 +992,7 @@ export class Game {
       this.terrain.waterLevel,
       (x, z) => this.isFordAt(x, z),
     );
+    this.markWadedCanal();
     this.startSpots = this.planStartSpots();
     // Reserve the valley plan even on a loaded save: its fields are the stable base the deterministic
     // scenery is replanned against, and the saved nodes must not move into them.
@@ -1050,6 +1064,7 @@ export class Game {
     this.fow = new Fow(s.mapSize, 128);
     this.startSpots = this.planStartSpots();
     this.initCanalTraces();
+    this.markWadedCanal();
     if (!this.pendingSnapshot) this.world.spawnResources();
   }
 
@@ -1709,12 +1724,12 @@ export class Game {
 
   /** The kit city whose own buildings the tooltip names (`MissionLayout.scenery`). */
   get sceneryCity(): ArchitectureCity | null {
-    return this.workCity ?? this.wariCity;
+    return this.workCity;
   }
 
-  /** The kit city a work turn grows: Caral/Chavín's site city, or the north-coast adobe kit (Moche). */
+  /** The kit city a work turn grows: Caral/Chavín's site city, the north-coast adobe kit (Moche) or the Wari capital. */
   get workCity(): ArchitectureCity | null {
-    return this.kitCity ?? this.mocheCity;
+    return this.kitCity ?? this.mocheCity ?? this.wariCity;
   }
 
   /**
@@ -2105,11 +2120,23 @@ export class Game {
           return end ? pathfinder.pathfind(from.x, from.z, end.x, end.z, 0) : [];
         },
         clear: (from, to) => pathfinder.segmentWalkable(from.x, from.z, to.x, to.z, 0),
+        channel: (x, z) => this.onOpenCanal(x, z),
       },
       people,
       ground.map(({ x, z, rx, rz }) => ({ x: x * size, z: z * size, rx: rx * size, rz: rz * size })),
       { title, detalle: detail },
       { soil, vessel },
+    );
+  }
+
+  /** Over the water or the banks of an acequia, where it does not run under slabs. */
+  private onOpenCanal(x: number, z: number): boolean {
+    const canal = this.missionLayout?.canal;
+    if (!canal || !this.canalPath) return false;
+    if (canal.covered?.some((r) => Math.abs(x - r.x) <= r.halfX && Math.abs(z - r.z) <= r.halfZ)) return false;
+    if (distanceToPath(x, z, this.canalPath) < canalEdgeHalfWidth(canal.width ?? DEFAULT_CANAL_WIDTH)) return true;
+    return this.canalBranches.some(
+      (branch, i) => distanceToPath(x, z, branch.path) < canalEdgeHalfWidth(this.branchWidth(i)),
     );
   }
 
@@ -2236,7 +2263,7 @@ export class Game {
   }
 
   private syncSiteBuilds(): void {
-    this.kitCity?.setBuilds(this.siteBuilds);
+    this.workCity?.setBuilds(this.siteBuilds);
     this.releaseEmbeddedUnits(this.world.syncSitePhase(this.sitePhase));
   }
 
@@ -2289,7 +2316,7 @@ export class Game {
   }
 
   /**
-   * Bury the Mayor's summit under a stone mound when the city is sealed (the model itself only swaps
+   * Bury the Mayor's summit under a layer of stones when the city is sealed (the model itself only swaps
    * back to bare plaster), and clear it if a save or a phase change brings the city back.
    */
   private syncSealCap(on: boolean): void {
@@ -2298,22 +2325,16 @@ export class Game {
       if (!this.sealCap) return;
       this.scene.remove(this.sealCap);
       this.sealCap.geometry.dispose();
-      (this.sealCap.material as THREE.Material).dispose();
+      const material = this.sealCap.material as THREE.MeshStandardMaterial;
+      material.map?.dispose();
+      material.dispose();
       this.sealCap = null;
       return;
     }
     const anchor = this.siteDef?.anchor;
     if (this.sealCap || !anchor) return;
-    const height = this.terrain.getHeight(anchor.x, anchor.z) + (this.siteDef?.life?.fireHeight ?? 16.6);
-    const geometry = new THREE.ConeGeometry(5.4, 2.3, 7);
-    geometry.translate(0, 0.55, 0);
-    const material = new THREE.MeshStandardMaterial({ color: 0xa1977f, roughness: 1, flatShading: true });
-    const cap = new THREE.Mesh(geometry, material);
-    cap.name = 'sealed_summit';
-    cap.position.set(anchor.x, height, anchor.z);
-    cap.rotation.y = 0.4;
-    cap.castShadow = true;
-    cap.receiveShadow = true;
+    const cap = buildSealedSummit();
+    cap.position.set(anchor.x, this.terrain.getHeight(anchor.x, anchor.z), anchor.z);
     this.scene.add(cap);
     this.sealCap = cap;
   }

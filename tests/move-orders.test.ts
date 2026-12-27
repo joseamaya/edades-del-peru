@@ -20,6 +20,8 @@ function harness(opts: {
   wall?: { from: number; to: number };
   /** A solid footprint (a building or resource node): blocked, but not water. */
   building?: { x: number; z: number; r: number };
+  /** The walkable ground beside a monument too large to be approached by its middle. */
+  foot?: { x: number; z: number };
 }): Harness {
   const waterX = opts.waterX ?? Infinity;
   const shore = opts.shore ?? null;
@@ -44,6 +46,7 @@ function harness(opts: {
     isWater: (x: number) => x >= waterX,
     nearestWalkable: (x: number, z: number, fromX?: number, fromZ?: number) => {
       nearestCalls.push({ x, z, fromX, fromZ });
+      if (opts.foot) return { ...opts.foot };
       return x >= waterX && shore ? { ...shore } : null;
     },
     unitsNear: () => [],
@@ -124,7 +127,17 @@ describe('move orders to unwalkable ground', () => {
     });
     unit.issueOrder({ kind: OrderKind.MOVE, target: { x: 30, z: 10 } });
     expect(unit.orderQueue[0]?.target).toEqual({ x: 30, z: 10 });
-    expect(nearestCalls, 'no water clamp for a building').toHaveLength(0);
+    expect(nearestCalls[0], 'only its own component is searched').toMatchObject({ fromX: 10, fromZ: 10 });
+  });
+
+  it('sends a move into the middle of a monument to its foot', () => {
+    const { unit } = harness({ x: 10, z: 10, building: { x: 30, z: 10, r: 8 }, foot: { x: 21, z: 10 } });
+    unit.issueOrder({ kind: OrderKind.MOVE, target: { x: 30, z: 10 } });
+    expect(unit.orderQueue[0]?.target).toEqual({ x: 21, z: 10 });
+    step(unit, 20);
+    expect(unit.orderQueue).toHaveLength(0);
+    expect(unit.pos.x).toBeGreaterThan(19.5);
+    expect(unit.pos.x).toBeLessThan(22);
   });
 
   it('drops an unreachable order instead of holding it forever', () => {

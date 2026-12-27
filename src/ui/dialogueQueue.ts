@@ -34,8 +34,15 @@ export class DialogueQueue {
     return Math.max(0, this.lines.length - 1);
   }
 
-  push(line: DialogueLine): void {
+  /** An `urgent` line (a quake, a raid) takes the screen at once: whatever was being told is old news. */
+  push(line: DialogueLine, urgent = false): void {
     if (this.lines.some((other) => other.text === line.text && other.name === line.name)) return;
+    if (urgent) {
+      this.lines = [line];
+      this.fresh = 1;
+      this.start();
+      return;
+    }
     this.lines.push(line);
     this.fresh++;
     if (this.lines.length === 1) this.start();
@@ -46,6 +53,14 @@ export class DialogueQueue {
   next(): void {
     this.lines.shift();
     this.start();
+  }
+
+  /** The match is over: keep only the line spoken as it ended. False when it ended without a word. */
+  keepClosing(): boolean {
+    if (!this.fresh || !this.lines.length) return false;
+    this.lines.splice(0, this.lines.length - 1);
+    this.start();
+    return true;
   }
 
   /** A new act opens: what was said before this moment belongs to the act that ended. */

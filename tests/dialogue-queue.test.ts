@@ -43,6 +43,31 @@ describe('dialogue queue', () => {
   });
 });
 
+describe('what cannot wait', () => {
+  it('puts an urgent line on screen at once and forgets what was being told', () => {
+    const queue = new DialogueQueue();
+    queue.push(line('a'.repeat(340)));
+    queue.push(line('b'.repeat(340)));
+    queue.update(1);
+    queue.push(line('¡Tiembla la tierra!'), true);
+    expect(queue.current?.text).toBe('¡Tiembla la tierra!');
+    expect(queue.waiting).toBe(0);
+    // It keeps its whole reading time.
+    expect(queue.update(4.9)).toBe(false);
+  });
+
+  it('keeps only the line spoken as the match ends', () => {
+    const queue = new DialogueQueue();
+    queue.push(line('vieja'));
+    queue.update(1);
+    expect(queue.keepClosing()).toBe(false);
+    queue.push(line('la que cierra la historia'));
+    expect(queue.keepClosing()).toBe(true);
+    expect(queue.current?.text).toBe('la que cierra la historia');
+    expect(queue.waiting).toBe(0);
+  });
+});
+
 describe('a new act', () => {
   const say = (text: string) => ({ name: 'Voz del valle', text, duration: 5 });
 

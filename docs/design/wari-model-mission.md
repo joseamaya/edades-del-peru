@@ -14,7 +14,7 @@ network of provincial centres and roads, the city whose workshops keep it togeth
 presence on the frontier. The competition is measured in influence, not in an invented battle.
 
 The mission compresses a territory, and says so: Conchopata lies about 10 km from the Wari capital and Cerro
-Baúl about 500 km south-east in Moquegua. The 320 m map is a playable compression, never a claim that these
+Baúl about 575 km south-east in Moquegua. The 320 m map is a playable compression, never a claim that these
 places are neighbours.
 
 ## Acts
@@ -80,6 +80,8 @@ Cheqo Wasi, Conchopata's D-shaped precinct, Cerro Baúl and the Tiahuanaco secto
 - **Neighbours** (`streets`): up to six figures about Conchopata, for water at the canal and to the potters, and about
   the capital, only to its workshops, since where its water came out is not known. The drought halves them and
   nobody goes to the dry canal. Each quarter wears its own patch of ground.
+- **Crossings** (`canal.crossings`): two places where slabs lie over Conchopata's canal, invented by the game. Units and
+  neighbours go round to them (`Pathfinder.setWaded` makes the water costly, never blocked).
 - **The bonds** (`CityProvincesDef`, `src/campaign/CityProvinces.ts`): each centre that stands has a bond of 0..100
   that starts at 40 and cools by 0.15/s, twice as fast in the drought and 30 % slower with the quipus. An idle
   caravan at the capital's centre loads what the most distant centre asks (one tunic, one pot; Baúl only cloth, since

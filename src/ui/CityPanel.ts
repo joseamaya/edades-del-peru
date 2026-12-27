@@ -50,10 +50,12 @@ export const CITY_PANEL_CSS = `
   #ed-city .need.bad { color: var(--red); font-weight: 700; }
   #ed-city .goods { border-top: 1px solid rgba(232,195,106,.2); padding-top: 6px; }
   #ed-city .advice { margin-top: 6px; line-height: 1.35; color: #cdbf9c; }
-  #ui-root:has(#ed-city.show) #ed-alerts { top: 240px; }
-  #ui-root:has(#ed-city.show .bonds) #ed-alerts { top: 326px; }
-  @media (min-width: 1700px) { #ed-city { top: 66px; width: 310px; font-size: 14px; } #ui-root:has(#ed-city.show) #ed-alerts { top: 280px; } #ui-root:has(#ed-city.show .bonds) #ed-alerts { top: 390px; } }
+  #ui-root:has(#ed-city.show) #ed-alerts { top: var(--city-bottom, 326px); }
+  @media (min-width: 1700px) { #ed-city { top: 66px; width: 310px; font-size: 14px; } }
 `;
+
+/** Clear space between the panel and the alerts under it (px). */
+const ALERTS_GAP = 8;
 
 /** Below this bond a centre is worth the player's attention. */
 const BOND_TIGHT = 50;
@@ -156,7 +158,7 @@ export class CityPanel {
   private readonly el = document.createElement('div');
   private shown = '';
 
-  constructor(root: HTMLElement) {
+  constructor(private readonly root: HTMLElement) {
     this.el.id = 'ed-city';
     this.el.style.display = 'none';
     root.appendChild(this.el);
@@ -197,5 +199,8 @@ export class CityPanel {
     this.el.classList.toggle('bad', mood < 40);
     this.el.classList.toggle('tight', mood >= 40 && mood < 60);
     this.el.innerHTML = html;
+    // The alerts stack under the panel, whose height depends on what this city has to tell.
+    if (this.el.offsetHeight > 0)
+      this.root.style.setProperty('--city-bottom', `${this.el.offsetTop + this.el.offsetHeight + ALERTS_GAP}px`);
   }
 }

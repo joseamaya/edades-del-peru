@@ -7,6 +7,7 @@ import {
   CHAVIN_GALLERY,
   CHAVIN_MAP_SIZE,
   CHAVIN_PLAZA_CIRCULAR,
+  CHAVIN_PLAZA_MAYOR,
   CHAVIN_TEMPLE_A,
   CHAVIN_TEMPLE_B,
   chavinKeepout,
@@ -48,6 +49,12 @@ const CHAVIN_CANAL_PATH = [
   { x: 0.56, z: 0.5 },
   { x: 0.66, z: 0.56 },
   { x: 0.76, z: 0.62 },
+] as const;
+/** Where the drain passes below the temples and the Plaza Mayor: their ground, with a margin for the walls. */
+const CHAVIN_COVERED_DRAIN = [
+  { x: CHAVIN_TEMPLE_B.x, z: CHAVIN_TEMPLE_B.z, halfX: 10.5, halfZ: 11.5 },
+  { x: CHAVIN_TEMPLE_A.x, z: CHAVIN_TEMPLE_A.z, halfX: 11, halfZ: 15 },
+  { x: CHAVIN_PLAZA_MAYOR.x, z: CHAVIN_PLAZA_MAYOR.z, halfX: 13, halfZ: 13 },
 ] as const;
 const CHAVIN_RIVER_Z = 0.2;
 const CHAVIN_FORD_X = 0.36;
@@ -305,7 +312,7 @@ export const m2Chavin: MissionDef = {
       zoom: 52,
       seconds: 5,
       title: 'La Plaza Circular',
-      text: 'Aquí sonaron los pututos. Veinte caracolas aparecieron en Chavín en 2001, pulidas por el uso.',
+      text: 'Quizá aquí sonaron los pututos. Veinte caracolas aparecieron en Chavín en 2001, pulidas por el uso.',
     },
     {
       pos: { ref: 'site', dx: 0, dz: 0 },
@@ -492,6 +499,8 @@ export const m2Chavin: MissionDef = {
       z: CHAVIN_CANAL.z,
       length: 20,
       path: [...CHAVIN_CANAL_PATH],
+      // The drains ran under the buildings and the paving (Bustamante, Crousillat and Rick 2021).
+      covered: CHAVIN_COVERED_DRAIN,
       width: 1.8,
       initiallyOpen: false,
       // Not Caral's irrigation canal: the gate drains the terrace and carries the ritual water.
@@ -722,7 +731,7 @@ export const m2Chavin: MissionDef = {
       pos: { dx: CHAVIN_QUARRY_FINE_AT.x, dz: CHAVIN_QUARRY_FINE_AT.z },
       radius: 24,
       hidden: true,
-      title: 'Acto III · Acarrea piedra fina y materiales para las plazas',
+      title: 'Acto III · Reúne piedra y materiales para las plazas: la cantera de piedra fina queda al norte',
     },
     {
       id: 'a3_canteria',
@@ -852,7 +861,7 @@ export const m2Chavin: MissionDef = {
       pos: { ref: 'site', dx: chavinLength(34), dz: chavinLength(10) },
       radius: chavinLength(16),
       hidden: true,
-      title: 'Acto IV · Levanta las ramadas de intercambio: van al este del templo',
+      title: 'Acto IV · Suma tus ramadas de intercambio a la feria: van al este del templo',
     },
     {
       id: 'a4_feria',
@@ -1168,7 +1177,7 @@ export const m2Chavin: MissionDef = {
       effects: [
         {
           type: 'dialogue',
-          text: 'La piedra fina está en el Depósito. El granito y la caliza se trabajan con cuidado: son las piedras de las tallas y de la Plaza Circular.',
+          text: 'Los materiales de las plazas están en el Depósito. La piedra fina, el granito y la caliza, se trabaja con cuidado: es la de las tallas y la Plaza Circular.',
         },
       ],
     },
@@ -1190,7 +1199,7 @@ export const m2Chavin: MissionDef = {
         { type: 'camera', pos: { ref: 'site', dx: 0, dz: 0 }, zoom: chavinLength(44), seconds: 1.2 },
         {
           type: 'dialogue',
-          text: 'La Plaza Circular Hundida organiza el acceso ritual. Su pavimento y sus gradas son parte de la planta documentada; su fecha exacta sigue en debate. La Portada del Edificio A espera su turno de obra, y los visitantes empiezan a llegar.',
+          text: 'La Plaza Circular Hundida organiza el acceso ritual. Su pavimento y sus gradas son parte de la planta documentada; su fecha exacta sigue en debate. El Edificio A y su Portada son la otra gran obra del acto, y los visitantes empiezan a llegar.',
         },
         { type: 'objective', objectiveId: 'a3_visitantes', state: 'activate', announce: true },
       ],
@@ -1334,6 +1343,7 @@ export const m2Chavin: MissionDef = {
           type: 'dialogue',
           text: '¡Tiembla la tierra! Caen piedras de la fachada oeste y el polvo sale de las galerías.',
           duration: 7,
+          urgent: true,
         },
       ],
     },
@@ -1346,8 +1356,9 @@ export const m2Chavin: MissionDef = {
         { type: 'objective', objectiveId: 'a4_galeria', state: 'activate', announce: true },
         {
           type: 'dialogue',
-          text: 'La fachada ha quedado suelta y otra sacudida puede tumbarla. Pero la galería y su drenaje están obstruidos y los visitantes se marchan. ¿Adónde va primero la cuadrilla: a la fachada o a la galería?',
+          text: 'La fachada ha quedado suelta y otra sacudida puede tumbarla. Pero la galería y su drenaje están obstruidos y los visitantes se marchan. ¿Adónde va primero la cuadrilla: a la fachada o a la galería? (La réplica y esta elección son del juego.)',
           duration: 12,
+          urgent: true,
         },
       ],
     },

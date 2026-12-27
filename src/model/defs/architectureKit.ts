@@ -32,6 +32,8 @@ export interface ArchPlacement {
    * ground (or out of the current one) with the turn's timer (`ArchitectureCity.setRising`).
    */
   grows?: boolean;
+  /** Taken down by the work turn that opens the phase it is gone in: its walls come down with the timer. */
+  falls?: boolean;
   /**
    * A building the player raises on its own work turn (Caral's smaller complexes): the piece stands only
    * once that build is done (`ArchitectureCity.setBuilds`), on top of its phase window.

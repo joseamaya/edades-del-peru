@@ -1334,7 +1334,7 @@ export class Mission {
         }
         break;
       case 'dialogue':
-        this.triggerDialogue(fx.text, fx.duration ?? 5, fx.speaker);
+        this.triggerDialogue(fx.text, fx.duration ?? 5, fx.speaker, fx.urgent);
         break;
       case 'act':
         if (fx.pause) this.game.hud.showActCard(fx.kicker, fx.title, fx.text, fx.image, fx.closing);
@@ -1425,15 +1425,15 @@ export class Mission {
   }
 
   /** Show a line under a speaker, with that commander's portrait when the name resolves. */
-  private speak(name: string, text: string, duration: number): void {
+  private speak(name: string, text: string, duration: number, urgent?: boolean): void {
     const cmd = commanderFor(name);
-    this.game.hud.showDialogue(cmd?.name ?? name, text, duration, cmd?.id);
+    this.game.hud.showDialogue(cmd?.name ?? name, text, duration, cmd?.id, urgent);
   }
 
-  private triggerDialogue(text: string, duration = 5, speaker?: string): void {
+  private triggerDialogue(text: string, duration = 5, speaker?: string, urgent?: boolean): void {
     if (speaker) {
       // A named speaker keeps their (stylized) portrait even when the mission has a narrator.
-      this.speak(speaker, text, duration);
+      this.speak(speaker, text, duration, urgent);
       return;
     }
     // A line may be written as `Nombre: —texto`. Only a prefix that resolves to a commander is a speaker:
@@ -1443,7 +1443,7 @@ export class Mission {
       this.game.hud.showDialogue(line.commander.name, line.text, duration, line.commander.id);
       return;
     }
-    this.speak(this.def.narrator ?? 'Comandante', text, duration);
+    this.speak(this.def.narrator ?? 'Comandante', text, duration, urgent);
   }
 
   private win(): void {
@@ -1805,22 +1805,22 @@ export class Mission {
     const bonded = provinces
       ? Math.min(provinces.count, this.city?.provinces?.bonded(provinces.bond, provinces.ids) ?? 0)
       : 0;
+    const counts = [
+      { id: 'families' as const, have, need: families ?? 0 },
+      { id: 'homes' as const, have: fine, need: homes?.count ?? 0 },
+      { id: 'hosted' as const, have: this.city?.groupsHosted() ?? 0, need: hosted ?? 0 },
+      { id: 'provinces' as const, have: bonded, need: provinces?.count ?? 0 },
+    ]
+      .filter((part) => part.need > 0)
+      .map((part) => ({ ...part, have: Math.min(part.have, part.need) }));
     return {
       current:
-        Math.min(have, families ?? 0) +
-        Math.min(fine, homes?.count ?? 0) +
-        Math.min(this.city?.groupsHosted() ?? 0, hosted ?? 0) +
-        bonded +
-        basket.reduce((sum, g) => sum + Math.min(g.have, g.need), 0),
-      target:
-        (families ?? 0) +
-        (homes?.count ?? 0) +
-        (hosted ?? 0) +
-        (provinces?.count ?? 0) +
-        basket.reduce((sum, g) => sum + g.need, 0),
+        counts.reduce((sum, part) => sum + part.have, 0) + basket.reduce((sum, g) => sum + Math.min(g.have, g.need), 0),
+      target: counts.reduce((sum, part) => sum + part.need, 0) + basket.reduce((sum, g) => sum + g.need, 0),
       format: 'count',
       ...(goods ? { goods: basket } : {}),
       ...(wellbeing ? { wellbeing: { current: mood, need: wellbeing } } : {}),
+      ...(counts.length > 1 ? { parts: counts } : {}),
     };
   }
 

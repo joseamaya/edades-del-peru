@@ -33,7 +33,7 @@ import { commanderById } from '../model/defs/commanders';
 import { withHeroMight } from '../model/defs/heroMight';
 import { unitGenderFor, type PersonGender } from '../model/defs/people';
 import type { UnitSave } from '../game/saveTypes';
-import { fishingApproach, type ApproachOptions } from '../game/Pathfinding';
+import { fishingApproach, GOAL_PROXIMITY, type ApproachOptions } from '../game/Pathfinding';
 
 /** Reach of a melee attack from the edge of the target footprint. */
 export const MELEE_ATTACK_RANGE = 0.9;
@@ -518,16 +518,16 @@ export class Unit {
   }
 
   /**
-   * Goal of a move order into the sea (the sea next to a fishing bank, the far bank): it moves to
-   * the nearest walkable ground the unit can reach, so the order finishes on the shore instead of
-   * holding the unit busy forever. Other blocked goals (a building, a resource) keep their point:
-   * the pathfinder already accepts any cell within `GOAL_PROXIMITY` of them.
+   * Goal of a move order onto ground nobody can stand on: the sea (it ends on the shore) or the middle of a
+   * monument (it ends at its foot). It moves to the nearest walkable ground the unit can reach. A goal just
+   * inside a small obstacle keeps its point: the pathfinder already accepts any cell within `GOAL_PROXIMITY`.
    */
   private resolveMoveGoal(target: OrderTarget): OrderTarget {
-    if (!this.ctx.isWalkable(target.x, target.z, this.owner) && this.ctx.isWater(target.x, target.z)) {
-      return this.nearestReachable(target.x, target.z) ?? target;
-    }
-    return target;
+    if (this.ctx.isWalkable(target.x, target.z, this.owner)) return target;
+    const near = this.nearestReachable(target.x, target.z);
+    if (!near) return target;
+    const deep = distance2D(near.x, near.z, target.x, target.z) > GOAL_PROXIMITY;
+    return deep || this.ctx.isWater(target.x, target.z) ? near : target;
   }
 
   /** Warn the player once per order that it cannot make progress. */
