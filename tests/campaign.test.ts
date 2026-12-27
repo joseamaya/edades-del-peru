@@ -274,7 +274,6 @@ describe('campaign educational content', () => {
       ['m3_moche_recuay', UnitKind.MOCHE_WARRIOR, UnitKind.RECUAY_WARRIOR],
       ['m5_yahuar_pampa', UnitKind.INCA_WARRIOR, UnitKind.CHANCA_WARRIOR],
       ['m6_chimu_inca', UnitKind.INCA_WARRIOR, UnitKind.CHIMU_FIXI],
-      ['m6b_guerra_civil', UnitKind.INCA_WARRIOR, UnitKind.INCA_WARRIOR],
     ];
     for (const [id, playerUnit, enemyUnit] of cases) {
       const mis = MISSIONS.find((m) => m.id === id)!;
@@ -661,15 +660,7 @@ describe('campaign educational content', () => {
     expect(m6.objectives.filter((o) => /^Acto V ·/.test(o.title)).length).toBeGreaterThan(0);
 
     const m6b = MISSIONS.find((m) => m.id === 'm6b_guerra_civil')!;
-    // The first day at Huanacu-pampa: the line holds, then Huáscar fires the grass (Sarmiento ch. LXIV).
-    const battle = m6b.objectives.find((o) => o.id === 'a2_linea')!;
-    expect(battle.kind).toBe('hold');
-    expect(battle.time).toBe(120);
-    expect(battle.minUnits).toBe(6);
-    // Any of the host holds it: with warriors alone, slingers left on the line could not end the day.
-    expect(battle.unitKind).toBeUndefined();
-    expect(battle.requires).toBe('a1_cruce');
-    expect(m6b.fires?.every((fire) => fire.objectiveId === 'a2_linea' && fire.until === 'a2_retirada')).toBe(true);
+    // The five acts are covered in guerra-civil.test.ts.
     // The Cusco centre is not the victory: the war ends with Huáscar taken at his litter by Chalcuchímac.
     expect(m6b.mark).toBeUndefined();
     expect(m6b.objectives.some((o) => o.kind === 'destroy' && o.entityTag === 'huascar')).toBe(false);
@@ -685,23 +676,6 @@ describe('campaign educational content', () => {
     expect(new Set(m6bStills).size, 'two distinct cinema stills').toBe(2);
     expect(m6bStills.every((image) => image.startsWith('media/cusco-inca/cine-'))).toBe(true);
     expect(m6b.epilogueImage).toContain('media/cusco-inca/');
-    const m6bActTitles = m6b.triggers.flatMap((t) => t.effects.flatMap((e) => (e.type === 'act' ? [e.title] : [])));
-    // Four acts: the Cotabamba road, Huanacu-pampa, the ravine and Quiuipay (cards from Act II on).
-    expect(m6bActTitles).toEqual(['El primer día', 'La emboscada', 'Las casas de Quiuipay']);
-    const capture = m6b.objectives.find((o) => o.id === 'a3_huascar')!;
-    expect(capture.kind).toBe('hold');
-    expect(capture.leadTag).toBe('chalcuchimac');
-    expect(capture.clearEnemies).toBe(true);
-    expect(capture.requires).toBe('a3_emboscada');
-    expect(capture.hidden).toBe(true);
-    // The stratagem: Chalcuchímac himself carries the litter back to the plateau.
-    const ruse = m6b.objectives.find((o) => o.id === 'a3_engano')!;
-    expect(ruse.kind).toBe('reach');
-    expect(ruse.entityTag).toBe('chalcuchimac');
-    expect(m6b.objectives.filter((o) => o.kind === 'research').map((o) => o.tech)).toEqual([
-      'cotabamba_quipus',
-      'chasquis_a_atahualpa',
-    ]);
   });
 
   it('m4 is a model mission with four acts and in-engine images', () => {
@@ -886,8 +860,10 @@ describe('campaign educational content', () => {
 
   it('keeps the Inca ranged line as slingers and the fixed battles free of phantom options', () => {
     const mission = (id: string) => MISSIONS.find((m) => m.id === id)!;
-    // m5/m6/m6b: no archers; the Inca ranged line is the hondero (INCA_SLINGER), commanders are warriors.
-    for (const id of ['m5_yahuar_pampa', 'm6_chimu_inca', 'm6b_guerra_civil']) {
+    // m5/m6: no archers; the Inca ranged line is the hondero (INCA_SLINGER), commanders are warriors.
+    // La Guerra Civil trains nobody: its army is the one on the road.
+    expect(mission('m6b_guerra_civil').allowedUnits).toEqual([]);
+    for (const id of ['m5_yahuar_pampa', 'm6_chimu_inca']) {
       const m = mission(id);
       expect(m.allowedUnits, `${id} archers`).not.toContain(UnitKind.RIFLEMAN);
       expect(m.allowedUnits, `${id} slings`).toContain(UnitKind.INCA_SLINGER);

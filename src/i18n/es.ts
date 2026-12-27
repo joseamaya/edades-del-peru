@@ -662,6 +662,7 @@ export const es = {
   'hud.environment.homage': 'El señor de Chimu se rinde',
   'hud.environment.grassFire': 'El pajonal arde: el fuego avanza con el viento',
   'hud.environment.litterTaken': 'La litera cambia de manos',
+  'hud.environment.assemblySits': 'Los ayllus se sientan',
   'hud.environment.curtainFalls': 'Cae la cortina de la litera',
   'hud.cinematic.skip': 'Saltar',
   'hud.cinematic.continue': 'Continuar',

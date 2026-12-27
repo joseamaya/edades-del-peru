@@ -340,6 +340,13 @@ describe('save migrations', () => {
       control.settings = { missionId: 'skirmish' } as never;
       expect(migrateSave(control).status).toBe('migrated');
     }
+    // La Guerra Civil is rewritten in five acts.
+    const oldCivilWar = snapshot(54);
+    oldCivilWar.settings = { missionId: 'm6b_guerra_civil' } as never;
+    expect(migrateSave(oldCivilWar).status).toBe('too-old');
+    const controlV54 = snapshot(54);
+    controlV54.settings = { missionId: 'skirmish' } as never;
+    expect(migrateSave(controlV54).status).toBe('migrated');
     const controlV45 = snapshot(45);
     controlV45.settings = { missionId: 'skirmish' } as never;
     expect(migrateSave(controlV45).status).toBe('migrated');

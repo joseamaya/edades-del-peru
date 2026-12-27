@@ -582,14 +582,14 @@ export class Mission {
   /** The player gives the word a `signal` goal waits for. */
   signal(id: string): boolean {
     const o = this.objective(id);
-    if (o?.kind !== 'signal' || this.ended || this.objState.get(id) !== 'activo') return false;
+    if (o?.kind !== 'signal' || !o.call || this.ended || this.objState.get(id) !== 'activo') return false;
     this.complete(id);
     return true;
   }
 
   /** The words the player can give now, in mission order. */
   openSignals(): ObjectiveDef[] {
-    return this.def.objectives.filter((o) => o.kind === 'signal' && this.objState.get(o.id) === 'activo');
+    return this.def.objectives.filter((o) => o.kind === 'signal' && o.call && this.objState.get(o.id) === 'activo');
   }
 
   /** Presentation fires, keyed to the objective that lights them; no save field is needed. */
@@ -671,7 +671,7 @@ export class Mission {
       if (!held || contested) {
         // A work turn that already paid its upkeep keeps its progress while the crew steps away; only
         // objectives without an upkeep restart from zero. Contested ground is never held.
-        if (!o.consume) this.holdTimers.set(o.id, 0);
+        if (!o.consume && !o.keepsTime) this.holdTimers.set(o.id, 0);
         this.stalledHolds.delete(o.id);
         continue;
       }
@@ -1420,7 +1420,10 @@ export class Mission {
           if (from && distance2D(unit.pos.x, unit.pos.z, from.x, from.z) > radius) continue;
           if (fx.disband) this.game.dismissUnit(unit.id);
           else if (fx.rout) routed.push(unit.id);
-          else unit.issueOrder({ kind: OrderKind.MOVE, target: { x: to.x, z: to.z } });
+          else {
+            unit.issueOrder({ kind: OrderKind.MOVE, target: { x: to.x, z: to.z } });
+            if (fx.pace !== undefined) unit.moveSpeedLimit = fx.pace;
+          }
         }
         if (routed.length) this.battleGroups.routTo(fx.owner, routed, to);
         break;

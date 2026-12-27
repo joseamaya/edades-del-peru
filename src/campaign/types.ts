@@ -18,6 +18,7 @@ import type { GeographicRegion, MapOverrides, TreeVariant } from '../model/defs/
 import type { PortraitId } from '../model/defs/commanders';
 import type { HazardPatch } from '../model/defs/hazards';
 import type { RigVariant } from '../model/defs/modelAssets';
+import type { EnvironmentEventId } from '../core/environment';
 import type { LandmarkId } from '../model/defs/landmarks';
 import type { TerrainLayout } from '../model/defs/terrainLayout';
 import type { AuthoredHeightField } from '../model/defs/authoredTerrain';
@@ -302,6 +303,8 @@ export interface MissionLayout {
     canopy?: boolean;
     bearers?: RigVariant;
   };
+  /** People of these tags sit down on the ground, knees drawn up, as this named event runs (presentation only). */
+  assembly?: { tags: readonly string[]; event: EnvironmentEventId };
 }
 
 export interface MissionGrove {
@@ -485,6 +488,8 @@ export interface ObjectiveDef {
   /** Further objectives that must all be completed before this one can activate (a gate on several works). */
   requiresAll?: string[];
   time?: number;
+  /** For a `hold`: leaving the ground stops its clock instead of starting it over (a day of battle). */
+  keepsTime?: boolean;
   /** For a `signal`: what its button says, and one line on what giving it means. */
   call?: { label: string; hint?: string };
   /**
@@ -706,6 +711,8 @@ export type TriggerEffect =
        * losses does (Tambotoco's huallas flee their land; Copalimayta goes back to his hamlet).
        */
       rout?: boolean;
+      /** They go no faster than this (metres a second): a litter on its bearers' shoulders. Not with `rout`. */
+      pace?: number;
     }
   /**
    * A one-shot area strike: damage every living unit of `owner` (default 1) inside the radius.

@@ -2114,6 +2114,14 @@ export class Game {
       const heir = litter.heir ? [...this.units.values()].find((u) => u.tag === litter.heir && !u.dead) : undefined;
       this.royalLitter.update(dt, lord, this.environment, heir);
     }
+    const assembly = this.missionLayout?.assembly;
+    const sitting = assembly ? (this.environment[assembly.event] ?? 0) : 0;
+    if (assembly && sitting > 0) {
+      for (const u of this.units.values()) {
+        if (!u.dead && assembly.tags.includes(u.tag ?? ''))
+          u.unitView?.setCourtPose({ seated: 0, seatHeight: 0, prostrate: 0, squat: sitting });
+      }
+    }
     this.leavers?.update(dt);
     this.homeWorks?.update(dt, this.camera.camera.position);
     this.updateNeighbours(dt);

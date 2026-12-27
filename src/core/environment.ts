@@ -52,6 +52,8 @@ export const ENVIRONMENT_EVENTS = {
   grass_fire: { labelKey: 'hud.environment.grassFire', duration: 82 },
   /** A litter changes hands: its lord is pulled out of it, another gets in, and then its curtain falls. */
   litter_taken: { labelKey: 'hud.environment.litterTaken', duration: 6, quiet: true },
+  /** People who came to give their obedience sit down on the ground (`MissionLayout.assembly`). */
+  assembly_sits: { labelKey: 'hud.environment.assemblySits', duration: 6, quiet: true },
   curtain_falls: { labelKey: 'hud.environment.curtainFalls', duration: 1.5, quiet: true },
 } as const satisfies Record<string, EnvironmentEventDef>;
 

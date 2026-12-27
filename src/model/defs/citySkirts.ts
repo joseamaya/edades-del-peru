@@ -81,8 +81,8 @@ export const CITY_SKIRTS = {
       { asset: 'wasi_row', x: 246, z: 30.37, rotY: Math.PI, scale: ONE },
       { asset: 'wasi_row', x: 291.75, z: 74, rotY: Math.PI / 2, scale: ONE },
       { asset: 'wasi_row', x: 302.75, z: 74, rotY: -Math.PI / 2, scale: ONE },
-      { asset: 'wasi_row', x: 246, z: 126.1, rotY: 0, scale: ONE },
-      { asset: 'wasi_row', x: 246, z: 137.1, rotY: Math.PI, scale: ONE },
+      { asset: 'wasi_row', x: 184.9, z: 74, rotY: Math.PI / 2, scale: ONE },
+      { asset: 'wasi_row', x: 195.9, z: 74, rotY: -Math.PI / 2, scale: ONE },
     ],
   },
   miraflores_site: {

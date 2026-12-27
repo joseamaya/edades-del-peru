@@ -8,18 +8,15 @@ import type { SitePhasePlan } from './sitePhases';
  * Huanacu-pampa with its ravine in the south, and Cusco in the north-east, with the houses of Quiuipay half a
  * league from it. The Cusco kit draws the city (the shared `cuscoCity.ts` composition, moved as a whole to the
  * north-east corner) and the army's works, following the mission's acts:
- * - `camp`: the army's camp on the road, its qollqas going up on a levelled terrace.
- * - `qollqas`: the storehouses stand, stocked for the march (Act I's work turn).
- * - `quiuipay_works`: after the capture the victors make the houses of Quiuipay their headquarters (Sarmiento,
- *   ch. LXV) and repair and roof them.
- * - `quiuipay`: the headquarters stands, with the guard's hall and the house where Huáscar was kept.
+ * - `camp`: the army on the road, beside its stocked qollqas; the houses of Quiuipay stand empty.
+ * - `quiuipay`: the victors' headquarters in those houses (Sarmiento, ch. LXV), with its guard.
  *
  * Sarmiento documents the houses of Quiuipay, not their plan: the walled kancha is inferred. Storehouses in rows
  * on the royal roads are documented (LeVine, *Inka Storage Systems*); these are a representative row.
  * Positions are world metres on the 320 m map (x east, z south).
  */
 export const QUIPAIPAN_PHASE_PLAN: SitePhasePlan = {
-  phases: ['camp', 'qollqas', 'quiuipay_works', 'quiuipay'],
+  phases: ['camp', 'quiuipay'],
   initial: 'camp',
 };
 
@@ -77,17 +74,7 @@ export const QUIPAIPAN_BRIDGE = { x: 212, z: 174 } as const;
 export const QUIPAIPAN_YAUINA = { x: 284, z: 146 } as const;
 /** The houses of Quiuipay, half a league west of Cusco (Sarmiento, ch. LXV). */
 export const QUIPAIPAN_QUIUIPAY = { x: 178, z: 108 } as const;
-/** Outside the houses' gateway (it faces south, to the road from the bridge): deliveries, the crew. */
-/**
- * Act IV's quarries: outcrops at the eastern foot of the sierra, a short haul west of Quiuipay. Cusco's fine
- * stone came from Rumiqolqa and Sacsayhuamán; the map folds those pits onto the nearest hillside, so the spots
- * are a game convenience, not mapped quarries.
- */
-export const QUIPAIPAN_QUARRIES = [
-  { x: 162, z: 92 },
-  { x: 158, z: 110 },
-  { x: 166, z: 78 },
-] as const;
+/** Outside the houses' gateway (it faces south, to the road from the bridge), where the ayllus sit. */
 export const QUIPAIPAN_QUIUIPAY_GATE = { x: 178, z: 122 } as const;
 
 /**
@@ -132,16 +119,8 @@ export const QUIPAIPAN_BRIDGE_WIDTH = 4;
 
 /** The army's works: the qollqa row and the camp at Quiuipay. */
 export const QUIPAIPAN_WORKS_LAYOUT: readonly ArchPlacement[] = [
-  { asset: 'qollqa_works', ...QUIPAIPAN_QOLLQAS, rotY: FACE_WEST, scale: ONE, until: 'qollqas' },
-  { asset: 'qollqa_row', ...QUIPAIPAN_QOLLQAS, rotY: FACE_WEST, scale: ONE, since: 'qollqas' },
-  {
-    asset: 'quiuipay_works',
-    phaseAssets: { quiuipay: 'quiuipay' },
-    ...QUIPAIPAN_QUIUIPAY,
-    rotY: FACE_SOUTH,
-    scale: ONE,
-    since: 'quiuipay_works',
-  },
+  { asset: 'qollqa_row', ...QUIPAIPAN_QOLLQAS, rotY: FACE_WEST, scale: ONE },
+  { asset: 'quiuipay', ...QUIPAIPAN_QUIUIPAY, rotY: FACE_SOUTH, scale: ONE },
 ];
 
 /** The whole drawn site: Cusco round its plaza and the army's works. */
@@ -152,9 +131,7 @@ const QOLLQA_FOOTPRINT: ArchFootprint = { minX: -11.8, maxX: 11.8, minZ: -2.8, m
 const QUIUIPAY_FOOTPRINT: ArchFootprint = { minX: -13.07, maxX: 13.07, minZ: -10.07, maxZ: 10.07 };
 export const QUIPAIPAN_KIT_FOOTPRINTS: Partial<Record<string, ArchFootprint>> = {
   ...CUSCO_KIT_FOOTPRINTS,
-  qollqa_works: QOLLQA_FOOTPRINT,
   qollqa_row: QOLLQA_FOOTPRINT,
-  quiuipay_works: QUIUIPAY_FOOTPRINT,
   quiuipay: QUIUIPAY_FOOTPRINT,
 };
 
@@ -169,8 +146,7 @@ export function quipaipanWorksBlockers() {
 }
 
 /**
- * The presentation-only crews (rigs, never units): the army's porters raising and then stocking the qollqas,
- * the masons raising the camp at Quiuipay, and the guard at the finished camp.
+ * The presentation-only crews (rigs, never units): the army's porters at the qollqas and the guard at Quiuipay.
  */
 export const QUIPAIPAN_CREWS = {
   porters: {
@@ -180,17 +156,7 @@ export const QUIPAIPAN_CREWS = {
       { ...at(QUIPAIPAN_QOLLQAS, -5.5, -2), yaw: HALF_PI },
       { ...at(QUIPAIPAN_QOLLQAS, -5.5, 8), yaw: HALF_PI },
     ],
-    phases: { camp: 3, qollqas: 3 } as Record<string, number>,
-  },
-  masons: {
-    route: [at(QUIPAIPAN_QUIUIPAY, 10, 40), at(QUIPAIPAN_QUIUIPAY, 14, 16), at(QUIPAIPAN_QUIUIPAY_GATE, 4, 0)],
-    stations: [
-      { ...at(QUIPAIPAN_QUIUIPAY, -10, 11.5), yaw: Math.PI },
-      { ...at(QUIPAIPAN_QUIUIPAY, 10, 11.5), yaw: Math.PI },
-      { ...at(QUIPAIPAN_QUIUIPAY, 14.5, 0), yaw: -HALF_PI },
-      { ...at(QUIPAIPAN_QUIUIPAY, -14.5, -4), yaw: HALF_PI },
-    ],
-    phases: { quiuipay_works: 8 } as Record<string, number>,
+    phases: { camp: 3 } as Record<string, number>,
   },
   guard: {
     route: [at(QUIPAIPAN_QUIUIPAY_GATE, -6, 2), at(QUIPAIPAN_QUIUIPAY_GATE, 6, 2), at(QUIPAIPAN_QUIUIPAY, 18, 18)],

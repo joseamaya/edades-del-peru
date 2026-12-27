@@ -1615,7 +1615,6 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     // La Guerra Civil's own copy of the Cusco site: the same city, plus the army's qollqas and the
     // houses of Quiuipay by phase. `m_cusco_1536` has its own works on `cusco_inca_site`.
     phases: QUIPAIPAN_PHASE_PLAN,
-    heritageSince: { quiuipay: 'quiuipay_works' },
     pathCellSize: 1,
     heritageProxies: [
       {

@@ -315,19 +315,23 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
     briefing:
       'Sierra andina, c. 1529–1532. Tras la muerte de Huayna Cápac, Huáscar y Atahualpa se disputan el trono. ' +
       'Baja con el ejército de Atahualpa por el camino de Cotabamba; en el campo mandan sus generales ' +
-      'Chalcuchímac y Quizquiz. Resiste el primer día en Huanacu-pampa, tiende la emboscada en la quebrada y ' +
-      'captura a Huáscar sin perder a ninguno de los dos generales. Ambos ejércitos alistan al Guerrero Inca.',
+      'Chalcuchímac y Quizquiz. No recibirás refuerzos del norte: resiste el día en Huanacu-pampa, salva a tu ' +
+      'gente y tiende la emboscada en la quebrada sin perder a ninguno de los dos generales. Ambos ejércitos ' +
+      'alistan al Guerrero Inca.',
     context:
       'La guerra civil inca enfrentó a los partidarios de Huáscar, en el Cusco, con los de Atahualpa, en Quito. ' +
-      'Las campañas de Chillopampa, Mullihambato y Chimborazo precedieron a la batalla final de 1532. Según ' +
-      'Sarmiento, Chalcuchímac y Quizquiz dejaron el camino real en Curahuasi y bajaron por Cotabamba. El primer ' +
-      'día, en el llano de Huanacu-pampa, Huáscar los venció prendiendo fuego al pajonal. Al día siguiente ' +
-      'Chalcuchímac le tendió una emboscada en una quebrada y lo sacó en persona de su litera; luego llevó la ' +
-      'litera hacia el resto del ejército de Huáscar, que la tomó por su Inca y fue derrotado junto al puente de ' +
-      'Cotabamba. Los vencedores hicieron su cuartel en las casas de Quiuipay, a media legua del Cusco; la ' +
-      'historiografía moderna llama a la batalla Quipaipan. El mapa del juego reúne en un solo valle lugares ' +
-      'separados por decenas de kilómetros. Atahualpa seguía la campaña desde Huamachuco y Cajamarca. La división facilitó la ' +
-      'conquista española: los españoles ya estaban en la costa norte, y ese mismo año Pizarro capturó a Atahualpa en Cajamarca.',
+      'La misión sigue a Sarmiento de Gamboa (1572): Chalcuchímac y Quizquiz dejan el camino real en Curahuasi y ' +
+      'bajan por Cotabamba; los collas de Arampa Yupanqui matan a Tomay Rima; Huáscar gana el día en ' +
+      'Huanacu-pampa y prende fuego al pajonal; a la mañana siguiente Tupac Atao y luego Huáscar caen en la ' +
+      'quebrada; Chalcuchímac va en la litera hasta el ejército del Cusco, que huye hacia el puente; y los ' +
+      'ayllus se sientan en Quiuipay rodeados de gente armada. Las crónicas no coinciden: Santa Cruz ' +
+      'Pachacuti cuenta una batalla de varios días y sitúa la captura en Utcu-pampa, a la puesta del sol. De él ' +
+      'vienen aquí el viento fuerte y el presagio de los dos sebos. ' +
+      'Son invención del juego: poder elegir entre socorrer a Tomay Rima o formar, y entre mandar espías o ' +
+      'dormir; los fugitivos que avisan a Huáscar; y elegir el momento de la cortina. El número de soldados y ' +
+      'los tiempos son simbólicos. El mapa reúne en un solo valle lugares separados por decenas de kilómetros. ' +
+      'La historiografía moderna llama a la batalla Quipaipan. Atahualpa seguía la campaña desde Huamachuco y ' +
+      'Cajamarca, donde los españoles lo capturaron ese mismo año.',
     didYouKnow:
       'La guerra civil terminó con la captura de Huáscar, pero Atahualpa fue capturado por los españoles en Cajamarca en 1532.',
     epilogue:
@@ -343,6 +347,10 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
       {
         text: 'Sarmiento de Gamboa, P. Historia de los Incas (1572), caps. LXIV–LXVII',
         url: 'https://www.gutenberg.org/ebooks/20218',
+      },
+      {
+        text: 'Santa Cruz Pachacuti Yamqui, J. de. Relación (c. 1613), en Rites and Laws of the Yncas (trad. Markham, 1873)',
+        url: 'https://www.gutenberg.org/ebooks/79927',
       },
       { text: 'Hemming, J. (1970). The Conquest of the Incas, cap. 1.' },
     ],

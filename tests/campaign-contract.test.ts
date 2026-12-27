@@ -27,6 +27,8 @@ function waves(mission: MissionDef): Wave[] {
   return mission.triggers.flatMap((t) => t.effects).filter((e): e is Wave => e.type === 'wave');
 }
 
+const samePoint = (a: Wave['pos'], b: Wave['pos']): boolean => a.ref === b.ref && a.dx === b.dx && a.dz === b.dz;
+
 function positionedHolds(mission: MissionDef): PositionedHold[] {
   return (mission.objectives ?? []).filter((o): o is PositionedHold => o.kind === 'hold' && o.pos !== undefined);
 }
@@ -76,6 +78,9 @@ describe('campaign mission contract', () => {
       const game = headlessMission(mission.id);
       try {
         for (const wave of list) {
+          // A post stands where it is put: it has nothing to reach.
+          if (wave.objective === 'position' && !wave.target && (!wave.spawn || samePoint(wave.spawn, wave.pos)))
+            continue;
           const entry = game.resolveMissionPoint((wave.spawn ?? wave.pos)!);
           const destination = wave.target
             ? game.resolveMissionPoint(wave.target)

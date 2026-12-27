@@ -29,6 +29,8 @@ export class RoyalLitter {
   private readonly group = new THREE.Group();
   private readonly bed: THREE.Mesh;
   private readonly curtain: THREE.Mesh | null = null;
+  /** Where it was last carried; a loaded match takes the layout's `halt`. */
+  private left: { x: number; z: number } | null = null;
   private readonly bearers: { rig: RigInstance; pose: RigPose }[] = [];
 
   constructor(
@@ -73,8 +75,10 @@ export class RoyalLitter {
     const landed = down >= 1;
     if (landed || !unit || !view) {
       this.group.visible = landed;
-      this.place(this.def.halt.x, this.def.halt.z);
+      const left = this.left ?? this.def.halt;
+      this.place(left.x, left.z);
     } else {
+      this.left = { x: unit.pos.x, z: unit.pos.z };
       this.group.visible = view.view.group.visible;
       this.place(unit.pos.x, unit.pos.z);
       this.group.rotation.y = unit.yaw;
