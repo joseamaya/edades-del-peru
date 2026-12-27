@@ -209,10 +209,11 @@ describe('authored campaign sites', () => {
     expect(site.phases?.phases).toEqual(['cave', 'tambo', 'huanacaure', 'inticancha', 'fundada']);
     expect(site.phases?.initial).toBe('cave');
     expect(site.openingHeight).toBe(30);
-    expect(site.blockers.filter((b) => b.since === 'cancha_q')).toHaveLength(3);
-    expect(site.blockers.filter((b) => b.since === 'cancha_ch')).toHaveLength(3);
-    expect(site.blockers.filter((b) => b.since === 'cancha_s')).toHaveLength(3);
-    expect(site.blockers.filter((b) => b.since === 'cancha_y')).toHaveLength(3);
+    for (const cancha of ['cancha_q', 'cancha_ch', 'cancha_s', 'cancha_y'])
+      expect(
+        site.blockers.filter((b) => b.build === cancha),
+        cancha,
+      ).toHaveLength(10);
     const mission = MISSIONS.find((m) => m.id === 'm_tambotoco')!;
     expect(mission.layout?.site?.id).toBe('tambotoco_site');
   });

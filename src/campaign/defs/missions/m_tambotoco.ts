@@ -1,24 +1,36 @@
 import { Era, CivId, HistoricalPeriod, UnitKind, BuildingKind } from '../../../core/types';
-import type { MissionDef } from '../../types';
+import type { MissionDef, ObjectiveDef, TriggerDef, TriggerEffect } from '../../types';
 import {
   aylluVillage,
+  TAMBOTOCO_CANCHAS,
   TAMBOTOCO_CAVE,
   TAMBOTOCO_INTICANCHA,
-  TAMBOTOCO_INTICANCHA_HUTS,
   TAMBOTOCO_SHRINE as TAMBOTOCO_HUANACAURE,
   TAMBOTOCO_TAMBO,
-  TAMBOTOCO_VILLAGES,
 } from '../../../model/defs/tambotocoLayout';
 import { TAMBOTOCO_LANDSCAPE } from '../../../model/defs/landscape';
 import { TAMBOTOCO_HEIGHTMAP_WORLD_SIZE } from '../../../model/defs/tambotocoHeightmap';
 
-// Los hijos de Tambotoco: the cave, the Huanacaure huaca, the inhabited valley and Inticancha.
-// The route runs south-west to north-east, as Pacaritambo lies south-south-west of Cusco.
+/**
+ * Los hijos de Tambotoco in five acts, in the order of Sarmiento (chs. XI-XIV): the way out of the cave and the birth
+ * of Sinchi Roca; Ayar Cachi walled in and Ayar Uchu turned to stone on Huanacaure; Matahua, the huarachico, the two
+ * gold staffs and Ayar Auca's flight; Huanaypata and Copalimayta; Inticancha and the alcabizas' water. The route runs
+ * south-west to north-east, as Pacaritambo lies south-south-west of Cusco.
+ *
+ * Invention: the fight at the pass and the families who leave, the two choices, the figures and the clocks, and the
+ * alcabizas' attacks on the intake. The violence Sarmiento tells is named in the card and not shown; Betanzos and
+ * Cieza tell an arrival without conquest (docs/historia/campanas/tambotoco.md).
+ */
 const TAMBOTOCO_MAP_SIZE = TAMBOTOCO_HEIGHTMAP_WORLD_SIZE;
 const TAMBOTOCO_TAMBO_QUIRO = TAMBOTOCO_TAMBO;
-const INTICANCHA = { dx: TAMBOTOCO_INTICANCHA.x, dz: TAMBOTOCO_INTICANCHA.z };
-/** Ayar Cachi's memory stands at the cave mouth, on the route side of the cave's blocker. */
-const TAMBOTOCO_CAPAC_TOCCO = { x: TAMBOTOCO_CAVE.x - 6, z: TAMBOTOCO_CAVE.z - 2 } as const;
+type Point = { readonly x: number; readonly z: number };
+/** An absolute mission point. */
+const at = (p: Point, dx = 0, dz = 0) => ({ dx: p.x + dx, dz: p.z + dz });
+const INTICANCHA = at(TAMBOTOCO_INTICANCHA);
+/** Capac Tocco, the middle window: Ayar Cachi's memory stands before it, clear of the hill's blocker. */
+const TAMBOTOCO_CAPAC_TOCCO = { x: TAMBOTOCO_CAVE.x + 8, z: TAMBOTOCO_CAVE.z + 5 } as const;
+/** The narrows between Haysquisro and Huanacaure, where the people of the road close the way. */
+export const TAMBOTOCO_PASO = { x: 153, z: 187 } as const;
 /** Matahua, at the foot of Huanacaure on the way down to the valley. */
 export const TAMBOTOCO_MATAHUA = { x: 190, z: 148 } as const;
 /** The party's start at the cave mouth and the Act I exit by Tambo Quiro. */
@@ -27,15 +39,15 @@ const TAMBOTOCO_OPENING = { x: 92, z: 242 } as const;
 const TAMBOTOCO_EXIT = { x: 116, z: 224 } as const;
 /** Where the valley road ends, past Inticancha. */
 const TAMBOTOCO_VALLEY_ROAD_END = { x: 278, z: 96 } as const;
-const TAMBOTOCO_ENEMY = { x: aylluVillage('alcabizas').x, z: aylluVillage('alcabizas').z } as const;
+export const TAMBOTOCO_ENEMY = { x: aylluVillage('alcabizas').x, z: aylluVillage('alcabizas').z } as const;
 /** Canal head on the stream bank: the intake and the stone plug are the same place. */
 const TAMBOTOCO_CANAL_HEAD = { x: 214, z: 120 } as const;
 export const TAMBOTOCO_CANAL_GATE = TAMBOTOCO_CANAL_HEAD;
 /** Canal anchor for props/placement, in world metres. */
 export const TAMBOTOCO_INTAKE = TAMBOTOCO_CANAL_HEAD;
 export const TAMBOTOCO_OUTLET = { x: 284, z: 90 } as const;
-/** The second irrigated sector, where the acequia turns east. */
-export const TAMBOTOCO_SECOND_SECTOR = { x: 270, z: 128 } as const;
+/** The field by the acequia where the first watered maize is sown. */
+export const TAMBOTOCO_SEMENTERA = { x: 268, z: 126 } as const;
 /** Huanaypata, the huallas' fields the newcomers occupy. */
 export const TAMBOTOCO_HUANAYPATA = { x: aylluVillage('hualla').x, z: aylluVillage('hualla').z } as const;
 /** Haysquisro, a quarter league past Pallata: where the siblings agree to be rid of Ayar Cachi. */
@@ -62,6 +74,8 @@ const TAMBOTOCO_CAMERA_REVEAL = 45;
 const TAMBOTOCO_SHOT = {
   tambo: { zoom: 32, seconds: 1.8 },
   huanacaure: { zoom: 34, seconds: 2.0 },
+  pass: { zoom: 40, seconds: 2.0 },
+  staff: { zoom: 38, seconds: 2.4 },
   valley: { zoom: 46, seconds: 2.4 },
   gate: { zoom: 36, seconds: 1.8 },
   inticancha: { zoom: 48, seconds: 2.4 },
@@ -69,33 +83,125 @@ const TAMBOTOCO_SHOT = {
   outlet: { zoom: 34, seconds: 2.0 },
 } as const;
 
-interface CanchaTurn {
-  id: string;
-  phase: string;
-  label: string;
-  title: string;
-  materials: { wood?: number; food?: number };
-  requires: string;
-}
+const line = (speaker: string, text: string, duration = 8, urgent?: boolean): TriggerEffect => ({
+  type: 'dialogue',
+  speaker,
+  text,
+  duration,
+  ...(urgent ? { urgent } : {}),
+});
+const MEMORIA = 'Memoria de los Ayar';
+const activate = (...ids: string[]): TriggerEffect[] =>
+  ids.map((objectiveId) => ({ type: 'objective', objectiveId, state: 'activate', announce: true }));
+const objective = (objectiveId: string, state: 'activate' | 'complete' | 'fail'): TriggerEffect => ({
+  type: 'objective',
+  objectiveId,
+  state,
+});
+const shot = (p: Point, frame: { zoom: number; seconds: number }): TriggerEffect => ({
+  type: 'camera',
+  pos: at(p),
+  reveal: TAMBOTOCO_CAMERA_REVEAL,
+  ...frame,
+});
+/** What follows an objective, once and on its completion. */
+const after = (
+  id: string,
+  objectiveId: string,
+  effects: TriggerEffect[],
+  gate: Partial<TriggerDef> = {},
+): TriggerDef => ({
+  id,
+  condition: { type: 'objective', objectiveId, state: 'completed' },
+  ...gate,
+  effects,
+});
+const band = (soldiers: number, slingers: number, tag?: string) => [
+  { kind: UnitKind.SOLDIER, count: soldiers, ...(tag ? { tag } : {}) },
+  { kind: UnitKind.MUSKETEER, count: slingers, ...(tag ? { tag } : {}) },
+];
+/** Men of the valley who hold a place and wait to be attacked. */
+const guard = (soldiers: number, slingers: number, pos: Point, facing: Point, radius = 6): TriggerEffect => ({
+  type: 'reinforce',
+  owner: 1,
+  units: band(soldiers, slingers),
+  pos: at(pos),
+  radius,
+  objective: 'position',
+  formation: 'host',
+  facing: at(facing),
+  tactic: { kind: 'hold_works' },
+});
+/** Upstream of their village: the alcabizas gather there, out of sight of the intake. */
+const ALCABIZA_MUSTER = { x: 207, z: 95 } as const;
+/** A body of the alcabizas out of their village, against `target`. */
+const alcabizas = (
+  soldiers: number,
+  slingers: number,
+  target: Point,
+  spawn: Point = ALCABIZA_MUSTER,
+): TriggerEffect => ({
+  type: 'wave',
+  owner: 1,
+  units: band(soldiers, slingers, 'alcabizas'),
+  spawn: at(spawn),
+  pos: at(target),
+  target: at(target),
+  radius: 5,
+  formation: 'host',
+  press: true,
+});
+/** One of the ayllus' own who joins the march, with no alarm on screen. */
+const joins = (units: { kind: UnitKind; count: number; tag?: string }[], pos: Point): TriggerEffect => ({
+  type: 'wave',
+  owner: 0,
+  units,
+  pos: at(pos),
+  spawn: at(pos),
+  radius: 4,
+  objective: 'position',
+  quiet: true,
+});
 
-/** One cancha's work turn: the communal store pays the crew and the cancha's materials while workers hold. */
-function canchaWorkTurn(turn: CanchaTurn) {
+/** What each cancha's work turn asks of the store; the names are Sarmiento's (ch. XIV), the uses are the game's. */
+const CANCHA_TURNS = [
+  { id: 'a5_quinti', materials: { wood: 30 }, use: 'En el juego, allí viven las familias.' },
+  { id: 'a5_chumpi', materials: { wood: 30, food: 30 }, use: 'En el juego, sus qollqas redondas guardan el maíz.' },
+  { id: 'a5_sayri', materials: { wood: 30 }, use: 'En el juego, allí se reúnen los ayllus.' },
+  { id: 'a5_yaram', materials: { wood: 30, food: 30 }, use: 'En el juego, es la cocina y el taller.' },
+] as const;
+
+/** Each cancha on its own ground, in the order the player sends the crews. */
+const CANCHA_OBJECTIVES: ObjectiveDef[] = TAMBOTOCO_CANCHAS.map((cancha, i) => ({
+  id: CANCHA_TURNS[i]!.id,
+  kind: 'hold',
+  pos: { dx: cancha.dx, dz: cancha.dz },
+  radius: 8,
+  unitKind: UnitKind.WORKER,
+  time: 15,
+  consume: { resource: 'food', perSecond: 1, materials: { ...CANCHA_TURNS[i]!.materials } },
+  raisesBuild: cancha.build,
+  hidden: true,
+  requires: 'a5_acopio',
+  title: `Acto V · Levanta ${cancha.name}: mantén obreros en su recinto`,
+}));
+
+/** Copalimayta before his village, whole again: the man of the first clash went home with his host. */
+function joinsCopalimayta(): TriggerEffect {
   return {
-    id: turn.id,
-    kind: 'hold' as const,
-    pos: INTICANCHA,
-    radius: 9,
-    unitKind: UnitKind.WORKER,
-    time: 15,
-    consume: { resource: 'food' as const, perSecond: 1.5, materials: turn.materials },
-    raisesPhase: turn.phase,
-    hidden: true,
-    awaitsCall: true,
-    startsAt: { heritageId: 'tambotoco_inticancha' as const, label: turn.label },
-    requires: turn.requires,
-    title: turn.title,
+    type: 'wave',
+    owner: 1,
+    units: [{ kind: UnitKind.SOLDIER, count: 1, tag: 'copalimayta' }],
+    pos: at(TAMBOTOCO_SAUASERAY),
+    spawn: at(TAMBOTOCO_SAUASERAY),
+    radius: 1,
+    objective: 'position',
+    quiet: true,
   };
 }
+
+/** Copalimayta's people met in their fields or behind him: the assault opens either way. */
+const ASSAULT: TriggerEffect[] = [shot(TAMBOTOCO_SAUASERAY, TAMBOTOCO_SHOT.valley), ...activate('a4_asalto')];
 
 export const mTambotoco: MissionDef = {
   id: 'm_tambotoco',
@@ -108,14 +214,17 @@ export const mTambotoco: MissionDef = {
     'mama_ocllo',
     'mama_ipacura',
     'mama_raua',
+    'sinchi_roca',
+    'copalimayta',
   ],
   title: 'Los hijos de Tambotoco',
   subtitle: 'Pacaritambo–Cusco · Leyenda',
   history:
-    'La tradición que recoge Sarmiento cuenta que ocho hermanos salieron de la cueva de Tambotoco, en Pacaritambo, y peregrinaron hacia el valle del Cusco. Sus hermanos engañaron a Ayar Cachi y lo emparedaron en la misma cueva, Ayar Uchu se convirtió en piedra en Huanacaure y Ayar Auca, vuelto piedra, dio nombre al sitio del Cusco. Cieza y Betanzos cuentan versiones con otros nombres y otro orden.\n' +
-    'En el valle ya vivían huallas, sauaseray y alcabizas. Los recién llegados tomaron tierras, fundaron Inticancha y después quitaron el agua a los alcabizas. Se cuenta como Leyenda: el Códice señala que Sarmiento escribió para desacreditar a los incas y que Garcilaso da otra versión.',
+    'La tradición que recoge Sarmiento cuenta que ocho hermanos salieron de la cueva de Tambotoco, en Pacaritambo, y peregrinaron hacia el valle del Cusco. Sus hermanos engañaron a Ayar Cachi y lo emparedaron en la misma cueva, Ayar Uchu se convirtió en piedra en Huanacaure y Ayar Auca, vuelto piedra, dio nombre al sitio del Cusco.\n' +
+    'En el valle ya vivían huallas, sauaseray y alcabizas. Según Sarmiento, los recién llegados tomaron las tierras por la fuerza: Mama Huaco mató a un hualla para espantar a los demás, y a los que quedaron los mataron sin piedad. El juego no lo muestra, pero lo dice.\n' +
+    'Dos avisos. Sarmiento escribió por encargo del virrey Toledo, para probar que los incas eran tiranos. Y otros cronistas cuentan una llegada sin conquista: para Betanzos, Alcaviza los recibió en amistad; para Cieza, no hicieron daño a los naturales.',
   victory:
-    'Inticancha queda fundada, sus cuatro canchas ordenan el sitio y el agua riega las chacras del asentamiento. Aquí acaba la leyenda: el señorío del Cusco crecerá después, ya en la historia, hasta el Tahuantinsuyo.',
+    'Inticancha queda fundada, sus cuatro canchas ordenan el sitio y el agua de los alcabizas riega las chacras del asentamiento. Aquí acaba la leyenda: el señorío del Cusco crecerá después, ya en la historia, hasta el Tahuantinsuyo.',
   defeat:
     'Los ayllus del valle rechazan a los recién llegados. Sin tierras ni agua, la peregrinación no funda Inticancha y la leyenda se pierde en la sierra.',
   period: HistoricalPeriod.LATE_INTERMEDIATE,
@@ -227,11 +336,11 @@ export const mTambotoco: MissionDef = {
         },
         // The tambo at Tambo Quiro and Inticancha's house plots rise in place: nothing is built on them.
         { x: 124 / TAMBOTOCO_MAP_SIZE, z: 218 / TAMBOTOCO_MAP_SIZE, rx: 0.035, rz: 0.02 },
-        ...TAMBOTOCO_INTICANCHA_HUTS.map((hut) => ({
-          x: hut.x / TAMBOTOCO_MAP_SIZE,
-          z: hut.z / TAMBOTOCO_MAP_SIZE,
-          rx: 0.014,
-          rz: 0.012,
+        ...TAMBOTOCO_CANCHAS.map((cancha) => ({
+          x: cancha.dx / TAMBOTOCO_MAP_SIZE,
+          z: cancha.dz / TAMBOTOCO_MAP_SIZE,
+          rx: 0.022,
+          rz: 0.022,
         })),
       ],
     },
@@ -262,7 +371,7 @@ export const mTambotoco: MissionDef = {
       heritageId: 'tambotoco_acequia',
       // The gate belongs to the alcabizas until Inticancha is founded and its intake is taken.
       lockedUntilObjective: 'a5_acequia',
-      lockedHint: 'La compuerta es de los alcabizas: primero funda Inticancha junto a la piedra de Ayar Auca.',
+      lockedHint: 'La compuerta es de los alcabizas: funda Inticancha y toma la bocatoma.',
     },
     roads: [
       // The path starts at the cave mouth and passes the Act I exit marker (a1_salida), so «sigue el camino»
@@ -329,17 +438,19 @@ export const mTambotoco: MissionDef = {
     enemyBase: false,
     enemyOpeningUnits: false,
     units: [
-      { kind: UnitKind.WORKER, dx: 4, dz: 4, count: 2 },
+      { kind: UnitKind.WORKER, dx: 4, dz: 4, count: 5 },
       { kind: UnitKind.WORKER, dx: 3, dz: 5, count: 1, tag: 'mama_ocllo' },
       { kind: UnitKind.WORKER, dx: 5, dz: 5, count: 1, tag: 'mama_ipacura' },
       { kind: UnitKind.WORKER, dx: 5, dz: 3, count: 1, tag: 'mama_raua' },
-      { kind: UnitKind.SOLDIER, dx: 8, dz: 0, count: 5 },
+      { kind: UnitKind.SOLDIER, dx: 8, dz: 0, count: 6 },
+      // The families Ayar Cachi has wronged the most: they leave if the ayllus lean on him once more.
+      { kind: UnitKind.SOLDIER, dx: 12, dz: 1, count: 4, tag: 'ayllu_harto' },
       { kind: UnitKind.SOLDIER, dx: 9, dz: 1, count: 1, tag: 'manco_capac' },
       { kind: UnitKind.SOLDIER, dx: 6, dz: -2, count: 1, tag: 'mama_huaco' },
       // Sarmiento (ch. XII): Ayar Cachi was the strongest, and his sling brought down hills.
       { kind: UnitKind.MUSKETEER, dx: 10, dz: -3, count: 1, tag: 'ayar_cachi' },
       { kind: UnitKind.SOLDIER, dx: 9, dz: 3, count: 1, tag: 'ayar_uchu' },
-      { kind: UnitKind.MUSKETEER, dx: 11, dz: 3, count: 2 },
+      { kind: UnitKind.MUSKETEER, dx: 11, dz: 3, count: 5 },
       { kind: UnitKind.SCOUT, dx: 13, dz: -1, count: 1, tag: 'ayar_auca' },
     ],
   },
@@ -350,9 +461,59 @@ export const mTambotoco: MissionDef = {
     // The ayllus keep their hamlets and defend them; the encounters are authored.
     economy: false,
     attacks: false,
+    scripted: true,
   },
   tutorial: true,
   modelMission: true,
+  fates: {
+    // The legend still needs them: beaten, they leave the fight and mend at the next halt. Ayar Manco can fall.
+    ayar_cachi: 'wounded',
+    ayar_uchu: 'wounded',
+    ayar_auca: 'wounded',
+    mama_huaco: 'wounded',
+    mama_ocllo: 'wounded',
+    tambochacay: 'untouchable',
+    sinchi_roca: 'untouchable',
+    copalimayta: 'captive',
+  },
+  // From Huanacaure the whole valley is in view: the siblings see it before they walk down to it.
+  lookouts: [
+    { pos: at(TAMBOTOCO_HUANAYPATA), radius: 26, from: 92, opens: 'a2_huanacaure', closes: 'a3_auca' },
+    { pos: INTICANCHA, radius: 26, from: 116, opens: 'a2_huanacaure', closes: 'a3_auca' },
+    // Whoever holds Huanaypata watches the way Copalimayta comes and the fields of his people.
+    { pos: at(TAMBOTOCO_SAUASERAY), radius: 24, from: 66, opens: 'a4_avance', closes: 'a4_asalto' },
+  ],
+  markers: [
+    // Sarmiento (ch. XII): a rainbow stood over the huaca when the siblings came up to it.
+    {
+      kind: 'rainbow',
+      from: 'a2_tambochacay',
+      until: 'a3_casas',
+      pos: { x: TAMBOTOCO_HUANACAURE.x, z: TAMBOTOCO_HUANACAURE.z - 6 },
+    },
+    {
+      kind: 'staff',
+      from: 'a3_vara_colca',
+      thrownFrom: TAMBOTOCO_MATAHUA,
+      pos: TAMBOTOCO_COLCAPAMPA,
+      sinks: false,
+    },
+    { kind: 'staff', from: 'a3_vara_huanay', thrownFrom: TAMBOTOCO_MATAHUA, pos: TAMBOTOCO_VARA, sinks: true },
+    // The alcabizas' bounds, planted against the new houses until the water settles the matter.
+    {
+      kind: 'landmarks',
+      from: 'a5_mojones',
+      until: 'a5_defensa',
+      at: [
+        { x: 251, z: 94 },
+        { x: 256, z: 91 },
+        { x: 240, z: 100 },
+        { x: 240, z: 112 },
+        { x: 251, z: 116 },
+        { x: 254, z: 123 },
+      ],
+    },
+  ],
   // Played as a letterboxed film: two in-engine stills and a campaign map drawn from this terrain. The map uses
   // the mission's own geometry (the cave, the path, Huanacaure, the valley ayllus and Inticancha), so the route
   // the player sees is the one they will walk. It is told as legend and does not tell how the valley yields.
@@ -370,7 +531,7 @@ export const mTambotoco: MissionDef = {
     {
       kicker: 'La peregrinación',
       title: 'De Tambotoco al valle',
-      text: 'El camino sube hacia el norte, por Tambo Quiro y Haysquisro, hasta el cerro de Huanacaure, donde la tradición dice que Ayar Uchu se convierte en piedra. Abajo, pasado Matahua, el valle del Cusco ya está habitado por huallas, sauaseray y alcabizas.',
+      text: 'El camino sube hacia el norte, por Tambo Quiro y Haysquisro, hasta el cerro de Huanacaure, donde la tradición dice que Ayar Uchu se convierte en piedra. Abajo, pasado Matahua, el valle del Cusco ya tiene gente: huallas, sauaseray y alcabizas.',
       seconds: 14,
       source: 'docs/historia/campanas/tambotoco.md',
       map: {
@@ -390,9 +551,9 @@ export const mTambotoco: MissionDef = {
           { x: TAMBOTOCO_INTICANCHA.x, z: TAMBOTOCO_INTICANCHA.z, label: 'Valle del Cusco', side: 'place' },
           { x: TAMBOTOCO_START.x, z: TAMBOTOCO_START.z, label: 'Ayar', side: 'player', delay: 0.6 },
           {
-            x: TAMBOTOCO_VILLAGES[0]!.x,
-            z: TAMBOTOCO_VILLAGES[0]!.z,
-            label: 'Huallas',
+            x: TAMBOTOCO_SAUASERAY.x,
+            z: TAMBOTOCO_SAUASERAY.z,
+            label: 'Sauaseray',
             side: 'enemy',
             delay: 5,
           },
@@ -434,15 +595,15 @@ export const mTambotoco: MissionDef = {
     {
       kicker: 'Tu mando',
       title: 'Tierra y agua',
-      text: 'Guía a los Ayar fuera de la cueva: cada hermano tiene su parte en la leyenda, y a algunos los perderás por el camino. En el valle tomarás las tierras de huallas y sauaseray, levantarás Inticancha y solo entonces disputarás el agua de los alcabizas, como cuenta Sarmiento.',
-      seconds: 16,
+      text: 'Guía a los Ayar fuera de la cueva: cada hermano tiene su parte en la leyenda, y a algunos los perderás por el camino. Tú decides cuándo apartar a Ayar Cachi y cuándo ir contra Copalimayta. Después levantarás Inticancha y disputarás el agua de los alcabizas, como cuenta Sarmiento.',
+      seconds: 17,
       source: 'docs/historia/campanas/tambotoco.md',
       image: 'media/tambotoco/cine-partida.webp',
       motion: 'pan-right',
     },
   ],
   epilogueImage: 'media/tambotoco/intro-epilogo.webp',
-  // No mine in the valley: the goods come with the lands taken in Act III.
+  // No mine in the valley: the goods come with the lands taken in Act IV.
   resourceNames: { silver: 'Bienes de prestigio' },
   resourceIcons: { silver: '🧶' },
   buildingNames: {
@@ -470,11 +631,13 @@ export const mTambotoco: MissionDef = {
   // Mama Huaco tests the land in person (Act III), so the store teaches only the valley's terraces.
   allowedTechs: ['killke_andenes'],
   objectives: [
-    // --- Act I: the cave, Tambo Quiro and Haysquisro ---
+    // Ayar Manco leads the ayllus to the end: without him there is no foundation.
+    { id: 'a1_manco', kind: 'protect', entityTag: 'manco_capac', title: 'Mantén con vida a Ayar Manco' },
+    // --- Act I: the way out (Sarmiento, chs. XI-XII) ---
     {
       id: 'a1_salida',
       kind: 'reach',
-      pos: { dx: TAMBOTOCO_EXIT.x, dz: TAMBOTOCO_EXIT.z },
+      pos: at(TAMBOTOCO_EXIT),
       radius: 9,
       title: 'Acto I · Sal de Tambotoco y toma el camino',
     },
@@ -497,1093 +660,868 @@ export const mTambotoco: MissionDef = {
     {
       id: 'a1_tambo',
       kind: 'hold',
-      pos: { dx: TAMBOTOCO_TAMBO.x, dz: TAMBOTOCO_TAMBO.z },
+      pos: at(TAMBOTOCO_TAMBO),
       radius: 8,
       unitKind: UnitKind.WORKER,
-      time: 25,
+      time: 20,
       consume: { resource: 'food', perSecond: 1.5, materials: { wood: 30 } },
-      afterPhase: 'tambo',
       hidden: true,
       requires: 'a1_caza',
       title: 'Acto I · Levanta el tambo de Tambo Quiro: mantén obreros en la obra',
     },
-    // Ayar Manco leads the ayllus to the end: without him there is no foundation.
-    {
-      id: 'a1_manco',
-      kind: 'protect',
-      entityTag: 'manco_capac',
-      title: 'Mantén con vida a Ayar Manco',
-    },
     {
       id: 'a1_haysquisro',
-      kind: 'reach',
-      pos: { dx: TAMBOTOCO_HAYSQUISRO.x, dz: TAMBOTOCO_HAYSQUISRO.z },
-      radius: 9,
+      kind: 'hold',
+      pos: at(TAMBOTOCO_HAYSQUISRO),
+      radius: 12,
+      minUnits: 10,
+      fighters: true,
+      time: 3,
       hidden: true,
-      title: 'Acto I · Sigue el camino hasta Haysquisro',
+      title: 'Acto I · Sigue el camino hasta Haysquisro con tus guerreros',
     },
-    // Sarmiento (ch. XII): at Haysquisro the siblings send Ayar Cachi back to Capac Tocco for the things left
-    // behind, and Tambochacay walls him in. The player gives the order the legend tells.
+    // Sarmiento (ch. XII): the siblings agree at Haysquisro to be rid of Ayar Cachi. When they do it is the player's.
     {
-      id: 'a1_cachi',
-      kind: 'reach',
-      entityTag: 'ayar_cachi',
-      pos: { dx: TAMBOTOCO_CAPAC_TOCCO.x, dz: TAMBOTOCO_CAPAC_TOCCO.z },
-      radius: 9,
+      id: 'a1_apartar',
+      kind: 'signal',
+      group: 'cachi',
       hidden: true,
-      requires: 'a1_haysquisro',
-      title: 'Acto I · Envía a Ayar Cachi a Capac Tocco: debe volver a la cueva',
+      title: 'Acto I · Aparta ya a Ayar Cachi',
+      call: { label: 'Apartarlo ahora', hint: 'Nadie se marcha; pelearás en el paso sin tu mejor hondero.' },
     },
-    // --- Act II: Huanacaure ---
+    {
+      id: 'a1_honda',
+      kind: 'signal',
+      group: 'cachi',
+      hidden: true,
+      title: 'Acto I · Que Ayar Cachi abra el paso con su honda',
+      call: {
+        label: 'Usar su honda',
+        hint: 'Derriba peñas sobre los que cierran el paso; una parte de tu gente no lo perdonará.',
+      },
+    },
+    // --- Act II: the cave and the hill (Sarmiento, ch. XII) ---
+    {
+      id: 'a2_paso',
+      kind: 'reach',
+      pos: at(TAMBOTOCO_PASO),
+      radius: 11,
+      clearEnemies: true,
+      clearRadius: 18,
+      hidden: true,
+      title: 'Acto II · Abre el paso de la quebrada: la gente del camino lo ha cerrado',
+    },
+    { id: 'a2_marcha', kind: 'wait', time: 14, hidden: true, optional: true, title: 'Un ayllu se marcha' },
+    {
+      id: 'a2_cachi',
+      kind: 'hold',
+      pos: at(TAMBOTOCO_CAPAC_TOCCO),
+      radius: 9,
+      leadTag: 'ayar_cachi',
+      minUnits: 2,
+      time: 4,
+      hidden: true,
+      title: 'Acto II · Lleva a Ayar Cachi y a Tambochacay a la cueva: van por lo olvidado',
+    },
+    {
+      id: 'a2_tambochacay',
+      kind: 'wait',
+      time: 9,
+      hidden: true,
+      requires: 'a2_cachi',
+      title: 'El grito de Ayar Cachi',
+    },
     {
       id: 'a2_huanacaure',
-      kind: 'inspect',
-      heritageIds: ['tambotoco_huanacaure'],
-      inspectRadius: 14,
-      pos: { dx: TAMBOTOCO_HUANACAURE.x, dz: TAMBOTOCO_HUANACAURE.z },
-      radius: 18,
+      kind: 'hold',
+      pos: at(TAMBOTOCO_HUANACAURE, -10, 9),
+      radius: 10,
+      minUnits: 8,
+      fighters: true,
+      time: 3,
       hidden: true,
-      title: 'Acto II · Sube a Huanacaure y abre la ficha de la huaca',
+      requiresAll: ['a2_paso', 'a2_tambochacay'],
+      title: 'Acto II · Sube con tus guerreros al cerro de Huanacaure',
     },
-    // Sarmiento (ch. XII): Ayar Uchu sits on the huaca and turns to stone. He is the one who must reach it.
     {
       id: 'a2_uchu',
       kind: 'reach',
       entityTag: 'ayar_uchu',
-      pos: { dx: TAMBOTOCO_HUANACAURE.x, dz: TAMBOTOCO_HUANACAURE.z + 6 },
-      radius: 9,
+      pos: at(TAMBOTOCO_HUANACAURE, 0, 6),
+      radius: 6,
       hidden: true,
       requires: 'a2_huanacaure',
-      title: 'Acto II · Lleva a Ayar Uchu hasta la huaca',
+      title: 'Acto II · Envía a Ayar Uchu hasta la huaca de lo alto',
     },
-    // Turned to stone, Ayar Uchu asks to be the first to receive the offerings. The party leaves maize and
-    // game at the huaca while it stays there; the store pays the offering.
     {
       id: 'a2_ofrenda',
       kind: 'hold',
-      pos: { dx: TAMBOTOCO_HUANACAURE.x, dz: TAMBOTOCO_HUANACAURE.z },
+      pos: at(TAMBOTOCO_HUANACAURE),
       radius: 14,
       minUnits: 2,
-      time: 20,
+      time: 15,
       consume: { resource: 'food', perSecond: 1 },
       hidden: true,
       requires: 'a2_uchu',
-      title: 'Acto II · Deja una ofrenda a Ayar Uchu: maíz y caza, en su huaca',
+      title: 'Acto II · Deja una ofrenda a Ayar Uchu en su huaca: maíz y caza',
     },
+    // --- Act III: Matahua (Sarmiento, chs. XII-XIII) ---
     {
-      id: 'a2_manantial',
-      kind: 'reach',
-      pos: { dx: 196, dz: 154 },
-      radius: 8,
-      optional: true,
+      id: 'a3_casas',
+      kind: 'build',
+      buildingKind: BuildingKind.HOUSE,
+      count: 2,
+      pos: at(TAMBOTOCO_MATAHUA),
+      radius: 24,
       hidden: true,
-      title: 'Acto II · Explora la quebrada que baja de Huanacaure',
-      reward: 'Solo historia: de dónde viene el agua del valle',
+      requires: 'a2_ofrenda',
+      title: 'Acto III · Levanta dos casas en Matahua: aquí pasarán dos años',
     },
-    // --- Act III: the inhabited valley ---
-    // Sarmiento (ch. XIII): at Matahua the party arms Sinchi Roca and bores his ears, the huarachico, and stays
-    // there two years. His mother brings him: the rite waits for Mama Ocllo.
     {
       id: 'a3_huarachico',
       kind: 'hold',
-      pos: { dx: TAMBOTOCO_MATAHUA.x, dz: TAMBOTOCO_MATAHUA.z },
-      radius: 10,
-      minUnits: 2,
+      pos: at(TAMBOTOCO_MATAHUA),
+      radius: 11,
+      minUnits: 4,
       leadTag: 'mama_ocllo',
-      time: 20,
+      time: 18,
       hidden: true,
-      title: 'Acto III · Celebra el huarachico de Sinchi Roca: baja a Matahua con Mama Ocllo',
+      requires: 'a3_casas',
+      title: 'Acto III · Celebra el huarachico de Sinchi Roca: reúne a tu gente con Mama Ocllo',
     },
-    // From Matahua, Ayar Manco sends Ayar Auca flying to the heap of stones at the site of Cusco.
+    {
+      id: 'a3_vara_colca',
+      kind: 'signal',
+      hidden: true,
+      requires: 'a3_huarachico',
+      title: 'Acto III · Lanza la primera vara de oro hacia Colcapampa',
+      call: { label: 'Lanzar la vara', hint: 'Donde la vara se hinque entera, la tierra es buena.' },
+    },
+    { id: 'a3_vuelo', kind: 'wait', time: 11, hidden: true, requires: 'a3_vara_colca', title: 'La vara en Colcapampa' },
+    {
+      id: 'a3_vara_huanay',
+      kind: 'signal',
+      hidden: true,
+      requires: 'a3_vuelo',
+      title: 'Acto III · Lanza la segunda vara hacia Huanaypata',
+      call: { label: 'Lanzar la otra vara', hint: 'Mama Huaco apunta más lejos, a las chacras del valle.' },
+    },
     {
       id: 'a3_auca',
       kind: 'reach',
       entityTag: 'ayar_auca',
-      pos: { dx: TAMBOTOCO_AUCA_STONE.x, dz: TAMBOTOCO_AUCA_STONE.z },
+      pos: at(TAMBOTOCO_AUCA_STONE),
       radius: 8,
       hidden: true,
-      requires: 'a3_huarachico',
-      title: 'Acto III · Adelanta a Ayar Auca: llévalo solo hasta el montón de piedras del Cusco',
+      requires: 'a3_vara_huanay',
+      title: 'Acto III · Envía solo a Ayar Auca al montón de piedras',
     },
-    // Mama Huaco throws two gold staffs north from Matahua: she tests both fields, in either order.
+    // --- Act IV: Huanaypata and Copalimayta (Sarmiento, ch. XIII) ---
     {
-      id: 'a3_vara_colca',
+      id: 'a4_huallas',
       kind: 'reach',
       entityTag: 'mama_huaco',
-      pos: { dx: TAMBOTOCO_COLCAPAMPA.x, dz: TAMBOTOCO_COLCAPAMPA.z },
-      radius: 7,
-      hidden: true,
-      requires: 'a3_auca',
-      title: 'Acto III · Lleva a Mama Huaco a probar la tierra de Colcapampa',
-    },
-    {
-      id: 'a3_vara_huanay',
-      kind: 'reach',
-      entityTag: 'mama_huaco',
-      pos: { dx: TAMBOTOCO_VARA.x, dz: TAMBOTOCO_VARA.z },
-      radius: 7,
-      hidden: true,
-      requires: 'a3_auca',
-      title: 'Acto III · Lleva a Mama Huaco a probar la tierra de Huanaypata',
-    },
-    {
-      id: 'a3_huallas',
-      kind: 'reach',
-      pos: { dx: TAMBOTOCO_HUANAYPATA.x, dz: TAMBOTOCO_HUANAYPATA.z },
-      radius: 12,
+      pos: at(TAMBOTOCO_HUANAYPATA),
+      radius: 13,
       clearEnemies: true,
       clearRadius: 18,
       hidden: true,
-      requiresAll: ['a3_vara_colca', 'a3_vara_huanay'],
-      title: 'Acto III · Toma Huanaypata: los huallas defienden sus chacras',
+      requires: 'a3_auca',
+      title: 'Acto IV · Toma Huanaypata con Mama Huaco al frente: los huallas la temen',
     },
-    // Copalimayta comes out and turns the party back to Huanaypata; months later it attacks his hamlet.
     {
-      id: 'a3_avance',
+      id: 'a4_avance',
       kind: 'reach',
       entityTag: 'manco_capac',
-      pos: { dx: TAMBOTOCO_AVANCE.x, dz: TAMBOTOCO_AVANCE.z },
-      radius: 8,
+      pos: at(TAMBOTOCO_AVANCE),
+      radius: 9,
       hidden: true,
-      requires: 'a3_huallas',
-      title: 'Acto III · Avanza con Ayar Manco hacia el sitio del Cusco',
+      requires: 'a4_huallas',
+      title: 'Acto IV · Avanza con Ayar Manco hacia la piedra de Ayar Auca',
     },
     {
-      id: 'a3_resiste',
+      id: 'a4_resiste',
       kind: 'hold',
-      pos: { dx: TAMBOTOCO_HUANAYPATA.x, dz: TAMBOTOCO_HUANAYPATA.z },
-      radius: 14,
+      pos: at(TAMBOTOCO_HUANAYPATA),
+      radius: 15,
       minUnits: 3,
-      time: 30,
+      fighters: true,
+      time: 35,
+      keepsTime: true,
       hidden: true,
-      requires: 'a3_avance',
-      title: 'Acto III · Repliégate a Huanaypata y resiste a Copalimayta',
+      requires: 'a4_avance',
+      title: 'Acto IV · Repliégate a Huanaypata y resiste: Copalimayta trae demasiada gente',
+    },
+    // Sarmiento lets months pass before the second attack. How many is the player's.
+    {
+      id: 'a4_pronto',
+      kind: 'signal',
+      group: 'golpe',
+      hidden: true,
+      requires: 'a4_resiste',
+      title: 'Acto IV · Vuelve sobre Copalimayta enseguida',
+      call: { label: 'Atacar ya', hint: 'Su gente está repartida por las chacras; la tuya es la que queda en pie.' },
     },
     {
-      id: 'a3_cuartel',
-      kind: 'build',
-      buildingKind: BuildingKind.BARRACKS,
-      count: 1,
+      id: 'a4_cosecha',
+      kind: 'signal',
+      group: 'golpe',
       hidden: true,
-      requires: 'a3_resiste',
-      title: 'Acto III · Hazte fuerte en Huanaypata: levanta un cuartel para armar a tu gente',
+      requires: 'a4_resiste',
+      title: 'Acto IV · Espera a la cosecha',
+      call: {
+        label: 'Esperar a la cosecha',
+        hint: 'Siembras, curas y armas a más gente; él te esperará con toda la suya.',
+      },
     },
     {
-      id: 'a3_chacras',
+      id: 'a4_chacras',
       kind: 'build',
       buildingKind: BuildingKind.FARM,
       count: 2,
+      optional: true,
       hidden: true,
-      requires: 'a3_resiste',
-      // Sarmiento (ch. XIII): Huanaypata gave the newcomers a good maize harvest. The valley's game does not
-      // feed a host: the fields do.
-      title: 'Acto III · Siembra dos chacras de maíz en Huanaypata: la caza no alimenta a tanta gente',
+      requires: 'a4_cosecha',
+      title: 'Acto IV · Siembra dos chacras de maíz en Huanaypata',
+      reward: 'Maíz para armar guerreros, y cuatro jóvenes más',
     },
     {
-      id: 'a3_sauaseray',
+      id: 'a4_cuartel',
+      kind: 'build',
+      buildingKind: BuildingKind.BARRACKS,
+      count: 1,
+      optional: true,
+      hidden: true,
+      requires: 'a4_cosecha',
+      title: 'Acto IV · Levanta un cuartel para armar guerreros',
+      reward: 'Más guerreros para el asalto',
+    },
+    {
+      id: 'a4_meses',
+      kind: 'wait',
+      time: 210,
+      countdown: true,
+      optional: true,
+      hidden: true,
+      requires: 'a4_cosecha',
+      title: 'Acto IV · La cosecha: después, Copalimayta te esperará formado',
+    },
+    {
+      id: 'a4_asalto',
       kind: 'reach',
       entityTag: 'manco_capac',
-      pos: { dx: TAMBOTOCO_SAUASERAY.x, dz: TAMBOTOCO_SAUASERAY.z },
-      radius: 12,
+      pos: at(TAMBOTOCO_SAUASERAY),
+      radius: 13,
       clearEnemies: true,
-      clearRadius: 18,
+      clearRadius: 20,
       hidden: true,
-      requiresAll: ['a3_cuartel', 'a3_chacras'],
-      title: 'Acto III · Entra en el pueblo de los sauaseray: vence a la guardia de Copalimayta y lleva a Ayar Manco',
+      requires: 'a4_resiste',
+      title: 'Acto IV · Prende a Copalimayta: entra con Ayar Manco en el pueblo de los sauaseray',
     },
-    // --- Act IV: Inticancha and the water ---
+    { id: 'a4_huida', kind: 'wait', time: 16, hidden: true, requires: 'a4_asalto', title: 'Copalimayta deja el valle' },
+    // --- Act V: Inticancha and the water (Sarmiento, chs. XIII-XIV) ---
     {
-      id: 'a4_traza',
+      id: 'a5_traza',
       kind: 'hold',
       pos: INTICANCHA,
       radius: 8,
       unitKind: UnitKind.WORKER,
-      time: 20,
+      time: 15,
       // Ayar Manco founds: the trace waits for him.
       leadTag: 'manco_capac',
-      afterPhase: 'inticancha',
       hidden: true,
-      requires: 'a3_sauaseray',
-      title: 'Acto IV · Traza Inticancha: lleva a Ayar Manco y obreros junto a la piedra de Ayar Auca',
+      requires: 'a4_asalto',
+      title: 'Acto V · Traza Inticancha: lleva a Ayar Manco y obreros junto a la piedra de Ayar Auca',
     },
     {
-      id: 'a4_acopio',
+      id: 'a5_acopio',
       kind: 'gather',
-      // Huanaypata already feeds the party (Act III), so the stockpile is the canchas' own share.
-      stockpile: { food: 180, wood: 120 },
+      stockpile: { food: 150, wood: 160 },
       hidden: true,
-      requires: 'a4_traza',
-      title: 'Acto IV · Reúne 180 de maíz y 120 de madera: se guardan en el depósito comunal',
+      requires: 'a5_traza',
+      title: 'Acto V · Reúne 150 de maíz y 160 de madera: el depósito pagará las canchas',
     },
-    canchaWorkTurn({
-      id: 'a4_obra_q',
-      phase: 'cancha_q',
-      label: '🏗️ Quinticancha',
-      materials: { wood: 30 },
-      requires: 'a4_acopio',
-      title: 'Acto IV · Levanta Quinticancha, la primera cancha',
-    }),
-    canchaWorkTurn({
-      id: 'a4_obra_ch',
-      phase: 'cancha_ch',
-      label: '🏗️ Chumpicancha',
-      materials: { wood: 30, food: 40 },
-      requires: 'a4_obra_q',
-      title: 'Acto IV · Levanta Chumpicancha, la segunda cancha',
-    }),
-    canchaWorkTurn({
-      id: 'a4_obra_s',
-      phase: 'cancha_s',
-      label: '🏗️ Sayricancha',
-      materials: { wood: 30 },
-      requires: 'a4_obra_ch',
-      title: 'Acto IV · Levanta Sayricancha, la tercera cancha',
-    }),
-    canchaWorkTurn({
-      id: 'a4_obra_y',
-      phase: 'cancha_y',
-      label: '🏗️ Yarampuycancha',
-      materials: { wood: 30, food: 40 },
-      requires: 'a4_obra_s',
-      title: 'Acto IV · Levanta Yarampuycancha, la última cancha',
-    }),
+    ...CANCHA_OBJECTIVES,
+    {
+      id: 'a5_mojones',
+      kind: 'wait',
+      time: 40,
+      hidden: true,
+      requires: 'a5_traza',
+      title: 'Los mojones de los alcabizas',
+    },
+    {
+      id: 'a5_incursion',
+      kind: 'wait',
+      time: 150,
+      hidden: true,
+      optional: true,
+      requires: 'a5_traza',
+      title: 'Vuelven los alcabizas',
+    },
+    {
+      id: 'a5_fundada',
+      kind: 'wait',
+      time: 4,
+      hidden: true,
+      requiresAll: ['a5_mojones', ...CANCHA_TURNS.map((turn) => turn.id)],
+      title: 'Las cuatro canchas en pie',
+    },
     {
       id: 'a5_toma',
       kind: 'reach',
-      pos: { dx: TAMBOTOCO_INTAKE.x, dz: TAMBOTOCO_INTAKE.z },
+      pos: at(TAMBOTOCO_INTAKE),
       radius: 9,
-      // The alcabizas guard their water: the intake is taken, not walked into.
+      // The alcabizas guard their water: the intake is taken, not walked into. Their village lies 16 m away and is
+      // left alone.
       clearEnemies: true,
-      clearRadius: 16,
+      clearRadius: 12,
       hidden: true,
-      title: 'Acto IV · Toma la bocatoma de la acequia: vence a los alcabizas que la guardan',
+      requires: 'a5_fundada',
+      title: 'Acto V · Toma la bocatoma de la acequia: vence a los alcabizas que la guardan',
     },
     {
       id: 'a5_acequia',
       kind: 'canal_open',
       hidden: true,
-      title: 'Acto IV · Abre la compuerta y desvía el agua hacia tus chacras',
+      requires: 'a5_toma',
+      title: 'Acto V · Abre la compuerta y desvía el agua hacia tus chacras',
     },
     {
-      id: 'a4_andenes',
-      kind: 'research',
-      tech: 'killke_andenes',
+      id: 'a5_defensa',
+      kind: 'hold',
+      pos: at(TAMBOTOCO_INTAKE),
+      radius: 15,
+      minUnits: 4,
+      fighters: true,
+      time: 80,
+      keepsTime: true,
       hidden: true,
       requires: 'a5_acequia',
-      title: 'Acto IV · Adopta los andenes y la chaquitaclla: los ayllus del valle los enseñan en el depósito comunal',
+      title: 'Acto V · Defiende la bocatoma: los alcabizas vuelven por su agua',
     },
     {
-      id: 'a5_riego',
-      kind: 'build',
-      buildingKind: BuildingKind.FARM,
-      pos: { dx: TAMBOTOCO_OUTLET.x, dz: TAMBOTOCO_OUTLET.z },
-      radius: 8,
-      count: 1,
+      id: 'a5_ola2',
+      kind: 'wait',
+      time: 26,
       hidden: true,
-      requires: 'a4_andenes',
-      title: 'Acto IV · Riega una chacra junto a la acequia',
-    },
-    {
-      id: 'a5_riego_2',
-      kind: 'build',
-      buildingKind: BuildingKind.FARM,
-      pos: { dx: TAMBOTOCO_SECOND_SECTOR.x, dz: TAMBOTOCO_SECOND_SECTOR.z },
-      radius: 5,
-      count: 1,
       optional: true,
-      hidden: true,
-      requires: 'a4_andenes',
-      title: 'Acto IV · Lleva el agua al segundo sector de chacras',
-      reward: 'Otra chacra con riego',
+      requires: 'a5_acequia',
+      title: 'Segundo ataque',
     },
-    // The first sowing on the watered land: a work turn of the families, paid with the store's seed.
     {
-      id: 'a4_siembra',
+      id: 'a5_ola3',
+      kind: 'wait',
+      time: 54,
+      hidden: true,
+      optional: true,
+      requires: 'a5_acequia',
+      title: 'Tercer ataque',
+    },
+    {
+      id: 'a5_siembra',
       kind: 'hold',
-      pos: { dx: TAMBOTOCO_OUTLET.x, dz: TAMBOTOCO_OUTLET.z },
+      pos: at(TAMBOTOCO_SEMENTERA),
       radius: 10,
       unitKind: UnitKind.WORKER,
       minUnits: 2,
-      time: 20,
+      time: 15,
       consume: { resource: 'food', perSecond: 0.5 },
       hidden: true,
-      requires: 'a5_riego',
-      title: 'Acto IV · Siembra el maíz en las chacras regadas: mantén obreros en el campo',
+      requires: 'a5_defensa',
+      title: 'Acto V · Siembra el maíz en la tierra regada: mantén obreros en el campo',
     },
     {
-      id: 'a4_en_uso',
+      id: 'a5_en_uso',
       kind: 'wait',
       time: 12,
       hidden: true,
-      requires: 'a4_siembra',
-      title: 'Acto IV · Inticancha en uso: humo en las canchas, maíz en las qollqas y agua en las chacras',
+      requires: 'a5_siembra',
+      title: 'Acto V · Inticancha en uso: humo en las canchas, maíz en las qollqas y agua en las chacras',
     },
   ],
   triggers: [
+    // --- Act I ---
     {
       id: 't_intro',
       condition: { type: 'time', seconds: 6 },
       effects: [
-        {
-          type: 'dialogue',
-          speaker: 'Mama Huaco',
-          duration: 9,
-          text: '—Salimos de la cueva con nuestra gente y las varas de oro. Busquemos tierra y agua: donde la vara se hunda, fundaremos.',
-        },
+        line(
+          'Mama Huaco',
+          '—Salimos de la cueva con nuestra gente y las varas de oro. Busquemos tierra y agua: donde la vara se hunda, fundaremos.',
+          9,
+        ),
       ],
     },
-    {
-      id: 't_salida',
-      condition: { type: 'objective', objectiveId: 'a1_salida', state: 'completed' },
-      effects: [
-        {
-          type: 'dialogue',
-          speaker: 'Memoria de los Ayar',
-          duration: 8,
-          text: 'La partida deja la cueva y baja hacia Tambo Quiro, la primera parada del camino. Allí hará su campamento.',
-        },
-        { type: 'objective', objectiveId: 'a1_campamento', state: 'activate', announce: true },
-      ],
-    },
-    {
-      id: 't_campamento',
-      condition: { type: 'objective', objectiveId: 'a1_campamento', state: 'completed' },
-      effects: [
-        {
-          type: 'dialogue',
-          speaker: 'Mama Ocllo',
-          duration: 8,
-          text: '—Ya tenemos dónde guardar lo que traigamos. Que los cazadores salgan: las familias necesitan comer.',
-        },
-        { type: 'objective', objectiveId: 'a1_caza', state: 'activate', announce: true },
-      ],
-    },
-    {
-      id: 't_caza',
-      condition: { type: 'objective', objectiveId: 'a1_caza', state: 'completed' },
-      effects: [
-        {
-          type: 'dialogue',
-          speaker: 'Mama Ocllo',
-          duration: 8,
-          text: '—Hay comida en el depósito. Que los obreros levanten el tambo junto al camino: comerán de la reserva mientras trabajan.',
-        },
-        {
-          type: 'camera',
-          pos: { dx: TAMBOTOCO_TAMBO.x, dz: TAMBOTOCO_TAMBO.z - 3 },
-          reveal: TAMBOTOCO_CAMERA_REVEAL,
-          ...TAMBOTOCO_SHOT.tambo,
-        },
-        { type: 'objective', objectiveId: 'a1_tambo', state: 'activate', announce: true },
-      ],
-    },
-    {
-      id: 't_tambo',
-      condition: { type: 'objective', objectiveId: 'a1_tambo', state: 'completed' },
-      effects: [
-        { type: 'site_phase', phase: 'tambo' },
-        {
-          type: 'dialogue',
-          speaker: 'Memoria de los Ayar',
-          duration: 9,
-          text: 'En Tambo Quiro nace Sinchi Roca, hijo de Manco y Mama Ocllo. La partida sigue el camino: la honda de Ayar Cachi, dicen, derriba cerros y abre quebradas, y sus hermanos empiezan a temerlo.',
-        },
-        { type: 'objective', objectiveId: 'a1_haysquisro', state: 'activate', announce: true },
-      ],
-    },
-    {
-      id: 't_haysquisro',
-      condition: { type: 'objective', objectiveId: 'a1_haysquisro', state: 'completed' },
-      effects: [
-        {
-          type: 'dialogue',
-          speaker: 'Memoria de los Ayar',
-          duration: 10,
-          text: 'En Haysquisro los hermanos se conciertan para apartar a Ayar Cachi. Le dicen que en Capac Tocco quedaron los vasos de oro, las semillas y el napa, la insignia de señores, y que vuelva por ellos.',
-        },
-        {
-          type: 'dialogue',
-          speaker: 'Mama Huaco',
-          duration: 8,
-          text: '—¿Tan fuerte y no te atreves a volver? Ve por lo que olvidamos: Tambochacay irá contigo.',
-        },
-        { type: 'objective', objectiveId: 'a1_cachi', state: 'activate', announce: true },
-      ],
-    },
-    {
-      id: 't_cachi',
-      condition: { type: 'objective', objectiveId: 'a1_cachi', state: 'completed' },
-      effects: [
-        {
-          type: 'dialogue',
-          speaker: 'Memoria de los Ayar',
-          duration: 10,
-          text: 'Ayar Cachi entra en Capac Tocco. Tambochacay, que lo acompaña, cierra la ventana con una peña y se sienta encima; Ayar Cachi lo maldice y Tambochacay queda hecho piedra junto a ella.',
-        },
-        {
-          type: 'memory',
-          tag: 'ayar_cachi',
-          pos: { dx: TAMBOTOCO_CAPAC_TOCCO.x, dz: TAMBOTOCO_CAPAC_TOCCO.z },
-          label: 'Ayar Cachi, emparedado en Capac Tocco',
-        },
-        // Act II opens on the destination: a detail shot of the huaca, revealed so it never reads as a black cut.
-        {
-          type: 'camera',
-          pos: { dx: TAMBOTOCO_HUANACAURE.x, dz: TAMBOTOCO_HUANACAURE.z },
-          reveal: TAMBOTOCO_CAMERA_REVEAL,
-          ...TAMBOTOCO_SHOT.huanacaure,
-        },
-        {
-          type: 'act',
-          kicker: 'Acto II · La peregrinación',
-          title: 'Ayar Uchu en Huanacaure',
-          image: 'media/tambotoco/intro-huanacaure.webp',
-          text: 'Sin Ayar Cachi, el camino sube al cerro de Huanacaure. La tradición cuenta que allí Ayar Uchu se sienta sobre una huaca, se convierte en piedra y queda como huaca él mismo.',
-        },
-        { type: 'objective', objectiveId: 'a2_huanacaure', state: 'activate', announce: true },
-        { type: 'objective', objectiveId: 'a2_manantial', state: 'activate', announce: true },
-      ],
-    },
-    {
-      id: 't_manantial',
-      condition: { type: 'objective', objectiveId: 'a2_manantial', state: 'completed' },
-      effects: [
-        {
-          type: 'dialogue',
-          speaker: 'Memoria de los Ayar',
-          duration: 8,
-          text: 'La quebrada baja del cerro hacia el valle. Esa agua riega las chacras de los alcabizas: quien la controle, manda en la tierra.',
-        },
-      ],
-    },
-    {
-      id: 't_huanacaure',
-      condition: { type: 'objective', objectiveId: 'a2_huanacaure', state: 'completed' },
-      effects: [
-        {
-          type: 'dialogue',
-          speaker: 'Ayar Uchu',
-          duration: 7,
-          text: '—En lo alto hay una huaca con figura de persona. Yo iré a ella.',
-        },
-        { type: 'objective', objectiveId: 'a2_uchu', state: 'activate', announce: true },
-      ],
-    },
-    {
-      id: 't_uchu',
-      condition: { type: 'objective', objectiveId: 'a2_uchu', state: 'completed' },
-      effects: [
-        {
-          type: 'memory',
-          tag: 'ayar_uchu',
-          pos: { dx: TAMBOTOCO_HUANACAURE.x, dz: TAMBOTOCO_HUANACAURE.z + 7 },
-          label: 'Huaca de Ayar Uchu',
-        },
-        { type: 'site_phase', phase: 'huanacaure' },
-        {
-          type: 'dialogue',
-          speaker: 'Memoria de los Ayar',
-          duration: 10,
-          text: 'Ayar Uchu se sienta sobre la huaca y se vuelve piedra en Huanacaure. Pide a sus hermanos que lo honren primero en sus fiestas y le den las ofrendas: deja maíz y caza en la huaca antes de bajar al valle.',
-        },
-        { type: 'objective', objectiveId: 'a2_ofrenda', state: 'activate', announce: true },
-      ],
-    },
-    {
-      id: 't_ofrenda',
-      condition: { type: 'objective', objectiveId: 'a2_ofrenda', state: 'completed' },
-      effects: [
-        {
-          type: 'dialogue',
-          speaker: 'Memoria de los Ayar',
-          duration: 8,
-          text: 'La huaca de Huanacaure recibe su primera ofrenda. Abajo queda Matahua, y más allá el valle.',
-        },
-        {
-          type: 'act',
-          kicker: 'Acto III · El valle',
-          title: 'Un valle habitado',
-          image: 'media/tambotoco/intro-valle.webp',
-          text: 'El valle del Cusco ya tiene ayllus: huallas, sauaseray y alcabizas, con sus chacras, andenes y acequia. Sarmiento cuenta que los recién llegados tomaron sus tierras por la fuerza; el curso de cada choque es del juego.',
-        },
-        {
-          type: 'camera',
-          pos: { dx: TAMBOTOCO_MATAHUA.x, dz: TAMBOTOCO_MATAHUA.z },
-          reveal: TAMBOTOCO_CAMERA_REVEAL,
-          ...TAMBOTOCO_SHOT.valley,
-        },
-        { type: 'objective', objectiveId: 'a3_huarachico', state: 'activate', announce: true },
-      ],
-    },
-    {
-      id: 't_huarachico',
-      condition: { type: 'objective', objectiveId: 'a3_huarachico', state: 'completed' },
-      effects: [
-        {
-          type: 'dialogue',
-          speaker: 'Memoria de los Ayar',
-          duration: 9,
-          text: 'Sinchi Roca ya está armado y con las orejas horadadas; desde entonces los jóvenes del Cusco pasarán el huarachico ante Huanacaure. Los ayllus se quedan dos años en Matahua.',
-        },
-        {
-          type: 'dialogue',
-          speaker: 'Ayar Manco',
-          duration: 9,
-          text: '—Hermano, ¿ves aquel montón de piedras? Ve allá volando y siéntate en él: tomarás posesión del sitio para todos.',
-        },
-        { type: 'explore', pos: { dx: TAMBOTOCO_AUCA_STONE.x, dz: TAMBOTOCO_AUCA_STONE.z }, radius: 14 },
-        { type: 'objective', objectiveId: 'a3_auca', state: 'activate', announce: true },
-      ],
-    },
-    {
-      id: 't_auca',
-      condition: { type: 'objective', objectiveId: 'a3_auca', state: 'completed' },
-      effects: [
-        // Sarmiento (ch. XIII): Ayar Auca flew from Matahua to the heap of stones and became the stone of
-        // possession before the ayllus entered the valley. What he sees on the way is the game's.
-        {
-          type: 'memory',
-          tag: 'ayar_auca',
-          pos: { dx: TAMBOTOCO_AUCA_STONE.x, dz: TAMBOTOCO_AUCA_STONE.z },
-          label: 'Piedra de Ayar Auca',
-        },
-        { type: 'explore', pos: { dx: TAMBOTOCO_HUANAYPATA.x, dz: TAMBOTOCO_HUANAYPATA.z }, radius: 26 },
-        { type: 'explore', pos: { dx: TAMBOTOCO_SAUASERAY.x, dz: TAMBOTOCO_SAUASERAY.z }, radius: 26 },
-        { type: 'explore', pos: { dx: TAMBOTOCO_ENEMY.x, dz: TAMBOTOCO_ENEMY.z }, radius: 26 },
-        {
-          type: 'dialogue',
-          speaker: 'Memoria de los Ayar',
-          duration: 9,
-          text: 'Ayar Auca se sienta en el montón de piedras y queda hecho piedra de posesión: de ella toma su nombre el Cusco. Desde lo alto se ven los pueblos del valle.',
-        },
-        {
-          type: 'dialogue',
-          speaker: 'Mama Huaco',
-          duration: 8,
-          text: '—Antes de bajar, probemos la tierra. Lanzaré las dos varas de oro: donde una se hinque entera, sembraremos.',
-        },
-        { type: 'objective', objectiveId: 'a3_vara_colca', state: 'activate', announce: true },
-        { type: 'objective', objectiveId: 'a3_vara_huanay', state: 'activate', announce: true },
-      ],
-    },
-    {
-      id: 't_vara_colca',
-      condition: { type: 'objective', objectiveId: 'a3_vara_colca', state: 'completed' },
-      effects: [
-        {
-          type: 'dialogue',
-          speaker: 'Mama Huaco',
-          duration: 8,
-          text: '—En Colcapampa la vara no se hinca: la tierra está suelta y sin andenes. Aquí no.',
-        },
-      ],
-    },
-    {
-      id: 't_vara_huanay',
-      condition: { type: 'objective', objectiveId: 'a3_vara_huanay', state: 'completed' },
-      effects: [
-        {
-          type: 'dialogue',
-          speaker: 'Mama Huaco',
-          duration: 8,
-          text: '—En Huanaypata la vara entra entera. Esta tierra es buena, aunque los huallas la trabajen.',
-        },
-      ],
-    },
-    {
-      id: 't_varas',
-      condition: { type: 'objective', objectiveId: 'a3_vara_huanay', state: 'completed' },
-      requiresAll: ['a3_vara_colca'],
-      effects: [
-        {
-          type: 'reinforce',
-          owner: 1,
-          units: [
-            { kind: UnitKind.SOLDIER, count: 3 },
-            { kind: UnitKind.MUSKETEER, count: 1 },
-          ],
-          pos: { dx: TAMBOTOCO_HUANAYPATA.x, dz: TAMBOTOCO_HUANAYPATA.z },
-          radius: 6,
-          objective: 'position',
-        },
-        {
-          type: 'dialogue',
-          speaker: 'Memoria de los Ayar',
-          duration: 7,
-          text: 'Los huallas salen a defender Huanaypata: no dan su tierra ni su agua de grado.',
-        },
-        { type: 'objective', objectiveId: 'a3_huallas', state: 'activate', announce: true },
-      ],
-    },
-    {
-      id: 't_huallas_huyen',
-      // The first of the party to reach the hamlet is enough: the huallas do not stand.
-      condition: {
-        type: 'enemy_in_area',
-        owner: 0,
-        pos: { dx: TAMBOTOCO_HUANAYPATA.x, dz: TAMBOTOCO_HUANAYPATA.z },
-        radius: 14,
+    after('t_salida', 'a1_salida', [
+      line(
+        MEMORIA,
+        'Los ayllus dejan la cueva y bajan hacia Tambo Quiro, la primera parada del camino. Allí harán su campamento.',
+      ),
+      ...activate('a1_campamento'),
+    ]),
+    after('t_campamento', 'a1_campamento', [
+      line(
+        'Mama Ocllo',
+        '—Ya tenemos dónde guardar lo que traigamos. Que los cazadores salgan: las familias necesitan comer.',
+      ),
+      ...activate('a1_caza'),
+    ]),
+    after('t_caza', 'a1_caza', [
+      line('Mama Ocllo', '—Hay comida en el depósito. Levantad el tambo junto al camino: mi hijo no nacerá al raso.'),
+      shot({ x: TAMBOTOCO_TAMBO.x, z: TAMBOTOCO_TAMBO.z - 3 }, TAMBOTOCO_SHOT.tambo),
+      ...activate('a1_tambo'),
+    ]),
+    after('t_tambo', 'a1_tambo', [
+      { type: 'site_phase', phase: 'tambo' },
+      line(MEMORIA, 'En Tambo Quiro nace Sinchi Roca, hijo de Ayar Manco y Mama Ocllo.', 7),
+      line(
+        MEMORIA,
+        'Ayar Cachi derriba cerros y abre quebradas con su honda, y maltrata a la gente de los pueblos por donde pasa. Sus hermanos empiezan a temerlo.',
+        9,
+      ),
+      ...activate('a1_haysquisro'),
+    ]),
+    after('t_haysquisro', 'a1_haysquisro', [
+      guard(5, 4, TAMBOTOCO_PASO, TAMBOTOCO_HAYSQUISRO),
+      shot(TAMBOTOCO_PASO, TAMBOTOCO_SHOT.pass),
+      line(MEMORIA, 'La gente del camino, harta de Ayar Cachi, ha cerrado el paso de la quebrada.', 7),
+      line('Mama Huaco', '—Por él nos odian. Hay que apartarlo, hermanos: ahora, o cuando nos haya abierto el camino.'),
+      ...activate('a1_apartar', 'a1_honda'),
+    ]),
+    // --- Act II ---
+    after('t_apartar', 'a1_apartar', [
+      objective('a1_honda', 'fail'),
+      {
+        type: 'act',
+        kicker: 'Acto II · La cueva y el cerro',
+        title: 'Lo que quedó en Capac Tocco',
+        image: 'media/tambotoco/intro-huanacaure.webp',
+        text: 'Le dicen a Ayar Cachi que en la cueva quedaron los vasos de oro, las semillas y el napa, la insignia de señores. Que vuelva por ellos.',
       },
-      requiresAll: ['a3_vara_colca', 'a3_vara_huanay'],
+      joins([{ kind: UnitKind.SCOUT, count: 1, tag: 'tambochacay' }], TAMBOTOCO_HAYSQUISRO),
+      line('Mama Huaco', '—¿Tan fuerte y no te atreves a volver? Ve por lo que olvidamos: Tambochacay irá contigo.'),
+      ...activate('a2_cachi', 'a2_paso'),
+    ]),
+    after('t_honda', 'a1_honda', [
+      objective('a1_apartar', 'fail'),
+      {
+        type: 'act',
+        kicker: 'Acto II · La cueva y el cerro',
+        title: 'La honda de Ayar Cachi',
+        image: 'media/tambotoco/intro-huanacaure.webp',
+        text: 'Ayar Cachi pone una piedra en la honda. La peña se abre y cae sobre los que cierran el paso.',
+      },
+      { type: 'environment', event: 'earthquake' },
+      { type: 'strike', pos: at(TAMBOTOCO_PASO), radius: 14, damage: 45 },
+      line('Ayar Cachi', '—¡Apartaos! ¡El camino es de quien puede tomarlo!', 6),
+      ...activate('a2_paso'),
+    ]),
+    // The price of his sling (invention): the families he wronged do not go on with him.
+    after(
+      't_ayllu_harto',
+      'a2_paso',
+      [
+        { type: 'withdraw', owner: 0, entityTag: 'ayllu_harto', pos: at(TAMBOTOCO_TAMBO, -4, 8) },
+        line(
+          MEMORIA,
+          'Una parte de la gente ya no quiere andar con Ayar Cachi: toma sus armas y se vuelve por el camino.',
+        ),
+        joins([{ kind: UnitKind.SCOUT, count: 1, tag: 'tambochacay' }], TAMBOTOCO_HAYSQUISRO),
+        line(
+          'Mama Huaco',
+          '—Basta. Ayar Cachi, en la cueva quedaron los vasos de oro, las semillas y el napa. ¿Te atreves a volver? Tambochacay irá contigo.',
+          9,
+        ),
+        ...activate('a2_marcha', 'a2_cachi'),
+      ],
+      { unlessAny: ['a1_apartar'] },
+    ),
+    after('t_se_van', 'a2_marcha', [
+      { type: 'withdraw', owner: 0, entityTag: 'ayllu_harto', pos: at(TAMBOTOCO_TAMBO), disband: true },
+    ]),
+    after('t_paso', 'a2_paso', [
+      line('Ayar Manco', '—El paso está libre. Arriba está Huanacaure: desde allí veremos la tierra que buscamos.'),
+    ]),
+    after('t_cachi', 'a2_cachi', [
+      {
+        type: 'memory',
+        tag: 'ayar_cachi',
+        pos: at(TAMBOTOCO_CAPAC_TOCCO),
+        label: 'Ayar Cachi, emparedado en Capac Tocco',
+      },
+      shot(TAMBOTOCO_CAPAC_TOCCO, TAMBOTOCO_SHOT.huanacaure),
+      line(
+        MEMORIA,
+        'Ayar Cachi entra en Capac Tocco. Tambochacay cierra la ventana con una peña y se sienta encima.',
+        7,
+      ),
+      line('Ayar Cachi', '—¡Traidor! ¡No volverás a verme, ni saldrás de aquí: serás piedra!', 6),
+      ...activate('a2_tambochacay'),
+    ]),
+    // Sarmiento (ch. XII): at his shout the hills shook, and Tambochacay was a stone before he could stand up.
+    after('t_tambochacay', 'a2_tambochacay', [
+      { type: 'environment', event: 'aftershock' },
+      { type: 'memory', tag: 'tambochacay', pos: at(TAMBOTOCO_CAPAC_TOCCO, 3, -4), label: 'Tambochacay, hecho piedra' },
+      line(
+        MEMORIA,
+        'Al grito tiemblan los cerros. Tambochacay queda hecho piedra junto a la ventana, y así lo enseñaban siglos después.',
+      ),
+      ...activate('a2_huanacaure'),
+    ]),
+    after('t_huanacaure', 'a2_huanacaure', [
+      line('Ayar Manco', '—¡El arco del cielo! Buena señal: el mundo no volverá a perderse por agua.', 7),
+      shot(TAMBOTOCO_HUANAYPATA, TAMBOTOCO_SHOT.valley),
+      line(MEMORIA, 'Desde Huanacaure se ve el valle entero. No está vacío: hay chacras, casas y humo.', 7),
+      line('Ayar Uchu', '—Allá, en lo alto, hay una huaca. Yo iré a ella.', 6),
+      ...activate('a2_uchu'),
+    ]),
+    after('t_uchu', 'a2_uchu', [
+      { type: 'memory', tag: 'ayar_uchu', pos: at(TAMBOTOCO_HUANACAURE, 0, 7), label: 'Huaca de Ayar Uchu' },
+      { type: 'site_phase', phase: 'huanacaure' },
+      { type: 'ritual', pos: at(TAMBOTOCO_HUANACAURE), sound: 'pututu' },
+      line(
+        MEMORIA,
+        'Ayar Uchu se sienta sobre la huaca y se vuelve piedra en Huanacaure. Pide a sus hermanos que lo honren primero en sus fiestas.',
+        9,
+      ),
+      ...activate('a2_ofrenda'),
+    ]),
+    // --- Act III ---
+    after('t_ofrenda', 'a2_ofrenda', [
+      {
+        type: 'act',
+        kicker: 'Acto III · Matahua',
+        title: 'Dos años al pie del cerro',
+        image: 'media/tambotoco/intro-valle.webp',
+        text: 'Los ayllus bajan de Huanacaure y se detienen en Matahua, a las puertas del valle. Allí harán casas, porque se quedarán dos años.',
+      },
+      { type: 'rest', owner: 0 },
+      { type: 'resources', amount: { wood: 60 } },
+      shot(TAMBOTOCO_MATAHUA, TAMBOTOCO_SHOT.valley),
+      ...activate('a3_casas'),
+    ]),
+    after('t_casas', 'a3_casas', [
+      joins([{ kind: UnitKind.SCOUT, count: 1, tag: 'sinchi_roca' }], TAMBOTOCO_MATAHUA),
+      line('Mama Ocllo', '—Sinchi Roca ya no es un niño. Que le horaden las orejas y le den armas, ante Huanacaure.'),
+      ...activate('a3_huarachico'),
+    ]),
+    after('t_huarachico', 'a3_huarachico', [
+      { type: 'ritual', pos: at(TAMBOTOCO_MATAHUA), sound: 'pututu' },
+      joins(band(4, 2), TAMBOTOCO_MATAHUA),
+      line(
+        MEMORIA,
+        'Sinchi Roca ya está armado, y con él los jóvenes de los ayllus. Desde entonces, los del Cusco celebran el huarachico ante Huanacaure.',
+        9,
+      ),
+      line('Mama Huaco', '—Probemos la tierra. Lanzaré dos varas de oro: donde una se hinque entera, sembraremos.'),
+      ...activate('a3_vara_colca'),
+    ]),
+    after('t_vara_colca', 'a3_vara_colca', [
+      shot(TAMBOTOCO_COLCAPAMPA, TAMBOTOCO_SHOT.staff),
+      line('Mama Huaco', '—En Colcapampa la vara no se hinca: la tierra está suelta y sin andenes. Aquí no.', 7),
+      ...activate('a3_vuelo'),
+    ]),
+    after('t_vuelo', 'a3_vuelo', activate('a3_vara_huanay')),
+    after('t_vara_huanay', 'a3_vara_huanay', [
+      { type: 'explore', pos: at(TAMBOTOCO_AUCA_STONE), radius: 14 },
+      shot(TAMBOTOCO_VARA, TAMBOTOCO_SHOT.staff),
+      line('Mama Huaco', '—¡En Huanaypata entra entera! Esa tierra es buena, aunque la trabajen los huallas.', 7),
+      line(
+        'Ayar Manco',
+        '—Ayar Auca, hermano: ¿ves aquel montón de piedras? Ve allá volando y siéntate en él, que ese es nuestro sitio.',
+        9,
+      ),
+      ...activate('a3_auca'),
+    ]),
+    after('t_auca', 'a3_auca', [
+      { type: 'memory', tag: 'ayar_auca', pos: at(TAMBOTOCO_AUCA_STONE), label: 'Piedra de Ayar Auca' },
+      { type: 'explore', pos: at(TAMBOTOCO_HUANAYPATA), radius: 26 },
+      { type: 'explore', pos: at(TAMBOTOCO_ENEMY), radius: 26 },
+      line(
+        MEMORIA,
+        'Ayar Auca se sienta en el montón de piedras y queda hecho piedra de posesión: de ella, dicen, toma su nombre el Cusco.',
+        9,
+      ),
+      {
+        type: 'act',
+        kicker: 'Acto IV · Copalimayta',
+        title: 'La tierra tiene dueño',
+        image: 'media/tambotoco/intro-valle.webp',
+        text: 'El valle ya es de los huallas, los sauaseray y los alcabizas. Sarmiento cuenta que los recién llegados tomaron sus tierras por la fuerza.',
+      },
+      {
+        type: 'reinforce',
+        owner: 1,
+        units: band(7, 3),
+        pos: at(TAMBOTOCO_HUANAYPATA),
+        radius: 7,
+        objective: 'position',
+      },
+      line(MEMORIA, 'Los huallas salen a defender sus chacras de Huanaypata.', 6),
+      ...activate('a4_huallas'),
+    ]),
+    // --- Act IV ---
+    {
+      // Sarmiento (ch. XIII): Mama Huaco's cruelty makes the huallas flee. The card says what she did; it is not shown.
+      id: 't_huallas_huyen',
+      condition: { type: 'unit_near', entityTag: 'mama_huaco', pos: at(TAMBOTOCO_HUANAYPATA), radius: 17 },
+      requiresAll: ['a3_auca'],
       effects: [
-        // Sarmiento (ch. XIII): terrified, the huallas flee and leave their land. The violence that
-        // frightens them is not shown.
         {
           type: 'withdraw',
           owner: 1,
-          from: { dx: TAMBOTOCO_HUANAYPATA.x, dz: TAMBOTOCO_HUANAYPATA.z },
-          radius: 26,
-          // Out of the valley: they do not come back to fight for it.
-          pos: { dx: TAMBOTOCO_HUALLA_FLIGHT.x, dz: TAMBOTOCO_HUALLA_FLIGHT.z },
+          from: at(TAMBOTOCO_HUANAYPATA),
+          radius: 30,
+          pos: at(TAMBOTOCO_HUALLA_FLIGHT),
           rout: true,
         },
-        {
-          type: 'dialogue',
-          speaker: 'Memoria de los Ayar',
-          duration: 8,
-          text: 'Con Mama Huaco al frente, los huallas se espantan, huyen de Huanaypata y dejan sus chacras.',
-        },
+        line(
+          MEMORIA,
+          'Al ver a Mama Huaco al frente, los huallas se espantan, huyen y dejan sus chacras. Sarmiento cuenta que a los que quedaron no les perdonaron la vida.',
+          10,
+        ),
       ],
     },
-    {
-      id: 't_huallas',
-      condition: { type: 'objective', objectiveId: 'a3_huallas', state: 'completed' },
-      effects: [
-        {
-          type: 'dialogue',
-          speaker: 'Memoria de los Ayar',
-          duration: 9,
-          text: 'La partida ocupa las chacras de Huanaypata. Más allá, a una milla, está el montón de piedras de Ayar Auca: las tierras de los sauaseray.',
-        },
-        { type: 'objective', objectiveId: 'a3_avance', state: 'activate', announce: true },
+    after('t_huallas', 'a4_huallas', [
+      line(
+        MEMORIA,
+        'Los ayllus ocupan Huanaypata. Más allá, a una milla, está la piedra de Ayar Auca, en tierras de los sauaseray.',
+      ),
+      ...activate('a4_avance'),
+    ]),
+    after('t_avance', 'a4_avance', [
+      {
+        type: 'withdraw',
+        owner: 1,
+        from: at(TAMBOTOCO_HUALLA_FLIGHT),
+        radius: 40,
+        pos: at(TAMBOTOCO_HUALLA_FLIGHT),
+        disband: true,
+      },
+      {
+        type: 'wave',
+        owner: 1,
+        units: [{ kind: UnitKind.SOLDIER, count: 1, tag: 'copalimayta' }, ...band(8, 5, 'sauaseray')],
+        spawn: at(TAMBOTOCO_SAUASERAY, -6, 6),
+        pos: at(TAMBOTOCO_HUANAYPATA),
+        target: at(TAMBOTOCO_HUANAYPATA),
+        radius: 7,
+        formation: 'host',
+      },
+      shot({ x: TAMBOTOCO_SAUASERAY.x - 8, z: TAMBOTOCO_SAUASERAY.z + 6 }, TAMBOTOCO_SHOT.gate),
+      line(MEMORIA, 'Copalimayta, a quien los del valle han tomado por sinchi, sale al paso con toda su gente.', 7),
+      line('Ayar Manco', '—¡Son demasiados! ¡Atrás, a Huanaypata!', 6, true),
+      ...activate('a4_resiste'),
+    ]),
+    after('t_resiste', 'a4_resiste', [
+      { type: 'withdraw', owner: 1, pos: at(TAMBOTOCO_SAUASERAY), rout: true },
+      line(MEMORIA, 'Copalimayta vuelve a su pueblo. Los de Manco conservan Huanaypata, y poco más.', 7),
+      line(
+        'Mama Huaco',
+        '—Volveremos. La cuestión es cuándo: hoy, que su gente vuelve a las chacras, o tras la cosecha, con más de los nuestros.',
+        9,
+      ),
+      // What the huallas left in Huanaypata: maize, timber and the goods a barracks and its slings cost.
+      { type: 'resources', amount: { food: 120, wood: 120, silver: 100 } },
+      ...activate('a4_pronto', 'a4_cosecha'),
+    ]),
+    after('t_pronto', 'a4_pronto', [
+      objective('a4_cosecha', 'fail'),
+      // The host goes home to its fields: a few men with their sinchi, the rest where the work is.
+      { type: 'withdraw', owner: 1, entityTag: 'sauaseray', pos: at(TAMBOTOCO_SAUASERAY), disband: true },
+      { type: 'withdraw', owner: 1, entityTag: 'copalimayta', pos: at(TAMBOTOCO_SAUASERAY), disband: true },
+      joinsCopalimayta(),
+      guard(2, 2, TAMBOTOCO_SAUASERAY, TAMBOTOCO_HUANAYPATA),
+      guard(2, 1, { x: 272, z: 108 }, TAMBOTOCO_HUANAYPATA, 3),
+      guard(2, 1, { x: 290, z: 106 }, TAMBOTOCO_HUANAYPATA, 3),
+      guard(2, 1, { x: 298, z: 82 }, TAMBOTOCO_HUANAYPATA, 3),
+      line('Ayar Manco', '—¡Ahora, que cada cual anda en su chacra! ¡Sobre su pueblo!', 6),
+      ...ASSAULT,
+    ]),
+    after('t_cosecha', 'a4_cosecha', [
+      objective('a4_pronto', 'fail'),
+      { type: 'rest', owner: 0 },
+      { type: 'withdraw', owner: 1, entityTag: 'sauaseray', pos: at(TAMBOTOCO_SAUASERAY), disband: true },
+      { type: 'withdraw', owner: 1, entityTag: 'copalimayta', pos: at(TAMBOTOCO_SAUASERAY), disband: true },
+      line('Mama Ocllo', '—Sanemos a los heridos y sembremos. El maíz de esta tierra dará de comer a muchos.'),
+      ...activate('a4_chacras', 'a4_cuartel', 'a4_meses'),
+    ]),
+    after('t_chacras', 'a4_chacras', [
+      joins(band(3, 1), { x: TAMBOTOCO_HUANAYPATA.x - 8, z: TAMBOTOCO_HUANAYPATA.z + 10 }),
+      line('Mama Ocllo', '—Con maíz para todos, cuatro jóvenes más toman las armas.', 6),
+    ]),
+    after('t_meses', 'a4_meses', [
+      joinsCopalimayta(),
+      guard(8, 5, TAMBOTOCO_SAUASERAY, TAMBOTOCO_HUANAYPATA, 8),
+      { type: 'resources', amount: { food: 100 } },
+      line(
+        MEMORIA,
+        'Pasa la cosecha, y Huanaypata da mucho maíz. Copalimayta también ha juntado a los suyos y espera formado ante su pueblo.',
+        9,
+      ),
+      ...ASSAULT,
+    ]),
+    after('t_asalto', 'a4_asalto', [
+      // The men still out in the fields go with their sinchi.
+      {
+        type: 'withdraw',
+        owner: 1,
+        from: at(TAMBOTOCO_SAUASERAY),
+        radius: 34,
+        pos: at(TAMBOTOCO_HUALLA_FLIGHT),
+        rout: true,
+      },
+      { type: 'withdraw', owner: 1, entityTag: 'copalimayta', pos: at(TAMBOTOCO_HUALLA_FLIGHT) },
+      line(
+        MEMORIA,
+        'Prenden a Copalimayta. Por miedo a la muerte, él les deja sus tierras y se va del valle. Nunca más se le vio.',
+        9,
+      ),
+      line('Mama Huaco', '—Sus casas, sus chacras y su gente son nuestras. Trabajarán para nosotros.', 7),
+      ...activate('a4_huida'),
+      // Sarmiento (ch. XIII): Manco and Mama Huaco take Copalimayta's people too: the hands the foundation needs.
+      joins([{ kind: UnitKind.WORKER, count: 5 }], { x: TAMBOTOCO_SAUASERAY.x - 6, z: TAMBOTOCO_SAUASERAY.z + 8 }),
+      { type: 'rest', owner: 0 },
+      { type: 'resources', amount: { food: 40, wood: 60 } },
+      {
+        type: 'act',
+        kicker: 'Acto V · El agua',
+        title: 'Junto a la piedra de Ayar Auca',
+        image: 'media/tambotoco/intro-traza.webp',
+        text: 'Los ayllus trazan Inticancha en cuatro canchas. A medio tiro de arcabuz viven los alcabizas, que guardan el agua y no quieren a Manco por señor.',
+      },
+      shot(TAMBOTOCO_INTICANCHA, TAMBOTOCO_SHOT.inticancha),
+      ...activate('a5_traza'),
+    ]),
+    after('t_huida', 'a4_huida', [
+      {
+        type: 'withdraw',
+        owner: 1,
+        from: at(TAMBOTOCO_HUALLA_FLIGHT),
+        radius: 60,
+        pos: at(TAMBOTOCO_HUALLA_FLIGHT),
+        disband: true,
+      },
+      { type: 'withdraw', owner: 1, entityTag: 'copalimayta', pos: at(TAMBOTOCO_HUALLA_FLIGHT), disband: true },
+    ]),
+    // --- Act V ---
+    after('t_traza', 'a5_traza', [
+      { type: 'site_phase', phase: 'inticancha' },
+      shot({ x: TAMBOTOCO_INTICANCHA.x + 3, z: TAMBOTOCO_INTICANCHA.z + 3 }, TAMBOTOCO_SHOT.inticancha),
+      line(
+        MEMORIA,
+        'Junto a la piedra de Ayar Auca se trazan las cuatro canchas: Quinticancha, Chumpicancha, Sayricancha y Yarampuycancha. Hacen falta maíz para la gente y madera para los techos.',
+        9,
+      ),
+      ...activate('a5_acopio', 'a5_mojones', 'a5_incursion'),
+    ]),
+    after('t_acopio', 'a5_acopio', [
+      line(
+        'Mama Ocllo',
+        '—El maíz y la madera están en el depósito. Empieza por la cancha que quieras: el depósito paga mientras los obreros trabajan.',
+      ),
+      ...activate(...CANCHA_TURNS.map((turn) => turn.id)),
+      objective('a5_fundada', 'activate'),
+    ]),
+    // The chronicle names the four canchas and says nothing of their use.
+    ...CANCHA_TURNS.map((turn, i) =>
+      after(`t_${turn.id}`, turn.id, [line(MEMORIA, `${TAMBOTOCO_CANCHAS[i]!.name} ya está en pie. ${turn.use}`, 6)]),
+    ),
+    // Sarmiento (ch. XIII-XIV): the alcabizas set their bounds against the newcomers and cry them out of their land.
+    after(
+      't_mojones',
+      'a5_mojones',
+      [
+        alcabizas(4, 2, TAMBOTOCO_INTICANCHA),
+        line(
+          MEMORIA,
+          'Los alcabizas plantan sus mojones junto a las canchas y gritan: «¡Fuera, fuera de nuestra tierra!».',
+          8,
+          true,
+        ),
       ],
-    },
-    {
-      id: 't_avance',
-      condition: { type: 'objective', objectiveId: 'a3_avance', state: 'completed' },
-      effects: [
-        {
-          type: 'wave',
-          owner: 1,
-          units: [
-            { kind: UnitKind.SOLDIER, count: 3 },
-            { kind: UnitKind.MUSKETEER, count: 2 },
-          ],
-          pos: { dx: TAMBOTOCO_HUANAYPATA.x, dz: TAMBOTOCO_HUANAYPATA.z },
-          spawn: { dx: TAMBOTOCO_SAUASERAY.x - 8, dz: TAMBOTOCO_SAUASERAY.z + 6 },
-          radius: 7,
-          target: { dx: TAMBOTOCO_HUANAYPATA.x, dz: TAMBOTOCO_HUANAYPATA.z },
-          // A host with ranks to lose: it breaks and runs home when half of it has fallen.
-          formation: 'host',
-        },
-        {
-          type: 'camera',
-          pos: { dx: TAMBOTOCO_SAUASERAY.x - 8, dz: TAMBOTOCO_SAUASERAY.z + 6 },
-          reveal: TAMBOTOCO_CAMERA_REVEAL,
-          ...TAMBOTOCO_SHOT.gate,
-        },
-        {
-          type: 'dialogue',
-          speaker: 'Memoria de los Ayar',
-          duration: 9,
-          text: 'Copalimayta, a quien los sauaseray han elegido sinchi, sale al paso con su gente. Son demasiados: la partida tiene que volver a Huanaypata.',
-        },
-        { type: 'objective', objectiveId: 'a3_resiste', state: 'activate', announce: true },
+      { unlessAny: ['a5_toma'] },
+    ),
+    after(
+      't_incursion',
+      'a5_incursion',
+      [
+        alcabizas(5, 3, TAMBOTOCO_INTICANCHA),
+        line('Mama Huaco', '—Vuelven. Mientras tengan el agua, no dejarán la tierra.', 7, true),
       ],
-    },
-    {
-      id: 't_resiste',
-      condition: { type: 'objective', objectiveId: 'a3_resiste', state: 'completed' },
-      effects: [
-        {
-          type: 'withdraw',
-          owner: 1,
-          pos: { dx: TAMBOTOCO_SAUASERAY.x, dz: TAMBOTOCO_SAUASERAY.z },
-          rout: true,
-        },
-        {
-          type: 'dialogue',
-          speaker: 'Memoria de los Ayar',
-          duration: 9,
-          text: 'Copalimayta vuelve a su pueblo. Sarmiento cuenta que pasaron meses antes de que los de Manco volvieran sobre los sauaseray: es tiempo de hacerse fuertes en Huanaypata.',
-        },
-        // What the huallas left in Huanaypata: maize, timber and the goods a barracks and its slings cost.
-        { type: 'resources', amount: { food: 120, wood: 120, silver: 100 } },
-        { type: 'objective', objectiveId: 'a3_cuartel', state: 'activate', announce: true },
-        { type: 'objective', objectiveId: 'a3_chacras', state: 'activate', announce: true },
-      ],
-    },
-    {
-      id: 't_fuertes',
-      condition: { type: 'objective', objectiveId: 'a3_cuartel', state: 'completed' },
-      requiresAll: ['a3_chacras'],
-      effects: [
-        {
-          type: 'reinforce',
-          owner: 1,
-          units: [
-            { kind: UnitKind.SOLDIER, count: 2 },
-            { kind: UnitKind.MUSKETEER, count: 1 },
-          ],
-          pos: { dx: TAMBOTOCO_SAUASERAY.x, dz: TAMBOTOCO_SAUASERAY.z },
-          radius: 7,
-          objective: 'position',
-          // Copalimayta's guard holds his hamlet: the newcomers have to come for it.
-          formation: 'host',
-          facing: { dx: TAMBOTOCO_HUANAYPATA.x, dz: TAMBOTOCO_HUANAYPATA.z },
-          tactic: { kind: 'hold_works' },
-        },
-        {
-          type: 'dialogue',
-          speaker: 'Mama Huaco',
-          duration: 9,
-          text: '—Ya tenemos maíz sembrado y dónde armar a la gente. Arma guerreros en el cuartel, levanta casas si no caben y vamos sobre Copalimayta: Manco entrará en su pueblo.',
-        },
-        { type: 'objective', objectiveId: 'a3_sauaseray', state: 'activate', announce: true },
-      ],
-    },
-    {
-      id: 't_fuertes_chacras',
-      condition: { type: 'objective', objectiveId: 'a3_chacras', state: 'completed' },
-      requiresAll: ['a3_cuartel'],
-      effects: [{ type: 'objective', objectiveId: 'a3_sauaseray', state: 'activate', announce: true }],
-    },
-    {
-      id: 't_sauaseray',
-      condition: { type: 'objective', objectiveId: 'a3_sauaseray', state: 'completed' },
-      effects: [
-        {
-          type: 'dialogue',
-          speaker: 'Memoria de los Ayar',
-          duration: 11,
-          text: 'Los de Manco entran en el pueblo de los sauaseray y prenden a Copalimayta. Preso y temiendo la muerte, huye y deja sus tierras; nunca más se le vio. Manco y Mama Huaco toman sus casas, sus chacras y su gente, que desde ahora trabaja para los Ayar.',
-        },
-        // Copalimayta's houses, lands and people pass to the newcomers: their timber and maize start the works.
-        { type: 'resources', amount: { food: 80, wood: 120 } },
-        // Sarmiento (ch. XIII): Manco and Mama Huaco take Copalimayta's people too. They are the hands the
-        // foundation needs: the party cannot raise families of its own.
-        {
-          type: 'reinforce',
-          owner: 0,
-          units: [{ kind: UnitKind.WORKER, count: 4 }],
-          pos: { dx: TAMBOTOCO_SAUASERAY.x - 6, dz: TAMBOTOCO_SAUASERAY.z + 8 },
-          radius: 4,
-        },
-        {
-          type: 'act',
-          kicker: 'Acto IV · La fundación',
-          title: 'Ayar Auca en Inticancha',
-          image: 'media/tambotoco/intro-traza.webp',
-          text: 'Ayar Auca ya es piedra de posesión del sitio y le da nombre. Los ayllus ocupan las tierras de huallas y sauaseray y trazan Inticancha en cuatro canchas. Cerca viven los alcabizas, que guardan el agua.',
-        },
-        {
-          type: 'camera',
-          pos: { dx: TAMBOTOCO_INTICANCHA.x, dz: TAMBOTOCO_INTICANCHA.z },
-          reveal: TAMBOTOCO_CAMERA_REVEAL,
-          ...TAMBOTOCO_SHOT.inticancha,
-        },
-        { type: 'objective', objectiveId: 'a4_traza', state: 'activate', announce: true },
-      ],
-    },
-    // Sarmiento (ch. XIV): the alcabizas live half an arquebus shot from Inticancha and never accept Manco
-    // as lord. Their sorties against the works are the game's way to show it; they end with the water.
-    {
-      id: 't_alcabizas_1',
-      condition: { type: 'objective', objectiveId: 'a4_acopio', state: 'activate' },
-      effects: [
-        {
-          type: 'wave',
-          owner: 1,
-          units: [
-            { kind: UnitKind.SOLDIER, count: 1 },
-            { kind: UnitKind.MUSKETEER, count: 1 },
-          ],
-          pos: { dx: TAMBOTOCO_HUANAYPATA.x, dz: TAMBOTOCO_HUANAYPATA.z },
-          spawn: { dx: TAMBOTOCO_ENEMY.x, dz: TAMBOTOCO_ENEMY.z },
-          radius: 6,
-          // They cross the ford and fall on Huanaypata, where the party's fields and store are.
-          target: { dx: TAMBOTOCO_HUANAYPATA.x, dz: TAMBOTOCO_HUANAYPATA.z },
-        },
-        {
-          type: 'dialogue',
-          speaker: 'Memoria de los Ayar',
-          duration: 8,
-          text: 'Los alcabizas viven a medio tiro de arcabuz de Inticancha y no quieren a Manco por señor: una partida suya cruza el vado y cae sobre las chacras de Huanaypata. Deja guerreros que las guarden.',
-        },
-      ],
-    },
-    {
-      id: 't_alcabizas_2',
-      condition: { type: 'objective', objectiveId: 'a4_obra_ch', state: 'completed' },
-      effects: [
-        {
-          type: 'wave',
-          owner: 1,
-          units: [
-            { kind: UnitKind.SOLDIER, count: 1 },
-            { kind: UnitKind.MUSKETEER, count: 1 },
-          ],
-          pos: { dx: TAMBOTOCO_HUANAYPATA.x, dz: TAMBOTOCO_HUANAYPATA.z },
-          spawn: { dx: TAMBOTOCO_ENEMY.x, dz: TAMBOTOCO_ENEMY.z },
-          radius: 6,
-          // They cross the ford and fall on Huanaypata, where the party's fields and store are.
-          target: { dx: TAMBOTOCO_HUANAYPATA.x, dz: TAMBOTOCO_HUANAYPATA.z },
-        },
-        {
-          type: 'dialogue',
-          speaker: 'Mama Huaco',
-          duration: 8,
-          text: '—Los alcabizas vuelven sobre Huanaypata. Mientras tengan el agua, no dejarán la tierra.',
-        },
-      ],
-    },
-    {
-      // The plaza and the four cancha plots are traced around Ayar Auca's stone: the foundation's hero shot.
-      id: 't_traza',
-      condition: { type: 'objective', objectiveId: 'a4_traza', state: 'completed' },
-      effects: [
-        { type: 'site_phase', phase: 'inticancha' },
-        {
-          type: 'camera',
-          pos: { dx: TAMBOTOCO_INTICANCHA.x + 3, dz: TAMBOTOCO_INTICANCHA.z + 3 },
-          reveal: TAMBOTOCO_CAMERA_REVEAL,
-          ...TAMBOTOCO_SHOT.foundation,
-        },
-        {
-          type: 'dialogue',
-          speaker: 'Memoria de los Ayar',
-          duration: 8,
-          text: 'Junto a la piedra de Ayar Auca, Inticancha se traza en cuatro canchas: Quinticancha, Chumpicancha, Sayricancha y Yarampuycancha. Para levantarlas hacen falta maíz para la minka y madera para los techos.',
-        },
-        { type: 'objective', objectiveId: 'a4_acopio', state: 'activate', announce: true },
-      ],
-    },
-    // Each cancha stands on its own turn: the site phase follows the finished work, not the last one only.
-    {
-      id: 't_cancha_q',
-      condition: { type: 'objective', objectiveId: 'a4_obra_q', state: 'completed' },
-      effects: [
-        { type: 'site_phase', phase: 'cancha_q' },
-        {
-          type: 'dialogue',
-          speaker: 'Memoria de los Ayar',
-          duration: 6,
-          text: 'Quinticancha ya tiene sus casas en pie. Las crónicas no dicen qué guardaba cada cancha: el juego lo imagina.',
-        },
-      ],
-    },
-    {
-      id: 't_cancha_ch',
-      condition: { type: 'objective', objectiveId: 'a4_obra_ch', state: 'completed' },
-      effects: [
-        { type: 'site_phase', phase: 'cancha_ch' },
-        {
-          type: 'dialogue',
-          speaker: 'Memoria de los Ayar',
-          duration: 6,
-          text: 'Chumpicancha ya está en pie; en el juego, sus qollqas redondas guardan el maíz.',
-        },
-      ],
-    },
-    {
-      id: 't_cancha_s',
-      condition: { type: 'objective', objectiveId: 'a4_obra_s', state: 'completed' },
-      effects: [
-        { type: 'site_phase', phase: 'cancha_s' },
-        {
-          type: 'dialogue',
-          speaker: 'Memoria de los Ayar',
-          duration: 6,
-          text: 'Sayricancha ya está en pie; en el juego, allí se reúne el consejo de los ayllus.',
-        },
-      ],
-    },
-    {
-      id: 't_cancha_y',
-      condition: { type: 'objective', objectiveId: 'a4_obra_y', state: 'completed' },
-      effects: [
-        { type: 'site_phase', phase: 'cancha_y' },
-        {
-          type: 'dialogue',
-          speaker: 'Memoria de los Ayar',
-          duration: 6,
-          text: 'Yarampuycancha enciende su hogar; en el juego, es la cocina y el taller del asentamiento.',
-        },
-      ],
-    },
-    {
-      id: 't_acopio',
-      condition: { type: 'objective', objectiveId: 'a4_acopio', state: 'completed' },
-      effects: [
-        {
-          type: 'dialogue',
-          speaker: 'Mama Ocllo',
-          duration: 8,
-          text: '—El maíz y la madera están en el depósito. Abre la ficha de Inticancha y empieza la obra de la primera cancha: el depósito pagará los materiales mientras los obreros trabajan.',
-        },
-      ],
-    },
-    {
-      id: 't_canchas',
-      condition: { type: 'objective', objectiveId: 'a4_obra_y', state: 'completed' },
-      effects: [
-        { type: 'site_phase', phase: 'fundada' },
-        {
-          type: 'dialogue',
-          speaker: 'Mama Huaco',
-          duration: 9,
-          text: '—Inticancha está fundada y el sitio queda dividido en cuatro canchas. Pero los alcabizas gobiernan el agua: quitémosles la acequia y cederán sus tierras.',
-        },
-        {
-          type: 'camera',
-          pos: { dx: TAMBOTOCO_CANAL_GATE.x + 1, dz: TAMBOTOCO_CANAL_GATE.z + 1 },
-          reveal: TAMBOTOCO_CAMERA_REVEAL,
-          ...TAMBOTOCO_SHOT.gate,
-        },
-        // The guard stands at the intake before the objective activates, so the empty ring never counts.
-        {
-          type: 'reinforce',
-          owner: 1,
-          units: [
-            { kind: UnitKind.SOLDIER, count: 2 },
-            { kind: UnitKind.MUSKETEER, count: 2 },
-          ],
-          pos: { dx: TAMBOTOCO_INTAKE.x, dz: TAMBOTOCO_INTAKE.z },
-          radius: 6,
-          objective: 'position',
-          // A guard on its water: it holds the intake and does not chase into the works.
-          formation: 'host',
-          facing: { dx: TAMBOTOCO_INTICANCHA.x, dz: TAMBOTOCO_INTICANCHA.z },
-          tactic: { kind: 'hold_works' },
-        },
-        { type: 'objective', objectiveId: 'a5_toma', state: 'activate', announce: true },
-      ],
-    },
-    {
-      id: 't_toma',
-      condition: { type: 'objective', objectiveId: 'a5_toma', state: 'completed' },
-      effects: [
-        {
-          type: 'dialogue',
-          speaker: 'Memoria de los Ayar',
-          duration: 8,
-          text: 'La toma queda libre. La compuerta de piedra retiene el agua de la acequia: ábrela y el cauce correrá hacia las chacras nuevas.',
-        },
-        { type: 'objective', objectiveId: 'a5_acequia', state: 'activate', announce: true },
-      ],
-    },
-    {
-      id: 't_acequia',
-      condition: { type: 'objective', objectiveId: 'a5_acequia', state: 'completed' },
-      effects: [
-        // The documented leverage (Sarmiento): without the water the alcabizas cede their land.
-        { type: 'truce' },
-        {
-          type: 'dialogue',
-          speaker: 'Memoria de los Ayar',
-          duration: 8,
-          text: 'Sin el agua de la acequia, los alcabizas ceden sus tierras y se repliegan. La resistencia continuará bajo Mayta Cápac. Para que el agua rinda, la ladera necesita andenes.',
-        },
-        { type: 'objective', objectiveId: 'a4_andenes', state: 'activate', announce: true },
-      ],
-    },
-    {
-      id: 't_andenes',
-      condition: { type: 'objective', objectiveId: 'a4_andenes', state: 'completed' },
-      effects: [
-        {
-          type: 'dialogue',
-          speaker: 'Mama Ocllo',
-          duration: 8,
-          text: '—Con la chaquitaclla volteamos la tierra y los andenes sostienen la ladera. Levanta uno junto a la salida de la acequia.',
-        },
-        {
-          type: 'camera',
-          pos: { dx: TAMBOTOCO_OUTLET.x, dz: TAMBOTOCO_OUTLET.z },
-          reveal: TAMBOTOCO_CAMERA_REVEAL,
-          ...TAMBOTOCO_SHOT.outlet,
-        },
-        { type: 'objective', objectiveId: 'a5_riego', state: 'activate', announce: true },
-        { type: 'objective', objectiveId: 'a5_riego_2', state: 'activate', announce: true },
-      ],
-    },
-    {
-      id: 't_riego',
-      condition: { type: 'objective', objectiveId: 'a5_riego', state: 'completed' },
-      effects: [
-        {
-          type: 'dialogue',
-          speaker: 'Mama Huaco',
-          duration: 8,
-          text: '—El agua corre por la acequia y el andén está listo. Que las familias siembren el maíz: el depósito da la semilla.',
-        },
-        { type: 'objective', objectiveId: 'a4_siembra', state: 'activate', announce: true },
-      ],
-    },
-    {
-      id: 't_siembra',
-      condition: { type: 'objective', objectiveId: 'a4_siembra', state: 'completed' },
-      effects: [
-        {
-          type: 'camera',
-          pos: { dx: TAMBOTOCO_INTICANCHA.x, dz: TAMBOTOCO_INTICANCHA.z },
-          reveal: TAMBOTOCO_CAMERA_REVEAL,
-          ...TAMBOTOCO_SHOT.inticancha,
-        },
-        {
-          type: 'dialogue',
-          speaker: 'Mama Huaco',
-          duration: 10,
-          text: '—Inticancha ya tiene canchas, tierras y agua. Humea un hogar y el maíz llena las qollqas: el asentamiento queda en pie.',
-        },
-        { type: 'objective', objectiveId: 'a4_en_uso', state: 'activate', announce: true },
-      ],
-    },
+      { unlessAny: ['a5_toma'] },
+    ),
+    after('t_fundada', 'a5_fundada', [
+      { type: 'site_phase', phase: 'fundada' },
+      { type: 'rest', owner: 0 },
+      // The first maize in the round qollqas of Chumpicancha arms whoever is missing for the water.
+      { type: 'resources', amount: { food: 120 } },
+      // The raiders who got home put down their arms: the guard at the intake is what stands now.
+      { type: 'withdraw', owner: 1, entityTag: 'alcabizas', pos: at(TAMBOTOCO_ENEMY), disband: true },
+      guard(5, 3, TAMBOTOCO_INTAKE, TAMBOTOCO_INTICANCHA),
+      line('Mama Huaco', '—Inticancha está en pie. Ahora, el agua: quitémosles la acequia y harán lo que queramos.'),
+      shot({ x: TAMBOTOCO_CANAL_GATE.x + 1, z: TAMBOTOCO_CANAL_GATE.z + 1 }, TAMBOTOCO_SHOT.gate),
+      ...activate('a5_toma'),
+    ]),
+    after('t_toma', 'a5_toma', [
+      line(MEMORIA, 'La bocatoma queda libre. Abre la compuerta y el agua correrá hacia las chacras nuevas.'),
+      ...activate('a5_acequia'),
+    ]),
+    after('t_acequia', 'a5_acequia', [
+      alcabizas(5, 2, TAMBOTOCO_INTAKE),
+      line('Mama Huaco', '—¡El agua es nuestra! Ya vienen por ella: ¡que nadie se aparte de la bocatoma!', 7, true),
+      ...activate('a5_defensa', 'a5_ola2', 'a5_ola3'),
+    ]),
+    after('t_ola2', 'a5_ola2', [
+      alcabizas(5, 3, TAMBOTOCO_INTAKE),
+      line('Ayar Manco', '—¡Otra vez! ¡Cerrad el vado!', 5, true),
+    ]),
+    after('t_ola3', 'a5_ola3', [
+      alcabizas(6, 4, TAMBOTOCO_INTAKE),
+      line(MEMORIA, 'Sus chacras ya se secan. Los alcabizas ponen en este ataque todo lo que les queda.', 6, true),
+    ]),
+    after('t_defensa', 'a5_defensa', [
+      // The documented leverage (Sarmiento): without the water the alcabizas do as the newcomers wish.
+      { type: 'truce' },
+      line(
+        MEMORIA,
+        'Sin agua, los alcabizas ceden y dan tributo de sus frutos. No es el final: volverán a alzarse en tiempos de Mayta Cápac.',
+        9,
+      ),
+      shot(TAMBOTOCO_SEMENTERA, TAMBOTOCO_SHOT.outlet),
+      ...activate('a5_siembra'),
+    ]),
+    after('t_siembra', 'a5_siembra', [
+      shot(TAMBOTOCO_INTICANCHA, TAMBOTOCO_SHOT.inticancha),
+      line(
+        'Ayar Manco',
+        '—Cuatro hermanos salimos de la cueva, y tres somos piedra en el camino. Que lo recuerde quien viva aquí.',
+        10,
+      ),
+      ...activate('a5_en_uso'),
+    ]),
     // The valley was inhabited: walking near each hamlet tells who lived there (no objective, no reward).
     {
-      id: 't_vista_hualla',
-      condition: {
-        type: 'unit_near',
-        entityTag: 'manco_capac',
-        pos: { dx: TAMBOTOCO_HUANAYPATA.x, dz: TAMBOTOCO_HUANAYPATA.z },
-        radius: 16,
-      },
-      effects: [
-        {
-          type: 'dialogue',
-          speaker: 'Memoria de los Ayar',
-          duration: 7,
-          text: 'Los huallas ocupan Huanaypata. Las crónicas los cuentan entre los primeros ayllus del valle; sus aldeas y campos son una representación del juego.',
-        },
-      ],
-    },
-    {
       id: 't_vista_sauaseray',
-      condition: { type: 'unit_near', entityTag: 'manco_capac', pos: { dx: 280, dz: 84 }, radius: 16 },
+      condition: { type: 'unit_near', entityTag: 'manco_capac', pos: at(TAMBOTOCO_SAUASERAY), radius: 16 },
       effects: [
-        {
-          type: 'dialogue',
-          speaker: 'Memoria de los Ayar',
-          duration: 7,
-          text: 'Los sauaseray, guiados por Copalimayta según Sarmiento, ocupan el corazón del valle. Su identificación como grupo es plausible, no demostrada.',
-        },
+        line(
+          MEMORIA,
+          'Los sauaseray ocupan el corazón del valle. Su identificación como grupo es plausible, no demostrada.',
+          7,
+        ),
       ],
     },
     {
       id: 't_vista_alcabizas',
-      condition: {
-        type: 'unit_near',
-        entityTag: 'manco_capac',
-        pos: { dx: TAMBOTOCO_ENEMY.x, dz: TAMBOTOCO_ENEMY.z },
-        radius: 16,
-      },
+      condition: { type: 'unit_near', entityTag: 'manco_capac', pos: at(TAMBOTOCO_ENEMY), radius: 16 },
       effects: [
-        {
-          type: 'dialogue',
-          speaker: 'Memoria de los Ayar',
-          duration: 7,
-          text: 'Los alcabizas cuidan la acequia. Sin su agua, sus chacras se secan: por eso la tradición dice que cederán la tierra cuando la pierdan.',
-        },
+        line(
+          MEMORIA,
+          'Los alcabizas cuidan la acequia. Para Betanzos, su señor Alcaviza recibió a los recién llegados en amistad.',
+          7,
+        ),
       ],
     },
   ],

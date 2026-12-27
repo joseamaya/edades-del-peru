@@ -51,8 +51,8 @@ describe('campaign force contract', () => {
       expect(game.startBaseFor(1)).toBe(false);
       expect(game.openingUnitsFor(1)).toBe(false);
       const workers = [...game.units.values()].filter((u) => u.owner === 0 && !u.dead && u.kind === UnitKind.WORKER);
-      // Tambotoco's authored party is five workers, not five plus the generic four.
-      expect(workers).toHaveLength(5);
+      // Tambotoco's authored party is eight workers, not eight plus the generic four.
+      expect(workers).toHaveLength(8);
       const playerBuildings = [...game.buildings.values()].filter((b) => b.owner === 0 && !b.dead);
       expect(playerBuildings).toHaveLength(0);
     } finally {

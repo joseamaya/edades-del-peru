@@ -6,7 +6,8 @@ const FLIGHT_SECONDS = 2.6;
 const FLIGHT_ARC = 16;
 const STAFF_LENGTH = 2.6;
 /** The rainbow's radius in metres and its bands, from the outside in. */
-const RAINBOW_RADIUS = 26;
+const RAINBOW_RADIUS = 13;
+const RAINBOW_BAND = 0.34;
 const RAINBOW_BANDS = [0xd8574a, 0xe0954a, 0xe6d169, 0x6fb06a, 0x5b8fc4, 0x7a68b0] as const;
 
 export type MarkerState = (objectiveId: string) => string | undefined;
@@ -151,9 +152,9 @@ export class MissionMarkers {
     group.position.set(def.pos.x, this.groundAt(def.pos.x, def.pos.z) - 2, def.pos.z);
     group.rotation.y = def.yaw ?? 0;
     RAINBOW_BANDS.forEach((color, i) => {
-      const outer = RAINBOW_RADIUS - i * 0.62;
+      const outer = RAINBOW_RADIUS - i * RAINBOW_BAND;
       const band = new THREE.Mesh(
-        this.geometry(new THREE.RingGeometry(outer - 0.62, outer, 72, 1, 0, Math.PI)),
+        this.geometry(new THREE.RingGeometry(outer - RAINBOW_BAND, outer, 72, 1, 0, Math.PI)),
         this.material(
           new THREE.MeshBasicMaterial({
             color,

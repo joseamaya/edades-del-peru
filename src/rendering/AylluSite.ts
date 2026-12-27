@@ -99,6 +99,8 @@ export class AylluSite {
     private readonly plan: SitePhasePlan,
   ) {
     this.group.name = 'ayllu_site';
+    // Everything is built here, with no asset to wait for: the capture scripts read this flag.
+    this.group.userData.heroesReady = true;
     parent.add(this.group);
     this.heroRoot.name = 'ayllu_hero';
     this.caveRoot.name = 'ayllu_hero_cave';

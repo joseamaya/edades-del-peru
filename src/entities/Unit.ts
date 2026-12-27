@@ -278,8 +278,11 @@ const LEASH_RETURN_DIST = 1.5;
  * defender never watches a shooter park just outside the radius it uses to look for enemies.
  */
 const ATTACK_STOP_SLACK = 1.15;
-/** `untouchable`: no one strikes him, and he strikes no one (a lord on his litter). `captive`: beaten, he is taken alive. */
-export type UnitFate = 'mortal' | 'untouchable' | 'captive';
+/**
+ * `untouchable`: no one strikes him, and he strikes no one (a lord on his litter). `captive`: beaten, he is taken alive.
+ * `wounded`: beaten, he is out of the fight but still walks, until a rest heals him: someone the story needs later.
+ */
+export type UnitFate = 'mortal' | 'untouchable' | 'captive' | 'wounded';
 /** Health a captain is taken alive with. */
 const CAPTIVE_HP = 1;
 
@@ -916,9 +919,14 @@ export class Unit {
     return this.fate === 'captive' && this.hp <= CAPTIVE_HP;
   }
 
+  /** Beaten and spared, prisoner or not: no one strikes this unit again and it picks no fight. */
+  get beaten(): boolean {
+    return (this.fate === 'captive' || this.fate === 'wounded') && this.hp <= CAPTIVE_HP;
+  }
+
   /** Whether the other side can aim at this unit: not one lying in ambush, nor a lord nobody may strike. */
   get targetable(): boolean {
-    return !this.hidden && this.fate !== 'untouchable' && !this.yielded;
+    return !this.hidden && this.fate !== 'untouchable' && !this.beaten;
   }
 
   setCombatStance(stance: CombatStance): void {
@@ -1072,7 +1080,7 @@ export class Unit {
   }
 
   takeDamage(dmg: number, fromId?: number): void {
-    if (this.dead || this.fate === 'untouchable' || this.yielded) return;
+    if (this.dead || this.fate === 'untouchable' || this.beaten) return;
     this.hitReact = 0.3;
     // Fire is answered: remember the shooter so an idle defensive unit can return fire from just
     // outside its leash instead of watching its squad die without reacting.
@@ -1081,7 +1089,7 @@ export class Unit {
       this.retaliationTimer = RETALIATION_MEMORY;
     }
     this.hp -= dmg;
-    if (this.fate === 'captive' && this.hp <= CAPTIVE_HP) {
+    if (this.beaten) {
       this.hp = CAPTIVE_HP;
       this.clearOrders();
     } else if (this.hp <= 0) {
@@ -1652,7 +1660,7 @@ export class Unit {
         best = e;
       }
     }
-    if (best && bestD < engage && this.fate !== 'untouchable') {
+    if (best && bestD < engage && this.fate !== 'untouchable' && !this.beaten) {
       // engage combat without destroying the attack-move order
       this.targetEntityId = best.id;
       this.attackingTarget = true;

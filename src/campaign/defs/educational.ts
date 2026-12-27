@@ -200,23 +200,29 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
   m_tambotoco: {
     briefing:
       'Pacaritambo, tiempo de la leyenda. Ocho hermanos salen de la cueva de Tambotoco, al sur-suroeste del ' +
-      'Cusco, y peregrinan hacia el valle. En el valle ya viven huallas, sauaseray y alcabizas; el agua decide ' +
-      'quién se queda.',
+      'Cusco, y peregrinan hacia el valle. Allí ya viven huallas, sauaseray y alcabizas. Decide cuándo apartar ' +
+      'a Ayar Cachi y cuándo ir contra Copalimayta: cada camino tiene su precio.',
     context:
       'Versión principal, la de Sarmiento (1572): ocho hermanos salen de Tambotoco; en Tambo Quiro nace Sinchi ' +
-      'Roca; en Haysquisro envían a Ayar Cachi de vuelta a la cueva, donde queda emparedado en Capac Tocco; Ayar ' +
-      'Uchu se vuelve piedra en Huanacaure; desde Matahua, Ayar Auca se vuelve la piedra de posesión que da nombre ' +
-      'al sitio; los recién llegados ocupan las tierras de huallas y sauaseray, fundan Inticancha en cuatro ' +
+      'Roca; en Haysquisro acuerdan apartar a Ayar Cachi, que queda emparedado en Capac Tocco; Ayar ' +
+      'Uchu se vuelve piedra en Huanacaure; en Matahua arman a Sinchi Roca y lanzan dos varas de oro, y Ayar Auca ' +
+      'se vuelve la piedra de posesión que da nombre al sitio. Después toman el valle por la fuerza: Mama Huaco mata ' +
+      'a un hualla para espantar a los demás, y a los que quedan los matan; Copalimayta, sinchi de los sauaseray, los ' +
+      'rechaza una vez y cae preso meses más tarde. Fundan Inticancha en cuatro ' +
       'canchas y, después, por consejo de Mama Huaco, quitan el agua a los alcabizas para obligarlos a ceder. ' +
-      'Otras versiones: Cieza cuenta tres hermanos y tres hermanas, y pone la transformación de Ayar Cachi en Huanacaure; ' +
+      'El juego no muestra la matanza, pero la cuenta. ' +
+      'Otras versiones: para Betanzos, Alcaviza recibió a los recién llegados en amistad, y para Cieza no hicieron ' +
+      'daño a los naturales. Cieza cuenta tres hermanos y tres hermanas, y pone la transformación de Ayar Cachi en Huanacaure; ' +
       'Betanzos reordena nombres y episodios; Garcilaso (1609) cuenta la salida de Manco Cápac y Mama Ocllo ' +
       'desde el Titicaca. Evidencia arqueológica: una ocupación Killke del valle del Cusco c. 1000–1400, ' +
-      'anterior al imperio. El relato no tiene fecha histórica demostrada.',
+      'anterior al imperio. El relato no tiene fecha histórica demostrada. ' +
+      'Son del juego, y de ninguna crónica: el combate del paso y las familias que se marchan, las cifras de ' +
+      'guerreros, la espera de la cosecha como elección, los ataques de los alcabizas a la bocatoma y el uso de cada cancha.',
     didYouKnow:
       'Sarmiento de Gamboa escribió su crónica por encargo del virrey Toledo para demostrar la «tiranía» de los incas: su versión de la fundación es hostil y debe leerse con ese contexto.',
     epilogue:
       'Inticancha quedó fundada y el sitio se ordenó en cuatro canchas; después, la tradición cuenta que los ' +
-      'recién llegados desviaron el agua de los alcabizas. La historia no puede fechar la peregrinación: es ' +
+      'recién llegados desviaron el agua de los alcabizas, que se alzarían otra vez en tiempos de Mayta Cápac. La historia no puede fechar la peregrinación: es ' +
       'leyenda. Sarmiento la cuenta como una toma violenta de tierras y agua; Garcilaso, como una misión ' +
       'civilizadora desde el Titicaca. El juego muestra la versión de Sarmiento y advierte en el Códice que no ' +
       'es la única ni una crónica neutral. La fundación de Inticancha no es el nacimiento del imperio: el ' +
