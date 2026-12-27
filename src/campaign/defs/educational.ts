@@ -247,19 +247,20 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
   m5_yahuar_pampa: {
     briefing:
       'Cusco, c. 1438 (cronología tradicional). Los chancas avanzan sobre la ciudad desde el oeste. Cusi Yupanqui organiza la defensa: ' +
-      'prepara la ciudad antes de que se acabe el tiempo, vence a las columnas y toma la imagen de Uscovilca. Protege al príncipe. El Guerrero Inca es la unidad única ' +
+      'prepara la ciudad, decide si hablas con Asto Huaraca, vence a las columnas y toma la imagen de Uscovilca. Protege al príncipe. El Guerrero Inca es la unidad única ' +
       'de tu bando; el Guerrero Chanca, de lanza larga, guarda el campamento de Ichupampa.',
     context:
       'Según Sarmiento, los chancas de Andahuaylas, guiados por los sinchis Asto Huaraca y ' +
       'Tomay Huaraca y con la imagen de su fundador Uscovilca, acamparon en Ichupampa, al oeste del Cusco, y ' +
       'entraron por Carmenca (Cieza los hace acampar en Carmenca; Betanzos hace de Uscovilca el caudillo vivo). El inca Viracocha y el heredero Inca Urco huyeron; el príncipe Cusi Yupanqui ' +
       'organizó la defensa, rechazó el asalto a la ciudad y venció después en Ichupampa. Asumió el poder como ' +
-      'Pachacútec e inició la expansión del Tahuantinsuyo. Garcilaso cuenta otra versión: el caudillo chanca es ' +
+      'Pachacútec e inició la expansión del Tahuantinsuyo. El parlamento con Asto Huaraca, que acaba a golpes, es de ' +
+      'Cieza; Sarmiento no lo cuenta. Garcilaso da otra versión: el caudillo chanca es ' +
       'Hancohuallu, el vencedor es el príncipe Viracocha y la batalla, en Yahuarpampa, junto a Sacsahuana; de ' +
       'él viene el nombre de la misión. La fecha de 1438 es la cronología tradicional de Rowe (1945), calculada ' +
       'a partir de Cabello Valboa; el radiocarbono sugiere que la expansión inca empezó antes, hacia 1400.',
     didYouKnow:
-      'Sarmiento cuenta que Chañan Curi Coca, una mujer, defendió el barrio de Chocos-chacona, y que mucha gente miraba la batalla desde los cerros y bajó a ayudar cuando los chancas cedieron. De esa ayuda inesperada nació la leyenda de los pururaucas, «soldados de piedra». Las crónicas tampoco coinciden sobre Asto Huaraca: en Sarmiento muere en Ichupampa; Cieza cuenta que escapó y sirvió después al Inca.',
+      'Sarmiento cuenta que Chañan Curi Coca, una mujer, defendió el barrio de Chocos-chacona, y que mucha gente miraba la batalla desde los cerros y bajó a ayudar cuando los chancas cedieron. De esa ayuda inesperada nació la leyenda de los pururaucas, «soldados de piedra». Las crónicas tampoco coinciden sobre Asto Huaraca: en Sarmiento muere en Ichupampa; Cieza cuenta que escapó y sirvió después al Inca. Ni sobre la gente de Urco: en Sarmiento, Yupanqui sigue su camino sin hacer caso; en Betanzos, rodea el monte de la emboscada.',
     epilogue:
       'Los chancas fueron derrotados y luego se integraron como aliados militares del Tahuantinsuyo. Cusi Yupanqui ' +
       'asumió el poder como Pachacútec e inició la expansión incaica desde el Cusco.',
@@ -267,11 +268,11 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
       { text: 'Wikipedia: Cultura chanca', url: 'https://es.wikipedia.org/wiki/Cultura_chanca' },
       { text: 'Betanzos, J. (1551). Suma y narración de los incas.' },
       {
-        text: 'Sarmiento de Gamboa, P. Historia de los Incas (1572), caps. XXVI–XXVIII',
+        text: 'Sarmiento de Gamboa, P. Historia de los Incas (1572), caps. XXVI–XXXI',
         url: 'https://www.gutenberg.org/ebooks/20218',
       },
       {
-        text: 'Cieza de León, P. El señorío de los Incas, caps. XLIV–XLV',
+        text: 'Cieza de León, P. El señorío de los Incas, caps. XLIV–XLVI',
         url: 'https://www.gutenberg.org/ebooks/48785',
       },
       { text: 'Rowe, J. H. (1945). Absolute Chronology in the Andean Area. American Antiquity 10(3).' },

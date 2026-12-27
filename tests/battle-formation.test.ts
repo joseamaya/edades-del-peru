@@ -72,10 +72,12 @@ describe('Yahuar Pampa: the Chanca assault in period order', () => {
     const def = MISSIONS.find((m) => m.id === 'm5_yahuar_pampa')!;
     const waves = def.triggers.flatMap((t) => t.effects).filter((fx) => fx.type === 'wave' && fx.owner === 1);
     expect(waves.length).toBeGreaterThanOrEqual(3);
-    const tactics = waves.map((fx) => (fx.type === 'wave' ? fx.tactic?.kind : undefined));
-    // Carmenca is the barrage, the west road a flanking wing, the south-west column a volley.
-    expect(tactics.slice(0, 3)).toEqual(['barrage', 'flank', 'volley']);
-    for (const fx of waves) {
+    const columns = waves.filter((fx) => fx.type === 'wave' && fx.units.some((u) => u.tag?.startsWith('columna_')));
+    const tactics = columns.map((fx) => (fx.type === 'wave' ? fx.tactic?.kind : undefined));
+    // At Carmenca they come «in fury and without order», at a run, or as a barrage out of their night camp; the west road is a
+    // flanking wing, and the south-west column and the northern feint a volley.
+    expect(tactics).toEqual(['charge', 'barrage', 'flank', 'volley', 'volley']);
+    for (const fx of columns) {
       if (fx.type !== 'wave') continue;
       expect(fx.formation).toBe('host');
       const men = fx.units.reduce((sum, u) => sum + u.count, 0);
@@ -97,11 +99,9 @@ describe('Yahuar Pampa: the Chanca assault in period order', () => {
         if (u.tag === 'cusi_yupanqui') u.pos.set(300, u.pos.y, 300);
         else u.takeDamage(1e6, -1);
       }
-      expect(game.mission!.runTrigger('t_asalto')).toBe(true);
+      expect(game.mission!.runTrigger('t_columna_campo')).toBe(true);
       const wave = enemyWave(game, before);
-      expect(wave).toHaveLength(30);
-      // Chañan Curi Coca's neighbours enter with the assault: they step aside too.
-      for (const u of game.units.values()) if (u.owner === 0 && !before.has(u.id)) u.takeDamage(1e6, -1);
+      expect(wave).toHaveLength(34);
       const slingers = wave.filter((u) => u.kind === UnitKind.MUSKETEER);
       const mass = wave.filter((u) => u.kind === UnitKind.SOLDIER);
       const target = game.resolveMissionPoint({ dx: 183.75, dz: 187.5 });
@@ -139,10 +139,10 @@ describe('Yahuar Pampa: the Chanca assault in period order', () => {
     const game = headlessMission('m5_yahuar_pampa');
     try {
       step(game, 1);
-      game.mission!.runTrigger('t_asalto');
+      game.mission!.runTrigger('t_columna_campo');
       const save = game.mission!.toSave();
       expect(save.battleGroups).toHaveLength(1);
-      expect(save.battleGroups![0].members).toHaveLength(30);
+      expect(save.battleGroups![0].members).toHaveLength(34);
       game.mission!.applySave({ ...save, battleGroups: undefined });
       expect(game.mission!.battleGroups.count).toBe(0);
       game.mission!.applySave(save);

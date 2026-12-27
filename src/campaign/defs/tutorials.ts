@@ -504,8 +504,8 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       {
         id: 'elegir',
         gateObjective: 'a1_listo',
-        text: 'Lo que hagas ahora decidirá el asalto. Tres obreros en el círculo cavan hoyos ante Carmenca; dos casas nuevas traen defensores; dos pircas más alargan la línea. Elige: no hay tiempo para todo.',
-        check: { type: 'objectiveCompleted', objectiveId: 'a1_plazo' },
+        text: 'Lo que hagas ahora decidirá el asalto. Tres obreros en su círculo cavan hoyos o clavan estacas; dos casas nuevas traen defensores; los mensajeros piden ayuda para después. Elige: no hay tiempo para todo.',
+        check: { type: 'objectiveCompleted', objectiveId: 'a1_alarma' },
       },
       {
         id: 'army',
@@ -520,9 +520,9 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
       {
         id: 'heroe',
-        gateObjective: 'a2_carga',
-        text: 'Cusi Yupanqui pelea por varios, pero si muere pierdes la partida. Llévalo contra la imagen de Uscovilca con el ejército alrededor, y retíralo si está malherido.',
-        check: { type: 'objectiveCompleted', objectiveId: 'a2_imagen' },
+        gateObjective: 'a3_carga',
+        text: 'Cusi Yupanqui pelea por varios, pero si muere pierdes la partida. Llévalo contra la imagen de Uscovilca con el ejército alrededor, y retíralo si está malherido. Apu Mayta y Vicaquirao rompen los dos lados de la guardia.',
+        check: { type: 'objectiveCompleted', objectiveId: 'a3_imagen' },
       },
       {
         id: 'counter',
@@ -532,9 +532,9 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
       {
         id: 'obra',
-        gateObjective: 'a4_acopio',
-        text: 'La casa del Sol se levanta desde el depósito: acopia los materiales y pulsa su obra en la ficha de Inticancha. Mantén obreros en el círculo; cada fase gasta lo guardado y se detiene si falta.',
-        check: { type: 'objectiveCompleted', objectiveId: 'a4_recintos' },
+        gateObjective: 'a5_acopio',
+        text: 'La casa del Sol se levanta desde el depósito: acopia los materiales y pulsa su obra en la ficha de Inticancha. Mantén obreros en el círculo: la obra gasta lo guardado y se detiene si falta.',
+        check: { type: 'objectiveCompleted', objectiveId: 'a5_recintos' },
       },
     ],
   },

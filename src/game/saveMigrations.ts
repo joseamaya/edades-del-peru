@@ -380,6 +380,12 @@ const STEPS: Record<number, Step> = {
     if (settings?.missionId === 'm_tambotoco') return null;
     return { ...save, version: 56 };
   },
+  // v56 → v57 rewrites Yahuar Pampa in five acts: an old save's goals no longer exist.
+  56: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm5_yahuar_pampa') return null;
+    return { ...save, version: 57 };
+  },
 };
 
 export type MigrationResult =

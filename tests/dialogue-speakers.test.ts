@@ -47,6 +47,8 @@ describe('dialogue speakers', () => {
     const CHORUS = new Set([
       // The narrator of La Guerra del Norte: what the chronicles tell, said by no one on the field.
       'Crónica',
+      // The man who gives the alarm in Yahuar Pampa: Sarmiento names his people, not him.
+      'Un quilliscachi',
       'Memoria de los Ayar',
       'Repartidor del agua',
       'Maestra de los adobes',

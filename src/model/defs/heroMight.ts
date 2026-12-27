@@ -20,8 +20,10 @@ const HERO_MIGHT: Readonly<Record<string, HeroMight>> = {
   // Copalimayta drove the Ayar back to Huanaypata at his first coming out (Sarmiento, ch. XIII).
   copalimayta: { hp: 4, attack: 1.6 },
   // Yahuar Pampa (Sarmiento, ch. XXVII–XXVIII): Cusi Yupanqui charges the image in person, Chañan Curi Coca fights
-  // at Chocos-chacona, and the two Chanca sinchis lead their host. They have to stand in the front to be played.
+  // at Chocos-chacona, Apu Mayta and Vicaquirao attack on the two sides, and the two Chanca sinchis lead their host. They have to stand in the front to be played.
   cusi_yupanqui: { hp: 10, attack: 2 },
+  apu_mayta: { hp: 3, attack: 1.5 },
+  vicaquirao: { hp: 3, attack: 1.5 },
   chanan_curi_coca: { hp: 2.5, attack: 1.6 },
   asto_huaraca: { hp: 8, attack: 2 },
   tomay_huaraca: { hp: 6, attack: 1.8 },
