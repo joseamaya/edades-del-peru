@@ -59,16 +59,22 @@
 - **La casa del Sol**: tras la victoria, Pachacútec reconstruye la vieja **Inticancha** como casa del Sol,
   la que los españoles llamarán Coricancha, y reordena el Cusco (Sarmiento, caps. XXX–XXXI). De ella quedan
   los muros incas bajo Santo Domingo, entre ellos el muro curvo.
+- **El parlamento**: Cieza (cap. XLV) cuenta que Cusi Yupanqui pidió un acuerdo y se vio con Asto Huaraca, y que de
+  las palabras se pasó a los golpes. Sarmiento no cuenta ningún parlamento.
+- **La emboscada de Urco**: Betanzos (cap. IX) dice que, avisado, Cusi Yupanqui rodeó el monte con dos partes de su
+  gente y entró con la tercera. En Sarmiento (cap. XXVIII) no hizo caso y siguió hacia el Cusco.
 - **En el juego**: base fija en el Cusco; el campamento chanca, que el mapa acerca desde Ichupampa, y el
-  camino a Andahuaylas al oeste. Cuatro actos: I los que se quedaron preparan la defensa contra el tiempo
-  (pircas, hoyos o más gente); II el asalto por cuatro partes, con Chañan Curi Coca en Chocos-chacona, y la
-  carga de Cusi Yupanqui contra la imagen de Uscovilca; III la batalla campal de Ichupampa contra los dos
-  sinchis; IV los despojos ante Viracocha, el choque con la gente de Urco y la reconstrucción de la Inticancha
-  como casa del Sol, ya en paz con los chancas.
+  camino a Andahuaylas al oeste. Cinco actos: I los que se quedaron preparan la defensa contra el tiempo y el
+  jugador elige si parlamenta; II el asalto por cuatro partes; III la carga contra la imagen de Uscovilca y la
+  persecución; IV la batalla campal de Ichupampa; V los despojos ante Viracocha, la gente de Urco (el jugador
+  elige si sigue o rodea el monte) y la reconstrucción de la Inticancha, ya en paz con los chancas.
+  Viracocha, Urco, Apu Mayta y Vicaquirao están en el mapa. La imagen llega en andas, con su guardia.
   El sitio cambia por fases: el pueblo killke con la vieja Inticancha, las pircas, el desmontaje y el acopio, los
   muros, los recintos y la casa del Sol terminada. La línea a distancia inca es de **honderos**
   (`INCA_SLINGER`); no se añaden arqueros ni una economía de mercado inca, y el arsenal se etiqueta «Casa de
   armas». La piedra de la obra se acopia en el depósito y se consume por fases, como en Caral.
+- **Lo que el juego no muestra**: las cabezas en lanzas y los cuerpos expuestos de los vencidos, que las crónicas
+  cuentan.
 
 ## Certeza
 
@@ -92,6 +98,14 @@
 | Asto Huaraca y Tomay Huaraca mueren en Ichupampa, en batalla campal                  | Documentado por las crónicas; cada sinchi con su cuerpo aparte, abstracción                         | Sarmiento cap. XXVIII                                |
 | Los despojos ante Viracocha y el choque con la gente de Urco                         | Documentado; riña o emboscada según la versión, y el lugar varía                                    | Sarmiento cap. XXVIII                                |
 | La borla se le entrega ante la casa del Sol, tras la guerra                          | Simplificado: el juego reúne en un momento lo que las crónicas alargan                              | Sarmiento caps. XXIX–XXXI                            |
+| El parlamento con Asto Huaraca                                                       | Documentado por Cieza, no por Sarmiento; que dé una noche más y acerque el campamento, del juego    | Cieza cap. XLV                                       |
+| Estacas de palma en las laderas                                                      | Documentadas por Cieza; su lugar al oeste y el daño, del juego                                      | Cieza cap. XLV                                       |
+| La visión en Susurpuquio                                                             | Tradición; el lugar de la fuente y los 4 guerreros que se quedan, del juego                         | Sarmiento cap. XXVII                                 |
+| Mensajeros a los pueblos vecinos                                                     | Documentado; que vengan más si Carmenca resiste, del juego                                          | Betanzos cap. VII                                    |
+| Rodear el monte de la emboscada, o seguir de largo                                   | Dos versiones de las crónicas; ofrecerlas como elección, con su precio, del juego                   | Betanzos cap. IX; Sarmiento cap. XXVIII              |
+| Apu Mayta y Vicaquirao rompen los lados de la guardia; Vicaquirao corta el refuerzo  | Abstracción; las crónicas solo dicen que se quedaron con el príncipe                                | Sarmiento cap. XXVI                                  |
+| Los sinchis escapan del Cusco antes que su guardia                                   | Abstracción: Sarmiento los nombra antes y los da por muertos en Ichupampa                           | Sarmiento caps. XXVII–XXVIII                         |
+| El aspecto de los personajes y de la imagen en andas; los diálogos                   | Abstracción                                                                                         | Este dossier                                         |
 | Los plazos, el número de hombres y la fuerza de los personajes                       | Abstracción jugable                                                                                 | Este dossier                                         |
 | Relieve: Sacsayhuamán al norte, Carmenca poblada al noroeste, la Inticancha más baja | Documentado (geografía del Cusco); alturas reducidas a escala de juego                              | Cieza cap. XLV; Bauer 2004                           |
 | La plaza abierta, sin chacras; los pucarás en su borde                               | Plaza documentada; su forma en 1438 y los pucarás, abstracción                                      | Betanzos; Polo de Ondegardo; Bauer 2004              |
@@ -99,7 +113,7 @@
 | Pachacútec reconstruye la Inticancha como casa del Sol                               | Documentado por las crónicas                                                                        | Sarmiento caps. XXX–XXXI                             |
 | Planta de la casa del Sol (kancha con muro curvo y tres salas)                       | Inferida de los muros conservados; salas simplificadas                                              | Este dossier                                         |
 | Ichupampa a unos 100 m del Cusco                                                     | Abstracción del mapa (son ~25 km)                                                                   | Este dossier                                         |
-| Los cuatro actos, las entregas, los turnos de obra y la persecución                  | Abstracción jugable                                                                                 | Este dossier y `docs/design/chanca-model-mission.md` |
+| Los cinco actos, las entregas, los turnos de obra y la persecución                   | Abstracción jugable                                                                                 | Este dossier y `docs/design/chanca-model-mission.md` |
 
 ## Fuentes
 
