@@ -150,7 +150,7 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
       {
         id: 'fair',
-        text: 'Forma dos comerciantes en el depósito comunal (necesitas «Intercambio Interregional», del recinto comunal) y llévalos con clic derecho al círculo de la feria.',
+        text: 'Forma dos comerciantes en el depósito comunal (necesitas «Intercambio Interregional», del recinto comunal) y llévalos con clic derecho al círculo de la feria. Los de la selva y los del norte llegan después, cada grupo a su tienda.',
         gateObjective: 'a3_feria',
         check: { type: 'objectiveCompleted', objectiveId: 'a3_feria' },
       },
@@ -313,7 +313,7 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
       {
         id: 'batalla',
-        text: 'Reúne a todos en el puesto, con los honderos detrás. Si no asaltaste el campamento de la quebrada, guarda también el sur: vendrán por dos lados.',
+        text: 'Reúne a todos en el puesto. Primero baja una avanzada; el grueso llega un minuto después y trae honderos: mándales a tus guerreros, que de lejos hacen daño. Si no asaltaste el campamento de la quebrada, guarda también el sur.',
         gateObjective: 'a4_vispera',
         check: { type: 'objectiveCompleted', objectiveId: 'a4_batalla' },
       },
@@ -390,7 +390,7 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
       {
         id: 'drought',
-        text: 'En la sequía los vínculos se enfrían más rápido y el canal no trae agua. Más andenes, más caravanas o los quipus ayudan. El tiempo ganado no se pierde si algo baja un momento.',
+        text: 'En la sequía los vínculos se enfrían más rápido y el canal no trae agua. El sur pide solo vasijas y el norte, solo túnicas: guarda de las dos. Más andenes, más caravanas o los quipus ayudan. El tiempo ganado no se pierde si algo baja un momento.',
         gateObjective: 'a3_mantener',
         check: { type: 'objectiveCompleted', objectiveId: 'a3_mantener' },
       },
