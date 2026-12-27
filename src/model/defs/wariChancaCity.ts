@@ -123,7 +123,7 @@ const WARI_CORE: readonly ArchPlacement[] = [
 
 /** Moraduchayuq: the old temple until the works begin, then the compound's foundation and its patio groups. */
 const WARI_COMPOUND: readonly ArchPlacement[] = [
-  { asset: 'sunken_temple', ...WARI_MORADUCHAYUQ, rotY: 0, scale: ONE, until: 'patio_works' },
+  { asset: 'sunken_temple', ...WARI_MORADUCHAYUQ, rotY: 0, scale: ONE, until: 'patio_works', falls: true },
   {
     asset: 'patio_foundation',
     phaseAssets: { patio_groups: 'patio_group' },

@@ -149,6 +149,8 @@ const MOCHE_CITY_GOODS = { ceramica: 6, textil: 4, metal: 4 } as const;
 const MOCHE_PASS_PRICE = { ceramica: 5, textil: 4 } as const;
 /** Game seconds of quiet between one raid beaten and the next, and the eve of the battle for it. */
 const MOCHE_RAID_EVERY = 110;
+/** Seconds between the opening of the road and the first raid on it. */
+const MOCHE_FIRST_RAID = 25;
 const MOCHE_EVE_TIME = 75;
 const MOCHE_HOST_TAG = 'hueste_recuay';
 const MOCHE_RAID_TAG = 'partida_recuay';
@@ -335,7 +337,7 @@ export const m3MocheRecuay: MissionDef = {
     {
       kicker: 'ENTRE EL DESIERTO Y EL RÍO',
       title: 'Un valle que hay que repartir',
-      text: 'La Huaca del Sol y la Huaca de la Luna se alzan a los pies del Cerro Blanco. Entre ellas crece el núcleo urbano de talleres y conjuntos: el centro que organiza el agua, la producción y el poder.',
+      text: 'La Huaca de la Luna se alza al pie del Cerro Blanco; enfrente crecerá, por etapas, la del Sol. Entre ellas está el núcleo urbano: el centro que organiza el agua, la producción y el poder.',
       seconds: 13,
       source: 'docs/historia/campanas/moche_recuay.md',
       map: {
@@ -795,6 +797,16 @@ export const m3MocheRecuay: MissionDef = {
       title: 'Acto III · Pacta el paso: entrega vasijas y textiles en el núcleo urbano y tendrás aliados',
     },
     {
+      // The guide is heard, and the choice read, before the first party comes down.
+      id: 'a3_vistos',
+      kind: 'wait',
+      time: MOCHE_FIRST_RAID,
+      optional: true,
+      hidden: true,
+      requires: 'a3_ruta',
+      title: 'Acto III · Las partidas han visto la caravana',
+    },
+    {
       id: 'a3_paso_pelear',
       kind: 'reach',
       pos: objectiveAt(MOCHE_QUEBRADA),
@@ -806,7 +818,7 @@ export const m3MocheRecuay: MissionDef = {
       group: 'a3_paso',
       hidden: true,
       requires: 'a3_ruta',
-      title: 'Acto III · Asalta el campamento de la quebrada: de allí salen las partidas, y guarda mineral',
+      title: 'Acto III · Asalta el campamento de la quebrada: sostiene a las partidas, y guarda mineral',
     },
     {
       id: 'a3_sol_cuerpo',
@@ -820,7 +832,7 @@ export const m3MocheRecuay: MissionDef = {
       awaitsCall: true,
       startsAt: { heritageId: 'moche_huaca_sol', label: '🏗️ Iniciar construcción' },
       raisesPhase: 'sol_first',
-      title: 'Acto III · Amplía la Huaca del Sol con su primer cuerpo y rampa',
+      title: 'Acto III · Levanta el primer cuerpo de la Huaca del Sol',
     },
     {
       id: 'a3_sol_cumbre',
@@ -911,6 +923,7 @@ export const m3MocheRecuay: MissionDef = {
       time: MOCHE_EVE_TIME,
       hidden: true,
       requires: 'a3_sol_cumbre',
+      countdown: true,
       title: 'Acto IV · Prepara la defensa del puesto: una hueste baja de la sierra',
     },
     {
@@ -962,6 +975,7 @@ export const m3MocheRecuay: MissionDef = {
     {
       id: 't_dial_0',
       condition: { type: 'time', seconds: 8 },
+      unlessAny: ['obj_canal'],
       effects: [
         {
           type: 'dialogue',
@@ -1397,12 +1411,13 @@ export const m3MocheRecuay: MissionDef = {
         { type: 'explore', pos: objectiveAt(MOCHE_QUEBRADA), radius: 34 },
         { type: 'objective', objectiveId: 'a3_paso_pactar', state: 'activate', announce: true },
         { type: 'objective', objectiveId: 'a3_paso_pelear', state: 'activate', announce: true },
+        { type: 'objective', objectiveId: 'a3_vistos', state: 'activate' },
       ],
     },
     {
       // The road is raided until the player settles it: they fight for the post, never for the huacas.
       id: 't_incursion',
-      condition: { type: 'objective', objectiveId: 'a3_ruta', state: 'completed' },
+      condition: { type: 'objective', objectiveId: 'a3_vistos', state: 'completed' },
       unlessAny: ['a3_paso_pactar', 'a3_paso_pelear'],
       unlessAlive: MOCHE_RAID_TAG,
       repeat: true,
@@ -1424,7 +1439,8 @@ export const m3MocheRecuay: MissionDef = {
         {
           type: 'dialogue',
           speaker: 'Guía de caravanas',
-          text: '¡Una partida recuay baja hacia el puesto! Tus guerreros tienen medio minuto para llegar.',
+          text: '¡Una partida recuay baja hacia el puesto! Lleva allí a tus guerreros.',
+          urgent: true,
         },
       ],
     },
@@ -1458,7 +1474,7 @@ export const m3MocheRecuay: MissionDef = {
           type: 'dialogue',
           speaker: 'Guía de caravanas',
           duration: 9,
-          text: 'El campamento cayó y su mineral es nuestro: por la quebrada ya no bajará nadie. En las vasijas moche aparecen combates como este, cuerpo a cuerpo y con vencidos llevados cautivos.',
+          text: 'El campamento cayó y su mineral es nuestro: sin él no saldrán más partidas; la que ya baja, hay que recibirla. (El asalto es del juego.) En las vasijas moche aparecen combates como este, cuerpo a cuerpo y con vencidos llevados cautivos.',
         },
       ],
     },

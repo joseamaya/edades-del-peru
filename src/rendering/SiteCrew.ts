@@ -38,6 +38,8 @@ export interface SiteCrewOptions {
   dwell?: [number, number];
   /** The clip played while waiting at a route end. */
   dwellClip?: 'build' | 'idle';
+  /** The clip of the figures at the stations: at work by default, or only standing there (a crowd). */
+  stationClip?: 'build' | 'idle';
   /** The crew hides when the camera focus is farther than this from the route's middle. */
   visibleDistance?: number;
   /**
@@ -116,6 +118,7 @@ export class SiteCrew {
   private readonly speed: number;
   private readonly dwellTimes: [number, number];
   private readonly dwellClip: 'build' | 'idle';
+  private readonly stationClip: 'build' | 'idle';
   private readonly visibleDistance: number;
   private readonly laneWidth: number;
   readonly label: CrewLabel;
@@ -137,6 +140,7 @@ export class SiteCrew {
     this.speed = options.speed ?? 1.05;
     this.dwellTimes = options.dwell ?? [1.2, 1.6];
     this.dwellClip = options.dwellClip ?? 'build';
+    this.stationClip = options.stationClip ?? 'build';
     this.visibleDistance = options.visibleDistance ?? 90;
     this.laneWidth = options.laneWidth ?? 0;
     this.label = options.label ?? CREW_LABEL_FALLBACK;
@@ -343,7 +347,7 @@ export class SiteCrew {
         rig.play(actor.walkClip);
         this.placeWalker(actor);
       } else {
-        rig.play('build');
+        rig.play(this.stationClip);
         rig.root.position.set(station.x, this.heightAt(station.x, station.z), station.z);
         rig.root.rotation.y = station.yaw;
       }

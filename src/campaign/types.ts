@@ -92,6 +92,8 @@ export interface MissionCanal {
    * channels, the Wari and Inca highland canals).
    */
   lining?: 'earth' | 'stone';
+  /** World rectangles where the channel runs under slabs: a drain below a temple or a paved plaza. */
+  covered?: readonly { x: number; z: number; halfX: number; halfZ: number }[];
   /** Initial gate state; defaults to closed. */
   initiallyOpen?: boolean;
   /** Whether the authored canal contributes irrigation yield to nearby farms. */
@@ -350,6 +352,8 @@ export interface ObjectiveProgress {
   goods?: GoodStock[];
   /** For a `city` goal: the families' wellbeing against what it asks. */
   wellbeing?: { current: number; need: number };
+  /** For a `city` goal that asks for several things at once: each count apart, so the player sees which is short. */
+  parts?: { id: 'families' | 'homes' | 'hosted' | 'provinces'; have: number; need: number }[];
   /** Seconds left of the goal's `deadline`. */
   secondsLeft?: number;
 }
@@ -460,6 +464,8 @@ export interface ObjectiveDef {
   /** Further objectives that must all be completed before this one can activate (a gate on several works). */
   requiresAll?: string[];
   time?: number;
+  /** For a `wait`: show its clock in the tracker (the eve of an attack). Other waits are only named. */
+  countdown?: boolean;
   /**
    * For a `hold` objective: how many qualifying units must stand inside `radius` before the timer
    * advances. Defaults to 1. Caral's Act IV departure uses three so the fishers already working the
@@ -697,7 +703,8 @@ export type TriggerEffect =
   | { type: 'flood'; pos: MissionPoint; radius: number; buildingKind: BuildingKind; count: number }
   /** Time passes between two acts: a side's wounded recover. Fire it with an act card. */
   | { type: 'rest'; owner?: 0 | 1 }
-  | { type: 'dialogue'; text: string; duration?: number; speaker?: string }
+  /** `urgent` puts the line on screen at once, over whatever was being told: a quake, a raid on its way. */
+  | { type: 'dialogue'; text: string; duration?: number; speaker?: string; urgent?: boolean }
   /**
    * A new act of the mission. A plaque under the top bar names it, `speaker` (the narrator by default) tells
    * `text`, and play goes on. `pause` stops the mission clock behind a full-screen card painted with `image`: at

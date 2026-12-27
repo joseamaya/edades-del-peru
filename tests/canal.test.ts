@@ -49,6 +49,22 @@ describe('Caral communal canal', () => {
     expect(canalIrrigationAt(path, 200, 200)).toBe(0);
   });
 
+  it('leaves no open water where the channel runs under a building', () => {
+    const path = [
+      { x: 0, z: 0 },
+      { x: 30, z: 0 },
+    ];
+    const covered = (x: number) => x > 10 && x < 20;
+    const geometry = buildCanalGeometry(path, 2, () => 0, -Infinity, covered)!;
+    const xs = (geo: { index: any; getAttribute(name: string): any }): number[] =>
+      Array.from(geo.index.array as ArrayLike<number>, (i) => geo.getAttribute('position').getX(i));
+    expect(xs(geometry.water).filter((x) => x > 10.1 && x < 19.9)).toEqual([]);
+    expect(xs(geometry.water).some((x) => x > 25)).toBe(true);
+    // Slabs roof it, below the height of any paving.
+    const roof = xs(geometry.banks).filter((x) => x > 12 && x < 18);
+    expect(roof.length).toBeGreaterThan(0);
+  });
+
   it('builds a channel between berms that follows the relief downstream', () => {
     const path = canalPath();
     const height = (x: number, z: number) => 2 + x * 0.05 + Math.sin(z * 0.2) * 0.4;

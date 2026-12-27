@@ -326,6 +326,8 @@ export function applyArchSurface(material: THREE.MeshStandardMaterial, name: str
   material.needsUpdate = true;
 }
 
+/** Share of a work turn spent taking down the piece it replaces (`ArchPlacement.falls`). */
+const FALL_SHARE = 0.65;
 /** Share of the rise already standing when a work turn starts, so its first course reads at once. */
 const RISING_START = 0.04;
 /** Inner faces of a rising monument: the earth-and-stone fill of the shicra bags (linear RGB). */
@@ -375,7 +377,11 @@ export class ArchitectureCity {
     from: number;
     to: number;
     materials: THREE.Material[];
+    /** The old piece a turn takes down before the new one rises, cut by its own descending plane. */
+    fall?: { plane: THREE.Plane; from: number; to: number };
   } | null = null;
+  /** The phase whose turn is taking pieces down now: the bake leaves them out. */
+  private falling: string | null = null;
   /** The baked pieces with their placed bounds, for the tooltip (`pieceUnder`). */
   private standing: {
     asset: ArchAssetId;
@@ -495,9 +501,64 @@ export class ArchitectureCity {
       else this.buildRising(phase!);
     }
     const rising = this.rising!;
+    if (rising.fall) {
+      // The old walls come down first, then the new ones go up on the cleared ground.
+      const { plane, from, to } = rising.fall;
+      plane.constant = from + (to - from) * Math.max(0, 1 - ratio / FALL_SHARE);
+      ratio = Math.max(0, (ratio - FALL_SHARE) / (1 - FALL_SHARE));
+    }
     const grow = RISING_START + (1 - RISING_START) * Math.min(1, Math.max(0, ratio));
     // The plane keeps what lies below it: its constant is the cut's height.
     rising.plane.constant = rising.from + (rising.to - rising.from) * grow;
+  }
+
+  /** Whether the running turn is taking this piece down: it is drawn cut, apart from the baked city. */
+  private isFalling(p: ArchPlacement, phase: string): boolean {
+    return !!p.falls && this.stands(p) && !this.stands(p, phase);
+  }
+
+  /** Draw the pieces `phase` takes down on their own, cut by a plane that descends with the timer. */
+  private buildFall(phase: string): void {
+    if (!this.rising || !this.placements.some((p) => this.isFalling(p, phase))) return;
+    const plane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0);
+    const materials = new Map<string, THREE.Material>();
+    const group = new THREE.Group();
+    for (const p of this.placements) {
+      const model = this.isFalling(p, phase) && this.models.get(this.assetFor(p));
+      if (model) group.add(this.cutPiece(p, model, plane, materials));
+    }
+    this.rising.group.add(group);
+    group.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(group);
+    this.rising.fall = { plane, from: box.min.y, to: box.max.y };
+    this.rising.materials.push(...materials.values());
+    this.falling = phase;
+    this.bake();
+  }
+
+  /** A piece at its place in clipped copies of its materials. */
+  private cutPiece(
+    p: ArchPlacement,
+    model: ArchModel,
+    plane: THREE.Plane,
+    materials: Map<string, THREE.Material>,
+  ): THREE.Group {
+    const node = new THREE.Group();
+    node.position.set(p.x, this.seatY(p, model), p.z);
+    node.rotation.y = p.rotY;
+    node.scale.set(p.scale[0], p.scale[1], p.scale[2]);
+    for (const [name, part] of model.lods[0]) {
+      let material = materials.get(name);
+      if (!material) {
+        material = this.risingMaterial(name, part.material, plane);
+        materials.set(name, material);
+      }
+      const mesh = new THREE.Mesh(part.geometry, material);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      node.add(mesh);
+    }
+    return node;
   }
 
   private buildRising(phase: string): void {
@@ -507,6 +568,7 @@ export class ArchitectureCity {
       (p) => !!p.grows && this.stands(p, phase) && !(this.stands(p) && this.assetFor(p, phase) === this.assetFor(p)),
       phase,
     );
+    this.buildFall(phase);
   }
 
   /**
@@ -529,23 +591,10 @@ export class ArchitectureCity {
       const model = this.models.get(asset);
       if (!model) continue;
       const seat = this.seatY(p, model);
-      const node = new THREE.Group();
-      node.position.set(p.x, seat, p.z);
-      node.rotation.y = p.rotY;
-      node.scale.set(p.scale[0], p.scale[1], p.scale[2]);
-      for (const [name, part] of model.lods[0]) {
-        let material = materials.get(name);
-        if (!material) {
-          material = this.risingMaterial(name, part.material, plane);
-          materials.set(name, material);
-        }
-        const mesh = new THREE.Mesh(part.geometry, material);
-        mesh.castShadow = true;
-        mesh.receiveShadow = true;
-        node.add(mesh);
-      }
-      group.add(node);
-      const standing = this.stands(p) ? this.models.get(this.assetFor(p)) : undefined;
+      group.add(this.cutPiece(p, model, plane, materials));
+      const before = this.stands(p) ? this.assetFor(p) : undefined;
+      // A foundation is an open pen of walls: the finished work rises from its floor, not from their crest.
+      const standing = before && !before.endsWith('_foundation') ? this.models.get(before) : undefined;
       from = Math.min(from, standing ? seat + footprintHeight(standing) * p.scale[1] : seat);
     }
     this.group.add(group);
@@ -601,6 +650,9 @@ export class ArchitectureCity {
     this.rising?.group.removeFromParent();
     for (const material of this.rising?.materials ?? []) material.dispose();
     this.rising = null;
+    if (this.falling === null) return;
+    this.falling = null;
+    if (this.models.size) this.bake();
   }
 
   /** Draw the near or far city from the camera position. */
@@ -639,7 +691,7 @@ export class ArchitectureCity {
       }
       const byName = new Map<string, { material: THREE.Material; geometries: THREE.BufferGeometry[] }>();
       for (const p of this.placements) {
-        if (!this.stands(p)) continue;
+        if (!this.stands(p) || (this.falling !== null && this.isFalling(p, this.falling))) continue;
         const model = this.models.get(this.assetFor(p));
         if (!model) continue;
         const y = this.seatY(p, model);

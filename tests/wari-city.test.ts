@@ -161,6 +161,23 @@ describe('Wari, the city and its provincial centres', () => {
     expect(lost((g) => g.players[0].techs.add('quipus_watchers'))).toBeCloseTo(plain * PROVINCES.steady!.fade, 1);
   });
 
+  it('does not warn again while a centre hovers round the line', () => {
+    const { city, run, toasts } = world(['sur'], []);
+    run(150);
+    const warned = () => toasts.filter((text) => text.includes('se aleja')).length;
+    expect(warned()).toBe(1);
+    // One caravan brings it just over the line, and it drifts back under it.
+    city.provinces!.shift(31 - city.provinces!.bondOf('sur')!);
+    run(1);
+    run(60);
+    expect(warned()).toBe(1);
+    // Well tended and then forgotten, it is worth a second warning.
+    city.provinces!.shift(60 - city.provinces!.bondOf('sur')!);
+    run(1);
+    run(200);
+    expect(warned()).toBe(2);
+  });
+
   it('warns once when a centre drifts away, and counts only the ones close enough', () => {
     const { city, run, toasts } = world(['sur'], []);
     run(150);

@@ -14,6 +14,8 @@ const WALL_RUN = 0.22;
 const CREST_WIDTH = 0.3;
 /** The outer foot sinks this far into the ground so the berm meets the relief without a seam (m). */
 const FOOT_SINK = 0.06;
+/** The roof slabs of a covered stretch lie this far above the ground (m), below any paving laid over them. */
+const SLAB_LIFT = 0.04;
 /** Spacing of the resampled trace (m): the terrain is read at every cross-section. */
 const STEP = 0.9;
 
@@ -99,6 +101,8 @@ interface Section {
   along: number;
   /** Base height of the channel at this section: the water, bed and crests are level across it. */
   base: number;
+  /** Runs under a slab roof here: no open water, only the slabs, flush with the ground. */
+  covered: boolean;
 }
 
 /** Resample a polyline at a fixed step and round its corners (two Chaikin passes, ends kept). */
@@ -140,6 +144,7 @@ function sections(
   trace: { x: number; z: number }[],
   width: number,
   heightAt: (x: number, z: number) => number,
+  covered: (x: number, z: number) => boolean,
 ): Section[] {
   const half = width / 2;
   let along = 0;
@@ -157,7 +162,7 @@ function sections(
       const r = d * (half + WALL_RUN);
       base = Math.max(base, heightAt(p.x + nx * r, p.z + nz * r));
     }
-    return { x: p.x, z: p.z, nx, nz, along, base };
+    return { x: p.x, z: p.z, nx, nz, along, base, covered: covered(p.x, p.z) };
   });
   // A short running mean (never lower than the ground it covers) keeps the water from stepping.
   return raw.map((s, i) => {
@@ -176,6 +181,8 @@ function strip(
   yB: (s: Section) => number,
   vSpan: number,
   uScale: number,
+  /** Draw the covered stretches instead of the open ones. */
+  roofed = false,
 ): THREE.BufferGeometry {
   const n = secs.length;
   const positions = new Float32Array(n * 2 * 3);
@@ -188,6 +195,7 @@ function strip(
   });
   const indices: number[] = [];
   for (let i = 0; i < n - 1; i++) {
+    if ((secs[i].covered || secs[i + 1].covered) !== roofed) continue;
     const a = 2 * i;
     // Wound so the face looks up/inwards whichever side of the trace the strip lies on.
     if (dA > dB) indices.push(a, a + 2, a + 1, a + 1, a + 2, a + 3);
@@ -214,11 +222,13 @@ export function buildCanalGeometry(
   heightAt: (x: number, z: number) => number,
   /** The map's water plane: an intake that starts in the river gets its sluice where the bank begins. */
   waterLevel = -Infinity,
+  /** Where the channel runs under slabs (a drain below a building or a paved plaza). */
+  covered: (x: number, z: number) => boolean = () => false,
 ): CanalMeshGeometry | null {
   if (path.length < 2) return null;
   const trace = smoothCanalTrace(path);
   if (trace.length < 2) return null;
-  const all = sections(trace, width, heightAt);
+  const all = sections(trace, width, heightAt, covered);
   // An intake that starts in the river is the river itself: the channel begins where the bank does,
   // instead of a trough floating over the water.
   const dry = all.findIndex((sec, i) => i > 0 && heightAt(sec.x, sec.z) > waterLevel + 0.15);
@@ -243,6 +253,11 @@ export function buildCanalGeometry(
     earth.push(strip(secs, side * foot, side * crest, ground(side * foot), at(CANAL_BANK_LIFT), foot - crest, 2));
     earth.push(strip(secs, side * crest, side * wall, at(CANAL_BANK_LIFT), at(CANAL_BANK_LIFT), CREST_WIDTH, 2));
     lining.push(strip(secs, side * wall, side * half, at(CANAL_BANK_LIFT), at(CANAL_BED_LIFT), WALL_RUN * 1.6, 1.2));
+  }
+  if (secs.some((s) => s.covered)) {
+    const slab = (d: number) => (s: Section) => heightAt(s.x + s.nx * d, s.z + s.nz * d) + SLAB_LIFT;
+    lining.push(strip(secs, wall, 0, slab(wall), slab(0), wall, 1.2, true));
+    lining.push(strip(secs, 0, -wall, slab(0), slab(-wall), wall, 1.2, true));
   }
   const earthMerged = mergeGeometries(earth, false);
   const liningMerged = mergeGeometries(lining, false);

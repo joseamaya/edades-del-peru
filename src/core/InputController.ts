@@ -595,7 +595,9 @@ export class InputController {
     for (const b of this.game.buildings.values()) {
       const sel = this.game.selectedBuilding === b.id;
       b.selected = sel;
-      b.view?.showSelectionColor(sel, this.selectionRingColor(b.owner));
+      b.view?.showSelectionColor(sel, this.selectionRingColor(b.owner), undefined, (x, z) =>
+        this.game.terrain.getHeight(x, z),
+      );
     }
   }
 

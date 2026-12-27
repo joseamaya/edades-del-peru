@@ -1591,8 +1591,8 @@ export class HUD {
   }
 
   /** Character dialogue (commander/narrator): lines wait their turn, stay long enough to read and can be skipped. */
-  showDialogue(name: string, text: string, duration = 5, portrait?: PortraitId): void {
-    this.dialogue.push({ name, text, duration, portrait });
+  showDialogue(name: string, text: string, duration = 5, portrait?: PortraitId, urgent = false): void {
+    this.dialogue.push({ name, text, duration, portrait }, urgent);
     this.renderDialogue();
   }
 
@@ -1682,14 +1682,20 @@ export class HUD {
   private refreshObjectives(): void {
     const mis = this.game.mission;
     if (!mis || this.isMissionCardOpen()) return;
-    // `wait` beats (Caral's prosperity) are narrative; a countdown would read as a chore.
-    const items = mis.activeObjectives.filter(({ def }) => def.kind !== 'wait');
+    // `wait` beats (Caral's prosperity) are narrative: they are named only while no main goal is open, so the
+    // tracker never falls back to an old bonus goal, and without a clock unless the def asks for one.
+    const all = mis.activeObjectives;
+    const working = all.some(({ def, state }) => def.kind !== 'wait' && !def.optional && state === 'activo');
+    const items = all.filter(({ def, state }) => def.kind !== 'wait' || (!working && state === 'activo'));
     const titles = this.objectiveTitles(items.map(({ def }) => def));
     const rows = items.map((item, i) => ({
       def: item.def,
       state: item.state,
       title: titles[i],
-      progress: item.state === 'activo' ? mis.getObjectiveProgress(item.def.id) : null,
+      progress:
+        item.state === 'activo' && (item.def.kind !== 'wait' || item.def.countdown)
+          ? mis.getObjectiveProgress(item.def.id)
+          : null,
     }));
     const now = performance.now();
     const focusedId = mis.focusedObjectiveId();
@@ -1701,7 +1707,7 @@ export class HUD {
           const p = row.progress;
           // Time goals rebuild once per displayed second, not on every tick.
           const value = p ? (p.format === 'time' ? Math.ceil(p.current) : Math.floor(p.current)) : '';
-          return `${row.def.id}:${row.state}:${p ? `${p.format}:${value}/${p.target}:${p.crew?.current ?? ''}:${p.lead?.present ?? ''}:${p.enemies ?? ''}:${p.wellbeing?.current ?? ''}:${p.secondsLeft === undefined ? '' : Math.ceil(p.secondsLeft)}` : ''}`;
+          return `${row.def.id}:${row.state}:${p ? `${p.format}:${value}/${p.target}:${p.crew?.current ?? ''}:${p.lead?.present ?? ''}:${p.enemies ?? ''}:${(p.parts ?? []).map((part) => part.have).join(',')}:${p.wellbeing?.current ?? ''}:${p.secondsLeft === undefined ? '' : Math.ceil(p.secondsLeft)}` : ''}`;
         })
         .join('|');
     const lingering = rows.filter(
@@ -1744,12 +1750,22 @@ export class HUD {
         (open && row.def.reward ? `<span class="reward">★ ${escapeHtml(row.def.reward)}</span>` : '');
       return `<div class="obj ${cls}"${focus}><span class="mark">${mark}</span><div class="txt"><span class="ttl">${escapeHtml(goal)}</span>${extra}${row.progress && (row.progress.format === 'time' || row.progress.target > 1) ? this.objectiveBar(row.progress) : ''}${row.state === 'activo' && row.progress ? this.objectiveNeeds(row.progress) : ''}</div></div>`;
     };
-    const main = current.filter((row) => !row.def.optional);
-    const bonus = current.filter((row) => row.def.optional);
-    // One goal always shows its details: the player's pick, else the one with the ring, else the first.
+    const isBonus = (row: (typeof rows)[number]): boolean => !!row.def.optional && row.def.kind !== 'wait';
+    const main = current.filter((row) => !isBonus(row));
+    const bonus = current.filter(isBonus);
+    // One goal always shows its details: the player's pick, else the main one with the ring, else the first main
+    // one. A bonus goal leads only when no main goal is left, though it may own the ring.
     const picked = current.find((row) => row.def.id === this.objPicked && !fresh(row));
     if (!picked) this.objPicked = null;
-    const focusRow = picked ?? current.find((row) => row.def.id === focusedId) ?? main[0] ?? bonus[0] ?? null;
+    const ringed = current.find((row) => row.def.id === focusedId);
+    const focusRow =
+      picked ??
+      (ringed && !isBonus(ringed) ? ringed : undefined) ??
+      main.find((row) => row.state === 'activo') ??
+      main[0] ??
+      ringed ??
+      bonus[0] ??
+      null;
     const openChoice = (row: (typeof rows)[number]): boolean =>
       row.def.group !== undefined && current.some((other) => other !== row && other.def.group === row.def.group);
     // Never folded away: a running clock (Yahuar Pampa's assault opens when it ends), a goal with a deadline
@@ -1761,11 +1777,7 @@ export class HUD {
     // Every main goal the player can work on now is in sight, in mission order so a click never shuffles the
     // list; the standing «keep him alive» ones close it. Later goals and the optional ones wait under a fold.
     const inSight = (row: (typeof rows)[number]): boolean =>
-      row === focusRow ||
-      fresh(row) ||
-      ticking(row) ||
-      openChoice(row) ||
-      (row.state === 'activo' && !row.def.optional);
+      row === focusRow || fresh(row) || ticking(row) || openChoice(row) || (row.state === 'activo' && !isBonus(row));
     const shown = [...main, ...bonus]
       .filter(inSight)
       .sort((a, b) => Number(a.def.kind === 'protect') - Number(b.def.kind === 'protect'));
@@ -1813,12 +1825,8 @@ export class HUD {
         .join('')}${more(
         'main',
         t('hud.objectives.later'),
-        rest.filter((row) => !row.def.optional),
-      )}${more(
-        'bonus',
-        t('hud.objectives.bonus'),
-        rest.filter((row) => row.def.optional),
-      )}</div>` + archive;
+        rest.filter((row) => !isBonus(row)),
+      )}${more('bonus', t('hud.objectives.bonus'), rest.filter(isBonus))}</div>` + archive;
     // Size the active list first: its whole-row max-height changes how much room the archive gets, so a
     // scroll restored before it lands on a different row once the archive is long enough to scroll.
     this.syncObjectivesScroll();
@@ -1972,6 +1980,10 @@ export class HUD {
     if (p.wellbeing)
       parts.push(
         `<span class="upkeep${p.wellbeing.current < p.wellbeing.need ? ' short' : ''}">${t('hud.objective.wellbeing', p.wellbeing)}</span>`,
+      );
+    for (const part of p.parts ?? [])
+      parts.push(
+        `<span class="upkeep${part.have < part.need ? ' short' : ''}">${t(`hud.objective.part.${part.id}`, { have: part.have, need: part.need })}</span>`,
       );
     const shown = onlyShort ? parts.filter((part) => /^<span class="[^"]*\bshort\b/.test(part)) : parts;
     return shown.length ? `<span class="needs">${shown.join('')}</span>` : '';
@@ -2247,9 +2259,18 @@ export class HUD {
   }
 
   private farewell: FarewellTour | null = null;
+  /** What waits for the narrator to finish (the farewell), or null. */
+  private afterDialogue: (() => void) | null = null;
 
   /** Go over what the player raised, at the reader's pace whatever speed the match runs at, then `done`. */
   playFarewell(shots: readonly FarewellShot[], done: () => void): void {
+    // The line that closes the story is read before the camera leaves.
+    if (this.dialogue.current) {
+      this.dialogue.keepLast();
+      this.renderDialogue();
+      this.afterDialogue = () => this.playFarewell(shots, done);
+      return;
+    }
     const { loop, camera, runtime, settings } = this.game;
     const { speed } = loop;
     const fog = settings.fogOfWar;
@@ -2309,7 +2330,10 @@ export class HUD {
            </div>`
       : '';
     const optional = victory
-      ? (this.game.mission?.activeObjectives ?? []).filter(({ def, state }) => def.optional && state !== 'pendiente')
+      ? (this.game.mission?.activeObjectives ?? []).filter(
+          // A quake or a rain that ran its course is not something the player achieved.
+          ({ def, state }) => def.optional && def.kind !== 'wait' && state !== 'pendiente',
+        )
       : [];
     const optionalSummary = optional.length
       ? `<div class="ed-hist" style="padding:8px 0"><b style="color:var(--gold)">${t('hud.victory.optional')}</b><br>${optional
@@ -5041,6 +5065,11 @@ export class HUD {
     const { pace, speed } = this.game.loop;
     const reading = this.isMissionCardOpen() || this.isObjectivesOpen() || this.isActClosing();
     if (!reading && this.dialogue.update(dt / (pace * speed))) this.renderDialogue();
+    if (this.afterDialogue && !this.dialogue.current) {
+      const next = this.afterDialogue;
+      this.afterDialogue = null;
+      next();
+    }
     // campaign objectives panel (tick shared with the minimap); the chapter card
     // owns the screen until the player dismisses it
     if (this.game.mission) {

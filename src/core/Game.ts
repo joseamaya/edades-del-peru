@@ -1,3 +1,4 @@
+import { buildSealedSummit } from '../rendering/SealedSummit';
 import { buildingObstacle } from '../model/defs/buildingFootprints';
 import type { CaralReedBed, ReedSpecies } from '../model/defs/caralValley';
 import type { ModelSpec } from '../model/defs/units';
@@ -290,7 +291,7 @@ export class Game {
   discoveries: Discoveries | null = null;
   /** Ground rings under the active reach/hold objectives (presentation only; follows the live fog). */
   missionRings: MissionRings | null = null;
-  /** Stone mound that buries the Mayor's summit once the city is sealed. */
+  /** Layer of stones that buries the Mayor's summit once the city is sealed. */
   private sealCap: THREE.Mesh | null = null;
   /** Authored canal target in world units (mission mechanic + visual). */
   canalSite: { x: number; z: number } | null = null;
@@ -1703,12 +1704,12 @@ export class Game {
 
   /** The kit city whose own buildings the tooltip names (`MissionLayout.scenery`). */
   get sceneryCity(): ArchitectureCity | null {
-    return this.workCity ?? this.wariCity;
+    return this.workCity;
   }
 
-  /** The kit city a work turn grows: Caral/Chavín's site city, or the north-coast adobe kit (Moche). */
+  /** The kit city a work turn grows: Caral/Chavín's site city, the north-coast adobe kit (Moche) or the Wari capital. */
   get workCity(): ArchitectureCity | null {
-    return this.kitCity ?? this.mocheCity;
+    return this.kitCity ?? this.mocheCity ?? this.wariCity;
   }
 
   /**
@@ -2230,7 +2231,7 @@ export class Game {
   }
 
   private syncSiteBuilds(): void {
-    this.kitCity?.setBuilds(this.siteBuilds);
+    this.workCity?.setBuilds(this.siteBuilds);
     this.releaseEmbeddedUnits(this.world.syncSitePhase(this.sitePhase));
   }
 
@@ -2283,7 +2284,7 @@ export class Game {
   }
 
   /**
-   * Bury the Mayor's summit under a stone mound when the city is sealed (the model itself only swaps
+   * Bury the Mayor's summit under a layer of stones when the city is sealed (the model itself only swaps
    * back to bare plaster), and clear it if a save or a phase change brings the city back.
    */
   private syncSealCap(on: boolean): void {
@@ -2292,22 +2293,16 @@ export class Game {
       if (!this.sealCap) return;
       this.scene.remove(this.sealCap);
       this.sealCap.geometry.dispose();
-      (this.sealCap.material as THREE.Material).dispose();
+      const material = this.sealCap.material as THREE.MeshStandardMaterial;
+      material.map?.dispose();
+      material.dispose();
       this.sealCap = null;
       return;
     }
     const anchor = this.siteDef?.anchor;
     if (this.sealCap || !anchor) return;
-    const height = this.terrain.getHeight(anchor.x, anchor.z) + (this.siteDef?.life?.fireHeight ?? 16.6);
-    const geometry = new THREE.ConeGeometry(5.4, 2.3, 7);
-    geometry.translate(0, 0.55, 0);
-    const material = new THREE.MeshStandardMaterial({ color: 0xa1977f, roughness: 1, flatShading: true });
-    const cap = new THREE.Mesh(geometry, material);
-    cap.name = 'sealed_summit';
-    cap.position.set(anchor.x, height, anchor.z);
-    cap.rotation.y = 0.4;
-    cap.castShadow = true;
-    cap.receiveShadow = true;
+    const cap = buildSealedSummit();
+    cap.position.set(anchor.x, this.terrain.getHeight(anchor.x, anchor.z), anchor.z);
     this.scene.add(cap);
     this.sealCap = cap;
   }

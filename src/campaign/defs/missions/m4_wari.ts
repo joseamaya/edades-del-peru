@@ -263,8 +263,8 @@ export const m4Wari: MissionDef = {
   title: 'El Horizonte Medio',
   subtitle: 'Horizonte Medio · c. 600–1000 d.C.',
   history:
-    'Wari, desde el valle de Ayacucho, levanta uno de los primeros estados expansivos andinos: centros provinciales planificados, unidos por caminos y sostenidos por andenes, caminos y talleres. En el mismo valle, Conchopata crece como asentamiento productivo y ceremonial. Al sur, Tiahuanaco domina el altiplano y comparte con Wari la imagen del dios de los báculos.\n' +
-    'La misión comprime el territorio: Conchopata está a unos 10 km de la capital y Cerro Baúl a unos 550–600 km al sureste, en Moquegua. No hay una guerra única documentada: tu ciudad y lo que hacen sus talleres mantienen unida la red.',
+    'Wari, desde el valle de Ayacucho, levanta uno de los primeros estados expansivos andinos: centros provinciales planificados, unidos por caminos y sostenidos por andenes, talleres y caravanas. En el mismo valle, Conchopata crece como asentamiento productivo y ceremonial. Al sur, Tiahuanaco domina el altiplano y comparte con Wari la imagen del dios de los báculos.\n' +
+    'La misión comprime el territorio: Conchopata está a unos 10 km de la capital y Cerro Baúl a unos 500 km al sureste, en Moquegua. No hay una guerra única documentada: tu ciudad y lo que hacen sus talleres mantienen unida la red.',
   victory:
     'Los centros siguen cerca de la capital y Cerro Baúl celebra su banquete. El Horizonte Medio transforma los Andes centrales: hacia 1000–1100 d.C. los grandes centros wari y tiahuanaco se debilitan y el Intermedio Tardío reorganiza el territorio.',
   defeat: 'La ciudad se queda sin gente y sus centros se alejan de la esfera wari.',
@@ -712,6 +712,7 @@ export const m4Wari: MissionDef = {
       radius: 22,
       ...WARI_WORK_TURN,
       unitKind: UnitKind.WORKER,
+      raisesPhase: 'patio_works',
       afterPhase: 'patio_works',
       hidden: true,
       title: 'Acto II · Desmonta el viejo templo hundido de Moraduchayuq',

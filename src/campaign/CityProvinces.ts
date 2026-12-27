@@ -57,6 +57,8 @@ export interface CityProvincesSave {
 /** Bond a centre starts from when it is founded, and the one below which it reads as drifting away. */
 export const START_BOND = 40;
 export const WEAK_BOND = 30;
+/** A centre that was warned about must come this close again before it is warned about once more. */
+const STEADY_BOND = 40;
 /** Above this bond a centre is content and no caravan is sent. */
 const CONTENT_BOND = 90;
 const CHECK_SECONDS = 1;
@@ -172,8 +174,8 @@ export class CityProvinces {
     for (const [id, bond] of this.bonds) {
       const next = Math.max(0, bond - fading * dt);
       this.bonds.set(id, next);
-      if (next >= WEAK_BOND) this.weak.delete(id);
-      else if (!this.weak.has(id)) {
+      if (next >= STEADY_BOND) this.weak.delete(id);
+      else if (next < WEAK_BOND && !this.weak.has(id)) {
         this.weak.add(id);
         const name = this.def.centres.find((c) => c.id === id)?.name ?? id;
         this.game.hud.showToast(t('city.toast.bondWeak', { name }), 'warning');

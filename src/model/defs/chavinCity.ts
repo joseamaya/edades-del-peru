@@ -139,7 +139,7 @@ const TEMPLES: readonly ArchPlacement[] = [
     since: 'expansion',
     until: 'black_white',
   },
-  { asset: 'plaza_circular', ...CHAVIN_PLAZA_CIRCULAR, rotY: FACE_EAST, scale: ONE, since: 'plazas' },
+  { asset: 'plaza_circular', ...CHAVIN_PLAZA_CIRCULAR, rotY: FACE_EAST, scale: ONE, grows: true, since: 'plazas' },
   {
     asset: 'edificio_a_foundation',
     phaseAssets: { apogee: 'edificio_a' },
@@ -150,7 +150,7 @@ const TEMPLES: readonly ArchPlacement[] = [
     since: 'black_white',
   },
   { asset: 'portada', ...CHAVIN_PORTADA, rotY: FACE_EAST, scale: ONE, grows: true, since: 'black_white' },
-  { asset: 'plaza_mayor', ...CHAVIN_PLAZA_MAYOR, rotY: FACE_WEST, scale: ONE, since: 'black_white' },
+  { asset: 'plaza_mayor', ...CHAVIN_PLAZA_MAYOR, rotY: FACE_WEST, scale: ONE, grows: true, since: 'black_white' },
 ];
 
 /** The masons' camps: one beside the Old Temple while it goes up, one beside the New Temple. */

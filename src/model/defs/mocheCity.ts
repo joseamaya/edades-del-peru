@@ -175,6 +175,22 @@ export const MOCHE_HERITAGE_SINCE: Partial<Record<HeritageBuildingId, string>> =
   moche_templo_nuevo: 'new_temple',
 };
 
+/** Where the people of the Luna's plaza stand round its centre (m): the crowd's size and places are the game's. */
+const PLAZA_CROWD = [
+  [-4.6, -5.2],
+  [-3.1, -3.4],
+  [-5.2, -1.6],
+  [-2.4, -0.9],
+  [-4.1, 0.8],
+  [-2.8, 2.6],
+  [-5.4, 3.3],
+  [-3.6, 5],
+  [-0.9, -4.4],
+  [-0.4, 1.4],
+  [-1.2, 4.2],
+  [-6.6, 0.4],
+] as const;
+
 /**
  * The presentation-only crews (rigs, never units): adobe makers at the yard once the canal runs, carriers
  * hauling adobes from the yard up to the Luna's working tiers while the fill rises, townspeople between the
@@ -230,6 +246,17 @@ export const MOCHE_CREWS = {
       renovation: 6,
       late: 3,
     } as Record<string, number>,
+  },
+  celebrants: {
+    // The community gathered before the repainted friezes: a loose crowd on the plaza floor, facing the Luna.
+    route: [
+      { x: 158, z: 92 },
+      { x: 166, z: 92 },
+    ].map(mocheTransectPoint),
+    stations: PLAZA_CROWD.map(([dx, dz]) => ({ ...at(MOCHE_CITY_ANCHOR_256, dx, dz), yaw: HALF_PI })).map(
+      mocheTransectPoint,
+    ),
+    phases: { renovation: PLAZA_CROWD.length } as Record<string, number>,
   },
   procession: {
     // Up the avenue from the south, round the old temple's south flank to the new temple's ramp (east).

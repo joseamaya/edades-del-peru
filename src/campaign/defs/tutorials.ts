@@ -307,7 +307,7 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
       {
         id: 'sol',
-        text: 'La Huaca del Sol tiene su propia obra: selecciónala y pulsa «Iniciar construcción». Para coronarla, la ciudad tiene que estar llena, contenta y con la ruta en paz.',
+        text: 'La Huaca del Sol tiene su propia obra: selecciona su emplazamiento y pulsa «Iniciar construcción». Para coronarla con «Ampliar la cima», la ciudad tiene que estar llena, contenta y con la ruta en paz.',
         gateObjective: 'a3_familias',
         check: { type: 'objectiveCompleted', objectiveId: 'a3_sol_cumbre' },
       },

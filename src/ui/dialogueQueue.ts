@@ -34,8 +34,15 @@ export class DialogueQueue {
     return Math.max(0, this.lines.length - 1);
   }
 
-  push(line: DialogueLine): void {
+  /** An `urgent` line (a quake, a raid) takes the screen at once: whatever was being told is old news. */
+  push(line: DialogueLine, urgent = false): void {
     if (this.lines.some((other) => other.text === line.text && other.name === line.name)) return;
+    if (urgent) {
+      this.lines = [line];
+      this.fresh = 1;
+      this.start();
+      return;
+    }
     this.lines.push(line);
     this.fresh++;
     if (this.lines.length === 1) this.start();
@@ -45,6 +52,13 @@ export class DialogueQueue {
   /** Drop the line on screen and move to the next one. */
   next(): void {
     this.lines.shift();
+    this.start();
+  }
+
+  /** The match is over: only its last line is still worth reading. */
+  keepLast(): void {
+    if (this.lines.length < 2) return;
+    this.lines.splice(0, this.lines.length - 1);
     this.start();
   }
 

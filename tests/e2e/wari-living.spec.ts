@@ -177,3 +177,54 @@ test('the families the drought drives out carry their bundles', async ({ page })
     .toEqual([true, true]);
   expect(errors).toEqual([]);
 });
+
+test('the works of the capital are seen: the old temple comes down and the chambers stand', async ({ page }) => {
+  const errors = await boot(page, '&fog=0&noloop=1');
+  const city = (js: string) =>
+    page.evaluate((js) => {
+      const g = (window as unknown as { game: any }).game;
+      return new Function('g', js)(g);
+    }, js);
+  await page.waitForFunction(() => (window as unknown as { game: any }).game.workCity?.models?.size > 0, null, {
+    timeout: 30_000,
+  });
+  const standing = (asset: string) =>
+    `return g.workCity.placements.some((p) => p.asset === '${asset}' && g.workCity.stands(p))`;
+  const falling = await city(`
+    g.loop.stop();
+    const c = g.workCity;
+    c.setRising('patio_works', 0);
+    const top = c.rising.fall.plane.constant;
+    c.setRising('patio_works', 0.4);
+    return { top, low: c.rising.fall.plane.constant };
+  `);
+  expect(falling.low).toBeLessThan(falling.top - 0.3);
+  await city("g.setSitePhase('patio_works')");
+  expect(await city(standing('sunken_temple'))).toBe(false);
+  // The chambers belong to the player's own work: they stand once it is done.
+  expect(await city(standing('chambers'))).toBe(false);
+  await city("g.siteBuilds.add('wari_cheqo_wasi'); g.syncSiteBuilds(); g.setSitePhase('patio_groups')");
+  expect(await city(standing('chambers'))).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test('the tracker leads with a main goal, never with a bonus one', async ({ page }) => {
+  const errors = await boot(page, '&fog=0&noloop=1');
+  const lead = await page.evaluate(() => {
+    const g = (window as unknown as { game: any }).game;
+    g.loop.stop();
+    const m = g.mission;
+    for (const o of m.def.objectives) m.objState.set(o.id, 'pendiente');
+    const bonus = m.def.objectives.find((o: any) => o.optional && o.pos && o.kind === 'hold');
+    const main = m.def.objectives.find((o: any) => !o.optional && o.kind === 'city');
+    m.objState.set(bonus.id, 'activo');
+    m.objState.set(main.id, 'activo');
+    g.hud.refreshObjectives();
+    const goal = (title: string) => title.replace(/^Acto [IVX]+ · /, '').split(':')[0];
+    const row = document.querySelector('#ed-objectives .obj.focused .ttl')?.textContent ?? '';
+    return { row, main: goal(main.title), bonus: goal(bonus.title) };
+  });
+  expect(lead.row).toContain(lead.main);
+  expect(lead.row).not.toContain(lead.bonus);
+  expect(errors).toEqual([]);
+});

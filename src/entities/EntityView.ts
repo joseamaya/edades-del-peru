@@ -10,6 +10,9 @@ import { blobShadowPool, type BlobShadowPool } from '../rendering/BlobShadows';
 const HEALTH_BAR_LIFT = 1.2;
 const _tmpQuat = new THREE.Quaternion();
 
+/** Height of a building's selection ring over the ground it follows (m). */
+const RING_CLEARANCE = 0.12;
+
 /** Shared visual view: model + selection ring + health bar. */
 export class EntityView {
   group: THREE.Group;
@@ -131,16 +134,43 @@ export class EntityView {
     this.ring.visible = show;
   }
 
-  /** Selection ring with the player color. */
-  showSelectionColor(show: boolean, color: THREE.Color, altitude = 0.06): void {
+  /**
+   * Lay the selection ring on the ground, vertex by vertex: a building's ring is wide enough for a slope to
+   * swallow half of a flat one.
+   */
+  private drapeRing(ring: THREE.Mesh, heightAt: (x: number, z: number) => number): void {
+    ring.updateWorldMatrix(true, false);
+    const position = ring.geometry.getAttribute('position');
+    const p = new THREE.Vector3();
+    for (let i = 0; i < position.count; i++) {
+      ring.localToWorld(p.fromBufferAttribute(position, i));
+      // The ring lies flat: its local z is the world's up.
+      position.setZ(i, position.getZ(i) + heightAt(p.x, p.z) + RING_CLEARANCE - p.y);
+    }
+    position.needsUpdate = true;
+    ring.geometry.computeBoundingSphere();
+  }
+
+  /** Selection ring with the player color; with `heightAt` it follows the relief (buildings, which never move). */
+  showSelectionColor(
+    show: boolean,
+    color: THREE.Color,
+    altitude = 0.06,
+    heightAt?: (x: number, z: number) => number,
+  ): void {
+    if (!show && !this.ring) return;
     if (!this.ring) {
       this.ring = new THREE.Mesh(
-        new THREE.RingGeometry(this.radius * 0.84, this.radius * 1.14, 48),
+        heightAt
+          ? new THREE.RingGeometry(this.radius, this.radius * 1.07, 96)
+          : new THREE.RingGeometry(this.radius * 0.84, this.radius * 1.14, 48),
         new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false }),
       );
       this.ring.rotation.x = -Math.PI / 2;
       this.ring.renderOrder = 3;
       this.group.add(this.ring);
+      this.ring.position.y = altitude;
+      if (heightAt) this.drapeRing(this.ring, heightAt);
     }
     this.ring.position.y = altitude;
     (this.ring.material as THREE.MeshBasicMaterial).color.copy(color);
