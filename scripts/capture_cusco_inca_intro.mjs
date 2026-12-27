@@ -24,20 +24,20 @@ const SHOTS = [
   {
     id: 'guerra',
     center: [86, 40],
-    phase: 'qollqas',
+    phase: 'camp',
     // From the north-east, so the frame looks into the valley and not off the map's edge.
     eye: [24, 12, -14],
     look: [-6, 1, 10],
     fov: 50,
     time: 0.58,
-    stage: [{ kind: 'worker', owner: 0, from: [74, 52], to: [80, 52], count: 4, rows: 1, face: [86, 40] }],
+    stage: [{ kind: 'soldier', owner: 0, from: [70, 52], to: [82, 52], count: 10, rows: 2, face: [86, 40] }],
   },
   // Act II: the first day on Huanacu-pampa; the two Inca hosts face each other and the ichu burns behind
   // Atahualpa's line (Sarmiento, ch. LXIV).
   {
     id: 'quipaipan',
     center: [178, 242],
-    phase: 'qollqas',
+    phase: 'camp',
     // From the south, across the gap between the two lines: Atahualpa's on the left, Huáscar's on the right.
     eye: [4, 14, 46],
     look: [4, 0, -4],
@@ -51,12 +51,28 @@ const SHOTS = [
       { kind: 'soldier', owner: 1, from: [202, 230], to: [202, 254], count: 12, rows: 2, face: [150, 242] },
     ],
   },
-  // Act III: the ravine; Huáscar's squadron below the litter, Chalcuchímac's and Quizquiz's men on both
+  // Act III: the night in the ravine, the army round the two lumps of fat (Santa Cruz Pachacuti).
+  {
+    id: 'noche',
+    center: [58, 244],
+    phase: 'camp',
+    eye: [-13, 6, 11],
+    look: [2, 1, -1],
+    fov: 50,
+    time: 0.275,
+    fires: true,
+    stage: [
+      { kind: 'soldier', owner: 0, from: [50, 236], to: [66, 236], count: 10, rows: 1, face: [58, 244] },
+      { kind: 'inca_slinger', owner: 0, from: [66, 240], to: [66, 252], count: 7, rows: 1, face: [58, 244] },
+      { kind: 'inca_warrior', owner: 0, from: [54, 251], to: [62, 251], count: 4, rows: 1, face: [58, 244] },
+    ],
+  },
+  // Act IV: the ravine; Huáscar's squadron below the litter, Chalcuchímac's and Quizquiz's men on both
   // flanks (Sarmiento, ch. LXV).
   {
     id: 'captura',
     center: [84, 245],
-    phase: 'qollqas',
+    phase: 'camp',
     eye: [-30, 18, 14],
     look: [6, 0, 0],
     fov: 50,
@@ -68,7 +84,7 @@ const SHOTS = [
       { kind: 'inca_slinger', owner: 0, from: [66, 266], to: [80, 266], count: 6, rows: 1, face: [84, 245] },
     ],
   },
-  // Act IV: the houses of Quiuipay repaired, half a league from Cusco, the city beyond.
+  // Act V: the houses of Quiuipay, half a league from Cusco, the city beyond.
   {
     id: 'quiuipay',
     center: [178, 108],

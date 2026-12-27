@@ -675,6 +675,8 @@ export type TriggerEffect =
        * attack again. For missions with the enemy AI's attacks off, where nobody else would order it.
        */
       press?: boolean;
+      /** No warning on screen: a column that slips in, people who come in peace. */
+      quiet?: boolean;
     }
   | {
       type: 'reinforce';
@@ -897,6 +899,19 @@ export interface MissionCover {
   until: string;
 }
 
+/**
+ * Ground the player's men watch from the heights: seen through the fog, beyond their own sight, while one of them
+ * stands within `from` metres of it.
+ */
+export interface MissionLookout {
+  pos: MissionPoint;
+  radius: number;
+  from: number;
+  /** Watched from this goal's completion to the other's. */
+  opens: string;
+  closes: string;
+}
+
 export interface MissionUnitTraining {
   unit: UnitKind;
   building: BuildingKind;
@@ -977,6 +992,7 @@ export interface MissionDef {
   /** Fires that light when their objective completes (Cusco 1536, Vilcabamba). */
   fires?: MissionFire[];
   covers?: MissionCover[];
+  lookouts?: MissionLookout[];
   /** Characters no one may kill, by tag: a lord on his litter, a captain history takes prisoner. */
   fates?: Readonly<Record<string, UnitFate>>;
   /** Scenario-level map profile tweaks (terrain, climate, vegetation, resources). */

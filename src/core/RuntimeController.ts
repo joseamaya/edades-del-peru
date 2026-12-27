@@ -1012,6 +1012,7 @@ export class RuntimeController {
       if (b.owner !== 0 || b.dead) continue;
       this.game.fow.reveal(b.pos.x, b.pos.z, b.stats.los + 2);
     }
+    for (const w of this.game.mission?.watched() ?? []) this.game.fow.reveal(w.x, w.z, w.radius);
     this.game.discoveries?.update(dt, this.game.fow, fogOn, this.game.isCinematicActive(), (site: DiscoverySite) => {
       this.game.hud?.showDiscovery(site.name, site.x, site.z);
     });

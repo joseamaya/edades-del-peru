@@ -28,6 +28,10 @@ const HERO_MIGHT: Readonly<Record<string, HeroMight>> = {
   tupac_yupanqui: { hp: 10, attack: 2 },
   cuismancu: { hp: 4, attack: 1.5 },
   chuquimancu: { hp: 4, attack: 1.5 },
+  // La Guerra Civil (Sarmiento, ch. LXV): Chalcuchímac pulls Huáscar from his litter with his own hands and Quizquiz
+  // closes the ravine. The mission sends both into the thick of it.
+  chalcuchimac: { hp: 6, attack: 1.8 },
+  quizquiz: { hp: 6, attack: 1.8 },
 };
 
 export function heroMight(tag: string | null | undefined): HeroMight | undefined {

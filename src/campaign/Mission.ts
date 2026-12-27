@@ -40,7 +40,7 @@ const FIRE_TICK = 0.12;
 const COVER_TICK = 0.2;
 const BURN_TICK = 0.25;
 /** Tongues of flame each bite lights along the front. */
-const BURN_TONGUES = 14;
+const BURN_TONGUES = 22;
 /** The two effects that put men on the board. */
 type WaveEffect = Extract<TriggerEffect, { type: 'wave' | 'reinforce' }>;
 
@@ -515,6 +515,18 @@ export class Mission {
       const place = quiet && open.find((c) => distance2D(u.pos.x, u.pos.z, c.x, c.z) <= c.radius);
       u.hidden = !!place && this.game.enemiesNear(u.pos.x, u.pos.z, place.spot, 0).length === 0;
     }
+  }
+
+  /** The ground watched from the heights now (`MissionDef.lookouts`), for the fog of war. */
+  watched(): { x: number; z: number; radius: number }[] {
+    return (this.def.lookouts ?? []).flatMap((l) => {
+      if (this.objState.get(l.opens) !== 'completed' || this.objState.get(l.closes) === 'completed') return [];
+      const at = this.resolvePoint(l.pos);
+      const manned = [...this.game.units.values()].some(
+        (u) => u.owner === 0 && !u.dead && distance2D(u.pos.x, u.pos.z, at.x, at.z) <= l.from,
+      );
+      return manned ? [{ x: at.x, z: at.z, radius: l.radius }] : [];
+    });
   }
 
   private burnTimer = 0;
@@ -1254,8 +1266,13 @@ export class Mission {
       } else {
         this.spawnScattered(fx, origin, position);
       }
-      // only waves heading to the player base announce the danger
-      if (fx.type === 'wave' && (fx.objective === undefined || fx.objective === 'base')) {
+      // Only an enemy wave that comes for the player announces the danger, unless it is meant to go unnoticed.
+      if (
+        fx.type === 'wave' &&
+        fx.owner === 1 &&
+        !fx.quiet &&
+        (fx.objective === undefined || fx.objective === 'base')
+      ) {
         this.game.hud.showToast('⚠ ¡Oleada enemiga en camino!', 'warning');
       }
       return;

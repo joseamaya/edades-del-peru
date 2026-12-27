@@ -172,6 +172,7 @@ function play(plan: Plan) {
   /** Who fell before the day opened, and whether Huáscar ever died. */
   let tomayBeforeBattle = false;
   let huascarDied = false;
+  let litterWaits = true;
   let next = 0;
   for (let t = 0; t < 2400 && !m.ended; t += DT) {
     if (g.getPaused()) g.togglePause();
@@ -179,12 +180,13 @@ function play(plan: Plan) {
     huascarDied ||= [...g.units.values()].some((u) => u.tag === 'huascar' && u.dead);
     if (t >= next) {
       next = t + 1;
+      if (state('a4_paso') === 'activo') litterWaits &&= by('huascar')!.pos.x > QUIPAIPAN_FORD.x + 20;
       if (state('a2_dia') === 'pendiente') tomayBeforeBattle = m.toSave().fired.includes('t_risa');
 
       think();
     }
   }
-  return { g, m, state, left: army().length, seconds: m.toSave().timer, tomayBeforeBattle, huascarDied };
+  return { g, m, state, left: army().length, seconds: m.toSave().timer, tomayBeforeBattle, huascarDied, litterWaits };
 }
 
 const mission = MISSIONS.find((m) => m.id === 'm6b_guerra_civil')!;
@@ -236,6 +238,8 @@ describe('La Guerra Civil: the script', () => {
     expect(new Set(crests.map((c) => `${c.from}>${c.until}`))).toEqual(
       new Set(['a3_presagio>a4_ahora', 'a4_avanzada>a4_cerrar']),
     );
+    // Whoever waits up there sees the ground he has to judge.
+    for (const l of mission.lookouts!) expect([l.opens, l.closes]).toEqual(['a3_presagio', 'a4_huascar']);
     expect(trigger('t_fuego').effects).toContainEqual({ type: 'environment', event: 'grass_fire' });
   });
 });
@@ -246,6 +250,7 @@ describe('La Guerra Civil: played', { timeout: 120_000 }, () => {
     expect(r.m.won).toBe(true);
     expect(r.tomayBeforeBattle).toBe(true);
     expect(r.huascarDied).toBe(false);
+    expect(r.litterWaits, 'the vanguard does not shove the litter into the ravine').toBe(true);
     for (const id of ['a1_rescate', 'a4_sigilo', 'a4_cerca']) expect(r.state(id), id).toBe('completed');
     for (const id of ['a1_formar', 'a3_descanso']) expect(r.state(id), id).toBe('failed');
     expect(r.left).toBeGreaterThan(25);

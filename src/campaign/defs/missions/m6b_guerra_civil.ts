@@ -44,6 +44,8 @@ const norm = (p: Point) => ({ x: p.x / QUIPAIPAN_MAP_SIZE, z: p.z / QUIPAIPAN_MA
 const QUIUIPAY = at(QUIPAIPAN_QUIUIPAY_GATE);
 /** The east bank in front of the ford, where Huáscar's men come down to cross. */
 const EAST_OF_FORD = at(QUIPAIPAN_FORD, 32, 4);
+/** Where Huáscar's litter waits for the dawn: off the way of his vanguard, which would shove it along. */
+const NIGHT_LITTER = at(QUIPAIPAN_FORD, 46, -20);
 /** The closed end of the ravine, under the western range. */
 const RAVINE_END = at(QUIPAIPAN_RAVINE, -20, 0);
 /** The mouth of the ravine, by the ford: the only way out for a litter. */
@@ -152,6 +154,7 @@ const DAWN: TriggerEffect[] = [
     kicker: 'Acto IV · La quebrada',
     title: 'La emboscada',
     speaker: 'Crónica',
+    image: 'media/cusco-inca/intro-captura.webp',
     text: 'Huáscar cree rotos a los de Atahualpa y manda a Tupac Atao a reconocer la quebrada. Entra en silencio. Deja que llegue hasta el fondo.',
   },
   {
@@ -163,6 +166,7 @@ const DAWN: TriggerEffect[] = [
     pos: RAVINE_END,
     target: RAVINE_END,
     radius: 5,
+    quiet: true,
   },
   {
     type: 'wave',
@@ -173,6 +177,7 @@ const DAWN: TriggerEffect[] = [
     pos: at(QUIPAIPAN_RAVINE),
     target: at(QUIPAIPAN_RAVINE),
     radius: 5,
+    quiet: true,
   },
   { type: 'explore', pos: at(QUIPAIPAN_FORD), radius: 26 },
 ];
@@ -189,6 +194,7 @@ const huascarEnters = (squadron: ReturnType<typeof host>): TriggerEffect[] => [
     pos: at(QUIPAIPAN_RAVINE, 4),
     target: at(QUIPAIPAN_RAVINE, 4),
     radius: 6,
+    quiet: true,
   },
   { type: 'withdraw', owner: 1, entityTag: 'huascar', pos: at(QUIPAIPAN_RAVINE, 6), pace: LITTER_PACE },
 ];
@@ -211,6 +217,7 @@ const ayllu = (tag: string, dx: number): TriggerEffect => ({
   pos: at(QUIPAIPAN_QUIUIPAY_GATE, dx, 7),
   target: at(QUIPAIPAN_QUIUIPAY_GATE, dx, 7),
   radius: 3,
+  quiet: true,
 });
 
 export const m6bGuerraCivil: MissionDef = {
@@ -398,7 +405,12 @@ export const m6bGuerraCivil: MissionDef = {
       { pos, radius: 14, spot: 6, from: 'a4_avanzada', until: 'a4_cerrar' },
     ]),
     // Whoever walks round the litter passes for its escort.
-    { tag: 'chalcuchimac', radius: 16, spot: 8, from: 'a4_huascar', until: 'a4_cortina' },
+    { tag: 'chalcuchimac', radius: 24, spot: 8, from: 'a4_huascar', until: 'a4_cortina' },
+  ],
+  // From the crests the bottom of the ravine and the ford are in plain view: the words are given by eye.
+  lookouts: [
+    { pos: at(QUIPAIPAN_RAVINE), radius: 26, from: 45, opens: 'a3_presagio', closes: 'a4_huascar' },
+    { pos: at(QUIPAIPAN_FORD, -8), radius: 28, from: 60, opens: 'a3_presagio', closes: 'a4_huascar' },
   ],
   // Two lumps of fat burn in the night, one for each Inca (Santa Cruz Pachacuti): Huáscar's flares and dies first.
   fires: [
@@ -972,7 +984,7 @@ export const m6bGuerraCivil: MissionDef = {
           kicker: 'Acto III · La noche',
           title: 'Al otro lado del Cotabamba',
           pause: true,
-          image: 'media/cusco-inca/intro-captura.webp',
+          image: 'media/cusco-inca/intro-noche.webp',
           text: 'El primer día es de Huáscar, que no cruza el río. En la quebrada, los generales queman dos trozos de sebo, uno por cada Inca, y miran cuál se apaga antes.',
         },
         { type: 'withdraw', owner: 1, entityTag: 'cusco_dia', pos: at(QUIPAIPAN_HUASCAR), disband: true },
@@ -980,8 +992,8 @@ export const m6bGuerraCivil: MissionDef = {
         { type: 'withdraw', owner: 1, entityTag: 'collas', pos: at(QUIPAIPAN_HUASCAR), disband: true },
         { type: 'withdraw', owner: 1, entityTag: 'exploradores', pos: at(QUIPAIPAN_HUASCAR), disband: true },
         { type: 'withdraw', owner: 1, entityTag: 'arampa_yupanqui', pos: at(QUIPAIPAN_HUASCAR), disband: true },
-        // The litter spends the night on the bank of the ford, out of sight.
-        { type: 'withdraw', owner: 1, entityTag: 'huascar', pos: at(QUIPAIPAN_FORD, 40, 4), pace: LITTER_PACE },
+        // The litter spends the night near the ford, out of sight and clear of the column that marches at dawn.
+        { type: 'withdraw', owner: 1, entityTag: 'huascar', pos: NIGHT_LITTER, pace: LITTER_PACE },
         environment('nightfall'),
         objective('a3_presagio', 'activate'),
         objective('a3_brasa', 'activate'),

@@ -59,6 +59,7 @@ describe('men in ambush', () => {
         { id: 'oculta', kind: 'signal', title: 'Oculta', call: { label: 'Oculta' } },
         { id: 'ahora', kind: 'signal', title: 'Ahora', call: { label: '¡Ahora!' } },
       ],
+      lookouts: [{ pos: { dx: 170, dz: 90 }, radius: 12, from: 30, opens: 'oculta', closes: 'ahora' }],
       covers: [{ pos: { dx: 150, dz: 90 }, radius: 14, spot: 5, from: 'oculta', until: 'ahora' }],
     });
     const mine = game.spawnScriptedUnit(UnitKind.SOLDIER, 0, 150, 90);
@@ -83,6 +84,18 @@ describe('men in ambush', () => {
     mission.signal('ahora');
     tick();
     expect(seen()).toBe(true);
+  });
+
+  it('watch the ground below while somebody is up there, until the word', () => {
+    const { mission, mine } = setup();
+    expect(mission.watched()).toEqual([]);
+    mission.signal('oculta');
+    expect(mission.watched()).toEqual([{ x: 170, z: 90, radius: 12 }]);
+    mine.pos.x = 80;
+    expect(mission.watched()).toEqual([]);
+    mine.pos.x = 150;
+    mission.signal('ahora');
+    expect(mission.watched()).toEqual([]);
   });
 
   it('are found by an enemy who walks into them, and give themselves away when sent to attack', () => {

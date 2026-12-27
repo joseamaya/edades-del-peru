@@ -1117,54 +1117,43 @@ test('saves and loads m6 while the lord of Chimu bows before the prince', async 
   expect(after).toEqual(before);
 });
 
-test('saves and loads m6b while the houses of Quiuipay are repaired', async ({ page }) => {
+test('saves and loads m6b in the middle of the ambush', async ({ page }) => {
   await page.goto('/?mission=m6b_guerra_civil&seed=777&fog=0&low=1&intro=0');
   await startMission(page);
-  await page.waitForFunction(
-    () => {
-      const g = (window as unknown as { game?: any }).game;
-      return !!g?.mission && g.units.size > 0;
-    },
-    null,
-    { timeout: 20_000 },
-  );
+  const ready = () => {
+    const g = (window as unknown as { game?: any }).game;
+    return !!g?.mission && g.units.size > 0;
+  };
+  await page.waitForFunction(ready, null, { timeout: 20_000 });
   const snapshot = () => {
     const g = (window as unknown as { game: any }).game;
+    const units = [...g.units.values()] as any[];
     return {
-      phase: g.sitePhase as string,
-      teams: g.players.map((p: any) => p.team),
-      huascar: g.mission.getObjectiveState('a3_huascar'),
-      casas: g.mission.getObjectiveState('a4_quiuipay'),
-      deposito: g.mission.getObjectiveState('a4_deposito'),
-      piedra: g.mission.getObjectiveState('a4_piedra'),
-      tutorialStep: g.tutorial?.toSave().stepId ?? null,
+      ahora: g.mission.getObjectiveState('a4_ahora'),
+      descanso: g.mission.getObjectiveState('a3_descanso'),
+      hidden: units.filter((u) => u.hidden && !u.dead).length,
+      column: units.filter((u) => u.tag === 'avanzada' && !u.dead).length,
+      captain: units.find((u) => u.tag === 'tupac_atao')?.fate,
+      buttons: [...document.querySelectorAll<HTMLElement>('#ed-signals [data-signal]')].map((b) => b.dataset.signal),
     };
   };
   const before = await page.evaluate((snap) => {
     const g = (window as unknown as { game: any }).game;
     g.loop.stop();
     if (g.getPaused()) g.togglePause();
-    // Acts I–III (the road, Huanacu-pampa, the ravine) are played in campaign-playtest: mark them done so the
-    // save lands in Act IV, with Huáscar taken and his army stood down.
-    for (const id of [
-      'a1_maiz',
-      'a1_quipus',
-      'a1_qollqas',
-      'a1_camino',
-      'a1_vado',
-      'a1_cruce',
-      'a2_linea',
-      'a2_tomay',
-      'a2_humo',
-      'a2_retirada',
-      'a3_flanco_n',
-      'a3_flanco_s',
-      'a3_emboscada',
-      'a3_huascar',
-      'a3_engano',
-      'a3_puente',
-    ])
-      g.mission.objState.set(id, 'completed');
+    // Acts I to III are played in campaign-playtest: the save lands at dawn, with the men on the crests.
+    for (const o of g.mission.def.objectives)
+      if (/^a[12]_/.test(o.id) || o.id === 'a3_presagio' || o.id === 'a3_brasa')
+        g.mission.objState.set(o.id, 'completed');
+    for (const id of ['a1_formar', 'a3_descanso']) g.mission.objState.set(id, 'failed');
+    for (const t of g.mission.def.triggers)
+      if (t.condition.type === 'objective' && /^a[12]_|^a3_(presagio|brasa|descanso)/.test(t.condition.objectiveId))
+        g.mission.fired.add(t.id);
+    const crest = g.resolveMissionPoint(g.mission.def.objectives.find((o: any) => o.id === 'a3_flanco_n').pos);
+    let n = 0;
+    for (const u of g.units.values())
+      if (u.owner === 0 && u.kind !== 'scout')
+        u.setPosition?.(crest.x - 4 + (n % 8), crest.z - 3 + Math.floor(n++ / 8));
     const dt = 1 / 60;
     let t = 0;
     const run = (seconds: number) => {
@@ -1174,27 +1163,21 @@ test('saves and loads m6b while the houses of Quiuipay are repaired', async ({ p
         t += dt;
       }
     };
-    run(2);
-    g.mission.objState.set('a4_quiuipay', 'completed');
-    run(3);
+    run(1);
+    g.mission.objState.set('a3_espias', 'completed');
+    g.mission.objState.set('a3_vela', 'completed');
+    run(4);
     g.saveMatch();
     return new Function(`return (${snap})()`)();
   }, snapshot.toString());
-  expect(before.phase).toBe('quiuipay_works');
-  expect(before.casas).toBe('completed');
-  expect(before.deposito).toBe('activo');
-  expect(before.piedra).toBe('pendiente');
-  expect(before.teams[1], 'Huáscar is taken: his army stood down').toBe(before.teams[0]);
+  expect(before.ahora).toBe('activo');
+  expect(before.column).toBeGreaterThan(8);
+  expect(before.captain).toBe('captive');
+  expect(before.buttons).toEqual(['a4_ahora']);
 
   await page.goto('/?load=1');
-  await page.waitForFunction(
-    () => {
-      const g = (window as unknown as { game?: any }).game;
-      return !!g?.mission && g.units.size > 0;
-    },
-    null,
-    { timeout: 45_000 },
-  );
+  await page.waitForFunction(ready, null, { timeout: 45_000 });
+  await page.waitForSelector('#ed-signals [data-signal="a4_ahora"]', { timeout: 15_000 });
   const after = await page.evaluate((snap) => {
     const g = (window as unknown as { game: any }).game;
     g.loop.stop();
