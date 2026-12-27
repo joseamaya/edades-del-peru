@@ -1,4 +1,4 @@
-import { test, expect, type BrowserContext } from '@playwright/test';
+import { test, expect } from '@playwright/test';
 import { CITY_SKIRTS } from '../../src/model/defs/citySkirts';
 import { tutorialForMission } from '../../src/campaign/defs/tutorials';
 
@@ -344,9 +344,27 @@ test('chapter IV tutorials open with their first step', async ({ page }) => {
   }
 });
 
-async function expectCampaignLayout(context: BrowserContext, ids: string[]): Promise<void> {
-  for (const id of ids) {
-    const page = await context.newPage();
+// One test per mission: several in one test overran its budget on a slow CI runner.
+for (const id of [
+  'm_tambotoco',
+  'm5_yahuar_pampa',
+  'm6_chimu_inca',
+  'm6b_guerra_civil',
+  'm_lima',
+  'm_cusco_1536',
+  'm_vilcabamba',
+  'm7_tupac_amaru',
+  'm_junta_cusco',
+  'm_lima_1821',
+  'm8_independencia',
+  'm_real_felipe',
+  'm9_guerra_pacifico',
+  'm_tarapaca',
+  'm_miraflores',
+  'm_brena',
+]) {
+  test(`the ${id} briefing and tutorial fit 1600x900`, async ({ page }) => {
+    test.setTimeout(180_000);
     await page.setViewportSize({ width: 1600, height: 900 });
     await page.goto(`/?mission=${id}&seed=777&fog=0&low=1&intro=0`);
     const briefing = page.locator('.ed-briefing');
@@ -363,8 +381,7 @@ async function expectCampaignLayout(context: BrowserContext, ids: string[]): Pro
     await expect(tutorial).toBeVisible({ timeout: 60_000 });
     // An act card opening early (Arica's Act I) hides the objectives until it is dismissed. Step the
     // opening's first seconds in the simulation (dismissing any card) rather than waiting for them in real
-    // time: CI's software WebGL renders a few frames a second, and twelve missions waiting 8 s of mission
-    // clock each overran the tests' budget.
+    // time: CI's software WebGL renders a few frames a second.
     await expect
       .poll(
         () =>
@@ -390,40 +407,8 @@ async function expectCampaignLayout(context: BrowserContext, ids: string[]): Pro
     expect(tutorialBox!.y + tutorialBox!.height).toBeLessThanOrEqual(900);
     expect(objectivesBox!.x + objectivesBox!.width).toBeLessThanOrEqual(1600);
     expect(objectivesBox!.y + objectivesBox!.height).toBeLessThanOrEqual(900);
-    await page.close();
-  }
+  });
 }
-
-test('later campaign briefing and tutorial fit 1600x900 (m5-m6b)', async ({ context }) => {
-  test.setTimeout(360_000);
-  await expectCampaignLayout(context, ['m_tambotoco', 'm5_yahuar_pampa', 'm6_chimu_inca', 'm6b_guerra_civil']);
-});
-
-// Twelve missions in one test does not fit a 360 s budget on CI software WebGL (~30 s each). Split in
-// two so each half fits and the shards can run them in parallel.
-test('later campaign briefing and tutorial fit 1600x900 (m7-m9a)', async ({ context }) => {
-  test.setTimeout(360_000);
-  await expectCampaignLayout(context, [
-    'm_lima',
-    'm_cusco_1536',
-    'm_vilcabamba',
-    'm7_tupac_amaru',
-    'm_junta_cusco',
-    'm_lima_1821',
-  ]);
-});
-
-test('later campaign briefing and tutorial fit 1600x900 (m7-m9b)', async ({ context }) => {
-  test.setTimeout(360_000);
-  await expectCampaignLayout(context, [
-    'm8_independencia',
-    'm_real_felipe',
-    'm9_guerra_pacifico',
-    'm_tarapaca',
-    'm_miraflores',
-    'm_brena',
-  ]);
-});
 
 test('later campaign briefings show their draft intro art with art=all', async ({ page }) => {
   test.setTimeout(120_000);
