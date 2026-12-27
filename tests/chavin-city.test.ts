@@ -102,6 +102,8 @@ describe('Chavín, the living city', () => {
     run(DEF.visitors!.stay + 1);
     expect(city.visitors()!.phase).toBe('coming');
     expect(city.visitors()!.left, 'a known centre is visited sooner').toBeLessThan(first);
+    // The word is out: after a feast the next group is at the door in half the wait.
+    expect(city.visitors()!.left).toBeLessThanOrEqual(DEF.visitors!.soon!);
   });
 
   it('leaves more with a place for the exchange', () => {
@@ -116,6 +118,7 @@ describe('Chavín, the living city', () => {
     run(DEF.visitors!.every + DEF.visitors!.patience + 5);
     expect(city.groupsHosted()).toBe(0);
     expect(city.visitors()!.renown).toBe(35);
+    expect(city.visitors()!.left, 'nobody hurries to a centre that fed no one').toBeGreaterThan(DEF.visitors!.soon!);
     expect(toasts.some((text) => text.includes('sin ser recibidos'))).toBe(true);
   });
 

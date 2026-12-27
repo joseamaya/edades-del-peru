@@ -147,6 +147,29 @@ describe('Wari, the city and its provincial centres', () => {
     expect(city.provinces!.states().map((s) => s.coming)).toEqual([1, 1]);
   });
 
+  it('is asked for different work by each centre while the drought lasts', () => {
+    const { game, city, caravan, run } = world(
+      ['sur', 'norte'],
+      [
+        ['tunicas', 8],
+        ['vasijas', 10],
+      ],
+    );
+    game.environment.drought = 1;
+    caravan();
+    caravan();
+    run(1);
+    const asked = Object.fromEntries(city.provinces!.states().map((s) => [s.def.id, s.asks]));
+    expect(asked).toEqual({ sur: { vasijas: 2 }, norte: { tunicas: 2 } });
+    expect(city.provinces!.states().map((s) => s.coming)).toEqual([1, 1]);
+    expect([city.stockOf('tunicas'), city.stockOf('vasijas')], 'one load of each').toEqual([6, 8]);
+    // With one workshop idle only the centre that asks for its goods waits.
+    const short = world(['sur', 'norte'], [['vasijas', 10]]);
+    short.game.environment.drought = 1;
+    short.run(1);
+    expect(short.city.provinces!.states().map((s) => s.short)).toEqual([null, 'tunicas']);
+  });
+
   it('cools the bonds, faster in the drought and slower with the quipus', () => {
     const lost = (setup: (game: any) => void) => {
       const { game, city, run } = world(['sur'], []);

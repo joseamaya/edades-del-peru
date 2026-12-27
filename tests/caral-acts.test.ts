@@ -298,10 +298,18 @@ describe('Caral model mission', () => {
     for (const id of [21, 22])
       game.units.set(id, { id, tag: '', owner: 0, dead: false, kind: UnitKind.MERCHANT, pos: { x: 0, z: 0 } });
     game.players[0].resources = { food: 200, wood: 100, silver: 0, stone: 0 };
-    tick(21);
+    // Three barters, one group after another: the sierra's, the selva's and the north's.
+    tick(9);
     expect(mission.getObjectiveState('a3_feria')).toBe('completed');
+    tick(1);
+    expect(game.players[0].resources.food, 'and the oca came back').toBeGreaterThan(200);
+    expect(mission.getObjectiveState('a3_feria_selva'), 'the selva is still on the road').toBe('pendiente');
+    tick(35);
+    expect(mission.getObjectiveState('a3_feria_selva')).toBe('completed');
+    expect(mission.getObjectiveState('a3_prosperidad'), 'the north has not come yet').toBe('pendiente');
+    tick(36);
+    expect(mission.getObjectiveState('a3_feria_norte')).toBe('completed');
     expect(game.players[0].resources.wood, 'the cotton went to the fair').toBeLessThanOrEqual(60);
-    expect(game.players[0].resources.food, 'and the oca came back').toBeGreaterThan(200 - 60);
     // Three dwellings are rebuilt on their stone platform before the city's last years.
     for (let i = 0; i < 90 && mission.getObjectiveState('a3_conjuntos') !== 'completed'; i++) {
       game.players[0].resources = { food: 900, wood: 200, silver: 0, stone: 100 };

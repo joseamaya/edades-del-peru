@@ -75,9 +75,15 @@ function bondsAdvice(city: City, names: Record<string, string>): string | null {
 function bondsRow(city: City): string {
   const states = city.provinces?.states() ?? [];
   if (!states.length) return '';
-  const rows = states.map(({ def, bond, coming }) => {
+  const icon = (good: string) => city.def.workshops.find((w) => w.good === good)?.icon ?? '';
+  const rows = states.map(({ def, bond, coming, asks, pressing }) => {
+    const wants = pressing
+      ? ` ${Object.entries(asks)
+          .map(([good, n]) => `${icon(good)}${n}`)
+          .join(' ')}`
+      : '';
     const state = bond >= BOND_TIGHT ? 'ok' : bond >= WEAK_BOND ? 'tight' : 'bad';
-    return `<span class="need ${state}">${escapeHtml(def.name)}${coming ? ' 🦙' : ''} <b>${Math.round(bond)}</b></span>`;
+    return `<span class="need ${state}">${escapeHtml(def.name)}${wants}${coming ? ' 🦙' : ''} <b>${Math.round(bond)}</b></span>`;
   });
   return `<div class="row goods bonds" title="${t('city.bonds.tip')}">${rows.join('')}</div>`;
 }

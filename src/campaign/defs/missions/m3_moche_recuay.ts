@@ -152,6 +152,8 @@ const MOCHE_RAID_EVERY = 110;
 /** Seconds between the opening of the road and the first raid on it. */
 const MOCHE_FIRST_RAID = 25;
 const MOCHE_EVE_TIME = 75;
+/** Game seconds between the host's vanguard coming down and its main body: time to beat the first and close ranks. */
+const MOCHE_VANGUARD_LEAD = 60;
 const MOCHE_HOST_TAG = 'hueste_recuay';
 const MOCHE_RAID_TAG = 'partida_recuay';
 /** Ground the community knows from the start: its fields and river, both huacas, the clay and the lower road. */
@@ -936,13 +938,24 @@ export const m3MocheRecuay: MissionDef = {
       title: 'Acto IV · Prepara la defensa del puesto: una hueste baja de la sierra',
     },
     {
+      // Optional only so that a save written before the battle came in two blows can still be won.
+      id: 'a4_grueso',
+      kind: 'wait',
+      time: MOCHE_VANGUARD_LEAD,
+      optional: true,
+      hidden: true,
+      requires: 'a4_vispera',
+      countdown: 'always',
+      title: 'Acto IV · Rompe la avanzada recuay: el grueso de la hueste baja detrás',
+    },
+    {
       id: 'a4_batalla',
       kind: 'destroy',
       entityTag: MOCHE_HOST_TAG,
       // A host that breaks and runs is beaten: nobody has to be hunted down.
       routCounts: true,
       hidden: true,
-      requires: 'a4_vispera',
+      requires: 'a4_grueso',
       title: 'Acto IV · Vence a la hueste recuay: baja por la ruta de la sierra',
     },
     {
@@ -1516,14 +1529,41 @@ export const m3MocheRecuay: MissionDef = {
       ],
     },
     {
-      id: 't_batalla',
+      // The host comes in two blows: clubs and shields first, then the main body with the slingers. The slingers
+      // stay with the second on purpose: a post left without orders only answers a foe that comes close.
+      id: 't_avanzada',
       condition: { type: 'objective', objectiveId: 'a4_vispera', state: 'completed' },
+      unlessAny: ['a4_batalla'],
+      effects: [
+        {
+          type: 'wave',
+          owner: 1,
+          units: [{ kind: UnitKind.RECUAY_WARRIOR, count: 5, tag: MOCHE_HOST_TAG }],
+          formation: 'host',
+          spawn: objectiveAt(MOCHE_SIERRA),
+          pos: objectiveAt(MOCHE_PUESTO),
+          objective: 'position',
+          radius: mocheLength(6),
+        },
+        {
+          type: 'dialogue',
+          speaker: 'Guía de caravanas',
+          urgent: true,
+          duration: 8,
+          text: '¡Ya baja la avanzada, con porras y escudos! Rómpela en el puesto y cierra filas: el grueso viene detrás. (Los dos golpes son una escena del juego.)',
+        },
+        { type: 'objective', objectiveId: 'a4_grueso', state: 'activate', announce: true },
+      ],
+    },
+    {
+      id: 't_batalla',
+      condition: { type: 'objective', objectiveId: 'a4_grueso', state: 'completed' },
       effects: [
         {
           type: 'wave',
           owner: 1,
           units: [
-            { kind: UnitKind.RECUAY_WARRIOR, count: 9, tag: MOCHE_HOST_TAG },
+            { kind: UnitKind.RECUAY_WARRIOR, count: 4, tag: MOCHE_HOST_TAG },
             { kind: UnitKind.MUSKETEER, count: 3, tag: MOCHE_HOST_TAG },
           ],
           formation: 'host',
@@ -1535,7 +1575,8 @@ export const m3MocheRecuay: MissionDef = {
         {
           type: 'dialogue',
           speaker: 'Guía de caravanas',
-          text: '¡Ya bajan! Porras y escudos al frente, honderos detrás. Que no pasen del puesto.',
+          urgent: true,
+          text: '¡Llega el grueso, y trae honderos! Que tus guerreros vayan a por ellos: de lejos hacen más daño. Que no pasen del puesto.',
         },
         { type: 'objective', objectiveId: 'a4_batalla', state: 'activate', announce: true },
       ],
@@ -1543,7 +1584,7 @@ export const m3MocheRecuay: MissionDef = {
     {
       // The camp the player left standing sends its own men round by the dry quebrada.
       id: 't_batalla_quebrada',
-      condition: { type: 'objective', objectiveId: 'a4_vispera', state: 'completed' },
+      condition: { type: 'objective', objectiveId: 'a4_grueso', state: 'completed' },
       unlessAny: ['a3_paso_pelear'],
       effects: [
         {

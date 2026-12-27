@@ -610,9 +610,85 @@
           "name": "a3-feria",
           "act": "ACTO III · LA CIUDAD SAGRADA",
           "caption": "Feria interregional",
-          "seconds": 2.3,
+          "seconds": 1.1,
           "time": 0.68,
           "objectives": { "through": "a3_feria" },
+          "phases": [[0, "in_use"]],
+          "anchor": "objective",
+          "camera": {
+            "from": { "dist": 28, "height": 13, "azimuth": -20, "lookHeight": 1 },
+            "to": { "dist": 22, "height": 11, "azimuth": -10, "lookHeight": 1 }
+          },
+          "fov": 46,
+          "rows": [
+            { "kind": "merchant", "owner": 0, "count": 4, "anchor": "objective", "dx": -6, "dz": 6, "toDx": 4, "toDz": -3, "order": "move" },
+            { "kind": "worker", "owner": 0, "count": 4, "anchor": "objective", "dx": -10, "dz": 2, "toDx": 8, "toDz": 2, "order": "move" }
+          ]
+        },
+        {
+          "name": "a3-feria-llega-selva",
+          "act": "ACTO III · LA CIUDAD SAGRADA",
+          "caption": "Llegan los comerciantes de la selva",
+          "seconds": 0.8,
+          "time": 0.68,
+          "objectives": { "through": "a3_feria_llega_selva" },
+          "phases": [[0, "in_use"]],
+          "anchor": "objective",
+          "camera": {
+            "from": { "dist": 28, "height": 13, "azimuth": -20, "lookHeight": 1 },
+            "to": { "dist": 22, "height": 11, "azimuth": -10, "lookHeight": 1 }
+          },
+          "fov": 46,
+          "rows": [
+            { "kind": "merchant", "owner": 0, "count": 4, "anchor": "objective", "dx": -6, "dz": 6, "toDx": 4, "toDz": -3, "order": "move" },
+            { "kind": "worker", "owner": 0, "count": 4, "anchor": "objective", "dx": -10, "dz": 2, "toDx": 8, "toDz": 2, "order": "move" }
+          ]
+        },
+        {
+          "name": "a3-feria-selva",
+          "act": "ACTO III · LA CIUDAD SAGRADA",
+          "caption": "Plumas y caracoles de la selva",
+          "seconds": 0.8,
+          "time": 0.68,
+          "objectives": { "through": "a3_feria_selva" },
+          "phases": [[0, "in_use"]],
+          "anchor": "objective",
+          "camera": {
+            "from": { "dist": 28, "height": 13, "azimuth": -20, "lookHeight": 1 },
+            "to": { "dist": 22, "height": 11, "azimuth": -10, "lookHeight": 1 }
+          },
+          "fov": 46,
+          "rows": [
+            { "kind": "merchant", "owner": 0, "count": 4, "anchor": "objective", "dx": -6, "dz": 6, "toDx": 4, "toDz": -3, "order": "move" },
+            { "kind": "worker", "owner": 0, "count": 4, "anchor": "objective", "dx": -10, "dz": 2, "toDx": 8, "toDz": 2, "order": "move" }
+          ]
+        },
+        {
+          "name": "a3-feria-llega-norte",
+          "act": "ACTO III · LA CIUDAD SAGRADA",
+          "caption": "Llegan los comerciantes del norte",
+          "seconds": 0.8,
+          "time": 0.68,
+          "objectives": { "through": "a3_feria_llega_norte" },
+          "phases": [[0, "in_use"]],
+          "anchor": "objective",
+          "camera": {
+            "from": { "dist": 28, "height": 13, "azimuth": -20, "lookHeight": 1 },
+            "to": { "dist": 22, "height": 11, "azimuth": -10, "lookHeight": 1 }
+          },
+          "fov": 46,
+          "rows": [
+            { "kind": "merchant", "owner": 0, "count": 4, "anchor": "objective", "dx": -6, "dz": 6, "toDx": 4, "toDz": -3, "order": "move" },
+            { "kind": "worker", "owner": 0, "count": 4, "anchor": "objective", "dx": -10, "dz": 2, "toDx": 8, "toDz": 2, "order": "move" }
+          ]
+        },
+        {
+          "name": "a3-feria-norte",
+          "act": "ACTO III · LA CIUDAD SAGRADA",
+          "caption": "Spondylus del Ecuador",
+          "seconds": 0.8,
+          "time": 0.68,
+          "objectives": { "through": "a3_feria_norte" },
           "phases": [[0, "in_use"]],
           "anchor": "objective",
           "camera": {

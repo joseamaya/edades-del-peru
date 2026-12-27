@@ -87,6 +87,7 @@
 | Personas sacrificadas en la Huaca de la Luna, leídas como cautivos de guerra | Documentado el hallazgo; la lectura es de Bourget y otros autores | Bourget 2016 (Plaza 3A) |
 | Que esos sacrificios respondieran a El Niño | Debatido; el juego no lo afirma ni los representa | Bourget 2016 y análisis posteriores de la estratigrafía de la plaza |
 | Pacto, batalla y tregua entre moches y recuay en la ruta | Escena del juego | Este dossier |
+| Los dos golpes de la batalla: una avanzada y, un minuto después, el grueso con los honderos | Inventado para el juego; no hay fuente de cómo se ordenaba una hueste recuay. El diálogo lo dice | Este dossier |
 | Núcleo urbano con talleres | Documentado | Uceda y Morales 2010; Chapdelaine 2011 |
 | Conjuntos de adobe con patios, banquetas, almacenes y talleres entre las huacas | Documentado; plantas del juego representativas | Uceda y Morales 2010; Chapdelaine 2011 |
 | Nombres al señalar los conjuntos y talleres de la ciudad, y Pashash | Conjuntos, talleres y el centro recuay, documentados; su lugar en el mapa y las tres plantas son del juego | Uceda y Morales 2010; Chapdelaine 2011; este dossier |

@@ -15,6 +15,8 @@ export interface CityProvinceDef {
   radius: number;
   /** Goods one caravan brings it. */
   asks: GoodBasket;
+  /** What it asks for instead while a drought dries the city. */
+  droughtAsks?: GoodBasket;
   /** What the caravan takes home. */
   gives: Partial<Resources>;
 }
@@ -43,6 +45,9 @@ export interface CityProvinceState {
   bond: number;
   /** Caravans on their way there with goods. */
   coming: number;
+  /** What its next caravan has to carry, and whether the drought changed it. */
+  asks: GoodBasket;
+  pressing: boolean;
   /** The first good the store lacks for its next caravan, or null. */
   short: string | null;
 }
@@ -75,6 +80,7 @@ export class CityProvinces {
   private cargo = new Map<number, string>();
   private weak = new Set<string>();
   private timer = 0;
+  private dry = false;
 
   constructor(
     private readonly game: MissionContext,
@@ -119,8 +125,12 @@ export class CityProvinces {
     return distance2D(x, z, seat.x, seat.z) <= this.def.seatRadius || this.centreAt(x, z) !== null;
   }
 
+  private asksOf(def: CityProvinceDef): GoodBasket {
+    return (this.dry && def.droughtAsks) || def.asks;
+  }
+
   private shortOf(def: CityProvinceDef): string | null {
-    const lacks = Object.entries(def.asks).find(
+    const lacks = Object.entries(this.asksOf(def)).find(
       ([good, n]) => this.stores.stockOf(good) - n < (this.def.reserve[good] ?? 0),
     );
     return lacks ? lacks[0] : null;
@@ -136,7 +146,9 @@ export class CityProvinces {
   states(): CityProvinceState[] {
     return this.def.centres.flatMap((def) => {
       const bond = this.bonds.get(def.id);
-      return bond === undefined ? [] : [{ def, bond, coming: this.comingTo(def.id), short: this.shortOf(def) }];
+      if (bond === undefined) return [];
+      const pressing = this.dry && !!def.droughtAsks;
+      return [{ def, bond, coming: this.comingTo(def.id), asks: this.asksOf(def), pressing, short: this.shortOf(def) }];
     });
   }
 
@@ -170,6 +182,7 @@ export class CityProvinces {
   }
 
   update(dt: number, dry: boolean): void {
+    this.dry = dry;
     const fading = this.fading(dry);
     for (const [id, bond] of this.bonds) {
       const next = Math.max(0, bond - fading * dt);
@@ -214,7 +227,7 @@ export class CityProvinces {
       if (loaded) this.send(u as Unit, seat, markets.get(loaded)!);
       else if (at(seat)) {
         const next = this.neediest();
-        if (!next || !this.stores.spend(next.asks)) continue;
+        if (!next || !this.stores.spend(this.asksOf(next))) continue;
         (u as Unit).unladen = false;
         this.cargo.set(u.id, next.id);
         this.send(u as Unit, seat, markets.get(next.id)!);
@@ -257,7 +270,7 @@ export class CityProvinces {
     }
     // One the player sent by hand carries nothing yet: it takes what the store can spare.
     if (nearest !== null) this.cargo.delete(nearest);
-    else if (this.shortOf(centre) || !this.stores.spend(centre.asks)) return;
+    else if (this.shortOf(centre) || !this.stores.spend(this.asksOf(centre))) return;
     this.bonds.set(centre.id, Math.min(100, bond + this.def.bond));
     this.game.runtime.adjustStock(0, centre.gives);
     this.game.hud.showToast(t('city.toast.bond', { name: centre.name }), 'success');
