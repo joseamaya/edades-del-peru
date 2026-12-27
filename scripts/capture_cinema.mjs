@@ -16,7 +16,12 @@ import { CINEMA_SHOTS } from './cinema-shots/index.mjs';
  * buildings (`{ kind, owner, at: [x, z] }`, e.g. the redoubts a mission asks the player to build). `stage` lists troops to place before the shot: `kind`, `owner`, a row from `from` to `to`
  * (world coordinates) with `count` units in `rows`, then a short march toward `face` so they turn to it.
  *
- * Usage: node scripts/capture_cinema.mjs [--mission=ID] [--only=SHOT_ID] [--gpu]
+ * A row with `hold: true` stands where it is put, facing `face`: named people (`tag`) already on the map are moved
+ * there. `triggers` + `seconds` play a moment of the mission first, `done` marks objectives (what they build shows),
+ * `builds` and `stones` raise a site's own works and memory stones,
+ * `posts` raises pircas on those objectives' nodes and `march` keeps the troops walking for that many ticks.
+ *
+ * Usage: node scripts/capture_cinema.mjs [--mission=ID] [--only=SHOT_ID] [--out=DIR] [--gpu]
  */
 const only = cliArg('only', '');
 /** Byte target per still (the test allows 160 KB) and the lowest WebP quality used to reach it. */
@@ -34,7 +39,7 @@ const { base, close } = await withViteServer();
 const browser = await launchChromium();
 try {
   for (const entry of missions) {
-    const out = path.join(process.cwd(), 'public', 'media', entry.dir);
+    const out = path.join(path.resolve(cliArg('out', path.join('public', 'media'))), entry.dir);
     fs.mkdirSync(out, { recursive: true });
     for (const shot of entry.shots) {
       if (only && shot.id !== only) continue;
@@ -65,9 +70,25 @@ try {
           const hideRings = () =>
             g.scene.traverse((o) => {
               // The x-ray copies of units behind a tree are an aid of the game view as well.
-              if (/ring|selection|marker/i.test(o.name ?? '') || o.userData?.silhouette) o.visible = false;
+              if (
+                (/ring|selection|marker/i.test(o.name ?? '') && !/^mission-marker/.test(o.name)) ||
+                o.userData?.silhouette
+              )
+                o.visible = false;
             });
           hideRings();
+          let t = 1;
+          for (const id of shot.done ?? []) g.mission.objState.set(id, 'completed');
+          // A shot can play a moment of the mission itself (`triggers`, then `seconds`) before it is framed.
+          if (shot.triggers) {
+            if (g.getPaused()) g.togglePause();
+            for (const id of shot.triggers) g.mission.runTrigger(id);
+            for (let i = 0; i < shot.seconds * 20; i++) {
+              document.querySelector('.ed-mission-card')?.click();
+              g.update(0.05, t);
+              t += 0.05;
+            }
+          }
           // The scripted waves must not walk into the shot.
           g.mission.ended = true;
           // A site that grows by phases (Chavín, Caral) can be shown at a later stage than the opening.
@@ -79,15 +100,47 @@ try {
           // and the fire tick runs by hand, since the ended mission no longer updates.
           const fireIds = shot.fires ? [...new Set((g.mission.def.fires ?? []).map((f) => f.objectiveId))] : [];
           for (const id of fireIds) g.mission.objState.set(id, 'completed');
-          let t = 1;
+          // Named people already on the map are moved to their place, not doubled.
+          const held = [];
+          for (const row of (shot.stage ?? []).filter((s) => s.hold)) {
+            const taken = new Set(held.map((h) => h.unit));
+            for (let i = 0; i < row.count; i++) {
+              const k = row.count > 1 ? i / (row.count - 1) : 0;
+              // A crowd is not a ruled line: each one stands a little off it.
+              const off = row.count > 2 ? 1 : 0;
+              const x = row.from[0] + (row.to[0] - row.from[0]) * k + Math.sin(i * 2.4 + 1) * off;
+              const z = row.from[1] + (row.to[1] - row.from[1]) * k + Math.cos(i * 1.7) * off;
+              const unit =
+                (row.tag && [...g.units.values()].find((u) => u.tag === row.tag && !u.dead && !taken.has(u))) ||
+                g.spawnScriptedUnit(row.kind, row.owner, x, z, row.tag);
+              taken.add(unit);
+              held.push({ unit, x, z, yaw: Math.atan2(row.face[1] - z, row.face[0] - x) });
+            }
+          }
+          // `clear` sends everybody the shot does not name to a corner of the map, out of the frame.
+          if (shot.clear)
+            for (const unit of g.units.values())
+              if (!held.some((h) => h.unit === unit)) held.push({ unit, x: shot.clear[0], z: shot.clear[1], yaw: 0 });
+          for (const id of shot.builds ?? []) g.addSiteBuild(id);
+          for (const s of shot.stones ?? []) g.raiseMemoryStone(s.id, s.at[0], s.at[1], '');
+          const hold = () => {
+            for (const { unit, x, z, yaw } of held) {
+              unit.stop?.();
+              unit.pos.set(x, g.terrain.getHeight(x, z), z);
+              unit.yaw = unit.targetYaw = yaw;
+            }
+          };
           const tick = (n) => {
             for (let i = 0; i < n; i++) {
               if (fireIds.length) g.mission.updateFires(0.05);
+              hold();
               g.update(0.05, t);
               t += 0.05;
             }
           };
-          for (const row of shot.stage ?? []) {
+          // Whoever was moved needs a moment to come to rest.
+          if (held.length) tick(20);
+          for (const row of (shot.stage ?? []).filter((s) => !s.hold)) {
             const perRow = Math.ceil(row.count / row.rows);
             const ids = [];
             for (let i = 0; i < row.count; i++) {
@@ -114,24 +167,33 @@ try {
             );
           }
           // A short step turns the troops toward their front, then they halt.
-          tick(6);
-          for (const u of g.units.values()) if (u.orderQueue) u.orderQueue.length = 0;
-          tick(4);
+          tick(shot.march ?? 6);
+          if (!shot.march) for (const u of g.units.values()) if (u.orderQueue) u.orderQueue.length = 0;
+          if (!shot.march) tick(4);
+          hold();
           const { eye, look, fov, time, center } = shot;
           const lx = center[0] + look[0];
           const lz = center[1] + look[2];
           g.sky.setTimeOfDay(time);
           g.camera.focusOn(lx, lz);
           // Fires need a few seconds of emission before the flames and the smoke fill in.
-          tick(fireIds.length ? 60 : 6);
+          tick(fireIds.length ? 60 : shot.march ? 1 : 6);
+          hold();
           if (!g.getPaused()) g.togglePause();
           // Buildings go in after the last tick: an armed redoubt would open fire on the staged column
           // and paint impact discs on the ground.
+          for (const id of shot.posts ?? [])
+            for (const n of g.mission.def.objectives.find((o) => o.id === id).nodes) {
+              const p = g.resolveMissionPoint(n);
+              g.spawnScriptedBuilding('wall', 0, p.x, p.z);
+            }
           for (const b of shot.buildings ?? []) g.spawnScriptedBuilding(b.kind, b.owner, b.at[0], b.at[1]);
           const c = g.camera.camera;
           const ey = g.terrain.getHeight(center[0] + eye[0], center[1] + eye[2]) + eye[1];
           const ly = g.terrain.getHeight(lx, lz) + look[1];
           c.fov = fov;
+          // The title and its text cover the lower third: `raise` moves the picture up by that share of its height.
+          if (shot.raise) c.setViewOffset(1920, 1080, 0, 1080 * shot.raise, 1920, 1080);
           c.position.set(center[0] + eye[0], ey, center[1] + eye[2]);
           c.lookAt(lx, ly, lz);
           c.updateProjectionMatrix();
