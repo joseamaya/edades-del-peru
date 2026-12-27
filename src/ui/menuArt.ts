@@ -33,19 +33,25 @@ export const CAMPAIGN_ART: Partial<Record<CampaignId, string>> = {
   republica: publicAsset('media/real-felipe/cine-bastion.webp'),
 };
 
+/**
+ * Missions rebuilt since their briefing render was approved: the render shows a scene the mission no longer has,
+ * so the briefing uses the in-engine still (`MISSION_ART`) until a new one is approved.
+ */
+export const OUTDATED_INTRO_RENDERS: ReadonlySet<string> = new Set(['m5_yahuar_pampa', 'm_tambotoco']);
+
 export const MISSION_ART: Partial<Record<string, string>> = {
   m1_caral: publicAsset('media/caral/intro-aspero.webp'),
   m2_chavin: publicAsset('media/generated/campaigns/la-senda-del-sol/m2_chavin/intro.webp'),
   m3_moche_recuay: publicAsset('media/moche/cine-plaza.webp'),
   m4_wari: publicAsset('media/wari/cine-complejo.webp'),
-  m5_yahuar_pampa: publicAsset('media/generated/campaigns/la-senda-del-sol/m5_yahuar/intro.webp'),
+  m5_yahuar_pampa: publicAsset('media/chanca/cine-defensa.webp'),
   m6_chimu_inca: publicAsset('media/chimu/cine-costa.webp'),
   m6b_guerra_civil: publicAsset('media/cusco-inca/cine-cusco.webp'),
   m8_independencia: publicAsset('media/independencia/cine-ayacucho.webp'),
   m_junta_cusco: publicAsset('media/junta/cine-cusco.webp'),
   m_lima_1821: publicAsset('media/lima-1821/intro-plaza.webp'),
   m_real_felipe: publicAsset('media/real-felipe/intro-bastion.webp'),
-  m_tambotoco: publicAsset('media/generated/campaigns/inca/m_tambotoco/intro.webp'),
+  m_tambotoco: publicAsset('media/tambotoco/cine-cueva.webp'),
   m_lima: publicAsset('media/generated/campaigns/virreinato/m_lima/intro.webp'),
   m7_tupac_amaru: publicAsset('media/cusco/cine-rebelion.webp'),
   m_cusco_1536: publicAsset('media/cusco-1536/intro-ciudad.webp'),

@@ -54,7 +54,7 @@ import { markMissionComplete, parseCampaignProgress } from '../campaign/progress
 import { barterLabel, barterReturn } from '../campaign/barter';
 import { CinematicPlayer } from './CinematicPlayer';
 import { CinemaIntro } from './CinemaIntro';
-import { CAMPAIGN_ART, MENU_BACKDROP, MISSION_ART } from './menuArt';
+import { CAMPAIGN_ART, MENU_BACKDROP, MISSION_ART, OUTDATED_INTRO_RENDERS } from './menuArt';
 import { renderBriefing } from './MissionBriefing';
 import { decorateTitleScreen, renderCampaignPath, renderMainMenu } from './SeriesMenu';
 import { publicAsset } from '../util/publicAsset';
@@ -4593,7 +4593,9 @@ export class HUD {
       )
       .join('');
     const mapData = briefingMapFor(mis.id);
-    const introArt = artIntroForMission(mis.id, { includeUnreviewed: includeUnreviewedArt() });
+    const introArt = OUTDATED_INTRO_RENDERS.has(mis.id)
+      ? undefined
+      : artIntroForMission(mis.id, { includeUnreviewed: includeUnreviewedArt() });
     const campaign = getCampaignForMission(mis.id);
     // Numbered on the chapter's full path, as in the campaign menu (planned missions count).
     const position = missionPosition(mis.id);
