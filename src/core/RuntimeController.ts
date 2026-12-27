@@ -367,7 +367,10 @@ export class RuntimeController {
       // The tag is hero identity: the view picks body, garments and portrait from it when it is created.
       u.tag = us.tag;
       u.setContext(this.game.unitContext);
-      if (us.tag) u.fate = this.game.fateOf(us.tag);
+      if (us.tag) {
+        u.fate = this.game.fateOf(us.tag);
+        u.bystander = this.game.looksOn(us.tag);
+      }
       this.applyPlayerBonuses(u, this.game.players[us.owner]);
       this.game.attachUnit(u);
       u.applySave(us);

@@ -1,6 +1,6 @@
 import type { GameSettings } from '../core/Config';
 import type { BuildingKind, HarvestSource, ResourceKey, Resources, UnitKind } from '../core/types';
-import type { Unit } from '../entities/Unit';
+import type { Unit, UnitFate } from '../entities/Unit';
 import type { SimNotifier, SimWorld } from '../game/SimContext';
 import type { ModelSpec } from '../model/defs/units';
 import type { RigVariant } from '../model/defs/modelAssets';
@@ -128,6 +128,9 @@ export interface MissionContext extends SimWorld {
 
   // Scripted forces and the match's state.
   spawnScriptedUnit(kind: UnitKind, owner: number, x: number, z: number, tag?: string): Unit;
+  /** Whether the people of this tag still only look on (`MissionDef.bystanders`), and what a fight can do to them. */
+  looksOn(tag: string): boolean;
+  fateOf(tag: string): UnitFate;
   retireCharacter(tag: string): { x: number; z: number } | null;
   /** Take a living unit off the board without a death. */
   dismissUnit(id: number): void;

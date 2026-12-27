@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { MissionMarker } from '../campaign/types';
 
 /** Seconds a thrown staff is in the air, and how high it climbs over the straight line. */
@@ -20,9 +21,28 @@ interface Entry {
   flight: number | null;
 }
 
+/** Many small pieces of one material, drawn as one mesh. */
+class Pieces {
+  private readonly parts: THREE.BufferGeometry[] = [];
+
+  add(part: THREE.BufferGeometry, x: number, y: number, z: number): void {
+    const flat = part.index ? part.toNonIndexed() : part;
+    if (flat !== part) part.dispose();
+    this.parts.push(flat.translate(x, y, z));
+  }
+
+  into(group: THREE.Group, owner: MissionMarkers, material: THREE.Material): void {
+    const merged = mergeGeometries(this.parts);
+    for (const part of this.parts) part.dispose();
+    const mesh = new THREE.Mesh(owner.own(merged), owner.own(material));
+    mesh.castShadow = mesh.receiveShadow = true;
+    group.add(mesh);
+  }
+}
+
 /**
  * Things the script leaves on the ground: a staff that is thrown and stands (or falls) where it lands, the landmarks
- * a people plants on its fields, a rainbow over a hill. Each one follows the state of the objectives that raise and
+ * a people plants on its fields, a rainbow over a hill, the stakes and pits of a defence, a camp for one night. Each one follows the state of the objectives that raise and
  * remove it, so a loaded match shows the same ground without a save field. Presentation only.
  */
 export class MissionMarkers {
@@ -41,11 +61,15 @@ export class MissionMarkers {
     this.group.name = 'mission-markers';
     for (const def of markers) {
       const group = new THREE.Group();
-      group.name = `mission-marker:${def.kind}:${def.from}`;
+      group.name = `mission-marker:${def.kind}:${def.from ?? 'opening'}`;
       group.visible = false;
       if (def.kind === 'staff') this.buildStaff(group);
       else if (def.kind === 'landmarks') this.buildLandmarks(group, def);
-      else this.buildRainbow(group, def);
+      else if (def.kind === 'rainbow') this.buildRainbow(group, def);
+      else if (def.kind === 'spring') this.buildSpring(group, def);
+      else if (def.kind === 'stakes') this.buildStakes(group, def);
+      else if (def.kind === 'pits') this.buildPits(group, def);
+      else this.buildCamp(group, def);
       // The rainbow hangs in the sky: the fog of war lies on the ground.
       if (def.kind !== 'rainbow') decorate?.(group);
       this.group.add(group);
@@ -58,7 +82,7 @@ export class MissionMarkers {
   update(dt: number, state: MarkerState): void {
     for (const entry of this.entries) {
       const { def, group } = entry;
-      const shown = state(def.from) === 'completed' && !(def.until && state(def.until) === 'completed');
+      const shown = (!def.from || state(def.from) === 'completed') && !(def.until && state(def.until) === 'completed');
       if (shown !== entry.shown) {
         entry.shown = shown;
         group.visible = shown;
@@ -168,6 +192,90 @@ export class MissionMarkers {
       );
       group.add(band);
     });
+  }
+
+  /** A spring at the foot of a slope: a ring of fieldstone, its water, and the runnel it leaves by. */
+  private buildSpring(group: THREE.Group, def: Extract<MissionMarker, { kind: 'spring' }>): void {
+    const yaw = def.yaw ?? 0;
+    const y = this.groundAt(def.pos.x, def.pos.z);
+    const stones = new Pieces();
+    for (let i = 0; i < 11; i++) {
+      const a = (i / 11) * Math.PI * 2 + 0.3;
+      const x = def.pos.x + Math.cos(a) * 1.7;
+      const z = def.pos.z + Math.sin(a) * 1.7;
+      const block = new THREE.DodecahedronGeometry(0.42 + (i % 3) * 0.07, 0).scale(1.15, 0.8, 0.9).rotateY(i * 1.9);
+      stones.add(block, x, Math.max(y, this.groundAt(x, z)) + 0.12, z);
+    }
+    // The upright slab the water comes out from under.
+    stones.add(
+      new THREE.BoxGeometry(1.5, 1.3, 0.34).rotateY(yaw),
+      def.pos.x - Math.sin(yaw) * 1.8,
+      y + 0.5,
+      def.pos.z - Math.cos(yaw) * 1.8,
+    );
+    stones.into(group, this, new THREE.MeshStandardMaterial({ color: 0x8a8172, roughness: 0.95, flatShading: true }));
+    const water = new Pieces();
+    water.add(new THREE.CircleGeometry(1.5, 20).rotateX(-Math.PI / 2), def.pos.x, y + 0.2, def.pos.z);
+    for (let k = 1; k <= 7; k++) {
+      const x = def.pos.x + Math.sin(yaw) * (1.2 + k * 0.9);
+      const z = def.pos.z + Math.cos(yaw) * (1.2 + k * 0.9);
+      const wide = 0.55 - k * 0.04;
+      water.add(
+        new THREE.PlaneGeometry(wide, 1.05).rotateX(-Math.PI / 2).rotateY(yaw),
+        x,
+        this.groundAt(x, z) + 0.06,
+        z,
+      );
+    }
+    water.into(group, this, new THREE.MeshStandardMaterial({ color: 0x3f7f95, roughness: 0.12, metalness: 0.1 }));
+  }
+
+  private buildStakes(group: THREE.Group, def: Extract<MissionMarker, { kind: 'stakes' }>): void {
+    const wood = new Pieces();
+    def.at.forEach((p, i) => {
+      const stake = new THREE.CylinderGeometry(0.015, 0.075, 1.5, 6).translate(0, 0.55, 0);
+      stake.rotateX(0.72 + (i % 3) * 0.08).rotateY(def.yaw + ((i % 5) - 2) * 0.09);
+      wood.add(stake, p.x, this.groundAt(p.x, p.z), p.z);
+    });
+    wood.into(group, this, new THREE.MeshStandardMaterial({ color: 0x4a3524, roughness: 0.9 }));
+  }
+
+  private buildPits(group: THREE.Group, def: Extract<MissionMarker, { kind: 'pits' }>): void {
+    const brush = new Pieces();
+    def.at.forEach((p, i) => {
+      const y = this.groundAt(p.x, p.z) + 0.06;
+      for (let k = 0; k < 6; k++) {
+        const branch = new THREE.BoxGeometry(2.1, 0.05, 0.13).rotateY(i * 0.7 + (k % 2 ? 1.35 : 0));
+        brush.add(branch, p.x + ((k % 3) - 1) * 0.45, y + (k % 2) * 0.05, p.z + ((k % 3) - 1) * 0.4);
+      }
+    });
+    brush.into(group, this, new THREE.MeshStandardMaterial({ color: 0x6f6138, roughness: 1 }));
+  }
+
+  private buildCamp(group: THREE.Group, def: Extract<MissionMarker, { kind: 'camp' }>): void {
+    const hides = new Pieces();
+    const embers = new Pieces();
+    def.at.forEach((p, i) => {
+      const y = this.groundAt(p.x, p.z);
+      hides.add(new THREE.ConeGeometry(1.7, 2, 4, 1, true).rotateY(i * 1.1), p.x, y + 0.95, p.z);
+      if (i % 2) return;
+      const x = p.x + 2.6;
+      const z = p.z + 1.2;
+      embers.add(new THREE.ConeGeometry(0.34, 0.6, 6), x, this.groundAt(x, z) + 0.3, z);
+    });
+    hides.into(
+      group,
+      this,
+      new THREE.MeshStandardMaterial({ color: 0x9a7f5b, roughness: 1, side: THREE.DoubleSide, flatShading: true }),
+    );
+    embers.into(group, this, new THREE.MeshStandardMaterial({ color: 0xff8a3a, emissive: 0xd9561a }));
+  }
+
+  /** Keep a geometry or a material for `dispose`. */
+  own<T extends THREE.BufferGeometry | THREE.Material>(resource: T): T {
+    if (resource instanceof THREE.Material) this.materials.push(resource);
+    else this.geometries.push(resource);
+    return resource;
   }
 
   private geometry<T extends THREE.BufferGeometry>(geometry: T): T {

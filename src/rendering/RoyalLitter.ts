@@ -9,6 +9,9 @@ import { CHARACTER_SCALE } from './characterScale';
 import type { RigInstance } from './RigInstance';
 import { createRigPose, type RigPose } from './rigPose';
 
+/** How far the image follows the man who walks before it, in metres. */
+const IMAGE_TRAIL = 3.4;
+
 /** Heights in the bearers' own metres: the poles on their shoulders, and the bed resting on its feet. */
 const SHOULDER = 1.43;
 const RESTING = 0.3;
@@ -43,7 +46,7 @@ export class RoyalLitter {
     this.group.scale.setScalar(CHARACTER_SCALE);
     const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: THREE.DoubleSide });
     applyFow(material, fow);
-    this.bed = new THREE.Mesh(litterGeometry(), material);
+    this.bed = new THREE.Mesh(def.image ? imageGeometry() : litterGeometry(), material);
     this.bed.castShadow = true;
     this.bed.receiveShadow = true;
     this.group.add(this.bed);
@@ -62,7 +65,17 @@ export class RoyalLitter {
     scene.add(this.group);
   }
 
-  update(dt: number, lord: Unit | undefined, environment: Readonly<Record<string, number>>, heir?: Unit): void {
+  update(
+    dt: number,
+    lord: Unit | undefined,
+    environment: Readonly<Record<string, number>>,
+    heir?: Unit,
+    gone = false,
+  ): void {
+    if (gone) {
+      this.group.visible = false;
+      return;
+    }
     // Taken: the bearers lower it where the lord is, he is pulled out, and it goes up again with the one who took it.
     const taken = Math.min(1, environment.litter_taken ?? 0);
     const swapped = taken > 0.5 && !!heir;
@@ -78,16 +91,17 @@ export class RoyalLitter {
       const left = this.left ?? this.def.halt;
       this.place(left.x, left.z);
     } else {
-      this.left = { x: unit.pos.x, z: unit.pos.z };
+      const trail = this.def.image ? IMAGE_TRAIL : 0;
+      this.left = { x: unit.pos.x - Math.sin(unit.yaw) * trail, z: unit.pos.z - Math.cos(unit.yaw) * trail };
       this.group.visible = view.view.group.visible;
-      this.place(unit.pos.x, unit.pos.z);
+      this.place(this.left.x, this.left.z);
       this.group.rotation.y = unit.yaw;
     }
     // Lowered in the first three quarters; then the lord gets up from it.
     const lowered = THREE.MathUtils.smoothstep(down, 0, 0.7);
     const bedY = THREE.MathUtils.lerp(SHOULDER, RESTING, lowered);
     this.bed.position.y = bedY;
-    if (view) {
+    if (view && !this.def.image) {
       const homage = environment.homage ?? 0;
       view.setCourtPose({
         seated: 1 - THREE.MathUtils.smoothstep(down, 0.75, 1),
@@ -162,6 +176,38 @@ function litterGeometry(): THREE.BufferGeometry {
   for (let i = 0; i < 12; i++)
     for (const x of [-0.53, 0.53])
       pieces.push([box(0.03, 0.17, 0.1, x, 0.02, -0.68 + i * 0.124), [teal, cream, red][i % 3]!]);
+  return mergeColoredGeometry(pieces)!;
+}
+
+/** The founder's image on its poles: a stiff carved figure in a feather crown and a long shirt. An abstraction. */
+function imageGeometry(): THREE.BufferGeometry {
+  const wood = new THREE.Color(0x5e3f26);
+  const stone = new THREE.Color(0x8d7a63);
+  const cloth = new THREE.Color(0x7d2f26);
+  const cream = new THREE.Color(0xe0cfa4);
+  const dark = new THREE.Color(0x2c211a);
+  const box = (w: number, h: number, d: number, x: number, y: number, z: number) =>
+    new THREE.BoxGeometry(w, h, d).translate(x, y, z);
+  const pieces: [THREE.BufferGeometry, THREE.Color][] = [];
+  for (const x of [-0.44, 0.44]) {
+    pieces.push([new THREE.CylinderGeometry(0.045, 0.045, 4.1, 7).rotateX(Math.PI / 2).translate(x, 0, 0), wood]);
+    for (const z of [-0.6, 0.6]) pieces.push([box(0.08, 0.3, 0.08, x, -0.15, z), wood]);
+  }
+  pieces.push([box(1.0, 0.08, 1.3, 0, 0.07, 0), wood]);
+  pieces.push([box(0.72, 0.16, 0.72, 0, 0.18, 0), stone]);
+  // The shirt, flared, with a stepped band; arms folded on the chest; the face and its crown.
+  pieces.push([new THREE.CylinderGeometry(0.24, 0.33, 0.86, 8).translate(0, 0.69, 0), cloth]);
+  pieces.push([new THREE.CylinderGeometry(0.315, 0.325, 0.1, 8).translate(0, 0.42, 0), cream]);
+  pieces.push([box(0.5, 0.1, 0.14, 0, 0.92, 0.2), stone]);
+  pieces.push([box(0.34, 0.38, 0.32, 0, 1.31, 0), stone]);
+  for (const x of [-0.08, 0.08]) pieces.push([box(0.06, 0.05, 0.02, x, 1.36, 0.165), dark]);
+  pieces.push([box(0.16, 0.035, 0.02, 0, 1.22, 0.165), dark]);
+  pieces.push([box(0.4, 0.08, 0.38, 0, 1.52, 0), cloth]);
+  for (let i = 0; i < 7; i++) {
+    const a = ((i - 3) / 3) * 0.7;
+    const feather = new THREE.ConeGeometry(0.045, 0.42, 5).translate(0, 0.2, 0).rotateZ(-a);
+    pieces.push([feather.translate(Math.sin(a) * 0.14, 1.56, 0), i % 2 ? cream : cloth]);
+  }
   return mergeColoredGeometry(pieces)!;
 }
 

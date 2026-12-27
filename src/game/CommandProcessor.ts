@@ -2,7 +2,7 @@ import type { PlayerCommand } from './replay';
 import type { Unit } from '../entities/Unit';
 import type { BuildingKind, OrderTarget, Resources, UnitKind } from '../core/types';
 
-type CommandUnit = Pick<Unit, 'dead' | 'issueOrder' | 'stop' | 'setCombatStance'>;
+type CommandUnit = Pick<Unit, 'dead' | 'issueOrder' | 'stop' | 'setCombatStance'> & { bystander?: boolean };
 
 /** The simulation operations a player command can reach. */
 export interface CommandHost {
@@ -33,16 +33,19 @@ export class CommandProcessor {
       case 'order':
         for (const id of cmd.unitIds) {
           const unit = this.host.units.get(id);
-          if (unit && !unit.dead) unit.issueOrder(cmd.order, cmd.clear);
+          if (unit && !unit.dead && !unit.bystander) unit.issueOrder(cmd.order, cmd.clear);
         }
         return true;
       case 'stop':
-        for (const id of cmd.unitIds) this.host.units.get(id)?.stop();
+        for (const id of cmd.unitIds) {
+          const unit = this.host.units.get(id);
+          if (unit && !unit.bystander) unit.stop();
+        }
         return true;
       case 'stance':
         for (const id of cmd.unitIds) {
           const unit = this.host.units.get(id);
-          if (unit && !unit.dead) unit.setCombatStance(cmd.stance);
+          if (unit && !unit.dead && !unit.bystander) unit.setCombatStance(cmd.stance);
         }
         return true;
       case 'volley':
