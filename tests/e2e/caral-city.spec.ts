@@ -1597,6 +1597,8 @@ test('the city lives in use before the drought and is sealed afterwards', async 
     // The rebuilt compounds stand by then: the closing beat waits for them too.
     finish('a3_conjuntos');
     finish('a3_feria');
+    finish('a3_feria_selva');
+    finish('a3_feria_norte');
     for (let i = 0; i < 25; i++) g.update(1, i);
     const afterBeat = {
       quake: (g.environment.earthquake ?? 0) as number,
