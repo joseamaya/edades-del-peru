@@ -374,6 +374,12 @@ const STEPS: Record<number, Step> = {
     if (settings?.missionId === 'm6b_guerra_civil') return null;
     return { ...save, version: 55 };
   },
+  // v55 → v56 rewrites Los hijos de Tambotoco in five acts and moves its canchas: an old save's goals no longer exist.
+  55: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm_tambotoco') return null;
+    return { ...save, version: 56 };
+  },
 };
 
 export type MigrationResult =

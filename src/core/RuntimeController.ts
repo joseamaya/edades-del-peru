@@ -1368,6 +1368,7 @@ export class RuntimeController {
     this.game.characterLabels?.setVisible(!cinematic);
     if (cinematic && this.game.heroMarkers) this.game.heroMarkers.group.visible = false;
     this.game.memoryStones?.update(t);
+    this.game.missionMarkers?.update(d, (id) => this.game.mission?.getObjectiveState(id));
     this.applyLod();
 
     // Alert of attack on the player base

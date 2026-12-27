@@ -1,14 +1,16 @@
 import { layoutBlockers, type ArchFootprint, type ArchPlacement, type ArchitectureKitId } from './architectureKit';
 import { type SitePhasePlan } from './sitePhases';
 import {
+  AYLLU_CANCHA_SIZE,
   TAMBOTOCO_CANCHAS,
   TAMBOTOCO_CAVE,
-  TAMBOTOCO_INTICANCHA,
+  TAMBOTOCO_CAVE_YAW,
   TAMBOTOCO_INTICANCHA_HUTS,
   TAMBOTOCO_SHRINE,
   TAMBOTOCO_SHRINE_HUTS,
   TAMBOTOCO_TAMBO_HUTS,
   TAMBOTOCO_VILLAGES,
+  canchaYaw,
   type AylluHut,
 } from './tambotocoLayout';
 import type { SiteBlocker } from './sites';
@@ -17,19 +19,19 @@ import type { SiteBlocker } from './sites';
  * Tambotoco's domestic architecture, drawn from the Killke/ayllu kit
  * (`scripts/blender/build_killke_architecture_kit.py`). Every hut, qollqa and ramada in
  * `tambotocoLayout.ts` is mapped to a kit piece here, and the same placement list yields the site
- * blockers, so what is drawn and what blocks cannot drift. The cave and Huanacaure heroes keep their
- * own GLBs; the paved plaza, canchas, terraces and fields are ground and stay procedural
+ * blockers, so what is drawn and what blocks cannot drift. The hill of the three windows, Huanacaure's
+ * huaca, the paved plaza, canchas, terraces and fields are ground and stay procedural
  * (art-direction §4.2).
  */
 export const KILLKE_KIT: ArchitectureKitId = 'killke';
 
 /**
  * The site's construction phases follow the acts: the tambo at Tambo Quiro goes up (Act I's work turn),
- * the huaca is reached, Inticancha is traced and its four canchas rise one work turn at a time
- * (`cancha_q` … `cancha_y`), and `fundada` adds the lived-in settlement.
+ * the huaca is reached, Inticancha is traced, and `fundada` adds the lived-in settlement. The four canchas are
+ * single builds (`TAMBOTOCO_CANCHAS`), raised in the order the player chooses.
  */
 export const TAMBOTOCO_PHASE_PLAN: SitePhasePlan = {
-  phases: ['cave', 'tambo', 'huanacaure', 'inticancha', 'cancha_q', 'cancha_ch', 'cancha_s', 'cancha_y', 'fundada'],
+  phases: ['cave', 'tambo', 'huanacaure', 'inticancha', 'fundada'],
   initial: 'cave',
 };
 
@@ -160,7 +162,7 @@ export function hutApex(hut: AylluHut): number {
   return model.apex * (hut.wall / model.wall);
 }
 
-/** Huanacaure's stepped platform; the huaca GLB sits on its summit slab. */
+/** Huanacaure's stepped platform; the huaca stands on its summit slab. */
 const SHRINE_PLACEMENT: ArchPlacement = {
   asset: 'shrine',
   x: TAMBOTOCO_SHRINE.x,
@@ -169,39 +171,52 @@ const SHRINE_PLACEMENT: ArchPlacement = {
   scale: [1, 1, 1],
 };
 
-/** The site phase of each cancha, in the order the settlement raises them. */
-const CANCHA_PHASES = ['cancha_q', 'cancha_ch', 'cancha_s', 'cancha_y'] as const;
+/** A piece of a cancha: it grows with that cancha's work turn and stands once it is done. */
+function canchaPiece(placement: ArchPlacement, build: string): ArchPlacement {
+  return { ...placement, since: 'inticancha', build, grows: true };
+}
 
-/** Cancha name to its phase, so a hut's phase never lives in a parallel list. */
-const CANCHA_PHASE = new Map<string, string>(TAMBOTOCO_CANCHAS.map((cancha, i) => [cancha.name, CANCHA_PHASES[i]!]));
+function canchaBuild(hut: AylluHut): string {
+  const cancha = TAMBOTOCO_CANCHAS.find((c) => c.name === hut.cancha);
+  if (!cancha) throw new Error(`Inticancha hut ${hut.x},${hut.z} has no cancha`);
+  return cancha.build;
+}
 
-const INTICANCHA_HUT_PHASES = TAMBOTOCO_INTICANCHA_HUTS.map((hut) => {
-  const phase = hut.cancha ? CANCHA_PHASE.get(hut.cancha) : undefined;
-  if (!phase) throw new Error(`Inticancha hut ${hut.x},${hut.z} has no cancha phase`);
-  return phase;
-});
+/** Half the side of a cancha, the wall's modelled run and the gateway left open towards the plaza. */
+const CANCHA_HALF = AYLLU_CANCHA_SIZE.w / 2;
+const WALL_RUN = 6;
+const CANCHA_GATE = 3.4;
 
 /**
- * The outer wall run of each cancha, the one Killke piece that marks it as an enclosure. It sits 9 m
- * out from the plot centre and rises with its cancha; the plaza-facing side stays open as the gateway.
+ * Each cancha is a walled enclosure with one gateway, the kancha the Cusco archaeology repeats: two runs of
+ * wall on each closed side and a jamb run either side of the gate.
  */
-const CANCHA_WALLS: readonly ArchPlacement[] = TAMBOTOCO_CANCHAS.map((cancha, i) => {
-  const ox = Math.sign(cancha.dx - TAMBOTOCO_INTICANCHA.x) * 9;
-  const oz = Math.sign(cancha.dz - TAMBOTOCO_INTICANCHA.z) * 9;
-  return {
-    asset: 'kancha_wall',
-    x: cancha.dx + ox,
-    z: cancha.dz + oz,
-    rotY: ox !== 0 ? Math.PI / 2 : 0,
-    scale: [1, 1, 1],
-    since: CANCHA_PHASES[i]!,
-  };
+const CANCHA_WALLS: readonly ArchPlacement[] = TAMBOTOCO_CANCHAS.flatMap((cancha) => {
+  const gate = canchaYaw(cancha.dx, cancha.dz);
+  return [0, 1, 2, 3].flatMap((side) => {
+    const yaw = gate + (side * Math.PI) / 2;
+    const length = side === 0 ? CANCHA_HALF - CANCHA_GATE / 2 : CANCHA_HALF;
+    const middle = CANCHA_HALF - length / 2;
+    return [-middle, middle].map((along) =>
+      canchaPiece(
+        {
+          asset: 'kancha_wall',
+          x: cancha.dx + Math.cos(yaw) * along + Math.sin(yaw) * CANCHA_HALF,
+          z: cancha.dz - Math.sin(yaw) * along + Math.cos(yaw) * CANCHA_HALF,
+          rotY: yaw,
+          scale: [length / WALL_RUN, 1, 1],
+          seat: 'centre',
+        },
+        cancha.build,
+      ),
+    );
+  });
 });
 
 /**
  * All kit pieces of the site: the shrine, the two shrine huts, the three hamlets, the tambo at Tambo Quiro
- * (its works from the start, its huts from `tambo`) and Inticancha (a hut's works run from the plaza's trace
- * until its own cancha stands, and each cancha's wall rises with it).
+ * (its works from the start, its huts from `tambo`) and Inticancha's four canchas, each wall and house standing
+ * once its own cancha is raised.
  */
 export const TAMBOTOCO_KIT_LAYOUT: readonly ArchPlacement[] = [
   SHRINE_PLACEMENT,
@@ -209,20 +224,20 @@ export const TAMBOTOCO_KIT_LAYOUT: readonly ArchPlacement[] = [
   ...TAMBOTOCO_VILLAGES.flatMap((village) => village.huts.map((hut) => hutPlacement(hut))),
   ...TAMBOTOCO_TAMBO_HUTS.map((hut) => hutWorksPlacement(hut, undefined, 'tambo')),
   ...TAMBOTOCO_TAMBO_HUTS.map((hut) => hutPlacement(hut, 'tambo')),
-  ...TAMBOTOCO_INTICANCHA_HUTS.flatMap((hut, i) => {
-    const phase = INTICANCHA_HUT_PHASES[i]!;
-    return [hutWorksPlacement(hut, 'inticancha', phase), hutPlacement(hut, phase)];
-  }),
+  ...TAMBOTOCO_INTICANCHA_HUTS.map((hut) => canchaPiece(hutPlacement(hut), canchaBuild(hut))),
   ...CANCHA_WALLS,
 ];
 
 /**
- * The cave mouth is a hero GLB with its own authored footprint; every other solid piece comes from
- * the kit layout. The shrine's heritage proxy stays a separate heritage/camera contract.
+ * The hill of the three windows is ground, not a kit piece: three boxes along its turned length. Every other
+ * solid piece comes from the kit layout. The shrine's heritage proxy stays a separate heritage/camera contract.
  */
 export function tambotocoBlockers(): SiteBlocker[] {
-  return [
-    { x: TAMBOTOCO_CAVE.x, z: TAMBOTOCO_CAVE.z, w: 11, d: 9 },
-    ...layoutBlockers(TAMBOTOCO_KIT_LAYOUT, KILLKE_KIT_FOOTPRINTS),
-  ];
+  const hill = [-6, 0, 6].map((along) => ({
+    x: TAMBOTOCO_CAVE.x + Math.cos(TAMBOTOCO_CAVE_YAW) * along,
+    z: TAMBOTOCO_CAVE.z - Math.sin(TAMBOTOCO_CAVE_YAW) * along,
+    w: 8,
+    d: 8,
+  }));
+  return [...hill, ...layoutBlockers(TAMBOTOCO_KIT_LAYOUT, KILLKE_KIT_FOOTPRINTS)];
 }

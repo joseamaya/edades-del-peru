@@ -73,6 +73,7 @@ import { HeroMarkers } from '../rendering/HeroMarkers';
 import type { AylluSite } from '../rendering/AylluSite';
 import type { ColonialLife } from '../rendering/ColonialLife';
 import { MemoryStones } from '../rendering/MemoryStones';
+import { MissionMarkers } from '../rendering/MissionMarkers';
 import { Discoveries } from '../game/Discoveries';
 import { Wildlife } from '../rendering/Wildlife';
 import { clearFaunaTemplates } from '../rendering/faunaModels';
@@ -296,6 +297,7 @@ export class Game {
   heroMarkers: HeroMarkers | null = null;
   /** Huacas raised by myth beats, with the name of the character they remember. */
   memoryStones: MemoryStones | null = null;
+  missionMarkers: MissionMarkers | null = null;
   /** Fog-clearing "zone discovered" announcements for authored sites. */
   discoveries: Discoveries | null = null;
   /** Ground rings under the active reach/hold objectives (presentation only; follows the live fog). */
@@ -994,6 +996,15 @@ export class Game {
       (root) => applyFowToObject(root, this.fowUniforms),
       this.worldLabels,
     );
+    const markers = this.missionDef?.markers;
+    this.missionMarkers = markers?.length
+      ? new MissionMarkers(
+          this.scene,
+          markers,
+          (x, z) => this.terrain.getHeight(x, z),
+          (root) => applyFowToObject(root, this.fowUniforms),
+        )
+      : null;
     this.discoveries = new Discoveries(this.missionLayout?.discoveries, this.siteDef, !!this.pendingSnapshot);
     // Quest markers stay visible over fog: they guide the player without revealing the terrain.
     // Over the sea or a river the ring rests on the water surface, so a goal on the shore (Áspero's fishing
@@ -1752,9 +1763,9 @@ export class Game {
     return this.workCity;
   }
 
-  /** The kit city a work turn grows: Caral/Chavín's site city, the north-coast adobe kit (Moche) or the Wari capital. */
+  /** The kit city a work turn grows: Caral/Chavín's site city, the north-coast adobe kit (Moche), the Wari capital or Tambotoco's canchas. */
   get workCity(): ArchitectureCity | null {
-    return this.kitCity ?? this.mocheCity ?? this.wariCity;
+    return this.kitCity ?? this.mocheCity ?? this.wariCity ?? this.tambotocoCity;
   }
 
   /**
@@ -3189,6 +3200,8 @@ export class Game {
     this.heroMarkers = null;
     this.memoryStones?.dispose();
     this.memoryStones = null;
+    this.missionMarkers?.dispose();
+    this.missionMarkers = null;
     this.worldLabels?.dispose();
     this.worldLabels = null;
     this.discoveries = null;

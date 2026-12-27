@@ -43,9 +43,10 @@ import type { BuildingKind, CombatStance, Order, OrderTarget, UnitKind } from '.
  * flood silt can be sown and the dunes of Act III take the fields;
  * 98: Wari's administrative sector and Cheqo Wasi wait for the patios; 99: Chavín's first act
  * goes from the quarry's store to the terrace once; 100: Chavín's ritual specialist is trained at the communal seat;
- * 101: the quake at Chavín, the crisis at Caral and the shared store at Wari).
+ * 101: the quake at Chavín, the crisis at Caral and the shared store at Wari;
+ * 102: Los hijos de Tambotoco in five acts, with its two decisions and heroes who are beaten and mend).
  */
-export const REPLAY_VERSION = 101;
+export const REPLAY_VERSION = 102;
 
 /** Stable localStorage key (see AGENTS: keep storage keys stable). */
 const STORAGE_KEY = 'peru-replay';

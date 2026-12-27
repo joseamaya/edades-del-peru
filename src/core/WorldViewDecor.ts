@@ -16,7 +16,6 @@ import type { ArchitectureKitId, ArchPlacement } from '../model/defs/architectur
 import { AylluSite } from '../rendering/AylluSite';
 import { KILLKE_KIT, TAMBOTOCO_KIT_LAYOUT, TAMBOTOCO_PHASE_PLAN } from '../model/defs/tambotocoCity';
 import { AYLLU_HERD } from '../model/defs/aylluHerd';
-import { loadTambotocoHeroAssets } from '../rendering/tambotocoHeroKit';
 import { ColonialLife } from '../rendering/ColonialLife';
 import { COLONIAL_LAYOUTS } from '../model/defs/colonialLayout';
 import {
@@ -1196,20 +1195,6 @@ export class WorldViewDecor {
         // camera beats.
         applyFowToObject(ayllu.group, this.game.fowUniforms);
         this.game.aylluSite = ayllu;
-        // Hero GLBs are optional: the procedural cave and huaca stay until both LODs of a piece
-        // arrive, and a failed load never leaves a hole in the opening.
-        void loadTambotocoHeroAssets().then((assets) => {
-          if (!current()) {
-            for (const model of [assets.cave, assets.huaca]) {
-              if (!model) continue;
-              disposeStaticGltf(model.lod0);
-              disposeStaticGltf(model.lod1);
-            }
-            return;
-          }
-          ayllu.setHeroAssets(assets);
-          applyFowToObject(ayllu.group, this.game.fowUniforms);
-        });
       }
       return;
     }

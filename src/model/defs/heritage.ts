@@ -892,7 +892,7 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     sector: 'Cusco',
     role: 'Riego de valle y palanca política',
     summary:
-      'Sarmiento cuenta que, por idea de Mama Huaco, los recién llegados quitaron el agua a los alcabizas para obligarlos a ceder tierras. Lo sitúa después de la fundación de Inticancha, y la misión respeta ese orden. La acequia es una abstracción jugable del riego andino y del control del agua como poder.',
+      'Sarmiento cuenta que, por idea de Mama Huaco, los recién llegados quitaron el agua a los alcabizas para obligarlos a ceder tierras. Lo sitúa después de la fundación de Inticancha, y la misión respeta ese orden; que volvieran a pelear por la bocatoma es del juego. La acequia es una abstracción jugable del riego andino y del control del agua como poder.',
     confidence: 'tradición documentada; trazado y compuerta abstraídos',
     citation: 'Dossier de Tambotoco · Sarmiento, segundo cap. XIV',
     operation: 'toggle-canal',
@@ -904,7 +904,7 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     sector: 'Cusco',
     role: 'Primer asiento de Manco Cápac en el valle',
     summary:
-      'Sarmiento cuenta que Manco Cápac y los suyos se asentaron donde después estuvo el Coricancha y que el sitio se ordenó en cuatro canchas: Quinticancha, Chumpicancha, Sayricancha y Yarampuycancha. La misión levanta sus casas con entregas de maíz y madera y turnos de obra; la planta y el tamaño de las casas son una reconstrucción inferida.',
+      'Sarmiento cuenta que Manco Cápac y los suyos se asentaron donde después estuvo el Coricancha y que el sitio se ordenó en cuatro canchas: Quinticancha, Chumpicancha, Sayricancha y Yarampuycancha. Lo levantas con maíz y madera del depósito y turnos de obra; el uso de cada cancha es del juego, y la planta y el tamaño de las casas son una reconstrucción inferida.',
     confidence: 'tradición documentada; planta inferida',
     citation: 'Dossier de Tambotoco · Sarmiento, cap. XIII',
     sources: ['docs/historia/campanas/tambotoco.md', 'docs/historia/arquitectura.md'],

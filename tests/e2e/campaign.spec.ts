@@ -1351,9 +1351,9 @@ test('the Ayar cast is on the board and named after the briefing', async ({ page
   await page.goto('/?mission=m_tambotoco&seed=777&fog=0&low=1&intro=0&noloop=1');
   const briefing = page.locator('.ed-briefing');
   await briefing.waitFor({ state: 'visible', timeout: 30_000 });
-  // Eight siblings: the briefing is the legend's cast list, not two generic commanders.
-  await expect(briefing.locator('.ed-cmd-card')).toHaveCount(8);
-  await expect(briefing.locator('.ed-cmd-card', { hasText: 'Ayar Manco' })).toBeVisible();
+  // Eight siblings, Sinchi Roca and Copalimayta: the briefing is the legend's cast list.
+  await expect(briefing.locator('.ed-cmd-card')).toHaveCount(10);
+  await expect(briefing.locator('.ed-cmd-card', { hasText: 'Ayar Manco' }).first()).toBeVisible();
   // The campaign map is the backdrop: it marks the cave and draws the legend's road to the Cusco.
   await expect(page.locator('.brief-map .site-label')).toHaveText('Tambotoco');
   await expect(page.locator('.brief-map .route')).toHaveCount(1);
@@ -1379,7 +1379,7 @@ test('the Ayar cast is on the board and named after the briefing', async ({ page
     const g = (window as unknown as { game: any }).game;
     g.loop.stop();
     if (g.getPaused()) g.togglePause();
-    const tagged = [...g.units.values()].filter((u: any) => u.owner === 0 && u.tag) as any[];
+    const tagged = [...g.units.values()].filter((u: any) => u.owner === 0 && u.tag && u.tag !== 'ayllu_harto') as any[];
     const manco = tagged.find((u: any) => u.tag === 'manco_capac')!;
     g.selectUnits([manco.id]);
     for (let i = 0; i < 20; i++) g.update(1 / 60, i / 60);

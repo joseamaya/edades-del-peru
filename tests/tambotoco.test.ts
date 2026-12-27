@@ -10,49 +10,27 @@ import {
   TAMBOTOCO_MATAHUA,
   TAMBOTOCO_OUTLET,
   TAMBOTOCO_SAUASERAY,
-  TAMBOTOCO_SECOND_SECTOR,
+  TAMBOTOCO_PASO,
+  TAMBOTOCO_SEMENTERA,
+  TAMBOTOCO_VARA,
 } from '../src/campaign/defs/missions/m_tambotoco';
 import { getEducational } from '../src/campaign/defs/educational';
 import { tutorialForMission } from '../src/campaign/defs/tutorials';
 import { canalIrrigationAt } from '../src/model/defs/canal';
-import { TAMBOTOCO_CAVE, TAMBOTOCO_INTICANCHA, TAMBOTOCO_SHRINE } from '../src/model/defs/tambotocoLayout';
+import {
+  TAMBOTOCO_CANCHAS,
+  TAMBOTOCO_CAVE,
+  TAMBOTOCO_INTICANCHA,
+  TAMBOTOCO_SHRINE,
+} from '../src/model/defs/tambotocoLayout';
 import { getAuthoredSite } from '../src/model/defs/sites';
 import { commanderById } from '../src/model/defs/commanders';
 import { unitTrainableInPeriod } from '../src/model/defs/units';
 import { BuildingKind, CivId, Era, HistoricalPeriod, UnitKind } from '../src/core/types';
 
 const TAMBOTOCO = MISSIONS.find((m) => m.id === 'm_tambotoco')!;
-const HIDDEN_OBJECTIVE_IDS = [
-  'a1_campamento',
-  'a1_caza',
-  'a1_tambo',
-  'a2_huanacaure',
-  'a2_manantial',
-  'a1_haysquisro',
-  'a1_cachi',
-  'a2_uchu',
-  'a3_huarachico',
-  'a3_auca',
-  'a3_vara_colca',
-  'a3_vara_huanay',
-  'a3_huallas',
-  'a3_avance',
-  'a3_resiste',
-  'a3_cuartel',
-  'a3_chacras',
-  'a3_sauaseray',
-  'a4_traza',
-  'a4_acopio',
-  'a4_obra_q',
-  'a4_obra_ch',
-  'a4_obra_s',
-  'a4_obra_y',
-  'a5_toma',
-  'a5_acequia',
-  'a5_riego',
-  'a5_riego_2',
-] as const;
 const objective = (id: string) => TAMBOTOCO.objectives.find((o) => o.id === id)!;
+const CANCHA_IDS = ['a5_quinti', 'a5_chumpi', 'a5_sayri', 'a5_yaram'];
 const trigger = (id: string) => TAMBOTOCO.triggers.find((t) => t.id === id)!;
 
 describe('Los hijos de Tambotoco', () => {
@@ -103,157 +81,99 @@ describe('Los hijos de Tambotoco', () => {
     expect(TAMBOTOCO.layout!.opening).toEqual({ x: 92 / 320, z: 242 / 320 });
   });
 
-  it('plays four acts with the later ones hidden and revealed by triggers', () => {
-    expect(objective('a1_salida').hidden).toBeFalsy();
-    for (const id of HIDDEN_OBJECTIVE_IDS) {
-      expect(objective(id).hidden, id).toBe(true);
-    }
-    const acts = TAMBOTOCO.triggers.flatMap((t) => t.effects.filter((fx) => fx.type === 'act'));
-    expect(acts.map((fx) => (fx.type === 'act' ? fx.kicker.split(' ·')[0] : ''))).toEqual([
+  it('plays five acts with the later ones hidden and revealed by triggers', () => {
+    const acts = new Set(TAMBOTOCO.objectives.map((o) => /^Acto (\w+) ·/.exec(o.title)?.[1]).filter(Boolean));
+    expect([...acts]).toEqual(['I', 'II', 'III', 'IV', 'V']);
+    const cards = TAMBOTOCO.triggers.flatMap((t) => t.effects.filter((fx) => fx.type === 'act'));
+    // Act II opens with one of two cards, by the choice at Haysquisro.
+    expect(cards.map((fx) => (fx.type === 'act' ? fx.kicker.split(' ·')[0] : ''))).toEqual([
+      'Acto II',
       'Acto II',
       'Acto III',
       'Acto IV',
+      'Acto V',
     ]);
     const activated = new Set(
       TAMBOTOCO.triggers.flatMap((t) =>
         t.effects.flatMap((fx) => (fx.type === 'objective' && fx.state === 'activate' ? [fx.objectiveId] : [])),
       ),
     );
-    for (const id of HIDDEN_OBJECTIVE_IDS) {
-      // A work turn is offered by its monument card once the provisioning or the previous turn ends.
-      if (objective(id).awaitsCall && objective(id).requires) continue;
-      expect(activated.has(id), id).toBe(true);
+    for (const o of TAMBOTOCO.objectives) {
+      if (o.id === 'a1_manco' || o.id === 'a1_salida') expect(o.hidden, o.id).toBeFalsy();
+      else {
+        expect(o.hidden, o.id).toBe(true);
+        expect(activated.has(o.id), o.id).toBe(true);
+      }
     }
   });
 
-  it('frames the narrated beats with a hero/detail/wide shot grammar', () => {
-    const cameras = (triggerId: string) => trigger(triggerId).effects.filter((fx) => fx.type === 'camera');
+  it('frames each beat on the place it tells', () => {
     const shot = (triggerId: string) => {
-      const [fx] = cameras(triggerId);
-      expect(fx, triggerId).toBeDefined();
+      const fx = trigger(triggerId).effects.find((e) => e.type === 'camera');
       if (fx?.type !== 'camera') throw new Error(`${triggerId} has no camera effect`);
       return fx;
     };
-
-    // Detail: the tambo the work turn raises.
-    const tambo = shot('t_caza');
-    expect(tambo.zoom).toBe(32);
-    // Detail: the huaca where the pilgrimage arrives, once Ayar Cachi is walled in.
-    const huanacaure = shot('t_cachi');
-    expect(huanacaure.pos).toEqual({ dx: TAMBOTOCO_SHRINE.x, dz: TAMBOTOCO_SHRINE.z });
-    expect(huanacaure.zoom).toBe(34);
-    expect(huanacaure.reveal).toBe(45);
-    // Wide: Matahua and the valley beyond it (after Ayar Uchu's offering).
-    const valley = shot('t_ofrenda');
-    expect(valley.pos).toEqual({ dx: TAMBOTOCO_MATAHUA.x, dz: TAMBOTOCO_MATAHUA.z });
-    expect(valley.zoom).toBeGreaterThan(huanacaure.zoom!);
-    // Detail: the gate, only after Inticancha stands.
-    const gate = shot('t_canchas');
-    expect(gate.pos).toEqual({ dx: TAMBOTOCO_CANAL_GATE.x + 1, dz: TAMBOTOCO_CANAL_GATE.z + 1 });
-    expect(gate.zoom).toBe(36);
+    const at = (p: { x: number; z: number }) => ({ dx: p.x, dz: p.z });
+    expect(shot('t_haysquisro').pos).toEqual(at(TAMBOTOCO_PASO));
+    expect(shot('t_huanacaure').pos).toEqual(at(TAMBOTOCO_HUANAYPATA));
+    expect(shot('t_ofrenda').pos).toEqual(at(TAMBOTOCO_MATAHUA));
+    // The camera goes with each staff to where it lands.
+    expect(shot('t_vara_colca').pos).toEqual(at(TAMBOTOCO_COLCAPAMPA));
+    expect(shot('t_vara_huanay').pos).toEqual(at(TAMBOTOCO_VARA));
     // Copalimayta's sortie is shown where it forms, so the player sees what is coming.
     expect(shot('t_avance').pos).toEqual({ dx: TAMBOTOCO_SAUASERAY.x - 8, dz: TAMBOTOCO_SAUASERAY.z + 6 });
-    const traced = shot('t_sauaseray');
-    expect(traced.pos).toEqual({ dx: TAMBOTOCO_INTICANCHA.x, dz: TAMBOTOCO_INTICANCHA.z });
-    // Hero: the foundation reward.
-    const foundation = shot('t_traza');
-    expect(foundation.zoom).toBe(29);
-    expect(foundation.seconds).toBeGreaterThanOrEqual(2);
-    // Ayar Auca's stone rises when he reaches the heap, long before the trace.
-    const flight = trigger('t_auca').effects;
-    expect(flight.some((fx) => fx.type === 'memory' && fx.tag === 'ayar_auca')).toBe(true);
-    const foundationEffects = trigger('t_traza').effects;
-    expect(foundationEffects.some((fx) => fx.type === 'memory')).toBe(false);
+    expect(shot('t_fundada').pos).toEqual({ dx: TAMBOTOCO_CANAL_GATE.x + 1, dz: TAMBOTOCO_CANAL_GATE.z + 1 });
   });
 
   it('puts the water dispute after the foundation, as Sarmiento does', () => {
-    // The four canchas are raised before the alcabizas' water is touched.
-    const opensWater = trigger('t_canchas');
-    expect(opensWater.condition).toEqual({ type: 'objective', objectiveId: 'a4_obra_y', state: 'completed' });
-    expect(opensWater.effects).toContainEqual({ type: 'site_phase', phase: 'fundada' });
-    expect(
-      opensWater.effects.some(
-        (fx) => fx.type === 'objective' && fx.objectiveId === 'a5_toma' && fx.state === 'activate',
-      ),
-    ).toBe(true);
-
-    const toma = trigger('t_toma');
-    expect(toma.condition).toEqual({ type: 'objective', objectiveId: 'a5_toma', state: 'completed' });
-    expect(objective('a5_toma').kind).toBe('reach');
-    // The alcabizas guard their water: the intake is cleared, and they yield once the water is diverted.
-    expect(objective('a5_toma').clearEnemies).toBe(true);
-    const guard = opensWater.effects.findIndex((fx) => fx.type === 'reinforce' && fx.owner === 1);
-    const activates = opensWater.effects.findIndex((fx) => fx.type === 'objective' && fx.objectiveId === 'a5_toma');
+    const founded = trigger('t_fundada');
+    expect(objective('a5_fundada').requiresAll).toEqual(['a5_mojones', ...CANCHA_IDS]);
+    expect(founded.effects).toContainEqual({ type: 'site_phase', phase: 'fundada' });
+    expect(objective('a5_toma')).toMatchObject({ kind: 'reach', clearEnemies: true, requires: 'a5_fundada' });
     // The guard stands before the objective activates, so an empty ring never counts as taken.
+    const guard = founded.effects.findIndex((fx) => fx.type === 'reinforce' && fx.owner === 1);
+    const activates = founded.effects.findIndex((fx) => fx.type === 'objective' && fx.objectiveId === 'a5_toma');
     expect(guard).toBeGreaterThanOrEqual(0);
     expect(guard).toBeLessThan(activates);
-
-    const water = trigger('t_acequia');
-    expect(water.condition).toEqual({ type: 'objective', objectiveId: 'a5_acequia', state: 'completed' });
-    expect(water.effects.some((fx) => fx.type === 'truce')).toBe(true);
+    // Diverting the water brings them back for it; they yield only once the intake has held.
     expect(objective('a5_acequia').kind).toBe('canal_open');
-    expect(TAMBOTOCO.layout?.canal?.heritageId).toBe('tambotoco_acequia');
-    expect(TAMBOTOCO.layout?.canal?.lockedUntilObjective).toBe('a5_acequia');
+    expect(trigger('t_acequia').effects.some((fx) => fx.type === 'wave' && fx.owner === 1)).toBe(true);
+    expect(trigger('t_acequia').effects.some((fx) => fx.type === 'truce')).toBe(false);
+    expect(objective('a5_defensa')).toMatchObject({ kind: 'hold', fighters: true, keepsTime: true });
+    expect(trigger('t_defensa').effects.some((fx) => fx.type === 'truce')).toBe(true);
+    expect(TAMBOTOCO.layout?.canal).toMatchObject({
+      heritageId: 'tambotoco_acequia',
+      lockedUntilObjective: 'a5_acequia',
+    });
     expect(TAMBOTOCO.layout?.canal?.lockedHint).toContain('Inticancha');
-    // The guard holds its works: it does not march on the settlement.
-    expect(opensWater.effects.some((fx) => fx.type === 'wave' && fx.owner === 1)).toBe(false);
   });
 
-  it('raises Inticancha from the communal deposit, never by handing materials to its card', () => {
-    // No direct delivery to a building or monument card in this mission.
+  it('raises the four canchas from the communal deposit, in any order, each on its own ground', () => {
     expect(TAMBOTOCO.objectives.filter((o) => o.kind === 'deliver')).toEqual([]);
-    // The store takes both food and wood, and the works are fed from it.
     expect(TAMBOTOCO.buildingDropTypes).toEqual({ [BuildingKind.MILL]: ['food', 'wood'] });
-    expect(objective('a4_acopio')).toMatchObject({ kind: 'gather', stockpile: { food: 180, wood: 120 } });
-    for (const id of ['a4_obra_q', 'a4_obra_ch', 'a4_obra_s', 'a4_obra_y']) {
+    const stock = objective('a5_acopio').stockpile!;
+    const wood = CANCHA_IDS.reduce((sum, id) => sum + (objective(id).consume?.materials?.wood ?? 0), 0);
+    expect(stock.wood, 'the timber asked for covers the four roofs').toBeGreaterThanOrEqual(wood);
+    CANCHA_IDS.forEach((id, i) => {
       const works = objective(id);
-      expect(works.kind, id).toBe('hold');
-      expect(works.unitKind, id).toBe(UnitKind.WORKER);
-      expect(works.awaitsCall, id).toBe(true);
-      expect(works.startsAt?.heritageId, id).toBe('tambotoco_inticancha');
-      expect(works.consume?.materials, id).toBeDefined();
-      expect(works.raisesPhase, id).toBeTruthy();
-    }
-    // The four turns are chained: the phase order cannot be skipped.
-    expect(objective('a4_obra_q').requires).toBe('a4_acopio');
-    expect(objective('a4_obra_ch').requires).toBe('a4_obra_q');
-    expect(objective('a4_obra_s').requires).toBe('a4_obra_ch');
-    expect(objective('a4_obra_y').requires).toBe('a4_obra_s');
-    // The tambo also lays stored timber while the crew works.
+      const cancha = TAMBOTOCO_CANCHAS[i]!;
+      expect(works, id).toMatchObject({
+        kind: 'hold',
+        unitKind: UnitKind.WORKER,
+        requires: 'a5_acopio',
+        raisesBuild: cancha.build,
+        pos: { dx: cancha.dx, dz: cancha.dz },
+      });
+      expect(works.title).toContain(cancha.name);
+    });
     expect(objective('a1_tambo').consume).toEqual({ resource: 'food', perSecond: 1.5, materials: { wood: 30 } });
   });
 
-  it('names the four canchas and raises them one phase at a time', () => {
+  it('walks the site through its phases', () => {
     const phases = TAMBOTOCO.triggers.flatMap((t) =>
       t.effects.filter((fx) => fx.type === 'site_phase').map((fx) => (fx.type === 'site_phase' ? fx.phase : '')),
     );
-    expect(phases).toEqual([
-      'tambo',
-      'huanacaure',
-      'inticancha',
-      'cancha_q',
-      'cancha_ch',
-      'cancha_s',
-      'cancha_y',
-      'fundada',
-    ]);
-    const site = getAuthoredSite('tambotoco_site')!;
-    expect(site.phases?.phases).toEqual([
-      'cave',
-      'tambo',
-      'huanacaure',
-      'inticancha',
-      'cancha_q',
-      'cancha_ch',
-      'cancha_s',
-      'cancha_y',
-      'fundada',
-    ]);
-    expect(site.modelName).toBe('ayllu_site');
-    for (const id of ['a4_obra_q', 'a4_obra_ch', 'a4_obra_s', 'a4_obra_y']) {
-      const works = objective(id);
-      expect(works.title).toMatch(/Quinticancha|Chumpicancha|Sayricancha|Yarampuycancha/);
-    }
+    expect(['cave', ...phases]).toEqual(getAuthoredSite('tambotoco_site')!.phases?.phases);
   });
 
   it('puts the optional farm inside the acequia reach and not on the plaza', () => {
@@ -263,7 +183,7 @@ describe('Los hijos de Tambotoco', () => {
     expect(reach).toBe(9);
     // A farm centre on the legal bank band (~6 m) gets a real yield.
     expect(canalIrrigationAt(path, TAMBOTOCO_OUTLET.x + 6, TAMBOTOCO_OUTLET.z, reach)).toBeGreaterThan(0.25);
-    expect(canalIrrigationAt(path, TAMBOTOCO_SECOND_SECTOR.x, TAMBOTOCO_SECOND_SECTOR.z, reach)).toBeGreaterThan(0.1);
+    expect(canalIrrigationAt(path, TAMBOTOCO_SEMENTERA.x, TAMBOTOCO_SEMENTERA.z, reach)).toBeGreaterThan(0.1);
     // The reach is local: the west side of the plaza and the cave stay dry.
     expect(canalIrrigationAt(path, 248, 88, reach)).toBe(0);
     expect(canalIrrigationAt(path, 88, 248, reach)).toBe(0);
@@ -313,16 +233,9 @@ describe('Los hijos de Tambotoco', () => {
     expect(caza.title).toContain('60');
   });
 
-  it('keeps the optional goals optional and away from the victory gate', () => {
-    const optional = TAMBOTOCO.objectives.filter((o) => o.optional).map((o) => o.id);
-    expect(optional).toEqual(['a2_manantial', 'a5_riego_2']);
-    for (const id of optional) {
-      if (!objective(id).hidden) continue;
-      const activates = TAMBOTOCO.triggers.some((t) =>
-        t.effects.some((fx) => fx.type === 'objective' && fx.objectiveId === id && fx.state === 'activate'),
-      );
-      expect(activates, id).toBe(true);
-    }
+  it('asks nothing optional but the two works of the harvest', () => {
+    const optional = TAMBOTOCO.objectives.filter((o) => o.optional && o.kind !== 'wait').map((o) => o.id);
+    expect(optional).toEqual(['a4_chacras', 'a4_cuartel']);
   });
 
   it('keeps the roster inside the Intermedio Tardío', () => {
@@ -344,19 +257,7 @@ describe('Los hijos de Tambotoco', () => {
   it('ships a tutorial and an epilogue that separates the versions of the myth', () => {
     const tutorial = tutorialForMission('m_tambotoco')!;
     const ids = tutorial.steps.map((step) => step.id);
-    expect(ids).toEqual([
-      'mover',
-      'campamento',
-      'caza',
-      'tambo',
-      'hermano',
-      'huanacaure',
-      'valle',
-      'cuartel',
-      'acopio',
-      'canchas',
-      'agua',
-    ]);
+    expect(ids).toHaveLength(12);
     const objectiveIds = new Set(TAMBOTOCO.objectives.map((o) => o.id));
     for (const step of tutorial.steps.slice(1)) {
       expect(step.gateObjective && objectiveIds.has(step.gateObjective), step.id).toBe(true);
@@ -366,6 +267,10 @@ describe('Los hijos de Tambotoco', () => {
     expect(edu.epilogue).toContain('Garcilaso');
     expect(edu.context).toContain('Cieza');
     expect(edu.context).toContain('Betanzos');
+    // The violence the game does not show is told, with its two warnings.
+    expect(edu.context).toMatch(/Mama Huaco mata/);
+    expect(edu.context).toMatch(/Son del juego, y de ninguna crónica/);
+    expect(TAMBOTOCO.history).toContain('virrey Toledo');
     expect(edu.sources.length).toBeGreaterThan(0);
   });
 
@@ -379,13 +284,15 @@ describe('Los hijos de Tambotoco', () => {
       'mama_ocllo',
       'mama_ipacura',
       'mama_raua',
+      'sinchi_roca',
+      'copalimayta',
     ]);
     for (const id of TAMBOTOCO.commanders!) {
-      expect(commanderById(id)?.civ).toBe(CivId.INCA_KILLKE);
+      expect(commanderById(id)?.civ, id).toBe(id === 'copalimayta' ? CivId.AYLLUS : CivId.INCA_KILLKE);
     }
     expect(commanderById('manco_capac')?.name).toBe('Ayar Manco');
 
-    const tagged = (TAMBOTOCO.start.units ?? []).filter((u) => u.tag);
+    const tagged = (TAMBOTOCO.start.units ?? []).filter((u) => u.tag && u.tag !== 'ayllu_harto');
     expect(tagged.map((u) => u.tag)).toEqual([
       'mama_ocllo',
       'mama_ipacura',
@@ -408,88 +315,86 @@ describe('Los hijos de Tambotoco', () => {
     const memories = TAMBOTOCO.triggers.flatMap((t) => t.effects.filter((fx) => fx.type === 'memory'));
     expect(memories.map((fx) => (fx.type === 'memory' ? fx.tag : ''))).toEqual([
       'ayar_cachi',
+      'tambochacay',
       'ayar_uchu',
       'ayar_auca',
     ]);
     expect(memories.map((fx) => (fx.type === 'memory' ? fx.label : ''))).toEqual([
       'Ayar Cachi, emparedado en Capac Tocco',
+      'Tambochacay, hecho piedra',
       'Huaca de Ayar Uchu',
       'Piedra de Ayar Auca',
     ]);
     for (const fx of memories) {
       if (fx.type !== 'memory') continue;
       expect(fx.pos, fx.tag).toBeDefined();
-      expect(commanderById(fx.tag), fx.tag).toBeDefined();
     }
   });
 
   it('lets each sibling play the episode the legend gives them', () => {
-    // Sarmiento (ch. XII–XIII): Ayar Cachi goes back to Capac Tocco, Ayar Uchu sits on the huaca, Ayar Auca
-    // flies to the heap of stones and Mama Huaco tests the land. The named sibling must be the one who goes.
-    const named: Record<string, string> = {
-      a1_cachi: 'ayar_cachi',
+    const goes: Record<string, string> = {
       a2_uchu: 'ayar_uchu',
       a3_auca: 'ayar_auca',
-      a3_vara_colca: 'mama_huaco',
-      a3_vara_huanay: 'mama_huaco',
-      a3_avance: 'manco_capac',
-      a3_sauaseray: 'manco_capac',
+      a4_huallas: 'mama_huaco',
+      a4_avance: 'manco_capac',
+      a4_asalto: 'manco_capac',
     };
-    for (const [id, tag] of Object.entries(named)) {
-      expect(objective(id).kind, id).toBe('reach');
-      expect(objective(id).entityTag, id).toBe(tag);
-    }
+    for (const [id, tag] of Object.entries(goes))
+      expect(objective(id), id).toMatchObject({ kind: 'reach', entityTag: tag });
+    expect(objective('a2_cachi').leadTag).toBe('ayar_cachi');
     expect(objective('a3_huarachico').leadTag).toBe('mama_ocllo');
-    expect(objective('a4_traza').leadTag).toBe('manco_capac');
-    expect(objective('a1_cachi').requires).toBe('a1_haysquisro');
+    expect(objective('a5_traza').leadTag).toBe('manco_capac');
     expect(objective('a1_haysquisro').pos).toEqual({ dx: TAMBOTOCO_HAYSQUISRO.x, dz: TAMBOTOCO_HAYSQUISRO.z });
     expect(objective('a3_auca').pos).toEqual({ dx: TAMBOTOCO_AUCA_STONE.x, dz: TAMBOTOCO_AUCA_STONE.z });
-    expect(objective('a3_vara_colca').pos).toEqual({ dx: TAMBOTOCO_COLCAPAMPA.x, dz: TAMBOTOCO_COLCAPAMPA.z });
-    // Each sibling leaves the board when their own objective completes, not on a timer.
-    const leaves = (triggerId: string, tag: string) =>
-      trigger(triggerId).effects.some((fx) => fx.type === 'memory' && fx.tag === tag);
-    expect(trigger('t_cachi').condition).toMatchObject({ objectiveId: 'a1_cachi', state: 'completed' });
-    expect(leaves('t_cachi', 'ayar_cachi')).toBe(true);
-    expect(leaves('t_uchu', 'ayar_uchu')).toBe(true);
-    expect(leaves('t_auca', 'ayar_auca')).toBe(true);
+    // Nobody the legend still needs can die before their part; Ayar Manco can.
+    for (const tag of [
+      'ayar_cachi',
+      'ayar_uchu',
+      'ayar_auca',
+      'mama_huaco',
+      'mama_ocllo',
+      'copalimayta',
+      'sinchi_roca',
+    ])
+      expect(TAMBOTOCO.fates?.[tag], tag).toBeDefined();
+    expect(TAMBOTOCO.fates?.manco_capac).toBeUndefined();
     // Ayar Cachi is the slinger the chronicle describes.
-    const cachi = TAMBOTOCO.start.units!.find((u) => u.tag === 'ayar_cachi')!;
-    expect(cachi.kind).toBe(UnitKind.MUSKETEER);
+    expect(TAMBOTOCO.start.units!.find((u) => u.tag === 'ayar_cachi')!.kind).toBe(UnitKind.MUSKETEER);
+  });
+
+  it('throws both staffs before Ayar Auca flies, as Sarmiento orders it', () => {
+    expect(objective('a3_vara_huanay').requires).toBe('a3_vuelo');
+    expect(objective('a3_auca').requires).toBe('a3_vara_huanay');
+    const staffs = TAMBOTOCO.markers!.filter((m) => m.kind === 'staff');
+    expect(staffs.map((m) => [m.from, m.sinks])).toEqual([
+      ['a3_vara_colca', false],
+      ['a3_vara_huanay', true],
+    ]);
+  });
+
+  it('offers two choices, each with its cost on the button', () => {
+    for (const [group, ids] of [
+      ['cachi', ['a1_apartar', 'a1_honda']],
+      ['golpe', ['a4_pronto', 'a4_cosecha']],
+    ] as const) {
+      const pair = TAMBOTOCO.objectives.filter((o) => o.group === group);
+      expect(pair.map((o) => o.id)).toEqual(ids);
+      for (const o of pair) expect(o.call?.hint, o.id).toBeTruthy();
+    }
   });
 
   it('gives each valley ayllu its own conflict, in Sarmiento’s order', () => {
-    // The two staffs are tested in either order; the huallas come out only once both have fallen.
-    expect(objective('a3_vara_colca').requires).toBe('a3_auca');
-    expect(objective('a3_vara_huanay').requires).toBe('a3_auca');
-    expect(objective('a3_huallas').requiresAll).toEqual(['a3_vara_colca', 'a3_vara_huanay']);
-    expect(objective('a3_huallas').clearEnemies).toBe(true);
-    const flee = trigger('t_huallas_huyen');
-    expect(flee.requiresAll).toEqual(['a3_vara_colca', 'a3_vara_huanay']);
-    expect(flee.effects).toContainEqual(expect.objectContaining({ type: 'withdraw', owner: 1, rout: true }));
+    expect(objective('a4_huallas').requires).toBe('a3_auca');
+    expect(trigger('t_huallas_huyen').effects).toContainEqual(
+      expect.objectContaining({ type: 'withdraw', owner: 1, rout: true }),
+    );
     // Copalimayta comes out and turns the party back to Huanaypata; it attacks his hamlet later.
     const sortie = trigger('t_avance').effects.find((fx) => fx.type === 'wave');
     if (sortie?.type !== 'wave') throw new Error('Copalimayta does not come out');
-    expect(sortie.owner).toBe(1);
     expect(sortie.target).toEqual({ dx: TAMBOTOCO_HUANAYPATA.x, dz: TAMBOTOCO_HUANAYPATA.z });
-    expect(sortie.formation).toBe('host');
-    expect(objective('a3_resiste').pos).toEqual({ dx: TAMBOTOCO_HUANAYPATA.x, dz: TAMBOTOCO_HUANAYPATA.z });
-    expect(objective('a3_sauaseray').requiresAll).toEqual(['a3_cuartel', 'a3_chacras']);
-    expect(objective('a3_sauaseray').pos).toEqual({ dx: TAMBOTOCO_SAUASERAY.x, dz: TAMBOTOCO_SAUASERAY.z });
-    expect(objective('a3_sauaseray').clearEnemies).toBe(true);
-    // His people pass to the newcomers: the only new hands the party ever gets.
-    const taken = trigger('t_sauaseray').effects.find((fx) => fx.type === 'reinforce');
-    expect(taken).toMatchObject({ owner: 0, units: [{ kind: UnitKind.WORKER, count: 4 }] });
-    // The alcabizas harass Huanaypata while the canchas rise, and stop with the water.
-    for (const id of ['t_alcabizas_1', 't_alcabizas_2']) {
-      const raid = trigger(id).effects.find((fx) => fx.type === 'wave');
-      if (raid?.type !== 'wave') throw new Error(`${id} sends no one`);
-      expect(raid.target, id).toEqual({ dx: TAMBOTOCO_HUANAYPATA.x, dz: TAMBOTOCO_HUANAYPATA.z });
-      expect(
-        raid.units.reduce((n, u) => n + u.count, 0),
-        id,
-      ).toBeLessThanOrEqual(3);
-    }
-    // The party can pay for what Act III asks: the barracks and its slings cost goods the valley has no mine for.
+    expect(sortie.units[0]?.tag).toBe('copalimayta');
+    expect(objective('a4_asalto').pos).toEqual({ dx: TAMBOTOCO_SAUASERAY.x, dz: TAMBOTOCO_SAUASERAY.z });
+    // The party can pay for a barracks and its slings: the valley has no mine for those goods.
     const goods = trigger('t_resiste').effects.find((fx) => fx.type === 'resources');
     expect(goods?.type === 'resources' && goods.amount.silver).toBeGreaterThanOrEqual(20);
     expect(TAMBOTOCO.resourceNames?.silver).toBe('Bienes de prestigio');
