@@ -532,6 +532,11 @@ export const m1Caral: MissionDef = {
       // trace is a game abstraction; the sources document irrigation canals without a mapped line.
       path: CARAL_CANAL_PATH.map((p) => ({ x: p.x / CARAL_MAP_SIZE, z: p.z / CARAL_MAP_SIZE })),
       width: 1.8,
+      // Between the fields and Caral's terrace. Their place, number and form are the game's.
+      crossings: [
+        { x: 104 / CARAL_MAP_SIZE, z: 107 / CARAL_MAP_SIZE },
+        { x: 111 / CARAL_MAP_SIZE, z: 134 / CARAL_MAP_SIZE },
+      ],
       initiallyOpen: false,
       irrigation: true,
       heritageId: 'caral_canal',

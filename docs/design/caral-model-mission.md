@@ -395,6 +395,8 @@ Dialogue speaker labels must not say "Comandante" in this mission.
   (`Neighbours`, `WornGround`, `CityDef.streets`). Nobody is about before the city wakes, in the rain or in a
   hungry city, and half of them stay in once the canal is dry. Presentation only: they cost nothing, cannot be
   ordered, and a loaded match finds its paths already worn.
+- **Crossings** (`canal.crossings`): two places where logs and trodden earth lie over the canal, invented by the game.
+  People go round to them; the water stays walkable (`Pathfinder.setWaded`).
 - **Living valley**: cooking smoke behind dwellings, the sacred fire on the Pyramid Mayor and a blaze for
   the Act III offering, temporary fair tents once the city is in use, two allied hamlets up the valley,
   riparian deer and birds, pelicans off Áspero, surf on the shore and a flute line for the era.

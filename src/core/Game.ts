@@ -167,7 +167,14 @@ import { MatchStatsCollector } from '../game/matchStats';
 import type { MarketQuote, MarketState } from '../game/market';
 import { roadSpeedFactor, type RoadSegment } from '../game/missionRoads';
 import { getMission } from '../campaign/defs/campaign';
-import type { MissionDef, MissionAtmosphere, MissionLayout, MissionLabel, MissionPoint } from '../campaign/types';
+import type {
+  MissionAnchor,
+  MissionDef,
+  MissionAtmosphere,
+  MissionLayout,
+  MissionLabel,
+  MissionPoint,
+} from '../campaign/types';
 import { reservedPlotAt, seatStartsWithBase } from '../campaign/types';
 import { fireByRanks } from '../game/volley';
 import type { FormationPreset } from '../game/periodFormations';
@@ -214,6 +221,8 @@ export interface DecorGrove {
 export interface CanalBranchState {
   /** World-space trace, intake first. */
   path: { x: number; z: number }[];
+  /** Where people walk over it. */
+  crossings: { x: number; z: number }[];
   /** Whether the sluice gate is open (saved). */
   open: boolean;
   /** Water ribbon and intake plug once the world is drawn. */
@@ -799,26 +808,34 @@ export class Game {
           2,
         )
       : null;
-    const trace = this.canalPath ?? [];
-    this.canalCrossings = (canal.crossings ?? []).flatMap((p) => nearestOnPath(p.x * size, p.z * size, trace) ?? []);
+    const crossingsOf = (points: readonly MissionAnchor[] = [], trace: { x: number; z: number }[]) =>
+      points.flatMap((p) => nearestOnPath(p.x * size, p.z * size, trace) ?? []);
+    this.canalCrossings = crossingsOf(canal.crossings, this.canalPath ?? []);
     this.canalOpen = canal.initiallyOpen ?? false;
-    this.canalBranches = (canal.branches ?? []).map((branch) => ({
-      path: smoothPolyline(
+    this.canalBranches = (canal.branches ?? []).map((branch) => {
+      const path = smoothPolyline(
         branch.path.map((p) => ({ x: p.x * size, z: p.z * size })),
         2,
-      ),
-      open: branch.initiallyOpen ?? false,
-      water: null,
-      gate: null,
-    }));
+      );
+      const crossings = crossingsOf(branch.crossings, path);
+      return { path, crossings, open: branch.initiallyOpen ?? false, water: null, gate: null };
+    });
   }
 
   /** People go round by the crossings of the canal, where it has any. */
   private markWadedCanal(): void {
-    const trace = this.canalPath;
-    if (!trace || !this.canalCrossings.length) return;
+    if (!this.canalPath) return;
     const width = this.missionLayout?.canal?.width ?? DEFAULT_CANAL_WIDTH;
-    this.pathfinder.setWaded((x, z) => wadesCanal(trace, width, this.canalCrossings, x, z));
+    const channels = [
+      { path: this.canalPath, width, crossings: this.canalCrossings },
+      ...this.canalBranches.map((b, i) => ({ path: b.path, width: this.branchWidth(i), crossings: b.crossings })),
+    ].filter((c) => c.crossings.length);
+    if (!channels.length) return;
+    this.pathfinder.setWaded(
+      channels.map((c) => c.path),
+      Math.max(...channels.map((c) => c.width)),
+      (x, z) => channels.some((c) => wadesCanal(c.path, c.width, c.crossings, x, z)),
+    );
   }
 
   private initWorld(): void {

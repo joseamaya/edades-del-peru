@@ -63,6 +63,8 @@ and only Moche uses it.
   before the epilogue (`farewell`, `FarewellTour`); it can be skipped.
 - **Neighbours.** Up to six figures go from the dwellings to the acequia, with a clay jar, or to a workshop, and wear
   the ground (`streets`, `Neighbours`). With the gate shut nobody goes for water.
+- **Crossings** (`canal.crossings`): logs and trodden earth over the channel, three on the main canal and one on each
+  acequia, invented by the game. People go round to them; the water stays walkable (`Pathfinder.setWaded`).
 - **Place.** The main canal waters the west edge of the residential sector and the workshops lie east of it; the
   city's acequia brings both together. A label beside the cursor says what a spot has while a dwelling is placed. A
   workshop works 4 % faster per family within 40 m, up to 50 %.

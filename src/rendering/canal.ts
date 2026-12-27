@@ -34,6 +34,8 @@ export interface CanalMeshGeometry {
   gate: THREE.BufferGeometry;
   /** The two stone jambs that hold the slab, always standing. */
   jambs: THREE.BufferGeometry;
+  /** What people walk over: group 0 the slabs or the logs, group 1 the earth trodden on the logs. */
+  crossings: THREE.BufferGeometry | null;
   /** A short ribbon of white water just below the intake, shown while it flows. */
   foam: THREE.BufferGeometry;
 }
@@ -224,8 +226,9 @@ export function buildCanalGeometry(
   waterLevel = -Infinity,
   /** Where the channel runs under slabs (a drain below a building or a paved plaza). */
   covered: (x: number, z: number) => boolean = () => false,
-  /** Points of the trace where slabs are laid across the channel for people to walk over. */
+  /** Points of the trace where people walk over the channel: on slabs where it is lined with stone, else on logs. */
   crossings: readonly { x: number; z: number }[] = [],
+  lining: CanalLining = 'earth',
 ): CanalMeshGeometry | null {
   if (path.length < 2) return null;
   const trace = smoothCanalTrace(path);
@@ -252,28 +255,23 @@ export function buildCanalGeometry(
   const bed = strip(secs, half, -half, at(CANAL_BED_LIFT), at(CANAL_BED_LIFT), width, 2);
   const water = waterSheet(secs, wetHalf, at(CANAL_WATER_LIFT));
   const earth: THREE.BufferGeometry[] = [];
-  const lining: THREE.BufferGeometry[] = [];
+  const walls: THREE.BufferGeometry[] = [];
   for (const side of [1, -1]) {
     earth.push(strip(secs, side * foot, side * crest, ground(side * foot), at(CANAL_BANK_LIFT), foot - crest, 2));
     earth.push(strip(secs, side * crest, side * wall, at(CANAL_BANK_LIFT), at(CANAL_BANK_LIFT), CREST_WIDTH, 2));
-    lining.push(strip(secs, side * wall, side * half, at(CANAL_BANK_LIFT), at(CANAL_BED_LIFT), WALL_RUN * 1.6, 1.2));
+    walls.push(strip(secs, side * wall, side * half, at(CANAL_BANK_LIFT), at(CANAL_BED_LIFT), WALL_RUN * 1.6, 1.2));
   }
   if (secs.some((s) => s.covered)) {
     const slab = (d: number) => (s: Section) => heightAt(s.x + s.nx * d, s.z + s.nz * d) + SLAB_LIFT;
     // Under a crossing there is no roof: the earth shows between its slabs.
     const roof = secs.map((s) => ({ ...s, covered: covered(s.x, s.z) }));
-    lining.push(strip(roof, wall, 0, slab(wall), slab(0), wall, 1.2, true));
-    lining.push(strip(roof, 0, -wall, slab(0), slab(-wall), wall, 1.2, true));
-  }
-  for (const c of crossings) {
-    const by = (s: Section) => Math.hypot(s.x - c.x, s.z - c.z);
-    const s = secs.reduce((best, next) => (by(next) < by(best) ? next : best));
-    lining.push(...crossingSlabs(s, foot, heightAt));
+    walls.push(strip(roof, wall, 0, slab(wall), slab(0), wall, 1.2, true));
+    walls.push(strip(roof, 0, -wall, slab(0), slab(-wall), wall, 1.2, true));
   }
   const earthMerged = mergeGeometries(earth, false);
-  const liningMerged = mergeGeometries(lining, false);
+  const liningMerged = mergeGeometries(walls, false);
   const banks = earthMerged && liningMerged ? mergeGeometries([earthMerged, liningMerged], true) : null;
-  for (const geo of [...earth, ...lining, earthMerged, liningMerged]) geo?.dispose();
+  for (const geo of [...earth, ...walls, earthMerged, liningMerged]) geo?.dispose();
   // The sluice stands on the first dry section, so an intake that starts in the river keeps its jambs on
   // the bank; the white water runs just below it.
   const gateAt = Math.min(dry > 1 ? 2 : 1, secs.length - 1);
@@ -283,7 +281,19 @@ export function buildCanalGeometry(
     for (const geo of [bed, water, banks, sluice?.gate, sluice?.jambs, foam]) geo?.dispose();
     return null;
   }
-  return { bed, water, banks, gate: sluice.gate, jambs: sluice.jambs, foam };
+  const spots = crossings.map((c) => {
+    const by = (s: Section) => Math.hypot(s.x - c.x, s.z - c.z);
+    return secs.reduce((best, next) => (by(next) < by(best) ? next : best));
+  });
+  return {
+    bed,
+    water,
+    banks,
+    gate: sluice.gate,
+    jambs: sluice.jambs,
+    foam,
+    crossings: buildCrossings(spots, foot, heightAt, lining),
+  };
 }
 
 /** Water depth shade at the edges of the sheet against its centre line (vertex colour, multiplies the tint). */
@@ -381,6 +391,63 @@ function crossingSlabs(s: Section, reach: number, heightAt: (x: number, z: numbe
     const block = stoneBlock(reach * 2 + 0.5 + uneven * 0.5, 0.18, each - 0.12);
     return placeBlock(block, s, yaw, uneven * 0.3, along, y, uneven * 0.05);
   });
+}
+
+/** Logs laid side by side from bank to bank, uneven at the ends, and the trodden earth over their middle. */
+function crossingLogs(
+  s: Section,
+  reach: number,
+  heightAt: (x: number, z: number) => number,
+): { logs: THREE.BufferGeometry[]; earth: THREE.BufferGeometry } {
+  const yaw = Math.atan2(-s.nz, s.nx);
+  const count = 11;
+  const each = (CANAL_CROSSING_HALF * 2) / count;
+  const at = (d: number, along: number) => heightAt(s.x + s.nx * d + s.nz * along, s.z + s.nz * d - s.nx * along);
+  const level = Math.max(at(0, 0), at(reach, 0), at(-reach, 0));
+  const logs = Array.from({ length: count }, (_, i) => {
+    const uneven = ((i * 0.618034) % 1) - 0.5;
+    const thick = each * (0.5 + uneven * 0.12);
+    const long = reach * 2 + 0.5 + uneven * 0.7;
+    const log = new THREE.CylinderGeometry(thick * 0.9, thick, long, 7).rotateZ(Math.PI / 2);
+    return placeBlock(log, s, yaw, uneven * 0.35, (i - (count - 1) / 2) * each, level - 0.05, uneven * 0.05);
+  });
+  const across = reach * 2 - 0.1;
+  const along = CANAL_CROSSING_HALF * 2 - 0.2;
+  const earth = new THREE.PlaneGeometry(across, along, 10, 8).rotateX(-Math.PI / 2);
+  const pos = earth.getAttribute('position');
+  const uv = earth.getAttribute('uv');
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const z = pos.getZ(i);
+    const rim = Math.max(Math.abs(x) / (across / 2), Math.abs(z) / (along / 2));
+    const lump = Math.sin(x * 5.1 + z * 2.3) * Math.cos(z * 6.7 - x * 1.9);
+    // It thins out to nothing between the logs before it reaches their ends.
+    pos.setY(i, 0.11 - 0.2 * rim ** 4 + lump * 0.025);
+    uv.setXY(i, x / 2, z / 2);
+  }
+  earth.computeVertexNormals();
+  return { logs, earth: placeBlock(earth, s, yaw, 0, 0, level) };
+}
+
+function buildCrossings(
+  spots: readonly Section[],
+  reach: number,
+  heightAt: (x: number, z: number) => number,
+  lining: CanalLining,
+): THREE.BufferGeometry | null {
+  if (!spots.length) return null;
+  if (lining === 'stone') {
+    const slabs = spots.flatMap((s) => crossingSlabs(s, reach, heightAt));
+    const merged = mergeGeometries([mergeGeometries(slabs, false)], true);
+    slabs.forEach((geo) => geo.dispose());
+    return merged;
+  }
+  const laid = spots.map((s) => crossingLogs(s, reach, heightAt));
+  const logs = laid.flatMap((c) => c.logs);
+  const earth = laid.map((c) => c.earth);
+  const merged = mergeGeometries([mergeGeometries(logs, false), mergeGeometries(earth, false)], true);
+  [...logs, ...earth].forEach((geo) => geo.dispose());
+  return merged;
 }
 
 /** Place a block at `(lateral, along, y)` of a section, turned `yaw` plus its own small twist. */

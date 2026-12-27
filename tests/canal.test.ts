@@ -98,7 +98,7 @@ describe('Caral communal canal', () => {
     expect(crest).toBeGreaterThan(CANAL_BANK_LIFT - CANAL_WATER_LIFT);
     // Earth (outer slopes and crests) and lining (inner walls) are separate material groups.
     expect(geometry!.banks.groups.length).toBe(2);
-    for (const geo of Object.values(geometry!)) expect(geo.type).not.toBe('BoxGeometry');
+    for (const geo of Object.values(geometry!)) if (geo) expect(geo.type).not.toBe('BoxGeometry');
   });
 
   it('starts the channel on the bank when the intake lies in the river', () => {
