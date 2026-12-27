@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { Game, setAutoStart } from '../src/core/Game';
 import { DEFAULT_SETTINGS } from '../src/core/Config';
-import { UnitKind } from '../src/core/types';
+import { OrderKind, UnitKind } from '../src/core/types';
 import { heroMight, withHeroMight } from '../src/model/defs/heroMight';
 import { getUnitStats } from '../src/model/defs/units';
 import { TAMBOTOCO_HUANAYPATA, TAMBOTOCO_SAUASERAY } from '../src/campaign/defs/missions/m_tambotoco';
@@ -82,6 +82,34 @@ describe('the Ayar the legend makes strong', () => {
     manco.applyHeroMight(false);
     expect(manco.maxHp).toBe(full);
     expect(manco.hp).toBe(full - 30);
+  });
+});
+
+describe('the leader the mission is lost with', () => {
+  const pursuit = (stance?: 'agresivo') => {
+    const g = tambotoco();
+    const manco = tagged(g, 'manco_capac');
+    for (const u of [...g.units.values()]) if (u !== manco) g.dismissUnit(u.id);
+    if (stance) manco.setCombatStance(stance);
+    const post = { x: manco.pos.x, z: manco.pos.z };
+    const foe = g.spawnScriptedUnit(UnitKind.SOLDIER, 1, post.x - 5, post.z);
+    foe.setCombatStance('pasivo');
+    foe.issueOrder({ kind: OrderKind.MOVE, target: { x: post.x - 70, z: post.z } });
+    let farthest = 0;
+    for (let i = 0; i < 40 * 30; i++) {
+      foe.hp = foe.maxHp;
+      g.update(1 / 30, i / 30);
+      farthest = Math.max(farthest, Math.hypot(manco.pos.x - post.x, manco.pos.z - post.z));
+    }
+    return { stance: manco.combatStance, farthest };
+  };
+
+  it('does not run after a foe across the map, unless the player says so', () => {
+    const held = pursuit();
+    expect(held.stance).toBe('defensivo');
+    expect(held.farthest).toBeLessThan(16);
+    game?.destroy();
+    expect(pursuit('agresivo').farthest).toBeGreaterThan(30);
   });
 });
 

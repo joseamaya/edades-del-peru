@@ -91,8 +91,11 @@ const WARI_HOLD = 120;
 /**
  * Sharing the store in the drought. The Quelccaya ice records the dry years (c. AD 562–594), before Wari's height; who
  * was given food, who left and how much of either are the game's (docs/historia/campanas/wari_tiahuanaco.md).
+ * `time` is 100 real seconds at the campaign pace: the walk from Conchopata to the capital and the work there take
+ * about 65 game seconds, and the player has to read the choice first. It may outlast Act III's hold (`WARI_HOLD`);
+ * the drought goes on in Act IV, so the decision still stands there.
  */
-const WARI_SHARE = { time: 100, crew: 3, bond: 18, home: 15 } as const;
+const WARI_SHARE = { time: 150, crew: 3, bond: 18, home: 15 } as const;
 /** Between Conchopata's seat and its temple: nobody waiting at the seat takes the decision by standing still. */
 const WARI_LARDER_AT = { dx: 93, dz: 213 } as const;
 /** The townspeople, as figures: whoever rebuilds a house, walks the streets or leaves in the drought. */

@@ -3866,8 +3866,14 @@ for (const choice of ['a2_llevados', 'a2_libres'] as const) {
       runUntil('a4_aguantar', 130, hold({ x: valley.x, z: valley.z + 4 }));
       // The lord's own men wait before the city: the relief goes in and the prince keeps behind it.
       runUntil('a4_romper', 200, () => {
-        attack({ x: valley.x, z: valley.z - 22 });
-        if (!hero.dead) bot.move([hero.id], valley.x, valley.z - 8);
+        // Whoever gets past the line to the prince is met first, then the nearest of those still standing.
+        const by = (p: { x: number; z: number }) => (u: any) => Math.hypot(u.pos.x - p.x, u.pos.z - p.z);
+        const front = { x: valley.x, z: valley.z - 22 };
+        const nearest = (p: { x: number; z: number }) => foes().sort((a, b) => by(p)(a) - by(p)(b))[0];
+        const threat = nearest(hero.pos);
+        const next = threat && by(hero.pos)(threat) < 18 ? threat : near(front, 24) ? null : nearest(front);
+        attack(next ? { x: next.pos.x, z: next.pos.z } : front);
+        if (!hero.dead) bot.move([hero.id], valley.x, valley.z + 2);
       });
       if (g.getPaused()) g.togglePause();
       phases.push(g.sitePhase);

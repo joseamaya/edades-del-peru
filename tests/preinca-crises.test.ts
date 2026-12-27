@@ -207,9 +207,24 @@ describe('Wari, the store in the drought', () => {
 
   it('costs a little of both when nobody decides', () => {
     const { mission, tick, until } = drought();
-    until('a3_repartir', 'failed', 110);
+    until('a3_repartir', 'failed', 160);
     tick();
     expect(mission.city!.homes.empty()).toBe(1);
     expect(mission.ended).toBe(false);
+  });
+
+  it('leaves time to read the choice, walk to the capital and open the store, even as act IV starts', () => {
+    const { mission, send, tick, until, state } = drought();
+    tick(120);
+    expect(state('a3_repartir')).toBe('activo');
+    (mission as unknown as { objState: Map<string, string> }).objState.set('a3_mantener', 'completed');
+    tick();
+    expect(state('a4_camino')).toBe('activo');
+    const empty = mission.city!.homes.empty();
+    send('a3_repartir', 3);
+    until('a3_repartir', 'completed', 25);
+    tick();
+    expect(mission.city!.homes.empty()).toBe(empty + 2);
+    expect(state('a3_guardar')).toBe('failed');
   });
 });

@@ -1155,6 +1155,8 @@ export class Unit {
     )
       return;
     if (this.combatStance === 'defensivo') {
+      // An attack-move ends without a post: it is where the unit stopped.
+      this.leashOrigin ??= { x: this.pos.x, z: this.pos.z };
       const enemy = this.defensiveTarget();
       if (!enemy) {
         this.returnToLeash();
