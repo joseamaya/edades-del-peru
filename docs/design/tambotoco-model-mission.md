@@ -10,24 +10,31 @@ references them.
 
 The mission is a **Leyenda**: the Ayar siblings leave the cave of Tambotoco, pass Huanacaure and settle in
 the Cusco valley, already occupied by huallas, sauaseray and alcabizas. The mechanic is the documented
-leverage of the tradition: **land and water**. The 2026-12-21 redesign keeps that and gives each sibling
-the episode the legend gives them and each valley ayllu its own conflict: the huallas flee, Copalimayta
-turns the party back and is then taken in his hamlet, and the alcabizas lose their water. The epilogue distinguishes
+leverage of the tradition: **land and water**. The 2026-12-27 rewrite plays Sarmiento's chapters XI-XIV in
+order, in five acts with two decisions. The epilogue distinguishes
 Sarmiento's hostile account from Cieza's, Betanzos' and Garcilaso's versions and never presents the myth
 as verified history.
 
 ## Acts
 
-| Act             | Place                   | Player action                                                                                                                                                                                                                                  | Historical idea                                                                                                          |
-| --------------- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| I · La cueva    | Tambotoco / Tambo Quiro | Leave the cave, raise the communal store, hunt, raise the tambo; reach Haysquisro and **send Ayar Cachi back to Capac Tocco**                                                                                                                  | The siblings fear the strongest of them and trick him back to the cave, where he is walled in (Sarmiento ch. XII)        |
-| II · Huanacaure | Huanacaure hill         | Inspect the huaca, **bring Ayar Uchu to it**, pay the offering; optionally explore the quebrada                                                                                                                                                | Ayar Uchu becomes stone and asks for the first offerings                                                                 |
-| III · El valle  | Matahua → Huanaypata    | Hold the huarachico with Mama Ocllo; send Ayar Auca ahead to the heap of stones; take Mama Huaco to Colcapampa and Huanaypata in either order; drive off the huallas; meet Copalimayta's sortie and hold Huanaypata; sow, arm, take his hamlet | Sarmiento ch. XIII in order: huarachico, Ayar Auca, the two staffs, the huallas, Copalimayta's repulse and later capture |
-| IV · Inticancha | Cusco valley / acequia  | Trace the plaza with Ayar Manco, stock maize and timber, raise the four canchas under alcabiza raids, **then** beat the intake's guard, open the acequia and irrigate                                                                          | Inticancha is founded in four canchas; the water is taken from the alcabizas **after** the foundation                    |
+| Act                      | Place                                | Player action                                                                                                                                                                    | Source                                               |
+| ------------------------ | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| I · La salida            | Tambotoco / Tambo Quiro / Haysquisro | Leave the cave, raise the store, hunt, raise the tambo where Sinchi Roca is born; find the pass closed by the people Ayar Cachi has wronged                                      | Sarmiento ch. XI-XII; the closed pass is invented    |
+| II · La cueva y el cerro | The pass, Capac Tocco, Huanacaure    | Clear the pass; take Ayar Cachi and Tambochacay back to the cave; climb Huanacaure under the rainbow, see the inhabited valley, send Ayar Uchu to the huaca and pay the offering | Ch. XII                                              |
+| III · Matahua            | Matahua                              | Raise two houses, hold Sinchi Roca's huarachico, throw both staffs, send Ayar Auca                                                                                               | Ch. XIII                                             |
+| IV · Copalimayta         | Huanaypata / Sauaseray               | Frighten the huallas with Mama Huaco in front, advance, fall back and hold Huanaypata, choose when to return, take Copalimayta alive                                             | Ch. XIII                                             |
+| V · El agua              | Inticancha / the intake              | Trace the plaza, raise the four canchas in any order while the alcabizas plant their bounds and raid, take the intake, divert the water, hold it against three attacks, sow      | Ch. XIII-XIV; the fights for the intake are invented |
 
-Deferred from the proposal: a rockfall Ayar Cachi clears with his sling (needs a new kit piece and a path
-check), a free order for the four canchas (the site phases are linear) and Sinchi Roca and Copalimayta as
-units (they stay in the text).
+### The two decisions
+
+- **Ayar Cachi (`a1_apartar` / `a1_honda`)**: setting him aside before the pass costs the best slinger in that
+  fight; using his sling brings a rockfall on the men who hold it, and the four warriors of `ayllu_harto` leave for good.
+- **Copalimayta (`a4_pronto` / `a4_cosecha`)**: striking at once finds his people scattered in the fields but the party
+  as the last fight left it; waiting for the harvest gives 210 s to sow, heal and arm, and he waits formed with thirteen
+  men.
+
+Named siblings the legend still needs are `wounded` when beaten (`UnitFate`): they drop out of the fight at 1 HP and
+mend at the next `rest`. Copalimayta is `captive`. Ayar Manco can die, and the mission is lost with him.
 
 ## Map
 
@@ -40,7 +47,7 @@ south-west to north-east: Pacaritambo lies south-south-west of Cusco (Sarmiento 
 - **Haysquisro** (~140, 200): a narrative pass, no invented settlement; Ayar Cachi is sent back from here.
 - **Huanacaure** (~170, 170): a rounded massif with a flat summit for the huaca.
 - **Matahua** (~190, 148): the foot of Huanacaure.
-- **Huanaypata** (~240, 122): the huallas' fields, occupied in Act III.
+- **Huanaypata** (~240, 122): the huallas' fields, occupied in Act IV.
 - **Valle del Cusco / Inticancha** (~258, 100): the inhabited valley, the three ayllu hamlets, the stream and the acequia.
 
 The stream comes down from the Huanacaure massif and drains the valley north-east. The route follows a
@@ -55,13 +62,16 @@ shrine huts, every hualla/sauaseray/alcabizas house, qollqa and ramada, and the 
 `kancha_wall` run per cancha. Each authored hut maps to a kit piece scaled to its dimensions, and the same
 layout yields the site blockers, so a house cannot be walked through, headless included.
 
-The **ground and the heroes stay procedural** (`rendering/AylluSite.ts` + `rendering/aylluKit.ts`): the cave
-mouth (a hero GLB turned toward the route), Huanacaure's monolith, the paved plaza and its altar, the four
-cancha plots, the terraces, the fields, the stone footpaths, the bridge and the static villagers.
+The **ground and the landmarks are procedural** (`rendering/AylluSite.ts` + `rendering/aylluKit.ts`): the hill of
+Tambotoco with its three trapezoid windows, Huanacaure's tapered stone, the paved plaza and its altar, the cancha
+plots, the terraces, the fields, the stone footpaths and the bridge. No people are drawn: everyone on the map is a unit.
 
-Inticancha grows in stages: `inticancha` traces the plaza and the four plots; `cancha_q`, `cancha_ch`,
-`cancha_s` and `cancha_y` raise one cancha each (two huts and one wall), and `fundada` adds the lived-in
-details. Sarmiento names the four canchas but says nothing of their use: the domestic, storage, assembly
+`rendering/MissionMarkers.ts` adds the pieces that follow the script (`MissionDef.markers`): the rainbow over Huanacaure, the
+two staffs, which fly from Matahua, and the alcabizas' bounds.
+
+Inticancha grows in stages: `inticancha` traces the plaza and the four plots, each cancha rises on its own
+(`raisesBuild`: a walled yard of eight wall runs with a gate to the plaza, and its buildings), and `fundada` adds the lived-in details.
+Sarmiento names the four canchas but says nothing of their use: the domestic, storage, assembly
 and kitchen/work reading is an inferred game reconstruction.
 
 - **Señorío del Cusco (Killke)**: the player; a LATE_INTERMEDIATE civilization with a circular-plaza silhouette.
@@ -93,26 +103,24 @@ The **communal store is the one deposit** (`buildingDropTypes: { mill: ['food', 
 and timber, and there is no separate sawmill. The works follow Caral's pattern:
 
 1. The player gathers into the store.
-2. A `gather` with `stockpile` counts what is in store (Inticancha: 180 maize, 120 timber).
-3. The monument's card offers each work turn (`awaitsCall` + `startsAt`).
+2. A `gather` with `stockpile` counts what is in store (Inticancha: 150 maize, 160 timber).
+3. All four work turns open at once, each on its own ground.
 4. The turn consumes the stored materials while its timer runs (`consume.materials`); an empty store
    pauses the work instead of resetting it.
 
 The tambo uses the same rule at a smaller scale: its turn eats 1.5 food/s and lays 30 stored timber.
 There are **no hand-overs of materials to a building card** in this mission.
 
-The party leaves with 120 food and 140 wood. Act III adds a second economy at Huanaypata: the lands taken
-from the huallas bring maize, timber and **prestige goods** (the `silver` slot, renamed: the valley has no
-mine), which pay for a barracks, two chacras and the warriors that take the sauaseray hamlet. The hamlet's
-people then join as four workers, the only new hands the party ever gets. The optional goals never gate
-victory: exploring the quebrada and irrigating the second field sector. Keeping Ayar Manco alive is
-required.
+The party leaves with 120 food and 140 wood, eight workers and seventeen people under arms. Act IV adds a second economy at
+Huanaypata: the lands taken from the huallas bring maize, timber and **prestige goods** (the `silver` slot, renamed: the
+valley has no mine), which pay for a barracks and its warriors. Copalimayta's people then join as five workers.
+Keeping Ayar Manco alive is required.
 
 ## Characters
 
 The legend is about eight siblings, so all eight are on the board from the start and read as leads:
 **Ayar Manco, Ayar Auca, Ayar Cachi, Ayar Uchu, Mama Huaco, Mama Ocllo, Mama Ipacura and Mama Raua**, then
-**Sinchi Roca** is born in the narrative. Their presentation (per-commander props, headdresses, weaves,
+**Sinchi Roca** joins them at Matahua (he walks with the party and does not fight). Their presentation (per-commander props, headdresses, weaves,
 combat clips, field markers, briefing medallions) is unchanged and documented in the previous revision of
 this file and in [`characters.md`](./characters.md).
 
@@ -127,17 +135,15 @@ legend tells; the other siblings are ordinary units.
 
 ## Resistance in the valley
 
-Each ayllu has its own conflict, sized as a legend's skirmish and labelled as such in the dossier:
+Every size is the game's, and the dossier says so:
 
-- **Huallas**: four men stand at Huanaypata once both staffs have been tested. They break on first contact
-  and run out of the valley (`withdraw` with `rout`), as Sarmiento has them flee.
-- **Sauaseray**: Copalimayta's sortie (five men, a `host` wave) marches on Huanaypata when Ayar Manco
-  advances; after 30 s of holding, it routs back to its hamlet. A three-man garrison (`hold_works`) then
-  holds the hamlet until the party, rearmed, clears it with Ayar Manco present.
-- **Alcabizas**: two two-man raids on Huanaypata while the canchas rise, and a four-man guard at the intake.
-  Opening the acequia makes them yield (`truce`).
-- The ayllus run no skirmish economy and launch no AI offensive (`enemy.economy: false`,
-  `enemy.attacks: false`, `enemyOpeningUnits: false`). Copalimayta is named, not modelled.
+- **The people of the road**: nine men hold the pass in Act II.
+- **Huallas**: ten men at Huanaypata, who rout when Mama Huaco comes near.
+- **Sauaseray**: Copalimayta's sortie (fourteen) is held for 35 s; his village is then held by four men and three groups
+  of three in the fields, or by a host of thirteen after the harvest.
+- **Alcabizas**: two raids on the canchas (six and eight), eight men at the intake and three attacks to win it back
+  (seven, eight and ten). They yield once the intake has held (`truce`).
+- The valley runs no skirmish economy and launches no AI offensive (`enemy.scripted`).
 
 ## HUD and dialogue
 
@@ -155,8 +161,7 @@ Mission dialogue is a left dock above the minimap, so a long historical line doe
   on to Inticancha, and the valley ayllus come out from their hamlet; the pilgrimage on the road past
   Tambo Quiro (`cine-partida`). Regenerate with
   `node scripts/capture_cinema.mjs --mission=m_tambotoco`.
-- Three chapter cards open Acts II–IV. The water beat inside Act IV uses dialogue and a camera, not a
-  fourth act card.
+- A chapter card opens each act from the second; Act II has one for each choice.
 - Victory: Inticancha founded and the acequia watering its fields. The epilogue tells the foundation as
   tradition and names the disagreement between Sarmiento and Garcilaso; it does not claim the empire was
   born there.
@@ -172,25 +177,23 @@ current evidence for the new geography.
 
 ## Tutorial
 
-Eleven non-blocking steps, each gated on its objective: move the party, place the communal store, hunt, a work
-turn at the tambo, order one named sibling (Ayar Cachi), visit the huaca, hold Huanaypata, raise the barracks,
-stock the deposit, start a
-cancha from Inticancha's card, and take the water. It teaches controls, not the cast: the eight siblings and
-the myth live in the briefing and the dialogue.
+Twelve non-blocking steps, each gated on its objective: move the party, place the communal store, hunt, a work turn,
+read a decision, order one named sibling, throw the staffs, fall back to Huanaypata, use the harvest, stock the
+store, raise the canchas and take the water.
 
 ## Tests
 
-- `tests/tambotoco.test.ts`: 320 m, the south-west → north-east orientation, four acts, hidden goals,
-  chapter cards, the water after the foundation, the deposit model (no `deliver`, `stockpile`,
-  `consume.materials`, four cancha turns), the tutorial, the eight siblings, the three huaca beats, each
-  sibling's own objective and each ayllu's conflict.
+- `tests/tambotoco.test.ts`: the map, five acts, the order of the chronicle, the decisions, the deposit model, the cast.
+- `tests/tambotoco-battles.test.ts`: the whole mission played by `tests/tambotoco-bot.ts` through the four combinations of
+  choices, the price of the sling, the beaten siblings and the defeat.
+- `tests/mission-markers.test.ts`: the staffs, the bounds and the rainbow.
 - `tests/tambotoco-heroes.test.ts`: hero strength (applied once, wounds kept) and the scripted rout.
 - `tests/tambotoco-layout.test.ts`: huts on dry buildable ground, fields and terraces on gentle slopes,
   canchas at grade, the plaza not sunk.
 - `tests/killke-architecture-kit.test.ts`: the kit pieces, the per-cancha phases and the blockers.
 - `tests/campaign-scale.test.ts`: 320 m, 128² ground, crossing band.
 - E2E: `campaign.spec.ts` (cast, briefing, tutorial, site phases, authored geography), `campaign-playtest.spec.ts`
-  (real commands through the four acts and the water), `campaign-completable.spec.ts`,
+  (the same bot through the HUD buttons), `campaign-completable.spec.ts`,
   `save-campaign.spec.ts` (a save while a cancha goes up), `fow-zones.spec.ts` and `hud-layout.spec.ts`.
 - `yarn record --mission=m_tambotoco --mode=clip|full`: in-engine recording for review.
 
@@ -206,8 +209,7 @@ the myth live in the briefing and the dialogue.
 
 1. Human art review of the regenerated chapter/epilogue and cinema stills, and of the new 320 m site views.
 2. Regenerate and review the Blender briefing render.
-3. A manual 30–40 minute playtest, no cheats, to confirm the pacing target (the bot takes ~28 simulated
-   minutes) and the balance of the three fights for a human.
-4. The chapter stills (`intro-valle`, `intro-traza`) and the mission trailer predate the 2026-12-21 redesign.
+3. A manual playtest, no cheats, to confirm the 25–30 minute target and the balance (the bot takes 13–25 minutes).
+4. The chapter stills (`intro-valle`, `intro-traza`) and the mission trailer predate the 2026-12-27 rewrite.
 5. The Tambotoco autopilots in `scripts/record_mission.mjs` and `scripts/trailer_mission.mjs` still follow the
-   pre-redesign sequence; they need a pass before `yarn record`/`yarn trailer:mission` are used for review.
+   pre-rewrite sequence; they need a pass before `yarn record`/`yarn trailer:mission` are used for review.

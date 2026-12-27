@@ -1379,7 +1379,7 @@ test('the Ayar cast is on the board and named after the briefing', async ({ page
     const g = (window as unknown as { game: any }).game;
     g.loop.stop();
     if (g.getPaused()) g.togglePause();
-    const tagged = [...g.units.values()].filter((u: any) => u.owner === 0 && u.tag) as any[];
+    const tagged = [...g.units.values()].filter((u: any) => u.owner === 0 && u.tag && u.tag !== 'ayllu_harto') as any[];
     const manco = tagged.find((u: any) => u.tag === 'manco_capac')!;
     g.selectUnits([manco.id]);
     for (let i = 0; i < 20; i++) g.update(1 / 60, i / 60);

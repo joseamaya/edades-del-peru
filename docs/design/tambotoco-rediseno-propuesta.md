@@ -1,5 +1,7 @@
 # Los hijos de Tambotoco: propuesta de rediseño
 
+> **Histórico.** Sustituida por la misión en cinco actos del 2026-12-27.
+
 Propuesta para aprobar antes de montar nada. No cambia código. El diseño vigente está en
 [`tambotoco-model-mission.md`](./tambotoco-model-mission.md) y los hechos y su certeza en
 [`../historia/campanas/tambotoco.md`](../historia/campanas/tambotoco.md).

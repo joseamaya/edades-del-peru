@@ -67,8 +67,8 @@ for (const mis of COMPLETABLE_MISSIONS) {
       };
       const words = new Set<string>();
       const dt = 1 / 60;
-      // the longest `survive`/`defend` timer is 600 s
-      const maxSteps = Math.ceil(660 / dt);
+      // The longest `survive`/`defend` timer is 600 s; the Chimú war's marches and waits add up to more than 660.
+      const maxSteps = Math.ceil(960 / dt);
       let t = 0;
       for (let i = 0; i < maxSteps && !m.ended; i++) {
         // Act cards hold the mission clock; this loop runs synchronously so their

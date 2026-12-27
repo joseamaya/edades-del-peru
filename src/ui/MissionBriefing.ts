@@ -240,6 +240,11 @@ const CSS = /* css */ `
     .ed-briefing .ed-commanders--cast .ed-portrait { width: 44px; height: 44px; }
     /* Nine or more in the cast: five across keeps them in two rows. */
     .ed-briefing .ed-commanders--cast:has(> :nth-child(9)) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .ed-briefing .ed-commanders--cast:has(> :nth-child(9)) .ed-cmd-card { gap: 6px; padding: 4px 4px 4px 5px; }
+    .ed-briefing .ed-commanders--cast:has(> :nth-child(9)) .ed-portrait { width: 34px; height: 34px; }
+    .ed-briefing .ed-commanders--cast:has(> :nth-child(9)) .ed-cmd-info b { font-size: 12px; }
+    .ed-briefing .ed-commanders--cast:has(> :nth-child(9)) .ed-cmd-info span { font-size: 10px; }
+    .ed-briefing .ed-commanders--cast:has(> :nth-child(9)) .ed-cmd-info em { font-size: 7.5px; letter-spacing: 0; }
     .ed-briefing .brief-sheet { gap: 10px; padding: 20px 20px 16px; }
     .ed-briefing .brief-actions .ed-primary { padding: 13px 16px; }
   }

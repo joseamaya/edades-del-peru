@@ -110,7 +110,9 @@ const BUDGETS = {
   // The fieldstone prop (2026-12-03) draws 40 clusters at 140 triangles in one material, counted twice by
   // the shadow pass: 11,200/2, so the late kit goes 34,306/12 → 45,506/14.
   // 2026-12-21: the party leaves the cave with two more warriors (ten calls each), 265 → 285 measured.
-  m_tambotoco: { sceneTriangles: 500_000, sceneDrawCalls: 300, kitTriangles: 15_000, kitDrawCalls: 10 },
+  // 2026-12-27: twenty-eight people leave the cave (21 before): 453,169 / 316, about 170 of the calls theirs. The kit
+  // cap had been stale since the 320 m map (26,648 measured before this change, 32,998 after).
+  m_tambotoco: { sceneTriangles: 500_000, sceneDrawCalls: 335, kitTriangles: 36_000, kitDrawCalls: 10 },
   // The founded Inticancha at victory. 2026-11-16: 651,452/352 hardware high and 608,204/346 in
   // software, under the unchanged 660k/360 cap (the old hardware run was 808,827/301: the art pass
   // trades triangles for calls but stays inside both counters).
