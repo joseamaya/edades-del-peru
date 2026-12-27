@@ -172,7 +172,9 @@ const BUDGETS = {
   // 2026-12-07 (`--gpu`, period battles): the Cusco defenders grow from 9 to 21 and the Ichupampa garrison from
   // 7 to 14 (docs/design/batallas-de-epoca.md). Each soldier is a skinned rig of ~5 draws with its shadow, so the
   // opening measures 626,183 / 453 (45 rigs). Re-recorded at 660k / 495 (~5 % / ~9 %).
-  m5_yahuar_pampa: { sceneTriangles: 660_000, sceneDrawCalls: 495, kitTriangles: 95_000, kitDrawCalls: 17 },
+  // 2026-12-27 (`--gpu`, five acts): Viracocha's court, the two captains and the watchers stand in this view as real
+  // units. Measured 680,352 / 572 against 619,554 / 477 on main the same day; ~7 % over.
+  m5_yahuar_pampa: { sceneTriangles: 730_000, sceneDrawCalls: 610, kitTriangles: 95_000, kitDrawCalls: 17 },
   // Chimú north-coast opening: the camp, Paramonga and the canal. Measured ~499k / 273; first-pass cap.
   // The Chimú household dressing (#685) brings the kit to 13,792 / 6; the old 3-call cap predated it,
   // and the 8-call cap leaves two calls of headroom.
@@ -298,7 +300,9 @@ const BUDGETS = {
   // 565k / 480 (~10 %).
   // 2026-12-07 (`--gpu`, period battles): the doubled garrison stands in this view; 553,005 / 516 (69 rigs at
   // ~5 draws each). Re-recorded at 580k / 550 (~5 % / ~7 %).
-  m5_yahuar_pampa_late: { sceneTriangles: 580_000, sceneDrawCalls: 550, kitTriangles: 100_000, kitDrawCalls: 18 },
+  // 2026-12-27 (`--gpu`): main had already grown past the cap (697,592 / 536); the five acts add 35k / 25 with the
+  // captains and the court: 732,511 / 561. Re-recorded ~7 % over.
+  m5_yahuar_pampa_late: { sceneTriangles: 785_000, sceneDrawCalls: 600, kitTriangles: 100_000, kitDrawCalls: 18 },
   // The peak of the battle (`--stage=battle`, `BATTLE_STAGES`): the Carmenca and western columns in host order
   // against the Cusco defenders, 77 rigs on screen. First measured 2026-12-07 (`--gpu`): 669,714 / 549 with a
   // 57,604 / 10 kit. Over §7's targets like every battle view; the rigs are ~64 % of the calls (no instancing,
@@ -306,7 +310,9 @@ const BUDGETS = {
   // crowns (2026-12-08): 729,450 / 588 against 711,966 / 554 without; the triangle cap moved to 760,000.
   // 2026-12-22 (software renderer, the redesign): 808,132 / 601 against 702,918 / 473 on main. The assault grew from 32
   // to 50 Chancas, and Chañan Curi Coca's neighbours stand with the defenders. Caps ~5 % / ~8 % over.
-  m5_yahuar_pampa_battle: { sceneTriangles: 850_000, sceneDrawCalls: 650, kitTriangles: 95_000, kitDrawCalls: 17 },
+  // 2026-12-27 (`--gpu`, five acts): 34 + 20 Chancas, the captains and the people on the hills: 882,917 / 739 against
+  // 734,092 / 595 on main. Re-recorded ~7 % / ~8 % over.
+  m5_yahuar_pampa_battle: { sceneTriangles: 945_000, sceneDrawCalls: 800, kitTriangles: 95_000, kitDrawCalls: 17 },
   // Each mission's battle peak (`--stage=battle`, `BATTLE_STAGES`): its own authored waves in period order,
   // fired through `Mission.runTrigger`. First measured 2026-12-07 (`--gpu`); caps ~7 % (tris) / ~8 % (calls) over.
   // m3_moche_recuay: 403,280 / 327, 34 rigs.
@@ -402,9 +408,13 @@ const BUDGETS = {
  * line, and framed at `focus` (world metres).
  */
 const BATTLE_STAGES = {
-  // Act II: the Carmenca and western columns (30 + 20 Chancas in host order) against the Cusco defenders.
+  // Act II: the Carmenca and western columns (34 + 20 Chancas in host order) against the Cusco defenders.
   // Carmenca, authored at (139, 142) on 256 m and stretched onto the 320 m pilot map.
-  m5_yahuar_pampa: { triggers: ['t_asalto', 't_oeste'], seconds: 22, focus: { x: 173.75, z: 177.5 } },
+  m5_yahuar_pampa: {
+    triggers: ['t_asalto', 't_columna_campo', 't_oeste'],
+    seconds: 22,
+    focus: { x: 173.75, z: 177.5 },
+  },
   // Without `focus`, the view frames the centroid of the men the triggers brought on, after `seconds`.
   // The Recuay party on the highland route. 't_templo' brought the battle until #798 moved the waves out of
   // the temple acts; since then it raised no men and the view framed the map corner (0, 0).
