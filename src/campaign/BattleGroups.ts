@@ -140,7 +140,7 @@ export class BattleGroups {
    * broken by its losses does. They leave any body they marched with.
    */
   routTo(owner: number, ids: number[], home: { x: number; z: number }): void {
-    const alive = ids.map((id) => this.host.units.get(id)).filter((u): u is Unit => !!u && !u.dead);
+    const alive = ids.map((id) => this.host.units.get(id)).filter((u): u is Unit => !!u && !u.dead && !u.yielded);
     if (alive.length === 0) return;
     const gone = new Set(alive.map((u) => u.id));
     for (const b of this.bodies) b.ids = b.ids.filter((id) => !gone.has(id));
@@ -214,7 +214,7 @@ export class BattleGroups {
 
   /** One beat of a wave's morale; false when the wave is gone or has rallied. */
   private morale(b: WaveBodySave, step: number): boolean {
-    const alive = b.ids.map((id) => this.host.units.get(id)).filter((u): u is Unit => !!u && !u.dead);
+    const alive = b.ids.map((id) => this.host.units.get(id)).filter((u): u is Unit => !!u && !u.dead && !u.yielded);
     b.ids = alive.map((u) => u.id);
     if (alive.length === 0) return false;
     if (b.routedFor === null) {

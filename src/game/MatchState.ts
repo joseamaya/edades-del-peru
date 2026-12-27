@@ -177,13 +177,13 @@ export class MatchState {
     return out;
   }
 
-  /** Living units of another team whose body reaches within `radius` of a point. */
+  /** Living units of another team that can be aimed at and whose body reaches within `radius` of a point. */
   enemiesNear(x: number, z: number, radius: number, owner: number): Unit[] {
     const out: Unit[] = [];
     const team = this.players[owner]?.team;
     this.forEachNear(x, z, radius, (u) => {
       if (u.owner === owner) return;
-      if (this.players[u.owner]?.team === team) return;
+      if (this.players[u.owner]?.team === team || !u.targetable) return;
       if (distance2D(x, z, u.pos.x, u.pos.z) < radius + u.radius) out.push(u);
     });
     return out;

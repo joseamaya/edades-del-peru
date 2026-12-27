@@ -1,10 +1,12 @@
 import * as THREE from 'three';
 import { rainLevel } from '../core/environment';
 import {
+  BURN_BAND,
   DUNE_FRONT,
   duneLevel,
   siltState,
   stoneLevel,
+  type BurnPatch,
   type DunePatch,
   type FieldPatch,
   type FloodPatch,
@@ -58,13 +60,14 @@ const DUNE_COVER = /* glsl */ `
   }`;
 
 type Uniforms = Record<string, { value: number | THREE.Vector2 }>;
-type Kind = 'water' | 'silt' | 'dunes';
+type Kind = 'water' | 'silt' | 'dunes' | 'burn';
 
 const LOOK: Record<Kind, { color: number; roughness: number }> = {
   // The river in spate carries the valley's earth, not the clear water of the acequias.
   water: { color: 0x8a7350, roughness: 0.2 },
   silt: { color: 0xffffff, roughness: 0.9 },
   dunes: { color: 0xd8bc8b, roughness: 1 },
+  burn: { color: 0x1d1813, roughness: 1 },
 };
 
 const FRAGMENT: Record<Kind, string> = {
@@ -92,6 +95,15 @@ const FRAGMENT: Record<Kind, string> = {
     float ripple = sin(dot(vHzWorld, hzWind) * 5.2 + hzFbm(vHzWorld * 0.5) * 7.0);
     diffuseColor.rgb *= 0.95 + 0.05 * ripple + 0.12 * (hzFbm(vHzWorld * 0.2) - 0.5);
     diffuseColor.a = smoothstep(0.03, 0.3, cover);`,
+  // Same front as `burnAt`: embers in the band alight, then black stubble with ash blown over it.
+  burn: /* glsl */ `
+    float along = (dot(vHz, hzWind) + 1.0) * 0.5 + (hzFbm(vHzWorld * 0.18) - 0.5) * 0.05;
+    float since = (hzLevel * ${(1 + BURN_BAND).toFixed(2)} - along) / ${BURN_BAND.toFixed(2)};
+    float ash = hzFbm(vHzWorld * 0.9);
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.2, 0.185, 0.17), smoothstep(0.45, 0.8, ash) * 0.7);
+    float ember = smoothstep(0.0, 0.25, since) * (1.0 - smoothstep(0.7, 1.4, since));
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0, 0.34, 0.06), ember * smoothstep(0.4, 0.75, hzFbm(vHzWorld * 1.7 + hzTime * 0.4)));
+    diffuseColor.a = smoothstep(0.0, 0.5, since) * (0.62 + 0.3 * ash) * hzShore(vHz, vHzWorld);`,
 };
 
 function hazardMaterial(kind: Kind, uniforms: Uniforms, fow: FowUniforms): THREE.MeshStandardMaterial {
@@ -143,13 +155,13 @@ class Sheet {
   constructor(
     scene: THREE.Scene,
     kind: Kind,
-    patch: FloodPatch | DunePatch,
+    patch: FloodPatch | DunePatch | BurnPatch,
     size: number,
     heightAt: (x: number, z: number) => number,
     fow: FowUniforms,
   ) {
     const wind =
-      patch.kind === 'dunes' ? new THREE.Vector2(patch.wind.x, patch.wind.z).normalize() : new THREE.Vector2();
+      patch.kind !== 'flood' ? new THREE.Vector2(patch.wind.x, patch.wind.z).normalize() : new THREE.Vector2();
     this.uniforms = { hzLevel: { value: 0 }, hzDry: { value: 0 }, hzTime: { value: 0 }, hzWind: { value: wind } };
     const side = SEGMENTS + 1;
     const position = new Float32Array(side * side * 3);
@@ -311,7 +323,10 @@ export class HazardLayer {
       if (patch.kind === 'dunes') this.updateDunes(patch, i, dt, time, view);
       else if (patch.kind === 'stones') this.updateStones(patch, dt, view);
       else if (patch.kind === 'field') this.updateField(patch, view);
-      else this.updateFlood(patch, i, dt, time, view);
+      else if (patch.kind === 'burn') {
+        const level = Math.min(1, view.environment[patch.event] ?? 0);
+        this.sheet('burn', patch, i, level)?.set(level, time);
+      } else this.updateFlood(patch, i, dt, time, view);
     });
   }
 
@@ -348,7 +363,7 @@ export class HazardLayer {
     view.dust(x, this.heightAt(x, z) + ((turn * 0.569) % 1) * patch.top * 0.6, z);
   }
 
-  private sheet(kind: Kind, patch: FloodPatch | DunePatch, i: number, level: number): Sheet | null {
+  private sheet(kind: Kind, patch: FloodPatch | DunePatch | BurnPatch, i: number, level: number): Sheet | null {
     const key = `${kind}:${i}`;
     let sheet = this.sheets.get(key);
     // Built the first time it is needed: most of a mission has no disaster.

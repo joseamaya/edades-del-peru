@@ -53,7 +53,7 @@ import { Fow } from '../game/Fow';
 import { FowTexture } from '../rendering/FowTexture';
 import { Pathfinder, MAX_WALKABLE_SLOPE, fishingApproach, type Obstacle } from '../game/Pathfinding';
 import { planStartSettlement } from '../sim/WorldBuilder';
-import { Unit, UnitContext, HARVEST_STAND_RANGE, FISHERS_PER_GROUND } from '../entities/Unit';
+import { Unit, UnitContext, HARVEST_STAND_RANGE, FISHERS_PER_GROUND, type UnitFate } from '../entities/Unit';
 import { Building } from '../entities/Building';
 import { ResourceNode } from '../entities/ResourceNode';
 import { clearResourceCaches } from '../rendering/ResourceNodeView';
@@ -1467,6 +1467,11 @@ export class Game {
     return !!this.missionDef?.objectives.some((o) => o.kind === 'protect' && o.entityTag === tag);
   }
 
+  /** What a fight can do to a named character of this mission. */
+  fateOf(tag: string): UnitFate {
+    return this.missionDef?.fates?.[tag] ?? 'mortal';
+  }
+
   /** Create a scripted unit (campaign). */
   spawnScriptedUnit(kind: UnitKind, owner: number, x: number, z: number, tag?: string): Unit {
     const era = this.players[owner]?.era ?? this.settings.startingEra;
@@ -1480,7 +1485,10 @@ export class Game {
     u.setContext(this.unitContext);
     if (this.players[owner]) this.applyPlayerBonuses(u, this.players[owner]);
     // The tag is hero identity: the view reads it when it is created, so set it before attaching.
-    if (tag) u.tag = tag;
+    if (tag) {
+      u.tag = tag;
+      u.fate = this.fateOf(tag);
+    }
     u.applyHeroMight(true);
     if (owner === 0 && tag && this.mustLive(tag)) u.setCombatStance('defensivo');
     this.attachUnit(u);
@@ -1791,7 +1799,8 @@ export class Game {
     for (const [event, level] of Object.entries(state)) {
       if (!(event in ENVIRONMENT_EVENTS)) continue;
       this.environment[event] = level;
-      this.environmentTargets[event] = level;
+      // What was under way goes on: a front of fire or a nightfall never stops half way. The drought is not replayed.
+      this.environmentTargets[event] = event === 'drought' ? level : 1;
       if (event === 'drought') {
         this.droughtBaseAtmosphere ??= this.missionAtmosphere;
       }
@@ -2102,7 +2111,8 @@ export class Game {
         this.fowUniforms,
       );
       const lord = [...this.units.values()].find((u) => u.tag === litter.tag && !u.dead);
-      this.royalLitter.update(dt, lord, this.environment);
+      const heir = litter.heir ? [...this.units.values()].find((u) => u.tag === litter.heir && !u.dead) : undefined;
+      this.royalLitter.update(dt, lord, this.environment, heir);
     }
     this.leavers?.update(dt);
     this.homeWorks?.update(dt, this.camera.camera.position);

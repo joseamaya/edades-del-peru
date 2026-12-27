@@ -278,6 +278,11 @@ const LEASH_RETURN_DIST = 1.5;
  * defender never watches a shooter park just outside the radius it uses to look for enemies.
  */
 const ATTACK_STOP_SLACK = 1.15;
+/** `untouchable`: no one strikes him, and he strikes no one (a lord on his litter). `captive`: beaten, he is taken alive. */
+export type UnitFate = 'mortal' | 'untouchable' | 'captive';
+/** Health a captain is taken alive with. */
+const CAPTIVE_HP = 1;
+
 /** Extra reach on top of the firing envelope, so an attacker parked at the edge is still acquired. */
 const ACQUIRE_MARGIN = 4;
 /** A unit answers the attacker that just hit it from further out, then returns to its post. */
@@ -376,6 +381,10 @@ export class Unit {
   chargeRun = 0;
   /** A man of a broken wave running for the rear (`BattleGroups`): he does not turn to fight. */
   routed = false;
+  /** What a fight can do to this character: a mission decides it from the tag, so it is not saved. */
+  fate: UnitFate = 'mortal';
+  /** Out of the enemy's sight in a prepared ambush (`MissionDef.covers`); worked out again on every mission tick. */
+  hidden = false;
   buildEfficiency = 1;
   gatherMultiplier = 1;
   attackMultiplier = 1;
@@ -902,6 +911,16 @@ export class Unit {
     );
   }
 
+  /** A captain taken alive: beaten down to his last breath, he drops his weapon and no one strikes him again. */
+  get yielded(): boolean {
+    return this.fate === 'captive' && this.hp <= CAPTIVE_HP;
+  }
+
+  /** Whether the other side can aim at this unit: not one lying in ambush, nor a lord nobody may strike. */
+  get targetable(): boolean {
+    return !this.hidden && this.fate !== 'untouchable' && !this.yielded;
+  }
+
   setCombatStance(stance: CombatStance): void {
     this.combatStance = stance;
     this.clearRetaliation();
@@ -966,7 +985,7 @@ export class Unit {
     const target = this.ctx?.entitiesById?.get(this.retaliationId) as Unit | undefined;
     // A converted shooter is an ally now: the remembered attacker must still be on the other side, or the
     // unit would answer a Misionero by attacking the soldier it just converted.
-    if (!target || target.dead || this.sameSide(target)) {
+    if (!target || target.dead || this.sameSide(target) || !target.targetable) {
       this.clearRetaliation();
       return null;
     }
@@ -1053,7 +1072,7 @@ export class Unit {
   }
 
   takeDamage(dmg: number, fromId?: number): void {
-    if (this.dead) return;
+    if (this.dead || this.fate === 'untouchable' || this.yielded) return;
     this.hitReact = 0.3;
     // Fire is answered: remember the shooter so an idle defensive unit can return fire from just
     // outside its leash instead of watching its squad die without reacting.
@@ -1062,7 +1081,10 @@ export class Unit {
       this.retaliationTimer = RETALIATION_MEMORY;
     }
     this.hp -= dmg;
-    if (this.hp <= 0) {
+    if (this.fate === 'captive' && this.hp <= CAPTIVE_HP) {
+      this.hp = CAPTIVE_HP;
+      this.clearOrders();
+    } else if (this.hp <= 0) {
       this.die();
     }
   }
@@ -1171,7 +1193,7 @@ export class Unit {
 
   /** Auto-attack of idle military units (AoE2 style). */
   private autoAttack(dt: number, time: number): void {
-    if (this.combatStance === 'pasivo' || this.routed) return;
+    if (this.combatStance === 'pasivo' || this.routed || !this.targetable) return;
     if (
       this.kind === UnitKind.WORKER ||
       this.kind === UnitKind.SCOUT ||
@@ -1622,7 +1644,7 @@ export class Unit {
     let best: Unit | null = null;
     let bestD = Infinity;
     for (const e of enemies) {
-      if (e.owner === this.owner) continue;
+      if (e.owner === this.owner || !e.targetable) continue;
       if (this.ctx.players.find((p) => p.id === e.owner)?.team === this.team) continue;
       const d = distance2D(this.pos.x, this.pos.z, e.pos.x, e.pos.z);
       if (d < bestD) {
@@ -1630,7 +1652,7 @@ export class Unit {
         best = e;
       }
     }
-    if (best && bestD < engage) {
+    if (best && bestD < engage && this.fate !== 'untouchable') {
       // engage combat without destroying the attack-move order
       this.targetEntityId = best.id;
       this.attackingTarget = true;
@@ -1658,7 +1680,13 @@ export class Unit {
       this.targetEntityId !== null
         ? (this.ctx.entitiesById.get(this.targetEntityId) ?? this.ctx.buildings.get(this.targetEntityId))
         : null;
-    if (!target || target.dead || (target.hp !== undefined && target.hp <= 0) || this.sameSide(target)) {
+    if (
+      !target ||
+      target.dead ||
+      (target.hp !== undefined && target.hp <= 0) ||
+      this.sameSide(target) ||
+      (target instanceof Unit && !target.targetable)
+    ) {
       this.targetEntityId = null;
       if (this.attackingTarget) {
         // resume the attack-move march toward its original destination

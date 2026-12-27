@@ -28,6 +28,7 @@ const BEARERS = [
 export class RoyalLitter {
   private readonly group = new THREE.Group();
   private readonly bed: THREE.Mesh;
+  private readonly curtain: THREE.Mesh | null = null;
   private readonly bearers: { rig: RigInstance; pose: RigPose }[] = [];
 
   constructor(
@@ -44,8 +45,13 @@ export class RoyalLitter {
     this.bed.castShadow = true;
     this.bed.receiveShadow = true;
     this.group.add(this.bed);
+    if (def.canopy) {
+      this.curtain = new THREE.Mesh(curtainGeometry(), material);
+      this.curtain.position.y = CANOPY;
+      this.bed.add(new THREE.Mesh(canopyGeometry(), material), this.curtain);
+    }
     for (const [x, z] of BEARERS) {
-      const rig = acquireRig(HUMAN_BASE_ASSET_ID, 'chimu_villager_m');
+      const rig = acquireRig(HUMAN_BASE_ASSET_ID, def.bearers ?? 'chimu_villager_m');
       if (!rig) continue;
       rig.root.position.set(x, 0, z);
       this.group.add(rig.root);
@@ -54,8 +60,14 @@ export class RoyalLitter {
     scene.add(this.group);
   }
 
-  update(dt: number, unit: Unit | undefined, environment: Readonly<Record<string, number>>): void {
-    const down = Math.min(1, environment.litter_down ?? 0);
+  update(dt: number, lord: Unit | undefined, environment: Readonly<Record<string, number>>, heir?: Unit): void {
+    // Taken: the bearers lower it where the lord is, he is pulled out, and it goes up again with the one who took it.
+    const taken = Math.min(1, environment.litter_taken ?? 0);
+    const swapped = taken > 0.5 && !!heir;
+    if (swapped) lord?.unitView?.setCourtPose({ seated: 0, seatHeight: 0, prostrate: 0 });
+    const unit = swapped ? heir : lord;
+    const down = Math.max(Math.min(1, environment.litter_down ?? 0), taken < 1 ? Math.sin(taken * Math.PI) * 0.99 : 0);
+    if (this.curtain) this.curtain.scale.y = THREE.MathUtils.lerp(0.1, 1, environment.curtain_falls ?? 0);
     const view = unit && !unit.dead ? unit.unitView : null;
     // Set down, it stays where it was left; the lord walks on from it.
     const landed = down >= 1;
@@ -146,5 +158,39 @@ function litterGeometry(): THREE.BufferGeometry {
   for (let i = 0; i < 12; i++)
     for (const x of [-0.53, 0.53])
       pieces.push([box(0.03, 0.17, 0.1, x, 0.02, -0.68 + i * 0.124), [teal, cream, red][i % 3]!]);
+  return mergeColoredGeometry(pieces)!;
+}
+
+/** Height of the canopy over the poles. */
+const CANOPY = 1.42;
+
+/** Four posts and a feathered roof over the seat; Guaman Poma draws the Inca's litter with one. */
+function canopyGeometry(): THREE.BufferGeometry {
+  const wood = new THREE.Color(0x5e3f26);
+  const gold = new THREE.Color(0xc99a3c);
+  const red = new THREE.Color(0xa8321f);
+  const cream = new THREE.Color(0xe6d6b0);
+  const pieces: [THREE.BufferGeometry, THREE.Color][] = [];
+  for (const x of [-0.5, 0.5])
+    for (const z of [-0.74, 0.74])
+      pieces.push([new THREE.CylinderGeometry(0.028, 0.028, CANOPY, 6).translate(x, CANOPY / 2, z), wood]);
+  pieces.push([new THREE.BoxGeometry(1.2, 0.07, 1.68).translate(0, CANOPY + 0.03, 0), gold]);
+  pieces.push([new THREE.BoxGeometry(1.06, 0.12, 1.52).translate(0, CANOPY + 0.12, 0), red]);
+  pieces.push([new THREE.BoxGeometry(0.8, 0.1, 1.2).translate(0, CANOPY + 0.22, 0), cream]);
+  return mergeColoredGeometry(pieces)!;
+}
+
+/** The curtain, hanging from the roof: rolled up it is a tenth of its fall. */
+function curtainGeometry(): THREE.BufferGeometry {
+  const red = new THREE.Color(0x8e2b1c);
+  const gold = new THREE.Color(0xc99a3c);
+  const fall = CANOPY - 0.1;
+  const pieces: [THREE.BufferGeometry, THREE.Color][] = [];
+  const panel = (w: number, d: number, x: number, z: number): void => {
+    pieces.push([new THREE.BoxGeometry(w, fall * 0.9, d).translate(x, -fall * 0.45, z), red]);
+    pieces.push([new THREE.BoxGeometry(w * 1.01, fall * 0.1, d * 1.01).translate(x, -fall * 0.95, z), gold]);
+  };
+  for (const x of [-0.55, 0.55]) panel(0.03, 1.52, x, 0);
+  for (const z of [-0.79, 0.79]) panel(1.1, 0.03, 0, z);
   return mergeColoredGeometry(pieces)!;
 }

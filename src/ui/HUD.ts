@@ -170,6 +170,8 @@ function objectiveIcon(kind: ObjectiveKind): string {
     case 'survive':
     case 'wait':
       return OBJECTIVE_ICONS.time;
+    case 'signal':
+      return OBJECTIVE_ICONS.flag;
     case 'canal_open':
     case 'canal_closed':
       return OBJECTIVE_ICONS.water;
@@ -699,6 +701,12 @@ const CSS = /* css */ `${CITY_PANEL_CSS}${FAREWELL_CSS}
   #ed-obj-tracker .line em { flex: 0 0 auto; font-style: normal; color: var(--gold); font-variant-numeric: tabular-nums; }
   #ed-obj-tracker .needs { display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: 10.5px; color: #f0a070; }
   #ed-obj-tracker .others { margin-top: 3px; font-size: 10.5px; color: #a89c80; }
+  #ed-signals { order: 0; flex: 0 0 auto; display: flex; flex-direction: column; gap: 6px; width: 100%; }
+  #ed-signals:empty { display: none; }
+  #ed-signals button { width: 100%; padding: 9px 12px; text-align: left; cursor: pointer; pointer-events: auto; border: 1px solid var(--gold); border-radius: 3px; color: #2a1d0b; background: linear-gradient(180deg, #f6dc96, #c9983f); box-shadow: 0 0 14px rgba(232,195,106,.45), 0 4px 14px rgba(0,0,0,.5); }
+  #ed-signals button:hover, #ed-signals button:focus-visible { background: linear-gradient(180deg, #fff0bf, #dcaa4c); outline: none; }
+  #ed-signals b { display: block; font: 700 14px Georgia, serif; }
+  #ed-signals span { display: block; margin-top: 2px; font-size: 11.5px; line-height: 1.3; }
   #ed-objectives { flex: 0 1 auto; max-height: min(100%, 640px); min-height: 104px; box-sizing: border-box; display: flex; flex-direction: column; width: min(560px, 100%); overflow: hidden; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.5); }
   #ed-objectives .obj-list { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; overflow: hidden; padding-right: 2px; }
   /* Active goals size to their content: the panel grows into the column's free space and the archive
@@ -920,7 +928,7 @@ const CSS = /* css */ `${CITY_PANEL_CSS}${FAREWELL_CSS}
  * screen edge, and its widgets keep `pointer-events:auto`, so hovering them still blocks the pan.
  */
 const EDGE_GUARD_SELECTOR =
-  '#ed-bottom, #ed-minimap-wrap, #ed-obj-tracker, #ed-city, #ed-tutorial, #ed-help, #ed-help-open, #ed-fps, #ed-toasts, #ed-alerts, #ed-dialogue';
+  '#ed-bottom, #ed-minimap-wrap, #ed-obj-tracker, #ed-signals, #ed-city, #ed-tutorial, #ed-help, #ed-help-open, #ed-fps, #ed-toasts, #ed-alerts, #ed-dialogue';
 
 /** Visible toast stack cap: repeated events refresh one toast instead of flooding the screen. */
 const MAX_TOASTS = 4;
@@ -974,6 +982,8 @@ export class HUD {
   private objPanelEl!: HTMLElement;
   private objModalEl!: HTMLElement;
   private objTrackerEl!: HTMLButtonElement;
+  private signalsEl!: HTMLElement;
+  private signalKey = '';
   /** The briefing was just closed: the goals open once the title card and the opening flight are over. */
   private objectivesAtStart = false;
   private objBannerEl!: HTMLElement;
@@ -1484,6 +1494,8 @@ export class HUD {
     this.objTrackerEl.type = 'button';
     this.objTrackerEl.style.display = 'none';
     this.objTrackerEl.addEventListener('click', () => this.openObjectives());
+    this.signalsEl = this.el('div', '', this.rightColumnEl);
+    this.signalsEl.id = 'ed-signals';
     this.objModalEl = this.el('div', '');
     this.objModalEl.id = 'ed-objectives-modal';
     this.objModalEl.addEventListener('click', (e) => {
@@ -1681,6 +1693,32 @@ export class HUD {
     this.root.querySelector(this.hudHint)?.classList.add('ed-hint-pulse');
   }
 
+  /** The words the player can give now (`signal` goals), one button each under the tracker. */
+  private refreshSignals(): void {
+    const mis = this.game.mission;
+    const open = mis && !this.isMissionCardOpen() ? mis.openSignals() : [];
+    const key = open.map((o) => o.id).join('|');
+    if (key === this.signalKey) return;
+    this.signalKey = key;
+    this.signalsEl.replaceChildren(
+      ...open.map((o) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.dataset.signal = o.id;
+        button.innerHTML =
+          `<b>${escapeHtml(o.call?.label ?? o.title)}</b>` +
+          (o.call?.hint ? `<span>${escapeHtml(o.call.hint)}</span>` : '');
+        button.addEventListener('click', () => {
+          mis!.signal(o.id);
+          this.refreshSignals();
+          // Space and Enter belong to the match again.
+          button.blur();
+        });
+        return button;
+      }),
+    );
+  }
+
   private refreshObjectives(): void {
     const mis = this.game.mission;
     if (!mis || this.isMissionCardOpen()) return;
@@ -1690,7 +1728,8 @@ export class HUD {
     // Keeping the hero alive stands for the whole mission: it does not hide the clock of a fight to come.
     const open = all.filter(({ def, state }) => def.kind !== 'wait' && !def.optional && state === 'activo');
     const working = open.some(({ def }) => def.kind !== 'protect');
-    const named = (def: ObjectiveDef): boolean => (def.countdown ? !working : !open.length);
+    const named = (def: ObjectiveDef): boolean =>
+      def.countdown === 'always' || (def.countdown ? !working : !open.length);
     const items = all.filter(({ def, state }) => def.kind !== 'wait' || (state === 'activo' && named(def)));
     const titles = this.objectiveTitles(items.map(({ def }) => def));
     const rows = items.map((item, i) => ({
@@ -1781,7 +1820,10 @@ export class HUD {
     const ticking = (row: (typeof rows)[number]): boolean =>
       row.state === 'activo' &&
       row.progress !== null &&
-      (row.def.kind === 'defend' || row.def.kind === 'survive' || row.progress.secondsLeft !== undefined);
+      (row.def.kind === 'defend' ||
+        row.def.kind === 'survive' ||
+        row.def.countdown === 'always' ||
+        row.progress.secondsLeft !== undefined);
     // Every main goal the player can work on now is in sight, in mission order so a click never shuffles the
     // list; the standing «keep him alive» ones close it. Later goals and the optional ones wait under a fold.
     const inSight = (row: (typeof rows)[number]): boolean =>
@@ -5088,6 +5130,7 @@ export class HUD {
       }
       const cardOpen = this.isMissionCardOpen();
       this.objTrackerEl.style.display = cardOpen ? 'none' : '';
+      if (this.updateAcc > 0.15) this.refreshSignals();
       if (!cardOpen && this.updateAcc > 0.15) this.refreshObjectives();
       if (this.objectivesAtStart && !this.game.isCinematicActive()) {
         this.objectivesAtStart = false;
