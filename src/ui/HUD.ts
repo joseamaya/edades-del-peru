@@ -1687,8 +1687,11 @@ export class HUD {
     // `wait` beats (Caral's prosperity) are narrative: they are named only while no main goal is open, so the
     // tracker never falls back to an old bonus goal, and without a clock unless the def asks for one.
     const all = mis.activeObjectives;
-    const working = all.some(({ def, state }) => def.kind !== 'wait' && !def.optional && state === 'activo');
-    const items = all.filter(({ def, state }) => def.kind !== 'wait' || (!working && state === 'activo'));
+    // Keeping the hero alive stands for the whole mission: it does not hide the clock of a fight to come.
+    const open = all.filter(({ def, state }) => def.kind !== 'wait' && !def.optional && state === 'activo');
+    const working = open.some(({ def }) => def.kind !== 'protect');
+    const named = (def: ObjectiveDef): boolean => (def.countdown ? !working : !open.length);
+    const items = all.filter(({ def, state }) => def.kind !== 'wait' || (state === 'activo' && named(def)));
     const titles = this.objectiveTitles(items.map(({ def }) => def));
     const rows = items.map((item, i) => ({
       def: item.def,
