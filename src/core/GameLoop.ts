@@ -47,6 +47,11 @@ export class GameLoop {
     if (next !== undefined) this.speed = next;
   }
 
+  /** Whether frames are being driven: nothing that waits for the clock ends while it is stopped. */
+  get isRunning(): boolean {
+    return this.running;
+  }
+
   start(): void {
     this.running = true;
     this.lastTime = performance.now();
