@@ -1431,6 +1431,11 @@ export class Game {
     return { x: c.x, z: c.z };
   }
 
+  /** Whether the mission is lost with this character: they hold their ground instead of running after a foe. */
+  private mustLive(tag: string): boolean {
+    return !!this.missionDef?.objectives.some((o) => o.kind === 'protect' && o.entityTag === tag);
+  }
+
   /** Create a scripted unit (campaign). */
   spawnScriptedUnit(kind: UnitKind, owner: number, x: number, z: number, tag?: string): Unit {
     const era = this.players[owner]?.era ?? this.settings.startingEra;
@@ -1446,6 +1451,7 @@ export class Game {
     // The tag is hero identity: the view reads it when it is created, so set it before attaching.
     if (tag) u.tag = tag;
     u.applyHeroMight(true);
+    if (owner === 0 && tag && this.mustLive(tag)) u.setCombatStance('defensivo');
     this.attachUnit(u);
     this.units.set(u.id, u);
     const p = this.players[owner];
