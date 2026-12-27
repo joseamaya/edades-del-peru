@@ -468,6 +468,7 @@ export class RuntimeController {
       unitSpawn: this.game.unitSpawn,
       techComplete: this.game.techComplete,
       enemiesNear: (x, z, radius, owner) => this.game.enemiesNear(x, z, radius, owner),
+      mustLive: (tag) => this.game.mustLive(tag),
     };
   }
 
