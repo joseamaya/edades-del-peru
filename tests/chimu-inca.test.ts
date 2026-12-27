@@ -123,9 +123,10 @@ describe('La Guerra del Norte: the five acts', () => {
     const fighters = m6.start.units!.filter((u) => u.kind !== UnitKind.WORKER);
     expect(fighters.reduce((sum, u) => sum + (u.count ?? 1), 0)).toBe(36);
     expect(objective('a1_entrada')).toMatchObject({ kind: 'hold', leadTag: 'tupac_yupanqui', clearEnemies: true });
-    const first = trigger('t_primer_choque');
-    expect(first.condition).toMatchObject({ type: 'time' });
-    if (first.condition.type === 'time') expect(first.condition.seconds, 'the war opens at once').toBeLessThan(30);
+    // Time to read the ground and form the line, on a clock the player sees.
+    expect(trigger('t_primer_choque').condition).toMatchObject({ type: 'objective', objectiveId: 'a1_formar' });
+    expect(objective('a1_formar')).toMatchObject({ kind: 'wait', countdown: true });
+    expect(objective('a1_formar').time).toBeGreaterThanOrEqual(45);
   });
 
   it('names five acts and pauses only for the surrender', () => {
@@ -162,9 +163,9 @@ describe('La Guerra del Norte: the five acts', () => {
     expect(trigger('t_llevados').effects.some((e) => e.type === 'withdraw')).toBe(false);
     expect(trigger('t_llevados').effects).toContainEqual({ type: 'site_phase', phase: 'llevados' });
     // And the Santa answers with more men, or fewer.
-    expect(trigger('t_vuelta2_llevados').unlessAny).toEqual(['a2_libres']);
-    expect(trigger('t_vuelta2_libres').unlessAny).toEqual(['a2_llevados']);
-    expect(men(waves('t_vuelta2_llevados'))).toBeGreaterThan(men(waves('t_vuelta2_libres')) + 4);
+    expect(trigger('t_vuelta3_llevados').unlessAny).toEqual(['a2_libres']);
+    expect(trigger('t_vuelta3_libres').unlessAny).toEqual(['a2_llevados']);
+    expect(men(waves('t_vuelta3_llevados'))).toBeGreaterThan(men(waves('t_vuelta3_libres')) + 4);
     // Each way fails the other, so the group is settled.
     expect(trigger('t_libres').effects).toContainEqual(
       expect.objectContaining({ objectiveId: 'a2_llevados', state: 'fail' }),
@@ -174,28 +175,47 @@ describe('La Guerra del Norte: the five acts', () => {
     );
   });
 
-  it('has the Santa attack by two fords and come back twice', () => {
-    const spawns = waves('t_santa').map((w) => w.spawn!.dx);
+  it('sets the valleys a real march apart, with a clock before each fight', () => {
+    const road = [CHIMU_PARAMONGA, CHIMU_HUARMEY, CHIMU_SANTA, CHIMU_VALLEY];
+    for (let i = 1; i < road.length; i++)
+      expect(distance2D(road[i - 1]!.x, road[i - 1]!.z, road[i]!.x, road[i]!.z)).toBeGreaterThan(55);
+    for (const id of ['a1_formar', 'a1_filas', 'a2_paso', 'a3_vispera', 'a3_paso1', 'a3_paso2', 'a3_paso3'])
+      expect(objective(id), id).toMatchObject({ kind: 'wait', countdown: true });
+  });
+
+  it('has the Santa attack by two fords and come back three times', () => {
+    const spawns = waves('t_santa_ataca').map((w) => w.spawn!.dx);
     expect(Math.abs(spawns[0]! - spawns[1]!)).toBeGreaterThan(60);
-    expect(men(waves('t_santa'))).toBeGreaterThanOrEqual(24);
+    expect(men(waves('t_santa_ataca'))).toBeGreaterThanOrEqual(24);
     expect(waves('t_vuelta1')).toHaveLength(1);
-    expect(waves('t_vuelta2')).toHaveLength(1);
+    // The second return comes by both fords at once.
+    expect(waves('t_vuelta2')).toHaveLength(2);
+    expect(waves('t_vuelta3')).toHaveLength(1);
     expect(objective('a3_rancho')).toMatchObject({ unitKind: UnitKind.WORKER, optional: true });
   });
 
   it('answers the host of every valley with the relief from Cusco, sooner if the prince is falling', () => {
-    const host = [...waves('t_valle'), ...waves('t_ola2'), ...waves('t_ola3')];
-    expect(men(host)).toBe(50);
+    const host = [...waves('t_valle'), ...waves('t_ola2'), ...waves('t_ola3'), ...waves('t_ola4')];
+    expect(men(host)).toBeGreaterThanOrEqual(80);
     // And the lord's own men before the city, for the counterattack.
-    expect(men(waves('t_refuerzo').filter((w) => w.owner === 1))).toBe(18);
+    expect(men(waves('t_refuerzo').filter((w) => w.owner === 1))).toBe(26);
     expect(host.every((w) => w.units.every((u) => u.tag === 'hueste_chimu'))).toBe(true);
     expect(trigger('t_apuro').condition).toMatchObject({ type: 'entity_hurt', entityTag: 'tupac_yupanqui' });
     expect(men(waves('t_refuerzo').filter((w) => w.owner === 0))).toBeGreaterThanOrEqual(28);
+    // Garcilaso: the men of Chimu lose heart when the relief comes. They fall back, and nobody else is called.
+    expect(trigger('t_refuerzo').effects).toContainEqual(
+      expect.objectContaining({ type: 'withdraw', entityTag: 'hueste_chimu', rout: true }),
+    );
+    for (const id of ['t_ola2', 't_ola3', 't_ola4']) expect(trigger(id).unlessAny).toEqual(['a4_aguantar']);
   });
 
   it('ends in a surrender, never in an assault on Chan Chan', () => {
     expect(m6.objectives.some((o) => o.entityTag === 'chan_chan')).toBe(false);
     expect(trigger('t_acto5').effects).toContainEqual({ type: 'truce' });
+    // Whoever wins with the prince alone can still form before the lord.
+    expect(men(waves('t_acto5').filter((w) => w.owner === 0))).toBeGreaterThanOrEqual(
+      objective('a5_formar').minUnits! - 1,
+    );
     expect(m6.layout?.litter).toEqual({ tag: 'minchancaman', halt: { ...CHIMU_LITTER_HALT } });
     const events = effects.flatMap((e) => (e.type === 'environment' ? [e.event] : []));
     expect(events).toEqual(['litter_down', 'homage', 'acequia_crop']);
@@ -245,22 +265,22 @@ describe('La Guerra del Norte: played', { timeout: 60_000 }, () => {
   it('gives each answer to the captives its own consequences and not the other one’s', () => {
     const count = (choice: string) => {
       game = headlessMission(m6.id);
-      settle(game, new RegExp(`^(a1_|a2_huarmey|${choice})`));
+      settle(game, new RegExp(`^(a1_|a2_(?:huarmey|paso|vuelven)|${choice})`));
       step(game, 1);
       const leaving = [...game.units.values()].filter((u) => /^parten/.test(u.tag ?? '')).length;
-      settle(game, /^a3_(marcha|frente|flanco|paso1|vuelta1|paso2)$/);
+      settle(game, /^a3_(marcha|frente|flanco|paso1|vuelta1|paso2|vuelta2|paso3)$/);
       step(game, 0.5);
       const result = {
         leaving,
         stayed: [...game.units.values()].filter((u) => /^parten/.test(u.tag ?? '')).length,
-        santa: enemies(game, /^santa_vuelta2$/).length,
+        santa: enemies(game, /^santa_vuelta3$/).length,
       };
       game.destroy();
       game = null;
       return result;
     };
-    expect(count('a2_libres')).toEqual({ leaving: 8, stayed: 0, santa: 13 });
-    expect(count('a2_llevados')).toEqual({ leaving: 8, stayed: 8, santa: 20 });
+    expect(count('a2_libres')).toEqual({ leaving: 8, stayed: 0, santa: 20 });
+    expect(count('a2_llevados')).toEqual({ leaving: 8, stayed: 8, santa: 29 });
   });
 
   it('keeps a pressing wave coming when it is left without orders', () => {
@@ -281,11 +301,13 @@ describe('La Guerra del Norte: played', { timeout: 60_000 }, () => {
     game = headlessMission(m6.id);
     const g = game;
     expect(g.ais, 'the script moves every man of Chimor').toHaveLength(0);
-    g.mission!.runTrigger('t_santa');
+    g.mission!.runTrigger('t_santa_ataca');
     const column = enemies(g, /^santa_flanco$/);
-    expect(column).toHaveLength(10);
+    expect(column).toHaveLength(15);
     step(g, 45);
-    const reach = Math.max(...column.filter((u) => !u.dead).map((u) => distance2D(u.pos.x, u.pos.z, 134, 168)));
+    const reach = Math.max(
+      ...column.filter((u) => !u.dead).map((u) => distance2D(u.pos.x, u.pos.z, CHIMU_SANTA.x, CHIMU_SANTA.z)),
+    );
     expect(reach, 'metres from the Santa').toBeLessThan(45);
   });
 

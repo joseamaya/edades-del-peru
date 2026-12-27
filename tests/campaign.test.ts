@@ -646,8 +646,8 @@ describe('campaign educational content', () => {
     const m6 = MISSIONS.find((m) => m.id === 'm6_chimu_inca')!;
     expect(m6.modelMission).toBe(true);
     expect(m6.narrator).toBe('Túpac Yupanqui');
-    expect(m6.map.size).toBe(320);
-    expect(m6.unitSpeedScale).toBe(0.9);
+    expect(m6.map.size).toBe(400);
+    expect(m6.unitSpeedScale).toBe(0.91);
     expect(m6.intro?.length).toBe(3);
     // Cinema intro: two in-engine stills of the mission and one campaign map.
     expect(m6.introStyle).toBe('cinema');

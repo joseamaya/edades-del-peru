@@ -100,7 +100,9 @@ cotton nets) → III building the Pyramid Mayor in phases → IV the drought, th
   natively at 320 (`scripts/build_quipaipan_heightmap.py`, 321 samples): it moves the shared Cusco
   composition to the map's north-east (`QUIPAIPAN_CUSCO`) and lays out Sarmiento's road, river, ford, bridge,
   ravine and plain, with water as the only barrier between them. Extend the stretch recipe to other missions
-  only after playing it.
+  only after playing it. La Guerra del Norte is the only 400 m map (`scripts/build_chimu_heightmap.py`,
+  321 samples, `unitSpeedScale: 0.91`): a recorded match showed two of its four valleys 16 m apart, a march of
+  seven seconds, so its valleys were set 60 m apart or more.
 - Build the heightmap with a per-mission script (`scripts/build_<site>_heightmap.py`), like
   `build_caral_heightmap.py`: a compressed transect that reads in order (Caral: sea → beach and Áspero →
   wetlands → valley → desert terrace with the city → foothills). Real distances are not to scale; the

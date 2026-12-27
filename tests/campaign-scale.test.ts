@@ -24,7 +24,7 @@ const PILOT_SIZES: Record<string, number> = {
   m4_wari: 320,
   m_tambotoco: 320,
   m5_yahuar_pampa: 320,
-  m6_chimu_inca: 320,
+  m6_chimu_inca: 400,
   m6b_guerra_civil: 320,
   m_cusco_1536: 320,
   m_vilcabamba: 320,

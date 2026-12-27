@@ -6,6 +6,7 @@ import {
   CHIMU_CAMP,
   CHIMU_CAPTIVES,
   CHIMU_DRY_LAND,
+  CHIMU_FORTRESS,
   CHIMU_GATE,
   CHIMU_HOMAGE,
   CHIMU_HUARMEY,
@@ -106,11 +107,13 @@ const RELIEF: TriggerEffect[] = [
     radius: 8,
     formation: 'host',
   },
-  // The lord's own men stand before the city: the counterattack has ground to win.
+  // Garcilaso (VI, 33): the men of Chimu lost heart when they saw it. They break off and form again before the city.
+  { type: 'withdraw', owner: 1, entityTag: 'hueste_chimu', pos: at(CHIMU_GUARD), rout: true },
+  // The lord's own men stand there: the counterattack has ground to win.
   {
     type: 'wave',
     owner: 1,
-    units: chimu('hueste_chimu', 8, 5, 5),
+    units: chimu('hueste_chimu', 13, 7, 6),
     spawn: at(CHIMU_GUARD, 28, -2),
     pos: at(CHIMU_GUARD),
     radius: 6,
@@ -164,7 +167,7 @@ export const m6ChimuInca: MissionDef = {
       seconds: 13,
       source: 'docs/historia/campanas/chimu_inca.md',
       map: {
-        view: { x: 0, z: 0, size: 320 },
+        view: { x: 0, z: 0, size: CHIMU_MAP_SIZE },
         marks: [
           { ...CHIMU_PARAMONGA, label: 'Paramonga', side: 'place' },
           { ...CHIMU_HUARMEY, label: 'Huarmey', side: 'place' },
@@ -197,8 +200,8 @@ export const m6ChimuInca: MissionDef = {
   playerCiv: CivId.INCA,
   enemyCiv: CivId.CHIMU,
   map: { seed: 1470, type: 'coast', size: CHIMU_MAP_SIZE },
-  // 320 m / (2.4 m/s × 0.9) ≈ 2:28, the model-mission crossing band.
-  unitSpeedScale: 0.9,
+  // 400 m at a brisk walk: 2:39 of game time, the model-mission crossing band.
+  unitSpeedScale: 0.91,
   region: 'north_coast',
   layout: {
     labels: [
@@ -216,18 +219,18 @@ export const m6ChimuInca: MissionDef = {
       focus: fraction(CHIMU_CITY_ANCHOR),
       // The city with its quarters, the villages, the fields and the hill of the fortress: no scattered trees there.
       keepout: [
-        { x: 138 / CHIMU_MAP_SIZE, z: 36 / CHIMU_MAP_SIZE, rx: 0.27, rz: 0.12 },
+        { x: 138 / CHIMU_MAP_SIZE, z: 36 / CHIMU_MAP_SIZE, rx: 86 / CHIMU_MAP_SIZE, rz: 38 / CHIMU_MAP_SIZE },
         ...CHIMU_SOWN.map(ellipse),
         // The ground the army forms on, before the ford.
-        ellipse({ x: 128, z: 270, rx: 14, rz: 7 }),
+        ellipse({ x: 128, z: 344, rx: 14, rz: 7 }),
         ...[CHIMU_PARAMONGA, CHIMU_HUARMEY, CHIMU_SANTA, CHIMU_VALLEY].map((p) => ellipse({ ...p, rx: 16, rz: 11 })),
         ellipse(CHIMU_DRY_LAND),
-        { ...fraction({ x: 172, z: 233 }), rx: 0.06, rz: 0.05 },
+        ellipse({ ...CHIMU_FORTRESS, rx: 19, rz: 16 }),
       ],
       buildKeepout: [
-        { x: 138 / CHIMU_MAP_SIZE, z: 36 / CHIMU_MAP_SIZE, rx: 0.27, rz: 0.12 },
+        { x: 138 / CHIMU_MAP_SIZE, z: 36 / CHIMU_MAP_SIZE, rx: 86 / CHIMU_MAP_SIZE, rz: 38 / CHIMU_MAP_SIZE },
         ellipse(CHIMU_DRY_LAND),
-        { ...fraction({ x: 172, z: 233 }), rx: 0.05, rz: 0.045 },
+        ellipse({ ...CHIMU_FORTRESS, rx: 16, rz: 14 }),
       ],
       phase: 'chimor',
     },
@@ -259,8 +262,8 @@ export const m6ChimuInca: MissionDef = {
     litter: { tag: 'minchancaman', halt: { ...CHIMU_LITTER_HALT } },
     terrain: {
       flats: [
-        { name: 'Paramonga', ...fraction(CHIMU_PARAMONGA), rx: 0.08, rz: 0.05 },
-        { name: 'Valle de Chimu', ...fraction(CHIMU_VALLEY), rx: 0.12, rz: 0.05 },
+        { name: 'Paramonga', ...fraction(CHIMU_PARAMONGA), rx: 26 / CHIMU_MAP_SIZE, rz: 16 / CHIMU_MAP_SIZE },
+        { name: 'Valle de Chimu', ...fraction(CHIMU_VALLEY), rx: 38 / CHIMU_MAP_SIZE, rz: 16 / CHIMU_MAP_SIZE },
       ],
     },
   },
@@ -338,6 +341,25 @@ export const m6ChimuInca: MissionDef = {
     },
     // --- Act I: Paramonga (Garcilaso, Comentarios reales, VI, 32) ---
     {
+      // The embassy goes and comes back while the player reads the ground and forms the line.
+      id: 'a1_formar',
+      kind: 'wait',
+      time: 60,
+      countdown: true,
+      title: 'Acto I · Forma tu línea ante el vado: guerreros delante, honderos detrás',
+    },
+    {
+      id: 'a1_vado',
+      kind: 'destroy',
+      entityTag: 'vado_paramonga',
+      routCounts: true,
+      pos: at(CHIMU_PARAMONGA),
+      radius: 100,
+      hidden: true,
+      requires: 'a1_formar',
+      title: 'Acto I · Cruzan el vado: recházalos',
+    },
+    {
       id: 'a1_entrada',
       kind: 'hold',
       pos: at(CHIMU_PARAMONGA),
@@ -347,7 +369,18 @@ export const m6ChimuInca: MissionDef = {
       time: 12,
       clearEnemies: true,
       clearRadius: 24,
+      hidden: true,
+      requires: 'a1_vado',
       title: 'Acto I · Gana la entrada de Paramonga: Túpac Yupanqui y 7 más en el círculo, sin enemigos cerca',
+    },
+    {
+      id: 'a1_paso1',
+      kind: 'wait',
+      time: 40,
+      countdown: true,
+      hidden: true,
+      requires: 'a1_entrada',
+      title: 'Acto I · Forma de cara al norte: los de Chimu se rehacen',
     },
     {
       id: 'a1_sostener',
@@ -357,8 +390,42 @@ export const m6ChimuInca: MissionDef = {
       pos: at(CHIMU_PARAMONGA),
       radius: 100,
       hidden: true,
-      requires: 'a1_entrada',
+      requires: 'a1_paso1',
       title: 'Acto I · Vuelven por la entrada del valle: recházalos',
+    },
+    { id: 'a1_paso2', kind: 'wait', time: 25, hidden: true, title: 'Otra columna rodea por el este' },
+    {
+      id: 'a1_este',
+      kind: 'destroy',
+      entityTag: 'vuelven_este',
+      routCounts: true,
+      pos: at(CHIMU_PARAMONGA),
+      radius: 110,
+      hidden: true,
+      requires: 'a1_paso2',
+      title: 'Acto I · Vienen por el este: que no rodeen el valle',
+    },
+    {
+      // Time to make good the losses: the only pause of the war long enough to raise a barracks.
+      id: 'a1_filas',
+      kind: 'wait',
+      time: 120,
+      countdown: true,
+      hidden: true,
+      title: 'Acto I · Rehaz tus filas: los señores de la costa están en camino',
+    },
+    {
+      id: 'a1_cuartel',
+      kind: 'build',
+      buildingKind: BuildingKind.BARRACKS,
+      count: 1,
+      pos: at(CHIMU_PARAMONGA),
+      radius: 30,
+      optional: true,
+      hidden: true,
+      requires: 'a1_este',
+      title: 'Acto I · Levanta un cuartel en Paramonga: repondrás allí a los caídos',
+      reward: 'Guerreros y honderos nuevos más cerca del frente',
     },
     // --- Act II: Huarmey and the allied lords (VI, 32) ---
     {
@@ -369,8 +436,28 @@ export const m6ChimuInca: MissionDef = {
       pos: at(CHIMU_HUARMEY),
       radius: 34,
       hidden: true,
-      requires: 'a1_sostener',
+      requires: 'a1_este',
       title: 'Acto II · Persíguelos y vuelve a romperlos en Huarmey',
+    },
+    {
+      id: 'a2_paso',
+      kind: 'wait',
+      time: 50,
+      countdown: true,
+      hidden: true,
+      requires: 'a2_huarmey',
+      title: 'Acto II · Forma en Huarmey: la gente del valle se junta para volver',
+    },
+    {
+      id: 'a2_vuelven',
+      kind: 'destroy',
+      entityTag: 'huarmey_vuelven',
+      routCounts: true,
+      pos: at(CHIMU_HUARMEY),
+      radius: 100,
+      hidden: true,
+      requires: 'a2_paso',
+      title: 'Acto II · Vuelven por Huarmey: recházalos otra vez',
     },
     {
       // The two ways are walked, not clicked: the prince goes to the captives or to the allies' camp.
@@ -411,6 +498,15 @@ export const m6ChimuInca: MissionDef = {
       title: 'Acto III · Lleva el ejército al Santa: Túpac Yupanqui debe ir con él',
     },
     {
+      id: 'a3_vispera',
+      kind: 'wait',
+      time: 75,
+      countdown: true,
+      hidden: true,
+      requires: 'a3_marcha',
+      title: 'Acto III · Parte tu ejército: atacarán por el vado del camino y por el del este',
+    },
+    {
       id: 'a3_frente',
       kind: 'destroy',
       entityTag: 'santa_frente',
@@ -418,7 +514,7 @@ export const m6ChimuInca: MissionDef = {
       pos: at(CHIMU_SANTA),
       radius: 100,
       hidden: true,
-      requires: 'a3_marcha',
+      requires: 'a3_vispera',
       title: 'Acto III · Rechaza a los que cruzan el vado del camino',
     },
     {
@@ -429,7 +525,7 @@ export const m6ChimuInca: MissionDef = {
       pos: at(CHIMU_SANTA),
       radius: 100,
       hidden: true,
-      requires: 'a3_marcha',
+      requires: 'a3_vispera',
       title: 'Acto III · Rechaza a los que vienen por el vado del este',
     },
     {
@@ -447,7 +543,14 @@ export const m6ChimuInca: MissionDef = {
       title: 'Acto III · Sostén el campamento: mantén 3 obreros en él',
       reward: 'Cura a todo el ejército',
     },
-    { id: 'a3_paso1', kind: 'wait', time: 35, hidden: true, title: 'La gente del Santa se rehace' },
+    {
+      id: 'a3_paso1',
+      kind: 'wait',
+      time: 65,
+      countdown: true,
+      hidden: true,
+      title: 'Acto III · Da de comer a la tropa: la gente del Santa se rehace',
+    },
     {
       id: 'a3_vuelta1',
       kind: 'destroy',
@@ -459,7 +562,14 @@ export const m6ChimuInca: MissionDef = {
       requires: 'a3_paso1',
       title: 'Acto III · Vuelven al ataque por el camino: recházalos',
     },
-    { id: 'a3_paso2', kind: 'wait', time: 22, hidden: true, title: 'El Santa junta a sus últimos hombres' },
+    {
+      id: 'a3_paso2',
+      kind: 'wait',
+      time: 60,
+      countdown: true,
+      hidden: true,
+      title: 'Acto III · Vuelven a juntarse: esta vez vendrán por los dos vados a la vez',
+    },
     {
       id: 'a3_vuelta2',
       kind: 'destroy',
@@ -469,9 +579,39 @@ export const m6ChimuInca: MissionDef = {
       radius: 100,
       hidden: true,
       requires: 'a3_paso2',
+      title: 'Acto III · Vienen por los dos vados: resiste',
+    },
+    {
+      id: 'a3_paso3',
+      kind: 'wait',
+      time: 60,
+      countdown: true,
+      hidden: true,
+      title: 'Acto III · Cierra los dos vados: el Santa junta a sus últimos hombres',
+    },
+    {
+      id: 'a3_vuelta3',
+      kind: 'destroy',
+      entityTag: 'santa_vuelta3',
+      routCounts: true,
+      pos: at(CHIMU_SANTA),
+      radius: 100,
+      hidden: true,
+      requires: 'a3_paso3',
       title: 'Acto III · Último ataque del Santa, por los dos vados: recházalo',
     },
     // --- Act IV: the valley of Chimu (Garcilaso, VI, 33; Cieza, Señorío, ch. LVIII) ---
+    {
+      // No clock here: the host answers the crossing, so the player rests and brings up men for as long as needed.
+      id: 'a4_orilla',
+      kind: 'reach',
+      entityTag: 'tupac_yupanqui',
+      pos: at(CHIMU_VALLEY_SOUTH),
+      radius: 10,
+      hidden: true,
+      requires: 'a3_vuelta3',
+      title: 'Acto IV · Reúne al ejército ante el río de Chimu: Túpac Yupanqui debe ir con él',
+    },
     {
       id: 'a4_valle',
       kind: 'reach',
@@ -479,21 +619,30 @@ export const m6ChimuInca: MissionDef = {
       pos: at(CHIMU_VALLEY),
       radius: 12,
       hidden: true,
-      requires: 'a3_vuelta2',
-      title: 'Acto IV · Entra en el valle de Chimu: cruza el río con Túpac Yupanqui',
+      requires: 'a4_orilla',
+      title:
+        'Acto IV · Cruza el río con Túpac Yupanqui: hazlo con el ejército listo, acudirán hombres de todos los valles',
     },
     {
       // `survive` counts from the start of the mission; this stand counts from the crossing of the river.
       id: 'a4_aguantar',
       kind: 'defend',
       entityTag: 'tupac_yupanqui',
-      time: 125,
+      time: 235,
       hidden: true,
       requires: 'a4_valle',
       title: 'Acto IV · Aguanta: acude la gente de todos los valles',
     },
-    { id: 'a4_ola2', kind: 'wait', time: 38, optional: true, hidden: true, title: 'Llega otra hueste por el este' },
-    { id: 'a4_ola3', kind: 'wait', time: 78, optional: true, hidden: true, title: 'Llega la última hueste' },
+    { id: 'a4_ola2', kind: 'wait', time: 55, optional: true, hidden: true, title: 'Llega otra hueste por el este' },
+    { id: 'a4_ola3', kind: 'wait', time: 115, optional: true, hidden: true, title: 'Llega la gente del oeste' },
+    {
+      id: 'a4_ola4',
+      kind: 'wait',
+      time: 170,
+      optional: true,
+      hidden: true,
+      title: 'Llega la última hueste, por los dos lados',
+    },
     {
       id: 'a4_romper',
       kind: 'destroy',
@@ -552,9 +701,9 @@ export const m6ChimuInca: MissionDef = {
           type: 'reinforce',
           owner: 1,
           units: [
-            { kind: UnitKind.CHIMU_FIXI, count: 2 },
-            { kind: UnitKind.SOLDIER, count: 8 },
-            { kind: UnitKind.MUSKETEER, count: 4 },
+            { kind: UnitKind.CHIMU_FIXI, count: 3 },
+            { kind: UnitKind.SOLDIER, count: 11 },
+            { kind: UnitKind.MUSKETEER, count: 6 },
           ],
           formation: 'host',
           facing: at(CHIMU_CAMP),
@@ -579,7 +728,7 @@ export const m6ChimuInca: MissionDef = {
     },
     {
       id: 't_respuesta',
-      condition: { type: 'time', seconds: 11 },
+      condition: { type: 'time', seconds: 34 },
       effects: [
         line(
           'Minchancaman',
@@ -591,12 +740,12 @@ export const m6ChimuInca: MissionDef = {
     {
       // The Chimú do not wait to be attacked: a body crosses the ford on the Inca camp.
       id: 't_primer_choque',
-      condition: { type: 'time', seconds: 20 },
+      condition: { type: 'objective', objectiveId: 'a1_formar', state: 'completed' },
       effects: [
         {
           type: 'wave',
           owner: 1,
-          units: chimu('vado_paramonga', 7, 3),
+          units: chimu('vado_paramonga', 9, 4),
           spawn: at(CHIMU_PARAMONGA, -2, 2),
           pos: at(CHIMU_CAMP, 6, -12),
           target: at(CHIMU_CAMP, 6, -18),
@@ -605,18 +754,35 @@ export const m6ChimuInca: MissionDef = {
           tactic: { kind: 'barrage', seconds: 4, standoff: 18 },
           press: true,
         },
+        objective('a1_vado', 'activate'),
         line(TUPAC, '¡Cruzan el vado! ¡Guerreros adelante, honderos detrás!'),
+      ],
+    },
+    {
+      id: 't_entrada',
+      condition: { type: 'objective', objectiveId: 'a1_vado', state: 'completed' },
+      effects: [
+        objective('a1_entrada', 'activate'),
+        line(TUPAC, 'Ahora nosotros. Cruzad el vado: la entrada del valle tiene que ser nuestra.'),
+      ],
+    },
+    {
+      id: 't_paso_norte',
+      condition: { type: 'objective', objectiveId: 'a1_entrada', state: 'completed' },
+      effects: [
+        objective('a1_paso1', 'activate'),
+        line(TUPAC, 'No nos dejarán la entrada tan fácil. ¡Formad de cara al norte, y vigilad el este!'),
       ],
     },
     {
       // Garcilaso has them fight more than once for the entrance and for the site of the camp.
       id: 't_vuelven',
-      condition: { type: 'objective', objectiveId: 'a1_entrada', state: 'completed' },
+      condition: { type: 'objective', objectiveId: 'a1_paso1', state: 'completed' },
       effects: [
         {
           type: 'wave',
           owner: 1,
-          units: chimu('vuelven_paramonga', 10, 4, 1),
+          units: chimu('vuelven_paramonga', 13, 6, 2),
           spawn: at(CHIMU_PARAMONGA, 2, -34),
           pos: at(CHIMU_PARAMONGA),
           target: at(CHIMU_PARAMONGA),
@@ -625,11 +791,20 @@ export const m6ChimuInca: MissionDef = {
           tactic: { kind: 'barrage', seconds: 8, standoff: 20 },
           press: true,
         },
+        objective('a1_sostener', 'activate'),
+        // The second column sets out before the first is beaten: the line cannot chase it up the road.
+        objective('a1_paso2', 'activate'),
+      ],
+    },
+    {
+      id: 't_vuelven_este',
+      condition: { type: 'objective', objectiveId: 'a1_paso2', state: 'completed' },
+      effects: [
         {
           type: 'wave',
           owner: 1,
-          units: chimu('vuelven_paramonga', 6, 2),
-          spawn: at({ x: 206, z: 218 }),
+          units: chimu('vuelven_este', 10, 4),
+          spawn: at({ x: 206, z: 292 }),
           pos: at(CHIMU_PARAMONGA, 10, 0),
           target: at(CHIMU_PARAMONGA, 8, 0),
           radius: 5,
@@ -637,13 +812,27 @@ export const m6ChimuInca: MissionDef = {
           tactic: { kind: 'barrage', seconds: 4, standoff: 20 },
           press: true,
         },
-        objective('a1_sostener', 'activate'),
-        line(TUPAC, 'No nos dejarán la entrada tan fácil. ¡Formad de cara al norte, y vigilad el este!'),
+        objective('a1_este', 'activate'),
+        line(TUPAC, '¡Más por el este! ¡Que no nos rodeen!'),
+      ],
+    },
+    {
+      id: 't_filas',
+      condition: { type: 'objective', objectiveId: 'a1_sostener', state: 'completed' },
+      requiresAll: ['a1_este'],
+      effects: [
+        objective('a1_filas', 'activate'),
+        objective('a1_cuartel', 'activate'),
+        { type: 'rest', owner: 0 },
+        line(
+          TUPAC,
+          'Muchos han caído, de ellos y de los nuestros. Pedid al Cusco veinte mil hombres más, y rehaced las filas.',
+        ),
       ],
     },
     {
       id: 't_acto2',
-      condition: { type: 'objective', objectiveId: 'a1_sostener', state: 'completed' },
+      condition: { type: 'objective', objectiveId: 'a1_filas', state: 'completed' },
       effects: [
         {
           type: 'act',
@@ -651,7 +840,7 @@ export const m6ChimuInca: MissionDef = {
           title: 'Dos señores contra Chimu',
           speaker: 'Crónica',
           image: 'media/chimu/acto-aliados.webp',
-          text: 'La entrada se ganó con muchos muertos y heridos de los dos lados. El príncipe pide al Cusco veinte mil hombres más. Mientras llegan, Cuismancu y Chuquimancu, señores de la costa y viejos enemigos de Chimu, pelean a su lado.',
+          text: 'La entrada se ganó con muchos muertos y heridos de los dos lados. Mientras llegan los hombres pedidos al Cusco, Cuismancu y Chuquimancu, señores de la costa y viejos enemigos de Chimu, pelean a su lado.',
         },
         { type: 'rest', owner: 0 },
         {
@@ -698,7 +887,7 @@ export const m6ChimuInca: MissionDef = {
         {
           type: 'wave',
           owner: 1,
-          units: chimu('huarmey', 12, 5, 2),
+          units: chimu('huarmey', 14, 6, 3),
           spawn: at(CHIMU_HUARMEY, 0, -20),
           pos: at(CHIMU_HUARMEY),
           radius: 6,
@@ -711,8 +900,36 @@ export const m6ChimuInca: MissionDef = {
       ],
     },
     {
-      id: 't_cautivos',
+      id: 't_huarmey_paso',
       condition: { type: 'objective', objectiveId: 'a2_huarmey', state: 'completed' },
+      effects: [
+        { type: 'withdraw', owner: 1, pos: at(CHIMU_HUARMEY, 0, -46), rout: true },
+        objective('a2_paso', 'activate'),
+        line('Cuismancu', 'No se han ido: se juntan más arriba. Volverán.'),
+      ],
+    },
+    {
+      id: 't_huarmey_vuelven',
+      condition: { type: 'objective', objectiveId: 'a2_paso', state: 'completed' },
+      effects: [
+        {
+          type: 'wave',
+          owner: 1,
+          units: chimu('huarmey_vuelven', 13, 7, 2),
+          spawn: at(CHIMU_HUARMEY, 0, -44),
+          pos: at(CHIMU_HUARMEY),
+          target: at(CHIMU_HUARMEY),
+          radius: 6,
+          formation: 'host',
+          tactic: { kind: 'barrage', seconds: 8, standoff: 20 },
+          press: true,
+        },
+        objective('a2_vuelven', 'activate'),
+      ],
+    },
+    {
+      id: 't_cautivos',
+      condition: { type: 'objective', objectiveId: 'a2_vuelven', state: 'completed' },
       effects: [
         { type: 'site_phase', phase: 'cautivos' },
         { type: 'withdraw', owner: 1, pos: at(CHIMU_SANTA_FORD, 0, -20), rout: true },
@@ -767,10 +984,20 @@ export const m6ChimuInca: MissionDef = {
       id: 't_santa',
       condition: { type: 'objective', objectiveId: 'a3_marcha', state: 'completed' },
       effects: [
+        objective('a3_vispera', 'activate'),
+        { type: 'explore', pos: at(CHIMU_SANTA_FORD), radius: 16 },
+        { type: 'explore', pos: at(CHIMU_SANTA_UPSTREAM, 0, 16), radius: 16 },
+        line(TUPAC, 'Dos vados, y los dos son suyos. Partid el ejército antes de que crucen.'),
+      ],
+    },
+    {
+      id: 't_santa_ataca',
+      condition: { type: 'objective', objectiveId: 'a3_vispera', state: 'completed' },
+      effects: [
         {
           type: 'wave',
           owner: 1,
-          units: chimu('santa_frente', 10, 6, 1),
+          units: chimu('santa_frente', 14, 7, 2),
           spawn: at(CHIMU_SANTA_FORD, 0, -18),
           pos: at(CHIMU_SANTA),
           target: at(CHIMU_SANTA),
@@ -782,7 +1009,7 @@ export const m6ChimuInca: MissionDef = {
         {
           type: 'wave',
           owner: 1,
-          units: chimu('santa_flanco', 7, 3),
+          units: chimu('santa_flanco', 10, 5),
           spawn: at(CHIMU_SANTA_UPSTREAM, 0, -6),
           pos: at(CHIMU_SANTA, 16, 0),
           target: at(CHIMU_SANTA, 12, 0),
@@ -841,7 +1068,7 @@ export const m6ChimuInca: MissionDef = {
         {
           type: 'wave',
           owner: 1,
-          units: chimu('santa_vuelta1', 8, 3),
+          units: chimu('santa_vuelta1', 12, 6, 1),
           spawn: at(CHIMU_SANTA_FORD, 0, -18),
           pos: at(CHIMU_SANTA),
           target: at(CHIMU_SANTA),
@@ -865,7 +1092,44 @@ export const m6ChimuInca: MissionDef = {
         {
           type: 'wave',
           owner: 1,
-          units: chimu('santa_vuelta2', 6, 3),
+          units: chimu('santa_vuelta2', 9, 4, 1),
+          spawn: at(CHIMU_SANTA_FORD, 0, -18),
+          pos: at(CHIMU_SANTA),
+          target: at(CHIMU_SANTA),
+          radius: 6,
+          formation: 'host',
+          tactic: { kind: 'barrage', seconds: 8, standoff: 20 },
+          press: true,
+        },
+        {
+          type: 'wave',
+          owner: 1,
+          units: chimu('santa_vuelta2', 8, 4),
+          spawn: at(CHIMU_SANTA_UPSTREAM, 0, -6),
+          pos: at(CHIMU_SANTA, 14, 0),
+          target: at(CHIMU_SANTA, 10, 0),
+          radius: 5,
+          formation: 'host',
+          tactic: { kind: 'barrage', seconds: 4, standoff: 20 },
+          press: true,
+        },
+        objective('a3_vuelta2', 'activate'),
+        line('Crónica', 'Los del Santa pelean todas las veces que se ofrece, y no reconocen ventaja a nadie.'),
+      ],
+    },
+    {
+      id: 't_paso3',
+      condition: { type: 'objective', objectiveId: 'a3_vuelta2', state: 'completed' },
+      effects: [objective('a3_paso3', 'activate')],
+    },
+    {
+      id: 't_vuelta3',
+      condition: { type: 'objective', objectiveId: 'a3_paso3', state: 'completed' },
+      effects: [
+        {
+          type: 'wave',
+          owner: 1,
+          units: chimu('santa_vuelta3', 9, 4),
           spawn: at(CHIMU_SANTA_UPSTREAM, 0, -6),
           pos: at(CHIMU_SANTA, 14, 0),
           target: at(CHIMU_SANTA, 10, 0),
@@ -874,20 +1138,20 @@ export const m6ChimuInca: MissionDef = {
           tactic: { kind: 'barrage', seconds: 7, standoff: 20 },
           press: true,
         },
-        objective('a3_vuelta2', 'activate'),
+        objective('a3_vuelta3', 'activate'),
       ],
     },
     {
       // What the player allowed in Huarmey comes back here: more men, and the best ones, at the road ford.
       // `unlessAny`, not `requiresAll`: a goal of a group counts as met by the road not taken as well.
-      id: 't_vuelta2_llevados',
-      condition: { type: 'objective', objectiveId: 'a3_paso2', state: 'completed' },
+      id: 't_vuelta3_llevados',
+      condition: { type: 'objective', objectiveId: 'a3_paso3', state: 'completed' },
       unlessAny: ['a2_libres'],
       effects: [
         {
           type: 'wave',
           owner: 1,
-          units: chimu('santa_vuelta2', 6, 2, 3),
+          units: chimu('santa_vuelta3', 9, 3, 4),
           spawn: at(CHIMU_SANTA_FORD, 0, -18),
           pos: at(CHIMU_SANTA),
           target: at(CHIMU_SANTA),
@@ -900,14 +1164,14 @@ export const m6ChimuInca: MissionDef = {
       ],
     },
     {
-      id: 't_vuelta2_libres',
-      condition: { type: 'objective', objectiveId: 'a3_paso2', state: 'completed' },
+      id: 't_vuelta3_libres',
+      condition: { type: 'objective', objectiveId: 'a3_paso3', state: 'completed' },
       unlessAny: ['a2_llevados'],
       effects: [
         {
           type: 'wave',
           owner: 1,
-          units: chimu('santa_vuelta2', 3, 1),
+          units: chimu('santa_vuelta3', 5, 2),
           spawn: at(CHIMU_SANTA_FORD, 0, -18),
           pos: at(CHIMU_SANTA),
           target: at(CHIMU_SANTA),
@@ -922,7 +1186,7 @@ export const m6ChimuInca: MissionDef = {
     // --- Act IV ---
     {
       id: 't_acto4',
-      condition: { type: 'objective', objectiveId: 'a3_vuelta2', state: 'completed' },
+      condition: { type: 'objective', objectiveId: 'a3_vuelta3', state: 'completed' },
       effects: [
         {
           type: 'act',
@@ -935,18 +1199,27 @@ export const m6ChimuInca: MissionDef = {
         { type: 'rest', owner: 0 },
         { type: 'site_phase', phase: 'valles' },
         { type: 'withdraw', owner: 1, pos: at(HOST_WEST), rout: true },
+        objective('a4_orilla', 'activate'),
+      ],
+    },
+    {
+      id: 't_orilla',
+      condition: { type: 'objective', objectiveId: 'a4_orilla', state: 'completed' },
+      effects: [
         { type: 'explore', pos: at(CHIMU_VALLEY), radius: 28 },
         objective('a4_valle', 'activate'),
+        line(TUPAC, 'Al otro lado está el valle de Chimu. Que nadie cruce hasta que estemos todos.'),
       ],
     },
     {
       id: 't_valle',
       condition: { type: 'objective', objectiveId: 'a4_valle', state: 'completed' },
       effects: [
-        hostWave(HOST_WEST, 10, 5, 2),
+        hostWave(HOST_WEST, 12, 6, 2),
         objective('a4_aguantar', 'activate'),
         objective('a4_ola2', 'activate'),
         objective('a4_ola3', 'activate'),
+        objective('a4_ola4', 'activate'),
         line('Minchancaman', '¡Hombres de Chimor! ¡Que no beban de nuestro río!'),
         line(TUPAC, '¡Formad aquí! El refuerzo del Cusco ya está en camino.'),
       ],
@@ -954,17 +1227,29 @@ export const m6ChimuInca: MissionDef = {
     {
       id: 't_ola2',
       condition: { type: 'objective', objectiveId: 'a4_ola2', state: 'completed' },
-      effects: [hostWave(HOST_EAST, 10, 5, 2), line(TUPAC, '¡Más por el este! ¡Cerrad la línea!')],
+      unlessAny: ['a4_aguantar'],
+      effects: [hostWave(HOST_EAST, 13, 6, 3), line(TUPAC, '¡Más por el este! ¡Cerrad la línea!')],
     },
     {
       id: 't_ola3',
       condition: { type: 'objective', objectiveId: 'a4_ola3', state: 'completed' },
-      effects: [hostWave(HOST_WEST, 9, 4, 3)],
+      unlessAny: ['a4_aguantar'],
+      effects: [hostWave(HOST_WEST, 13, 6, 3), line(TUPAC, '¡No cedáis! ¡El refuerzo ya está cerca!')],
+    },
+    {
+      id: 't_ola4',
+      condition: { type: 'objective', objectiveId: 'a4_ola4', state: 'completed' },
+      unlessAny: ['a4_aguantar'],
+      effects: [
+        hostWave(HOST_WEST, 8, 4, 2),
+        hostWave(HOST_EAST, 8, 4, 2),
+        line('Crónica', 'Vienen por los dos lados. Cieza cuenta que aquí estuvo a punto de perderse todo.'),
+      ],
     },
     {
       // The prince about to fall: the relief does not wait for the clock.
       id: 't_apuro',
-      condition: { type: 'entity_hurt', entityTag: 'tupac_yupanqui', below: 0.45 },
+      condition: { type: 'entity_hurt', entityTag: 'tupac_yupanqui', below: 0.6 },
       requiresAll: ['a4_valle'],
       unlessAny: ['a4_aguantar'],
       effects: [objective('a4_aguantar', 'complete')],
@@ -992,6 +1277,17 @@ export const m6ChimuInca: MissionDef = {
         { type: 'rest', owner: 0 },
         { type: 'site_phase', phase: 'rendicion' },
         { type: 'explore', pos: at(CHIMU_HOMAGE), radius: 40 },
+        // The rest of the twenty thousand: a battle won with a handful of men still leaves enough to form before him.
+        {
+          type: 'wave',
+          owner: 0,
+          units: [{ kind: UnitKind.SOLDIER, count: 10, tag: 'refuerzo_cusco' }],
+          spawn: at(CHIMU_VALLEY_SOUTH),
+          pos: at(CHIMU_PRINCE, 0, 6),
+          target: at(CHIMU_PRINCE, 0, 6),
+          radius: 6,
+          formation: 'host',
+        },
         objective('a5_formar', 'activate'),
         { type: 'camera', pos: at(CHIMU_PRINCE), zoom: 48, seconds: 2 },
       ],

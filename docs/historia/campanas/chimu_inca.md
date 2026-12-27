@@ -50,11 +50,13 @@
 
 ## En el juego
 
-Cinco actos sobre un mapa propio de 320 m con cuatro valles (Paramonga, Huarmey, Santa y Chimu), de sur a norte:
+Cinco actos sobre un mapa propio de 400 m con cuatro valles (Paramonga, Huarmey, Santa y Chimu), de sur a norte:
 
-1. **Paramonga**: embajada, primer choque en el vado, toma de la entrada y dos columnas que quieren recobrarla.
-2. **Huarmey**: Cuismancu y Chuquimancu se suman; persecución y decisión sobre los cautivos.
-3. **El Santa**: ataque por dos vados y dos vueltas al combate; los obreros sostienen el campamento.
+1. **Paramonga**: embajada, primer choque en el vado, toma de la entrada, dos columnas que quieren recobrarla y una pausa
+   para reponer las filas.
+2. **Huarmey**: Cuismancu y Chuquimancu se suman; persecución, vuelta de la gente del valle («reencuentros y
+   peleas», Garcilaso VI.32) y decisión sobre los cautivos.
+3. **El Santa**: ataque por dos vados y tres vueltas al combate («resistieron muchos días»); los obreros sostienen el campamento.
 4. **Valle de Chimu**: la hueste de todos los valles, la llegada del refuerzo y el contraataque.
 5. **La rendición**: Minchancaman llega en litera y se postra; el jugador abre una acequia nueva. No hay asalto a
    Chan Chan. En Paramonga se levanta la fortaleza.
@@ -62,7 +64,8 @@ Cinco actos sobre un mapa propio de 320 m con cuatro valles (Paramonga, Huarmey,
 **Inventado por el juego y declarado en su ficha**: la decisión sobre los cautivos y sus efectos (protegerlos: 8
 aliados se van y el Santa resiste con menos gente; entregarlos: siguen todos y el Santa resiste con más); las
 dos columnas que vuelven sobre Paramonga (Garcilaso habla de varios combates por la entrada, no de su forma); el
-ataque por el flanco y las dos vueltas del Santa; que el refuerzo llegue en el peor momento; la tropa formada para
+ataque por el flanco y que las vueltas del Santa sean tres; las pausas contadas entre
+combate y combate; que el refuerzo llegue en el peor momento; la tropa formada para
 recibir al señor; que el jugador abra la acequia.
 
 **Inferido**: la ropa de los yungas aliados (algodón crudo con ocre), el dibujo de la litera y de su respaldo, y

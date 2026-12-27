@@ -109,17 +109,17 @@ const QUARTERS: readonly ArchPlacement[] = [
 /** A village in each valley of the way. */
 const VILLAGES: readonly ArchPlacement[] = [
   // The Santa, on both banks.
-  house('compound', 172, 128),
-  house('workshop', 186, 126),
-  house('compound', 72, 177, FACE_EAST),
+  house('compound', 172, 155),
+  house('workshop', 186, 153),
+  house('compound', 72, 204, FACE_EAST),
   // Huarmey.
-  house('compound', 158, 178),
-  house('workshop', 171, 178),
-  house('compound', 172, 167, FACE_WEST),
+  house('compound', 158, 252),
+  house('workshop', 171, 252),
+  house('compound', 172, 241, FACE_WEST),
   // Paramonga.
-  house('compound', 98, 240),
-  house('workshop', 85, 241),
-  house('compound', 92, 229, FACE_EAST),
+  house('compound', 98, 314),
+  house('workshop', 85, 315),
+  house('compound', 92, 303, FACE_EAST),
 ];
 
 export const CHIMU_CITY_LAYOUT: readonly ArchPlacement[] = [
@@ -190,8 +190,8 @@ export const CHIMU_CREWS = {
   freed: {
     route: [
       { x: c.x - 4, z: c.z },
-      { x: c.x + 4.5, z: 173 },
-      { x: 180, z: 190 },
+      { x: c.x + 4.5, z: 247 },
+      { x: 180, z: 264 },
     ],
     stations: [],
     phases: { libres: 10, rendicion: 10, fortaleza: 10 },

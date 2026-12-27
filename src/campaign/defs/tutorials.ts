@@ -557,7 +557,7 @@ export const TUTORIALS: Record<string, TutorialDef> = {
         id: 'santa',
         text: 'En el Santa atacan por dos vados. Parte tu ejército: selecciona un grupo y pulsa Ctrl + 1, otro con Ctrl + 2, y recupéralos con 1 y 2. Entre ataque y ataque, tres obreros en el campamento curan a la tropa.',
         gateObjective: 'a3_frente',
-        check: { type: 'objectiveCompleted', objectiveId: 'a3_vuelta2' },
+        check: { type: 'objectiveCompleted', objectiveId: 'a3_vuelta3' },
       },
     ],
   },

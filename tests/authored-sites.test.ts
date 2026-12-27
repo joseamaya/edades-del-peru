@@ -86,9 +86,9 @@ describe('authored campaign sites', () => {
     const site = getAuthoredSite('chimu_site')!;
     // The anchor is the walkable plaza point south of the platform, not the platform centre.
     expect(site.anchor).toEqual(CHIMU_SITE_ANCHOR);
-    expect(site.heightField?.worldSize).toBe(320);
-    expect(site.heightField?.ground?.size).toBe(160);
-    expect(site.heightField?.ground?.weights.length).toBe(160 * 160 * 4);
+    expect(site.heightField?.worldSize).toBe(400);
+    expect(site.heightField?.ground?.size).toBe(200);
+    expect(site.heightField?.ground?.weights.length).toBe(200 * 200 * 4);
     const painted = sampleAuthoredGround(site.heightField!, site.anchor.x, site.anchor.z)!;
     expect(painted.reduce((sum, w) => sum + w, 0)).toBeCloseTo(1, 2);
     expect(painted[1], 'the Chan Chan terrace is painted dirt').toBeGreaterThan(0.2);
