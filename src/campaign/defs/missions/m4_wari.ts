@@ -519,6 +519,11 @@ export const m4Wari: MissionDef = {
         { x: 0.33, z: 0.8 },
       ],
       width: 1.8,
+      // Between Conchopata and its fields. Their place, number and form are the game's.
+      crossings: [
+        { x: 0.224, z: 0.735 },
+        { x: 0.29, z: 0.785 },
+      ],
       initiallyOpen: false,
       irrigation: true,
       heritageId: 'wari_canal',

@@ -94,6 +94,8 @@ export interface MissionCanal {
   lining?: 'earth' | 'stone';
   /** World rectangles where the channel runs under slabs: a drain below a temple or a paved plaza. */
   covered?: readonly { x: number; z: number; halfX: number; halfZ: number }[];
+  /** Normalized places where slabs are laid across the channel: people walk to them rather than wade. */
+  crossings?: readonly MissionAnchor[];
   /** Initial gate state; defaults to closed. */
   initiallyOpen?: boolean;
   /** Whether the authored canal contributes irrigation yield to nearby farms. */

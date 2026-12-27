@@ -40,6 +40,9 @@ const DIRS = [
 /** Chebyshev cell distance to an obstacle goal accepted as "arrived" (see pathfind). */
 export const GOAL_PROXIMITY = 2;
 
+/** Extra cost, in cells, of each cell of water waded: a crossing a short way off is worth the detour. */
+const WADE_COST = 10;
+
 /** Stand-point cells tried when the direct A* endpoint is outside harvest range. */
 const MAX_APPROACH_ATTEMPTS = 8;
 
@@ -147,6 +150,8 @@ export class Pathfinder {
   private waterMask: Uint8Array | null = null;
   /** Static site geometry mask (walls/ruins) that must survive obstacle rebuilds. */
   private staticBlocked: Uint8Array | null = null;
+  /** Water one can wade but would rather not: a canal away from its crossings. */
+  private waded: Uint8Array | null = null;
   /** Connected components of walkable cells, recomputed lazily per revision. */
   private components: Int32Array | null = null;
   private componentsRevision = -1;
@@ -180,6 +185,19 @@ export class Pathfinder {
       if (mask[i]) this.staticBlocked[i] = 1;
     }
     this.applyStaticBlocked();
+    this.revision++;
+  }
+
+  /** Mark the cells people wade only when no crossing is near. They stay walkable: nobody is ever trapped. */
+  setWaded(wet: (x: number, z: number) => boolean): void {
+    const { cols, rows, cell } = this.grid;
+    this.waded = new Uint8Array(cols * rows);
+    // A cell half in the water counts: whoever walks by its middle would tread off the slabs.
+    const probes = [0.2, 0.8];
+    for (let z = 0; z < rows; z++)
+      for (let x = 0; x < cols; x++)
+        if (probes.some((dx) => probes.some((dz) => wet((x + dx) * cell, (z + dz) * cell))))
+          this.waded[z * cols + x] = 1;
     this.revision++;
   }
 
@@ -514,7 +532,7 @@ export class Pathfinder {
           const az = nz * cols + bx;
           if (!this.cellOpen(ax, owner) || !this.cellOpen(az, owner)) continue;
         }
-        const cost = g + (diag ? 1.4142 : 1);
+        const cost = g + (diag ? 1.4142 : 1) + (this.waded?.[ni] ? WADE_COST : 0);
         if (cost < this.gScore[ni]) {
           this.gScore[ni] = cost;
           this.cameFrom[ni] = best;
@@ -836,11 +854,24 @@ export class Pathfinder {
     let i = 0;
     while (i < pts.length - 1) {
       let j = pts.length - 1;
-      while (j > i + 1 && !this.segmentClear(pts[i], pts[j], owner)) j--;
+      while (j > i + 1 && (this.wades(pts[i], pts[j]) || !this.segmentClear(pts[i], pts[j], owner))) j--;
       out.push(pts[j]);
       i = j;
     }
     return out;
+  }
+
+  /** Whether a straight segment goes through water the search would rather walk round. */
+  private wades(a: { x: number; z: number }, b: { x: number; z: number }): boolean {
+    if (!this.waded) return false;
+    const { cols, cell } = this.grid;
+    const steps = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 0.2));
+    for (let i = 0; i <= steps; i++) {
+      const x = Math.floor((a.x + ((b.x - a.x) * i) / steps) / cell);
+      const z = Math.floor((a.z + ((b.z - a.z) * i) / steps) / cell);
+      if (this.waded[z * cols + x]) return true;
+    }
+    return false;
   }
 
   /** Whether a unit can walk the straight segment a→b on open cells (no corner cutting). */

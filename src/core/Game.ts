@@ -104,9 +104,9 @@ import {
   type MapType,
 } from '../core/types';
 import { getCiv } from '../model/defs/civs';
-import { CANAL_PROP_MARGIN, DEFAULT_CANAL_WIDTH, canalEdgeHalfWidth } from '../model/defs/canal';
+import { CANAL_PROP_MARGIN, DEFAULT_CANAL_WIDTH, canalEdgeHalfWidth, wadesCanal } from '../model/defs/canal';
 import { RNG } from '../util/rng';
-import { distance2D, distanceToPath, distanceToRiver, smoothPolyline } from '../util/math';
+import { distance2D, nearestOnPath, distanceToPath, distanceToRiver, smoothPolyline } from '../util/math';
 import { archProfileFor } from '../model/defs/architecture';
 import { createFowUniforms, applyFowToObject } from '../rendering/FowMaterial';
 import type { HeritageBuildingDef, HeritageBuildingId } from '../model/defs/heritage';
@@ -299,6 +299,8 @@ export class Game {
   departureSite: { x: number; z: number } | null = null;
   /** Authored canal polyline in world units (intake first), when the mission defines one. */
   canalPath: { x: number; z: number }[] | null = null;
+  /** Where slabs are laid across the canal, on its trace. */
+  canalCrossings: { x: number; z: number }[] = [];
   canalGroup: THREE.Group | null = null;
   canalWater: THREE.Mesh | null = null;
   canalGate: THREE.Mesh | null = null;
@@ -797,6 +799,8 @@ export class Game {
           2,
         )
       : null;
+    const trace = this.canalPath ?? [];
+    this.canalCrossings = (canal.crossings ?? []).flatMap((p) => nearestOnPath(p.x * size, p.z * size, trace) ?? []);
     this.canalOpen = canal.initiallyOpen ?? false;
     this.canalBranches = (canal.branches ?? []).map((branch) => ({
       path: smoothPolyline(
@@ -807,6 +811,14 @@ export class Game {
       water: null,
       gate: null,
     }));
+  }
+
+  /** People go round by the crossings of the canal, where it has any. */
+  private markWadedCanal(): void {
+    const trace = this.canalPath;
+    if (!trace || !this.canalCrossings.length) return;
+    const width = this.missionLayout?.canal?.width ?? DEFAULT_CANAL_WIDTH;
+    this.pathfinder.setWaded((x, z) => wadesCanal(trace, width, this.canalCrossings, x, z));
   }
 
   private initWorld(): void {
@@ -980,6 +992,7 @@ export class Game {
       this.terrain.waterLevel,
       (x, z) => this.isFordAt(x, z),
     );
+    this.markWadedCanal();
     this.startSpots = this.planStartSpots();
     // Reserve the valley plan even on a loaded save: its fields are the stable base the deterministic
     // scenery is replanned against, and the saved nodes must not move into them.
@@ -1051,6 +1064,7 @@ export class Game {
     this.fow = new Fow(s.mapSize, 128);
     this.startSpots = this.planStartSpots();
     this.initCanalTraces();
+    this.markWadedCanal();
     if (!this.pendingSnapshot) this.world.spawnResources();
   }
 

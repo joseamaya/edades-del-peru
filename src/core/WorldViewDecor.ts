@@ -2043,7 +2043,7 @@ export class WorldViewDecor {
     const waterLevel = this.game.terrain.waterLevel;
     const covered = (x: number, z: number) =>
       (spec.covered ?? []).some((r) => Math.abs(x - r.x) <= r.halfX && Math.abs(z - r.z) <= r.halfZ);
-    const geometry = buildCanalGeometry(path, width, heightAt, waterLevel, covered);
+    const geometry = buildCanalGeometry(path, width, heightAt, waterLevel, covered, this.game.canalCrossings);
     if (!geometry) return false;
     const main = this.canalMeshes(geometry, '', spec.lining);
     group.add(main.bed, main.water, main.banks, main.gate, main.jambs, main.foam);
