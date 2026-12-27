@@ -37,6 +37,8 @@ export class WornGround {
     heightAt: (x: number, z: number) => number,
     fow: FowUniforms,
     soil = SAND,
+    /** Where no foot leaves a mark: the water and the banks of a canal. */
+    private readonly bare: (x: number, z: number) => boolean = () => false,
   ) {
     this.cols = Math.ceil((patch.rx * 2) / TEXEL);
     this.rows = Math.ceil((patch.rz * 2) / TEXEL);
@@ -71,6 +73,8 @@ export class WornGround {
       for (let col = Math.max(0, Math.ceil(cx - reach)); col <= Math.min(this.cols - 1, cx + reach); col++) {
         const share = 1 - Math.hypot(col - cx, row - cz) / reach;
         if (share <= 0) continue;
+        const { x: px, z: pz, rx, rz } = this.patch;
+        if (this.bare((col + 0.5) * TEXEL + px - rx, (row + 0.5) * TEXEL + pz - rz)) continue;
         const n = row * this.cols + col;
         this.data[n] = Math.min(255, this.data[n]! + Math.ceil(255 * amount * share));
         this.dirty = true;

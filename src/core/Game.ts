@@ -2100,11 +2100,23 @@ export class Game {
           return end ? pathfinder.pathfind(from.x, from.z, end.x, end.z, 0) : [];
         },
         clear: (from, to) => pathfinder.segmentWalkable(from.x, from.z, to.x, to.z, 0),
+        channel: (x, z) => this.onOpenCanal(x, z),
       },
       people,
       ground.map(({ x, z, rx, rz }) => ({ x: x * size, z: z * size, rx: rx * size, rz: rz * size })),
       { title, detalle: detail },
       { soil, vessel },
+    );
+  }
+
+  /** Over the water or the banks of an acequia, where it does not run under slabs. */
+  private onOpenCanal(x: number, z: number): boolean {
+    const canal = this.missionLayout?.canal;
+    if (!canal || !this.canalPath) return false;
+    if (canal.covered?.some((r) => Math.abs(x - r.x) <= r.halfX && Math.abs(z - r.z) <= r.halfZ)) return false;
+    if (distanceToPath(x, z, this.canalPath) < canalEdgeHalfWidth(canal.width ?? DEFAULT_CANAL_WIDTH)) return true;
+    return this.canalBranches.some(
+      (branch, i) => distanceToPath(x, z, branch.path) < canalEdgeHalfWidth(this.branchWidth(i)),
     );
   }
 
