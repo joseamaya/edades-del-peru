@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { AYLLU_CANCHA_SIZE, type AylluField, type AylluPath } from '../model/defs/tambotocoLayout';
+import { AYLLU_CANCHA_SIZE, canchaYaw, type AylluField, type AylluPath } from '../model/defs/tambotocoLayout';
 import { smoothstep } from '../util/math';
 import { noise2 } from '../util/noise';
 import { conformWallGeometry } from './landscapeConform';
@@ -516,26 +516,6 @@ function facesInward(a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3, inter
   return normal.dot(mid) < 0;
 }
 
-function triangle(
-  parts: Parts,
-  color: THREE.Color,
-  a: THREE.Vector3,
-  b: THREE.Vector3,
-  c: THREE.Vector3,
-  interior: THREE.Vector3,
-  salt = 0,
-): void {
-  const [p, q, r] = facesInward(a, b, c, interior) ? [a, c, b] : [a, b, c];
-  const g = new THREE.BufferGeometry();
-  g.setAttribute(
-    'position',
-    new THREE.Float32BufferAttribute([p!.x, p!.y, p!.z, q!.x, q!.y, q!.z, r!.x, r!.y, r!.z], 3),
-  );
-  g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1], 2));
-  g.computeVertexNormals();
-  parts.push(paint(g, color, salt));
-}
-
 function quad(
   parts: Parts,
   color: THREE.Color,
@@ -627,53 +607,6 @@ export function slab(parts: Parts, color: THREE.Color, o: SlabOptions): number {
         vec(b[i]!.x, y1, b[i]!.z),
         interior,
         course === 0 ? 2 : 6,
-      );
-    }
-  }
-  return top;
-}
-
-/**
- * A levelled disc for a small yard: flat top at the highest rim, a stone skirt down to every rim
- * point. Villages use it for a hearth patio, where no player building is placed.
- */
-export function levelDisc(
-  parts: Parts,
-  color: THREE.Color,
-  x: number,
-  z: number,
-  radius: number,
-  getHeight: HeightAt,
-  segments = 40,
-  lift = 0.14,
-): number {
-  const rim = Array.from({ length: segments }, (_, i) => {
-    const a = (i / segments) * Math.PI * 2;
-    const px = x + Math.cos(a) * radius;
-    const pz = z + Math.sin(a) * radius;
-    return { x: px, z: pz, ground: getHeight(px, pz) };
-  });
-  const top = Math.max(...rim.map((p) => p.ground)) + lift;
-  const center = vec(x, top, z);
-  const interior = vec(x, top - 2, z);
-  const topRim = rim.map((p) => vec(p.x, top, p.z));
-  const groundRim = rim.map((p) => vec(p.x, p.ground, p.z));
-  for (let i = 0; i < segments; i++) {
-    const j = (i + 1) % segments;
-    triangle(parts, color, center, topRim[i]!, topRim[j]!, interior, 5);
-    // The retaining skirt is coursed like the rest of the kit's stonework.
-    for (let course = 0; course < 2; course++) {
-      const t0 = course / 2;
-      const t1 = (course + 1) / 2;
-      quad(
-        parts,
-        AYLLU.darkStone,
-        topRim[i]!.clone().lerp(groundRim[i]!, t0),
-        topRim[j]!.clone().lerp(groundRim[j]!, t0),
-        topRim[j]!.clone().lerp(groundRim[j]!, t1),
-        topRim[i]!.clone().lerp(groundRim[i]!, t1),
-        interior,
-        course === 0 ? 7 : 9,
       );
     }
   }
@@ -881,8 +814,8 @@ export function pavedPlaza(parts: Parts, x: number, z: number, radius: number, g
 }
 
 /**
- * A cancha plot: a ground-conformed stone floor with three low kerbs and an opening to the plaza.
- * The four cancha turns raise a house on each plot, so nothing here may rise into a podium.
+ * A traced cancha: a packed-earth floor at grade, the footing of its three closed sides and a threshold to the
+ * plaza. The work turn raises the walls and the houses over it, so nothing here may rise into a podium.
  */
 export function canchaPlot(
   parts: Parts,
@@ -891,9 +824,9 @@ export function canchaPlot(
   facing: { x: number; z: number },
   getHeight: HeightAt,
 ): number {
-  const ry = Math.atan2(facing.x - x, facing.z - z);
+  const ry = canchaYaw(x, z, facing);
   const { w, d } = AYLLU_CANCHA_SIZE;
-  const floor = conformedFloor(parts, AYLLU.packedEarth, x, z, w, d, ry, getHeight, 4, 0.1);
+  const floor = conformedFloor(parts, AYLLU.packedEarth, x, z, w, d, ry, getHeight, 10, 0.1);
   const kerb = (lx: number, lz: number, size: number, yaw: number): void => {
     const r = rotate(lx, lz, ry);
     const g = conformWallGeometry({
@@ -914,9 +847,7 @@ export function canchaPlot(
   kerb(w / 2, 0, d, ry - Math.PI / 2);
   // A stone threshold marks the opening to the plaza; it follows the ground so no end is buried.
   const front = rotate(0, d / 2, ry);
-  conformedFloor(parts, AYLLU.stone, x + front.x, z + front.z, 1.7, 0.55, ry, getHeight, 2, 0.06);
-  const bench = rotate(0, -d / 2 + 0.8, ry);
-  box(parts, AYLLU.darkStone, x + bench.x, getHeight(x + bench.x, z + bench.z) + 0.18, z + bench.z, 2, 0.3, 0.44, ry);
+  conformedFloor(parts, AYLLU.stone, x + front.x, z + front.z, 3.2, 0.7, ry, getHeight, 3, 0.12);
   return floor;
 }
 
@@ -934,7 +865,7 @@ export function villageDressing(
   const yardTop =
     base ??
     (yard
-      ? levelDisc(parts, AYLLU.packedEarth, x, z, phase === 'camp' ? 2 : 2.6, getHeight, 16, 0.1)
+      ? conformedDisc(parts, AYLLU.packedEarth, x, z, phase === 'camp' ? 2 : 2.8, getHeight, 3, 20, 0.08)
       : getHeight(x, z));
   const hearth = yardTop;
   for (let i = 0; i < 6; i++) {
@@ -1085,85 +1016,155 @@ export function retainingTerrace(
   });
 }
 
-/** Ayar Uchu's huaca: a tapered monolith with a carved niche, not a plain box. */
-export function shrineStone(parts: Parts, x: number, z: number, base: number): void {
-  slab(parts, AYLLU.darkStone, {
-    x,
-    z,
-    w: 2.4,
-    d: 2.2,
-    top: base + 0.35,
-    burial: 0.7,
-    getHeight: () => base,
-  });
-  cylinder(parts, AYLLU.rock, x, base + 0.35, z, 0.72, 1.15, 5.0, 6);
-  box(parts, AYLLU.mouth, x, base + 1.2, z + 0.95, 1.0, 1.9, 0.3);
-  box(parts, AYLLU.stone, x, base + 3.1, z + 0.9, 1.5, 0.3, 0.4);
-  box(parts, AYLLU.stone, x, base + 4.6, z, 1.9, 0.28, 1.35);
-  // A small offering ledge and two flanking stones, so the huaca belongs to the platform.
-  box(parts, AYLLU.darkStone, x, base + 0.35, z + 1.45, 1.4, 0.28, 0.7);
-  for (const [ox, oz] of [
-    [-1.9, 0.2],
-    [1.9, 0.4],
-  ] as const) {
-    rock(parts, x + ox, base + 0.35, z + oz, 0.5, AYLLU.rock);
+/** Rewrite the UVs of an uneven rock from world positions, so the detail map keeps its size on every face. */
+function rockUv(g: THREE.BufferGeometry): void {
+  const p = g.getAttribute('position');
+  const uv = new Float32Array(p.count * 2);
+  for (let i = 0; i < p.count; i++) {
+    uv[i * 2] = p.getX(i) + p.getZ(i) * 0.7;
+    uv[i * 2 + 1] = p.getY(i) + (p.getZ(i) - p.getX(i)) * 0.3;
   }
+  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
 }
 
-/** The cave mouth of Tambotoco: a rock arch, a dark recess and a stone threshold. */
-export function caveMouth(parts: Parts, x: number, z: number, getHeight: HeightAt): void {
-  const base = getHeight(x, z);
-  // Two staggered rings of rock leave the mouth open; the dark recess is deeper than the lintel.
-  const rocks: [number, number, number, number, number][] = [
-    [-5.0, -0.2, -0.6, 2.5, 0.3],
-    [-3.7, 1.4, -0.5, 2.0, -0.5],
-    [-2.1, 2.7, -0.6, 1.8, 0.8],
-    [2.1, 2.7, -0.6, 1.8, -0.7],
-    [3.7, 1.4, -0.5, 2.0, 0.4],
-    [5.0, -0.2, -0.6, 2.5, -0.2],
-    [-4.2, 0.3, -2.6, 2.3, 1.1],
-    [4.2, 0.3, -2.6, 2.3, -0.9],
-    [-2.0, 0.2, 1.3, 1.2, 0.5],
-    [2.0, 0.2, 1.3, 1.2, -0.4],
-    [0, 3.6, -2.8, 2.2, 0.2],
-    [-2.7, 0.6, 1.7, 0.9, -0.3],
-    [2.9, 0.5, 1.8, 0.8, 0.7],
-    [-5.6, 0.8, 1.1, 0.7, 1.4],
-    [5.7, 0.7, 1.0, 0.6, -1.2],
-  ];
-  rocks.forEach(([dx, dy, dz, r, spin]) => rock(parts, x + dx, base + dy - 0.4, z + dz, r, AYLLU.rock, spin));
-  // A real arch-shaped void instead of a black rectangle: the shape is extruded into the hill.
-  const shape = new THREE.Shape();
-  shape.moveTo(-1.75, 0);
-  shape.lineTo(1.75, 0);
-  shape.lineTo(1.75, 1.55);
-  shape.absarc(0, 1.55, 1.75, 0, Math.PI, false);
-  shape.lineTo(-1.75, 0);
-  const opening = new THREE.ExtrudeGeometry(shape, { depth: 2.6, bevelEnabled: false, curveSegments: 10 });
-  opening.translate(x, base - 0.05, z - 2.6);
-  parts.push(paint(opening, AYLLU.mouth));
-  // The back wall keeps the tunnel from showing the sky through the hill.
-  box(parts, AYLLU.mouth, x, base - 0.2, z - 2.7, 3.8, 4.2, 0.3);
-  box(parts, AYLLU.rock, x, base + 3.35, z - 0.15, 4.6, 0.5, 1.0, 0.04);
-  box(parts, AYLLU.rock, x, base + 3.8, z - 0.25, 5.8, 0.35, 2.2, 0.02);
-  slab(parts, AYLLU.stone, {
-    x,
-    z: z + 2.5,
-    w: 4.2,
-    d: 3.4,
-    lift: 0.08,
-    burial: 0.8,
-    getHeight,
-  });
-  box(parts, AYLLU.darkStone, x - 2.7, base, z + 2.4, 1.5, 0.6, 0.8, 0.25);
-  box(parts, AYLLU.darkStone, x + 2.7, base, z + 2.4, 1.5, 0.6, 0.8, -0.25);
-  // Scree apron: the cave must meet the slope, not sit on it like a stage flat.
+/** Smooth deterministic relief from a few crossed waves, in -1..1. */
+function relief(x: number, y: number, z: number): number {
+  return (
+    Math.sin(x * 0.9 + y * 0.5) * 0.45 +
+    Math.sin(z * 1.3 - x * 0.6 + 1.7) * 0.3 +
+    Math.sin(y * 1.9 + z * 0.8 + x * 0.4 + 0.6) * 0.25
+  );
+}
+
+/**
+ * Huanacaure's huaca as Cobo describes it (Relación de los ceques): a stone of medium size, without figure and
+ * somewhat tapered. No niche, no carving: only its bed of field stones and a slab for the offerings.
+ */
+export function shrineStone(parts: Parts, x: number, z: number, base: number): void {
+  const g = new THREE.CylinderGeometry(0.34, 0.68, 1.9, 9, 5);
+  const p = g.getAttribute('position');
+  for (let i = 0; i < p.count; i++) {
+    const [px, py, pz] = [p.getX(i), p.getY(i), p.getZ(i)];
+    const swell = 1 + relief(px * 3, py * 2, pz * 3) * 0.14;
+    p.setXYZ(i, px * swell + py * 0.05, py + (py > 0.9 ? relief(px * 4, 0, pz * 4) * 0.12 : 0), pz * swell);
+  }
+  g.computeVertexNormals();
+  rockUv(g);
+  g.translate(x, base + 0.9, z);
+  parts.push(paint(g, AYLLU.rock));
   for (let i = 0; i < 9; i++) {
     const a = (i / 9) * Math.PI * 2;
-    const r = 3.4 + (i % 3) * 0.8;
-    const px = x + Math.cos(a) * r;
-    const pz = z + 2.0 + Math.sin(a) * 1.2;
-    rock(parts, px, getHeight(px, pz) - 0.1, pz, 0.22 + (i % 3) * 0.08, AYLLU.rock, i);
+    rock(parts, x + Math.cos(a) * 0.95, base - 0.08, z + Math.sin(a) * 0.95, 0.26 + (i % 3) * 0.05, AYLLU.darkStone, i);
+  }
+  box(parts, AYLLU.stone, x, base, z + 1.6, 1.3, 0.16, 0.6, 0.05);
+}
+
+/** The three windows of the hill in the order Sarmiento gives them (ch. XI): offset along the face, sill, size. */
+const HILL_WINDOWS = [
+  // Maras-tocco, the way out of the Maras.
+  { along: -5.4, sill: 0.35, w: 1.5, h: 2.1 },
+  // Ccapac-tocco, the rich window in the middle: the Ayar's own.
+  { along: 0, sill: 0, w: 2.2, h: 3 },
+  // Sutic-tocco, the way out of the Tambos.
+  { along: 5.4, sill: 0.35, w: 1.5, h: 2.1 },
+] as const;
+
+/**
+ * The hill of Tambotoco with its three windows. A crag whose front is a broken face; each opening is a dark recess
+ * between two leaning jambs under a lintel. The trapezoidal dressing is the Inca look of the later cult place
+ * (Bauer), taken as the legend's own.
+ */
+export function caveHill(
+  parts: Parts,
+  x: number,
+  z: number,
+  yaw: number,
+  size: { length: number; depth: number },
+  getHeight: HeightAt,
+): void {
+  const at = (lx: number, lz: number): { x: number; z: number } => {
+    const r = rotate(lx, lz, yaw);
+    return { x: x + r.x, z: z + r.z };
+  };
+  const base = getHeight(x, z);
+  const face = size.depth - 1.2;
+  const crag = new THREE.IcosahedronGeometry(1, 13);
+  const p = crag.getAttribute('position');
+  for (let i = 0; i < p.count; i++) {
+    const [ux, uy, uz] = [p.getX(i), p.getY(i), p.getZ(i)];
+    // Two shoulders over the side windows and a higher crown in the middle.
+    const crown = 7.6 - Math.min(2.4, Math.abs(ux) * 3.2);
+    // Broken ridges over a broad swell: the folds of the wave turn into the crag's edges.
+    const swell = relief(ux * 4.2, uy * 3.6, uz * 4.2);
+    const ridge = 1 - Math.abs(relief(ux * 9 + 3, uy * 6, uz * 9)) * 2.4;
+    const grain = relief(ux * 23, uy * 19 + 1, uz * 21);
+    const noise = swell * 0.8 + ridge * 0.75 + grain * 0.3;
+    const lx = ux * (size.length + noise * 0.9);
+    // Beds of rock: the flanks climb in uneven steps instead of one curve.
+    const raw = uy * (crown + noise * 1.2) - 0.6;
+    const bed = Math.floor(raw / 1.15) * 1.15;
+    const ly = bed + Math.pow((raw - bed) / 1.15, 2.6) * 1.15;
+    let lz = uz * (size.depth + 1.4 + noise * 0.8);
+    // The front is cut to a face, uneven above the openings and clean around them.
+    if (lz > face)
+      lz =
+        face +
+        (ly > 3.6 ? relief(ux * 14, uy * 9, 2) * 0.9 : relief(ux * 13, uy * 9, 2) * 0.14) -
+        Math.max(0, ly - 3) * 0.22;
+    const r = rotate(lx, lz, yaw);
+    p.setXYZ(i, x + r.x, base + ly, z + r.z);
+  }
+  crag.computeVertexNormals();
+  rockUv(crag);
+  parts.push(paint(crag, AYLLU.rock));
+  for (const window of HILL_WINDOWS) {
+    const { along, sill, w, h } = window;
+    const front = face + 0.16;
+    const y = base + sill;
+    // The dark recess narrows upwards, as the jambs lean.
+    const shape = new THREE.Shape();
+    shape.moveTo(-w / 2, 0);
+    shape.lineTo(w / 2, 0);
+    shape.lineTo(w * 0.38, h);
+    shape.lineTo(-w * 0.38, h);
+    const hole = new THREE.ShapeGeometry(shape);
+    hole.rotateY(yaw);
+    const mouth = at(along, front);
+    hole.translate(mouth.x, y, mouth.z);
+    parts.push(paint(hole, AYLLU.mouth));
+    for (const side of [-1, 1]) {
+      for (let course = 0; course < 4; course++) {
+        const t = (course + 0.5) / 4;
+        const lean = w / 2 - w * 0.12 * t + 0.24;
+        const jamb = at(along + side * lean, front + 0.06);
+        box(
+          parts,
+          AYLLU.stone,
+          jamb.x,
+          y + (h * course) / 4,
+          jamb.z,
+          0.52 - (course % 2) * 0.06,
+          h / 4 - 0.03,
+          0.42,
+          yaw,
+        );
+      }
+    }
+    const lintel = at(along, front + 0.08);
+    box(parts, AYLLU.stone, lintel.x, y + h, lintel.z, w + 0.7, 0.42, 0.5, yaw);
+    const step = at(along, front + 0.45);
+    box(parts, AYLLU.darkStone, step.x, y - 0.35, step.z, w + 0.9, 0.38, 0.9, yaw);
+  }
+  // Fallen blocks at the foot: the crag meets the slope instead of standing on it like a stage flat.
+  for (let i = 0; i < 22; i++) {
+    const a = (i / 22) * Math.PI * 2;
+    const [lx, lz] = [
+      Math.cos(a) * (size.length + 0.4 + (i % 3) * 0.7),
+      Math.sin(a) * (size.depth + 1 + (i % 4) * 0.5),
+    ];
+    if (lz > 0 && HILL_WINDOWS.some((window) => Math.abs(window.along - lx) < 1.7)) continue;
+    const q = at(lx, lz);
+    rock(parts, q.x, getHeight(q.x, q.z) - 0.15, q.z, 0.35 + (i % 4) * 0.2, AYLLU.rock, i);
   }
 }
 
@@ -1235,34 +1236,5 @@ export function stonePath(parts: Parts, path: AylluPath, getHeight: HeightAt): v
         }
       }
     }
-  }
-}
-
-/** Two or three villagers: enough to read a lived-in place at RTS distance. */ export function villagers(
-  parts: Parts,
-  x: number,
-  y: number,
-  z: number,
-  count: number,
-): void {
-  const offsets: [number, number, number][] = [
-    [-0.6, 0.3, 0.2],
-    [0.5, -0.4, -0.4],
-    [0.1, 0.8, 0.9],
-  ];
-  for (let i = 0; i < count; i++) {
-    const [dx, dz, yaw] = offsets[i % offsets.length]!;
-    const px = x + dx;
-    const pz = z + dz;
-    // Shoulders, arms and hair give the static villager a human silhouette instead of a cone with a ball.
-    box(parts, AYLLU.cloth, px, y + 0.82, pz, 0.42, 0.22, 0.24, yaw);
-    for (const side of [-1, 1]) {
-      const r = rotate(side * 0.24, 0, yaw);
-      cylinder(parts, AYLLU.skin, px + r.x, y + 0.62, pz + r.z, 0.06, 0.05, 0.42, 5);
-    }
-    cone(parts, AYLLU.cloth, px, y + 0.1, pz, 0.3, 0.78, 6);
-    sphere(parts, AYLLU.skin, px, y + 1.33, pz, 0.16);
-    sphere(parts, AYLLU.mouth, px, y + 1.41, pz, 0.13);
-    box(parts, AYLLU.cloth, px, y + 1.28, pz, 0.3, 0.07, 0.3, yaw);
   }
 }

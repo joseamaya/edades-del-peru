@@ -206,17 +206,7 @@ describe('authored campaign sites', () => {
     expect(site.heritageProxies.map((p) => p.id)).toEqual(['tambotoco_huanacaure', 'tambotoco_inticancha']);
     expect(site.walkableCorridor?.width).toBe(8);
     expect(site.modelName).toBe('ayllu_site');
-    expect(site.phases?.phases).toEqual([
-      'cave',
-      'tambo',
-      'huanacaure',
-      'inticancha',
-      'cancha_q',
-      'cancha_ch',
-      'cancha_s',
-      'cancha_y',
-      'fundada',
-    ]);
+    expect(site.phases?.phases).toEqual(['cave', 'tambo', 'huanacaure', 'inticancha', 'fundada']);
     expect(site.phases?.initial).toBe('cave');
     expect(site.openingHeight).toBe(30);
     expect(site.blockers.filter((b) => b.since === 'cancha_q')).toHaveLength(3);

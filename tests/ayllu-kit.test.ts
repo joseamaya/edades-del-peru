@@ -1,9 +1,20 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { AylluSite } from '../src/rendering/AylluSite';
-import { ageSurface, box, slab, terracedField, villageDressing, type Parts } from '../src/rendering/aylluKit';
 import {
+  ageSurface,
+  box,
+  caveHill,
+  shrineStone,
+  slab,
+  terracedField,
+  villageDressing,
+  type Parts,
+} from '../src/rendering/aylluKit';
+import {
+  TAMBOTOCO_CAVE_YAW,
   TAMBOTOCO_FIELDS,
+  TAMBOTOCO_HILL,
   TAMBOTOCO_INTICANCHA_HUTS,
   TAMBOTOCO_SHRINE_HUTS,
   TAMBOTOCO_VILLAGES,
@@ -114,7 +125,9 @@ describe('the ayllu kit', () => {
     });
     const cave = site.group.children.find((group) => group.name === 'ayllu:cave')!;
     const families = cave.children.map((mesh) => mesh.name.split(':').pop());
-    expect(families).toEqual(expect.arrayContaining(['stone', 'earth', 'plaster', 'wood', 'crops', 'people', 'rock']));
+    expect(families).toEqual(expect.arrayContaining(['stone', 'earth', 'plaster', 'wood', 'crops', 'rock']));
+    // Whoever stands in the valley is a unit: the site draws no people of its own.
+    expect(families).not.toContain('people');
     const crops = cave.children.find((child) => child.name.endsWith(':crops'))!;
     site.updateLod(100);
     expect(crops.visible).toBe(false);
@@ -124,7 +137,7 @@ describe('the ayllu kit', () => {
       const mesh = child as THREE.Mesh;
       const material = mesh.material as THREE.MeshStandardMaterial;
       expect(material.vertexColors, mesh.name).toBe(true);
-      const flat = mesh.name.endsWith(':people') || mesh.name.endsWith(':crops') || mesh.name.endsWith(':cropsWet');
+      const flat = mesh.name.endsWith(':crops') || mesh.name.endsWith(':cropsWet');
       if (flat) expect(material.map, mesh.name).toBeNull();
       else expect(material.map, mesh.name).not.toBeNull();
     }
@@ -148,32 +161,6 @@ describe('the ayllu kit', () => {
     site.dispose();
   });
 
-  it('replaces the procedural cave and huaca when the hero GLBs arrive', () => {
-    const parent = new THREE.Group();
-    const site = new AylluSite(parent, (x, z) => slope(x, z) + 4, 4, {
-      phases: ['cave', 'huanacaure', 'inticancha', 'fundada'],
-      initial: 'cave',
-    });
-    const cave = { lod0: new THREE.Group(), lod1: new THREE.Group() };
-    cave.lod0.name = 'cave-lod0';
-    cave.lod1.name = 'cave-lod1';
-    const huaca = { lod0: new THREE.Group(), lod1: new THREE.Group() };
-    huaca.lod0.name = 'huaca-lod0';
-    huaca.lod1.name = 'huaca-lod1';
-    site.setHeroAssets({ cave, huaca });
-    expect(site.group.getObjectByName('ayllu_hero_cave_fallback')?.visible).toBe(false);
-    expect(site.group.getObjectByName('ayllu_hero_huaca_fallback')?.visible).toBe(false);
-    expect(site.group.getObjectByName('cave-lod0')?.visible).toBe(true);
-    expect(site.group.getObjectByName('cave-lod1')?.visible).toBe(false);
-    expect(site.group.getObjectByName('ayllu_hero_cave_glb')?.visible).toBe(true);
-    expect(site.group.getObjectByName('ayllu_hero_huaca_glb')?.visible).toBe(false);
-    site.setPhase('huanacaure');
-    expect(site.group.getObjectByName('ayllu_hero_huaca_glb')?.visible).toBe(true);
-    site.setPhase('fundada');
-    expect(site.group.getObjectByName('ayllu_hero_huaca_glb')?.visible).toBe(true);
-    site.dispose();
-  });
-
   it('shows the site by phase and keeps the latest pieces for the founded settlement', () => {
     const parent = new THREE.Group();
     const site = new AylluSite(parent, (x, z) => slope(x, z) + 4, 4, {
@@ -184,16 +171,31 @@ describe('the ayllu kit', () => {
     expect(phases).toEqual(['ayllu_hero', 'ayllu:cave', 'ayllu:inticancha', 'ayllu:fundada']);
     site.setPhase('cave');
     expect(site.group.children.filter((g) => g.visible)).toHaveLength(2);
-    expect(site.group.getObjectByName('ayllu_hero_cave_fallback')?.visible).toBe(true);
-    expect(site.group.getObjectByName('ayllu_hero_huaca_fallback')?.visible).toBe(false);
+    expect(site.group.getObjectByName('ayllu_hero_cave')?.visible).toBe(true);
+    expect(site.group.getObjectByName('ayllu_hero_huaca')?.visible).toBe(false);
     site.setPhase('fundada');
     expect(site.group.children.filter((g) => g.visible)).toHaveLength(4);
-    expect(site.group.getObjectByName('ayllu_hero_huaca_fallback')?.visible).toBe(true);
-    // A failed or empty load keeps the procedural heroes in place.
-    site.setHeroAssets({});
-    expect(site.group.getObjectByName('ayllu_hero_cave_fallback')?.visible).toBe(true);
-    expect(site.group.getObjectByName('ayllu_hero_huaca_fallback')?.visible).toBe(true);
+    expect(site.group.getObjectByName('ayllu_hero_huaca')?.visible).toBe(true);
     site.dispose();
+  });
+});
+
+describe('the landmarks of the legend', () => {
+  it('opens three windows in the hill, on the side the camera sees', () => {
+    const parts: Parts = [];
+    caveHill(parts, 0, 0, TAMBOTOCO_CAVE_YAW, TAMBOTOCO_HILL, () => 0);
+    const mouths = parts.filter((g) => g.userData.surface === 'wood');
+    expect(mouths).toHaveLength(3);
+    for (const mouth of mouths) expect(mouth.getAttribute('normal').getZ(0)).toBeGreaterThan(0.4);
+    expect(verticalRange(parts).max).toBeGreaterThan(6);
+  });
+
+  it('keeps the huaca a medium, tapered stone (Cobo), not a monolith', () => {
+    const parts: Parts = [];
+    shrineStone(parts, 0, 0, 0);
+    const { max } = verticalRange(parts);
+    expect(max).toBeGreaterThan(1.5);
+    expect(max).toBeLessThan(2.4);
   });
 });
 

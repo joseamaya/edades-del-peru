@@ -4,6 +4,7 @@ import { isKnownPhase, phaseOrder, standsAt, type SitePhasePlan } from '../model
 import {
   TAMBOTOCO_CAVE,
   TAMBOTOCO_CAVE_YAW,
+  TAMBOTOCO_HILL,
   TAMBOTOCO_BRIDGES,
   TAMBOTOCO_CANCHAS,
   TAMBOTOCO_FIELDS,
@@ -22,7 +23,7 @@ import { hutApex, KILLKE_SHRINE_TOP } from '../model/defs/tambotocoCity';
 import {
   ageSurface,
   canchaPlot,
-  caveMouth,
+  caveHill,
   pavedPlaza,
   plazaJars,
   retainingTerrace,
@@ -34,13 +35,10 @@ import {
   terracedField,
   fieldCairn,
   villageDressing,
-  villagers,
   type Parts,
   type SurfaceFamily,
 } from './aylluKit';
 import type { Particles } from './Particles';
-import { disposeStaticGltf } from './StaticModel';
-import type { TambotocoHeroAssets, TambotocoHeroModel } from './tambotocoHeroKit';
 
 const PHASE_CAVE = 'cave';
 const PHASE_TAMBO = 'tambo';
@@ -76,9 +74,10 @@ interface PhaseGroup {
 
 /**
  * The ayllu ground of the Tambotoco mission: the cave mouth, Huanacaure's offerings, the three valley
- * hamlets' yards and fields, the paved Inticancha and its canchas, the paths and the static villagers.
+ * hamlets' yards and fields, the paved Inticancha and its canchas, and the paths. No drawn people: whoever stands
+ * in the valley is a unit.
  * The buildings themselves are Killke kit pieces (`tambotocoCity.ts`); this layer keeps the continuous
- * ground, the hero cave/huaca GLBs and the life particles, all sampling the terrain vertex by vertex.
+ * ground, the hill of the three windows, the huaca and the life particles, all sampling the terrain vertex by vertex.
  * Positions live in `model/defs/tambotocoLayout.ts`.
  */
 export class AylluSite {
@@ -88,18 +87,10 @@ export class AylluSite {
   private readonly materials = new Map<SurfaceFamily, THREE.MeshStandardMaterial>();
   private readonly geometries: THREE.BufferGeometry[] = [];
   private readonly heroRoot = new THREE.Group();
-  private readonly caveFallback = new THREE.Group();
-  private readonly huacaFallback = new THREE.Group();
-  private readonly caveHero = new THREE.Group();
-  private readonly huacaHero = new THREE.Group();
-  private readonly heroLods: { lod0: THREE.Group; lod1: THREE.Group }[] = [];
-  private readonly heroObjects: THREE.Object3D[] = [];
+  private readonly caveRoot = new THREE.Group();
+  private readonly huacaRoot = new THREE.Group();
   private phase = PHASE_CAVE;
   private detailVisible = true;
-  private heroNear = true;
-  private caveLoaded = false;
-  private huacaLoaded = false;
-  private huacaBase = 0;
 
   constructor(
     parent: THREE.Object3D,
@@ -110,39 +101,26 @@ export class AylluSite {
     this.group.name = 'ayllu_site';
     parent.add(this.group);
     this.heroRoot.name = 'ayllu_hero';
-    this.caveFallback.name = 'ayllu_hero_cave_fallback';
-    this.huacaFallback.name = 'ayllu_hero_huaca_fallback';
-    this.caveHero.name = 'ayllu_hero_cave_glb';
-    this.huacaHero.name = 'ayllu_hero_huaca_glb';
-    this.heroRoot.add(this.caveFallback, this.huacaFallback, this.caveHero, this.huacaHero);
+    this.caveRoot.name = 'ayllu_hero_cave';
+    this.huacaRoot.name = 'ayllu_hero_huaca';
+    this.heroRoot.add(this.caveRoot, this.huacaRoot);
     this.group.add(this.heroRoot);
-    this.group.userData.heroesReady = false;
     const ground = (x: number, z: number): number => this.heightAt(x, z) - baseY;
 
     const caveParts: Parts = [];
     const caveHero: Parts = [];
-    caveMouth(caveHero, TAMBOTOCO_CAVE.x, TAMBOTOCO_CAVE.z, ground);
+    caveHill(caveHero, TAMBOTOCO_CAVE.x, TAMBOTOCO_CAVE.z, TAMBOTOCO_CAVE_YAW, TAMBOTOCO_HILL, ground);
     this.addHeroParts('cave', caveHero);
     // No huts at the cave: the Ayar leave it with nothing built, and their workers raise the first camp.
-    for (const dx of [-2.4, 2.4]) {
-      this.life.push({
-        x: TAMBOTOCO_CAVE.x + dx,
-        z: TAMBOTOCO_CAVE.z + 2.6,
-        y: this.heightAt(TAMBOTOCO_CAVE.x + dx, TAMBOTOCO_CAVE.z + 2.6) + 0.8,
-        phase: PHASE_CAVE,
-        kind: 'fire',
-      });
+    // Two fires before the windows, clear of the three openings.
+    for (const along of [-2.7, 2.7]) {
+      const ahead = TAMBOTOCO_HILL.depth + 1.5;
+      const x = TAMBOTOCO_CAVE.x + Math.cos(TAMBOTOCO_CAVE_YAW) * along + Math.sin(TAMBOTOCO_CAVE_YAW) * ahead;
+      const z = TAMBOTOCO_CAVE.z - Math.sin(TAMBOTOCO_CAVE_YAW) * along + Math.cos(TAMBOTOCO_CAVE_YAW) * ahead;
+      this.life.push({ x, z, y: this.heightAt(x, z) + 0.4, phase: PHASE_CAVE, kind: 'fire' });
     }
-    this.life.push({
-      x: TAMBOTOCO_CAVE.x,
-      z: TAMBOTOCO_CAVE.z + 1.2,
-      y: this.heightAt(TAMBOTOCO_CAVE.x, TAMBOTOCO_CAVE.z + 1.2) + 5.6,
-      phase: PHASE_CAVE,
-      kind: 'smoke',
-    });
     const platformTop = ground(TAMBOTOCO_SHRINE.x, TAMBOTOCO_SHRINE.z) + KILLKE_SHRINE_TOP - 0.08;
     shrineOfferings(caveParts, TAMBOTOCO_SHRINE.x, TAMBOTOCO_SHRINE.z, platformTop);
-    villagers(caveParts, TAMBOTOCO_SHRINE.x - 1.8, platformTop, TAMBOTOCO_SHRINE.z + 1.8, 2);
     for (const h of TAMBOTOCO_SHRINE_HUTS) this.smoke(h, ground, PHASE_CAVE);
     // The tambo at Tambo Quiro smokes once Act I's work turn has raised it.
     for (const h of TAMBOTOCO_TAMBO_HUTS) this.smoke(h, ground, PHASE_TAMBO);
@@ -150,8 +128,7 @@ export class AylluSite {
       for (const h of village.huts) this.smoke(h, ground, PHASE_CAVE);
       // The household detail (loom, jars) and the field cairn merge into the stone/earth families: triangles
       // only, no draw call. E7 had reverted them at 842 triangles of late headroom; the late view now has ~90k.
-      const yard = villageDressing(caveParts, village.x, village.z, ground, 'village', true, undefined, true);
-      villagers(caveParts, village.x, yard, village.z, 2);
+      villageDressing(caveParts, village.x, village.z, ground, 'village', true, undefined, true);
       terracedField(caveParts, village.field, ground);
       fieldCairn(caveParts, village.field, ground);
     }
@@ -162,7 +139,6 @@ export class AylluSite {
     // The huaca stone appears with the pilgrimage's arrival: the phase is the deed, not a label.
     const shrineParts: Parts = [];
     shrineStone(shrineParts, TAMBOTOCO_SHRINE.x, TAMBOTOCO_SHRINE.z, platformTop);
-    this.huacaBase = platformTop;
     this.addHeroParts('huaca', shrineParts);
     this.life.push({
       x: TAMBOTOCO_SHRINE.x,
@@ -203,8 +179,6 @@ export class AylluSite {
       ground(plaza.x - 6.4, plaza.z + 4.4),
       true,
     );
-    villagers(founded, plaza.x, ground(plaza.x, plaza.z - 4), plaza.z - 4, 3);
-    villagers(founded, plaza.x + 3, ground(plaza.x + 3, plaza.z + 3.5), plaza.z + 3.5, 2);
     this.life.push({
       x: plaza.x,
       z: plaza.z - 5,
@@ -271,9 +245,9 @@ export class AylluSite {
     this.addMergedParts(this.phaseGroup(phase), `ayllu:${phase}`, parts, castShadow, noShadow);
   }
 
-  /** Build the procedural cave/huaca fallback; `setHeroAssets` hides it when the GLB arrives. */
+  /** The hill and the huaca hang from their own roots: they are the site's landmarks, not a phase's dressing. */
   private addHeroParts(kind: 'cave' | 'huaca', parts: Parts): void {
-    const group = kind === 'cave' ? this.caveFallback : this.huacaFallback;
+    const group = kind === 'cave' ? this.caveRoot : this.huacaRoot;
     this.addMergedParts(group, `ayllu:hero:${kind}`, parts, true, NO_SHADOW_FAMILIES);
   }
 
@@ -312,16 +286,8 @@ export class AylluSite {
     }
   }
 
-  /** Strategic-zoom LOD: the tiny crop rows and static villagers vanish before the site reads as a blob. */
+  /** Strategic-zoom LOD: the tiny crop rows vanish before the site reads as a blob. */
   updateLod(zoom: number): void {
-    const near = zoom < 70;
-    if (near !== this.heroNear) {
-      this.heroNear = near;
-      for (const lod of this.heroLods) {
-        lod.lod0.visible = near;
-        lod.lod1.visible = !near;
-      }
-    }
     const detail = zoom < 82;
     if (detail === this.detailVisible) return;
     this.detailVisible = detail;
@@ -333,60 +299,13 @@ export class AylluSite {
     }
   }
 
-  /**
-   * Replace the procedural cave/huaca with the loaded GLB. Both LODs must arrive; a missing pair
-   * leaves the fallback visible, so the opening never loses its cave.
-   */
-  setHeroAssets(assets: TambotocoHeroAssets): void {
-    if (assets.cave) {
-      this.caveLoaded = true;
-      this.addHeroModel(
-        this.caveHero,
-        assets.cave,
-        TAMBOTOCO_CAVE.x,
-        TAMBOTOCO_CAVE.z,
-        this.heightAt(TAMBOTOCO_CAVE.x, TAMBOTOCO_CAVE.z) - this.baseY,
-        TAMBOTOCO_CAVE_YAW,
-      );
-    }
-    if (assets.huaca) {
-      this.huacaLoaded = true;
-      this.addHeroModel(this.huacaHero, assets.huaca, TAMBOTOCO_SHRINE.x, TAMBOTOCO_SHRINE.z, this.huacaBase);
-    }
-    this.group.userData.heroesReady = true;
-    this.setPhase(this.phase);
-  }
-
-  private addHeroModel(
-    parent: THREE.Group,
-    model: TambotocoHeroModel,
-    x: number,
-    z: number,
-    y: number,
-    rotY = 0,
-  ): void {
-    const wrapper = new THREE.Group();
-    wrapper.position.set(x, y, z);
-    wrapper.rotation.y = rotY;
-    wrapper.add(model.lod0, model.lod1);
-    model.lod0.visible = this.heroNear;
-    model.lod1.visible = !this.heroNear;
-    this.heroLods.push({ lod0: model.lod0, lod1: model.lod1 });
-    this.heroObjects.push(model.lod0, model.lod1);
-    parent.add(wrapper);
-  }
-
   /** Show the pieces whose phase has been reached; the order is the site plan's, not the engine's. */
   setPhase(phase: string): void {
     this.phase = isKnownPhase(this.plan, phase) ? phase : this.plan.initial;
     for (const entry of this.phases) {
       entry.group.visible = phaseOrder(this.plan, entry.phase) <= phaseOrder(this.plan, this.phase);
     }
-    const huacaVisible = standsAt(PHASE_SHRINE, this.phase, this.plan);
-    this.caveFallback.visible = !this.caveLoaded;
-    this.caveHero.visible = this.caveLoaded;
-    this.huacaFallback.visible = !this.huacaLoaded && huacaVisible;
-    this.huacaHero.visible = this.huacaLoaded && huacaVisible;
+    this.huacaRoot.visible = standsAt(PHASE_SHRINE, this.phase, this.plan);
   }
 
   /**
@@ -438,9 +357,6 @@ export class AylluSite {
 
   dispose(): void {
     this.group.removeFromParent();
-    for (const object of this.heroObjects) disposeStaticGltf(object);
-    this.heroObjects.length = 0;
-    this.heroLods.length = 0;
     for (const g of this.geometries) g.dispose();
     this.geometries.length = 0;
     for (const material of this.materials.values()) material.dispose();
