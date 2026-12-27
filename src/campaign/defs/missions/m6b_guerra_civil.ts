@@ -837,6 +837,13 @@ export const m6bGuerraCivil: MissionDef = {
       ],
     },
     {
+      // Nobody decided in time: with him dead there is only the plateau.
+      id: 't_sin_decidir',
+      condition: { type: 'objective', objectiveId: 'a1_tomay', state: 'completed' },
+      unlessAny: ['a1_socorrer', 'a1_formar'],
+      effects: [objective('a1_formar', 'complete')],
+    },
+    {
       // Nobody came: his company falls with him.
       id: 't_cae_compania',
       condition: { type: 'objective', objectiveId: 'a1_tomay', state: 'completed' },

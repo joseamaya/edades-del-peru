@@ -25,6 +25,8 @@ import { headlessMission } from './headless';
 type Ground = { x: number; z: number };
 interface Plan {
   help: boolean;
+  /** Answers nothing while Tomay Rima fights. */
+  undecided?: boolean;
   spies: boolean;
   /** Give the word before the rear of the column is inside. */
   early?: boolean;
@@ -80,7 +82,7 @@ function play(plan: Plan) {
     if (state('a1_camino') === 'activo') return once('camino', () => send(army(), QUIPAIPAN_ROAD, OrderKind.MOVE));
     if (state('a1_vado') === 'activo') return send(army(), { x: 98, z: 245 });
     if (state('a1_socorrer') === 'activo')
-      return once('decide', () => m.signal(plan.help ? 'a1_socorrer' : 'a1_formar'));
+      return once('decide', () => plan.undecided || m.signal(plan.help ? 'a1_socorrer' : 'a1_formar'));
     if (state('a1_rescate') === 'activo')
       return line({ x: QUIPAIPAN_GULLY.x, z: QUIPAIPAN_GULLY.z - 6 }, { x: -14, z: -14 });
     if (state('a1_linea') === 'activo') return line(QUIPAIPAN_FIELD, { x: -18, z: 0 });
@@ -278,6 +280,13 @@ describe('La Guerra Civil: played', { timeout: 120_000 }, () => {
     expect(r.m.won).toBe(true);
     expect(r.state('a4_encima')).toBe('completed');
     expect(r.left).toBeLessThan(35);
+  });
+
+  it('forms on the plateau by itself when nobody decides in time', () => {
+    const r = play({ help: false, undecided: true, spies: false, curtain: 'justo' });
+    expect(r.state('a1_formar')).toBe('completed');
+    expect(r.state('a1_socorrer')).toBe('failed');
+    expect(r.m.won).toBe(true);
   });
 
   it('loses if nobody closes the mouth of the ravine', () => {

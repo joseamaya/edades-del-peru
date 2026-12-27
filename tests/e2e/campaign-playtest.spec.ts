@@ -2499,9 +2499,15 @@ test('plays m6b in five acts through the HUD: the road, Huanacu-pampa, the night
     const north = () => army().filter((u) => u.tag === 'chalcuchimac' || (u.tag !== 'quizquiz' && u.id % 2 === 0));
     const south = () => army().filter((u) => u.tag === 'quizquiz' || (u.tag !== 'chalcuchimac' && u.id % 2 === 1));
     const missing: string[] = [];
+    let waited = 0;
     const press = (id: string) => {
       const button = document.querySelector<HTMLElement>(`#ed-signals [data-signal="${id}"]`);
-      if (!button) return void missing.push(id);
+      // The HUD draws on its own clock: a button may take a moment to come up.
+      if (!button) {
+        if (++waited > 8) missing.push(id);
+        return;
+      }
+      waited = 0;
       button.click();
     };
     const done = new Set<string>();
@@ -2521,7 +2527,7 @@ test('plays m6b in five acts through the HUD: the road, Huanacu-pampa, the night
       if (on('a1_qollqas')) return send(army(), spot('a1_qollqas'), 'attack_move');
       if (on('a1_camino')) return once('camino', () => send(army(), spot('a1_camino'), 'move'));
       if (on('a1_vado')) return send(army(), mouth, 'attack_move');
-      if (on('a1_socorrer')) return once('socorrer', () => press('a1_socorrer'));
+      if (on('a1_socorrer')) return press('a1_socorrer');
       if (on('a1_rescate')) {
         const foe = all().find((u) => u.tag === 'collas' && !u.dead && !u.routed);
         return line(foe ? { x: foe.pos.x, z: foe.pos.z } : field, -14, -14);
@@ -2536,20 +2542,19 @@ test('plays m6b in five acts through the HUD: the road, Huanacu-pampa, the night
         return line(foe ? { x: foe.pos.x, z: foe.pos.z } : post, foe ? -24 : -14);
       }
       if (on('a2_retirada')) return once('retirada', () => send(army(), ravine, 'move'));
-      if (on('a3_espias'))
-        return once('noche', () => {
-          press('a3_espias');
-          hide();
-        });
+      if (on('a3_espias')) {
+        once('noche', hide);
+        return press('a3_espias');
+      }
       if (on('a4_ahora')) {
         covered = Math.max(covered, army().filter((u) => u.hidden).length);
-        if (bot.state('a4_dentro') === 'completed') once('ahora', () => press('a4_ahora'));
+        if (bot.state('a4_dentro') === 'completed') press('a4_ahora');
         return;
       }
       if (on('a4_avanzada')) return send(army(), { x: ravine.x - 8, z: ravine.z }, 'attack_move');
       if (on('a4_paso')) return once('vuelven', hide);
       if (on('a4_cerrar')) {
-        if (by('huascar')?.pos.x < 84) once('cerrad', () => press('a4_cerrar'));
+        if (by('huascar')?.pos.x < 84) press('a4_cerrar');
         return;
       }
       if (on('a4_salida') || on('a4_huascar')) {
@@ -2584,18 +2589,19 @@ test('plays m6b in five acts through the HUD: the road, Huanacu-pampa, the night
           );
         });
         const c = by('chalcuchimac');
-        if (Math.hypot(c.pos.x - field.x - 22, c.pos.z - field.z - 4) < 26) once('cortina', () => press('a4_cortina'));
+        if (Math.hypot(c.pos.x - field.x - 22, c.pos.z - field.z - 4) < 26) press('a4_cortina');
         return;
       }
       if (on('a4_puente')) return line(spot('a4_puente'), -6, 24);
       const houses = spot('a5_quiuipay');
       if (on('a5_quiuipay')) return once('casas', () => send(army(), { x: houses.x, z: houses.z + 8 }, 'move'));
       if (on('a5_yauina')) return once('yauina', () => send(army().slice(-6), spot('a5_yauina'), 'move'));
-      if (on('a5_perdon'))
+      if (on('a5_perdon')) {
+        press('a5_perdon');
         return once('perdon', () => {
-          press('a5_perdon');
           send(army(), { x: houses.x, z: houses.z + 14 }, 'move', 12);
         });
+      }
     };
     for (let t = 0; t < 1800 && !bot.ended(); t++) {
       think();

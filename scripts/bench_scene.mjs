@@ -195,7 +195,9 @@ const BUDGETS = {
   // ~5 draws per added rig (no instancing); re-recorded ~7 % over.
   // 320 m map (2026-12, PR #888): the Cotabamba, the ford, the narrow bridge and the Quiuipay quarries draw
   // ~597 calls at the opening (739k tris); re-recorded from 595, as the 256 m caps were before.
-  m6b_guerra_civil: { sceneTriangles: 930_000, sceneDrawCalls: 610, kitTriangles: 2_500, kitDrawCalls: 6 },
+  // 2026-12-27 (software, five acts): the whole army stands at the opening, 64 real fighters with no workers;
+  // measured 744,471 / 815. ~5 draws per added rig (no instancing); calls re-recorded ~7 % over.
+  m6b_guerra_civil: { sceneTriangles: 930_000, sceneDrawCalls: 870, kitTriangles: 2_500, kitDrawCalls: 6 },
   // Independence opening: the Lima camp and Junín. Measured 567,865 / 603 after the PCF shadow pass and the
   // rig silhouette rule (674,476 / 823 with VSM); under both caps, over the 200-call target. The row was a
   // 0/0 placeholder because neither base had dressing. The patriot seat measures 1,532 / 3 (three materials);
@@ -310,7 +312,8 @@ const BUDGETS = {
   // m6_chimu_inca: 603,069 / 441, 60 rigs.
   m6_chimu_inca_battle: { sceneTriangles: 650_000, sceneDrawCalls: 480, kitTriangles: 98_000, kitDrawCalls: 16 },
   // m6b_guerra_civil: 853,544 / 475, 83 rigs.
-  m6b_guerra_civil_battle: { sceneTriangles: 915_000, sceneDrawCalls: 515, kitTriangles: 2_500, kitDrawCalls: 6 },
+  // 2026-12-27 (software, five acts): the opening of the day at Huanacu-pampa; measured 842,442 / 745, ~7 % over.
+  m6b_guerra_civil_battle: { sceneTriangles: 915_000, sceneDrawCalls: 800, kitTriangles: 2_500, kitDrawCalls: 6 },
   // m_lima: 723,093 / 466, 62 rigs.
   m_lima_battle: { sceneTriangles: 775_000, sceneDrawCalls: 505, kitTriangles: 105_000, kitDrawCalls: 24 },
   // m_cusco_1536: 785,594 / 397, 73 rigs.
