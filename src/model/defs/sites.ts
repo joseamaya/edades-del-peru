@@ -1175,7 +1175,8 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     // The fortress answers once it stands.
     heritageSince: { chimu_paramonga: 'fortaleza' },
     cameraHeight: 90,
-    openingSeat: { height: 60, flightSeconds: 4.5 },
+    // From the valley of Paramonga, the first goal, down to the army: never over Chan Chan, which is still fog.
+    openingSeat: { height: 60, flightSeconds: 4.5, from: { x: 134, z: 226, height: 74 } },
     framing: 'site-biased',
     heightField: {
       size: CHIMU_HEIGHTMAP_SIZE,

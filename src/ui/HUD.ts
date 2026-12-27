@@ -277,7 +277,7 @@ const CSS = /* css */ `${CITY_PANEL_CSS}${FAREWELL_CSS}
   #ed-pop { display: flex; align-items: center; gap: 5px; font-size: 13px; white-space: nowrap; flex-shrink: 0; }
   #ed-pop.near { color: var(--gold); }
   #ed-pop.full { color: var(--red); }
-  #ed-era { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--gold); font-weight: 600; letter-spacing: 0.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 210px; flex-shrink: 1; }
+  #ed-era { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--gold); font-weight: 600; letter-spacing: 0.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 320px; flex-shrink: 1; }
   #ed-era .era-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
   .ed-spacer { flex: 1 1 auto; min-width: 0; }
   .ed-topbtn { pointer-events: auto; background: var(--panel-2); border: 1px solid var(--line); color: var(--text); border-radius: 4px; padding: 5px 10px; font-size: 12px; cursor: pointer; font-weight: 600; }
@@ -348,6 +348,8 @@ const CSS = /* css */ `${CITY_PANEL_CSS}${FAREWELL_CSS}
   .ed-card.cat-mil { border-left: 3px solid #a85a5a; }
   .ed-card.cat-avance { border-left: 3px solid var(--gold); }
   .ed-card.cat-sel { border-left: 3px solid #5a9ad0; }
+  /* «22× Guerrero Inca» takes three lines: they have to fit under the icon. */
+  .ed-card.cat-sel .nm { line-height: 1.05; }
   .ed-card.progress { border-color: var(--gold); }
   .ed-card .progbar { position: absolute; bottom: 0; left: 0; height: 3px; background: var(--gold); width: 0%; }
   .ed-hotkey { position: absolute; top: 2px; right: 3px; min-width: 12px; padding: 0 2px; border-radius: 2px; background: rgba(232,195,106,.18); color: var(--gold); font-size: 8px; font-weight: 800; line-height: 12px; text-align: center; pointer-events: none; }
@@ -881,7 +883,7 @@ const CSS = /* css */ `${CITY_PANEL_CSS}${FAREWELL_CSS}
     .ed-logo svg { width: 26px; height: 26px; }
     .ed-res { font-size: 15px; min-width: 104px; padding: 4px 12px; }
     .ed-idle, #ed-pop, #ed-era { font-size: 14px; }
-    #ed-era { max-width: 300px; }
+    #ed-era { max-width: 360px; }
     .ed-topbtn, .speed-btn { font-size: 14px; }
     .speed-btn { width: 30px; height: 30px; }
     #ed-alerts { top: 66px; width: 290px; }
@@ -1761,6 +1763,9 @@ export class HUD {
     const focusRow =
       picked ??
       (ringed && !isBonus(ringed) ? ringed : undefined) ??
+      // «Keep him alive» stands all mission long: it leads only while there is nothing to go and do.
+      main.find((row) => row.state === 'activo' && row.def.kind !== 'protect') ??
+      (main.some((row) => row.state === 'activo') ? ringed : undefined) ??
       main.find((row) => row.state === 'activo') ??
       main[0] ??
       ringed ??
@@ -3375,9 +3380,9 @@ export class HUD {
         this.addCard(
           unitDisplayIcon(kind, first.era),
           `${count}× ${this.game.unitName(kind, first.owner)}`,
-          t('hud.unit.filter'),
+          '',
           () => this.game.selectUnits(units.filter((u) => u.kind === kind).map((u) => u.id)),
-          { cat: 'sel' },
+          { cat: 'sel', title: t('hud.unit.filter') },
         );
       }
     }
