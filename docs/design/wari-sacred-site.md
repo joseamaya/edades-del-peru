@@ -57,7 +57,7 @@ photograph.
 ## Deliberate abstractions
 
 - The site combines documented Wari forms without claiming a specific building inventory or exact dimensions.
-- The map compresses Conchopata (~10 km) and Cerro Baúl (~500 km) into one 320 m scenario; the briefing,
+- The map compresses Conchopata (~10 km) and Cerro Baúl (~575 km) into one 320 m scenario; the briefing,
   labels and dossier declare it.
 - The `Mercado` building represents a provincial administrative/exchange node, not an attested market form.
 - The `supply` objective is the game's abstraction of caravan provisioning: goods leave the central

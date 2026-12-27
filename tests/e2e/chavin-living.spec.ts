@@ -130,6 +130,8 @@ test('the camera goes over what the player raised, and then the epilogue', async
     g.setSitePhase('decline');
     for (const [x, z] of houses) g.spawnScriptedBuilding('house', 0, x, z);
     g.spawnScriptedBuilding('smelter', 0, 164, 98);
+    // The opening line is not the one that closes the story.
+    g.hud.dialogue.lines = [];
     g.missionEnd(true);
   }, HOUSES);
   const words = page.locator('.ed-farewell .words.told');

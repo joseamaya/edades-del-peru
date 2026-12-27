@@ -447,7 +447,7 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     sector: 'Wari',
     role: 'Frontera y presencia territorial',
     summary:
-      'Cerro Baúl, en Moquegua, fue un centro wari sobre una mesa frente a colonias tiwanaku: el único contacto directo bien documentado entre ambas esferas. El mapa lo acerca desde los ~500 km reales y lo declara como compresión; el enclave del juego es representativo, no una excavación.',
+      'Cerro Baúl, en Moquegua, fue un centro wari sobre una mesa frente a colonias tiwanaku: el único contacto directo bien documentado entre ambas esferas. El mapa lo acerca desde los ~550–600 km reales y lo declara como compresión; el enclave del juego es representativo, no una excavación.',
     confidence: 'documentado; el enclave es representativo y la distancia está comprimida',
     citation: 'Williams (2001) · Dossier de Wari',
     sources: ['docs/historia/civilizaciones/wari.md', 'docs/historia/campanas/wari_tiahuanaco.md'],

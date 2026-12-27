@@ -14,7 +14,7 @@ network of provincial centres and roads, the city whose workshops keep it togeth
 presence on the frontier. The competition is measured in influence, not in an invented battle.
 
 The mission compresses a territory, and says so: Conchopata lies about 10 km from the Wari capital and Cerro
-Baúl about 500 km south-east in Moquegua. The 320 m map is a playable compression, never a claim that these
+Baúl about 575 km south-east in Moquegua. The 320 m map is a playable compression, never a claim that these
 places are neighbours.
 
 ## Acts

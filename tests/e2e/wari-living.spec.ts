@@ -138,6 +138,8 @@ test('the camera goes over what the player raised, and then the epilogue', async
       g.spawnScriptedBuilding('market', 0, south.x, south.z);
       for (const [x, z] of houses!) g.spawnScriptedBuilding('house', 0, x, z);
       for (const [kind, x, z] of workshops!) g.spawnScriptedBuilding(kind, 0, x, z);
+      // The opening line is not the one that closes the story.
+      g.hud.dialogue.lines = [];
       g.missionEnd(true);
     },
     [HOUSES, WORKSHOPS],
@@ -234,6 +236,8 @@ test('the line that closes the story is read before the farewell', async ({ page
   await page.evaluate(() => {
     const g = (window as unknown as { game: any }).game;
     g.hud.showDialogue('Voz de los Andes', 'La que cierra la historia.', 3);
+    // The opening line is not the one that closes the story.
+    g.hud.dialogue.lines = [];
     g.missionEnd(true);
   });
   await expect(page.locator('#ed-dialogue')).toContainText('La que cierra la historia.');

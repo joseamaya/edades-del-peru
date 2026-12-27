@@ -4,7 +4,7 @@
 - **Fecha**: c. 600–1000/1100 d.C.
 - **Lugar**: Andes centrales; núcleo wari en el **valle de Ayacucho** (Wari y Conchopata) y núcleo tiahuanaco
   en el **altiplano del Titicaca**. La frontera documentada entre ambos estuvo en **Moquegua** (Cerro Baúl,
-  ~500 km al sureste de Wari); el mapa la acerca como «enclave del sur» y «Ruta del sur (hacia Moquegua)», y
+  ~575 km al sureste de Wari); el mapa la acerca como «enclave del sur» y «Ruta del sur (hacia Moquegua)», y
   la carta de la intro lo declara.
 - **Bandos**: **Wari** (jugador) frente a **Tiahuanaco** (coetáneos).
 - **Comandantes**: **no se conocen nombres** de gobernantes wari ni tiahuanaco. No se inventan personajes.
@@ -17,7 +17,7 @@
 - **Mapa**: `andes`, 320 m. El valle de Ayacucho–Huanta (~2700–2900 m) es semiárido: clima seco, molle
   dominante y sauce de ribera, sin pacay (Pulgar Vidal 1987). La base del jugador es **Conchopata**, al
   suroeste de la capital; Cerro Baúl se sitúa al sureste. El mapa **comprime** el territorio: Conchopata
-  está a unos 10 km de Wari y Cerro Baúl a unos 500 km, y el juego lo declara en el briefing y las etiquetas.
+  está a unos 10 km de Wari y Cerro Baúl a unos 575 km en línea recta, y el juego lo declara en el briefing y las etiquetas.
 - **Desenlace documentado**: ambos estados colapsan hacia el 1000–1100 d.C., dando paso al Intermedio Tardío.
 - **Nota**: **no hay una guerra única documentada** Wari–Tiahuanaco; el emparejamiento es de coetaneidad.
 - **En el juego**: el sitio autorado reúne la capital wari, el conjunto productivo y ceremonial de Conchopata y el enclave de Cerro Baúl con un sector tiahuanaco, sobre un mapa de 320 m. La misión es un constructor de ciudades en cuatro actos: I Conchopata (andenes, canal, viviendas, alfareros); II la capital (Moraduchayuq por fases, recinto administrativo, barrio, tejedores, cervecería, ofrenda); III la red (centro de la capital, dos centros provinciales, vínculos y sequía); IV Cerro Baúl (centro, cervecería, contacto con el sector tiahuanaco, sequía y banquete final). No hay ejército ni unidades de guerra, coherente con la ausencia de guerra documentada: lo que mantiene unida la red son los bienes de los talleres.
@@ -48,7 +48,7 @@
 | La sequía como causa de la expansión wari | Hipótesis, no demostrada | Se presenta como presión, nunca como causa única |
 | Fecha de esa sequía frente al auge wari | c. 562–594 d.C., anterior al auge del estado | El Acto III la trae a la red ya formada y lo dice en el diálogo |
 | Abrir el depósito a los centros o guardar la comida, las familias que se van y cuánto cambia cada vínculo | Inventado para el juego | Este dossier |
-| Compresión de distancias (Conchopata ~10 km, Cerro Baúl ~500 km) | Abstracción declarada del juego | Este dossier y `docs/design/wari-model-mission.md` |
+| Compresión de distancias (Conchopata ~10 km, Cerro Baúl ~575 km) | Abstracción declarada del juego | Este dossier y `docs/design/wari-model-mission.md` |
 | Túnicas de tapiz de fibra de camélido, hasta unos 29 km de hilo, muy parecidas entre sí | Documentado; que salieran de talleres del estado es una interpretación | Museo Metropolitano de Arte |
 | Un taller de tejedores wari | No se ha encontrado noticia de uno excavado; el del juego es una abstracción | Este dossier |
 | Cervecería de Cerro Baúl: unos 500 m², molienda, 8–12 fogones con tinajas, vasijas de fermentar de hasta 150 l | Documentado (capacidades estimadas) | Williams et al. 2019 |
