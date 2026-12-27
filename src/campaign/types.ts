@@ -912,6 +912,16 @@ export interface MissionLookout {
   closes: string;
 }
 
+/**
+ * Something the script leaves on the ground (`MissionMarkers`), in world metres: it appears when `from` completes and
+ * goes when `until` does. A staff flies from the hand that throws it; good soil swallows it (`sinks`).
+ */
+export type MissionMarker = { from: string; until?: string } & (
+  | { kind: 'staff'; thrownFrom: { x: number; z: number }; pos: { x: number; z: number }; sinks: boolean }
+  | { kind: 'landmarks'; at: readonly { x: number; z: number }[] }
+  | { kind: 'rainbow'; pos: { x: number; z: number }; yaw?: number }
+);
+
 export interface MissionUnitTraining {
   unit: UnitKind;
   building: BuildingKind;
@@ -993,6 +1003,8 @@ export interface MissionDef {
   fires?: MissionFire[];
   covers?: MissionCover[];
   lookouts?: MissionLookout[];
+  /** Thrown staffs, planted landmarks, a rainbow: what the script leaves on the ground. */
+  markers?: MissionMarker[];
   /** Characters no one may kill, by tag: a lord on his litter, a captain history takes prisoner. */
   fates?: Readonly<Record<string, UnitFate>>;
   /** Scenario-level map profile tweaks (terrain, climate, vegetation, resources). */
