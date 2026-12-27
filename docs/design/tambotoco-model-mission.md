@@ -169,11 +169,9 @@ Mission dialogue is a left dock above the minimap, so a long historical line doe
 
 ## Intro render
 
-The Blender briefing render (`art-src/blender/tambotoco/tambotoco_intro.blend`, built by
-`scripts/blender/build_tambotoco_intro.py`) was staged on the old 256 m transect. Its coordinates were moved
-to the new map, but the final 1600x900 render and its manifest review are **pending**; `MISSION_ART` keeps
-the approved old image until a human review approves the new one. The in-engine cinema stills are the
-current evidence for the new geography.
+The briefing and the mission list use the in-engine still `cine-cueva` (`MISSION_ART`). The Blender render
+(`art-src/blender/tambotoco/tambotoco_intro.blend`) shows the old 256 m transect: it stays in the manifest, unused
+(`OUTDATED_INTRO_RENDERS`), until a new one is rendered and approved.
 
 ## Tutorial
 
@@ -199,17 +197,16 @@ store, raise the canchas and take the water.
 
 ## Evidence
 
-- The in-engine captures in `public/media/tambotoco/` were regenerated on the 320 m map:
-  `intro-huanacaure`, `intro-valle`, `intro-traza`, `intro-epilogo`, `cine-cueva` and `cine-partida`.
+- The in-engine stills in `public/media/tambotoco/` were shot on 2026-12-27 for the five acts, one per act card, with
+  `node scripts/capture_cinema.mjs --mission=m_tambotoco`.
 - The earlier E6/E7 sets (`docs/media/tambotoco-e6-*`, `tambotoco-e7-*`) predate the 320 m rebuild and remain
   as history; new evidence is captured with `yarn shot` and the scripts above.
-- The Blender intro render is pending (see above).
 
 ## Open items
 
 1. Human art review of the regenerated chapter/epilogue and cinema stills, and of the new 320 m site views.
 2. Regenerate and review the Blender briefing render.
 3. A manual playtest, no cheats, to confirm the 25–30 minute target and the balance (the bot takes 13–25 minutes).
-4. The chapter stills (`intro-valle`, `intro-traza`) and the mission trailer predate the 2026-12-27 rewrite.
+4. The mission trailer predates the 2026-12-27 rewrite.
 5. The Tambotoco autopilots in `scripts/record_mission.mjs` and `scripts/trailer_mission.mjs` still follow the
    pre-rewrite sequence; they need a pass before `yarn record`/`yarn trailer:mission` are used for review.

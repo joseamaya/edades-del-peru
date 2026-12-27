@@ -156,18 +156,15 @@ wall and a dwelling and a qollqa against the front.
 
 ## Opening and closing
 
-- Cinema intro (`introStyle: 'cinema'`): Cusco and its pucarás with the Chanca camp on the heights
-  (`cine-cusco`, push-in); a campaign map where the three Chanca columns draw themselves from the waves' real
-  spawns to the accesses they attack; the Cusco line facing the first column on the pampa (`cine-defensa`,
-  pan). It states the siege, not the counterattack or Pachacútec. Regenerate with
-  `node scripts/capture_cinema.mjs --mission=m5_yahuar_pampa [--only=cine-defensa]`.
-- The act cards captured in engine by
-  [`scripts/capture_chanca_intro.mjs`](../../scripts/capture_chanca_intro.mjs), each in its site phase: the
-  pircas at Carmenca, the Chanca host drawn up at Ichupampa and the finished House of the Sun, plus the dusk
-  epilogue.
-- `MISSION_ART` (`m5_yahuar_pampa` → `media/generated/campaigns/la-senda-del-sol/m5_yahuar/intro.webp`) uses the
-  approved EEVEE render from `art-src/blender/chanca/chanca_intro.blend`; the in-engine captures are the
-  act-card and epilogue evidence.
+- Cinema intro (`introStyle: 'cinema'`): Viracocha and Urco leave Cusco behind (`cine-cusco`, push-in); a campaign map
+  where the three Chanca columns draw themselves from the waves' real spawns to the accesses they attack; Cusi Yupanqui
+  and his two captains behind the pircas as the first column comes on (`cine-defensa`, pan). It states the siege, not
+  the counterattack or Pachacútec.
+- Each act card has its own still: the assault on Carmenca, the image on its litter, the two armies at Ichupampa, the
+  spoils before Viracocha and the walls of the new House of the Sun; the epilogue shows it finished. All are captured
+  in engine with `node scripts/capture_cinema.mjs --mission=m5_yahuar_pampa [--only=ID]`.
+- The briefing and the mission list use `cine-defensa` (`MISSION_ART`). The approved EEVEE render of the pucará
+  (`art-src/blender/chanca/chanca_intro.blend`) stays in the manifest, unused (`OUTDATED_INTRO_RENDERS`).
 - Victory: the House of the Sun stands and the city gathers at its court. The epilogue narrates the
   integration and Pachacútec. Defeat: Cusco falls, Cusi dies, or a required defence fails.
 

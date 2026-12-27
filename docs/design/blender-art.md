@@ -171,11 +171,12 @@ blender --background --python scripts/blender/build_chanca_intro.py
 yarn art:blender --manifest=art-src/blender/chanca/renders.json --only=m5_chanca-intro
 ```
 
-The render was approved with `yarn art:review --id=m5_chanca-intro --reviewer="Miguel Amaya" --approve`, so `MISSION_ART` uses it.
+The render was approved with `yarn art:review --id=m5_chanca-intro --reviewer="Miguel Amaya" --approve`,
+but the mission was rebuilt and its briefing uses an in-engine still (`OUTDATED_INTRO_RENDERS`).
 
 The Tambotoco intro follows the same pattern with `art-src/blender/tambotoco/tambotoco_intro.blend`,
-built by `scripts/blender/build_tambotoco_intro.py`; its `m_tambotoco-intro` record is approved and used by
-`MISSION_ART`.
+built by `scripts/blender/build_tambotoco_intro.py`; its `m_tambotoco-intro` record is approved but
+unused for the same reason (`OUTDATED_INTRO_RENDERS`).
 
 The first missions of the later campaigns use `scripts/blender/build_site_intro.py` and
 `art-src/blender/site-intros/renders.json`: `m_lima` (authored cathedral, cabildo and plaza), `m_junta_cusco`

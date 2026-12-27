@@ -161,7 +161,7 @@ The site-bearing stills were regenerated with the kit:
 ```
 node scripts/capture_cinema.mjs --mission=m4_wari --only=cine-complejo
 node scripts/capture_wari_intro.mjs
-node scripts/capture_chanca_intro.mjs
+node scripts/capture_cinema.mjs --mission=m5_yahuar_pampa
 ```
 
 `docs/media/vilcabamba-kit-before-after.webp` (1772 × 536) is the refuge's own sheet, before (the

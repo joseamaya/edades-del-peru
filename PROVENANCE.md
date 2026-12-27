@@ -523,20 +523,13 @@ re-encoded as Vorbis 112 kbps, 44.1 kHz stereo. Licence: <https://creativecommon
 
 ### Los hijos de Tambotoco intro, chapter and epilogue images (in-engine recreations)
 
-- **Location**: `public/media/tambotoco/intro-{huanacaure,valle,traza,epilogo}.webp` (960x540, WebP q58,
-  ~124 KB in total; re-shot on 2026-12-13 on the 320 m map).
-- **Source**: captured from the game itself by `scripts/capture_tambotoco_intro.mjs`. The Huanacaure
-  monolith on its pass, the inhabited valley, the traced Inticancha and the founded settlement at dusk are
-  staged through the debug harness, rendered without the HUD, world labels, nameplates or hero markers at
-  1600x900 and resized with `sharp`. The three beats follow a hero/detail/wide grammar (the eye is lifted
-  above the local ground so a low shot never ends up inside the slope). Regenerate them with
-  `node scripts/capture_tambotoco_intro.mjs` (one with `--only=ID`) after art changes.
-- **Geometry (2026-12-13)**: the mission was rebuilt natively at 320 m, the cave in the south-west and the
-  valley in the north-east; these captures and the two cinema stills (`cine-cueva`, `cine-partida`) were
-  re-shot on it with `node scripts/capture_cinema.mjs --mission=m_tambotoco`. The Blender briefing render
-  (`m_tambotoco-intro`) predates the rebuild and awaits a new render and human review.
-- **Runtime (menu)**: `intro-huanacaure` is the Inca campaign card; the Act II–IV chapter cards and the
-  victory epilogue use the captures. The intro beats are cinema stills (`cine-*`, below).
+- **Location**: `public/media/tambotoco/{acto-capac-tocco,acto-honda,acto-matahua,acto-copalimayta,acto-agua,intro-epilogo}.webp`
+  (960x540) and the cinema stills `cine-{cueva,partida}.webp`, all shot on 2026-12-27 for the five-act mission.
+- **Source**: captured from the game itself with the mission's named characters staged, without the HUD. Regenerate
+  with `node scripts/capture_cinema.mjs --mission=m_tambotoco` (one with `--only=ID`) after art changes; the shots
+  live in `scripts/cinema-shots/inca.mjs`. They replace `intro-{huanacaure,valle,traza}` and their script.
+- **Runtime**: one image per act card, the victory epilogue, and `cine-cueva` for the briefing and the mission list.
+  The approved Blender render (`m_tambotoco-intro`) predates the mission and is kept in the manifest, unused.
 - **Content**: project-owned game renders (authored terrain, the procedural ayllu site and the
   units). They are recreations of the game's own scenes: never historical photographs and not a claim
   that the Ayar myth happened.
@@ -548,7 +541,7 @@ re-encoded as Vorbis 112 kbps, 44.1 kHz stereo. Licence: <https://creativecommon
 - **Location**: `docs/media/tambotoco-e5-cards-{before,after}.webp` (2x3 contact sheets, 1280x1182 WebP q60,
   ~112 KB in total) and `docs/media/tambotoco-e5-fundacion.webp` (960x540 WebP q60, ~20 KB).
 - **Source**: the `before` cards are `public/media/tambotoco/intro-*` at `cde2e9d`; the `after` cards are the
-  same files re-shot by `scripts/capture_tambotoco_intro.mjs` on this branch, and
+  same files re-shot by `scripts/capture_tambotoco_intro.mjs` (since removed), and
   `node scripts/compare_tambotoco_beats.mjs --before=cde2e9d` composes both sheets. The foundation capture is
   produced by `node scripts/capture_tambotoco_foundation.mjs`: the in-game `t_inticancha` cue (camera at the
   authored plaza, zoom 29, site phase `inticancha`, a scripted communal store and the Ayar Auca stone) staged
@@ -839,19 +832,17 @@ re-encoded as Vorbis 112 kbps, 44.1 kHz stereo. Licence: <https://creativecommon
 
 ### Chanca (m5) intro and epilogue images
 
-- **Location**: `public/media/chanca/intro-{cusco,pampa,andahuaylas,epilogo}.webp` (960x540, WebP q58).
-- **Source**: captured from the game itself by `scripts/capture_chanca_intro.mjs` on the 256 m Yahuar
-  Pampa transect: Cusco and the pampa, the Chanca pucará and the pursuit toward Andahuaylas, plus a dusk
-  epilogue. Rendered without the HUD or character nameplates at 1600x900 and resized with `sharp`.
-  Regenerate with `node scripts/capture_chanca_intro.mjs` (one with `--only=ID`) after art changes.
-- **Runtime**: the briefing and the campaign path's mission list use the approved Blender intro render
-  `media/generated/campaigns/la-senda-del-sol/m5_yahuar/intro.webp`; the three intro beats and the act
-  cards use the city, the pampa and the pursuit captures; the victory epilogue uses `intro-epilogo`.
-- **Content**: the briefing image is a project-owned Blender render (`art-src/blender/chanca/chanca_intro.blend`,
-  recorded as `m5_chanca-intro` in `src/art/manifest.json`); the captures are recreations of the game's own
-  scenes. The captures are never historical photographs and are not Blender renders; the briefing render is.
-- **Review**: the intro render was approved by a recorded human review (`yarn art:review`); the reused
-  Chanca GLB is tracked in #343 and is not a manifest record.
+- **Location**: `public/media/chanca/{acto-asalto,acto-imagen,acto-despojos,intro-ichupampa,intro-coricancha,intro-epilogo}.webp`
+  (960x540) and the cinema stills `cine-{cusco,defensa}.webp`, all shot on 2026-12-27 for the five-act mission.
+- **Source**: captured from the game itself on the 320 m map with the mission's named characters staged; the image of
+  Uscovilca and the host of Ichupampa come from the mission's own triggers. Regenerate with
+  `node scripts/capture_cinema.mjs --mission=m5_yahuar_pampa` (one with `--only=ID`) after art changes; the shots live
+  in `scripts/cinema-shots/inca.mjs`.
+- **Runtime**: one image per act card, the victory epilogue, and `cine-defensa` for the briefing and the mission list.
+  The approved Blender render (`m5_chanca-intro`) shows a camp the mission no longer turns on: it is kept in the
+  manifest, unused.
+- **Content**: recreations of the game's own scenes, never historical photographs.
+- **Review**: no human art-review gate applies to in-engine captures.
 
 ### Chimú (m6) act cards and epilogue (in-engine recreations)
 
