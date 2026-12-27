@@ -112,6 +112,8 @@ export interface UnitContext {
   nearestWalkable(x: number, z: number, fromX?: number, fromZ?: number): { x: number; z: number } | null;
   unitsNear(x: number, z: number, radius: number): Unit[];
   enemiesNear(x: number, z: number, radius: number, owner: number): Unit[];
+  /** Whether the mission is lost with this character. */
+  mustLive?(tag: string): boolean;
   entitiesById: Map<number, any>;
   resourceNodes: Map<number, any>;
   buildings: Map<number, any>;
@@ -267,6 +269,8 @@ const CHARGE_BLOW = 1.5;
 /** Share of his top speed a rider must keep for the run to count; below a third he has reined in. */
 const CHARGE_PACE = 0.75;
 const CHARGE_STALL = 0.33;
+/** How near an armed friend has to be for a leader to leave the running out to them. */
+const ESCORT_RADIUS = 14;
 /** Distance from the leash origin at which a defensive unit stops returning. */
 const LEASH_RETURN_DIST = 1.5;
 /**
@@ -914,11 +918,32 @@ export class Unit {
   }
 
   /**
+   * A leader the mission is lost with, on the defensive and with armed friends around, fights whoever comes to
+   * them and leaves the rest to those friends: running out to the first foe in sight, they met the host alone.
+   */
+  private waitsAmongTheirOwn(): boolean {
+    if (this.combatStance !== 'defensivo' || !this.tag || !this.ctx?.mustLive?.(this.tag)) return false;
+    for (const u of this.ctx.entitiesById.values())
+      if (
+        u !== this &&
+        u instanceof Unit &&
+        !u.dead &&
+        u.stats.attack > 0 &&
+        u.kind !== UnitKind.WORKER &&
+        u.owner === this.owner &&
+        distance2D(this.pos.x, this.pos.z, u.pos.x, u.pos.z) <= ESCORT_RADIUS
+      )
+        return true;
+    return false;
+  }
+
+  /**
    * Reach used to acquire and chase. Ranged units fire up to `(nominal + target radius) × slack`; the
    * margin is wider than any target radius, so a shooter is never outside the look radius. Melee keeps
    * its sight-based pick (`los + 1`), the pre-existing behaviour.
    */
   private attackEnvelope(): number {
+    if (this.waitsAmongTheirOwn()) return LEASH_MIN_RADIUS;
     if (this.stats.range === 0) return Math.max(MELEE_ATTACK_RANGE + 1, this.stats.los + 1);
     return this.nominalRange() * ATTACK_STOP_SLACK + ACQUIRE_MARGIN;
   }
@@ -929,7 +954,7 @@ export class Unit {
    * same radius a retaliation uses, so a melee unit does not chase a distant gun across the map.
    */
   private withinEnemyReach(enemy: Unit, distance: number): boolean {
-    if (enemy.stats.range <= 0) return false;
+    if (enemy.stats.range <= 0 || this.waitsAmongTheirOwn()) return false;
     const reach = enemy.stats.range * ATTACK_STOP_SLACK + ACQUIRE_MARGIN;
     return distance <= Math.min(reach, this.attackEnvelope() + RETALIATION_RADIUS);
   }
@@ -937,6 +962,7 @@ export class Unit {
   /** Living enemy that damaged this unit recently; cleared once it dies, changes sides or the memory lapses. */
   private retaliationTarget(): Unit | null {
     if (this.retaliationTimer <= 0 || this.retaliationId === null) return null;
+    if (this.waitsAmongTheirOwn()) return null;
     const target = this.ctx?.entitiesById?.get(this.retaliationId) as Unit | undefined;
     // A converted shooter is an ally now: the remembered attacker must still be on the other side, or the
     // unit would answer a Misionero by attacking the soldier it just converted.

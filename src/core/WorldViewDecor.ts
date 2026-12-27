@@ -149,6 +149,7 @@ interface CanalMeshes {
   gate: THREE.Mesh;
   jambs: THREE.Mesh;
   foam: THREE.Mesh;
+  crossings: THREE.Mesh[];
 }
 /**
  * Townspeople, pilgrims, processions and caravans draw up to this many times the figures their crew authors: the
@@ -2019,6 +2020,18 @@ export class WorldViewDecor {
     jambs.name = `canal_jambs${suffix}`;
     jambs.castShadow = true;
     jambs.receiveShadow = true;
+    const crossings = geometry.crossings
+      ? [
+          new THREE.Mesh(
+            geometry.crossings,
+            lining === 'stone' ? [wall] : [textured(MaterialTex.bark(), 1, 0xb39a78), earth],
+          ),
+        ]
+      : [];
+    for (const mesh of crossings) {
+      mesh.name = `canal_crossings${suffix}`;
+      mesh.castShadow = mesh.receiveShadow = true;
+    }
     const foam = new THREE.Mesh(
       geometry.foam,
       new THREE.MeshStandardMaterial({
@@ -2031,7 +2044,7 @@ export class WorldViewDecor {
     );
     foam.name = `canal_foam${suffix}`;
     foam.renderOrder = 2;
-    return { bed, water, banks, gate, jambs, foam };
+    return { bed, water, banks, gate, jambs, foam, crossings };
   }
 
   /** Earth acequia along the authored polyline: bed, water, berms and a stone plug at the intake. */
@@ -2043,19 +2056,35 @@ export class WorldViewDecor {
     const waterLevel = this.game.terrain.waterLevel;
     const covered = (x: number, z: number) =>
       (spec.covered ?? []).some((r) => Math.abs(x - r.x) <= r.halfX && Math.abs(z - r.z) <= r.halfZ);
-    const geometry = buildCanalGeometry(path, width, heightAt, waterLevel, covered, this.game.canalCrossings);
+    const geometry = buildCanalGeometry(
+      path,
+      width,
+      heightAt,
+      waterLevel,
+      covered,
+      this.game.canalCrossings,
+      spec.lining,
+    );
     if (!geometry) return false;
     const main = this.canalMeshes(geometry, '', spec.lining);
-    group.add(main.bed, main.water, main.banks, main.gate, main.jambs, main.foam);
+    group.add(main.bed, main.water, main.banks, main.gate, main.jambs, main.foam, ...main.crossings);
     this.game.canalWater = main.water;
     this.game.canalGate = main.gate;
     (spec.branches ?? []).forEach((branch, i) => {
       const state = this.game.canalBranches[i];
       if (!state || state.path.length < 2) return;
-      const branchGeometry = buildCanalGeometry(state.path, branch.width ?? width, heightAt, waterLevel);
+      const branchGeometry = buildCanalGeometry(
+        state.path,
+        branch.width ?? width,
+        heightAt,
+        waterLevel,
+        undefined,
+        state.crossings,
+        spec.lining,
+      );
       if (!branchGeometry) return;
       const meshes = this.canalMeshes(branchGeometry, `_${i}`, spec.lining);
-      group.add(meshes.bed, meshes.water, meshes.banks, meshes.gate, meshes.jambs, meshes.foam);
+      group.add(meshes.bed, meshes.water, meshes.banks, meshes.gate, meshes.jambs, meshes.foam, ...meshes.crossings);
       state.water = meshes.water;
       state.gate = meshes.gate;
     });

@@ -188,16 +188,39 @@ export class Pathfinder {
     this.revision++;
   }
 
-  /** Mark the cells people wade only when no crossing is near. They stay walkable: nobody is ever trapped. */
-  setWaded(wet: (x: number, z: number) => boolean): void {
+  /**
+   * Mark the cells people wade only when no crossing is near. They stay walkable: nobody is ever trapped. Only the
+   * ground within `reach` metres of the traces is looked at.
+   */
+  setWaded(
+    traces: readonly (readonly { x: number; z: number }[])[],
+    reach: number,
+    wet: (x: number, z: number) => boolean,
+  ): void {
     const { cols, rows, cell } = this.grid;
-    this.waded = new Uint8Array(cols * rows);
+    const waded = new Uint8Array(cols * rows);
+    const seen = new Uint8Array(cols * rows);
     // A cell half in the water counts: whoever walks by its middle would tread off the slabs.
     const probes = [0.2, 0.8];
-    for (let z = 0; z < rows; z++)
-      for (let x = 0; x < cols; x++)
-        if (probes.some((dx) => probes.some((dz) => wet((x + dx) * cell, (z + dz) * cell))))
-          this.waded[z * cols + x] = 1;
+    const half = Math.ceil(reach / cell) + 1;
+    const lookAt = (px: number, pz: number): void => {
+      const cx = Math.floor(px / cell);
+      const cz = Math.floor(pz / cell);
+      for (let z = Math.max(0, cz - half); z <= Math.min(rows - 1, cz + half); z++)
+        for (let x = Math.max(0, cx - half); x <= Math.min(cols - 1, cx + half); x++) {
+          const n = z * cols + x;
+          if (seen[n]) continue;
+          seen[n] = 1;
+          if (probes.some((dx) => probes.some((dz) => wet((x + dx) * cell, (z + dz) * cell)))) waded[n] = 1;
+        }
+    };
+    for (const trace of traces)
+      for (let i = 1; i < trace.length; i++) {
+        const [a, b] = [trace[i - 1]!, trace[i]!];
+        const steps = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / cell));
+        for (let k = 0; k <= steps; k++) lookAt(a.x + ((b.x - a.x) * k) / steps, a.z + ((b.z - a.z) * k) / steps);
+      }
+    this.waded = waded;
     this.revision++;
   }
 

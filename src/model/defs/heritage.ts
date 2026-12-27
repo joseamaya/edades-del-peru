@@ -203,7 +203,7 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     sector: 'Valle de Supe',
     role: 'Infraestructura agrícola',
     summary:
-      'Los canales de riego llevaban agua del valle a los campos. Abrir la compuerta aumenta el rendimiento de las chacras cercanas; es una abstracción jugable del riego documentado.',
+      'Los canales de riego llevaban agua del valle a los campos. Abrir la compuerta aumenta el rendimiento de las chacras cercanas; es una abstracción jugable del riego documentado. Los pasos de troncos y tierra para cruzarlo son del juego.',
     confidence: 'documentado; trazado y compuerta abstraídos',
     citation: 'Dossier de Caral · Zona Arqueológica Caral',
     operation: 'toggle-canal',
@@ -481,7 +481,7 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     sector: 'Moche',
     role: 'Agua y agricultura de valle',
     summary:
-      'Los canales moche llevaban el agua del río Moche a los campos y sostenían la producción agrícola. La compuerta es una abstracción jugable del control del agua; no se reconstruye un canal específico.',
+      'Los canales moche llevaban el agua del río Moche a los campos y sostenían la producción agrícola. La compuerta es una abstracción jugable del control del agua; no se reconstruye un canal específico, y los pasos de troncos y tierra para cruzarlo son del juego.',
     confidence: 'abstracción jugable sobre práctica documentada',
     citation: 'Dossier de Moche · Cultura moche',
     operation: 'toggle-canal',

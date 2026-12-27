@@ -32,7 +32,7 @@ describe('the crossings of a canal', () => {
     const near = new Pathfinder(60, 1);
     const straight = near.pathfind(30, 20, 30, 40);
     expect(waded({ x: 30, z: 20 }, straight, wet)).toBeGreaterThan(1);
-    near.setWaded(wet);
+    near.setWaded([path], 1.8, wet);
     const round = near.pathfind(30, 20, 30, 40);
     expect(waded({ x: 30, z: 20 }, round, wet)).toBeLessThan(0.3);
     expect(round.some((p) => Math.abs(p.x - crossing.x) < 3)).toBe(true);
@@ -46,6 +46,35 @@ describe('the crossings of a canal', () => {
     const faces = (g: typeof open) => g.water.getIndex()!.count;
     expect(faces(crossed)).toBeLessThan(faces(open));
     expect(faces(crossed)).toBeGreaterThan(faces(open) * 0.9);
+  });
+
+  it('are slabs over a stone channel, and logs under trodden earth over one of earth', () => {
+    const of = (lining: 'stone' | 'earth') =>
+      buildCanalGeometry(path, 1.8, () => 0, -Infinity, undefined, [crossing], lining)!.crossings!;
+    expect(of('stone').groups).toHaveLength(1);
+    expect(of('earth').groups).toHaveLength(2);
+    expect(buildCanalGeometry(path, 1.8, () => 0)!.crossings).toBeNull();
+  });
+
+  it.each([
+    ['m1_caral', { x: 97, z: 120 }, { x: 128, z: 122 }],
+    ['m1_caral', { x: 92, z: 104 }, { x: 118, z: 100 }],
+    ['m3_moche_recuay', { x: 100, z: 205 }, { x: 150, z: 205 }],
+    ['m3_moche_recuay', { x: 104, z: 165 }, { x: 122, z: 180 }],
+    ['m3_moche_recuay', { x: 140, z: 165 }, { x: 155, z: 185 }],
+    ['m3_moche_recuay', { x: 130, z: 85 }, { x: 165, z: 100 }],
+  ] as const)('carry the walks of %s dry from %o to %o', (id, from, to) => {
+    const game: any = headlessMission(id);
+    const layout = game.missionLayout.canal;
+    const channels = [
+      { path: game.canalPath, width: layout.width, crossings: game.canalCrossings },
+      ...game.canalBranches.map((b: any, i: number) => ({ ...b, width: layout.branches[i].width })),
+    ];
+    const wet = (x: number, z: number) => channels.some((c) => wadesCanal(c.path, c.width, c.crossings, x, z));
+    const way = game.pathfinder.pathfind(from.x, from.z, to.x, to.z, 0);
+    expect(way.length).toBeGreaterThan(1);
+    expect(waded(from, way, wet)).toBeLessThan(0.6);
+    game.dispose?.();
   });
 
   it('join Conchopata and its fields', () => {

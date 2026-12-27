@@ -420,6 +420,13 @@ export const m3MocheRecuay: MissionDef = {
       // From the river intake past the huacas' west side into the fields.
       path: MOCHE_CANAL_PATH.map((p) => ({ x: p.x, z: p.z })),
       width: 2.4,
+      // Between the community, the clay and the city, and one over each acequia. Their place, number and form are
+      // the game's.
+      crossings: [
+        { x: 0.456, z: 0.29 },
+        { x: 0.416, z: 0.53 },
+        { x: 0.391, z: 0.631 },
+      ],
       irrigationReach: mocheLength(14),
       initiallyOpen: false,
       irrigation: true,
@@ -431,6 +438,7 @@ export const m3MocheRecuay: MissionDef = {
         {
           name: 'Acequia de la comunidad',
           path: MOCHE_ACEQUIA_COMUNIDAD.map((p) => ({ x: p.x, z: p.z })),
+          crossings: [{ x: 0.35, z: 0.53 }],
           width: 1.8,
           irrigationReach: mocheLength(14),
           lockedUntilObjective: ['a1_turno_comunidad', 'a3_acequia_comunidad'],
@@ -439,6 +447,7 @@ export const m3MocheRecuay: MissionDef = {
         {
           name: 'Acequia de la ciudad',
           path: MOCHE_ACEQUIA_CIUDAD.map((p) => ({ x: p.x, z: p.z })),
+          crossings: [{ x: 0.46, z: 0.55 }],
           width: 1.8,
           irrigationReach: mocheLength(16),
           lockedUntilObjective: ['a1_turno_ciudad', 'a3_acequia_ciudad'],

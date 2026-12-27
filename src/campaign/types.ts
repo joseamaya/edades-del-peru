@@ -58,6 +58,8 @@ export interface MissionCanalBranch {
   name: string;
   /** Normalized polyline from the main canal into the field sector. */
   path: MissionAnchor[];
+  /** As the main canal's. */
+  crossings?: readonly MissionAnchor[];
   /** Channel width in world units; defaults to the main canal's. */
   width?: number;
   /** Irrigation reach in metres; defaults to the main canal's. */
@@ -94,7 +96,10 @@ export interface MissionCanal {
   lining?: 'earth' | 'stone';
   /** World rectangles where the channel runs under slabs: a drain below a temple or a paved plaza. */
   covered?: readonly { x: number; z: number; halfX: number; halfZ: number }[];
-  /** Normalized places where slabs are laid across the channel: people walk to them rather than wade. */
+  /**
+   * Normalized places where people walk over the channel rather than wade: on slabs where it is lined with stone,
+   * on logs and earth elsewhere.
+   */
   crossings?: readonly MissionAnchor[];
   /** Initial gate state; defaults to closed. */
   initiallyOpen?: boolean;
