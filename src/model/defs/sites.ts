@@ -1176,7 +1176,7 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     heritageSince: { chimu_paramonga: 'fortaleza' },
     cameraHeight: 90,
     // From the valley of Paramonga, the first goal, down to the army: never over Chan Chan, which is still fog.
-    openingSeat: { height: 60, flightSeconds: 4.5, from: { x: 134, z: 226, height: 74 } },
+    openingSeat: { height: 60, flightSeconds: 4.5, from: { x: 134, z: 300, height: 74 } },
     framing: 'site-biased',
     heightField: {
       size: CHIMU_HEIGHTMAP_SIZE,
@@ -1197,7 +1197,14 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     blockers: chimuCityBlockers(),
     simulationCollision: true,
     blockerPadding: 0.7,
-    buildKeepout: [{ x: CHIMU_CITY_ANCHOR.x / CHIMU_MAP_SIZE, z: 0.12, rx: 0.24, rz: 0.1 }],
+    buildKeepout: [
+      {
+        x: CHIMU_CITY_ANCHOR.x / CHIMU_MAP_SIZE,
+        z: 38 / CHIMU_MAP_SIZE,
+        rx: 77 / CHIMU_MAP_SIZE,
+        rz: 32 / CHIMU_MAP_SIZE,
+      },
+    ],
     wallCollision: {
       // The north-coast kit owns its own merged geometry and blockers; the hidden GLB is no longer loaded.
       meshPatterns: [],

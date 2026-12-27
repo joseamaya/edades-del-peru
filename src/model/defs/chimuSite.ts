@@ -11,7 +11,7 @@ import {
 } from './chimuHeightmap';
 
 /**
- * La Guerra del Norte (`m6_chimu_inca`) on its own 320 m map: Garcilaso's four valleys, south to north
+ * La Guerra del Norte (`m6_chimu_inca`) on its own 400 m map: Garcilaso's four valleys, south to north
  * (Comentarios reales, VI, 32-33), their distances compressed. World metres, x east, z south; the sea is west.
  */
 export const CHIMU_MAP_SIZE = CHIMU_HEIGHTMAP_WORLD_SIZE;
@@ -26,22 +26,22 @@ export const CHIMU_FORDS = CHIMU_FORD_BANDS;
 export const CHIMU_COAST = { step: CHIMU_COAST_STEP, x: CHIMU_COAST_X } as const;
 
 /** The Inca camp on the south bank of the Paramonga river, where the war opens. */
-export const CHIMU_CAMP = { x: 120, z: 286 } as const;
+export const CHIMU_CAMP = { x: 120, z: 359 } as const;
 /** The entrance to the valley of Paramonga, north of its ford: the ground Garcilaso has them fight for. */
-export const CHIMU_PARAMONGA = { x: 132, z: 242 } as const;
+export const CHIMU_PARAMONGA = { x: 132, z: 316 } as const;
 /** The hill of the fortress, raised as the trophy of the war. */
-export const CHIMU_FORTRESS = { x: 172, z: 233 } as const;
+export const CHIMU_FORTRESS = { x: 172, z: 307 } as const;
 /** Huarmey: the retreating men re-form north of its river. */
-export const CHIMU_HUARMEY = { x: 134, z: 184 } as const;
+export const CHIMU_HUARMEY = { x: 134, z: 258 } as const;
 /** The captives of Huarmey between the village and the river, and the camp of the allied lords. */
-export const CHIMU_CAPTIVES = { x: 160, z: 190 } as const;
-export const CHIMU_ALLIES_CAMP = { x: 104, z: 186 } as const;
+export const CHIMU_CAPTIVES = { x: 160, z: 264 } as const;
+export const CHIMU_ALLIES_CAMP = { x: 104, z: 260 } as const;
 /** The Santa: the ground held on its south bank, its road ford and the ford upstream that turns the flank. */
-export const CHIMU_SANTA = { x: 134, z: 168 } as const;
-export const CHIMU_SANTA_FORD = { x: 131, z: 149 } as const;
-export const CHIMU_SANTA_UPSTREAM = { x: 214, z: 126 } as const;
+export const CHIMU_SANTA = { x: 134, z: 196 } as const;
+export const CHIMU_SANTA_FORD = { x: 131, z: 176 } as const;
+export const CHIMU_SANTA_UPSTREAM = { x: 214, z: 153 } as const;
 /** The field camp behind the line at the Santa, where the workers feed the army. */
-export const CHIMU_SANTA_CAMP = { x: 98, z: 176 } as const;
+export const CHIMU_SANTA_CAMP = { x: 98, z: 204 } as const;
 /** The south bank of the river of Chimu, and the fields north of it where its army is met. */
 export const CHIMU_VALLEY_SOUTH = { x: 136, z: 122 } as const;
 export const CHIMU_VALLEY = { x: 138, z: 84 } as const;
@@ -83,12 +83,12 @@ interface FieldRect {
 export const CHIMU_SOWN: readonly FieldRect[] = [
   { x: 112, z: 81.5, rx: 38, rz: 13.5 },
   { x: 200, z: 116, rx: 44, rz: 6 },
-  { x: 82, z: 162, rx: 34, rz: 7 },
-  { x: 200, z: 156, rx: 44, rz: 8 },
-  { x: 84, z: 193, rx: 36, rz: 8 },
-  { x: 196, z: 190, rx: 46, rz: 11 },
-  { x: 80, z: 257, rx: 30, rz: 8 },
-  { x: 200, z: 254, rx: 44, rz: 7 },
-  { x: 200, z: 278, rx: 50, rz: 7 },
+  { x: 82, z: 189, rx: 34, rz: 7 },
+  { x: 200, z: 183, rx: 44, rz: 8 },
+  { x: 84, z: 267, rx: 36, rz: 8 },
+  { x: 196, z: 264, rx: 46, rz: 11 },
+  { x: 80, z: 331, rx: 30, rz: 8 },
+  { x: 200, z: 328, rx: 44, rz: 7 },
+  { x: 200, z: 352, rx: 50, rz: 7 },
 ];
 export const CHIMU_DRY_LAND: FieldRect = { x: 186, z: 84, rx: 21.5, rz: 9.5 };

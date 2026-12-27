@@ -30,7 +30,7 @@ const EXPECTED: Record<string, string> = {
   chavin: 'd9e46502931f25324053bf8052ba9d6ef41ce7a0964a2eaa9d0aa6dca8ba1323',
   // Rebuilt natively on 320 m: Garcilaso's four valleys with their rivers and fords, the desert between them, the
   // hill of Paramonga and the plain of Chan Chan.
-  chimu: '74c8f59fbaafc9ad16546e50d9352724aef0dd95b33baad03764b8a3ae6784d6',
+  chimu: '0e96dd5fe7b36d94a7196a143d3631516b5cf72a01c705d4440e6a8593b171fa',
   // Mirrored east-west so Cusco and Sangarará lie north-west of Tinta (historical-fidelity pass).
   colonial: 'c80b84e5dbf062b8f4a7bda9763cbdb63513416efb8e80f729cc89b798133023',
   // Mirrored north-south so Ayacucho lies south-east of Junín (historical-fidelity pass).

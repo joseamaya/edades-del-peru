@@ -15,27 +15,31 @@ rewritten in December 2026 after comparing the Inca missions with the pace of a 
 
 ## Acts
 
-| Act                    | Ground                | Player action                                                                                     | Source                                                    |
-| ---------------------- | --------------------- | ------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| I · Paramonga          | First ford and valley | Beat the first charge, win the entrance and hold it against two columns                           | Garcilaso: a hard fight for the entrance and the camp     |
-| II · Huarmey           | Second valley         | Pursue with two allied yunga bodies; decide about the captives by walking the prince to one place | The allies' old enmity; the decision is ours              |
-| III · El Santa         | Third valley          | Hold two fords, then two returns; feed the army with the workers                                  | The most warlike people; the flank and returns are ours   |
-| IV · El valle de Chimu | Fourth valley         | Hold against 50 men in three hosts until the relief from Cusco, then break the lord's own 18      | The call to all valleys; Cieza's near defeat              |
-| V · La rendición       | Before Chan Chan      | Form the troops, receive the lord on his litter, open the new acequia                             | The prostration, the new acequias and the trophy fortress |
+| Act                    | Ground                | Player action                                                                                                                  | Source                                                                                       |
+| ---------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| I · Paramonga          | First ford and valley | Form the line on a clock, win the entrance, hold it against two columns, then a lull to refill the ranks                       | Garcilaso: a hard fight for the entrance and the camp                                        |
+| II · Huarmey           | Second valley         | Pursue with two allied yunga bodies, beat the valley's men twice; decide about the captives by walking the prince to one place | "Reencuentros y peleas" in Huallmi; the allies' old enmity; the decision is ours             |
+| III · El Santa         | Third valley          | Split the army on the eve, hold two fords, then three returns with a pause before each; feed the army with the workers         | The most warlike people, who held for many days; the flank and the count of returns are ours |
+| IV · El valle de Chimu | Fourth valley         | Cross when ready, hold against 92 men in four calls until the relief from Cusco, then break the lord's own 26                  | The call to all valleys; Cieza's near defeat                                                 |
+| V · La rendición       | Before Chan Chan      | Form the troops, receive the lord on his litter, open the new acequia                                                          | The prostration, the new acequias and the trophy fortress                                    |
 
 - Every wave is made of real units with a `tag`; the beaten men seen running to Huarmey are the ones who fight there.
 - The captives are people of the scene (`CHIMU_CREWS.captives`), never units.
-- `t_apuro` brings the relief early if the prince falls below 45 % health.
+- `t_apuro` brings the relief early if the prince falls below 60 % health; the host then breaks off and forms
+  again before the city, and the calls still to come are dropped.
 - `enemy.scripted` leaves Chimor without an AI (it turned the waves on the camp), so they carry `press: true`: a man
   left without orders marches on, and a broken wave rallies to come back until too few are left.
 - `unlessAny` tells the two answers apart. `requiresAll` cannot: a goal of a `group` counts as met by its sibling.
+- Every fight is announced by a `wait` with `countdown`: the clock is the time to form, feed or train. The crossing into
+  the valley of Chimu has none, so the player chooses when the host answers.
 - There is no assault on Chan Chan: the war is won in the field.
 
 ## Map
 
-[`scripts/build_chimu_heightmap.py`](../../scripts/build_chimu_heightmap.py) builds the 320 m field natively. World
+[`scripts/build_chimu_heightmap.py`](../../scripts/build_chimu_heightmap.py) builds the 400 m field natively: the valleys stand 58, 62 and 112 m apart, so the army marches between them. The 320 m of the
+first version left Huarmey and the Santa 16 m from each other. World
 metres, x east, z south; named points in [`chimuSite.ts`](../../src/model/defs/chimuSite.ts). Four rivers cross it
-(`river.tributaries`), each with a road ford at x≈130 and another upstream at x≈214. `unitSpeedScale` is 0.9, so a
+(`river.tributaries`), each with a road ford at x≈130 and another upstream at x≈214. `unitSpeedScale` is 0.91, so a
 worker crosses in the model-mission band. The crops are `field` patches of `MissionLayout.hazards`
 (`FieldCrops.ts`): they stand on the painted plots, and the new land's grow with the `acequia_crop` event.
 

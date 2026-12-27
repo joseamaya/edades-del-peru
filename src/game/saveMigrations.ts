@@ -362,6 +362,12 @@ const STEPS: Record<number, Step> = {
     if (settings?.missionId === 'm6_chimu_inca') return null;
     return { ...save, version: 53 };
   },
+  // v53 → v54 sets those valleys apart on a 400 m map, with a pause before each fight: the ground moves again.
+  53: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm6_chimu_inca') return null;
+    return { ...save, version: 54 };
+  },
 };
 
 export type MigrationResult =

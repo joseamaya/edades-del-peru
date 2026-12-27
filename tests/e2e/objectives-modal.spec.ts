@@ -73,12 +73,13 @@ test('the tracker leads with what there is to do, not with keeping the hero aliv
   await page.goto('/?mission=m6_chimu_inca&seed=777&fog=0&low=1&intro=0');
   await startMission(page);
   const tracker = page.locator('#ed-obj-tracker');
-  await expect(tracker).toContainText('Gana la entrada de Paramonga', { timeout: 30_000 });
+  // The clock before the first clash leads, though keeping the prince alive is already open.
+  await expect(tracker.locator('.line').first()).toContainText('Forma tu línea ante el vado', { timeout: 30_000 });
   // A goal to beat a host has no ring on the ground, so nothing else points the tracker at it.
   await page.evaluate(() => {
     const { game } = window as unknown as { game: any };
     game.loop.stop();
-    game.mission.objState.set('a1_entrada', 'completed');
+    game.mission.objState.set('a1_formar', 'completed');
     game.mission.objState.set('a1_sostener', 'activo');
     game.hud.refreshObjectives();
   });
@@ -102,14 +103,17 @@ test('the cards of a mixed army keep their text inside', async ({ page }) => {
   const cards = page.locator('.ed-card.cat-sel');
   // The opening may still clear a selection made too soon.
   await expect
-    .poll(async () => {
-      await page.evaluate(() => {
-        const { game } = window as unknown as { game: any };
-        const army = [...game.units.values()].filter((u) => u.owner === 0 && u.kind !== 'worker');
-        game.selectUnits(army.map((u) => u.id));
-      });
-      return cards.count();
-    })
+    .poll(
+      async () => {
+        await page.evaluate(() => {
+          const { game } = window as unknown as { game: any };
+          const army = [...game.units.values()].filter((u) => u.owner === 0 && u.kind !== 'worker');
+          game.selectUnits(army.map((u) => u.id));
+        });
+        return cards.count();
+      },
+      { timeout: 30_000 },
+    )
     .toBeGreaterThan(1);
   const cut = await cards.evaluateAll((els) =>
     els.filter((el) => el.scrollHeight > el.clientHeight + 1).map((el) => el.textContent),

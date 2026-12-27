@@ -3758,7 +3758,7 @@ test('plays m5 Yahuar Pampa in four acts: the clock, the four columns, Ichupampa
 /** Both answers to Huarmey's captives, played to the end: the one that keeps the allies and the one that frees them. */
 for (const choice of ['a2_llevados', 'a2_libres'] as const) {
   test(`plays m6 in five acts, from Paramonga to the surrender (${choice})`, async ({ page }) => {
-    test.setTimeout(300_000);
+    test.setTimeout(600_000);
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     if (process.env.PLAYTEST_LOG)
@@ -3828,15 +3828,45 @@ for (const choice of ['a2_llevados', 'a2_libres'] as const) {
 
       // Act I: the ford and the entrance of Paramonga.
       const start = army().length;
-      for (let t = 0; t < 45; t += 3) {
+      const drill = () => {
         attack(camp);
-        bot.run(3);
-      }
+        bot.move([hero.id], camp.x, camp.z);
+      };
+      runUntil('a1_formar', 80, drill);
+      runUntil('a1_vado', 120, drill);
       runUntil('a1_entrada', 150, advance(point('a1_entrada')));
-      runUntil('a1_sostener', 150, hold(point('a1_entrada')));
+      for (const id of ['a1_paso1', 'a1_sostener', 'a1_este']) runUntil(id, 150, hold(point('a1_entrada')));
+      // The lull: a barracks at Paramonga and new men in the place of the fallen.
+      const entrance = point('a1_entrada');
+      let barracks: any = null;
+      const recruit = () => {
+        if (!barracks)
+          for (const [dx, dz] of [
+            [-14, 6],
+            [14, 8],
+            [0, 10],
+            [-20, 8],
+          ]) {
+            const had = new Set(g.buildings.keys());
+            const at = { x: entrance.x + dx!, z: entrance.z + dz! };
+            if (!g.executeCommand({ kind: 'place', building: 'barracks', ...at }, false)) continue;
+            barracks = [...g.buildings.values()].find((b: any) => !had.has(b.id));
+            break;
+          }
+        if (!barracks) return;
+        if (!barracks.constructionComplete)
+          return bot.build(
+            workers.map((u) => u.id),
+            barracks.id,
+          );
+        if (barracks.productionQueue.length < 2)
+          g.trainUnit(barracks.id, army().length % 3 ? 'soldier' : 'inca_slinger');
+      };
+      runUntil('a1_filas', 150, recruit);
 
       // Act II: the allies, Huarmey and the captives.
       runUntil('a2_huarmey', 180, advance(point('a2_huarmey')));
+      for (const id of ['a2_paso', 'a2_vuelven']) runUntil(id, 150, hold(point('a2_huarmey')));
       const allies = army().filter((u) => /cuismancu|chuquimancu/.test(u.tag ?? '')).length;
       phases.push(g.sitePhase);
       const ring = point(choice);
@@ -3857,7 +3887,7 @@ for (const choice of ['a2_llevados', 'a2_libres'] as const) {
         bot.move([hero.id], santa.x, santa.z);
         feed();
       });
-      for (const id of ['a3_frente', 'a3_flanco', 'a3_vuelta1', 'a3_vuelta2'])
+      for (const id of ['a3_vispera', 'a3_frente', 'a3_flanco', 'a3_vuelta1', 'a3_vuelta2', 'a3_vuelta3'])
         runUntil(id, 200, () => {
           hold(santa)();
           if (bot.state('a3_rancho') !== 'completed') feed();
@@ -3866,12 +3896,17 @@ for (const choice of ['a2_llevados', 'a2_libres'] as const) {
 
       // Act IV: the valley of Chimu, until the relief from Cusco comes.
       const valley = point('a4_valle');
+      const bank = point('a4_orilla');
+      runUntil('a4_orilla', 150, () => {
+        attack(bank);
+        bot.move([hero.id], bank.x, bank.z);
+      });
       runUntil('a4_valle', 150, () => {
         attack(valley);
         bot.move([hero.id], valley.x, valley.z);
       });
       phases.push(g.sitePhase);
-      runUntil('a4_aguantar', 130, hold({ x: valley.x, z: valley.z + 4 }));
+      runUntil('a4_aguantar', 250, hold({ x: valley.x, z: valley.z + 4 }));
       // The lord's own men wait before the city: the relief goes in and the prince keeps behind it.
       runUntil('a4_romper', 200, () => {
         // Whoever gets past the line to the prince is met first, then the nearest of those still standing.
@@ -3937,10 +3972,10 @@ for (const choice of ['a2_llevados', 'a2_libres'] as const) {
     expect(out.teams?.[0], 'Chimor surrenders into a truce').toBe(out.teams?.[1]);
     expect(out.lord, 'the lord of Chimu comes to the prince').toBe(true);
     expect(out.objectives?.obj_comandante, why).not.toBe('failed');
-    // A bot that never hesitates lands at 11 to 12 minutes.
-    expect(out.minutes, why).toBeGreaterThanOrEqual(9);
-    expect(out.minutes, why).toBeLessThanOrEqual(24);
-    expect(out.mapSize).toBe(320);
+    // A bot that never hesitates; game minutes, two thirds of them on the player's clock.
+    expect(out.minutes, why).toBeGreaterThanOrEqual(20);
+    expect(out.minutes, why).toBeLessThanOrEqual(32);
+    expect(out.mapSize).toBe(400);
     expect(out.site).toBe('chimu_site');
     expect(out.won, why).toBe(true);
     expect(errors).toEqual([]);

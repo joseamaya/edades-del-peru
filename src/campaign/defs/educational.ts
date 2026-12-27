@@ -287,8 +287,8 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
       'concuerdan: Cieza lo hace bajar desde Túmbez, de norte a sur, con una batalla en el valle de Chimu en la ' +
       'que casi pierde; Sarmiento cuenta antes una campaña de Cápac Yupanqui. El mapa junta en un solo terreno ' +
       'cuatro valles repartidos en unos 350 km de costa. Las cifras de tropa son simbólicas.\n' +
-      'Son invención del juego: tu decisión sobre los cautivos de Huarmey y sus efectos, el ataque por el flanco ' +
-      'y las dos vueltas del Santa, que el refuerzo llegue en el peor momento, la tropa formada para la rendición ' +
+      'Son invención del juego: tu decisión sobre los cautivos de Huarmey y sus efectos, el ataque por el flanco, ' +
+      'que las vueltas del Santa sean tres, que el refuerzo llegue en el peor momento, la tropa formada para la rendición ' +
       'y que tú abras la acequia. La ropa de los aliados y el dibujo de la litera son una inferencia.',
     didYouKnow:
       'Chan Chan bebía sobre todo de pozos, más de 140. Por eso cortar las acequias, como cuenta una tradición tardía, ' +

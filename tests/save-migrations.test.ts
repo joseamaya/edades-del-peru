@@ -331,6 +331,15 @@ describe('save migrations', () => {
     const controlV51 = snapshot(51);
     controlV51.settings = { missionId: 'skirmish' } as never;
     expect(migrateSave(controlV51).status).toBe('migrated');
+    // La Guerra del Norte moves to its own valleys (v52), and those valleys then move apart (v53).
+    for (const version of [52, 53]) {
+      const oldNorth = snapshot(version);
+      oldNorth.settings = { missionId: 'm6_chimu_inca' } as never;
+      expect(migrateSave(oldNorth).status).toBe('too-old');
+      const control = snapshot(version);
+      control.settings = { missionId: 'skirmish' } as never;
+      expect(migrateSave(control).status).toBe('migrated');
+    }
     const controlV45 = snapshot(45);
     controlV45.settings = { missionId: 'skirmish' } as never;
     expect(migrateSave(controlV45).status).toBe('migrated');

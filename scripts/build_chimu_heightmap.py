@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the authored Guerra del Norte heightfield (m6, native 320 m map).
+"""Generate the authored Guerra del Norte heightfield (m6, native 400 m map).
 
 South to north the map crosses four valleys of the north coast, each with its river, its fields and the
 desert that parts it from the next: Paramonga (Parmunca), Huarmey (Huallmi), the Santa, and the valley of
@@ -19,11 +19,11 @@ import numpy as np
 import terrain_lib
 from reencode_heightmaps import reencode_file
 
-SIZE = 320
-N = 257
+SIZE = 400
+N = 321
 CELL = SIZE / (N - 1)
 # 2 m paint, so the plots' borders stay legible.
-GROUND_SIZE = 160
+GROUND_SIZE = 200
 WATER = 2.2
 SEABED = 1.0
 VALLEY_Y = 3.4
@@ -38,9 +38,9 @@ OUT = ROOT / 'src/model/defs/chimuHeightmap.ts'
 
 # name -> (z at x = 130, meander phase, carved half-width, half-depth of the green valley)
 RIVERS = {
-    'paramonga': (264.0, 0.4, 4.0, 17.0),
-    'huarmey': (204.0, 2.1, 3.4, 15.0),
-    'santa': (149.0, 3.7, 6.0, 19.0),
+    'paramonga': (338.0, 0.4, 4.0, 17.0),
+    'huarmey': (278.0, 2.1, 3.4, 15.0),
+    'santa': (176.0, 3.7, 6.0, 19.0),
     'chimu': (106.0, 5.2, 4.0, 15.0),
 }
 # Water and flow share one half-width (the site's `river`).
@@ -49,10 +49,10 @@ RIVER_HALF_WIDTH = 5.0
 FORDS = (130.0, 214.0)
 FORD_HALF = 9.0
 # The camp, the ground each act is fought on, and Chan Chan's terrace.
-CAMP = (120.0, 292.0, 30.0)
+CAMP = (120.0, 365.0, 28.0)
 CITY = (70.0, 238.0, 10.0, 62.0)
-HILL = (172.0, 233.0)
-GROUNDS = ((134.0, 240.0, 18.0), (134.0, 184.0, 20.0), (134.0, 170.0, 18.0), (138.0, 84.0, 22.0), (138.0, 124.0, 14.0))
+HILL = (172.0, 307.0)
+GROUNDS = ((134.0, 314.0, 18.0), (134.0, 258.0, 20.0), (134.0, 197.0, 18.0), (138.0, 84.0, 22.0), (138.0, 124.0, 14.0))
 # The fields of Chimu: watered from the old acequia, and the dry land the new one opens (x0, x1, z0, z1).
 FIELDS = (74.0, 150.0, 68.0, 95.0)
 NEW_FIELDS = (164.0, 208.0, 74.0, 94.0)

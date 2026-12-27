@@ -15,13 +15,13 @@ describe('objective-bound campaign waves', () => {
     });
   });
 
-  it('holds the entrance of Paramonga with fourteen men', () => {
+  it('holds the entrance of Paramonga with twenty men', () => {
     const m6 = mission('m6_chimu_inca');
     const garrison = m6.triggers.find((t) => t.id === 't_entrada_guardia')!;
     const reinforce = garrison.effects.find((fx) => fx.type === 'reinforce');
     expect(reinforce).toBeDefined();
     if (reinforce?.type !== 'reinforce') return;
-    expect(reinforce.units.reduce((sum, u) => sum + u.count, 0)).toBe(14);
+    expect(reinforce.units.reduce((sum, u) => sum + u.count, 0)).toBe(20);
     expect(reinforce.objective).toBe('position');
   });
 
