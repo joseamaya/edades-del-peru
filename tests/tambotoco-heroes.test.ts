@@ -113,6 +113,33 @@ describe('the leader the mission is lost with', () => {
   });
 });
 
+describe('a leader among armed friends', () => {
+  const stepsOut = (escorted: boolean) => {
+    const g = tambotoco();
+    const manco = tagged(g, 'manco_capac');
+    for (const u of g.units.values()) if (u !== manco) u.dead = true;
+    const post = { x: manco.pos.x, z: manco.pos.z };
+    manco.setCombatStance('defensivo');
+    if (escorted) g.spawnScriptedUnit(UnitKind.SOLDIER, 0, post.x + 2, post.z).setCombatStance('pasivo');
+    const slinger = g.spawnScriptedUnit(UnitKind.MUSKETEER, 1, post.x - 10, post.z);
+    slinger.setCombatStance('pasivo');
+    let farthest = 0;
+    for (let i = 0; i < 6 * 30; i++) {
+      slinger.hp = slinger.maxHp;
+      if (i === 30) manco.takeDamage(1, slinger.id);
+      manco.update(1 / 30, i / 30);
+      farthest = Math.max(farthest, Math.hypot(manco.pos.x - post.x, manco.pos.z - post.z));
+    }
+    return farthest;
+  };
+
+  it('leaves whoever shoots from afar to them, and answers when alone', () => {
+    expect(stepsOut(true)).toBeLessThan(2);
+    game?.destroy();
+    expect(stepsOut(false)).toBeGreaterThan(4);
+  });
+});
+
 describe('a people that flees its land', () => {
   it('breaks the routed men, sends them away and rallies them where they are sent', () => {
     const g = tambotoco();

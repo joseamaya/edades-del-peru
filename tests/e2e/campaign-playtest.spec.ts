@@ -393,7 +393,11 @@ test('plays m1 Caral with real construction and gathering, without objective che
         );
       g.update(dt, t);
       t += dt;
-      // Act IV parks the community on the beach on purpose; that is not an idle carrier.
+      // Act IV sends hands to wait for the families at Áspero, then the community to the beach: neither is idle.
+      if (active('a4_llevar')) {
+        idleSeconds.clear();
+        continue;
+      }
       parked = parked || active('a4_partida');
       if (parked) continue;
       for (const u of g.units.values()) {

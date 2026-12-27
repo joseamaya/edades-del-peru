@@ -1463,7 +1463,7 @@ export class Game {
   }
 
   /** Whether the mission is lost with this character: they hold their ground instead of running after a foe. */
-  private mustLive(tag: string): boolean {
+  mustLive(tag: string): boolean {
     return !!this.missionDef?.objectives.some((o) => o.kind === 'protect' && o.entityTag === tag);
   }
 
