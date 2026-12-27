@@ -76,7 +76,7 @@ describe('Yahuar Pampa: the Chanca assault in period order', () => {
     const tactics = columns.map((fx) => (fx.type === 'wave' ? fx.tactic?.kind : undefined));
     // At Carmenca they come «in fury and without order», at a run, or as a barrage out of their night camp; the west road is a
     // flanking wing, and the south-west column and the northern feint a volley.
-    expect(tactics).toEqual(['charge', 'barrage', 'flank', 'volley', 'volley']);
+    expect(tactics).toEqual([undefined, 'barrage', 'flank', 'volley', 'volley']);
     for (const fx of columns) {
       if (fx.type !== 'wave') continue;
       expect(fx.formation).toBe('host');

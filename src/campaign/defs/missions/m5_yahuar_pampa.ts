@@ -165,7 +165,6 @@ const PLAZA_PUCARAS = [
  */
 const CHANCA_ASSAULT = { kind: 'barrage' as const, seconds: 15, standoff: 30 };
 const CHANCA_FLANK = { kind: 'flank' as const, seconds: 10, standoff: 26, share: 0.4, reach: 16 };
-const CHANCA_FURY = { kind: 'charge' as const, standoff: 30 };
 const CHANCA_VOLLEY = { kind: 'volley' as const, seconds: 8, standoff: 18 };
 /** The Inticancha's works: the crew eats from the depot while it lays the stored stone and wood. */
 const YAHUAR_WORK_TURN_TIME = 25;
@@ -361,7 +360,7 @@ export const m5YahuarPampa: MissionDef = {
     { tag: 'tomay_huaraca', until: 'a3_persigue' },
   ],
   markers: [
-    { kind: 'spring', pos: YAHUAR_SUSURPUQUIO, yaw: Math.PI },
+    { kind: 'spring', pos: YAHUAR_SUSURPUQUIO, yaw: 0.25 },
     { kind: 'stakes', from: 'a1_estacas', until: 'a5_borla', at: STAKE_ROWS, yaw: -Math.PI / 2 },
     { kind: 'pits', from: 'a1_hoyos', until: 'a5_borla', at: PIT_SPOTS },
     { kind: 'camp', from: 'a1_palabras', until: 'a3_persigue', at: NIGHT_TENTS },
@@ -476,7 +475,7 @@ export const m5YahuarPampa: MissionDef = {
         z: YAHUAR_WOOD.z / YAHUAR_MAP_SIZE,
         rx: 12 / YAHUAR_MAP_SIZE,
         rz: 11 / YAHUAR_MAP_SIZE,
-        count: 46,
+        count: 13,
       },
     ],
     // The roads the armies and the stone use: the Carmenca approach, the Ichupampa road (compressed: five
@@ -1462,7 +1461,6 @@ export const m5YahuarPampa: MissionDef = {
           target: point(TARGET_CARMENCA),
           radius: chancaLength(4),
           formation: 'host',
-          tactic: CHANCA_FURY,
         },
       ],
       { unlessAny: ['a1_parlamento'] },
