@@ -238,6 +238,8 @@ const CSS = /* css */ `
     .ed-briefing .ed-commanders--cast { gap: 6px; }
     .ed-briefing .ed-commanders--cast .ed-cmd-card { padding: 4px 8px 4px 5px; }
     .ed-briefing .ed-commanders--cast .ed-portrait { width: 44px; height: 44px; }
+    /* Nine or more in the cast: five across keeps them in two rows. */
+    .ed-briefing .ed-commanders--cast:has(> :nth-child(9)) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
     .ed-briefing .brief-sheet { gap: 10px; padding: 20px 20px 16px; }
     .ed-briefing .brief-actions .ed-primary { padding: 13px 16px; }
   }

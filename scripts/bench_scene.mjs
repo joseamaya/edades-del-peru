@@ -613,15 +613,18 @@ try {
                               : 'in_use',
           );
         }
+        // The four canchas are works of their own: raise them before looking.
+        if (mission === 'm_tambotoco')
+          for (const id of ['cancha_q', 'cancha_ch', 'cancha_s', 'cancha_y']) g.addSiteBuild(id);
         // Tambotoco's `site` ref is Huanacaure; Act IV lives at Inticancha. Frame the four canchas
         // themselves, or the "late" view measures the shrine meadow and the settlement sits off-camera.
         const canchas =
           mission === 'm_tambotoco'
             ? [
-                [246, 100],
-                [270, 100],
-                [258, 88],
-                [258, 112],
+                [247, 106],
+                [271, 100],
+                [264, 88],
+                [260, 114],
               ]
             : null;
         const site =

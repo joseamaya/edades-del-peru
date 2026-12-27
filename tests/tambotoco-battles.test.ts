@@ -4,7 +4,6 @@ import { tambotocoBot, type TambotocoPlan } from './tambotoco-bot';
 
 /** Plays until the mission ends, or until `stop` says so. */
 function play(plan: TambotocoPlan, stop?: (state: (id: string) => string) => boolean) {
-   
   const game = headlessMission('m_tambotoco') as any;
   const bot = tambotocoBot(game, plan, (id) => game.mission.signal(id));
   let clock = 0;
@@ -14,7 +13,7 @@ function play(plan: TambotocoPlan, stop?: (state: (id: string) => string) => boo
   }
   return { game, bot, minutes: clock / 60 };
 }
- 
+
 const living = (game: any, tag: string) => [...game.units.values()].filter((u: any) => u.tag === tag && !u.dead);
 
 describe('Los hijos de Tambotoco, played', () => {

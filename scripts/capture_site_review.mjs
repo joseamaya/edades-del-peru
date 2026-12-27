@@ -150,6 +150,7 @@ try {
         g.applyQualityPreset('high');
         g.trees.kitLod0Radius = 70;
         if (phase && g.sitePhasePlan) g.setSitePhase(phase);
+        if (phase === 'fundada') for (const id of ['cancha_q', 'cancha_ch', 'cancha_s', 'cancha_y']) g.addSiteBuild(id);
         if (!authored) {
           const site =
             at ?? (g.siteCenter ? { ...g.siteCenter } : g.resolveMissionPoint({ ref: 'site', dx: 0, dz: 0 }));

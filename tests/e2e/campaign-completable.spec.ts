@@ -56,6 +56,16 @@ for (const mis of COMPLETABLE_MISSIONS) {
         return { x: 0, z: 0 };
       };
 
+      // The harness proves the evaluator, not the fight: it clears a ring as the player's army would.
+      const clearRing = (o: any, tp: { x: number; z: number }): void => {
+        const ring = o.clearRadius ?? o.radius ?? 6;
+        const team = g.players[0].team;
+        for (const u of g.units.values()) {
+          if (u.owner === 0 || u.dead || g.players[u.owner]?.team === team) continue;
+          if (Math.hypot(u.pos.x - tp.x, u.pos.z - tp.z) < ring) u.die();
+        }
+      };
+      const words = new Set<string>();
       const dt = 1 / 60;
       // the longest `survive`/`defend` timer is 600 s
       const maxSteps = Math.ceil(660 / dt);
@@ -114,6 +124,12 @@ for (const mis of COMPLETABLE_MISSIONS) {
               for (let n = 0; n < (o.count ?? 1); n++) m.caravanArrived(tp.x, tp.z, origin);
               break;
             }
+            case 'signal':
+              // The player gives the word; a choice takes its first option and the mission fails the other.
+              if (o.group && words.has(o.group)) break;
+              if (o.group) words.add(o.group);
+              m.signal(o.id);
+              break;
             case 'canal_open': {
               // A branch gate is its own sluice, and the goal may ask for a crew at it.
               if (o.pos) {
@@ -197,6 +213,8 @@ for (const mis of COMPLETABLE_MISSIONS) {
                   u.pos.set(tp.x, g.terrain.getHeight(tp.x, tp.z), tp.z);
                 }
               }
+              // A named leader goes alone: his army has cleared the place first.
+              if (o.clearEnemies && o.entityTag) clearRing(o, tp);
               break;
             }
             case 'hold': {
@@ -231,7 +249,8 @@ for (const mis of COMPLETABLE_MISSIONS) {
                     !unit.dead &&
                     !claimed.has(unit.id) &&
                     (o.entityTag ? unit.tag === o.entityTag : !protectedTags.has(unit.tag)) &&
-                    (!o.unitKind || unit.kind === o.unitKind),
+                    (!o.unitKind || unit.kind === o.unitKind) &&
+                    (!o.fighters || (unit.kind !== 'worker' && unit.kind !== 'scout')),
                 )
                 .slice(0, Math.max(1, o.minUnits ?? 1)) as any[];
               for (const u of holders) claimed.add(u.id);
@@ -241,6 +260,7 @@ for (const mis of COMPLETABLE_MISSIONS) {
               if (o.unitKind) {
                 while (holders.length < need) holders.push(g.spawnScriptedUnit(o.unitKind, 0, tp.x, tp.z));
               }
+              if (o.fighters) while (holders.length < need) holders.push(g.spawnScriptedUnit('soldier', 0, tp.x, tp.z));
               for (const u of holders) u.pos.set(tp.x, g.terrain.getHeight(tp.x, tp.z), tp.z);
               // A named lead goes in person, even when the mission also protects them (Ayar Manco's trace).
               if (o.leadTag) {
@@ -264,16 +284,8 @@ for (const mis of COMPLETABLE_MISSIONS) {
                 ) as any;
                 if (lead) lead.pos.set(tp.x, g.terrain.getHeight(tp.x, tp.z), tp.z);
               }
-              // A contested hold (m6's bank, Tarapacá's ridge) needs its ring cleared; the harness proves the
-              // evaluator, not the fight, so it clears the ring as the player's army would.
-              if (o.clearEnemies) {
-                const ring = o.clearRadius ?? o.radius ?? 6;
-                const team = g.players[0].team;
-                for (const u of g.units.values()) {
-                  if (u.owner === 0 || u.dead || g.players[u.owner]?.team === team) continue;
-                  if (Math.hypot(u.pos.x - tp.x, u.pos.z - tp.z) < ring) u.die();
-                }
-              }
+              // A contested hold (m6's bank, Tarapacá's ridge) needs its ring cleared.
+              if (o.clearEnemies) clearRing(o, tp);
               // A work turn eats from the stores (Caral's crews, Chavín's pilgrims, Wari's enclave): keep them
               // stocked and raise the store it draws from, as the player would.
               if (o.consume) {

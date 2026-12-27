@@ -633,33 +633,10 @@ test('saves and loads Tambotoco while the canchas of Inticancha go up', async ({
     g.setSitePhase('inticancha');
     if (g.sitePhase !== 'inticancha') return { phase: g.sitePhase };
     const m = g.mission;
-    for (const id of [
-      'a1_salida',
-      'a1_campamento',
-      'a1_caza',
-      'a1_tambo',
-      'a1_haysquisro',
-      'a1_cachi',
-      'a2_huanacaure',
-      'a2_uchu',
-      'a2_ofrenda',
-      'a2_manantial',
-      'a3_huarachico',
-      'a3_auca',
-      'a3_vara_colca',
-      'a3_vara_huanay',
-      'a3_huallas',
-      'a3_avance',
-      'a3_resiste',
-      'a3_cuartel',
-      'a3_chacras',
-      'a3_sauaseray',
-      'a4_traza',
-      'a4_acopio',
-    ]) {
-      m.objState.set(id, 'completed');
-    }
-    m.objState.set('a4_obra_q', 'activo');
+    // Everything before the canchas is behind, whichever branch it took.
+    const canchas = m.def.objectives.findIndex((o: any) => o.id === 'a5_quinti');
+    for (const o of m.def.objectives.slice(0, canchas)) if (o.id !== 'a1_manco') m.objState.set(o.id, 'completed');
+    m.objState.set('a5_quinti', 'activo');
     const dt = 1 / 60;
     let t = 0;
     for (let i = 0; i < Math.ceil(2 / dt) && !g.mission.ended; i++) {
@@ -677,7 +654,7 @@ test('saves and loads Tambotoco while the canchas of Inticancha go up', async ({
       timer: g.mission.timer,
       heroes,
       heritage: g.getVisitedHeritage(),
-      canchas: g.mission.getObjectiveProgress('a4_obra_q'),
+      canchas: g.mission.getObjectiveProgress('a5_quinti'),
       objectives: Object.fromEntries(
         g.mission.def.objectives.map((o: any) => [o.id, g.mission.getObjectiveState(o.id)]),
       ),
@@ -686,8 +663,8 @@ test('saves and loads Tambotoco while the canchas of Inticancha go up', async ({
   });
   expect(before.phase).toBe('inticancha');
   expect(before.tutorialStep).not.toBeNull();
-  expect(before.objectives.a4_acopio).toBe('completed');
-  expect(before.objectives.a4_obra_q).toBe('activo');
+  expect(before.objectives.a5_acopio).toBe('completed');
+  expect(before.objectives.a5_quinti).toBe('activo');
   expect(before.canchas?.current).toBe(0);
 
   await page.goto('/?load=1');
@@ -711,7 +688,7 @@ test('saves and loads Tambotoco while the canchas of Inticancha go up', async ({
       timer: g.mission.timer,
       heroes,
       heritage: g.getVisitedHeritage(),
-      canchas: g.mission.getObjectiveProgress('a4_obra_q'),
+      canchas: g.mission.getObjectiveProgress('a5_quinti'),
       objectives: Object.fromEntries(
         g.mission.def.objectives.map((o: any) => [o.id, g.mission.getObjectiveState(o.id)]),
       ),
