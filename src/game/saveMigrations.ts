@@ -368,6 +368,12 @@ const STEPS: Record<number, Step> = {
     if (settings?.missionId === 'm6_chimu_inca') return null;
     return { ...save, version: 54 };
   },
+  // v54 → v55 rewrites La Guerra Civil in five acts on a deeper ravine: an old save's goals no longer exist.
+  54: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm6b_guerra_civil') return null;
+    return { ...save, version: 55 };
+  },
 };
 
 export type MigrationResult =

@@ -10,6 +10,8 @@ export interface CourtPose {
   seatHeight: number;
   /** 0 standing .. 1 on the knees with the body bowed to the ground. */
   prostrate: number;
+  /** 0 standing .. 1 sitting on the ground with the knees drawn up. */
+  squat?: number;
 }
 
 const BONES = [
@@ -28,6 +30,9 @@ const BONES = [
 
 /** Length of the thigh as a share of the hip's height: how far the hips drop when the knees touch the ground. */
 const KNEEL_DROP = 0.5;
+
+/** How far the hips drop, as a share of their height, when the body sits on the ground. */
+const SQUAT_DROP = 0.8;
 
 /** Seats or bows a rig on top of its idle clip. Presentation only. */
 export class CourtPoser {
@@ -51,18 +56,18 @@ export class CourtPoser {
 
   /** `scale` is the world size of one of the rig's metres. */
   apply(court: CourtPose, scale: number): void {
-    const { seated, prostrate } = court;
+    const { seated, prostrate, squat = 0 } = court;
     const { pose } = this;
     for (const side of ['l', 'r'] as const) {
       const out = side === 'l' ? 1 : -1;
       pose.turn(`thigh_${side}`, 'z', 9 * out * seated);
-      pose.turn(`thigh_${side}`, 'x', -84 * seated - 42 * prostrate);
-      pose.turn(`calf_${side}`, 'x', 84 * seated + 128 * prostrate);
-      pose.turn(`upperarm_${side}`, 'x', -22 * seated - 78 * prostrate);
-      pose.turn(`lowerarm_${side}`, 'x', -46 * seated - 18 * prostrate);
+      pose.turn(`thigh_${side}`, 'x', -84 * seated - 42 * prostrate - 118 * squat);
+      pose.turn(`calf_${side}`, 'x', 84 * seated + 128 * prostrate + 138 * squat);
+      pose.turn(`upperarm_${side}`, 'x', -22 * seated - 78 * prostrate - 46 * squat);
+      pose.turn(`lowerarm_${side}`, 'x', -46 * seated - 18 * prostrate - 38 * squat);
     }
-    for (const spine of ['spine_01', 'spine_02', 'spine_03']) pose.turn(spine, 'x', 19 * prostrate);
+    for (const spine of ['spine_01', 'spine_02', 'spine_03']) pose.turn(spine, 'x', 19 * prostrate + 7 * squat);
     const seatLift = court.seatHeight / scale + 0.1 - this.hip;
-    this.rig.root.position.y = seated * seatLift - prostrate * this.hip * KNEEL_DROP;
+    this.rig.root.position.y = seated * seatLift - this.hip * (prostrate * KNEEL_DROP + squat * SQUAT_DROP);
   }
 }

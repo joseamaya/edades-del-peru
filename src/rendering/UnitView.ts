@@ -588,7 +588,7 @@ export class UnitView {
 
   /** Seat the figure on a litter or bow it to the ground (presentation only). */
   setCourtPose(court: CourtPose): void {
-    this.court = court.seated > 0 || court.prostrate > 0 ? court : null;
+    this.court = court.seated > 0 || court.prostrate > 0 || (court.squat ?? 0) > 0 ? court : null;
     if (this.court && this.rig) this.courtPoser ??= new CourtPoser(this.rig);
     else if (this.courtPoser && this.rig) {
       this.courtPoser.reset();

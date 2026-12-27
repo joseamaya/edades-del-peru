@@ -25,22 +25,6 @@ describe('objective-bound campaign waves', () => {
     expect(reinforce.objective).toBe('position');
   });
 
-  it("sends the civil war's waves as Sarmiento's two days unfold", () => {
-    const m6b = mission('m6b_guerra_civil');
-    // Huanacu-pampa opens with the front and Arampa Yupanqui's flank; the ambush waits for both flanks.
-    expect(m6b.triggers.find((t) => t.id === 't_huanacupampa')!.condition).toEqual({
-      type: 'objective',
-      objectiveId: 'a1_cruce',
-      state: 'completed',
-    });
-    const ambush = m6b.triggers.find((t) => t.id === 't_tupac_atao')!;
-    expect(ambush.requiresAll).toEqual(['a3_flanco_s']);
-    const flank = m6b.triggers
-      .find((t) => t.id === 't_huanacupampa')!
-      .effects.find((e) => e.type === 'wave' && e.units.some((u) => u.tag === 'arampa_yupanqui'));
-    expect(flank).toBeDefined();
-  });
-
   it('gives Yahuar Pampa the highland vegetation kit instead of broadleaf trees', () => {
     const vegetation = mission('m5_yahuar_pampa').mapOverrides?.vegetation;
     expect(mission('m5_yahuar_pampa').mapOverrides?.vegetationKit).toBe('andes');

@@ -866,15 +866,15 @@ re-encoded as Vorbis 112 kbps, 44.1 kHz stereo. Licence: <https://creativecommon
 
 ### Inca civil war (m6b) intro and epilogue images (in-engine recreations)
 
-- **Location**: `public/media/cusco-inca/intro-{guerra,quipaipan,captura,quiuipay,epilogo}.webp` (960x540,
+- **Location**: `public/media/cusco-inca/intro-{guerra,quipaipan,noche,captura,quiuipay,epilogo}.webp` (960x540,
   WebP q58).
 - **Source**: captured from the game itself by `scripts/capture_cusco_inca_intro.mjs` on the 320 m
-  Cotabamba map (recaptured 2026-12-21), each shot at its site phase with Inca troops staged on both sides:
+  Cotabamba map (recaptured 2026-12-21; `noche` and `captura` 2026-12-27), each shot at its site phase with Inca troops staged on both sides:
   the qollqas above the camp at Curahuasi, the first day on Huanacu-pampa with the grass burning, the ambush
   in the ravine, the houses of Quiuipay repaired, plus a dusk epilogue over Quiuipay and Cusco.
   Rendered without the HUD or character nameplates at 1600x900 and resized with `sharp`. Regenerate with
   `node scripts/capture_cusco_inca_intro.mjs` (one with `--only=ID`) after art changes.
-- **Runtime**: the act cards of Acts II, III and IV use `intro-quipaipan`, `intro-captura` and
+- **Runtime**: the act cards of Acts II, III, IV and V use `intro-quipaipan`, `intro-noche`, `intro-captura` and
   `intro-quiuipay`; the victory epilogue uses `intro-epilogo`. `intro-guerra` is kept for the Act I view but
   no screen loads it today.
 - **Content**: project-owned game renders (authored Cusco heightfield, the Cusco architecture kit with the

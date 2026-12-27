@@ -150,7 +150,6 @@ test('campaign missions expose their unique infantry in the barracks', async ({ 
     ['m3_moche_recuay', 'Guerrero Moche', 'moche_warrior'],
     ['m5_yahuar_pampa', 'Guerrero Inca', 'inca_warrior'],
     ['m6_chimu_inca', 'Guerrero Inca', 'inca_warrior'],
-    ['m6b_guerra_civil', 'Guerrero Inca', 'inca_warrior'],
     ['m_cusco_1536', 'Guerrero Inca', 'inca_warrior'],
     ['m_vilcabamba', 'Guerrero Inca', 'inca_warrior'],
   ] as const) {

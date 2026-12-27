@@ -1,5 +1,5 @@
 import type { MissionContext } from './MissionContext';
-import { unitSpacing, type Unit } from '../entities/Unit';
+import { unitSpacing, Unit } from '../entities/Unit';
 import type { Building } from '../entities/Building';
 import {
   FarewellShot,
@@ -31,10 +31,16 @@ import type { MissionSave } from '../game/saveTypes';
 import { CAMERA_PITCH } from '../core/cameraMath';
 import { BattleGroups, type BattleMember } from './BattleGroups';
 import { City } from './City';
+import { BURN_BAND, burnAt, type BurnPatch } from '../model/defs/hazards';
 import { facing, formationSlots, slotToWorld } from './waveFormation';
 
 /** Seconds between fire emissions. A shared tick keeps a burning skyline cheap and evenly paced. */
 const FIRE_TICK = 0.12;
+/** Seconds between two looks at who lies hidden, and between two bites of a grass fire. */
+const COVER_TICK = 0.2;
+const BURN_TICK = 0.25;
+/** Tongues of flame each bite lights along the front. */
+const BURN_TONGUES = 22;
 /** The two effects that put men on the board. */
 type WaveEffect = Extract<TriggerEffect, { type: 'wave' | 'reinforce' }>;
 
@@ -312,7 +318,7 @@ export class Mission {
     if (!o.entityTag) return 0;
     const field = o.routCounts && o.pos && o.radius ? this.resolvePoint(o.pos) : null;
     return this.byTag(o.entityTag).filter((e) => {
-      if (e.dead || (o.routCounts && 'routed' in e && e.routed)) return false;
+      if (e.dead || (e instanceof Unit && e.yielded) || (o.routCounts && 'routed' in e && e.routed)) return false;
       return !field || distance2D(e.pos.x, e.pos.z, field.x, field.z) <= o.radius!;
     }).length;
   }
@@ -413,7 +419,7 @@ export class Mission {
     const team = this.game.players[0]?.team;
     let enemies = 0;
     for (const u of this.game.units.values()) {
-      if (u.dead || u.owner === 0) continue;
+      if (u.dead || u.owner === 0 || u.targetable === false) continue;
       if (team !== undefined && this.game.players[u.owner]?.team === team) continue;
       if (distance2D(u.pos.x, u.pos.z, tp.x, tp.z) < radius) enemies++;
     }
@@ -480,10 +486,122 @@ export class Mission {
       return this.defeat();
     }
     this.updateFires(dt);
+    this.updateCovers(dt);
+    this.burn(dt);
     this.battleGroups.update(dt);
     this.evalObjectives();
     if (this.ended) return;
     this.evalTriggers();
+  }
+
+  private coverTimer = COVER_TICK;
+
+  /** Who of the player's men lies unseen now. */
+  private updateCovers(dt: number): void {
+    const covers = this.def.covers;
+    if (!covers?.length) return;
+    this.coverTimer += dt;
+    if (this.coverTimer < COVER_TICK) return;
+    this.coverTimer = 0;
+    const open = covers.flatMap((c) => {
+      if (this.objState.get(c.from) !== 'completed' || this.objState.get(c.until) === 'completed') return [];
+      const at = c.pos ? this.resolvePoint(c.pos) : this.byTag(c.tag ?? '').find((e) => !e.dead)?.pos;
+      return at ? [{ x: at.x, z: at.z, radius: c.radius, spot: c.spot }] : [];
+    });
+    for (const u of this.game.units.values()) {
+      if (u.owner !== 0 || u.dead) continue;
+      const order = u.orderQueue[0]?.kind;
+      const quiet = order !== OrderKind.ATTACK && order !== OrderKind.ATTACK_MOVE;
+      const place = quiet && open.find((c) => distance2D(u.pos.x, u.pos.z, c.x, c.z) <= c.radius);
+      u.hidden = !!place && this.game.enemiesNear(u.pos.x, u.pos.z, place.spot, 0).length === 0;
+    }
+  }
+
+  /** The ground watched from the heights now (`MissionDef.lookouts`), for the fog of war. */
+  watched(): { x: number; z: number; radius: number }[] {
+    return (this.def.lookouts ?? []).flatMap((l) => {
+      if (this.objState.get(l.opens) !== 'completed' || this.objState.get(l.closes) === 'completed') return [];
+      const at = this.resolvePoint(l.pos);
+      const manned = [...this.game.units.values()].some(
+        (u) => u.owner === 0 && !u.dead && distance2D(u.pos.x, u.pos.z, at.x, at.z) <= l.from,
+      );
+      return manned ? [{ x: at.x, z: at.z, radius: l.radius }] : [];
+    });
+  }
+
+  private burnTimer = 0;
+  private burnTurn = 0;
+
+  /** The front of a grass fire: it burns whoever stands in the band alight, on either side. */
+  private burn(dt: number): void {
+    const patch = this.def.layout?.hazards?.find((h): h is BurnPatch => h.kind === 'burn');
+    const level = patch ? (this.game.environment?.[patch.event] ?? 0) : 0;
+    if (!patch || level <= 0 || level >= 1) return;
+    this.burnTimer += dt;
+    if (this.burnTimer < BURN_TICK) return;
+    const step = this.burnTimer;
+    this.burnTimer = 0;
+    const size = this.def.map.size;
+    for (const u of this.game.units.values()) {
+      if (u.dead) continue;
+      const since = burnAt(patch, size, level, u.pos.x, u.pos.z);
+      if (since !== null && since >= 0 && since <= 1) u.takeDamage(patch.damage * step);
+    }
+    // Flames and smoke along the front, on a low-discrepancy walk so the line fills evenly.
+    const wind = Math.hypot(patch.wind.x, patch.wind.z) || 1;
+    const [wx, wz] = [patch.wind.x / wind, patch.wind.z / wind];
+    for (let i = 0; i < BURN_TONGUES; i++) {
+      const turn = ++this.burnTurn;
+      const side = ((turn * 0.618034) % 1) * 2 - 1;
+      const back = ((turn * 0.754877) % 1) * BURN_BAND;
+      const along = (level * (1 + BURN_BAND) - back) * 2 - 1;
+      const x = (patch.x + (wx * along - wz * side) * patch.rx) * size;
+      const z = (patch.z + (wz * along + wx * side) * patch.rz) * size;
+      if (burnAt(patch, size, level, x, z) === null) continue;
+      const y = this.game.terrain?.getHeight(x, z) ?? 0;
+      this.game.particles?.emit({
+        x,
+        y,
+        z,
+        count: 1,
+        color: 0xff6a1e,
+        kind: 'fire',
+        emissive: false,
+        plume: true,
+        speed: 1.1,
+        life: 0.8,
+        size: 3,
+        grow: 0.4,
+        spread: 2,
+        gravity: -12,
+      });
+      if (i % 4 === 0)
+        this.game.particles?.emit({
+          x,
+          y: y + 1.4,
+          z,
+          count: 1,
+          color: 0x6f6a62,
+          kind: 'smoke',
+          speed: 1.4,
+          life: 4,
+          size: 3.2,
+          grow: 1.9,
+        });
+    }
+  }
+
+  /** The player gives the word a `signal` goal waits for. */
+  signal(id: string): boolean {
+    const o = this.objective(id);
+    if (o?.kind !== 'signal' || !o.call || this.ended || this.objState.get(id) !== 'activo') return false;
+    this.complete(id);
+    return true;
+  }
+
+  /** The words the player can give now, in mission order. */
+  openSignals(): ObjectiveDef[] {
+    return this.def.objectives.filter((o) => o.kind === 'signal' && o.call && this.objState.get(o.id) === 'activo');
   }
 
   /** Presentation fires, keyed to the objective that lights them; no save field is needed. */
@@ -565,7 +683,7 @@ export class Mission {
       if (!held || contested) {
         // A work turn that already paid its upkeep keeps its progress while the crew steps away; only
         // objectives without an upkeep restart from zero. Contested ground is never held.
-        if (!o.consume) this.holdTimers.set(o.id, 0);
+        if (!o.consume && !o.keepsTime) this.holdTimers.set(o.id, 0);
         this.stalledHolds.delete(o.id);
         continue;
       }
@@ -1148,8 +1266,13 @@ export class Mission {
       } else {
         this.spawnScattered(fx, origin, position);
       }
-      // only waves heading to the player base announce the danger
-      if (fx.type === 'wave' && (fx.objective === undefined || fx.objective === 'base')) {
+      // Only an enemy wave that comes for the player announces the danger, unless it is meant to go unnoticed.
+      if (
+        fx.type === 'wave' &&
+        fx.owner === 1 &&
+        !fx.quiet &&
+        (fx.objective === undefined || fx.objective === 'base')
+      ) {
         this.game.hud.showToast('⚠ ¡Oleada enemiga en camino!', 'warning');
       }
       return;
@@ -1276,6 +1399,7 @@ export class Mission {
             if (unit.tag !== fx.entityTag) continue;
           } else if (distance2D(unit.pos.x, unit.pos.z, p.x, p.z) > fx.radius) continue;
           unit.takeDamage(fx.damage, -1);
+          if (fx.quiet) continue;
           this.game.particles?.emit({
             x: unit.pos.x,
             y: unit.pos.y + 0.6,
@@ -1313,7 +1437,10 @@ export class Mission {
           if (from && distance2D(unit.pos.x, unit.pos.z, from.x, from.z) > radius) continue;
           if (fx.disband) this.game.dismissUnit(unit.id);
           else if (fx.rout) routed.push(unit.id);
-          else unit.issueOrder({ kind: OrderKind.MOVE, target: { x: to.x, z: to.z } });
+          else {
+            unit.issueOrder({ kind: OrderKind.MOVE, target: { x: to.x, z: to.z } });
+            if (fx.pace !== undefined) unit.moveSpeedLimit = fx.pace;
+          }
         }
         if (routed.length) this.battleGroups.routTo(fx.owner, routed, to);
         break;

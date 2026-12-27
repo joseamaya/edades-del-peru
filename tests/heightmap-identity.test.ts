@@ -42,7 +42,7 @@ const EXPECTED: Record<string, string> = {
   moche: '96094d2c7857fe357fe5543cee4cbb5bd5962d46d486284a055002b9e822a104',
   // Rebuilt natively on 320 m: the army's road, the stream and the sierra, the Cotabamba with its ford and
   // narrow bridge round Huanacu-pampa, the ravine, and the Cusco valley with Quiuipay.
-  quipaipan: '8f5ef298e8ba310002170b5b5bfa2c8ce945b222a4684bae58d45591cb261499',
+  quipaipan: 'ede107d1f0e1abe16a184d61925681f8e44e82dc32a61c19ea09d4a7c30568da',
   // Rebuilt on the 320 m transect: the cave in the south-west, the valley in the north-east.
   tambotoco: '7fb149f41c386e3d14dfea54b98ee0e97bce831dbbeadb4e6b35d3049beff93c',
   // Fractal relief and droplet erosion on the puna rims; the pads, the routes, the canal and the quarries keep

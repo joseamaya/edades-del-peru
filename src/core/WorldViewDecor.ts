@@ -1390,7 +1390,7 @@ export class WorldViewDecor {
           applyFowToObject(bridge, this.game.fowUniforms);
           landmark.add(bridge);
         }
-        // Atahualpa's army: porters and masons in Inca dress, the guard at the finished camp.
+        // Atahualpa's army: porters in Inca dress, the guard at the finished camp.
         const porter = (index: number): CrewCast => ({
           asset: HUMAN_BASE_ASSET_ID,
           variant: index % 2 === 0 ? 'inca_worker_m' : 'inca_worker_f',
@@ -1408,10 +1408,6 @@ export class WorldViewDecor {
         this.spawnSiteCrews(current, [
           crew(QUIPAIPAN_CREWS.porters, {
             label: { title: 'Cargadores del ejército de Atahualpa', detalle: 'Llenan las qollqas' },
-            laneWidth: WORK_LANES,
-          }),
-          crew(QUIPAIPAN_CREWS.masons, {
-            label: { title: 'Gente del ejército de Atahualpa', detalle: 'Levantan el campamento' },
             laneWidth: WORK_LANES,
           }),
           crew(QUIPAIPAN_CREWS.guard, {

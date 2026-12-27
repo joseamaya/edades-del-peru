@@ -48,6 +48,13 @@ export const ENVIRONMENT_EVENTS = {
   /** A lord's litter is set down, and he bows before the one who receives him (`RoyalLitter`). */
   litter_down: { labelKey: 'hud.environment.litterDown', duration: 5, quiet: true },
   homage: { labelKey: 'hud.environment.homage', duration: 14, quiet: true },
+  /** A front of fire runs over dry grass with the wind (`BurnPatch`): it burns whoever it catches. */
+  grass_fire: { labelKey: 'hud.environment.grassFire', duration: 82 },
+  /** A litter changes hands: its lord is pulled out of it, another gets in, and then its curtain falls. */
+  litter_taken: { labelKey: 'hud.environment.litterTaken', duration: 6, quiet: true },
+  /** People who came to give their obedience sit down on the ground (`MissionLayout.assembly`). */
+  assembly_sits: { labelKey: 'hud.environment.assemblySits', duration: 6, quiet: true },
+  curtain_falls: { labelKey: 'hud.environment.curtainFalls', duration: 1.5, quiet: true },
 } as const satisfies Record<string, EnvironmentEventDef>;
 
 export type EnvironmentEventId = keyof typeof ENVIRONMENT_EVENTS;

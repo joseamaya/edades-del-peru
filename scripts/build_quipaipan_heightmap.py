@@ -91,8 +91,6 @@ CUSCO = pt('QUIPAIPAN_CUSCO')
 QUIUIPAY = pt('QUIPAIPAN_QUIUIPAY')
 YAUINA = pt('QUIPAIPAN_YAUINA')
 RAVINE = pt('QUIPAIPAN_RAVINE')
-FLANK_N = pt('QUIPAIPAN_FLANK_NORTH')
-FLANK_S = pt('QUIPAIPAN_FLANK_SOUTH')
 GULLY = pt('QUIPAIPAN_GULLY')
 CAMP = pt('QUIPAIPAN_CAMP')
 
@@ -131,6 +129,15 @@ SIERRA_ACROSS = np.abs(XX - SIERRA_CREST)
 # The sierra between the stream and the Cusco valley, from the north edge down to the river: a long hump whose
 # slopes stay walkable (a cliff would leave a summit no worker could reach).
 SIERRA = (1.0 - ss(5.0, 34.0, SIERRA_ACROSS)) * (1.0 - ss(164.0, 186.0, ZZ))
+# The two flanks of the ambush: from the floor (7 m to each side of its axis) up to a level crest, and down again
+# outside. The ramps stay under the pathfinder's gradient of 1, so men climb out of it, but slowly and in sight.
+RAVINE_ACROSS = np.abs(ZZ - RAVINE[1])
+RAVINE_WALL = (
+    ss(6.5, 21.0, RAVINE_ACROSS)
+    * (1.0 - ss(28.0, 46.0, RAVINE_ACROSS))
+    * ss(20.0, 40.0, XX)
+    * (1.0 - ss(84.0, 101.0, XX))
+)
 # The south-north reach runs below z 190; the ford's band is on it, the bridge on the east-west reach.
 FORD_BAND = (1.0 - ss(FORD_HW, FORD_HW + 16.0, np.abs(ZZ - FORD[1]))) * (ZZ > 196)
 BRIDGE_BAND = (1.0 - ss(BRIDGE_W / 2, BRIDGE_W / 2 + 0.8, np.abs(XX - BRIDGE[0]))) * (ZZ < 190)
@@ -159,9 +166,8 @@ def base_heights() -> np.ndarray:
     gully = np.exp(-((XX - GULLY[0] - 0.12 * (ZZ - GULLY[1])) / 4.5) ** 2) * ss(266.0, 286.0, ZZ)
     h -= gully * 2.6
 
-    # The ravine on the west bank and its two flanks: broad mounds a host can climb, the north one higher.
-    h += 4.6 * bump(FLANK_N[0] + 4, FLANK_N[1] - 4, 36.0, 15.0)
-    h += 3.8 * bump(FLANK_S[0] + 4, FLANK_S[1] + 4, 36.0, 15.0)
+    # The ravine on the west bank, between two long flanks a host can climb and hide on, the north one higher.
+    h += RAVINE_WALL * np.where(ZZ < RAVINE[1], 9.2, 8.2)
     h -= 0.9 * bump(RAVINE[0] + 10, RAVINE[1], 46.0, 11.0)
 
     # The hill of Yauina, south-east of the city.
@@ -219,6 +225,7 @@ def keep_grid() -> np.ndarray:
     keep *= ss(STREAM_HW + 3.0, STREAM_HW + 9.0, STREAM_D)
     # The sierra keeps its authored slopes: the relief's crags would wall off pockets on its top.
     keep *= 1.0 - ss(0.05, 0.3, SIERRA)
+    keep *= 1.0 - 0.85 * ss(0.05, 0.3, RAVINE_WALL)
     return np.clip(keep, 0.0, 1.0)
 
 

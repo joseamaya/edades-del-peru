@@ -52,7 +52,29 @@ export interface FieldPatch extends HazardArea {
   grows?: EnvironmentEventId;
 }
 
-export type HazardPatch = FloodPatch | DunePatch | StonePatch | FieldPatch;
+/** Dry grass a front of fire crosses with the wind; the band alight burns whoever stands in it. */
+export interface BurnPatch extends HazardArea {
+  kind: 'burn';
+  event: 'grass_fire';
+  wind: { x: number; z: number };
+  /** Health a second in the flames costs. */
+  damage: number;
+}
+
+export type HazardPatch = FloodPatch | DunePatch | StonePatch | FieldPatch | BurnPatch;
+
+/** Depth of the band alight, as a share of the patch's length along the wind. */
+export const BURN_BAND = 0.13;
+
+/** How long ago the fire reached a point, in bands: below 0 not yet, 0..1 alight, above 1 burnt black. Null off the grass. */
+export function burnAt(patch: BurnPatch, mapSize: number, level: number, x: number, z: number): number | null {
+  const u = (x / mapSize - patch.x) / patch.rx;
+  const v = (z / mapSize - patch.z) / patch.rz;
+  if (level <= 0 || Math.hypot(u, v) >= 1) return null;
+  const wind = Math.hypot(patch.wind.x, patch.wind.z) || 1;
+  const along = ((u * patch.wind.x + v * patch.wind.z) / wind + 1) / 2;
+  return (level * (1 + BURN_BAND) - along) / BURN_BAND;
+}
 
 /** Share of a field's yield lost under a full cover of sand. */
 export const SAND_YIELD_LOSS = 0.8;

@@ -1,3 +1,4 @@
+import type { UnitFate } from '../entities/Unit';
 import type { SceneryLabel, SceneryRule } from '../model/defs/sceneryLabels';
 import type { CityBlow, CityDef } from './City';
 import type { CinematicBeat } from './defs/cinematics';
@@ -16,6 +17,8 @@ import {
 import type { GeographicRegion, MapOverrides, TreeVariant } from '../model/defs/profiles';
 import type { PortraitId } from '../model/defs/commanders';
 import type { HazardPatch } from '../model/defs/hazards';
+import type { RigVariant } from '../model/defs/modelAssets';
+import type { EnvironmentEventId } from '../core/environment';
 import type { LandmarkId } from '../model/defs/landmarks';
 import type { TerrainLayout } from '../model/defs/terrainLayout';
 import type { AuthoredHeightField } from '../model/defs/authoredTerrain';
@@ -288,8 +291,20 @@ export interface MissionLayout {
   groves?: readonly MissionGrove[];
   /** Ground the mission's disasters take, drawn as it happens (`HazardLayer`). */
   hazards?: readonly HazardPatch[];
-  /** A lord who is carried on a litter until `litter_down` sets it on the ground (`RoyalLitter`). */
-  litter?: { tag: string; halt: { x: number; z: number } };
+  /**
+   * A lord who is carried on a litter until `litter_down` sets it on the ground (`RoyalLitter`). With an `heir`,
+   * `litter_taken` pulls the lord out of it and seats that character in his place.
+   */
+  litter?: {
+    tag: string;
+    halt: { x: number; z: number };
+    heir?: string;
+    /** Under a canopy with a curtain that `curtain_falls` lets down (the Inca's litter). */
+    canopy?: boolean;
+    bearers?: RigVariant;
+  };
+  /** People of these tags sit down on the ground, knees drawn up, as this named event runs (presentation only). */
+  assembly?: { tags: readonly string[]; event: EnvironmentEventId };
 }
 
 export interface MissionGrove {
@@ -317,6 +332,8 @@ export type ObjectiveKind =
   | 'survive'
   /** Elapsed time since the objective was activated (a beat, not a defence). */
   | 'wait'
+  /** The player's own word, given with a button under the goals (`call`): spring the ambush, take a road. */
+  | 'signal'
   | 'reach'
   | 'hold'
   | 'defend'
@@ -471,8 +488,15 @@ export interface ObjectiveDef {
   /** Further objectives that must all be completed before this one can activate (a gate on several works). */
   requiresAll?: string[];
   time?: number;
-  /** For a `wait`: show its clock in the tracker (the eve of an attack). Other waits are only named. */
-  countdown?: boolean;
+  /** For a `hold`: leaving the ground stops its clock instead of starting it over (a day of battle). */
+  keepsTime?: boolean;
+  /** For a `signal`: what its button says, and one line on what giving it means. */
+  call?: { label: string; hint?: string };
+  /**
+   * For a `wait`: show its clock in the tracker (the eve of an attack). Other waits are only named. `always` keeps it
+   * there beside the goals of the moment: a battle fought against the hour.
+   */
+  countdown?: boolean | 'always';
   /**
    * For a `hold` objective: how many qualifying units must stand inside `radius` before the timer
    * advances. Defaults to 1. Caral's Act IV departure uses three so the fishers already working the
@@ -651,6 +675,8 @@ export type TriggerEffect =
        * attack again. For missions with the enemy AI's attacks off, where nobody else would order it.
        */
       press?: boolean;
+      /** No warning on screen: a column that slips in, people who come in peace. */
+      quiet?: boolean;
     }
   | {
       type: 'reinforce';
@@ -687,6 +713,8 @@ export type TriggerEffect =
        * losses does (Tambotoco's huallas flee their land; Copalimayta goes back to his hamlet).
        */
       rout?: boolean;
+      /** They go no faster than this (metres a second): a litter on its bearers' shoulders. Not with `rout`. */
+      pace?: number;
     }
   /**
    * A one-shot area strike: damage every living unit of `owner` (default 1) inside the radius.
@@ -701,6 +729,8 @@ export type TriggerEffect =
       unitKinds?: UnitKind[];
       /** Only the tagged unit, wherever it stands: a named captain who falls in the fight (Tomay Rima). */
       entityTag?: string;
+      /** Men taken by surprise, not a blast: no flash and no smoke. */
+      quiet?: boolean;
     }
   /**
    * A flood or a dune takes the player's `count` nearest buildings of a kind around `pos` (the chacras by an
@@ -854,6 +884,34 @@ export interface MissionFire {
   until?: string;
 }
 
+/**
+ * Ground where the player's men lie unseen: the enemy neither sees nor strikes whoever stands inside, until one of
+ * his comes within `spot` metres. A man in hiding holds his fire; one sent to attack gives himself away. With a
+ * `tag`, the ground goes with that character (men who march as the escort of a captured litter).
+ */
+export interface MissionCover {
+  pos?: MissionPoint;
+  tag?: string;
+  radius: number;
+  spot: number;
+  /** Open from this goal's completion to the other's. */
+  from: string;
+  until: string;
+}
+
+/**
+ * Ground the player's men watch from the heights: seen through the fog, beyond their own sight, while one of them
+ * stands within `from` metres of it.
+ */
+export interface MissionLookout {
+  pos: MissionPoint;
+  radius: number;
+  from: number;
+  /** Watched from this goal's completion to the other's. */
+  opens: string;
+  closes: string;
+}
+
 export interface MissionUnitTraining {
   unit: UnitKind;
   building: BuildingKind;
@@ -933,6 +991,10 @@ export interface MissionDef {
   layout?: MissionLayout;
   /** Fires that light when their objective completes (Cusco 1536, Vilcabamba). */
   fires?: MissionFire[];
+  covers?: MissionCover[];
+  lookouts?: MissionLookout[];
+  /** Characters no one may kill, by tag: a lord on his litter, a captain history takes prisoner. */
+  fates?: Readonly<Record<string, UnitFate>>;
   /** Scenario-level map profile tweaks (terrain, climate, vegetation, resources). */
   mapOverrides?: MapOverrides;
   /**

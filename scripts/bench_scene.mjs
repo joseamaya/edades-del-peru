@@ -195,7 +195,9 @@ const BUDGETS = {
   // ~5 draws per added rig (no instancing); re-recorded ~7 % over.
   // 320 m map (2026-12, PR #888): the Cotabamba, the ford, the narrow bridge and the Quiuipay quarries draw
   // ~597 calls at the opening (739k tris); re-recorded from 595, as the 256 m caps were before.
-  m6b_guerra_civil: { sceneTriangles: 930_000, sceneDrawCalls: 610, kitTriangles: 2_500, kitDrawCalls: 6 },
+  // 2026-12-27 (software, five acts): the whole army stands at the opening, 64 real fighters with no workers;
+  // measured 744,471 / 815. ~5 draws per added rig (no instancing); calls re-recorded ~7 % over.
+  m6b_guerra_civil: { sceneTriangles: 930_000, sceneDrawCalls: 870, kitTriangles: 2_500, kitDrawCalls: 6 },
   // Independence opening: the Lima camp and Junín. Measured 567,865 / 603 after the PCF shadow pass and the
   // rig silhouette rule (674,476 / 823 with VSM); under both caps, over the 200-call target. The row was a
   // 0/0 placeholder because neither base had dressing. The patriot seat measures 1,532 / 3 (three materials);
@@ -310,7 +312,8 @@ const BUDGETS = {
   // m6_chimu_inca: 603,069 / 441, 60 rigs.
   m6_chimu_inca_battle: { sceneTriangles: 650_000, sceneDrawCalls: 480, kitTriangles: 98_000, kitDrawCalls: 16 },
   // m6b_guerra_civil: 853,544 / 475, 83 rigs.
-  m6b_guerra_civil_battle: { sceneTriangles: 915_000, sceneDrawCalls: 515, kitTriangles: 2_500, kitDrawCalls: 6 },
+  // 2026-12-27 (software, five acts): the opening of the day at Huanacu-pampa; measured 842,442 / 745, ~7 % over.
+  m6b_guerra_civil_battle: { sceneTriangles: 915_000, sceneDrawCalls: 800, kitTriangles: 2_500, kitDrawCalls: 6 },
   // m_lima: 723,093 / 466, 62 rigs.
   m_lima_battle: { sceneTriangles: 775_000, sceneDrawCalls: 505, kitTriangles: 105_000, kitDrawCalls: 24 },
   // m_cusco_1536: 785,594 / 397, 73 rigs.
@@ -405,7 +408,7 @@ const BATTLE_STAGES = {
   // the temple acts; since then it raised no men and the view framed the map corner (0, 0).
   m3_moche_recuay: { triggers: ['t_frontera'], seconds: 20 },
   m6_chimu_inca: { triggers: ['t_valle', 't_ola2'], seconds: 15 },
-  m6b_guerra_civil: { triggers: ['t_quipaipan'], seconds: 15 },
+  m6b_guerra_civil: { triggers: ['t_dia_formado', 't_ola2'], seconds: 15 },
   m_lima: { triggers: ['t_obra'], seconds: 20 },
   m_cusco_1536: { triggers: ['t_sacsay', 't_jinetes'], seconds: 15 },
   m_vilcabamba: { triggers: ['t_columna'], seconds: 15 },
@@ -550,11 +553,6 @@ try {
       g.qualityGovernor.setUserQuality(quality);
       g.qualityGovernor.update = () => {};
       let p = g.playerCenter(0);
-      // The Quipaipan late scene includes the opening garrison (`t_guarnicion`, 0.5 s). The clock is held
-      // by the opening flight or the mission card (`camera.isOpeningFlight() || hud.isMissionCardOpen()`),
-      // so without this the 100 settle updates below never fire it and the scene measures 177 meshes
-      // short (issue 601).
-      if (stage === 'late' && mission === 'm6b_guerra_civil') g.isCinematicActive = () => false;
       if (stage === 'camp') {
         g.setSitePhase('foundation');
         const site = g.resolveMissionPoint({ ref: 'site', dx: 0, dz: 0 });
@@ -598,7 +596,7 @@ try {
                     ? // Act V: the crews at the new acequia, before the city that surrendered.
                       'rendicion'
                     : mission === 'm6b_guerra_civil'
-                      ? // Act IV: the qollqas and the finished camp at Quiuipay stand by the city.
+                      ? // Act V: the victors' quarters at Quiuipay, by the city.
                         'quiuipay'
                       : mission === 'm_cusco_1536'
                         ? // Act III–IV: the qollqas and the finished barricades stand, the roofs burning.

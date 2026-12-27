@@ -395,6 +395,8 @@ const MISSION_RIVAL_CULTURE: Readonly<Record<string, Partial<Record<AndeanCultur
 
 /** Contingents of a mission that fight beside the player's own army, by the tag their wave gives them. */
 const MISSION_TAG_CULTURE: Readonly<Record<string, Readonly<Record<string, AndeanCulture>>>> = {
+  // Arampa Yupanqui leads the men of the Colla-suyu, in the dress the game gives the Collas.
+  m6b_guerra_civil: { arampa_yupanqui: 'collas_lupaca', collas: 'collas_lupaca' },
   m6_chimu_inca: {
     cuismancu: 'yungas',
     chuquimancu: 'yungas',
