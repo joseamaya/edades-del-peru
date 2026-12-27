@@ -67,3 +67,52 @@ test('goals that arrive together are announced as one list, and reading them end
   await page.waitForTimeout(500);
   await expect(plaque, 'what was read is not announced again').not.toHaveClass(/show/);
 });
+
+test('the tracker leads with what there is to do, not with keeping the hero alive', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto('/?mission=m6_chimu_inca&seed=777&fog=0&low=1&intro=0');
+  await startMission(page);
+  const tracker = page.locator('#ed-obj-tracker');
+  await expect(tracker).toContainText('Gana la entrada de Paramonga', { timeout: 30_000 });
+  // A goal to beat a host has no ring on the ground, so nothing else points the tracker at it.
+  await page.evaluate(() => {
+    const { game } = window as unknown as { game: any };
+    game.loop.stop();
+    game.mission.objState.set('a1_entrada', 'completed');
+    game.mission.objState.set('a1_sostener', 'activo');
+    game.hud.refreshObjectives();
+  });
+  await expect(tracker.locator('.line').first()).toContainText('Vuelven por la entrada del valle');
+  await expect(tracker.locator('.others')).toContainText('+1');
+  // Between two attacks the only thing to do is the bonus goal with the ring: it goes ahead of him too.
+  await page.evaluate(() => {
+    const { game } = window as unknown as { game: any };
+    game.mission.objState.set('a1_sostener', 'completed');
+    game.mission.objState.set('a3_rancho', 'activo');
+    game.hud.refreshObjectives();
+  });
+  await expect(tracker.locator('.line').first()).toContainText('Sostén el campamento');
+});
+
+test('the cards of a mixed army keep their text inside', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto('/?mission=m6_chimu_inca&seed=777&fog=0&low=1&intro=0');
+  await startMission(page);
+  const cards = page.locator('.ed-card.cat-sel');
+  // The opening may still clear a selection made too soon.
+  await expect
+    .poll(async () => {
+      await page.evaluate(() => {
+        const { game } = window as unknown as { game: any };
+        const army = [...game.units.values()].filter((u) => u.owner === 0 && u.kind !== 'worker');
+        game.selectUnits(army.map((u) => u.id));
+      });
+      return cards.count();
+    })
+    .toBeGreaterThan(1);
+  const cut = await cards.evaluateAll((els) =>
+    els.filter((el) => el.scrollHeight > el.clientHeight + 1).map((el) => el.textContent),
+  );
+  expect(cut).toEqual([]);
+});

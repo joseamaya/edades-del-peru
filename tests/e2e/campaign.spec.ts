@@ -580,6 +580,8 @@ test('m6 receives the lord of Chimu on his litter and opens the new acequia', as
         const x = p.x + ((i % 6) - 2.5) * 1.5;
         const z = p.z + Math.floor(i / 6) * 1.5;
         u.pos.set(x, g.terrain.getHeight(x, z), z);
+        // Their new post: a leader on the defensive walks back to the old one otherwise.
+        u.setCombatStance(u.combatStance);
       });
     };
     const lockedAtStart = !g.toggleCanalBranch(0);

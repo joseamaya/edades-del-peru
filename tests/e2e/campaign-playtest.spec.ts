@@ -700,7 +700,11 @@ test('plays Los hijos de Tambotoco in four acts: the tambo, Huanacaure, the vall
     bot.move(army(), avancePoint.x, avancePoint.z);
     const avance = runUntil('a3_avance', 90);
     const sortie = foes(points.sauaseray, 40);
-    attackMove(army(), points.huanaypata.x, points.huanaypata.z);
+    // Manco must live: a real player keeps him behind the line.
+    const manco = tagged('manco_capac');
+    const line = army().filter((id) => !manco.includes(id));
+    attackMove(line, points.huanaypata.x, points.huanaypata.z);
+    bot.move(manco, points.huanaypata.x - 6, points.huanaypata.z + 8);
     const resiste = runUntil('a3_resiste', 300);
     if (resiste !== 'completed')
       return { failedAt: 'a3_resiste', sortie, armyAfterHuallas, army: army().length, ended: bot.ended() };

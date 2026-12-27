@@ -281,6 +281,11 @@ export const m6ChimuInca: MissionDef = {
       { kind: UnitKind.INCA_SLINGER, dx: 3, dz: -10, count: 12 },
       { kind: UnitKind.WORKER, dx: -8, dz: 4, count: 2 },
     ],
+    // The opening flight crosses the valley to be won: without this it flew over black fog.
+    explored: [
+      { pos: at(CHIMU_PARAMONGA), radius: 34 },
+      { pos: at(CHIMU_PARAMONGA, -4, 22), radius: 30 },
+    ],
   },
   mark: [
     { tag: 'chan_chan', kind: BuildingKind.CENTER, owner: 1 },
@@ -1054,7 +1059,7 @@ export const m6ChimuInca: MissionDef = {
       effects: [
         line(TUPAC, 'Que se saquen acequias y se siembre la tierra que hoy es arena.'),
         objective('a5_acequia', 'activate'),
-        { type: 'camera', pos: at(CHIMU_GATE), zoom: 42, seconds: 2.5 },
+        { type: 'camera', pos: at(CHIMU_GATE), reveal: 26, zoom: 42, seconds: 2.5 },
       ],
     },
     {
@@ -1068,7 +1073,7 @@ export const m6ChimuInca: MissionDef = {
           'Crónica',
           'El agua entra en las tierras nuevas. En Paramonga, donde empezó la guerra, se levanta la fortaleza.',
         ),
-        { type: 'camera', pos: at(CHIMU_DRY_LAND), zoom: 44, seconds: 3 },
+        { type: 'camera', pos: at(CHIMU_DRY_LAND), reveal: 26, zoom: 44, seconds: 3 },
       ],
     },
   ],
