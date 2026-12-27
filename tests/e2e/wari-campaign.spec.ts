@@ -168,6 +168,8 @@ test('m4 runs the acts, the bonds of its centres and the southern enclave withou
     const silverGained = g.players[0].resources.silver - silverBefore;
     const tunics = m.city.stockOf('tunicas') as number;
     complete('a3_vinculos');
+    // The store is shared at once: this run crosses act IV in seconds, and an open choice would lapse in its hold.
+    complete('a3_repartir');
 
     // The network is kept through the drought: a minute with both bonds and the city's mood high enough.
     const hold = (id: string, bonds: [string, number][]) => {

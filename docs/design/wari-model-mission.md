@@ -100,7 +100,7 @@ yield, dries the canal and with it Conchopata's houses, and doubles the cooling 
 andenes, the quipus and the irrigation tech are the answers. The dialogue says the Quelccaya evidence is
 palaeoclimatic and older than Wari's height.
 
-**Who eats** (100 s, optional, never a defeat): three workers at the capital's seat open the store to the centres
+**Who eats** (150 game seconds, 100 real ones; optional, never a defeat; it may still be open as Act IV starts): three workers at the capital's seat open the store to the centres
 (`a3_repartir`: 160 food, +18 bond, two houses leave), or three in Conchopata keep it for home (`a3_guardar`: +15
 wellbeing, −18 bond). Undecided, bonds lose 9 and one house leaves. Caravans waiting with nothing to load are drawn
 without their bales (`Unit.unladen`).
