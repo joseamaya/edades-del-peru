@@ -228,3 +228,16 @@ test('the tracker leads with a main goal, never with a bonus one', async ({ page
   expect(lead.row).not.toContain(lead.bonus);
   expect(errors).toEqual([]);
 });
+
+test('the line that closes the story is read before the farewell', async ({ page }) => {
+  const errors = await boot(page, '&fog=0');
+  await page.evaluate(() => {
+    const g = (window as unknown as { game: any }).game;
+    g.hud.showDialogue('Voz de los Andes', 'La que cierra la historia.', 3);
+    g.missionEnd(true);
+  });
+  await expect(page.locator('#ed-dialogue')).toContainText('La que cierra la historia.');
+  await expect(page.locator('.ed-farewell')).toHaveCount(0);
+  await expect(page.locator('.ed-farewell')).toBeVisible({ timeout: 15_000 });
+  expect(errors).toEqual([]);
+});

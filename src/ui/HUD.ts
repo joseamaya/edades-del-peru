@@ -2265,8 +2265,7 @@ export class HUD {
   /** Go over what the player raised, at the reader's pace whatever speed the match runs at, then `done`. */
   playFarewell(shots: readonly FarewellShot[], done: () => void): void {
     // The line that closes the story is read before the camera leaves.
-    if (this.dialogue.current) {
-      this.dialogue.keepLast();
+    if (this.dialogue.keepClosing()) {
       this.renderDialogue();
       this.afterDialogue = () => this.playFarewell(shots, done);
       return;

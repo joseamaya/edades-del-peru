@@ -56,11 +56,13 @@ describe('what cannot wait', () => {
     expect(queue.update(4.9)).toBe(false);
   });
 
-  it('keeps only the last line when the match ends', () => {
+  it('keeps only the line spoken as the match ends', () => {
     const queue = new DialogueQueue();
     queue.push(line('vieja'));
+    queue.update(1);
+    expect(queue.keepClosing()).toBe(false);
     queue.push(line('la que cierra la historia'));
-    queue.keepLast();
+    expect(queue.keepClosing()).toBe(true);
     expect(queue.current?.text).toBe('la que cierra la historia');
     expect(queue.waiting).toBe(0);
   });

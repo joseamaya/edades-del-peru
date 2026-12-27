@@ -55,11 +55,12 @@ export class DialogueQueue {
     this.start();
   }
 
-  /** The match is over: only its last line is still worth reading. */
-  keepLast(): void {
-    if (this.lines.length < 2) return;
+  /** The match is over: keep only the line spoken as it ended. False when it ended without a word. */
+  keepClosing(): boolean {
+    if (!this.fresh || !this.lines.length) return false;
     this.lines.splice(0, this.lines.length - 1);
     this.start();
+    return true;
   }
 
   /** A new act opens: what was said before this moment belongs to the act that ended. */

@@ -38,7 +38,7 @@ const DIRS = [
 ];
 
 /** Chebyshev cell distance to an obstacle goal accepted as "arrived" (see pathfind). */
-const GOAL_PROXIMITY = 2;
+export const GOAL_PROXIMITY = 2;
 
 /** Stand-point cells tried when the direct A* endpoint is outside harvest range. */
 const MAX_APPROACH_ATTEMPTS = 8;
