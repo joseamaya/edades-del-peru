@@ -484,18 +484,16 @@ re-encoded as Vorbis 112 kbps, 44.1 kHz stereo. Licence: <https://creativecommon
 
 ### Lima 1821 intro and epilogue images (in-engine recreations)
 
-- **Location**: `public/media/lima-1821/intro-{plaza,callao,epilogo,lurin,sitio}.webp` (960×540, WebP q58, 15–60 KB each, world labels
-  hidden). The cards were 640×360 WebP q28 until #680: the chapter card already names the place, and the half-size
-  cards read soft next to the rest of the set (+0.47 MB of `dist/`, ADR 0009).
-- **Source**: captured from the game itself by `scripts/capture_independencia_arc.mjs` on the 1821 Lima
-  coast transect: the capital seen from the patriot camp (Act I), the Plaza Mayor, the siege battery going up
-  before the Callao (`sitio_obras`, Act III), the finished battery (`sitio`, Act IV; recaptured 2026-12-07 when
-  the mission gained its four acts) and a low epilogue. The battery's placement and plan are an inferred
-  reconstruction. Rendered without the HUD at 1600×900 and resized with `sharp`. Regenerate with
-  `node scripts/capture_independencia_arc.mjs --mission=m_lima_1821 [--only=ID]` after art changes.
+- **Location**: `public/media/lima-1821/intro-{plaza,callao,epilogo,sitio}.webp` (960×540, WebP, 30–80 KB each, world
+  labels hidden).
+- **Source**: captured from the game itself by `scripts/capture_cinema.mjs` on the mission's own 320 m valley, with
+  staged troops: the infantry formed in the Plaza Mayor (Act II), the rush at the shut gate of the Real Felipe
+  (Act III), the two armies in sight of each other at the Mendoza farm (Act IV) and La Mar's garrison marching out
+  between the besiegers' lines (epilogue). Recaptured 2026-12-28 with the five-act rebuild. Regenerate with
+  `node scripts/capture_cinema.mjs --mission=m_lima_1821 [--only=ID]` after art changes.
 - **Runtime**: the briefing uses `intro-plaza`; the intro beats are cinema stills (`cine-*`, below); the
-  Act II/III cards use `intro-plaza` and `intro-callao`; the epilogue uses `intro-epilogo`.
-- **Content**: project-owned game renders (the reused `lima_site` colonial kit at the `ciudad` phase and the
+  Act II, III and IV cards use `intro-plaza`, `intro-callao` and `intro-sitio`; the epilogue uses `intro-epilogo`.
+- **Content**: project-owned game renders (the colonial kit's Lima, the shared Real Felipe and the
   procedural camp/wildlife). They are recreations of the game's own scenes: never historical photographs,
   and not Blender renders (so not in `src/art/manifest.json`).
 - **Review**: no human art-review gate applies to in-engine captures; the reused colonial plaza GLB keeps

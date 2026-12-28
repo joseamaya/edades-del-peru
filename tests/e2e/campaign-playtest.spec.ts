@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { tambotocoBot } from '../tambotoco-bot';
 import { yahuarBot } from '../yahuar-bot';
+import { limaBot } from '../lima-1821-bot';
 import type { HeritageBuildingId } from '../../src/model/defs/heritage';
 import { installHeritageClick, type HeritageClickWindow } from './heritage';
 import { installCampaignBot, type CampaignBotWindow } from './campaignBot';
@@ -3344,7 +3345,7 @@ test('plays La Junta del Cusco in four acts: the expeditions, La Apacheta, the L
   expect(errors).toEqual([]);
 });
 
-test('plays El cerco de Lima in four acts: the roads, the proclamation, the siege battery, Canterac', async ({
+test('plays El cerco de Lima in five acts through the HUD: the roads, the proclamation, the gate, Canterac, the Callao', async ({
   page,
 }) => {
   test.setTimeout(300_000);
@@ -3352,6 +3353,8 @@ test('plays El cerco de Lima in four acts: the roads, the proclamation, the sieg
   page.on('pageerror', (e) => errors.push(e.message));
   await installCampaignBot(page);
   await installHeritageClick(page);
+  // Both answers are played headless in lima-1821-played.test.ts with this same player.
+  await page.addInitScript({ content: `window.__limaBot = ${limaBot.toString()};` });
   await page.goto('/?mission=m_lima_1821&seed=777&fog=0&low=1&noloop=1&intro=0');
   await page.waitForFunction(() => (window as unknown as { game?: any }).game?.mission !== undefined, null, {
     timeout: 30_000,
@@ -3362,180 +3365,42 @@ test('plays El cerco de Lima in four acts: the roads, the proclamation, the sieg
 
   const out = await page.evaluate(() => {
     const g = (window as unknown as { game: any }).game;
-    const bot = (window as unknown as CampaignBotWindow).__campaignBot;
+    const run = (window as unknown as CampaignBotWindow).__campaignBot;
     g.loop.stop();
     if (g.getPaused()) g.togglePause();
-    const m = g.mission;
-    const center = [...g.buildings.values()].find((b: any) => b.owner === 0 && b.kind === 'center') as any;
-    const sanMartin = [...g.units.values()].find((u: any) => u.owner === 0 && u.tag === 'san_martin') as any;
-    const workers = [...g.units.values()].filter((u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead) as any[];
-    const montoneras = [...g.units.values()].filter(
-      (u: any) => u.owner === 0 && u.kind === 'patriota_montonera' && !u.dead,
-    ) as any[];
-    if (!center || !sanMartin || workers.length < 3 || montoneras.length < 3)
-      return { setup: false, workers: workers.length, montoneras: montoneras.length };
-    const ids = (list: any[]) => list.filter((u) => u && !u.dead).map((u) => u.id);
-    const res = () => g.players[0].resources;
-    // San Martín must survive: a real player keeps the Protector behind the camp, out of the fighting.
-    const army = () =>
-      [...g.units.values()]
-        .filter((u: any) => u.owner === 0 && !u.dead && u.kind !== 'worker' && u.kind !== 'scout' && u !== sanMartin)
-        .map((u: any) => u.id);
-    const point = (id: string) =>
-      g.resolveMissionPoint(m.def.objectives.find((o: any) => o.id === id).pos) as { x: number; z: number };
-    const attackMove = (unitIds: number[], target: { x: number; z: number }) => {
-      if (unitIds.length)
-        g.executeCommand({ kind: 'order', unitIds, order: { kind: 'attack_move', target }, clear: true }, false);
+    const pressed: string[] = [];
+    const press = (id: string) => {
+      const button = document.querySelector<HTMLElement>(`#ed-signals [data-signal="${id}"]`);
+      if (!button) return;
+      pressed.push(id);
+      button.click();
     };
-    const marks: Record<string, number> = {};
-    const runUntil = (objectiveId: string, cap: number, each?: () => void, step = 2) => {
-      let waited = 0;
-      while (bot.state(objectiveId) !== 'completed' && waited < cap && !bot.ended()) {
-        each?.();
-        bot.run(step);
-        waited += step;
-      }
-      marks[objectiveId] = Math.round(bot.time());
-      return bot.state(objectiveId);
-    };
-    const mine = (resource: string, near: { x: number; z: number }, crew = workers) => {
-      for (const u of crew) {
-        if (!bot.free(u, resource)) continue;
-        const node = ([...g.resourceNodes.values()] as any[])
-          .filter((n) => !n.dead && !n.depleted && n.resource === resource)
-          .sort(
-            (a, b) => Math.hypot(a.pos.x - near.x, a.pos.z - near.z) - Math.hypot(b.pos.x - near.x, b.pos.z - near.z),
-          )[0];
-        if (node)
-          g.executeCommand(
-            { kind: 'order', unitIds: [u.id], order: { kind: 'gather', entityId: node.id }, clear: true },
-            false,
-          );
-      }
-    };
-    const stockUp = (resource: string, amount: number, cap: number, near: { x: number; z: number }) => {
-      let wait = 0;
-      while (res()[resource] < amount && wait < cap && !bot.ended()) {
-        mine(resource, near);
-        bot.run(3);
-        wait += 3;
-      }
-      return { wait, have: Math.round(res()[resource]) };
-    };
-    const phases: Record<string, string> = { start: g.sitePhase };
-    const camp = { x: center.pos.x, z: center.pos.z };
-    bot.move([sanMartin.id], camp.x, camp.z - 14);
-
-    // Act I: the montoneras cut the Lurín road while the workers gather the capital's provisions; then the
-    // Expedition marches into Lima.
-    const lurin = point('a1_cortar');
-    bot.move(ids(montoneras), lurin.x, lurin.z);
-    const cortar = runUntil('a1_cortar', 240, () => mine('food', camp), 3);
-    const plaza = point('a1_lima');
-    const lima = runUntil(
-      'a1_lima',
-      180,
-      () => {
-        attackMove(army(), plaza);
-        mine('food', camp);
-      },
-      4,
-    );
-
-    // Act II: the food goes to the Plaza Mayor, then a soldier proclaims at the plaza card.
-    const viveresBefore = bot.state('a2_plaza');
-    const foodII = stockUp('food', 430, 420, camp);
-    bot.move(ids(workers), plaza.x, plaza.z);
-    let loadsII = 0;
-    const viveres = runUntil('a2_viveres', 180, () => {
-      if (bot.deliver('lima_plaza')) loadsII++;
-    });
-    let plazaClicks = 0;
-    const proclama = runUntil('a2_plaza', 90, () => {
-      (window as unknown as HeritageClickWindow).__heritageClick('lima_plaza', 'Visitar');
-      plazaClicks++;
-    });
-
-    // Act III: the stone goes to the works before the Callao under the army's guard; the crew raises the
-    // battery while La Mar's garrison sallies.
-    phases.sitio_obras = g.sitePhase;
-    const rear = point('a3_piedra');
-    const hold = point('a4_sitio');
-    attackMove(army(), hold);
-    const stoneIII = stockUp('stone', 300, 480, camp);
-    const foodIII = stockUp('food', 70, 240, camp);
-    bot.move(ids(workers), rear.x, rear.z);
-    attackMove(army(), hold);
-    let loadsIII = 0;
-    const piedra = runUntil('a3_piedra', 180, () => {
-      if (bot.deliver('lima_bateria_callao')) loadsIII++;
-    });
-    const bateria = runUntil(
-      'a3_bateria',
-      120,
-      () => {
-        bot.move(ids(workers), rear.x, rear.z);
-        attackMove(army(), hold);
-      },
-      3,
-    );
-    phases.sitio = g.sitePhase;
-    bot.move(ids(workers), camp.x, camp.z);
-
-    // Act IV: the line holds behind the battery while Canterac's column tries to pass.
-    const sitio = runUntil('a4_sitio', 300, () => attackMove(army(), hold), 4);
-    bot.run(3);
+    const proclaim = () => (window as unknown as HeritageClickWindow).__heritageClick('lima_plaza', 'Visitar');
+    const player = (window as any).__limaBot(g, { risk: true, harass: true }, press, proclaim);
+    const phases = new Set<string>();
+    for (let t = 0; t < 1500 && !run.ended(); t += 2) {
+      player.think();
+      run.run(2);
+      phases.add(g.sitePhase);
+    }
     return {
-      setup: true,
-      cortar,
-      lima,
-      viveresBefore,
-      foodII,
-      viveres,
-      loadsII,
-      proclama,
-      plazaClicks,
-      stoneIII,
-      foodIII,
-      piedra,
-      loadsIII,
-      bateria,
-      sitio,
-      phases,
-      marks,
-      sanMartinAlive: !sanMartin.dead,
-      minutes: Math.round(bot.time() / 6) / 10,
+      won: run.won(),
+      minutes: Math.round(run.time() / 6) / 10,
+      pressed,
+      phases: [...phases],
       mapSize: g.settings.mapSize,
-      site: g.siteDef?.id,
-      objectives: Object.fromEntries(m.def.objectives.map((o: any) => [o.id, m.getObjectiveState(o.id)])),
-      won: m.won as boolean | null,
-      royalistLost: g.players[1].totalLost as number,
-      royalistKilledByPlayer: g.players[0].kills as number,
+      states: Object.fromEntries(g.mission.def.objectives.map((o: any) => [o.id, player.state(o.id)])),
     };
   });
   const why = JSON.stringify(out);
-  test.info().annotations.push({ type: 'lima-1821-bot', description: why });
-  expect(out.setup, why).toBe(true);
-  expect(out.cortar, why).toBe('completed');
-  expect(out.lima, why).toBe('completed');
-  expect(out.viveresBefore, 'the proclamation waits for the provisions').toBe('pendiente');
-  expect(out.viveres, why).toBe('completed');
-  expect(out.proclama, why).toBe('completed');
-  expect(out.phases?.start, 'the 1821 city stands from the opening').toBe('ciudad');
-  expect(out.phases?.sitio_obras, 'the siege works start with Act III').toBe('sitio_obras');
-  expect(out.piedra, why).toBe('completed');
-  expect(out.bateria, why).toBe('completed');
-  expect(out.phases?.sitio, 'the battery stands after the work turn').toBe('sitio');
-  expect(out.sitio, why).toBe('completed');
-  expect(out.sanMartinAlive, why).toBe(true);
-  expect(out.objectives?.a2_san_martin, why).toBe('completed');
-  // Pacing lock, like the other four-act missions; the brisk walk brought the bot from 9.x to 8.8.
-  expect(out.minutes, why).toBeGreaterThanOrEqual(8);
-  expect(out.minutes, why).toBeLessThanOrEqual(20);
-  expect(out.mapSize, 'the model mission runs on 256 m').toBe(256);
-  expect(out.site).toBe('lima_site');
   expect(out.won, why).toBe(true);
-  expect(out.royalistLost).toBeGreaterThanOrEqual(out.royalistKilledByPlayer ?? 0);
+  expect(out.pressed, why).toEqual(['a3_arriesgar', 'a4_hostigar']);
+  expect(out.phases, why).toEqual(['ciudad', 'sitio_obras', 'sitio']);
+  expect(out.states.a5_desertores, why).toBe('completed');
+  expect(out.mapSize, 'the siege runs on its own 320 m valley').toBe(320);
+  // Pacing lock: the player here never hesitates.
+  expect(out.minutes, why).toBeGreaterThanOrEqual(12);
+  expect(out.minutes, why).toBeLessThanOrEqual(22);
   expect(errors).toEqual([]);
 });
 

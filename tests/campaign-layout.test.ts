@@ -64,7 +64,7 @@ describe('campaign authored geography', () => {
     expect(byId('m_vilcabamba').layout?.site?.id).toBe('vilcabamba_site');
     expect(byId('m9_guerra_pacifico').layout?.site?.id).toBe('arica_site');
     expect(byId('m6b_guerra_civil').layout?.site?.id).toBe('quipaipan_site');
-    expect(byId('m_lima_1821').layout?.site?.id).toBe('lima_site');
+    expect(byId('m_lima_1821').layout?.site?.id).toBe('lima_1821_site');
     expect(byId('m_real_felipe').layout?.site?.id).toBe('real_felipe_site');
     expect(byId('m_tarapaca').layout?.site?.id).toBe('tarapaca_site');
     expect(byId('m_miraflores').layout?.site?.id).toBe('miraflores_site');

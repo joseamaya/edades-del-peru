@@ -27,7 +27,14 @@ import {
   vilcabambaRefugeBlockers,
   wariCityBlockers,
 } from '../src/model/defs/wariChancaCity';
-import { CUSCO_COLONIAL, LIMA_COLONIAL, colonialHouseBlockers } from '../src/model/defs/colonialLayout';
+import { LIMA_1821_CITY } from '../src/model/defs/lima1821Valley';
+import { lima1821WorksBlockers } from '../src/model/defs/lima1821Works';
+import {
+  CUSCO_COLONIAL,
+  LIMA_1821_COLONIAL,
+  LIMA_COLONIAL,
+  colonialHouseBlockers,
+} from '../src/model/defs/colonialLayout';
 import { CUSCO_CITY_BLOCKERS, CUSCO_CITY_PLAZA, CUSCO_KIT_FOOTPRINTS } from '../src/model/defs/cuscoCity';
 import {
   MIRAFLORES_CITY_ANCHOR,
@@ -91,6 +98,7 @@ export type SkirtSiteId =
   | 'quipaipan_site'
   | 'cusco_junta_site'
   | 'lima_site'
+  | 'lima_1821_site'
   | 'miraflores_site'
   | 'tarapaca_site';
 
@@ -111,6 +119,8 @@ export interface SitePlan {
   cityBlockers?: readonly { x: number; z: number; w: number; d: number }[];
   /** Keep the enemy columns' spawn points clear (a host forms there in battle order). */
   clearWaveSpawns?: boolean;
+  /** Ground no mission claims but the city leaves open (the far bank of a river, the roads out). */
+  keepFree?: readonly SkirtRect[];
   /** Phase the whole fabric stands in; omitted, it stands from the opening. */
   since?: string;
   /** Manzanas of the first `early` placements that stand from the opening (a founding traza). */
@@ -148,6 +158,29 @@ export const PLANS: readonly SitePlan[] = [
     // founding, the rest arrives with the `ciudad` phase.
     since: 'ciudad',
     early: 2,
+    // The founding stands on the south bank: the north one and the roads to the sea and to Lurín stay open.
+    keepFree: [
+      { x: 80, z: 52, w: 36, d: 36 },
+      { x: 52, z: 120, w: 36, d: 36 },
+      { x: 68, z: 100, w: 19, d: 46 },
+      ...segmentRects({ x: 80, z: 52 }, { x: 90, z: 150 }, 5.5),
+      ...segmentRects({ x: 90, z: 150 }, { x: 52, z: 120 }, 5.5),
+      ...segmentRects({ x: 90, z: 150 }, { x: 154, z: 206 }, 5.5),
+      ...segmentRects({ x: 90, z: 150 }, { x: 96, z: 96 }, 5.5),
+    ],
+  },
+  {
+    // El cerco de Lima: the built city on its own valley, clear of the fort and of the battery.
+    id: 'lima_1821_site',
+    kit: 'colonial',
+    anchor: LIMA_1821_CITY,
+    baseBlockers: [
+      ...colonialCityBlockers(LIMA_1821_CITY, 'ciudad'),
+      ...colonialHouseBlockers(LIMA_1821_COLONIAL, 'ciudad'),
+      ...lima1821WorksBlockers(),
+    ],
+    cityBlockers: colonialCityBlockers(LIMA_1821_CITY, 'ciudad'),
+    target: 5,
   },
   {
     // Cusco en llamas: the same city, its fabric clear of Manco's qollqas and the siege barricades.
@@ -477,7 +510,7 @@ export function reliefOf(field: AuthoredHeightField, rect: Rect): number {
 
 /** The fabric of one site: every manzana the plan accepts, in the order the plan placed it. */
 export function skirtFor(plan: SitePlan): SkirtData {
-  const keepouts = missionKeepouts(plan.id, plan.clearWaveSpawns);
+  const keepouts = [...missionKeepouts(plan.id, plan.clearWaveSpawns), ...(plan.keepFree ?? [])];
   const fields = missionFields(plan.id);
   const mapSize = siteMapSize(plan.id);
   const taken: Rect[] = [];

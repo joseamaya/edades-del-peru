@@ -1,7 +1,7 @@
 # Lima 1821 — model mission
 
 **Mission:** `m_lima_1821` · **Campaign:** La Independencia · **Period:** Independence (1821) ·
-**Status:** implemented and art-accepted (site view approved 2026-11-23); pending the human playtest.
+**Status:** rebuilt in five acts (2026-12-28); pending the human playtest.
 
 ## Historical problem
 
@@ -13,41 +13,35 @@ Sources and certainty: [`docs/historia/campanas/lima_1821.md`](../historia/campa
 
 ## Acts
 
-Four acts, like the Caral model: each opens on a plaque that does not stop play (model-mission-pattern §11), its objectives stay
-hidden until the act opens, and the works the player raises are site phases of `lima_site`
-(`src/model/defs/lima1821Works.ts`).
+Five acts, rebuilt in December 2026 as a siege of hunger and containment (the earlier version asked the player to
+carry food and stone, which no source supports). Each act opens on a plaque; only Act IV stops play.
 
-| Act                              | Card                 | Objectives                                                                                                                                    | Site phase              |
-| -------------------------------- | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- |
-| I · Los caminos de Lima          | `intro-lurin` (14 s) | Three montoneras hold the Lurín road 45 s; the Expedition enters Lima                                                                         | `ciudad`                |
-| II · La proclamación             | `intro-plaza`        | Carry 400 food to the Plaza Mayor (the capital is short of food after the cerco); proclaim at the plaza card                                  | `ciudad`                |
-| III · El primer sitio del Callao | `intro-sitio`        | Carry 300 stone to the works before the Callao; hold workers 35 s (a work turn that eats 1.5 food/s) while La Mar's garrison sallies          | `sitio_obras` → `sitio` |
-| IV · Canterac                    | `intro-callao`       | Hold the siege line behind the battery 150 s with at least six units while Canterac's column (24 men, in line, firing by ranks) tries to pass | `sitio`                 |
+| Act                              | Card           | Objectives                                                                                                                             | Site phase    |
+| -------------------------------- | -------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| I · Lima sin pan                 | (cinema)       | `starve`: take the pack trains of three roads until Lima's stores run out                                                              | `ciudad`      |
+| II · Las llaves de Lima          | `intro-plaza`  | Montoneras a league away (Montemira's test); the wheat of Chorrillos (optional); proclaim at the plaza card                            | `ciudad`      |
+| III · El golpe de mano           | `intro-callao` | Rush of 14 August: prisoners outside the fort, the drawbridge goes up; **decision**: fall back or go on to the gate under the guns     | `ciudad`      |
+| IV · «Mis medidas están tomadas» | `intro-sitio`  | Cover Lima at Mendoza, El Pino and Mirones, each with a deadline; **decision**: hold back or harass; Canterac enters the Callao anyway | `sitio_obras` |
+| V · Hambre en el Callao          | (no still)     | `starve`: cut the foraging parties; `sway`: call Canterac's soldiers to desert (optional); form for La Mar's capitulation              | `sitio`       |
 
-- The mechanics teach that the city is taken by supply and legitimacy, not by assault; the act cards state
-  that Lima was evacuated, not conquered, and that San Martín did not give Canterac a pitched battle.
-- San Martín is protected from the opening. Victory ends with La Mar's capitulation; the epilogue states that
-  the war continues in the sierra.
-- The siege battery is a Cusco-kit works stage (`pirca_works`) in `sitio_obras`, then the Republican kit's
-  gun platform between two Independence-kit earthworks in `sitio`, with presentation-only crews of patriot
-  soldiers (diggers, then the gunners' watch). Its heritage proxy, `lima_bateria_callao`, is pickable from
-  `sitio_obras` on.
-- `lima_site` is shared with the founding of Lima (`m_lima`), whose plan ends at `ciudad`: the 1821 phases
-  and their blockers never stand there, and the siege works only load for this mission.
-- Canterac's relief column forms from the east of the capital: the quebrada it came down is not verified, and
-  the approach keeps it clear of the patriot camp until it meets the siege line.
+- **Stores** (`ObjectiveDef.siege`): seconds of food left, shown as «Víveres para m:ss». A pack train that arrives adds
+  to them; one whose escort is beaten is taken by whoever stands beside it, and is food for the army. Lima's
+  convoys never run out: the city does not fall to a player who does nothing.
+- **Deserters** (`ObjectiveDef.sway`): one man at a time leaves the column while enough montoneras ride near it.
+- Canterac's army (`bystanders`) marches, strikes no one and cannot be struck: the two armies never fought.
+- The fort never falls to assault. San Martín's refusal to attack is shown with both contemporary opinions and the
+  game takes no side.
+- What is documented, interpreted and invented, element by element, is in the dossier's certainty table.
 
 ## Map and site
 
-- 256 m coast transect, painted ground every 2 m, worker crossing ≈2:22 (`unitSpeedScale: 0.75`).
-- Reuses `lima_site` (colonial city) with `phase: 'ciudad'`: Lima is a living capital in 1821, not the
-  traced plaza of 1535. The cathedral, Plaza Mayor, cabildo, portales and balconied houses are the colonial
-  Blender kit (`src/model/defs/colonialCity.ts`), shared with `m_lima`, `m_miraflores`, `m_junta_cusco` and
-  `m7_tupac_amaru`.
-- Player camp south-west of the city, Callao on the coast, Lurín and Carabayllo on the supply roads.
-- No new GLB. The site is a documented reuse; the mission has its own in-engine captures
-  (`scripts/capture_independencia_arc.mjs`) for the Lurín road, the Plaza Mayor and the Callao coast,
-  documented in `PROVENANCE.md`.
+- 320 m coast transect of its own (`src/model/defs/lima1821Valley.ts`, relief `lima1821` in
+  `scripts/build_geographic_heightmaps.py`), from the Callao to the Cieneguilla road and from Carabayllo to Lurín;
+  `unitSpeedScale: 0.75`. The Rímac is crossed at three fords.
+- `lima_1821_site`: the colonial kit's Lima (`phase: 'ciudad'`), the shared Real Felipe with its gate shut, the houses
+  of the Callao, and the battery on the royal road (`src/model/defs/lima1821Works.ts`), raised by presentation-only
+  crews: the line of 11 September is documented, its exact place is inferred. `lima_site` is now the founding's alone.
+- No new GLB.
 
 ## Economy and cast
 
@@ -59,34 +53,21 @@ hidden until the act opens, and the works the player raises are site phases of `
   the portrait is the existing stylized abstraction.
 
 - Callao is a **besieged fortress**: `enemy.economy: false` and `start.enemyOpeningUnits: false` keep its
-  centre and houses but stop the peasant economy, sawmill and mill. Its pressure is the authored relief
-  column from Carabayllo and the capitulation clock; `enemy.attacks: false` keeps the fortress from marching
+  centre and houses but stop the peasant economy, sawmill and mill. Its pressure is the authored columns; `enemy.attacks: false` keeps the fortress from marching
   out on its own.
 
 ## Opening and closing
 
-- Cinema intro (`introStyle: 'cinema'`, see `src/ui/CinemaIntro.ts`): Lima on the Rímac (`cine-lima`,
-  push-in); a campaign map painted from this terrain with the montoneras' cut at Lurín, the march on Lima, the
-  siege of the Callao (dashed) and the royalist relief from Carabayllo, all from the mission's own
-  `LIMA_1821_*` constants; the montoneras astride the road to Lima (`cine-lurin`, pan). The proclamation is
-  stated as the aim, not as done. Stills: `node scripts/capture_cinema.mjs --mission=m_lima_1821
-[--only=cine-lurin]` (shots in `scripts/cinema-shots/independencia.mjs`).
-- Briefing art: `media/lima-1821/intro-plaza.webp`; chapter cards use `intro-lurin`, `intro-plaza`,
-  `intro-sitio` and `intro-callao` (the last two at their site phase, via `phase` in
-  `scripts/capture_independencia_arc.mjs`); epilogue uses `intro-epilogo`.
+- Cinema intro (`introStyle: 'cinema'`): Lima on the Rímac (`cine-lima`); a campaign map painted from this terrain with
+  the three roads that feed the capital; the montoneras on a pack train (`cine-lurin`). Every still, act cards and
+  epilogue included, comes from `node scripts/capture_cinema.mjs --mission=m_lima_1821`
+  (`scripts/cinema-shots/independencia.mjs`).
 - The epilogue explains the "independencia concedida / conseguida" debate without resolving it.
 
 ## Tests and evidence
 
-- Data: `tests/campaign.test.ts`, `tests/campaigns.test.ts`, scale/layout/profile guards.
-- Completable: `tests/e2e/campaign-completable.spec.ts` (generic objective driver).
-- Real commands: `tests/e2e/lima-1821.spec.ts` moves the montoneras to the Lurín road and checks that the
-  first objective advances without direct objective calls.
-- Layout: `tests/e2e/hud-layout.spec.ts` and `campaign.spec.ts` cover the briefing and act cards.
-- Unit: `tests/lima-1821.test.ts` (the four acts, the deliveries and the work turn, the phases, the hidden
-  objectives, the guarded work turn, Canterac's column against the siege line, the tutorial).
-- Real-command full path: the four-act bot in `tests/e2e/campaign-playtest.spec.ts` gathers and carries the
-  food and the stone, raises the battery and holds the line, with the 9–20 minute pacing lock (≈9.3 min on
-  2026-12-07). It left the generic `release-playtest.spec.ts`, which cannot hand materials over.
-- Bench: the opening row and the battle row (`t_acto4`) are in `yarn bench:check`.
+- `tests/lima-1821.test.ts`: the five acts, no assault goal, the two decisions, the bystander armies, the tutorial.
+- `tests/lima-1821-played.test.ts`: the shared bot (`tests/lima-1821-bot.ts`) wins with both pairs of answers in 12–22
+  minutes; Lima does not starve alone; a train is taken or fed; Lima is lost if nobody covers it; every goal is on foot.
+- `tests/e2e/campaign-playtest.spec.ts` plays it through the HUD; `tests/e2e/lima-1821.spec.ts` takes one train.
 - Open: human no-cheat playtest.

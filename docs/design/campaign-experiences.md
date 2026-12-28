@@ -103,7 +103,7 @@ documented by palaeoclimate, never the single cause of the end.
 | m6 Chimú–Inca          | A war up four valleys                    | Win each valley, hold, then counterattack         | Free the captives vs keep allies   | Minchancaman surrenders on his litter  |
 | m6b Guerra Civil Inca  | Dynastic war and division                | Hold Quipaipan, capture Huáscar                   | Advance vs consolidate             | Atahualpa wins; the empire is weakened |
 | m7 Túpac Amaru         | Rebellion, the failed siege and memory   | Provision, win at Sangarará, dig in, withdraw     | Hold vs. withdraw                  | Defeat, execution and legacy           |
-| m_lima_1821           | Pressure and legitimacy in 1821          | Cut the roads, proclaim independence, hold Callao | Siege vs. assault                  | Independence proclaimed; war continues |
+| m_lima_1821           | Pressure and legitimacy in 1821          | Starve Lima, proclaim, cover it from Canterac, starve the Callao | Risk vs. restraint                  | Independence proclaimed; war continues |
 | m_cusco_1536          | The 1536 siege and the farming calendar  | Take Sacsayhuamán, hold the siege, withdraw | Assault vs. endure                 | City not taken; resistance continues   |
 | m_vilcabamba          | The last neo-Inca state                  | Defend Huayna Pucará, evacuate the refuge, escape | Resist vs. save the court          | Inca captured; memory remains          |
 | m8 Independencia       | Campaign logistics and coordination      | Move, take the royalist centre, hold              | Timing and concentration           | Patriotic victory                      |

@@ -49,6 +49,12 @@ describe('dialogue speakers', () => {
       'Crónica',
       // The man who gives the alarm in Yahuar Pampa: Sarmiento names his people, not him.
       'Un quilliscachi',
+      // El cerco de Lima: its narrator, an unnamed guerrilla, and three people the sources name who have no portrait.
+      'Campaña de Lima',
+      'Montonero',
+      'Montemira',
+      'Las Heras',
+      'Cochrane',
       'Memoria de los Ayar',
       'Repartidor del agua',
       'Maestra de los adobes',

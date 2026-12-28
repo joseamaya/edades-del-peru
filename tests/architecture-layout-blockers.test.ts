@@ -2,10 +2,16 @@ import { mirafloresWorksBlockers } from '../src/model/defs/mirafloresWorks';
 import { describe, expect, it } from 'vitest';
 import { juntaWorksBlockers } from '../src/model/defs/juntaWorks';
 import { lima1821WorksBlockers } from '../src/model/defs/lima1821Works';
+import { LIMA_1821_CITY } from '../src/model/defs/lima1821Valley';
 import { layoutBlockers } from '../src/model/defs/architectureKit';
 import { CUSCO_CITY_BLOCKERS, CUSCO_CITY_LAYOUT, CUSCO_KIT_FOOTPRINTS } from '../src/model/defs/cuscoCity';
 import { COLONIAL_KIT_FOOTPRINTS, colonialCityBlockers, colonialLayoutAt } from '../src/model/defs/colonialCity';
-import { LIMA_COLONIAL, CUSCO_COLONIAL, colonialHouseBlockers } from '../src/model/defs/colonialLayout';
+import {
+  LIMA_1821_COLONIAL,
+  LIMA_COLONIAL,
+  CUSCO_COLONIAL,
+  colonialHouseBlockers,
+} from '../src/model/defs/colonialLayout';
 import { mirafloresCityBlockers } from '../src/model/defs/republicCity';
 import { AUTHORED_SITES, LIMA_SITE_ORIGIN } from '../src/model/defs/sites';
 import { citySkirtBlockers } from '../src/model/defs/cityFabric';
@@ -83,11 +89,16 @@ describe('colonial city', () => {
     expect(layout.filter((p) => !COLONIAL_KIT_FOOTPRINTS[p.asset]).map((p) => p.asset)).toEqual(['plaza']);
   });
 
-  it('is the collision the three colonial sites use, from their own layout', () => {
+  it('is the collision the colonial sites use, from their own layout', () => {
     expect(AUTHORED_SITES.lima_site.blockers).toEqual([
       ...colonialCityBlockers(anchor, 'ciudad', { works: 'obras' }),
       ...colonialHouseBlockers(LIMA_COLONIAL, 'ciudad'),
       ...citySkirtBlockers('lima_site'),
+    ]);
+    expect(AUTHORED_SITES.lima_1821_site.blockers).toEqual([
+      ...colonialCityBlockers(LIMA_1821_CITY, 'ciudad'),
+      ...colonialHouseBlockers(LIMA_1821_COLONIAL, 'ciudad'),
+      ...citySkirtBlockers('lima_1821_site'),
       ...lima1821WorksBlockers(),
     ]);
     expect(AUTHORED_SITES.miraflores_site.blockers).toEqual([

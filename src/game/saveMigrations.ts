@@ -386,6 +386,12 @@ const STEPS: Record<number, Step> = {
     if (settings?.missionId === 'm5_yahuar_pampa') return null;
     return { ...save, version: 57 };
   },
+  // v57 → v58 rewrites El cerco de Lima in five acts on its own 320 m valley: an old save's goals no longer exist.
+  57: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm_lima_1821') return null;
+    return { ...save, version: 58 };
+  },
 };
 
 export type MigrationResult =

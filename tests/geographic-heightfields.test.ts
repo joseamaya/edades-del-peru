@@ -35,7 +35,7 @@ interface CaseSpec {
 const CASES: CaseSpec[] = [
   { id: 'm6b_guerra_civil', size: 321, hasRiver: true, keepsWater: true, groves: true, bare: true },
   { id: 'm_cusco_1536', size: 161, hasRiver: false, keepsWater: false, groves: true, bare: true },
-  { id: 'm_lima_1821', size: 129, hasRiver: true, keepsWater: true, groves: true, bare: true },
+  { id: 'm_lima_1821', size: 161, hasRiver: true, keepsWater: true, groves: true, bare: true },
   { id: 'm_miraflores', size: 129, hasRiver: true, keepsWater: true, groves: true, bare: true },
   { id: 'm_real_felipe', size: 129, hasRiver: false, keepsWater: true, groves: false, bare: true },
   { id: 'm_tarapaca', size: 257, hasRiver: false, keepsWater: false, groves: false, bare: true },
@@ -438,8 +438,10 @@ describe('mission-scoped heightfields', () => {
       expect(data.getHeight(anchor.x, anchor.z), id).toBeCloseTo(mission.layout!.site!.y!, 1);
       expect(data.getAuthoredGround(anchor.x, anchor.z), id).not.toBeNull();
       if (override.river) {
-        const [x, z] = override.river.path[Math.floor(override.river.path.length / 2)]!;
-        expect(data.isRiver(x!, z!), id).toBe(true);
+        // A ford's gravel bar is not water, so no single point of the course will do.
+        const { path } = override.river;
+        const wet = path.filter(([x, z]) => data.isRiver(x!, z!));
+        expect(wet.length / path.length, id).toBeGreaterThan(0.5);
       }
     }
   });

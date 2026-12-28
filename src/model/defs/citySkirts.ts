@@ -55,6 +55,15 @@ export const CITY_SKIRTS = {
       { asset: 'casona_row', x: 182.6, z: 185.4, rotY: -Math.PI / 2, scale: ONE, since: 'ciudad' },
     ],
   },
+  lima_1821_site: {
+    kit: 'colonial',
+    placements: [
+      { asset: 'casona_row', x: 211.4, z: 180.2, rotY: 0, scale: ONE },
+      { asset: 'casona_row', x: 211.4, z: 194.4, rotY: Math.PI, scale: ONE },
+      { asset: 'casona_row', x: 140.6, z: 208.6, rotY: 0, scale: ONE },
+      { asset: 'casona_row', x: 140.6, z: 222.8, rotY: Math.PI, scale: ONE },
+    ],
+  },
   cusco_inca_site: {
     kit: 'cusco',
     placements: [

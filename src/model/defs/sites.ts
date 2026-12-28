@@ -188,7 +188,9 @@ import {
 } from './tambotocoHeightmap';
 import { TAMBOTOCO_INTICANCHA, TAMBOTOCO_SHRINE } from './tambotocoLayout';
 import { TAMBOTOCO_PHASE_PLAN, tambotocoBlockers } from './tambotocoCity';
-import { CUSCO_COLONIAL, LIMA_COLONIAL, colonialHouseBlockers } from './colonialLayout';
+import { CUSCO_COLONIAL, LIMA_1821_COLONIAL, LIMA_COLONIAL, colonialHouseBlockers } from './colonialLayout';
+import { LIMA_1821_CITY, LIMA_1821_FORT, LIMA_1821_SIZE } from './lima1821Valley';
+import { LIMA1821_HEIGHTFIELD } from './lima1821Heightmap';
 import { colonialCityBlockers } from './colonialCity';
 import { citySkirtBlockers } from './cityFabric';
 import {
@@ -266,6 +268,7 @@ export type AuthoredSiteId =
   | 'cusco_junta_site'
   | 'tambotoco_site'
   | 'lima_site'
+  | 'lima_1821_site'
   | 'miraflores_site'
   | 'vilcabamba_site';
 
@@ -1782,25 +1785,67 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     },
     pathCellSize: 1,
     // The founding (`m_lima`): the traced plaza, the city going up (Act I's work turn) and the city standing
-    // (Act II's last turn). El cerco de Lima (`m_lima_1821`) opens at `ciudad` and raises the siege battery
-    // before the Callao (`sitio_obras`, `sitio`); the founding never reaches those phases.
-    phases: { phases: [...LIMA_1821_PHASES], initial: 'traza' },
-    heritageProxies: [
-      { id: 'lima_plaza', x: LIMA_SITE_ORIGIN.x, z: LIMA_SITE_ORIGIN.z, w: 12, d: 10, h: 6 },
-      { id: 'lima_bateria_callao', x: LIMA_1821_SITIO.x, z: LIMA_1821_SITIO.z, w: 7, d: 34, h: 1.8 },
-    ],
-    heritageSince: { lima_bateria_callao: 'sitio_obras' },
+    // (Act II's last turn).
+    phases: { phases: ['traza', 'obras', 'ciudad'], initial: 'traza' },
+    heritageProxies: [{ id: 'lima_plaza', x: LIMA_SITE_ORIGIN.x, z: LIMA_SITE_ORIGIN.z, w: 12, d: 10, h: 6 }],
     blockers: [
       ...colonialCityBlockers(LIMA_SITE_ORIGIN, 'ciudad', { works: 'obras' }),
       ...colonialHouseBlockers(LIMA_COLONIAL, 'ciudad'),
       ...citySkirtBlockers('lima_site'),
+    ],
+    simulationCollision: true,
+    blockerPadding: 0.5,
+    buildKeepout: [{ x: LIMA_SITE_ORIGIN.x / 256, z: LIMA_SITE_ORIGIN.z / 256, rx: 0.1, rz: 0.11 }],
+    wallCollision: {
+      meshPatterns: [/colonial/i],
+      maxStartYAboveBase: 1.2,
+    },
+    walkableCorridor: { width: 8 },
+    terrain: {
+      ...DEFAULT_SITE_TERRAIN,
+      flatNormals: true,
+      suppressSnow: true,
+      // The Rímac valley: irrigated plots and the river banks stay green, the rest is the pale desert of the
+      // coast (the painted ground read as turf); a lighter grade than the central coast's, warm sand.
+      dryGround: { amount: 0.85, sand: 0.9, dirt: 0.3 },
+      grade: { saturation: 0.9, balance: [1.02, 1, 1.2] },
+      moisture: { valleyHeight: 6.2, valleyRange: 3.2, bankStart: 0.12, bankRange: 0.1 },
+      water: { deep: '#0f2a2e', shallow: '#2a5652', sheen: 0.15, foam: 0.12, fog: 0.3, refraction: 0.2 },
+    },
+  },
+  // El cerco de Lima (1821): the built city, the Callao and its forts on their own 320 m valley.
+  lima_1821_site: {
+    id: 'lima_1821_site',
+    label: 'Lima, el Callao y el valle del Rímac',
+    modelName: 'colonial_site',
+    hideModel: true,
+    style: 'colonial',
+    scale: 0.65,
+    origin: { ...LIMA_1821_CITY },
+    anchor: { ...LIMA_1821_CITY },
+    cameraHeight: 56,
+    framing: 'site-biased',
+    heightField: LIMA1821_HEIGHTFIELD,
+    pathCellSize: 1,
+    // The battery on the royal road, going up (Act IV) and standing (Act V).
+    phases: { phases: [...LIMA_1821_PHASES], initial: 'ciudad' },
+    heritageProxies: [
+      { id: 'lima_plaza', x: LIMA_1821_CITY.x, z: LIMA_1821_CITY.z, w: 12, d: 10, h: 6 },
+      { id: 'lima_bateria_callao', x: LIMA_1821_SITIO.x, z: LIMA_1821_SITIO.z, w: 7, d: 34, h: 1.8 },
+    ],
+    heritageSince: { lima_bateria_callao: 'sitio_obras' },
+    blockers: [
+      ...colonialCityBlockers(LIMA_1821_CITY, 'ciudad'),
+      ...colonialHouseBlockers(LIMA_1821_COLONIAL, 'ciudad'),
+      ...citySkirtBlockers('lima_1821_site'),
       ...lima1821WorksBlockers(),
     ],
     simulationCollision: true,
     blockerPadding: 0.5,
     buildKeepout: [
-      { x: LIMA_SITE_ORIGIN.x / 256, z: LIMA_SITE_ORIGIN.z / 256, rx: 0.1, rz: 0.11 },
-      { x: (LIMA_1821_SITIO.x + 2) / 256, z: LIMA_1821_SITIO.z / 256, rx: 0.03, rz: 0.075 },
+      { x: LIMA_1821_CITY.x / LIMA_1821_SIZE, z: LIMA_1821_CITY.z / LIMA_1821_SIZE, rx: 0.08, rz: 0.088 },
+      { x: LIMA_1821_FORT.x / LIMA_1821_SIZE, z: LIMA_1821_FORT.z / LIMA_1821_SIZE, rx: 0.08, rz: 0.08 },
+      { x: (LIMA_1821_SITIO.x + 2) / LIMA_1821_SIZE, z: LIMA_1821_SITIO.z / LIMA_1821_SIZE, rx: 0.03, rz: 0.075 },
     ],
     wallCollision: {
       meshPatterns: [/colonial/i],

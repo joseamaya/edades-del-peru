@@ -174,6 +174,11 @@ for (const mis of COMPLETABLE_MISSIONS) {
             case 'reach_era':
               g.players[0].era = Math.max(g.players[0].era, o.era ?? 0);
               break;
+            case 'starve':
+              // The harness takes every pack train on its road.
+              for (const u of [...g.units.values()] as any[])
+                if (o.siege?.carriers.some((c: any) => c.tag === u.tag)) g.dismissUnit(u.id);
+              break;
             case 'destroy':
             case 'eliminate_all':
               for (const u of g.units.values()) {
@@ -368,6 +373,7 @@ for (const mis of COMPLETABLE_MISSIONS) {
             case 'research':
               if (o.tech) g.players[0].techs.add(o.tech);
               break;
+            case 'sway': // optional everywhere
             case 'survive':
             case 'defend':
             case 'protect':

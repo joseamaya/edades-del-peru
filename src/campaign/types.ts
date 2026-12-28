@@ -353,7 +353,11 @@ export type ObjectiveKind =
   | 'network'
   | 'research'
   /** The living city reaches a size, a wellbeing or a stock of goods (`MissionDef.city`). */
-  | 'city';
+  | 'city'
+  /** A besieged place eats its stores; each convoy that gets in lengthens them (`ObjectiveDef.siege`). */
+  | 'starve'
+  /** Enemy soldiers who leave their column unhurt when the player's men stand near (`ObjectiveDef.sway`). */
+  | 'sway';
 
 export type ObjState = 'pendiente' | 'activo' | 'completed' | 'failed';
 
@@ -382,6 +386,8 @@ export interface ObjectiveProgress {
   wellbeing?: { current: number; need: number };
   /** For a `city` goal that asks for several things at once: each count apart, so the player sees which is short. */
   parts?: { id: 'families' | 'homes' | 'hosted' | 'provinces'; have: number; need: number }[];
+  /** For a `starve` goal: `current` is what the place still has to eat, not time served. */
+  stores?: boolean;
   /** Seconds left of the goal's `deadline`. */
   secondsLeft?: number;
 }
@@ -592,6 +598,18 @@ export interface ObjectiveDef {
     /** Seconds all of the above must last; what is won so far is kept while something falls short. */
     sustain?: number;
   };
+  /**
+   * `starve` only: the place at `pos` has food for `time` seconds. A carrier with one of these tags that comes
+   * within `radius` of it unloads (`gives` seconds, never past `most`) and leaves the board, before the goal
+   * opens too. One the player catches with no enemy fighter near is seized, and its load feeds the army.
+   */
+  siege?: { carriers: readonly { tag: string; gives: number }[]; most?: number; seized?: Partial<Resources> };
+  /**
+   * `sway` only: every `every` seconds one man tagged `entityTag` with `minUnits` of the player's `unitKind`
+   * within `reach` leaves his column. He takes the tag `as` (list it in `bystanders`) and walks to `pos`, where
+   * he leaves the board. `count` of them meet the goal.
+   */
+  sway?: { every: number; reach: number; as: string };
   /** Technology a `research` objective waits for. */
   tech?: string;
   era?: Era;

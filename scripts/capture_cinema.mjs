@@ -100,6 +100,8 @@ try {
           // and the fire tick runs by hand, since the ended mission no longer updates.
           const fireIds = shot.fires ? [...new Set((g.mission.def.fires ?? []).map((f) => f.objectiveId))] : [];
           for (const id of fireIds) g.mission.objState.set(id, 'completed');
+          // `empty` leaves on the map only those the shot stages.
+          if (shot.empty) for (const unit of [...g.units.values()]) g.dismissUnit(unit.id);
           // Named people already on the map are moved to their place, not doubled.
           const held = [];
           for (const row of (shot.stage ?? []).filter((s) => s.hold)) {
