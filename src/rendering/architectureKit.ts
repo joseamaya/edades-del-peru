@@ -7,6 +7,7 @@ import { dequantize } from './mergeStatic';
 import { applyFow, type FowUniforms } from './FowMaterial';
 import { CARAL_MAYOR_PHASE_ASSET, type CaralArchPlacement } from '../model/defs/caralCity';
 import { CARAL_PHASE_PLAN, type CaralMayorPhase } from '../model/defs/caralPhases';
+import { terraceMaize } from '../model/preincaCrops';
 import { standsIn, type SitePhasePlan } from '../model/defs/sitePhases';
 
 /**
@@ -418,6 +419,8 @@ function applyArchTone(material: THREE.MeshStandardMaterial, saturation: number,
 
 /** The floor of an andén is soil turned for planting, not a packed court (natural light). */
 const TERRACE_EARTH = 'MAT-Arch_WariEarth';
+/** The maize standing on it: one draw call for every terrace. */
+const TERRACE_CROP = 'terrace-crop';
 
 /**
  * Draw the pieces marked `planted` as tilled soil: the valley's own colour, in furrows along the terrace. They stay
@@ -910,6 +913,13 @@ export class ArchitectureCity {
             const planted = new Float32Array(geometry.getAttribute('position').count);
             if (model.id === 'terrace') planted.fill(1);
             geometry.setAttribute('planted', new THREE.BufferAttribute(planted, 1));
+            if (model.id === 'terrace') {
+              geometry.computeBoundingBox();
+              const maize = terraceMaize(geometry.boundingBox!);
+              const crop = byName.get(TERRACE_CROP) ?? { material: this.cropMaterial(), geometries: [] };
+              if (maize) crop.geometries.push(maize);
+              byName.set(TERRACE_CROP, crop);
+            }
           }
           entry.geometries.push(geometry);
           byName.set(name, entry);
@@ -922,7 +932,7 @@ export class ArchitectureCity {
         geometry.computeBoundingSphere();
         const mesh = new THREE.Mesh(geometry, material);
         mesh.name = `${this.name}_${name}`;
-        mesh.castShadow = true;
+        mesh.castShadow = name !== TERRACE_CROP;
         mesh.receiveShadow = true;
         target.add(mesh);
       }
@@ -940,6 +950,15 @@ export class ArchitectureCity {
     if (p.lift) return this.groundUnder(p, model, Math.max) + p.lift * p.scale[1];
     if (p.seat === 'centre') return this.heightAt(p.x, p.z) - 0.08;
     return this.groundUnder(p, model, Math.min) - 0.08;
+  }
+
+  private cropMaterial(): THREE.Material {
+    let material = this.materials.get(TERRACE_CROP);
+    if (!material) {
+      material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 });
+      this.materials.set(TERRACE_CROP, material);
+    }
+    return material;
   }
 
   private material(name: string, source: THREE.Material): THREE.Material {

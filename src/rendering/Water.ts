@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { isNaturalLook } from './naturalLook';
 import { FOW_DIM_GLSL } from './fowGlsl';
 import { buildRiverFlowMap, RIVER_FLOW_SIZE } from './riverFlow';
 import type { RiverWaterStyle } from '../model/defs/sites';
@@ -117,6 +118,7 @@ export class Water {
       useRiver: { value: 0 },
       riverDeep: { value: new THREE.Color(0x2c463f) },
       riverShallow: { value: new THREE.Color(0x76866a) },
+      naturalWater: { value: isNaturalLook() ? 1 : 0 },
       riverSpeed: { value: 1 },
       flowSize: { value: 1 },
       seaDetail: { value: 0 },
@@ -225,6 +227,7 @@ export class Water {
         uniform float seaDetail;
         uniform float waterDetail;
         uniform vec3 riverMouth;
+        uniform float naturalWater;
         uniform float waveHeight;
         varying vec3 vWorldPos;
         varying vec2 vUv;
@@ -275,6 +278,7 @@ export class Water {
           // The river's own look runs past the coastline and fades into the sea over 30 m (an estuary), instead
           // of stopping at the waterline in a straight seam.
           float estuary = 1.0 - smoothstep(0.0, 30.0, -vCoastDist);
+          if (naturalWater > 0.5) estuary = 1.0 - smoothstep(0.0, 75.0, -vCoastDist);
           float river = useRiver * flowS.b * mix(1.0 - vSea, mix(1.0, estuary, vSea), step(0.001, seaDetail));
           if (seaDetail > 0.0 && waterDetail > 0.5) {
             // The swell's own slope (the vertex displacement, differentiated) plus two octaves of wind ripples:
@@ -331,11 +335,24 @@ export class Water {
           // do not draw water over solid land (avoids covering the terrain)
           if (inMap > 0.5 && depth < 0.05) discard;
           float deep = smoothstep(0.4, 2.2, depth);
+          // Natural water: the bed is uneven, so the depth the eye reads wanders and no colour ends on a line.
+          float seen = depth;
+          float patchy = 0.5;
+          if (naturalWater > 0.5) {
+            patchy = noise(vWorldPos.xz * 0.16 + 11.0) * 0.6 + noise(vWorldPos.xz * 0.55 + 3.0) * 0.4;
+            seen = max(0.0, depth * (0.7 + 0.6 * patchy));
+            deep = smoothstep(0.2, 3.2, seen);
+          }
 
           float ripple = noise(vUv * 40.0 + time * 0.6) * 0.5 + noise(vUv * 90.0 - time * 0.8) * 0.3;
           vec3 base = mix(shallowColor, depthColor, deep);
           // River: silty olive water, paler over the shallow cobbles and darker down the thalweg.
           vec3 riverBase = mix(riverShallow, riverDeep, smoothstep(0.15, 1.1, depth));
+          // Natural water: a longer ramp (a ford shades into the pool below it), over a wet, dark margin.
+          if (naturalWater > 0.5) {
+            riverBase = mix(riverShallow, riverDeep, smoothstep(0.1, 1.7, seen));
+            riverBase = mix(riverShallow * 0.62, riverBase, smoothstep(0.03, 0.3, seen));
+          }
           // Still inland water on a river map (lagoons, marsh pools behind the beach) is the valley's water, not
           // the sea's: the sea's pale shallow tone made them read as ice.
           float inlandStill = useRiver * (1.0 - vSea) * (1.0 - river) * step(0.001, seaDetail);
@@ -347,7 +364,7 @@ export class Water {
           if (riverMouth.z > 0.5) {
             float md = distance(vWorldPos.xz, riverMouth.xy);
             float plume = vSea * exp(-md * md / (2.0 * 24.0 * 24.0)) * (0.55 + 0.45 * noise(vWorldPos.xz * 0.06 + time * 0.03));
-            base = mix(base, mix(riverShallow, riverDeep, 0.55), plume * 0.6);
+            base = mix(base, mix(riverShallow, riverDeep, 0.55), plume * (0.6 + 0.3 * naturalWater));
           }
           base *= 0.85 + 0.15 * mix(ripple, rh, river);
 
@@ -380,6 +397,12 @@ export class Water {
           float crest = smoothstep(0.72, 0.97, sin(surfPhase) * 0.5 + 0.5);
           float swash = (1.0 - smoothstep(0.05, 0.3, depth)) * (0.55 + 0.45 * sin(time * 0.9 + vWorldPos.z * 0.08));
           float surfFoam = surfZone * (crest * 0.9 + swash * 0.8) * (0.7 + 0.3 * ripple);
+          // Natural water: the swash breaks into tongues along the beach instead of one unbroken white line.
+          if (naturalWater > 0.5) {
+            float tongue = noise(vec2(vWorldPos.z * 0.22, time * 0.12)) * 0.6 + noise(vWorldPos.xz * 0.7 - time * 0.15) * 0.4;
+            surfFoam *= 0.18 + 0.82 * smoothstep(0.38, 0.68, tongue);
+            shoreFoam *= smoothstep(0.35, 0.7, tongue);
+          }
           float foam = clamp(shoreFoam + waveFoam + surfFoam + riffle, 0.0, 1.0);
           col = mix(col, foamColor, foam * foamAmount);
 
@@ -395,6 +418,8 @@ export class Water {
 
           // fresnel toward the sky color (attenuated so it does not whiten the water)
           vec3 skyCol = mix(vec3(0.1, 0.15, 0.25), vec3(0.4, 0.58, 0.72), isDay);
+          // A silty river gives back a greyer sky than the sea does.
+          if (naturalWater > 0.5) skyCol = mix(skyCol, vec3(dot(skyCol, vec3(0.3333))), 0.35 + 0.4 * river);
           col = mix(col, skyCol, fresnel * 0.35);
 
           // distance fog (avoids "pop" on the horizon)
@@ -409,6 +434,7 @@ export class Water {
           // A shallow river lets its bed show at its edges, and so does a marsh pool: its wet rim fades into
           // the ground instead of ending in an opaque line.
           float alpha = mix(0.96, mix(0.62, 0.95, smoothstep(0.05, 0.7, depth)), river);
+          if (naturalWater > 0.5) alpha = mix(alpha, mix(0.4, 0.95, smoothstep(0.05, 0.9, seen)), river);
           alpha = mix(alpha, mix(0.45, 0.94, smoothstep(0.02, 0.4, depth)), inlandStill);
           // The open sea is opaque: at 0.96 the terrain mesh's edge (x = 0) showed through as a straight seam.
           alpha = mix(alpha, 1.0, seaDetail * vSea * (1.0 - river));

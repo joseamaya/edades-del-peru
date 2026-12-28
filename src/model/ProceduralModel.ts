@@ -20,6 +20,7 @@ import { mixHex, rotateXZ } from '../util/math';
 import { scaleUv } from '../util/uv';
 import { MaterialTex } from '../rendering/Textures';
 import { getGeneratedMaterial } from '../rendering/Biomes';
+import { CHAVIN_MAIZE, CROP_STEP, PREINCA_FIELD, cropParts, type CropId } from './preincaCrops';
 import { MASONRY_LIFT, isNaturalLook, thatchTone, wallSet } from '../rendering/naturalLook';
 
 /** Procedural texture types available for materials. */
@@ -316,6 +317,35 @@ class Builder {
     mesh.name = 'part';
     this.group.add(mesh);
     return mesh;
+  }
+
+  /** One plant of a crop, turned and sized by its place so a ridge is not one stamp. */
+  plant(crop: CropId, x: number, y: number, z: number, size = 1): void {
+    const vary = Math.sin(x * 91.7 + z * 57.3) * 43758.5453;
+    const t = vary - Math.floor(vary);
+    for (const part of cropParts(crop)) {
+      const mesh = new THREE.Mesh(
+        cachedGeo(`crop-${crop}-${part.key}`, () => part.geometry()),
+        mat(),
+      );
+      mesh.userData.color = part.color;
+      mesh.position.set(x, y, z);
+      mesh.rotation.y = t * Math.PI * 2;
+      mesh.scale.setScalar(size * (0.82 + 0.36 * t));
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      mesh.name = 'part';
+      this.group.add(mesh);
+    }
+  }
+
+  /** A ridge of a crop along z. */
+  ridge(crop: CropId, x: number, y: number, from: number, to: number): void {
+    const n = Math.max(2, Math.round((to - from) / CROP_STEP[crop]));
+    for (let k = 0; k <= n; k++) {
+      const jitter = (((k * 7 + Math.round(x * 13)) % 5) - 2) * 0.018;
+      this.plant(crop, x + jitter, y, from + ((to - from) * k) / n);
+    }
   }
 
   cone(r: number, h: number, seg: number, color: string, o: PartOpts = {}): THREE.Mesh {
@@ -2198,6 +2228,15 @@ function buildAndeanFarm(b: Builder, terraced = b.arch.foundation === 'terrace')
     b.box(shelf.w, tierH, 0.16, stone, { y: y - tierH / 2, z: shelf.z, tex: 'fieldstone' });
     b.box(shelf.w * 0.96, 0.07, 0.22, wall, { y: y - 0.035, z: shelf.z, tex });
     b.box(shelf.w * 0.92, 0.08, 0.8, soil, { y: y - 0.04, z: shelf.z - 0.48, tex: 'dirt' });
+    const sown = isNaturalLook() ? PREINCA_FIELD[b.civId]?.[i] : undefined;
+    if (sown) {
+      // Two files along each shelf, set apart so the back one shows between the stalks of the front.
+      const half = shelf.w * 0.42;
+      const step = CROP_STEP[sown];
+      for (const [file, dz] of [0.28, 0.66].entries())
+        for (let x = -half + file * step * 0.5; x <= half; x += step) b.plant(sown, x, y, shelf.z - dz, 0.72);
+      return;
+    }
     for (let k = -1; k <= 1; k++) {
       b.cyl(0.045, 0.06, 0.22, 5, crop, { x: k * shelf.w * 0.26, y: y + 0.12, z: shelf.z - 0.48 });
     }
@@ -2207,8 +2246,9 @@ function buildAndeanFarm(b: Builder, terraced = b.arch.foundation === 'terrace')
     b.box(0.42, tierH, 0.36, stone, { x: w / 2 - 0.2, y: tierH / 2 + s * tierH, z: 0.5 - s * 0.5, tex: 'fieldstone' });
   }
   // The acequia along the top shelf, spilling over the front wall.
-  b.box(w * 0.8, 0.06, 0.12, '#3a5a6a', { y: tierH * 2 + 0.02, z: -0.92 });
-  b.box(0.08, tierH, 0.08, '#3a5a6a', { x: -w / 2 + 0.3, y: tierH / 2, z: 0.64 });
+  const water = isNaturalLook() ? '#4d5748' : '#3a5a6a';
+  b.box(w * 0.8, 0.06, 0.12, water, { y: tierH * 2 + 0.02, z: -0.92 });
+  b.box(0.08, tierH, 0.08, water, { x: -w / 2 + 0.3, y: tierH / 2, z: 0.64 });
   // Loose stones cleared from the plots.
   for (const [x, z] of [
     [-1.1, 0.85],
@@ -2259,10 +2299,21 @@ function buildValleyField(b: Builder): void {
     }
   }
   // Irrigation ditch inside the upper border.
-  b.box(w - 0.6, 0.03, 0.18, '#35534f', { z: -w / 2 + 0.36, y: 0.1, roughness: 0.3 });
+  b.box(w - 0.6, 0.03, 0.18, isNaturalLook() ? '#4d5748' : '#35534f', { z: -w / 2 + 0.36, y: 0.1, roughness: 0.3 });
   const rows = 6;
   const span = w - 1.0;
   const length = w - 1.1;
+  const sown = isNaturalLook() ? PREINCA_FIELD[b.civId] : undefined;
+  if (sown) {
+    for (let r = 0; r < rows; r++) {
+      const x = -span / 2 + (span / (rows - 1)) * r;
+      b.box(0.26, 0.1, length, ridge, { x, y: 0.12, z: 0.12, tex: 'dirt' });
+      // The late city grows a little maize (documented for the last period).
+      const late = b.context.caralLate === true && r === rows - 1;
+      b.ridge(late ? 'maize' : sown[r % sown.length]!, x, 0.15, 0.12 - length / 2 + 0.15, 0.12 + length / 2 - 0.15);
+    }
+    return;
+  }
   for (let r = 0; r < rows; r++) {
     const x = -span / 2 + (span / (rows - 1)) * r;
     b.box(0.26, 0.1, length, ridge, { x, y: 0.12, z: 0.12, tex: 'dirt' });
@@ -4485,6 +4536,14 @@ function buildChavinField(b: Builder): void {
   for (let r = 0; r < rows; r++) {
     const x = -span / 2 + (span / (rows - 1)) * r;
     b.box(0.3, 0.12, length, ridge, { x, y: 0.12, tex: 'dirt' });
+    const sown = isNaturalLook() ? PREINCA_FIELD[CivId.CHAVIN]?.[r] : undefined;
+    if (sown) {
+      const end = length / 2 - 0.15;
+      const maize = r === rows - 2 ? CHAVIN_MAIZE * CROP_STEP.maize : 0;
+      b.ridge(sown, x, 0.16, -end, end - maize);
+      for (let k = 0; k < (maize ? CHAVIN_MAIZE : 0); k++) b.plant('maize', x, 0.16, end - k * CROP_STEP.maize, 0.85);
+      continue;
+    }
     const crop = r === rows - 1 ? 'maize' : r % 2 === 0 ? 'potato' : 'quinoa';
     const plants = crop === 'potato' ? 5 : 4;
     for (let k = 0; k < plants; k++) {

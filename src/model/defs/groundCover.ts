@@ -76,6 +76,10 @@ const SCALE_RANGE: Record<GroundCoverSpecies, readonly [number, number]> = {
   shrub: [0.7, 1.35],
 };
 
+const STONES: ReadonlySet<GroundCoverSpecies> = new Set(['pebble', 'gravel']);
+/** Presence of scrub where the valley's grass does not reach. */
+const SCRUB = 0.22;
+
 /** Per-species habitat weight at a sample (0 = never place). */
 function habitatWeight(id: GroundCoverSpecies, s: GroundCoverSample, vegetation: number): number {
   const w = s.weights;
@@ -105,6 +109,50 @@ function habitatWeight(id: GroundCoverSpecies, s: GroundCoverSample, vegetation:
   }
 }
 
+const lattice = (x: number, z: number): number => {
+  const v = Math.sin(x * 127.1 + z * 311.7) * 43758.5453;
+  return v - Math.floor(v);
+};
+
+/** Smooth 0..1 noise over the ground, one hill per unit. */
+function patchNoise(x: number, z: number): number {
+  const ix = Math.floor(x);
+  const iz = Math.floor(z);
+  const fx = x - ix;
+  const fz = z - iz;
+  const u = fx * fx * (3 - 2 * fx);
+  const v = fz * fz * (3 - 2 * fz);
+  const top = lattice(ix, iz) * (1 - u) + lattice(ix + 1, iz) * u;
+  const bottom = lattice(ix, iz + 1) * (1 - u) + lattice(ix + 1, iz + 1) * u;
+  return top * (1 - v) + bottom * v;
+}
+
+/** Metres of bank that open water keeps green. */
+const BANK_REACH = [3, 7, 12] as const;
+
+/** 1 at the water's edge, falling to 0 past the bank. */
+function bankAt(query: Pick<GroundCoverQuery, 'isWater' | 'size'>, x: number, z: number): number {
+  for (let r = 0; r < BANK_REACH.length; r++)
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2 + r * 0.4;
+      const px = x + Math.cos(a) * BANK_REACH[r]!;
+      const pz = z + Math.sin(a) * BANK_REACH[r]!;
+      if (px < 0 || pz < 0 || px > query.size || pz > query.size) continue;
+      if (query.isWater(px, pz)) return 1 - r / BANK_REACH.length;
+    }
+  return 0;
+}
+
+/** How thick the wild plants stand at a point (0 bare .. 1 the heart of a patch). */
+export function wildPatch(x: number, z: number, seed: number): number {
+  const o = (seed % 97) * 3.7;
+  const broad = patchNoise(x / 17 + o, z / 17 - o);
+  const fine = patchNoise(x / 4.5 - o, z / 4.5 + o);
+  return clamp01((broad * 0.55 + fine * 0.45 - 0.4) / 0.26);
+}
+
+const clamp01 = (v: number): number => Math.max(0, Math.min(1, v));
+
 /** Target instance count before the hard budget cap. */
 export function groundCoverCount(size: number, vegetation: number, budget: number): number {
   return Math.min(budget, Math.round(size * size * 0.55 * (0.4 + vegetation * 0.6)));
@@ -128,6 +176,7 @@ export function planGroundCover(
     if (value !== undefined) region[id] = value;
   }
   const vegetation = profile.vegetation.density;
+  const wild = profile.vegetation.wild;
   const target = Math.max(0, Math.floor(count));
   const out: GroundCoverPlacement[] = [];
   let tries = 0;
@@ -143,15 +192,49 @@ export function planGroundCover(
       weights: query.getSplatWeights(x, z),
     };
     if (sample.slope > 0.85 || sample.weights.dirt > 0.65) continue;
+    // Plants gather in patches and along the banks; between patches the ground stays open (stones keep their scatter).
+    // Inland, the strip the terrain calls a beach is a riverbank: it is where the scrub grows.
+    const shore = sample.beach && !wild?.highland;
+    const bank = wild && !shore ? bankAt(query, x, z) : 0;
+    const patch = wild ? Math.max(wildPatch(x, z, seed), bank * 0.85) : 1;
     const options: Array<[GroundCoverSpecies, number]> = [];
+    let even = 0;
+    let patched = 0;
     for (const id of GROUND_COVER_SPECIES) {
       const base = region[id];
       if (base <= 0) continue;
-      const weight = base * habitatWeight(id, sample, vegetation);
+      let weight = base * habitatWeight(id, sample, vegetation);
+      even += weight;
+      if (wild && !STONES.has(id)) {
+        if (id === 'shrub' && weight === 0 && !shore && (wild.dryScrub || bank > 0))
+          weight = base * SCRUB * Math.max(0, 1 - sample.slope);
+        weight *= patch * (1 + bank * (id === 'shrub' ? 12 : 1.5));
+      }
+      patched += weight;
       if (weight > 0.001) options.push([id, weight]);
     }
+    // Thin ground stays thin: without this the stones would take every place the plants leave.
+    if (wild && rng.float() * even > patched) continue;
     const id = weightedPick(rng, options);
     if (!id) continue;
+    if (wild && !STONES.has(id)) {
+      const [min, max] = SCALE_RANGE[id];
+      const vigour = 0.7 + 0.35 * patch + 0.2 * bank;
+      out.push({ species: id, x, z, rotY: rng.range(0, Math.PI * 2), scale: rng.range(min, max) * vigour });
+      if (id === 'shrub') continue;
+      // Grass seeds beside its parent: a tussock with smaller tufts round it, never one tuft alone in a grid.
+      const brood = Math.round(1 + rng.float() * (1.5 + 3 * patch));
+      for (let i = 0; i < brood && out.length < target; i++) {
+        const a = rng.range(0, Math.PI * 2);
+        const r = rng.range(0.3, 1.15);
+        const px = x + Math.cos(a) * r;
+        const pz = z + Math.sin(a) * r;
+        if (query.isWater(px, pz) || query.isExcluded(px, pz)) continue;
+        const scale = rng.range(min, max) * vigour * rng.range(0.55, 0.95);
+        out.push({ species: id, x: px, z: pz, rotY: rng.range(0, Math.PI * 2), scale });
+      }
+      continue;
+    }
     const [min, max] = SCALE_RANGE[id];
     out.push({ species: id, x, z, rotY: rng.range(0, Math.PI * 2), scale: rng.range(min, max) });
   }

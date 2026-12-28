@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { COVER_GAIN, isNaturalLook } from './naturalLook';
-import type { HistoricalMapProfile } from '../model/defs/profiles';
+import type { HistoricalMapProfile, WildCover } from '../model/defs/profiles';
 import {
   GROUND_COVER_INSTANCE_BUDGET,
   GROUND_COVER_SPECIES,
@@ -95,6 +95,10 @@ const COLORS: Record<GroundCoverSpecies, readonly string[]> = {
 /** Near-white tints for textured tufts and kit shrubs: the texture and model carry the colour. */
 const CARD_TINTS = ['#ffffff', '#f1f3e4', '#e6ead2', '#fff4df', '#dfe3cc'] as const;
 
+/** The same under natural light: the sun-bleached greens of a valley, not a lawn's. */
+const WILD_TINTS = ['#ead8c0', '#dacbb0', '#cbc0a4', '#eedcc4', '#beb698'] as const;
+const WILD_SHRUB_TINTS = ['#f4ead6', '#e4e0c4', '#d3d1b2', '#f3e2c4', '#c6c8a8'] as const;
+
 /**
  * Height (m, before the instance scale) over which a species shades from its root to its tip: tufts and
  * shrubs are darker at the foot, where they shade themselves and the soil, and lighter at the tips. Stones
@@ -147,6 +151,8 @@ export class GroundCover {
   private readonly fadeEnd: number;
   /** Textured tufts and kit shrubs (`vegetation.coverStyle`). */
   private readonly cards: boolean;
+  /** Wild plants in patches (`vegetation.wild`): bleached tints and their share of straw. */
+  private readonly wild: WildCover | undefined;
   private readonly grassMap: THREE.Texture | null = null;
   private readonly contactMaterials: THREE.Material[] = [];
   private lastPicks: Map<CoverLayer, PickedChunk[]> | null = null;
@@ -179,6 +185,7 @@ export class GroundCover {
     this.fadeEnd = terrain.size * FADE_END;
     this.kitFade = { start: this.fadeStart, end: this.fadeEnd };
     this.cards = profile.vegetation.coverStyle === 'caral';
+    this.wild = profile.vegetation.wild;
     if (this.cards) {
       const map = new THREE.TextureLoader().load(grassCardsUrl);
       map.colorSpace = THREE.SRGBColorSpace;
@@ -224,8 +231,10 @@ export class GroundCover {
       const keyed = unsorted.map((p, i) => ({ p, i, key: chunkOf(p) }));
       keyed.sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : a.i - b.i));
       const list = keyed.map((k) => k.p);
-      const card = this.cards && id === 'grass';
-      const material = this.makeMaterial(card ? 0 : SHADE_HEIGHT[id], card);
+      // In a wild valley the ichu is a tuft of the same atlas, always its straw one.
+      const straw = this.cards && this.wild !== undefined && id === 'ichu';
+      const card = straw || (this.cards && id === 'grass');
+      const material = this.makeMaterial(card ? 0 : SHADE_HEIGHT[id], card, straw ? 1 : (this.wild?.dry ?? 0));
       const mesh = new THREE.InstancedMesh(card ? grassCardGeometry() : coverGeometry(id), material, list.length);
       mesh.name = `cover_${id}`;
       mesh.instanceMatrix.setUsage(THREE.StaticDrawUsage);
@@ -233,7 +242,9 @@ export class GroundCover {
       mesh.receiveShadow = false;
       mesh.frustumCulled = false;
       const color = new THREE.Color();
-      const palette = this.cards && (id === 'grass' || id === 'shrub') ? CARD_TINTS : COLORS[id];
+      const textured = card || (this.cards && id === 'shrub');
+      const wildTints = id === 'shrub' ? WILD_SHRUB_TINTS : WILD_TINTS;
+      const palette = !textured ? COLORS[id] : this.wild ? wildTints : CARD_TINTS;
       const rng = new RNG((seed ^ (id.length * 2654435761) ^ 0x9e3779b9) >>> 0);
       const matrices = new Float32Array(list.length * 16);
       const colors = new Float32Array(list.length * 3);
@@ -241,6 +252,8 @@ export class GroundCover {
       const colorOf = new Array<THREE.Color>(list.length);
       for (let i = 0; i < unsorted.length; i++) {
         colorOf[i] = new THREE.Color(palette[Math.floor(rng.float() * palette.length)]);
+        // Dead straw is paler than the sand it stands on; at the atlas' own tone it read as dark specks.
+        if (card && this.wild) colorOf[i].multiplyScalar(1.25 + 0.6 * (straw ? 1 : this.wild.dry));
       }
       const chunkList: CoverChunk[] = [];
       for (let i = 0; i < list.length; i++) {
@@ -286,7 +299,8 @@ export class GroundCover {
     }
     this.visibleCount = this.instanceCount;
     if (this.cards && this.layers.has('shrub')) {
-      Promise.all([loadKitModel(KIT_SHRUB_FORMS.dry), loadKitModel(KIT_SHRUB_FORMS.wet)])
+      const wet = this.wild?.highland ? KIT_SHRUB_FORMS.dry : KIT_SHRUB_FORMS.wet;
+      Promise.all([...new Set([KIT_SHRUB_FORMS.dry, wet])].map(loadKitModel))
         .then((models) => this.attachShrubKit(models))
         .catch((err) => console.warn('[ground-cover] shrub kit failed to load', err));
     }
@@ -413,12 +427,13 @@ export class GroundCover {
     this.visibleCount = total;
   }
 
-  private makeMaterial(shadeHeight: number, cards = false): THREE.ShaderMaterial {
+  private makeMaterial(shadeHeight: number, cards = false, dry = 0): THREE.ShaderMaterial {
     const material = new THREE.ShaderMaterial({
       uniforms: {
         uCoverTime: this.timeUniform,
         uCoverShadeHeight: { value: shadeHeight },
         uCoverCards: { value: cards ? 1 : 0 },
+        uCoverDry: { value: dry },
         terrainNoise: { value: getTerrainNoiseTexture() },
         uCoverMap: { value: cards ? this.grassMap : null },
         uCoverFadeStart: { value: this.fadeStart },
@@ -441,6 +456,7 @@ export class GroundCover {
         uniform float uCoverFadeEnd;
         uniform float uCoverShadeHeight;
         uniform float uCoverCards;
+        uniform float uCoverDry;
         varying vec3 vColor;
         varying vec3 vNormalW;
         varying vec3 vWorldPos;
@@ -468,6 +484,7 @@ ${TERRAIN_NOISE_GLSL}
             float patchDry = fbm(root * 0.035 + 31.0);
             float fineDry = fbm(root * 0.16 + 5.0);
             float dryness = smoothstep(0.42, 0.72, patchDry + (fineDry - 0.5) * 0.35);
+            dryness = max(dryness, uCoverDry);
             float tile = pick < 0.18 ? 3.0 : (pick < 0.45 ? 1.0 : 0.0);
             if (dryness > 0.2 + pick * 0.6) tile = pick < 0.3 ? 1.0 : 2.0;
             vec2 offset = vec2(mod(tile, 2.0) * 0.5, tile < 2.0 ? 0.5 : 0.0);
@@ -518,6 +535,8 @@ ${TERRAIN_NOISE_GLSL}
             float coverage = (tex.a - 0.5) / max(fwidth(tex.a), 1e-4) + 0.5;
             if (coverage < 0.5) discard;
             albedo *= tex.rgb;
+            // Under a warm natural sun the atlas' straw turned orange: keep its tone, give up part of its hue.
+            if (uGroundGain > 0.0) albedo = mix(albedo, dot(albedo, vec3(0.3, 0.59, 0.11)) * vec3(1.1, 1.0, 0.78), 0.45);
           } else if (!gl_FrontFacing) {
             n = -n;
           }

@@ -2725,7 +2725,7 @@ export class Game {
     if (!this.headless) {
       attachResource(this.scene, node, mapType, {
         treeMgr: trees,
-        treeVariants: variants,
+        treeVariants: node.kind === 'tree' ? (this.riverbankTrees(node.pos.x, node.pos.z) ?? variants) : variants,
         berryShrub: this.mapProfile.berryShrub,
         huntSpecies: this.missionDef?.fauna?.hunt,
         quarryMgr: this.quarries ?? undefined,
@@ -2734,6 +2734,18 @@ export class Game {
         quarryStyle: this.mapProfile.quarryStyle,
       });
     }
+  }
+
+  /** The species mix of a tree by open water, where the mission has one; undefined away from it. */
+  private riverbankTrees(x: number, z: number): typeof this.mapProfile.vegetation.variants | undefined {
+    const bank = this.mapProfile.vegetation.riverbank;
+    if (!bank) return undefined;
+    for (let r = bank.reach / 3; r <= bank.reach + 0.01; r += bank.reach / 3)
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2;
+        if (this.terrain.isWater(x + Math.cos(a) * r, z + Math.sin(a) * r)) return bank.variants;
+      }
+    return undefined;
   }
 
   /** A stable hash of the gameplay state (replay/determinism verification). */
