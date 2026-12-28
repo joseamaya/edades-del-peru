@@ -44,12 +44,19 @@ export function rigLodReady(): Promise<boolean> {
 // Start compiling at import: the first figures are built long after the module loads.
 void rigLodReady();
 
+/** Far geometries built by whoever made the full one (`onePiece.ts`) instead of simplified as a whole. */
+const farBuilders = new WeakMap<THREE.BufferGeometry, () => THREE.BufferGeometry>();
+
+export function registerFarGeometry(geometry: THREE.BufferGeometry, build: () => THREE.BufferGeometry): void {
+  farBuilders.set(geometry, build);
+}
+
 /** The far geometry of a skinned part (cached per shared geometry), or null to keep the original. */
 export function farGeometryFor(geometry: THREE.BufferGeometry): THREE.BufferGeometry | null {
   if (!ready) return null;
   const cached = farGeometry.get(geometry);
   if (cached !== undefined) return cached;
-  const far = simplify(geometry);
+  const far = farBuilders.get(geometry)?.() ?? simplify(geometry);
   farGeometry.set(geometry, far);
   return far;
 }

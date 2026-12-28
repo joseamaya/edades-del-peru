@@ -13,6 +13,7 @@ import type { LoadedModelAsset } from './ModelAssets';
 import { applyRigVariant, type RigVariantHandle } from './rigVariants';
 import { BRISK_WALK_CLIP } from './briskWalk';
 import { limitShadowCasters } from './shadowCasters';
+import { drawAsOnePiece, type OnePiece } from './onePiece';
 
 /**
  * One animated instance of a shared rigged asset. The clone owns its skeleton
@@ -35,6 +36,7 @@ export class RigInstance {
   private current: RigClipState | null = null;
   private variant: RigVariantHandle | null = null;
   readonly variantId: RigVariant | null;
+  private onePiece: OnePiece | null = null;
   private disposed = false;
   private warnedMissingAttack = false;
 
@@ -291,6 +293,16 @@ export class RigInstance {
     this.variant?.update?.(dt);
   }
 
+  /** Draw the whole figure with one call, or its separate pieces again. Off by default: see `onePiece.ts`. */
+  setOnePiece(on: boolean): void {
+    if (this.disposed || on === !!this.onePiece) return;
+    if (on) this.onePiece = drawAsOnePiece(this.model, this.variantId ?? this.asset.id);
+    else {
+      this.onePiece?.split();
+      this.onePiece = null;
+    }
+  }
+
   /**
    * Take the body out of the frame, or bring it back. Only the model under `root`: the fog owns `root.visible`,
    * and the ring and the health bar hang from it.
@@ -305,6 +317,7 @@ export class RigInstance {
   /** Release the instance's skeleton/mixer; shared resources stay cached. */
   dispose(): void {
     if (this.disposed) return;
+    this.setOnePiece(false);
     this.disposed = true;
     this.mixer.stopAllAction();
     this.mixer.uncacheRoot(this.model);

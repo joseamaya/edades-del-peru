@@ -45,6 +45,12 @@ const CARRY_COLORS: Record<keyof Resources, number> = {
   stone: 0x4ac6d8,
 };
 
+/**
+ * Peoples whose soldiers draw as one piece (`onePiece.ts`): the Inca campaign, the largest armies on foot. Its
+ * heroes and commanders keep separate pieces, which their own dress swaps and dyes.
+ */
+const ONE_PIECE = /^(inca|chanca|chimu)_(?!.*_hero$)/;
+
 /** Most of the time a figure spent out of view that is replayed when it returns: enough to end any crossfade. */
 const MAX_MISSED = 1;
 
@@ -78,6 +84,7 @@ export class UnitView {
   private courtPoser: CourtPoser | null = null;
   private identityDressed = false;
   private mounted = false;
+  private joined = false;
 
   constructor(
     private readonly unit: Unit,
@@ -114,6 +121,12 @@ export class UnitView {
     const commander = commanderById(this.unit.tag);
     if (!hasFieldMarker(commander)) return;
     this.identityDressed = true;
+    if (this.rig && this.joined) {
+      // The pieces did not follow the level of detail while they were joined.
+      this.rig.setOnePiece(false);
+      setRigFar(this.rig.root, false);
+      this.far = false;
+    }
     this.view.group.scale.multiplyScalar(commander.hero ? 1.16 * (commander.bulk ?? 1) : 1.12);
     if (!commander.hero) {
       if (this.mounted) this.dressMountedCommander(commander);
@@ -619,6 +632,7 @@ export class UnitView {
    */
   sync(dt: number, time: number, seen = true): void {
     this.ensureHeroIdentity();
+    this.joinPieces();
     const u = this.unit;
     this.setAsleep(!seen || !this.view.group.visible);
     if (this.asleep) this.missed = Math.min(this.missed + dt, MAX_MISSED);
@@ -631,6 +645,16 @@ export class UnitView {
     this.view.setFacing(u.yaw);
     this.view.group.position.y += this.bobY;
     this.view.updateHealth(u.hp / u.maxHp);
+  }
+
+  /** On the first frame, once any commander's tag is known; the one tagged later is split again. */
+  private joinPieces(): void {
+    if (this.joined || this.identityDressed || !this.rig?.variantId) return;
+    this.joined = true;
+    if (!ONE_PIECE.test(this.rig.variantId)) return;
+    // The new piece starts at full detail: give it the level the figure already had.
+    this.rig.setOnePiece(true);
+    if (this.far) setRigFar(this.rig.root, true);
   }
 
   /** Show a figure left out of view: the camera moved while the clock is stopped. */

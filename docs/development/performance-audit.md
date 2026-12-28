@@ -41,8 +41,28 @@ niebla, con la CPU a un cuarto:
 | Guerra Civil | 30 % → 100 % | 9,3 → 10,8 |
 | Guerra del Norte | 52 % → 100 % | 12,4 → 24,2 |
 
-Lo que queda ahí es dibujar: cada figura son entre 7 y 13 mallas, y el dibujo se lleva la mitad del frame. Bajarlo
-pide dibujar multitudes por instancias, no afinar este bucle.
+Lo que quedaba ahí era dibujar: cada figura eran entre 7 y 13 mallas, y el dibujo se llevaba la mitad del frame.
+
+### Un soldado, una pieza (2026-12-28)
+
+`onePiece.ts` une cuerpo pintado, telas, pelo y armas de los soldados incas, chancas y chimúes en una sola malla con
+esqueleto. El color, la rugosidad y si la pieza recibe sombra viajan en los vértices, y el shader elige la textura de
+cada una. La geometría se comparte entre los que visten igual y la sombra sigue siendo solo la del cuerpo. Aparte quedan
+la cara (el nivel lejano la oculta), las herramientas y cargas, y los héroes y mandos, cuyo traje se cambia y se tiñe.
+Una pieza que el shader común no sepa dibujar igual deja la figura como estaba: hoy, la mensajera inca, con tres telas.
+
+Render de una escena parada, los dos ejércitos a la vista, cámara a 45, 1920×1080, calidad alta (Intel UHD 770):
+
+| | draw calls | ms por frame | CPU por frame |
+| --- | ---: | ---: | ---: |
+| Guerra Civil, 92 figuras | 1 081 → 253 | 41,8 → 35,2 | 11,6 → 6,7 |
+| Guerra Civil, CPU a un cuarto | 1 080 → 253 | 78,5 → 58,3 | 47,8 → 28,8 |
+| Yahuar Pampa, 78 figuras | 711 → 282 | 38,5 → 34,9 | 9,5 → 6,7 |
+| Guerra del Norte, 43 figuras | 595 → 238 | 36,2 → 34,0 | 8,0 → 6,3 |
+
+Con la cámara y la pose fijas, la imagen con piezas y con una sola difiere en menos de 0,05 % de los píxeles, en bordes.
+Agrupar además por instancias daría poco más: sin ninguna figura la Guerra Civil cuesta 28,3 ms. Lo siguiente es el
+suelo, cuyo shader pesa ahí tanto como las tropas.
 
 ## Render en GPU real (#447)
 

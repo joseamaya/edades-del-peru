@@ -70,6 +70,12 @@ export class UnitSilhouette {
       } else {
         copy = new THREE.Mesh(source.geometry, material);
       }
+      // A figure drawn as one piece outlines what it casts, its body (`onePiece.ts`).
+      const outline = source.userData.outline as { before(): void; after(): void } | undefined;
+      if (outline) {
+        copy.onBeforeRender = outline.before;
+        copy.onAfterRender = outline.after;
+      }
       copy.name = 'silhouette';
       copy.userData.silhouette = true;
       copy.renderOrder = SILHOUETTE_RENDER_ORDER;
