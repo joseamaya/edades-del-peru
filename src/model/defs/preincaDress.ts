@@ -78,6 +78,28 @@ export const PREINCA_DRESS: Partial<Record<AndeanCulture, Partial<Record<DressRo
       }),
     ],
   },
+  // Only cotton is attested for ordinary people, so they wear it undyed. The painted cloth, the ear ornaments and
+  // the forehead ornament belong to the religious specialist.
+  chavin: {
+    worker: [
+      plain(0xb39f7a, UNDYED.brown, 0x4a382a, 0x5a4030),
+      plain(UNDYED.tan, 0xb39f7a, 0x4a382a, 0x5a4030),
+      plain(0x86694e, UNDYED.sand, 0x3e2f24, 0xb39c78),
+      plain(UNDYED.grey, 0x6b5540, 0x3e2f24, 0xb39c78),
+    ],
+    scout: [plain(0xb39f7a, UNDYED.tan, 0x4a382a, 0x5a4030, { mantle: { color: 0x6b4f3a, length: 0.24 } })],
+    amauta: [
+      plain(0xbba880, 0xb39f7a, 0x4e3526, 0x6e3527, {
+        pattern: 'chavin_chest',
+        head: 'forehead',
+        ears: BONE,
+        mantle: { color: 0x6e3527, length: 0.42 },
+      }),
+    ],
+    soldier: [plain(UNDYED.grey, UNDYED.brown, 0x3e2f24, 0x5a4030, { mantle: { color: 0x54412f, length: 0.18 } })],
+    ranged: [plain(UNDYED.tan, UNDYED.brown, 0x3e2f24, 0x5a4030, { mantle: { color: 0x54412f, length: 0.18 } })],
+    villager: townspeople(0x8a7a5a, 0x5a4030),
+  },
 };
 
 /** The looks of a figure, or null when these missions do not dress it apart. */

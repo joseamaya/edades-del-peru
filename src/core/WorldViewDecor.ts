@@ -1288,6 +1288,8 @@ export class WorldViewDecor {
         const pilgrim = (index: number): CrewCast => {
           if (index % 4 === 3) return { asset: 'llama', variant: 'caravan' };
           if (index % 7 === 5) return { asset: HUMAN_BASE_ASSET_ID, variant: 'chavin_amauta_m' };
+          // Ahead of the specialist, the player of a shell trumpet, as on the cornice of Building A.
+          if (index % 7 === 4) return { asset: HUMAN_BASE_ASSET_ID, variant: 'chavin_amauta_m', prop: 'shell_trumpet' };
           return { asset: HUMAN_BASE_ASSET_ID, variant: index % 2 === 0 ? 'chavin_villager_m' : 'chavin_villager_f' };
         };
         const camp = (crew: (typeof CHAVIN_CREWS)['oldTemple']) =>
