@@ -11,6 +11,7 @@ import { CHANCA_GROUND_SIZE, CHANCA_HEIGHTMAP_SIZE } from '../src/model/defs/cha
 import { YAHUAR_MAP_SIZE } from '../src/model/defs/chancaSite';
 import { AUTHORED_SITES } from '../src/model/defs/sites';
 import { YAHUAR_PIRCA_NODES } from '../src/model/defs/yahuarCusco';
+import { YAHUAR_HEIGHTMAP } from '../src/model/defs/yahuarHeightmap';
 import { YAHUAR_SITE_GROUND, YAHUAR_SITE_HEIGHTMAP, yahuarProtection } from '../src/model/defs/yahuarRelief';
 
 const mission = m5YahuarPampa;
@@ -67,6 +68,7 @@ writeFileSync(
     worldSize: size,
     groundSize: CHANCA_GROUND_SIZE,
     heights: Array.from(YAHUAR_SITE_HEIGHTMAP, (h) => Math.round(h * 1000) / 1000),
+    committed: Array.from(YAHUAR_HEIGHTMAP, (h) => Math.round(h * 1000)),
     ground: Array.from(YAHUAR_SITE_GROUND),
     protect,
     points: points.map((p) => [Math.round(p.x * 10) / 10, Math.round(p.z * 10) / 10]),

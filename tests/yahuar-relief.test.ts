@@ -3,7 +3,7 @@ import { MISSIONS } from '../src/campaign/defs/campaign';
 import { CHANCA_HEIGHTMAP_SIZE } from '../src/model/defs/chancaHeightmap';
 import { YAHUAR_MAP_SIZE } from '../src/model/defs/chancaSite';
 import { AUTHORED_SITES } from '../src/model/defs/sites';
-import { KANCHA_PAD, YAHUAR_INTICANCHA, YAHUAR_KANCHAS } from '../src/model/defs/yahuarCusco';
+import { KANCHA_PAD, YAHUAR_COURT, YAHUAR_INTICANCHA, YAHUAR_KANCHAS } from '../src/model/defs/yahuarCusco';
 import {
   YAHUAR_GROUND,
   YAHUAR_GROUND_VARIANT,
@@ -104,6 +104,18 @@ describe('Yahuar Pampa relief', () => {
     }
     for (let x = base.x - 15; x <= base.x + 25; x += 5) {
       for (let z = base.z - 12; z <= base.z + 25; z += 5) expect(Math.abs(height(x, z) - 5)).toBeLessThan(0.3);
+    }
+  });
+
+  it('levels the court before the House of the Sun, with a walkable way up from it and down to the gateway', () => {
+    const { x: cx, z: cz, w, d } = YAHUAR_COURT;
+    for (let x = cx - w / 2; x <= cx + w / 2; x += 0.7) {
+      for (let z = cz - d / 2; z <= cz + d / 2; z += 0.75) {
+        expect(Math.abs(height(x, z) - height(cx, cz)), `court at ${x}, ${z}`).toBeLessThan(0.05);
+      }
+    }
+    for (let x = cx - w / 2 - 8; x <= YAHUAR_INTICANCHA.x - 10; x += 0.5) {
+      expect(terrainSlope(height, x, cz, 1), `way at ${x}`).toBeLessThan(MAX_WALKABLE_SLOPE);
     }
   });
 

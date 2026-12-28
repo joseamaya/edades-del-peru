@@ -1,6 +1,6 @@
 import { CHANCA_GROUND_SIZE, CHANCA_HEIGHTMAP_SIZE } from './chancaHeightmap';
 import { CHANCA_SITE_GROUND, CHANCA_SITE_HEIGHTMAP, YAHUAR_MAP_SIZE } from './chancaSite';
-import { KANCHA_PAD, YAHUAR_INTICANCHA, YAHUAR_KANCHAS } from './yahuarCusco';
+import { KANCHA_PAD, YAHUAR_COURT, YAHUAR_INTICANCHA, YAHUAR_KANCHAS } from './yahuarCusco';
 
 /**
  * Yahuar Pampa's Cusco relief, sculpted over the shared Chanca field (`CHANCA_SITE_HEIGHTMAP`), which was
@@ -102,6 +102,15 @@ const INTICANCHA_PAD: Pad = {
   maxZ: YAHUAR_INTICANCHA.z + 18,
   margin: 4,
 };
+/** The court of the House of the Sun: a level step cut in the bank between the plaza (5 m) and its terrace (3 m). */
+const COURT_PAD: Pad = {
+  minX: YAHUAR_COURT.x - YAHUAR_COURT.w / 2 - 0.6,
+  maxX: YAHUAR_COURT.x + YAHUAR_COURT.w / 2 + 0.6,
+  minZ: YAHUAR_COURT.z - YAHUAR_COURT.d / 2 - 0.6,
+  maxZ: YAHUAR_COURT.z + YAHUAR_COURT.d / 2 + 0.6,
+  margin: 4,
+  height: 4.75,
+};
 
 function sculpted(field: (x: number, z: number) => number, x: number, z: number): number {
   const shield = Math.max(...SHIELDS.map((p) => padWeight(p, x, z)), padWeight(INTICANCHA_PAD, x, z));
@@ -163,6 +172,7 @@ function buildHeightmap(): Float32Array {
         }
       }
       if (best) h += (best.height! - h) * weight;
+      h += (COURT_PAD.height! - h) * padWeight(COURT_PAD, x, z);
       out[iz * N + ix] = h;
     }
   }
@@ -186,6 +196,7 @@ export function yahuarProtection(x: number, z: number): number {
   return Math.max(
     ...SHIELDS.map((p) => padWeight(p, x, z)),
     padWeight(INTICANCHA_PAD, x, z),
+    padWeight(COURT_PAD, x, z),
     ...pads.map((p) => padWeight(p, x, z)),
     andenWeight(x, z),
   );

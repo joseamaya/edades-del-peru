@@ -7,6 +7,10 @@ it with `scripts/dump_yahuar_base.ts`, then adds what Caral, Tambotoco and Moche
 hills (the ridges round the valley and the outer flanks of Sacsayhuamán and Carmenca), rocks from that relief,
 and regional ground paint with variants. The shields, platforms, andenes, mission points and routes keep their
 authored heights. Vilcabamba keeps the Chanca field untouched.
+
+A full run reshapes every hill, because the erosion depends on the mission's points. After changing one platform,
+`--patch=minX,minZ,maxX,maxZ` (world metres) rewrites only the protected heights inside that rectangle; the hills,
+the paint and the rocks stay byte for byte.
 """
 
 from __future__ import annotations
@@ -14,6 +18,7 @@ from __future__ import annotations
 import base64
 import json
 import math
+import re
 import subprocess
 import sys
 import tempfile
@@ -22,7 +27,7 @@ from pathlib import Path
 import numpy as np
 
 import terrain_lib
-from reencode_heightmaps import reencode_file
+from reencode_heightmaps import encode, reencode_file
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'src/model/defs/yahuarHeightmap.ts'
@@ -48,6 +53,34 @@ N = BASE['n']
 SIZE = float(BASE['worldSize'])
 GROUND_SIZE = BASE['groundSize']
 CELL = SIZE / (N - 1)
+
+
+def patch(rect: str) -> None:
+    """Copy the authored heights into the committed field where they are protected inside `rect`."""
+    x0, z0, x1, z1 = (float(v) for v in rect.split(','))
+    values = list(BASE['committed'])
+    changed = 0
+    for i, height in enumerate(BASE['heights']):
+        x, z = (i % N) * CELL, (i // N) * CELL
+        if not (x0 <= x <= x1 and z0 <= z <= z1):
+            continue
+        weight = BASE['protect'][i]
+        value = round(values[i] + (height * 1000.0 - values[i]) * weight)
+        if abs(value - values[i]) > 30:
+            values[i] = value
+            changed += 1
+    text = OUT.read_text()
+    text, count = re.subn(r"const B64 =\s*'[^']+';", f"const B64 =\n  '{encode(values)}';", text, count=1)
+    if count != 1:
+        raise SystemExit('B64 block not found')
+    OUT.write_text(text)
+    print(f'patched {changed} heights in {OUT.name}')
+
+
+for arg in sys.argv[1:]:
+    if arg.startswith('--patch='):
+        patch(arg.split('=', 1)[1])
+        sys.exit(0)
 
 
 def keep_grid() -> np.ndarray:
