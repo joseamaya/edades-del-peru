@@ -2100,6 +2100,7 @@ test('plays m6b in five acts through the HUD: the road, Huanacu-pampa, the night
         once('noche', hide);
         return press('a3_espias');
       }
+      if (on('a3_alba')) return press('a3_alba');
       if (on('a4_ahora')) {
         covered = Math.max(covered, army().filter((u) => u.hidden).length);
         if (bot.state('a4_dentro') === 'completed') press('a4_ahora');
