@@ -36,31 +36,31 @@ Scene and mission design for `m2_chavin`. The playable site is a representative 
 Compressed for the game, oriented as documented (north is up; Rick 1998, Kembel 2001). The traditional
 Old/New Temple labels are not the construction sequence:
 
-| Piece | In game |
-| --- | --- |
-| Edificio B / first mound / Lanzón gallery | Early core; volume, access and gallery relation |
-| U-shaped platforms | Expansion stage; the atrium between the wings |
-| Circular Plaza | Late in Kembel's model, with opposed stairs and carved bands; date debated |
-| Plaza Mayor / Plaza Menor | Black and White stage; the square sunken plaza in front of the Portada |
-| Edificio A («Castillo») | Late Building A axis; terraced massing and east facade |
-| Portada de las Falcónidas | On Edificio A's east wall: white granite south half, black limestone north half (stair included), two columns, split frieze, no invented lintel |
-| Masonry | Alternating wide and thin courses, projecting cornice, tenoned heads, duct mouths |
-| Galleries, ducts, drains | One representative sequence, not all the known galleries |
-| Dwellings | Fieldstone houses west and north of the temple, south-east of the Plaza Mayor and at La Banda across the Mosna |
-| Canal gate | Representative drainage trace from the Wacheqsa to the Mosna |
+| Piece                                     | In game                                                                                                                                         |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Edificio B / first mound / Lanzón gallery | Early core; volume, access and gallery relation                                                                                                 |
+| U-shaped platforms                        | Expansion stage; the atrium between the wings                                                                                                   |
+| Circular Plaza                            | Late in Kembel's model, with opposed stairs and carved bands; date debated                                                                      |
+| Plaza Mayor / Plaza Menor                 | Black and White stage; the square sunken plaza in front of the Portada                                                                          |
+| Edificio A («Castillo»)                   | Late Building A axis; terraced massing and east facade                                                                                          |
+| Portada de las Falcónidas                 | On Edificio A's east wall: white granite south half, black limestone north half (stair included), two columns, split frieze, no invented lintel |
+| Masonry                                   | Alternating wide and thin courses, projecting cornice, tenoned heads, duct mouths                                                               |
+| Galleries, ducts, drains                  | One representative sequence, not all the known galleries                                                                                        |
+| Dwellings                                 | Fieldstone houses west and north of the temple, south-east of the Plaza Mayor and at La Banda across the Mosna                                  |
+| Canal gate                                | Representative drainage trace from the Wacheqsa to the Mosna                                                                                    |
 
 ## Attested elements
 
-| Element | Source status | In game |
-| --- | --- | --- |
-| Edificio A / terraced massing | Documented | Terraced massing and eastern facade |
-| Edificio B / Lanzón gallery | Documented | Volume, access and gallery relation |
-| Circular Plaza / atrium | Documented plan; date debated | Circular sunken plaza and stair relation |
-| Portada de las Falcónidas | Documented, interpretive reliefs | Columns, jambs and split frieze; no surviving lintel invented |
-| Galleries, ventilation and drainage | Documented | One representative sequence |
-| Mosna valley and highland setting | Documented/inferred | River, terraces, highland vegetation and mist |
-| Lanzón | Documented; scan excluded | Project-owned simplified reconstruction |
-| Roofs and original heights | Not preserved | Not reconstructed as fact |
+| Element                             | Source status                    | In game                                                       |
+| ----------------------------------- | -------------------------------- | ------------------------------------------------------------- |
+| Edificio A / terraced massing       | Documented                       | Terraced massing and eastern facade                           |
+| Edificio B / Lanzón gallery         | Documented                       | Volume, access and gallery relation                           |
+| Circular Plaza / atrium             | Documented plan; date debated    | Circular sunken plaza and stair relation                      |
+| Portada de las Falcónidas           | Documented, interpretive reliefs | Columns, jambs and split frieze; no surviving lintel invented |
+| Galleries, ventilation and drainage | Documented                       | One representative sequence                                   |
+| Mosna valley and highland setting   | Documented/inferred              | River, terraces, highland vegetation and mist                 |
+| Lanzón                              | Documented; scan excluded        | Project-owned simplified reconstruction                       |
+| Roofs and original heights          | Not preserved                    | Not reconstructed as fact                                     |
 
 ## Deliberate abstractions
 

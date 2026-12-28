@@ -162,14 +162,14 @@ def plaster(rng):
     swell = fractal(rng, 3, 3) - 0.5
     y, x = np.mgrid[0:SIZE, 0:SIZE] / SIZE * 2 * np.pi
     sweep = value_noise(rng, 4, 3) * 3.0
-    strokes = 0.5 + 0.5 * np.sin(26 * y + 5 * sweep + 2 * np.sin(2 * x + sweep))
+    strokes = 0.5 + 0.5 * np.sin(17 * y + 5 * sweep + 2 * np.sin(2 * x + sweep))
     strokes *= 0.35 + 0.65 * value_noise(rng, 14, 5)
     grit = fractal(rng, 48, 3) - 0.5
     ridge = np.abs(fractal(rng, 5, 3) - 0.5)
     cracks = np.clip(1 - ridge / 0.006, 0, 1) * (value_noise(rng, 3, 3) > 0.58)
-    height = 0.5 * swell + 0.12 * strokes + 0.16 * grit - 0.12 * cracks
-    level = 0.9 + 0.2 * swell + 0.05 * (strokes - 0.35) + 0.12 * grit - 0.2 * cracks
-    write('plaster_hand', level[..., None] * np.array([1.0, 0.99, 0.97]), height, 5.0, 0.93 - 0.1 * swell)
+    height = 0.5 * swell + 0.045 * strokes + 0.14 * grit - 0.07 * cracks
+    level = 0.9 + 0.2 * swell + 0.02 * (strokes - 0.35) + 0.12 * grit - 0.07 * cracks
+    write('plaster_hand', level[..., None] * np.array([1.0, 0.99, 0.97]), height, 4.0, 0.93 - 0.1 * swell)
 
 
 def main():

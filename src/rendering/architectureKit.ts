@@ -167,6 +167,21 @@ function footprint(model: ArchModel): THREE.Box3 {
 /** Fired-clay roofs shared by the colonial and independence kits: the same photographed tile map. */
 const TILE_SURFACE = { set: 'tile', tint: 0xf2d3a6, normal: 0.7, saturation: 0.5, hue: 12, lift: 1.15 };
 
+/** Paint worn through to the coat below: `amount` 0 is nearly whole, 1 mostly gone. */
+interface WornPaint {
+  under: number;
+  amount: number;
+  /** The coat below is laid adobe: draw its joints. */
+  bricks?: boolean;
+}
+
+/** Joints of the adobes (0.62 by 0.17 on the kit's 2.8 tile) where the clay has come off. */
+const ADOBE_JOINTS = `
+  vec2 adobeAt = vMapUv * vec2(4.5, 16.5);
+  adobeAt.x += 0.5 * mod(floor(adobeAt.y), 2.0);
+  vec2 adobeEdge = min(fract(adobeAt), 1.0 - fract(adobeAt)) * vec2(3.6, 1.0);
+  diffuseColor.rgb *= 1.0 - 0.38 * bare * (1.0 - smoothstep(0.05, 0.16, min(adobeEdge.x, adobeEdge.y)));`;
+
 /**
  * Surface detail per kit material from shared, tileable PBR sets in src/assets/textures/materials (the
  * GLBs carry no textures; the only set added for the kit is the 9 KB `plaster_detail`). The kit's UVs
@@ -192,18 +207,38 @@ export const ARCH_SURFACES: Record<
       lift?: number;
       normal?: number;
       saturation?: number;
-      /** Paint that has worn through to this coat below: 0 whole, 1 mostly gone. */
-      worn?: { under: number; amount: number };
+      worn?: WornPaint;
     };
   }
 > = {
   // Set stone: the light, coursed dry-stone tile, warmed towards the local granodiorite.
-  'MAT-Arch_Stone': { set: 'wall_drystone', tint: 0xf2e4cf, normal: 0.8, lift: 1.5 },
+  'MAT-Arch_Stone': {
+    set: 'wall_drystone',
+    tint: 0xf2e4cf,
+    normal: 0.8,
+    lift: 1.5,
+    natural: { set: 'wall_caral', tint: 0xf6ead6, normal: 0.9, lift: 1.4 },
+  },
   // Plaster, floors and earth keep their documented colour, multiplied by the near-white, tileable
   // plaster detail set (scripts/art/make_plaster_detail.py): trowel swirls, grit and hairline cracks.
-  'MAT-Arch_PlasterWhite': { set: 'plaster_detail', normal: 0.6, keepColor: true },
-  'MAT-Arch_PlasterOchre': { set: 'plaster_detail', normal: 0.6, keepColor: true },
-  'MAT-Arch_PlasterRed': { set: 'plaster_detail', normal: 0.6, keepColor: true },
+  'MAT-Arch_PlasterWhite': {
+    set: 'plaster_detail',
+    normal: 0.6,
+    keepColor: true,
+    natural: { set: 'plaster_hand', worn: { under: 0xbfa57d, amount: 0.3 } },
+  },
+  'MAT-Arch_PlasterOchre': {
+    set: 'plaster_detail',
+    normal: 0.6,
+    keepColor: true,
+    natural: { set: 'plaster_hand', tint: 0xdcc292, worn: { under: 0xece4d6, amount: 0.4 } },
+  },
+  'MAT-Arch_PlasterRed': {
+    set: 'plaster_detail',
+    normal: 0.6,
+    keepColor: true,
+    natural: { set: 'plaster_hand', worn: { under: 0xd9b87c, amount: 0.4 } },
+  },
   'MAT-Arch_Earth': { set: 'plaster_detail', normal: 0.9, keepColor: true },
   'MAT-Arch_Shicra': { set: 'roof_thatch', tint: 0xa8957a, normal: 0.9, natural: { tint: 0xc9bda6 } },
   'MAT-Arch_Wood': { set: 'wood', tint: 0x7a5c46, normal: 0.7 },
@@ -396,7 +431,8 @@ function breakTiles(material: THREE.MeshStandardMaterial): void {
  * Paint worn through to the coat below it: at the foot of the walls, where the kit's vertex tint already darkens
  * them, and in irregular patches higher up. It reads the wall's own UVs (world scale), so it follows the building.
  */
-function wearPaint(material: THREE.MeshStandardMaterial, under: number, amount: number): void {
+function wearPaint(material: THREE.MeshStandardMaterial, worn: WornPaint): void {
+  const { under, amount, bricks = false } = worn;
   const below = new THREE.Color(under);
   const { r, g, b } = material.color;
   const ratio = [below.r / r, below.g / g, below.b / b].map((v) => v.toFixed(3)).join(', ');
@@ -410,13 +446,13 @@ function wearPaint(material: THREE.MeshStandardMaterial, under: number, amount: 
   vec2 wearAt = vMapUv * 2.1;
   float wear = texture2D(map, wearAt * 0.31 + 0.17).g + texture2D(map, wearAt.yx * 0.13 + 0.61).g + 0.5 * texture2D(map, wearAt * 1.7).g;
   float foot = 1.0 - smoothstep(0.52, 0.8, vColor.g);
-  float bare = smoothstep(0.0, 0.07, ${(2.05 + 0.16 * amount).toFixed(3)} + 0.12 * foot - wear);
+  float bare = smoothstep(0.0, 0.06, ${(1.7 + 0.12 * amount).toFixed(3)} + 0.12 * foot - wear);${bricks ? ADOBE_JOINTS : ''}
   diffuseColor.rgb *= mix(vec3(1.0), vec3(${ratio}), bare * 0.85);
 #endif`,
     );
   };
   const previousKey = material.customProgramCacheKey.bind(material);
-  material.customProgramCacheKey = () => `${previousKey()}|worn-${ratio}-${amount}`;
+  material.customProgramCacheKey = () => `${previousKey()}|worn-${ratio}-${amount}-${bricks}`;
 }
 
 export function applyArchSurface(material: THREE.MeshStandardMaterial, name: string): void {
@@ -440,7 +476,7 @@ export function applyArchSurface(material: THREE.MeshStandardMaterial, name: str
   if (surface.saturation !== undefined || surface.hue !== undefined) {
     applyArchTone(material, surface.saturation ?? 1, surface.hue ?? 0);
   }
-  if (natural?.worn) wearPaint(material, natural.worn.under, natural.worn.amount);
+  if (natural?.worn) wearPaint(material, natural.worn);
   if (isNaturalLook() && EARTH_FLOORS.has(name)) breakTiles(material);
   material.needsUpdate = true;
 }
