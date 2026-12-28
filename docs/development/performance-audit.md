@@ -13,6 +13,37 @@
 
 ---
 
+## Batallas incas: lo que se dibuja, una vez por frame (2026-12-28)
+
+Medido en partida (Intel UHD 770, 1920×1080, calidad alta). La animación de los cuerpos, la niebla, las barras y el
+HUD se actualizaban en **cada paso fijo**: a ritmo de campaña son 90 veces por segundo, y un frame lento, que debe más
+pasos, lo pagaba varias veces. Con la CPU a un cuarto de velocidad el juego iba a cámara lenta.
+
+- `GameLoop.onStep` avanza solo las reglas y `onPresent` actualiza lo visible una vez por frame, con el tiempo de todos
+  sus pasos. `onUpdate` y `Game.update` siguen haciendo las dos cosas, para guiones y pruebas que llevan el reloj a mano.
+- Lo que se integre en `present` tiene que depender de `dt`: un frame puede cubrir varios pasos.
+- Una figura fuera de cuadro o tapada por la niebla no se anima ni se dibuja (`UnitView.sync`), y un cuerpo caído deja
+  de calcularse al terminar su caída.
+- Las matrices de la escena se recorren una vez por frame, no una por pase.
+
+| CPU por frame (2 pasos + dibujo), cámara a 35 | antes | después |
+| --- | ---: | ---: |
+| Yahuar Pampa, 117-119 unidades | 23,6 ms | 12,9 ms |
+| Guerra Civil, 127 unidades | 22,5 ms | 7,5 ms |
+| Guerra del Norte, 105 unidades | 20,8 ms | 8,6 ms |
+
+En esa toma parte de la gente queda fuera de cuadro o bajo la niebla. El caso duro, los dos ejércitos a la vista y sin
+niebla, con la CPU a un cuarto:
+
+| | velocidad del juego | fps |
+| --- | ---: | ---: |
+| Yahuar Pampa | 34 % → 100 % | 10,3 → 14,5 |
+| Guerra Civil | 30 % → 100 % | 9,3 → 10,8 |
+| Guerra del Norte | 52 % → 100 % | 12,4 → 24,2 |
+
+Lo que queda ahí es dibujar: cada figura son entre 7 y 13 mallas, y el dibujo se lleva la mitad del frame. Bajarlo
+pide dibujar multitudes por instancias, no afinar este bucle.
+
 ## Render en GPU real (#447)
 
 Medición del render con hardware real: `yarn bench --gpu` desactiva SwiftShader y **falla** si el navegador vuelve

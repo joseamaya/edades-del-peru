@@ -71,7 +71,8 @@ const CARAL_CAST = (index: number): CrewCast => ({
   variant: index % 2 === 0 ? 'caral_worker_m' : 'caral_worker_f',
 });
 
-const MAX_DT = 0.1;
+/** Longest frame the crew follows at full pace: 0.25 s of real time at the campaign pace. */
+const MAX_DT = 0.4;
 
 interface Actor {
   rig: RigInstance;

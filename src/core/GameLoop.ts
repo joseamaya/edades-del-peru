@@ -28,7 +28,16 @@ export class GameLoop {
   speed = 1;
   /** Base pace under it, set once per match: what the player reads as 1×. */
   pace = 1;
+  /** One step and everything drawn after it: what a script that drives the clock by hand calls. */
   onUpdate: (dt: number, time: number) => void | boolean = () => {};
+  /** The rules alone. With `onPresent` it replaces `onUpdate` inside the loop. */
+  onStep: ((dt: number, time: number) => void | boolean) | null = null;
+  /**
+   * Once per drawn frame, after its steps: `dt` is the game time they covered, or the time held when `stepped`
+   * is false (paused). Posing a hundred figures at every step cost most of the simulation, and a slow frame,
+   * which owes more steps, paid it several times over.
+   */
+  onPresent: ((dt: number, time: number, stepped: boolean) => void) | null = null;
   onRender: (alpha: number) => void = () => {};
 
   getFps(): number {
@@ -80,14 +89,23 @@ export class GameLoop {
       const step = 1 / 60;
       const started = performance.now();
       let iterations = 0;
+      let advanced = 0;
+      const { onStep, onPresent } = this;
       while (this.acc >= step && iterations < MAX_STEPS) {
-        const stepped = this.onUpdate(step, this.stepCount * step);
-        if (stepped !== false) this.stepCount++;
+        const time = this.stepCount * step;
+        const stepped = onStep && onPresent ? onStep(step, time) : this.onUpdate(step, time);
+        if (stepped !== false) {
+          this.stepCount++;
+          advanced++;
+        }
         this.acc -= step;
         iterations++;
         if (performance.now() - started > STEP_BUDGET_MS) break;
       }
       if (this.acc >= step) this.acc = 0;
+      if (onStep && onPresent && iterations > 0) {
+        onPresent((advanced || iterations) * step, Math.max(0, this.stepCount - 1) * step, advanced > 0);
+      }
       this.onRender(this.acc / step);
     };
     this.rafId = requestAnimationFrame(loop);

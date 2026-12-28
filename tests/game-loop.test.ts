@@ -89,6 +89,30 @@ describe('GameLoop simulation clock', () => {
     loop.stop();
   });
 
+  it('presents once per frame over all the time its steps covered', () => {
+    const { loop, times, advance } = harness();
+    const steps: number[] = [];
+    const frames: { dt: number; stepped: boolean }[] = [];
+    let paused = false;
+    loop.onStep = (_dt, time) => {
+      steps.push(time);
+      return !paused;
+    };
+    loop.onPresent = (dt, _time, stepped) => frames.push({ dt, stepped });
+    advance(100);
+    advance(200);
+    expect(times).toHaveLength(0);
+    expect(frames).toHaveLength(2);
+    expect(frames.reduce((sum, f) => sum + f.dt, 0)).toBeCloseTo(steps.length / 60, 6);
+    paused = true;
+    advance(100);
+    expect(frames.at(-1)!.stepped).toBe(false);
+    // Nothing owed, nothing to present.
+    advance(1);
+    expect(frames).toHaveLength(3);
+    loop.stop();
+  });
+
   it('steps through the selectable speeds and clamps at both ends', () => {
     const loop = new GameLoop();
     loop.setSpeed(1);
