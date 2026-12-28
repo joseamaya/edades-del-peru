@@ -39,16 +39,16 @@ It is a project-owned low-poly abstraction, **not** a survey and **not** a histo
 Eight Principled materials for the whole kit, box-projected UVs at world scale, a COLOR_0 tint and no
 textures in the GLBs. At runtime the shared PBR detail sets are mapped by `ARCH_SURFACES`.
 
-| Material | Runtime set | Use |
-| --- | --- | --- |
-| `MAT-Arch_RepublicBrick` | `wall_brick`, warm tint and lift | Real Felipe curtains, bastions and magazine |
-| `MAT-Arch_RepublicStone` | `wall_fieldstone`, lifted | Battery, fort bases, kerbs, corral, parapet, outcrops |
-| `MAT-Arch_RepublicAdobe` | `plaster_detail`, kept colour | Warehouse, quebrada houses and chapel |
-| `MAT-Arch_RepublicEarth` | `plaster_detail`, kept colour | Earth gable roofs and flat parapet roofs |
-| `MAT-Arch_RepublicWood` | `wood` | Pier, doors, lintels, gun carriages, flagpole |
-| `MAT-Arch_RepublicPaving` | `plaster_detail`, kept colour | Packed-earth terrace, village plaza |
-| `MAT-Arch_RepublicPlaza` | `ground_plaza`, warmed and lifted | Real Felipe courtyard paving, the one Republican floor seen at dusk |
-| `MAT-Arch_RepublicDark` | `plaster_detail`, kept colour | Openings, embrasures, gun muzzles |
+| Material                  | Runtime set                       | Use                                                                 |
+| ------------------------- | --------------------------------- | ------------------------------------------------------------------- |
+| `MAT-Arch_RepublicBrick`  | `wall_brick`, warm tint and lift  | Real Felipe curtains, bastions and magazine                         |
+| `MAT-Arch_RepublicStone`  | `wall_fieldstone`, lifted         | Battery, fort bases, kerbs, corral, parapet, outcrops               |
+| `MAT-Arch_RepublicAdobe`  | `plaster_detail`, kept colour     | Warehouse, quebrada houses and chapel                               |
+| `MAT-Arch_RepublicEarth`  | `plaster_detail`, kept colour     | Earth gable roofs and flat parapet roofs                            |
+| `MAT-Arch_RepublicWood`   | `wood`                            | Pier, doors, lintels, gun carriages, flagpole                       |
+| `MAT-Arch_RepublicPaving` | `plaster_detail`, kept colour     | Packed-earth terrace, village plaza                                 |
+| `MAT-Arch_RepublicPlaza`  | `ground_plaza`, warmed and lifted | Real Felipe courtyard paving, the one Republican floor seen at dusk |
+| `MAT-Arch_RepublicDark`   | `plaster_detail`, kept colour     | Openings, embrasures, gun muzzles                                   |
 
 Maximum 4 materials per piece; LOD0 ≤ 5k and LOD1 ≤ 1.5k triangles, with the chapel and the bastion as
 monument pieces (≤ 8k / 2.4k). Every piece is terrain-conformed; floors and the pier have no footprint and
@@ -60,32 +60,32 @@ Sampled from the authored heightfields before placing. `ArchitectureCity` seats 
 ground under its footprint (floors use the highest and a `lift`); the heights below are the pads the kit
 was checked against:
 
-| Pad | Height |
-| --- | --- |
-| Arica port terrace | 4.0 m |
-| Callao fort pad (the mission overrides the site heightfield) | 3.535 m |
-| Tarapacá village | 6.942 m |
-| Tarapacá crest | 9.0–9.5 m |
-| Pachica | 6.94 m |
+| Pad                                                          | Height    |
+| ------------------------------------------------------------ | --------- |
+| Arica port terrace                                           | 4.0 m     |
+| Callao fort pad (the mission overrides the site heightfield) | 3.535 m   |
+| Tarapacá village                                             | 6.942 m   |
+| Tarapacá crest                                               | 9.0–9.5 m |
+| Pachica                                                      | 6.94 m    |
 
 ## Pieces
 
-| Asset | Composition | Footprint |
-| --- | --- | --- |
-| `apron` | Arica's paved port terrace and Tarapacá's packed plaza | none (floor) |
-| `battery` | Five-gun stone rampart, terreplein, magazine, flagpole | 13 × 7.4 m |
-| `warehouse` | Adobe port warehouse with a loading door and earth roof | 10 × 6 m |
-| `pier` | Timber landing on piles | none (walkable) |
-| `curtain` | 12 m brick curtain on a stone base, crenellated | 12 × 2.1 m |
-| `bastion` | Pentagonal Real Felipe corner bastion | 10 × 8.5 m |
-| `magazine` | Vaulted brick magazine under an earth roof | 8 × 6 m |
-| `fort_plaza` | Paved fort courtyard | none (floor) |
-| `well` | Stone well with timber frame | 2.2 × 2.2 m |
-| `chapel` | Adobe nave, earth roof and espadaña | 7 × 10 m |
-| `adobe_house` | Flat-roofed quebrada house with a low parapet | 8 × 6 m |
-| `corral_wall` | 10 m stone corral wall | 10 × 0.7 m |
-| `parapet` | 20 m stone crest parapet | 20 × 1 m |
-| `outcrop` | Low rock outcrop for the heights | 3.4 × 2.8 m |
+| Asset         | Composition                                             | Footprint       |
+| ------------- | ------------------------------------------------------- | --------------- |
+| `apron`       | Arica's paved port terrace and Tarapacá's packed plaza  | none (floor)    |
+| `battery`     | Five-gun stone rampart, terreplein, magazine, flagpole  | 13 × 7.4 m      |
+| `warehouse`   | Adobe port warehouse with a loading door and earth roof | 10 × 6 m        |
+| `pier`        | Timber landing on piles                                 | none (walkable) |
+| `curtain`     | 12 m brick curtain on a stone base, crenellated         | 12 × 2.1 m      |
+| `bastion`     | Pentagonal Real Felipe corner bastion                   | 10 × 8.5 m      |
+| `magazine`    | Vaulted brick magazine under an earth roof              | 8 × 6 m         |
+| `fort_plaza`  | Paved fort courtyard                                    | none (floor)    |
+| `well`        | Stone well with timber frame                            | 2.2 × 2.2 m     |
+| `chapel`      | Adobe nave, earth roof and espadaña                     | 7 × 10 m        |
+| `adobe_house` | Flat-roofed quebrada house with a low parapet           | 8 × 6 m         |
+| `corral_wall` | 10 m stone corral wall                                  | 10 × 0.7 m      |
+| `parapet`     | 20 m stone crest parapet                                | 20 × 1 m        |
+| `outcrop`     | Low rock outcrop for the heights                        | 3.4 × 2.8 m     |
 
 ## Compositions
 
@@ -97,7 +97,8 @@ was checked against:
   the slanted sides block tightly, 4 m sally gates on the south and east-south-east sides (the scripted sortie
   leaves through them toward the Bellavista camp), the 30 × 24 m courtyard scaled to 18 × 18 m, the magazine
   in the north-west quadrant and the well in the south-east one. The courtyard stays open; the generic
-  enemy centre and houses still spawn inside the fort, as the mission's besieged garrison.
+  enemy centre and houses still spawn inside the fort, as the mission's besieged garrison. The Santa Rosa beside it is
+  a small square of the same pieces: four bastions at 0.6 scale and a gate to the south.
 - **Tarapacá.** The 18 × 11 m plaza at the village centre, the chapel closing the west end, two rows of
   three adobe houses (`adobe_row`) plus two outlying houses, the east street clear for the first Chilean
   column, the crest parapet and three outcrops, and the Pachica hamlet with its four houses and three-wall
@@ -110,13 +111,13 @@ was checked against:
 
 ## Attested elements and abstractions
 
-| Element | Source status | In game |
-| --- | --- | --- |
-| Port terrace, battery and warehouse | Documented port functions and defensive works | Kit pieces on the authored terrace. |
-| Real Felipe bastions and curtains | Documented fort form | Kit trace; the 24 m side and gate positions are compressed for the RTS scale. |
-| Adobe village, chapel and corral | Documented quebrada settlement | Kit houses, chapel with espadaña and stone corral. |
-| Trench/parapet on the heights | Documented defensive line | Stone parapet and outcrops. |
-| Exact plans, bay counts, gun counts | Not reproduced | Marked plausible in the manifests; never presented as a survey. |
+| Element                             | Source status                                 | In game                                                                       |
+| ----------------------------------- | --------------------------------------------- | ----------------------------------------------------------------------------- |
+| Port terrace, battery and warehouse | Documented port functions and defensive works | Kit pieces on the authored terrace.                                           |
+| Real Felipe bastions and curtains   | Documented fort form                          | Kit trace; the 24 m side and gate positions are compressed for the RTS scale. |
+| Adobe village, chapel and corral    | Documented quebrada settlement                | Kit houses, chapel with espadaña and stone corral.                            |
+| Trench/parapet on the heights       | Documented defensive line                     | Stone parapet and outcrops.                                                   |
+| Exact plans, bay counts, gun counts | Not reproduced                                | Marked plausible in the manifests; never presented as a survey.               |
 
 ## Evidence
 
