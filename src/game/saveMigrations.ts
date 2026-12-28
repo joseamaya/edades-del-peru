@@ -392,6 +392,12 @@ const STEPS: Record<number, Step> = {
     if (settings?.missionId === 'm_lima_1821') return null;
     return { ...save, version: 58 };
   },
+  // v58 → v59 rewrites El último bastión in five acts and lays its covered way: an old save's goals no longer exist.
+  58: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm_real_felipe') return null;
+    return { ...save, version: 59 };
+  },
 };
 
 export type MigrationResult =

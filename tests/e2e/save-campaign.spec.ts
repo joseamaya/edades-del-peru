@@ -1395,9 +1395,9 @@ test('saves and loads the Real Felipe siege', async ({ page }) => {
     g.loop.stop();
     if (g.getPaused()) g.togglePause();
     const m = g.mission;
-    // Open the sortie act through its prerequisites; the triggers fire on the next updates.
-    for (const id of ['a1_piedra', 'a1_bateria', 'a2_bloqueo', 'a3_piedra']) m.objState.set(id, 'completed');
-    g.setSitePhase('bateria_b_obras');
+    // Open the covered way through its prerequisites; the triggers fire on the next updates.
+    for (const id of ['a1_pastos', 'a1_canones', 'a2_fajinas', 'a2_bateria', 'a2_duelo', 'a3_zapa1'])
+      m.objState.set(id, 'completed');
     for (let i = 0; i < 180; i++) {
       if (g.hud.isMissionCardOpen()) document.querySelector<HTMLElement>('.ed-mission-card')?.click();
       g.update(1 / 60, i / 60);
@@ -1406,13 +1406,13 @@ test('saves and loads the Real Felipe siege', async ({ page }) => {
     return {
       food: g.players[0].resources.food,
       phase: g.sitePhase,
-      salidas: m.getObjectiveState('a3_bateria'),
-      hold: m.getObjectiveProgress('a3_bateria'),
+      zapa: m.getObjectiveState('a3_zapa2'),
+      hold: m.getObjectiveProgress('a3_zapa2'),
       royalists: [...g.units.values()].filter((u: any) => u.owner === 1 && !u.dead).length,
     };
   });
-  expect(before.salidas).toBe('activo');
-  expect(before.phase).toBe('bateria_b_obras');
+  expect(before.zapa).toBe('activo');
+  expect(before.phase).toBe('zapa_1');
 
   await page.goto('/?load=1');
   await page.waitForFunction(
@@ -1430,8 +1430,8 @@ test('saves and loads the Real Felipe siege', async ({ page }) => {
     return {
       food: g.players[0].resources.food,
       phase: g.sitePhase,
-      salidas: m.getObjectiveState('a3_bateria'),
-      hold: m.getObjectiveProgress('a3_bateria'),
+      zapa: m.getObjectiveState('a3_zapa2'),
+      hold: m.getObjectiveProgress('a3_zapa2'),
       royalists: [...g.units.values()].filter((u: any) => u.owner === 1 && !u.dead).length,
     };
   });

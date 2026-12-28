@@ -1,3 +1,4 @@
+import { REAL_FELIPE_LANDING } from '../src/model/defs/realFelipeWorks';
 import {
   QUIPAIPAN_BRIDGE,
   QUIPAIPAN_FORD,
@@ -371,8 +372,8 @@ describe('mission-scoped heightfields', () => {
     }
   });
 
-  it('connects the Callao bay to the Pacific and keeps the blockade on its shore', () => {
-    const { mission, override } = resolve('m_real_felipe');
+  it('connects the Callao bay to the Pacific and lands the squadron boats on its shore', () => {
+    const { override } = resolve('m_real_felipe');
     const sample = (x: number, z: number): number => sampleAuthoredHeight(override, x, z);
     const wet = (x: number, z: number): boolean => sample(x, z) < WATER_LEVEL;
 
@@ -412,17 +413,16 @@ describe('mission-scoped heightfields', () => {
       'the Callao bay is a closed lagoon',
     ).toHaveLength(1);
 
-    // The blockade is a shore position: dry ground, within a battery's reach of the bay.
-    const blockade = mission.objectives!.find((o) => o.id === 'a2_bloqueo')!;
-    const at = { x: blockade.pos!.dx, z: blockade.pos!.dz };
-    expect(sample(at.x, at.z), 'the blockade node stands in the water').toBeGreaterThan(WATER_LEVEL);
+    // The boats that stormed the Santa Rosa land on dry ground, by the water.
+    const at = REAL_FELIPE_LANDING;
+    expect(sample(at.x, at.z), 'the landing stands in the water').toBeGreaterThan(WATER_LEVEL);
     let nearest = Infinity;
     for (let dz = -15; dz <= 15; dz++) {
       for (let dx = -15; dx <= 15; dx++) {
         if (wet(at.x + dx, at.z + dz)) nearest = Math.min(nearest, Math.hypot(dx, dz));
       }
     }
-    expect(nearest, 'the blockade is not on the bay shore').toBeLessThanOrEqual(15);
+    expect(nearest, 'the landing is not on the bay shore').toBeLessThanOrEqual(15);
   });
 
   it('is consumed by TerrainData, not just stored in the campaign data', () => {

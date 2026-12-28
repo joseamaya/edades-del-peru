@@ -55,6 +55,13 @@ describe('dialogue speakers', () => {
       'Montemira',
       'Las Heras',
       'Cochrane',
+      // El último bastión: its narrator, the unnamed officers who asked for the refugees, and three people the
+      // sources name who have no portrait.
+      'Sitio del Callao',
+      'Oficiales del sitio',
+      'Puller',
+      'Riera',
+      'Illingworth',
       'Memoria de los Ayar',
       'Repartidor del agua',
       'Maestra de los adobes',

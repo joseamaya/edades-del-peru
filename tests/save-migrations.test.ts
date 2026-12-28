@@ -195,6 +195,13 @@ describe('save migrations', () => {
     const controlV57 = snapshot(57);
     controlV57.settings = { missionId: 'skirmish' } as never;
     expect(migrateSave(controlV57).status).toBe('migrated');
+    // El último bastión was rebuilt into five acts, with the covered way and the Santa Rosa.
+    const oldBastion = snapshot(58);
+    oldBastion.settings = { missionId: 'm_real_felipe' } as never;
+    expect(migrateSave(oldBastion).status).toBe('too-old');
+    const controlV58 = snapshot(58);
+    controlV58.settings = { missionId: 'skirmish' } as never;
+    expect(migrateSave(controlV58).status).toBe('migrated');
     // La Independencia was rebuilt into four acts, with the review camp and the bivouac raised by work turns.
     const oldM8V23 = snapshot(23);
     oldM8V23.settings = { missionId: 'm8_independencia' } as never;

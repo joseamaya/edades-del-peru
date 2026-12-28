@@ -155,7 +155,45 @@ export function realFelipeLayoutAt(a: { x: number; z: number }, shut = false): r
   return out;
 }
 
-export const REAL_FELIPE_CITY_LAYOUT: readonly ArchPlacement[] = realFelipeLayoutAt(REAL_FELIPE_CITY_ANCHOR);
+/**
+ * The castle of Santa Rosa (the royalists' San Rafael), the smaller fort south-west of the Real Felipe that the
+ * squadron's men stormed on the night of 8 January 1826. Its plan is not known to us: a small square with a bastion on
+ * each corner, its gate to the south, and its place near Chucuito are an abstraction.
+ */
+export const SANTA_ROSA_ANCHOR = { x: 136, z: 135 } as const;
+const SANTA_ROSA_HALF = 7;
+
+function santaRosaLayout(): readonly ArchPlacement[] {
+  const wall = (dx: number, dz: number, rotY: number, length: number): ArchPlacement => ({
+    asset: 'curtain',
+    ...at(SANTA_ROSA_ANCHOR, dx, dz),
+    rotY,
+    scale: [length / 12, 0.85, 0.8],
+  });
+  const h = SANTA_ROSA_HALF;
+  return [
+    { asset: 'fort_plaza', ...SANTA_ROSA_ANCHOR, rotY: 0, scale: [0.4, 1, 0.5], lift: 0.02 },
+    ...([1, 3, 5, 7] as const).map((k): ArchPlacement => {
+      const theta = (k * Math.PI) / 4;
+      return {
+        asset: 'bastion',
+        ...at(SANTA_ROSA_ANCHOR, h * Math.SQRT2 * Math.cos(theta), h * Math.SQRT2 * Math.sin(theta)),
+        rotY: Math.PI / 2 - theta,
+        scale: [0.6, 0.85, 0.6],
+      };
+    }),
+    wall(0, -h, Math.PI, 9),
+    wall(-h, 0, -Math.PI / 2, 9),
+    wall(h, 0, Math.PI / 2, 9),
+    wall(-3.5, h, 0, 2.6),
+    wall(3.5, h, 0, 2.6),
+  ];
+}
+
+export const REAL_FELIPE_CITY_LAYOUT: readonly ArchPlacement[] = [
+  ...realFelipeLayoutAt(REAL_FELIPE_CITY_ANCHOR),
+  ...santaRosaLayout(),
+];
 
 const TARAPACA_PACHICA_HOUSES: ReadonlyArray<readonly [number, number, number, number, number]> = [
   [-6, -5, 5, 4, 0.05],

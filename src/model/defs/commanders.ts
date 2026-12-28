@@ -849,6 +849,7 @@ const SPEAKER_ALIASES: Record<string, PortraitId> = {
   pumacahua: 'pumacahua',
   'san martin': 'san_martin',
   salom: 'salom',
+  rodil: 'rodil',
 };
 
 /**

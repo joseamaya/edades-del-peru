@@ -5,7 +5,7 @@ import { launchChromium, withViteServer, cliArg } from './lib.mjs';
 
 /**
  * Capture the Independencia arc's own in-engine intro, briefing, act-card and epilogue images:
- * the bastion, Salom's two batteries by act and the epilogue for m_real_felipe; the rations at Rancas for m8_independencia; the works the
+ * the bastion for m_real_felipe (its acts and epilogue: capture_cinema.mjs); the rations at Rancas for m8_independencia; the works the
  * four-act missions raise by deliveries
  * and work turns, at the site phase (`phase`) their card opens on. These are game captures, never
  * historical photographs. El cerco de Lima's are staged with troops: scripts/cinema-shots/independencia.mjs.
@@ -24,44 +24,6 @@ const SHOTS = [
     dir: 'real-felipe',
     id: 'bastion',
     cinematic: { center: [179.7, 97.3], eye: [-22, 9, 12], look: [0, 3, 0], fov: 55, time: 0.55 },
-  },
-  // El último bastión, Act I: Salom's soldiers digging the Bellavista battery (`cerco`), the fortress beyond.
-  {
-    mission: 'm_real_felipe',
-    dir: 'real-felipe',
-    id: 'obras',
-    phase: 'cerco',
-    cinematic: { center: [212.5, 153.6], eye: [14, 10, 20], look: [-2, 2, -3], fov: 50, time: 0.45 },
-  },
-  // Act II: the finished Bellavista battery facing the Real Felipe (`bateria_a`), the bay beyond.
-  {
-    mission: 'm_real_felipe',
-    dir: 'real-felipe',
-    id: 'baterias',
-    phase: 'bateria_a',
-    cinematic: { center: [212.5, 153.6], eye: [16, 12, 22], look: [-2, 2, -3], fov: 50, time: 0.4 },
-  },
-  // Act III: the advanced battery going up closer in (`bateria_b_obras`), under the fortress's walls.
-  {
-    mission: 'm_real_felipe',
-    dir: 'real-felipe',
-    id: 'salidas',
-    phase: 'bateria_b_obras',
-    cinematic: { center: [204.8, 128], eye: [16, 10, 18], look: [-2, 2, -3], fov: 50, time: 0.36 },
-  },
-  // Act IV: both batteries standing (`bateria_b`), the Real Felipe at the end of the siege.
-  {
-    mission: 'm_real_felipe',
-    dir: 'real-felipe',
-    id: 'capitulacion',
-    phase: 'bateria_b',
-    cinematic: { center: [204.8, 128], eye: [22, 16, 26], look: [-4, 2, -6], fov: 50, time: 0.3 },
-  },
-  {
-    mission: 'm_real_felipe',
-    dir: 'real-felipe',
-    id: 'epilogo',
-    cinematic: { center: [179.7, 97.3], eye: [28, 16, -30], look: [0, 3, 0], fov: 50, time: 0.25 },
   },
   // La Independencia, Act I: the army's rations at the camp on the pampa (`campo`), the soldiers and the
   // community porters about them.

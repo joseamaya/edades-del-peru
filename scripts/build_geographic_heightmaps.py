@@ -322,6 +322,8 @@ def callao(x: float, z: float) -> float:
     h = h * (1.0 - terrace) + 4.0 * terrace
     h += smooth(226.0, 256.0, x) * 7.5
     h += smooth(238.0, 256.0, z) * 4.5
+    # The hillock beside the Santa Rosa where the Caracas dug in on 7 January 1826 (`REAL_FELIPE_HUACA`).
+    h += 2.8 * math.exp(-(((x - 160.0) ** 2 + (z - 141.0) ** 2) / (2 * 7.0**2)))
     return site_pad(max(0.4, h), x, z, ARICA_SITE, CALLAO_Y)
 
 
