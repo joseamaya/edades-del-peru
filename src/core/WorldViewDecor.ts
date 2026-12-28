@@ -2065,6 +2065,7 @@ export class WorldViewDecor {
       covered,
       this.game.canalCrossings,
       spec.lining,
+      isNaturalLook(),
     );
     if (!geometry) return false;
     const main = this.canalMeshes(geometry, '', spec.lining);
@@ -2082,6 +2083,7 @@ export class WorldViewDecor {
         undefined,
         state.crossings,
         spec.lining,
+        isNaturalLook(),
       );
       if (!branchGeometry) return;
       const meshes = this.canalMeshes(branchGeometry, `_${i}`, spec.lining);
