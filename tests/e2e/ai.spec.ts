@@ -114,13 +114,32 @@ test('the AI retreats a badly wounded soldier toward its base', async ({ page })
       g.update(1 / 60, t);
     }
     const order = wounded.orderQueue[0];
-    return { kind: order?.kind ?? null, target: order?.target ?? null, base: { x: bx, z: bz } };
+    const kind = order?.kind ?? null;
+    const target = order?.target ? { ...order.target } : null;
+    const home = () => Math.hypot(wounded.pos.x - bx, wounded.pos.z - bz);
+    const from = home();
+    for (let i = 0; i < 60 * 20 && wounded.orderQueue[0]?.kind === 'move'; i++) {
+      t += 1 / 60;
+      g.update(1 / 60, t);
+    }
+    return {
+      kind,
+      offCentre: target ? Math.hypot(target.x - bx, target.z - bz) : null,
+      standable: !!target && g.pathfinder.isWalkable(target.x, target.z),
+      radius: aiCenter.radius as number,
+      dead: wounded.dead as boolean,
+      from,
+      to: home(),
+    };
   });
 
   expect(out).not.toBeNull();
   expect(out!.kind).toBe('move');
-  expect(out!.target).not.toBeNull();
-  expect(Math.hypot(out!.target.x - out!.base.x, out!.target.z - out!.base.z)).toBeLessThan(1);
+  // Nobody can stand in the middle of the centre: the way home ends on open ground at its foot.
+  expect(out!.standable).toBe(true);
+  expect(out!.offCentre).toBeLessThan(out!.radius + 2);
+  expect(out!.dead).toBe(false);
+  expect(out!.to, `from ${out!.from} m`).toBeLessThan(out!.radius + 4);
 });
 
 test('the AI sends its scout to explore', async ({ page }) => {
