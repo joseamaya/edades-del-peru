@@ -1229,22 +1229,24 @@ export class RuntimeController {
   }
 
   // --- main update ---
-  update(dt: number, time: number): boolean {
-    const realTime = performance.now() / 1000;
+  /** Advance the match one step unless it is held; false when it was. */
+  step(dt: number, time: number): boolean {
     // Reading the goals stops the match, as the pause does, without the pause menu over them.
-    if (this.game.paused || (!this.game.headless && this.game.hud.isObjectivesOpen())) {
-      if (!this.game.headless) this.game.hud.update(dt, realTime);
-      return false;
-    }
-    if (this.game.headless) {
-      this.stepSimulation(dt, time);
-      return true;
+    if (this.game.paused || (!this.game.headless && this.game.hud.isObjectivesOpen())) return false;
+    this.stepSimulation(dt, time);
+    return true;
+  }
+
+  /** Draw-side update, once per frame over the `dt` its steps covered; a held match only keeps its HUD alive. */
+  present(dt: number, time: number, running: boolean): void {
+    const realTime = performance.now() / 1000;
+    if (!running) {
+      this.game.hud.update(dt, realTime);
+      return;
     }
     this.game.qualityGovernor.update(dt);
     this.updateScenery(dt, realTime);
-    this.stepSimulation(dt, time);
     this.syncViews(dt, time, realTime);
-    return true;
   }
 
   /**

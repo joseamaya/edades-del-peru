@@ -294,7 +294,8 @@ export class Particles {
         }
         active++;
         p.pos.addScaledVector(p.vel, dt);
-        p.vel.multiplyScalar(p.drag);
+        // `drag` is per 60 Hz step; a frame may cover several.
+        p.vel.multiplyScalar(Math.pow(p.drag, dt * 60));
         p.vel.y -= p.gravity * dt;
         p.size += p.grow * dt;
         if (p.pos.y < 0.05) {

@@ -225,11 +225,15 @@ export async function boot(): Promise<void> {
   if (params.get('rig') === '1') {
     const demo = mountRigDemo(game);
     if (demo) {
-      const update = game.loop.onUpdate;
+      const { onUpdate, onPresent } = game.loop;
       game.loop.onUpdate = (dt, t) => {
-        const stepped = update(dt, t);
+        const stepped = onUpdate(dt, t);
         demo.update(dt);
         return stepped;
+      };
+      game.loop.onPresent = (dt, t, stepped) => {
+        onPresent?.(dt, t, stepped);
+        demo.update(dt);
       };
       game.introEnabled = false;
       game.onDestroy(() => demo.dispose());
