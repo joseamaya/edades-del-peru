@@ -18,6 +18,10 @@ import { OUTLINE_BINS, bodySection, ellipticalShell, sectionReach, type BodySect
 import { createWorkerLoad, workerLoadFor, type WorkerLoadHandle, type WorkerLoadLook } from './workerLoads';
 import { paintBodyUnderGarments, type BodyPaintHandle } from './bodyPaint';
 import { applyGarmentPattern } from './garmentPatterns';
+import { NATURAL_WEAVE, applyNaturalCloth, fillSash, type ClothPart, type ClothPattern } from './naturalCloth';
+import { isNaturalLook } from './naturalLook';
+import { coversHair, earDiscs, headwearPieces, necklacePieces } from './preincaHeadwear';
+import { preincaLooks, type DressLook } from '../model/defs/preincaDress';
 import {
   ANDEAN_SPECS,
   andeanCultureForVariant,
@@ -45,6 +49,16 @@ let caralShadeCounter = 0;
  */
 export const VILLAGER_UNDYED_SHADES = [0xeee2c8, 0xcdb894, 0xa88a66, 0x8f8a80] as const;
 let villagerShadeCounter = 0;
+/** Cycles each people and role through its looks as figures are dressed (presentation only). */
+const lookCounters = new Map<string, number>();
+
+/** A dye of the shared palettes, greyer, as natural light brings out colour. */
+function naturalDye(color: number): number {
+  const hsl = { h: 0, s: 0, l: 0 };
+  const dye = new THREE.Color(color);
+  dye.getHSL(hsl);
+  return dye.setHSL(hsl.h, hsl.s * 0.72, hsl.l * 0.94).getHex();
+}
 
 /** Hand tool by the kind of node being worked. Presentation only. */
 export type WorkerToolKind = 'stick' | 'axe' | 'maul';
@@ -137,8 +151,8 @@ export const COTTON_WEAVE = 0xc3b18b;
 type AndeanPaintRegion = 'tunic' | 'skirt';
 
 /** The colour a cotton garment renders at, for a material tint: the weave mean times the tint. */
-function tintedCotton(tint: THREE.Color): number {
-  return new THREE.Color(COTTON_WEAVE).multiply(tint).getHex();
+function tintedCotton(tint: THREE.Color, weave = COTTON_WEAVE): number {
+  return new THREE.Color(weave).multiply(tint).getHex();
 }
 
 const ORIGIN = new THREE.Vector3();
@@ -409,6 +423,19 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
   const worker = !chasqui && !scout && !priest && (!andean || role === 'worker');
   const villager = andean && role === 'villager';
   const male = variant.endsWith('_m');
+  // Under natural light every one of these figures wears folded cloth, and the four pre-Inca peoples dress by rank.
+  const natural = isNaturalLook() && (andean || finishedCaralLook);
+  const people: AndeanCulture | null = finishedCaralLook ? 'caral' : andeanCulture;
+  const looks = natural && people ? preincaLooks(people, priest ? 'priest' : role, male) : null;
+  let look: DressLook | null = null;
+  let lookKey = '';
+  if (looks) {
+    const counter = `${people}_${priest ? 'priest' : role}_${male ? 'm' : 'f'}`;
+    const index = (lookCounters.get(counter) ?? (male ? 0 : 1)) % looks.length;
+    lookCounters.set(counter, index + 1);
+    look = looks[index];
+    lookKey = `|look${index}`;
+  }
   const tools = createRigAttireTools(root);
   const {
     track: trackGeometry,
@@ -445,11 +472,28 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
   show('attire_sash_m', male && sash);
   show('attire_belt_chasqui', chasqui);
   root.updateMatrixWorld(true);
+  const tunicName = male ? 'attire_tunic_m' : 'attire_tunic_f';
+  const lowerName = male ? 'attire_wrap_m' : 'attire_skirt_f';
+  const dye = (name: string, part: ClothPart, color: number, pattern?: ClothPattern): void => {
+    tintGarment(name, 0xffffff);
+    const mesh = root.getObjectByName(name) as THREE.Mesh | null;
+    if (mesh) applyNaturalCloth(mesh, part, color, pattern);
+  };
 
   if (chasqui) {
     tintGarment(male ? 'attire_tunic_m' : 'attire_tunic_f', 0xe8d8b8);
   }
-  if (palette) {
+  if (look) {
+    dye(tunicName, 'tunic', look.tunic, look.pattern);
+    dye(lowerName, 'lower', look.lower);
+    tintGarment(sashName, look.sash);
+    const sashMesh = root.getObjectByName(sashName) as THREE.Mesh | null;
+    if (sashMesh) fillSash(sashMesh);
+  } else if (natural && palette) {
+    dye(tunicName, 'tunic', naturalDye(palette.primary));
+    dye(lowerName, 'lower', naturalDye(palette.secondary));
+    tintGarment(sashName, new THREE.Color(naturalDye(palette.secondary)).multiplyScalar(0.7).getHex());
+  } else if (palette) {
     // Moche women wear one long dress: the skirt in the tunic's colour reads as a single garment, which
     // also tells them from the men in the same red tunic and short wrap.
     const dress = andeanCulture === 'moche' && !male && role !== 'soldier';
@@ -465,8 +509,10 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
   }
   // Undyed native cotton in its natural shades: the tunic and the lower garment are picked independently,
   // cycling through the 16 pairs as workers are dressed (presentation only; no simulation input).
-  let shadeKey = '';
-  if (priest) {
+  let shadeKey = lookKey;
+  if (look) {
+    // Already dyed above.
+  } else if (priest) {
     tintGarment(male ? 'attire_tunic_m' : 'attire_tunic_f', CARAL_PRIEST_TUNIC);
     tintGarment(male ? 'attire_wrap_m' : 'attire_skirt_f', CARAL_PRIEST_TUNIC);
     shadeKey = '|priest';
@@ -478,7 +524,7 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
     tintGarment(male ? 'attire_wrap_m' : 'attire_skirt_f', CARAL_COTTON_SHADES[lowerShade]);
     shadeKey = `|cotton${tunicShade}${lowerShade}`;
   }
-  if (villager) {
+  if (villager && !look) {
     const n = villagerShadeCounter++;
     const shades = VILLAGER_UNDYED_SHADES.length;
     const tunicShade = n % shades;
@@ -493,10 +539,11 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
   }
 
   const bandColor = new THREE.Color(
-    palette ? palette.accent : chasqui ? 0xc8a040 : priest ? 0xd4a23a : scout ? 0x9a5a3a : 0x8a3b2a,
+    look ? look.band : palette ? palette.accent : chasqui ? 0xc8a040 : priest ? 0xd4a23a : scout ? 0x9a5a3a : 0x8a3b2a,
   );
   const woodMat = makeMaterial(0x6b4a2f, 0.9);
-  const stoneMat = makeMaterial(0x8a8f94, 0.85);
+  // Warm grey under natural light: the blue-grey read as metal.
+  const stoneMat = makeMaterial(natural ? 0x80705a : 0x8a8f94, 0.85);
   const gourdMat = makeMaterial(0xb98a4a, 0.95);
 
   const head = bone('Head');
@@ -539,7 +586,11 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
           .rotateX(Math.PI / 2)
           .scale(1, 1, 1.12)
           .translate(0, bandY, fit.centreZ);
-    const pieces: [THREE.BufferGeometry, THREE.Color][] = helmeted ? [] : [[bandGeometry, bandColor]];
+    const headwear = look && !helmeted ? headwearPieces(fit, look) : null;
+    const pieces: [THREE.BufferGeometry, THREE.Color][] = helmeted ? [] : (headwear ?? [[bandGeometry, bandColor]]);
+    if (headwear) bandGeometry.dispose();
+    if (look && headwear && coversHair(look)) show(male ? 'Hair_m' : 'Hair_f', false);
+    if (look?.ears !== undefined) pieces.push(...earDiscs(look.ears, EAR_FIT));
     if (spec && role === 'ranged' && !helmeted) {
       // A slinger wound his spare warak'a round the head, as Andean slingers still do: the cords run down
       // from the band behind the ear to the pouch hanging at the nape. At the game camera the hanging
@@ -621,7 +672,24 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
         { y: shoulderY - 0.05, section: growSection(chest, 0.09, 0.04), gap: Math.PI * 0.7 },
         { y: shoulderY - 0.05 - length, section: growSection(chest, hemGrow, 0.05), gap: Math.PI * 0.85 },
       ];
-      const mantle = new THREE.Mesh(trackGeometry(ellipticalShell(rows, 20, 0, 0.04)), mantleMat);
+      const shell = ellipticalShell(rows, 20, 0, 0.04);
+      if (natural) {
+        // Folds from the shoulders to the hem, as shade: every other column of the shell is a valley.
+        const columns = shell.getAttribute('position').count / rows.length;
+        const shade = Array.from({ length: rows.length * columns }, (_, i) => {
+          const depth = Math.floor(i / columns) / (rows.length - 1);
+          return (i % columns) % 2 ? 1 - 0.3 * depth : 1;
+        });
+        shell.setAttribute(
+          'color',
+          new THREE.Float32BufferAttribute(
+            shade.flatMap((v) => [v, v, v]),
+            3,
+          ),
+        );
+        mantleMat.vertexColors = true;
+      }
+      const mantle = new THREE.Mesh(trackGeometry(shell), mantleMat);
       mantle.name = name;
       attach('spine_03', mantle, spine.clone());
     } else {
@@ -642,13 +710,15 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
     }
   };
 
-  if (scout || priest)
+  if (look) {
+    if (look.mantle) addMantle(look.mantle.color, look.mantle.length, 0.1, 'attire_mantle');
+  } else if (scout || priest)
     addMantle(priest ? CARAL_PRIEST_MANTLE : 0xcfc0a2, priest ? 0.5 : 0.3, priest ? 0.105 : 0.1, 'attire_mantle');
 
   // A villager always wears the manta (a man's yacolla, a woman's lliklla) in the culture's colours, and so
   // does every unit of a culture whose dossier keeps it. A scout of a culture without one wears it too, in
   // the lighter ground colour, so it no longer looks like the worker it was dressed from.
-  if (spec && palette) {
+  if (spec && palette && !look) {
     const cultureManta = spec.manta !== 'none' || villager;
     if (cultureManta) {
       const long = spec.manta === 'long' || (villager && !male);
@@ -658,15 +728,43 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
     }
   }
 
+  if (look?.necklace && spine) {
+    const y = -0.01;
+    const chest = bodySection(
+      root,
+      [male ? 'Body_m' : 'Body_f', tunicName],
+      null,
+      spine,
+      y,
+      0.02,
+      (boneName) => boneName.startsWith('spine') || boneName.startsWith('clavicle'),
+      'necklace',
+    );
+    if (chest) {
+      const beads = mergeColoredGeometry(
+        necklacePieces(look.necklace, y + 0.1, (theta) => {
+          const [x, z] = sectionReach(growSection(chest, 0.012), theta);
+          return [(chest.cx + x) * 0.62, chest.cz + z];
+        }),
+      );
+      if (beads) {
+        const necklace = new THREE.Mesh(trackGeometry(beads), vertexMaterial(0.9));
+        necklace.name = 'attire_necklace';
+        attach('spine_03', necklace, spine.clone());
+      }
+    }
+  }
+
   // One vertex-coloured material for the tools, the net and the carried loads (`workerLoads.ts`).
   const gearMat = worker ? vertexMaterial(0.9) : null;
   let carry: WorkerLoadHandle | null = null;
   if (gearMat && spine) {
     // The lliklla is woven in the culture's colours: the skirt's ground, the accent stripes, a tunic band.
-    const look: WorkerLoadLook = palette
-      ? { style: 'andean', cloth: [palette.secondary, palette.accent, palette.primary] }
+    const stripe = look?.tunic ?? palette?.primary ?? 0;
+    const loadLook: WorkerLoadLook = palette
+      ? { style: 'andean', cloth: [palette.secondary, palette.accent, stripe] }
       : { style: 'caral' };
-    carry = createWorkerLoad('attire_carry', look, gearMat);
+    carry = createWorkerLoad('attire_carry', loadLook, gearMat);
     attach('spine_03', carry.group, new THREE.Vector3(spine.x, spine.y - 0.02, spine.z - 0.17));
   }
 
@@ -818,7 +916,7 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
     };
     const metalMat =
       spec.metal !== null && (spec.helmet || spec.ear) && (soldier || role === 'ranged')
-        ? makeMaterial(spec.metal, 0.5, 0.35)
+        ? makeMaterial(natural ? naturalDye(spec.metal) : spec.metal, 0.5, 0.35)
         : null;
     const boneL = bonePosition('hand_l');
     const pelvis = bonePosition('pelvis');
@@ -902,7 +1000,7 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
       // Trapezoidal back armour, wider at the bottom, hanging behind the tunic. The dossier documents the
       // shape and calls it armour on the tunic, not the material: a contrasting textile panel reads at the
       // RTS zoom, and a shade of the tunic would disappear against the back.
-      const backflapMat = makeMaterial(palette.secondary, 0.95);
+      const backflapMat = makeMaterial(natural ? naturalDye(palette.accent) : palette.secondary, 0.95);
       const backflap = addMesh(trapezoidPlate(0.26, 0.38, 0.4, 0.035), backflapMat, 'attire_andean_backflap');
       attach('spine_03', backflap, new THREE.Vector3(spine.x, spine.y - 0.1, spine.z - 0.18));
     }
@@ -914,7 +1012,7 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
       }
     }
     if (soldier && pelvis && spec.belt) {
-      const beltMat = makeMaterial(palette.accent, 0.9);
+      const beltMat = makeMaterial(look ? look.sash : palette.accent, 0.9);
       // A sash around the waist of the tunic, measured on the shared body: the narrowest band is 0.25 above
       // the pelvis, ~0.18 (male) / 0.15 (female) half-wide, 0.13 half-deep and 3.5 cm forward of the spine.
       // It rides the waist bone so it bends with the torso; a 0.26 ring on the pelvis at chest height floated
@@ -927,7 +1025,7 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
       // Wooden disc and stone umbo in one vertex-coloured mesh: still reads as two materials, one draw.
       const shieldGeometry = mergeColoredGeometry([
         [rodela(), new THREE.Color(0x7a4a2a)],
-        [new THREE.SphereGeometry(0.035, 10, 6).translate(0, 0.055, 0), new THREE.Color(0x8a8f94)],
+        [new THREE.SphereGeometry(0.035, 10, 6).translate(0, 0.055, 0), stoneMat.color],
       ]);
       if (shieldGeometry) {
         // Grip it at the hand, facing forward and a little outward: the old piece hung 0.28 below the
@@ -956,7 +1054,7 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
         woodMat,
       );
       shaft.name = 'attire_andean_macana';
-      const macanaHeadMat = spec.macanaHead === 'stone' ? stoneMat : makeMaterial(palette.accent, 0.9);
+      const macanaHeadMat = spec.macanaHead === 'stone' || natural ? stoneMat : makeMaterial(palette.accent, 0.9);
       // Six-point stone head crossed on two planes, so it reads as a star from the front and from the RTS
       // camera instead of disappearing edge-on.
       const plaque = starPlate(0.105, 0.05, 6, 0.05);
@@ -1086,12 +1184,13 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
    * material). The boxes come from the posed garment vertices, so the classification also follows the
    * hero's longer uncu and the chasqui skirt without a per-variant constant.
    */
+  // The folds' shade darkens the cloth by about a tenth on average, so the body under it is painted to match.
+  const weave = natural ? new THREE.Color(NATURAL_WEAVE).multiplyScalar(0.88).getHex() : COTTON_WEAVE;
   const paintAndeanGarments = (): BodyPaintHandle<AndeanPaintRegion> | null => {
     root.updateMatrixWorld(true);
     const body = root.getObjectByName(male ? 'Body_m' : 'Body_f') as THREE.SkinnedMesh | null;
     const tunic = root.getObjectByName(male ? 'attire_tunic_m' : 'attire_tunic_f') as THREE.Mesh | null;
-    const lowerName = male ? 'attire_wrap_m' : chasqui ? 'attire_skirt_chasqui_f' : 'attire_skirt_f';
-    const lower = root.getObjectByName(lowerName) as THREE.Mesh | null;
+    const lower = root.getObjectByName(chasqui && !male ? 'attire_skirt_chasqui_f' : lowerName) as THREE.Mesh | null;
     if (!body?.isSkinnedMesh || !tunic?.isMesh || !lower?.isMesh) return null;
     body.skeleton.update();
     /**
@@ -1194,7 +1293,7 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
     return paintBodyUnderGarments(
       body,
       `andean:${variant}`,
-      { tunic: tintedCotton(tunicTint), skirt: tintedCotton(skirtTint) },
+      { tunic: tintedCotton(tunicTint, weave), skirt: tintedCotton(skirtTint, weave) },
       regionOf,
       { dominant: true },
     );
@@ -1241,8 +1340,8 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
       if (!clothPaint || !garmentTints) return;
       const cloth = new THREE.Color(clothTint);
       clothPaint.setColors({
-        tunic: tintedCotton(garmentTints.tunic.clone().multiply(cloth)),
-        skirt: tintedCotton(garmentTints.skirt.clone().multiply(cloth)),
+        tunic: tintedCotton(garmentTints.tunic.clone().multiply(cloth), weave),
+        skirt: tintedCotton(garmentTints.skirt.clone().multiply(cloth), weave),
       });
     },
     update(): void {

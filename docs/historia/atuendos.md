@@ -69,6 +69,22 @@ era). Donde un dato no está atestiguado se indica **«no documentado»**; no se
   tela cumbi; **llawt'u + maskapaycha** para el Sapa Inca; arco solo en auxiliares de selva. —
   LACMA/Dumbarton Oaks/Met/Museo de América; Métraux.
 
+## 2bis. Las cuatro misiones preincas: ropa por rango
+
+Caral, Chavín, Moche y Wari visten por rango en sus misiones (`src/model/defs/preincaDress.ts`, solo con
+`atmosphere.naturalLight`); el resto de partidas conserva los trajes de `ANDEAN_SPECS`. La solidez de cada fuente
+va entre paréntesis: *leída*, *en extracto* (solo el resumen de un buscador) o *secundaria*.
+
+| Cultura | Lo que dicen las fuentes | Lo que se ve | Inferencia o abstracción |
+|---|---|---|---|
+| **Caral** | Pareja de Miraya, dos figurinas de barro sin cocer: él con tocado, orejeras y collar; ella con dos collares (Zona Caral, Infobae; *leídas*). Entierro de Áspero con tocado de haces de hilos torcidos (El Peruano; *leída*) y «Dama de los Cuatro Tupus» con collares de concha y *Spondylus* (El Comercio; *leída*) | Obreros en algodón de color natural; el sacerdote con tocado de fibra, orejeras y collar | Que esos adornos de autoridades los lleve el sacerdote, su manto rojo ocre y todos los tonos. La fecha de Miraya varía entre fuentes (3000–1800 o 1800–1500 a. C.) |
+| **Chavín** | Los entierros llevan ropa de algodón (*secundaria*). En la cornisa del Edificio A una figura toca una trompeta de *Strombus* y otra lleva orejeras, cinta y adorno frontal (Rick; *en extracto*) | Obreros en algodón sin teñir; el especialista ritual con tela pintada, cinta con adorno, orejeras y manto; un músico con caracola entre los visitantes | Toda la ropa común, los colores y la tela pintada del especialista |
+| **Moche** | Mujeres con vestido largo y suelto, a veces con faja; los de la Señora de Cao son crema, marrón y anaranjado (Fernández López; *leída*). Hombres con taparrabo, túnica corta y la cabeza cubierta (Scher; *en extracto*). La ropa común no llevaba tinte (*secundaria*) | Obreros en crema y marrón, hombres con paño de cabeza, mujeres con vestido y faja; el rojo queda para los guerreros | Los tonos de los obreros, el rojo de los guerreros y el borde pintado del sacerdote (el de los vestidos de Cao es de una mujer de élite) |
+| **Wari** | Túnicas de tapiz para altos cargos (*secundaria*); gorro de cuatro puntas para hombres de alto rango (The Met; *en extracto*); guerreros con porra y escudo redondo en Conchopata (Knobloch; *leída en parte*) | Obreros en lana sin teñir con una franja; el guardián con tapiz y, si es hombre, gorro de cuatro puntas | La franja y toda la ropa común; que el guardián lleve el gorro, documentado para la élite en general |
+
+No se representan, por falta de fuente: calzado, pintura facial, plumas en la ropa común ni los atributos de los
+seres sobrenaturales de Chavín.
+
 ## 3. Colonial (Virreinato, 1532–1821)
 
 - **Tropas españolas (s. XVIII, Borbones)**: uniformes **azul con divisa encarnada** (chupa y casaca),
@@ -212,3 +228,13 @@ Los motivos concretos corresponden a los textiles de las secciones 1 y 2.
 - Saona, J. — *La Guerra del Pacífico 1879–1884* (gdp1879): uniforme chileno (decreto 1878), soldado peruano.
 - Garcilaso de la Vega, I. (1609) — *Comentarios reales de los incas*; Cieza de León, P. — *Crónica del Perú* (amauta).
 - Wikipedia — *Reducciones*, *Extirpación de idolatrías* (fuente secundaria); Duviols, P. — *La destrucción de las religiones andinas* (misioneros).
+- Zona Arqueológica Caral — *Tesoros de Caral del mes de julio* (pareja de Miraya): https://zonacaral.gob.pe/en/noticias/tesoros-de-caral-del-mes-de-julio/
+- Infobae — *Pareja de Miraya*: https://www.infobae.com/peru/2026/10/29/juntos-por-la-eternidad-exhiben-la-pareja-de-miraya-esculturas-de-un-hombre-y-una-mujer-de-alto-estatus-de-la-cultura-caral/
+- El Peruano — *El entierro de una dama* (Áspero): https://elperuano.pe/noticia/269105-el-entierro-de-una-dama
+- El Comercio — *Caral: ¿cuál fue el rol de la mujer…?* (Dama de los Cuatro Tupus): https://elcomercio.pe/tecnologia/ciencias/caral-cual-fue-el-rol-de-la-mujer-en-la-formacion-de-la-primera-civilizacion-de-america-noticia/
+- Rick, J. — *Context, construction, and ritual in the development of authority at Chavín de Huántar* (en extracto): https://www.researchgate.net/publication/287773510_Context_construction_and_ritual_in_the_development_of_authority_at_Chavin_de_Huantar
+- Fernández López — revista *Márgenes* (indumentaria andina y moche): https://revistas.uv.cl/index.php/margenes/article/download/4519/4404/20255
+- Scher, S. — *From Cloth to Clay*, Art Institute of Chicago (en extracto): https://www.artic.edu/digital-publications/36/perspectives-on-instability/18/from-cloth-to-clay-identities-and-impermanence-in-moche-ceramics
+- The Met — gorro wari de cuatro puntas (en extracto): https://www.metmuseum.org/art/collection/search/316976
+- Knobloch, P. — *Who Was Who in the Middle Horizon Andean Prehistory*: http://whowaswhowari.sdsu.edu/WWWAgents.html
+- Wikipedia — *Chavín de Huántar*, *Moche culture*, *Wari culture* (fuentes secundarias).

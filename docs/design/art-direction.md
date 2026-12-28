@@ -245,6 +245,11 @@ the engine. Do not rebuild the whole site as one GLB.
   even halo round a building. `ground.trodden` and `ground.tilled` are the valley's own earths; trodden earth outdoors
   is an inference, and no ash or refuse is drawn. Fields have heaped, uneven borders, a planted andén has furrows, and
   a canal that ends on dry ground closes with a rounded berm. Floors with a documented material keep it.
+- **Cloth and rank (same missions):** clothes say who a person is before their colour does. `preincaDress.ts` gives
+  each role its looks (three or more for workers) with the finished colour of the cloth, and `atuendos.md` §2bis its
+  sources. `naturalCloth.ts` makes the shared garments cloth: folds from the sash and to the hem, their shade in the
+  vertex colours, one weave texture for all, no draw call added. Under this light a cream above `#c6b592` burns to
+  white. A patterned garment has no far level of detail, so keep patterns to a role or a single stripe.
 - **Shadows:** PCF; 2048 high, 1024 medium/low; radius ~2; the frustum follows the view. Limit shadow casters
   to the silhouette. The terrain **receives** directional shadows: the custom `ShaderMaterial` declares
   `lights: true` and samples `directionalShadowMap[0]` with the same PCF settings (B11, E1). The late

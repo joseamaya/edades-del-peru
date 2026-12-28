@@ -1,6 +1,7 @@
 import { CHARACTER_SCALE } from './characterScale';
 import * as THREE from 'three';
 import { acquireRig, loadModelAsset } from './ModelAssets';
+import { holdShellTrumpet } from './preincaHeadwear';
 import type { RigInstance } from './RigInstance';
 import { RIG_FAR_DISTANCE, rigLodReady, setRigFar } from './rigLod';
 import { HUMAN_BASE_ASSET_ID, type ModelAssetId, type RigVariant } from '../model/defs/modelAssets';
@@ -16,6 +17,8 @@ export function crewCountForPhase(phase: string): number {
 export interface CrewCast {
   asset: ModelAssetId;
   variant?: RigVariant;
+  /** Something in the figure's right hand. */
+  prop?: 'shell_trumpet';
 }
 
 export interface SiteCrewOptions {
@@ -314,6 +317,7 @@ export class SiteCrew {
       if (!rig) continue;
       rig.root.scale.setScalar(CHARACTER_SCALE);
       this.group.add(rig.root);
+      if (cast.prop === 'shell_trumpet') holdShellTrumpet(rig.root);
       const mode: Actor['mode'] = index < walkers ? 'carry' : 'work';
       const station = this.stations[(index - walkers) % Math.max(1, this.stations.length)] ?? {
         x: this.route[0]!.x,
