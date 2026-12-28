@@ -518,25 +518,43 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
   },
   m_real_felipe: {
     briefing:
-      'Callao, 1824–1826. La guarnición del Callao se sublevó en febrero de 1824 y entregó la plaza a los ' +
+      'Callao, 1825–1826. La guarnición del Callao se sublevó en febrero de 1824 y entregó la plaza a los ' +
       'realistas. José Ramón Rodil asumió el mando del Real Felipe y, tras Ayacucho, se negó a capitular. El ' +
       'general Salom lo sitió por tierra desde Bellavista y una escuadra combinada (la peruana de Martin Guise, la ' +
-      'chilena de Blanco Encalada hasta junio de 1825 y buques grancolombianos) bloqueó el puerto. La fortaleza capituló en enero de 1826.',
+      'chilena de Blanco Encalada y los buques grancolombianos de Illingworth) bloqueó el puerto. Durante un año ' +
+      'los sitiadores se acercaron con baterías y fosos cubiertos.',
     context:
       'El segundo sitio del Callao fue el último episodio de la guerra de independencia en el Perú. Rodil resistió ' +
-      'con una guarnición de entre dos mil y cuatro mil hombres y miles de civiles refugiados. El hambre y el ' +
-      'escorbuto causaron una crisis humanitaria: se estima que murieron unos seis mil civiles. Rodil expulsó a ' +
-      'parte de la población y la capitulación se firmó en enero de 1826; salió con honores y conservó dos banderas.',
-    didYouKnow: 'El último bastión español en el Perú no cayó en una batalla, sino por un sitio de más de un año.',
+      'con unos tres mil militares y miles de civiles refugiados. Hasta abril de 1825 dejó salir a 2789 personas; ' +
+      'después expulsó a quienes no podía alimentar y Salom ordenó no recibirlos: quedaron entre los dos fuegos, ' +
+      'hasta que los oficiales patriotas consiguieron que los acogieran. Entre mayo y septiembre, soldados pardos y ' +
+      'morenos cavaron fosos hacia los muros y cuatro baterías (Bolívar, Valero, Puller y Libertad) avanzaron con ' +
+      'ellos. En enero de 1826 se pasó Riera, gobernador del castillo que los realistas llamaban San Rafael y los ' +
+      'patriotas Santa Rosa. Con las guías de sus minas cortadas, doscientos hombres llegados en nueve botes ' +
+      'lo tomaron la noche del 8. Rodil capituló y salió con honores.',
+    didYouKnow:
+      'La capitulación se negoció bajo un toldo, en la cabeza de la trinchera patriota. Salom rechazó dos cláusulas y ' +
+      'dio a Rodil tres horas para aceptar.',
     epilogue:
-      'El Real Felipe capitula en enero de 1826. La guerra de independencia termina en el Perú, pero el costo civil ' +
-      'del sitio es parte de la historia: miles de personas refugiadas murieron por hambre y enfermedad. La ' +
-      'resistencia de Rodil y el sufrimiento del Callao se recuerdan sin convertirlos en una gesta épica.',
+      'El Real Felipe se entrega el 23 de enero de 1826. La guerra de independencia termina en el Perú, pero el costo ' +
+      'civil del sitio es parte de la historia: miles de personas refugiadas murieron por hambre y enfermedad, y las ' +
+      'fuentes no coinciden en cuántas. La resistencia de Rodil y el sufrimiento del Callao se recuerdan sin ' +
+      'convertirlos en una gesta.',
     sources: [
+      {
+        text: 'Rodríguez Aldana, «Resistencia, hambre y capitulación», Tiempos de América, 21 (2025)',
+        url: 'https://www.e-revistes.uji.es/index.php/tiemposamerica/article/download/8990/9130/49505',
+      },
+      {
+        text: 'Stiglich, El Real Felipe del Callao (1926)',
+        url: 'https://archive.org/details/elrealfelipedelc00stig',
+      },
+      {
+        text: 'Memoirs of General Miller, vol. II',
+        url: 'https://archive.org/details/memoirsofgeneral00milluoft',
+      },
       { text: 'Segundo sitio del Callao (Wikipedia)', url: 'https://es.wikipedia.org/wiki/Segundo_sitio_del_Callao' },
-      { text: 'Sublevación del Callao (Wikipedia)', url: 'https://es.wikipedia.org/wiki/Sublevaci%C3%B3n_del_Callao' },
       { text: 'García Camba, Memorias para la historia de las armas españolas en el Perú' },
-      { text: 'Paz Soldán, Historia del Perú independiente' },
     ],
   },
   m_tarapaca: {

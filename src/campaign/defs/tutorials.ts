@@ -834,32 +834,32 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
     ],
   },
-  // Artillery batteries on marked points, and screening them against sorties.
+  // Cattle, trenches dug under fire, the mines and the hillock.
   m_real_felipe: {
     advisor: { name: 'Bartolomé Salom', portrait: 'salom' },
     steps: [
       {
-        id: 'baterias',
-        text: 'Una batería se levanta con piedra: tus obreros la extraen y la llevan a la obra de Bellavista, marcada en el mapa. Con la piedra entregada, mantén obreros en la obra para emplazar los cañones; comen mientras trabajan.',
-        check: { type: 'objectiveCompleted', objectiveId: 'a1_bateria' },
+        id: 'pastos',
+        text: 'El ganado de la plaza pasta en dos campos, cada uno con su escolta. Bate a las dos y las reses serán para tu ejército. Si pierdes gente, el cuartel de Bellavista entrena más.',
+        check: { type: 'objectiveCompleted', objectiveId: 'a1_pastos' },
       },
       {
-        id: 'bloqueo',
-        text: 'El bloqueo es naval, pero la playa se cubre desde tierra: lleva al menos dos cañones al círculo junto a la bahía y mantenlos allí.',
-        gateObjective: 'a2_bloqueo',
-        check: { type: 'objectiveCompleted', objectiveId: 'a2_bloqueo' },
+        id: 'banderas',
+        text: 'Hay familias entre las dos líneas y un piquete no las deja pasar. Manda tropa contra el piquete mientras los obreros levantan la batería: las familias caminarán solas hasta Bellavista.',
+        gateObjective: 'a2_familias',
+        check: { type: 'objectiveCompleted', objectiveId: 'a2_bateria' },
       },
       {
-        id: 'salidas',
-        text: 'Rodil saldrá contra la batería avanzada mientras la levantas: deja la infantería entre el fuerte y los obreros, en postura «Defensivo», para que no persiga a las salidas hasta los cañones del fuerte.',
-        gateObjective: 'a3_bateria',
-        check: { type: 'objectiveCompleted', objectiveId: 'a3_bateria' },
+        id: 'zapa',
+        text: 'Lleva al menos tres obreros al círculo y cavarán la zanja. Rodil saldrá a impedirlo: pon la infantería entre la zanja y el muro, en postura «Defensivo», y los cañones detrás.',
+        gateObjective: 'a3_zapa1',
+        check: { type: 'objectiveCompleted', objectiveId: 'a3_zapa3' },
       },
       {
-        id: 'capitulacion',
-        text: 'El hambre de la plaza trae la capitulación: mantén ocho unidades en el círculo del Real Felipe. Sostener el cerco cuesta víveres a tu ejército; no los gastes antes.',
-        gateObjective: 'a4_capitulacion',
-        check: { type: 'objectiveCompleted', objectiveId: 'a4_capitulacion' },
+        id: 'santa_rosa',
+        text: 'Antes de tomar el Santa Rosa hay que aguantar en el collado, bajo sus cañones. Si no cortas las guías, el castillo estallará cuando te acerques: ataca con la tropa sana y repartida.',
+        gateObjective: 'a4_collado',
+        check: { type: 'objectiveCompleted', objectiveId: 'a4_santa_rosa' },
       },
     ],
   },
