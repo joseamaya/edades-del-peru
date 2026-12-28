@@ -100,6 +100,41 @@ export const PREINCA_DRESS: Partial<Record<AndeanCulture, Partial<Record<DressRo
     ranged: [plain(UNDYED.tan, UNDYED.brown, 0x3e2f24, 0x5a4030, { mantle: { color: 0x54412f, length: 0.18 } })],
     villager: townspeople(0x8a7a5a, 0x5a4030),
   },
+  // Commoners' cloth went without dye; red is the warriors'. Men cover the head with a tied cloth and women wear one
+  // long dress, cream, brown or orange as the preserved ones, with a sash.
+  moche: {
+    worker: {
+      m: [
+        plain(0xc4b38f, 0x86694b, 0x5e4431, 0x7a4a36, { head: 'headcloth', cloth: 0xc4b38f }),
+        plain(0xa88a66, 0xbca986, 0x5e4431, 0x5e4431, { head: 'headcloth', cloth: 0x937a56 }),
+        plain(0x84674b, 0xbda787, 0x4c3728, 0x7a4a36, { head: 'headcloth', cloth: 0xb8a47e }),
+      ],
+      f: [
+        dress(0xc4b38f, 0x7a4a36, 0x6b4a36),
+        dress(0x86694b, 0xb8a47e, 0xb8a47e),
+        dress(0x9c7150, 0x5e4431, 0x5e4431),
+      ],
+    },
+    scout: {
+      m: [
+        plain(0xc4b38f, 0xbda787, 0x5e4431, 0x7a4a36, { head: 'headcloth', mantle: { color: 0x84674b, length: 0.24 } }),
+      ],
+      f: [dress(0xc4b38f, 0x5e4431, 0x5e4431, { mantle: { color: 0x84674b, length: 0.24 } })],
+    },
+    amauta: {
+      m: [plain(0xcdbd9b, 0xcdbd9b, 0x8e3a30, 0x8e3a30, { head: 'headcloth', pattern: 'moche_border', ears: BONE })],
+      f: [dress(0xcdbd9b, 0x8e3a30, 0x8e3a30, { pattern: 'moche_border', ears: BONE })],
+    },
+    soldier: [plain(0x8e3a2e, 0xbca986, 0x5e4431, 0xa9782f)],
+    ranged: {
+      m: [plain(0x8e3a2e, 0xbca986, 0x5e4431, 0xa9782f, { head: 'headcloth' })],
+      f: [plain(0x8e3a2e, 0xbca986, 0x5e4431, 0xa9782f)],
+    },
+    villager: {
+      m: townspeople(0x9c7236, 0x7a4a36).map((look) => ({ ...look, head: 'headcloth' as const })),
+      f: townspeople(0x9c7236, 0x7a4a36).map((look) => ({ ...look, lower: look.tunic })),
+    },
+  },
 };
 
 /** The looks of a figure, or null when these missions do not dress it apart. */
