@@ -13,7 +13,7 @@ export const REBELDE_PALETTE = {
   hatColor: 0x2a1c12,
 } as const;
 
-export type RebeldeRigVariant = `rebelde_${PostColonialRole}_${'f' | 'm'}`;
+export type RebeldeRigVariant = `rebelde_${PostColonialRole | 'slinger'}_${'f' | 'm'}`;
 
 /**
  * Late-colonial rebel abstraction for m7 (`INCA` in the Viceroyalty, 1780).
@@ -29,10 +29,16 @@ export const REBELDE_SPEC: PostColonialSpec = {
   sidearm: 'none',
 };
 
+export function isRebeldeSlinger(variant: string): boolean {
+  return variant === 'rebelde_slinger_f' || variant === 'rebelde_slinger_m';
+}
+
 export function isRebeldeVariant(variant: string): variant is RebeldeRigVariant {
-  return variant.startsWith('rebelde_') && roleForVariant(POST_COLONIAL_ROLES, variant) !== null;
+  return variant.startsWith('rebelde_') && rebeldeRoleForVariant(variant) !== null;
 }
 
 export function rebeldeRoleForVariant(variant: string): PostColonialRole | null {
+  // The slinger is a comunero in his poncho, dressed as the runner is; the sling in his hand is what sets him apart.
+  if (isRebeldeSlinger(variant)) return 'scout';
   return roleForVariant(POST_COLONIAL_ROLES, variant);
 }

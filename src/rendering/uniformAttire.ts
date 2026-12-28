@@ -20,7 +20,8 @@ import {
 import { consolidateRig } from './modelConsolidation';
 import { paintBodyUnderGarments, type PaintRegion } from './bodyPaint';
 import { createWorkerLoad, workerLoadFor, type WorkerLoad, type WorkerLoadHandle } from './workerLoads';
-import { HEAD_FIT } from './workerAttire';
+import { HEAD_FIT, andeanSlingPieces } from './workerAttire';
+import { isRebeldeSlinger } from '../model/defs/rebeldeCharacters';
 
 export { EARLY_SPANISH_COAT };
 
@@ -213,6 +214,15 @@ export function dressUniform(
         );
         shoes(side);
       }
+    }
+  }
+
+  if (hand && isRebeldeSlinger(variant)) {
+    const sling = mergeColoredGeometry(andeanSlingPieces(new THREE.Color(spec.trim)));
+    if (sling) {
+      const mesh = new THREE.Mesh(track(sling), gearMat);
+      mesh.name = 'attire_post_sling';
+      attach('hand_r', mesh, new THREE.Vector3(hand.x, hand.y - 0.04, hand.z));
     }
   }
 

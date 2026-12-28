@@ -436,7 +436,7 @@ export class Unit {
    * colonial missionary is always a man, `unitGenderFor`).
    */
   get gender(): PersonGender {
-    return commanderById(this.tag)?.gender ?? unitGenderFor(this.kind, this.era, this.id);
+    return commanderById(this.tag)?.gender ?? unitGenderFor(this.kind, this.era, this.id, this.tag);
   }
 
   /** Presentation hooks used by UnitView. */
