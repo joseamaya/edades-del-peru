@@ -1480,7 +1480,15 @@ export class Game {
 
   /** What a fight can do to a named character of this mission. */
   fateOf(tag: string): UnitFate {
+    if (this.looksOn(tag)) return 'untouchable';
     return this.missionDef?.fates?.[tag] ?? 'mortal';
+  }
+
+  /** Whether the people of this tag still only look on (`MissionDef.bystanders`). */
+  looksOn(tag: string): boolean {
+    return !!this.missionDef?.bystanders?.some(
+      (b) => b.tag === tag && !(b.until && this.mission?.getObjectiveState(b.until) === 'completed'),
+    );
   }
 
   /** Create a scripted unit (campaign). */
@@ -1499,13 +1507,14 @@ export class Game {
     if (tag) {
       u.tag = tag;
       u.fate = this.fateOf(tag);
+      u.bystander = this.looksOn(tag);
     }
     u.applyHeroMight(true);
     if (owner === 0 && tag && this.mustLive(tag)) u.setCombatStance('defensivo');
     this.attachUnit(u);
     this.units.set(u.id, u);
     const p = this.players[owner];
-    if (p) p.populationUsed += u.stats.population;
+    if (p && !u.bystander) p.populationUsed += u.stats.population;
     return u;
   }
 
@@ -2123,7 +2132,8 @@ export class Game {
       );
       const lord = [...this.units.values()].find((u) => u.tag === litter.tag && !u.dead);
       const heir = litter.heir ? [...this.units.values()].find((u) => u.tag === litter.heir && !u.dead) : undefined;
-      this.royalLitter.update(dt, lord, this.environment, heir);
+      const gone = !!litter.until && this.mission?.getObjectiveState(litter.until) === 'completed';
+      this.royalLitter.update(dt, gone ? undefined : lord, this.environment, heir, gone);
     }
     const assembly = this.missionLayout?.assembly;
     const sitting = assembly ? (this.environment[assembly.event] ?? 0) : 0;

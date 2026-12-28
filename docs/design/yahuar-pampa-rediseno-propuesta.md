@@ -1,5 +1,7 @@
 # Yahuar Pampa: propuesta de rediseño
 
+> Histórico: describe la versión de cuatro actos. La vigente tiene cinco (`chanca-model-mission.md`).
+
 Propuesta para aprobar antes de montar nada. No cambia código. El diseño vigente está en
 [`chanca-model-mission.md`](./chanca-model-mission.md) y los hechos y su certeza en
 [`../historia/campanas/yahuar_pampa.md`](../historia/campanas/yahuar_pampa.md).

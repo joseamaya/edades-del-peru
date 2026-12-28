@@ -24,6 +24,11 @@ const force = (g: Game, ids: string[]) => {
   const states = (g.mission as unknown as { objState: Map<string, string> }).objState;
   for (const id of ids) states.set(id, 'completed');
 };
+/** The clock runs out with nothing done, and the warning passes. */
+const assault = (g: Game) => {
+  force(g, ['a1_carmenca', 'a1_plazo']);
+  step(g, 6);
+};
 /** Take the defenders out of the way so nothing but the rule under test decides the column. */
 const clearDefenders = (g: Game) => {
   for (const u of g.units.values()) if (u.owner === 0) u.pos.set(300, u.pos.y, 300);
@@ -38,22 +43,20 @@ afterEach(() => {
 describe('Yahuar Pampa: a column is beaten, not waited out', () => {
   it('opens the assault when the clock runs out, with nothing prepared, and does not lose the mission for it', () => {
     const g = yahuar();
-    force(g, ['a1_carmenca', 'a1_plazo']);
-    step(g, 1);
+    assault(g);
     expect(state(g, 'a1_pircas')).toBe('failed');
     expect(state(g, 'obj_defend')).toBe('activo');
-    expect(tagged(g, 'columna_carmenca')).toHaveLength(30);
+    expect(tagged(g, 'columna_carmenca')).toHaveLength(32);
     expect(g.mission!.ended).toBe(false);
   });
 
   it('keeps the goal open while the column stands and closes it when its men break', () => {
     const g = yahuar();
-    force(g, ['a1_carmenca', 'a1_plazo']);
-    step(g, 1);
+    assault(g);
     clearDefenders(g);
     step(g, 5);
     expect(state(g, 'obj_defend')).toBe('activo');
-    for (const u of tagged(g, 'columna_carmenca').slice(0, 15)) u.takeDamage(1e6, -1);
+    for (const u of tagged(g, 'columna_carmenca').slice(0, 17)) u.takeDamage(1e6, -1);
     step(g, 2);
     expect(tagged(g, 'columna_carmenca').length).toBeGreaterThan(0);
     expect(state(g, 'obj_defend')).toBe('completed');
@@ -63,8 +66,7 @@ describe('Yahuar Pampa: a column is beaten, not waited out', () => {
     // Regression: the AI pulls the wounded back to the Chanca camp, 110 m away, without a rout. Counting them as
     // standing left the goal open for good with nobody at Carmenca.
     const g = yahuar();
-    force(g, ['a1_carmenca', 'a1_plazo']);
-    step(g, 1);
+    assault(g);
     clearDefenders(g);
     for (const u of tagged(g, 'columna_carmenca')) u.pos.set(95, u.pos.y, 124);
     step(g, 0.2);
@@ -74,7 +76,7 @@ describe('Yahuar Pampa: a column is beaten, not waited out', () => {
 
   it('does not lose Asto Huaraca before his battle: he leaves the image as the men of Cusco come on', () => {
     const g = yahuar();
-    force(g, ['a1_carmenca', 'a1_plazo', 'obj_defend', 'a2_oeste', 'a2_sur']);
+    force(g, ['a1_carmenca', 'a1_plazo', 'a1_alarma', 'obj_defend', 'a2_oeste', 'a2_sur']);
     step(g, 1);
     const asto = tagged(g, 'asto_huaraca')[0];
     expect(asto).toBeDefined();
@@ -120,8 +122,7 @@ describe('Yahuar Pampa: a column is beaten, not waited out', () => {
 
   it('takes the beaten columns off the board between acts, without counting deaths', () => {
     const g = yahuar();
-    force(g, ['a1_carmenca', 'a1_plazo']);
-    step(g, 1);
+    assault(g);
     expect(tagged(g, 'columna_carmenca').length).toBeGreaterThan(0);
     const cusi = tagged(g, 'cusi_yupanqui')[0];
     cusi.hp = 10;

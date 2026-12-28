@@ -12,36 +12,47 @@ In 1438, by the traditional chronology, the Chanca confederation marched on Cusc
 fled; Cusi Yupanqui organised the defence with Cusco's allies and won. The tradition of the pururaucas turns
 the defence into legend, and the documented outcome is the Chanca surrender and later integration as
 military allies, with Cusi taking power as Pachacútec, who rebuilt the House of the Sun (Sarmiento, chs.
-XXX–XXXI). The mission's arc: prepare the city with the people who stayed, beat the four columns and
-take the image of Uscovilca, win the open battle of Ichupampa, carry the spoils to Viracocha, and rebuild the Inticancha as the House of the Sun from the depot.
+XXX–XXXI). The mission's arc: prepare the city with the people who stayed, beat the four columns, take the image of Uscovilca, win the open battle of Ichupampa, carry the spoils to Viracocha, and rebuild the Inticancha as the House of the Sun from the depot.
 
 ## Acts
 
-| Act                      | Place                            | Player action                                                                                                                                             | Historical idea                                                                                     |
-| ------------------------ | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| I · Los que se quedaron  | Carmenca                         | Walk the spur; then 270 s to choose: four pirca posts and a gate, pits, two outer posts, two houses that bring defenders; call the assault early if ready | The people who stayed defend the city; the pits (Cieza)                                             |
-| II · La pampa de sangre  | Cusco and the pampa              | Beat the Carmenca, west and Chocos-chacona columns (a feint comes from the north); lead Cusi Yupanqui to the image and hold it                            | The assault «by four parts», Chañan Curi Coca, the charge on the image, the onlookers who come down |
-| III · La segunda batalla | Ichupampa (open field)           | March, optionally scout, beat Tomay Huaraca's wing or go straight for Asto Huaraca before his recruits arrive; open the route                             | Both sinchis die in the field                                                                       |
-| IV · Los despojos        | Viracocha's camp, the Inticancha | Take the spoils to Viracocha, return past Urco's people, receive the fringe; depot, stockpile and two work turns; gather at the court                     | Viracocha treads the spoils; the quarrel with Urco's men; Pachacútec rebuilds the House of the Sun  |
+| Act                              | Place                              | Player action                                                                                                                                                | Historical idea                                                                      |
+| -------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
+| I · Los que se quedaron          | Carmenca, Susurpuquio              | Prepare against a 270 s clock: pircas and gate, pits, stakes, houses, the spring, messengers. **Decide**: parley with Asto Huaraca or wait for him           | Viracocha leaves; the pits and stakes and the parley (Cieza); the vision (Sarmiento) |
+| II · Por cuatro partes           | Carmenca, the west, Chocos-chacona | Beat the Carmenca, west and south-west columns; a feint comes from the north                                                                                 | The assault «by four parts», Chañan Curi Coca                                        |
+| III · La imagen de Uscovilca     | The pampa                          | Charge with Cusi Yupanqui while Apu Mayta and Vicaquirao break the guard's sides; take the image and pursue                                                  | The charge on the image; the onlookers who come down                                 |
+| IV · La segunda batalla          | Ichupampa (open field)             | Gather the army, scout, cut the recruits' road with Vicaquirao, beat Tomay Huaraca's wing and Asto Huaraca's host                                            | Both sinchis die in the field                                                        |
+| V · Los despojos y la casa nueva | Viracocha's camp, the wood, Cusco  | Take the spoils to Viracocha. **Decide**: ride on or ring the wood where Urco's men wait. Receive the fringe; depot, stockpile and two work turns; the plaza | Viracocha treads the spoils; Urco's ambush; Pachacútec rebuilds the House of the Sun |
 
 Each act's goals are hidden until a trigger reveals them with its plaque (Act I's first goal opens with
 the mission).
 
-- **The clock.** `a1_plazo` is a 270 s `defend`, so the panel shows it; a warning comes 60 s before the end. The
-  assault starts by itself with whatever is ready, and the player can call it early by gathering the army
-  (`a1_listo`). Every preparation is optional: there is no time for all of them.
+- **The clock.** `a1_plazo` is a 270 s `defend`, so the panel shows it. The assault starts by itself with whatever is
+  ready, and the player can call it early (`a1_listo`). Every preparation is optional.
+- **The parley** (`trato` group, 80 s into the clock). Talking replaces the clock with a night of 290 s (`a1_noche`), but
+  the Chancas camp beside Carmenca and come in host order with 34 men behind a barrage; fewer fall in the pits (3
+  strikes). Waiting leaves the shorter clock: 32 men come at a run, with no barrage, and 6 strikes catch them.
+- **The wood** (`urco` group). Riding on brings 12 warriors and 6 slingers from both sides, and some of Viracocha's
+  people join the prince. Ringing it asks each captain for 3 men on his side; closed, it catches 8 and 4 with a
+  40-damage strike, and nobody joins. Riding in before it closes meets 9 and 5 unhurt.
+- **Carried consequences.** The neighbours come to Ichupampa only if the messengers were sent, and more of them if
+  Carmenca was never crossed (`a2_cede`).
+- **People who look on** (`MissionDef.bystanders`): Viracocha, Urco and their court, the watchers on the hills. Real units
+  that nobody can order, wound or count until their moment.
+- **The image** is a carried litter (`litter.image`) with its bearers and a guard in three bodies. It is set down when
+  the guard is beaten (`clearEnemies`), not when somebody reaches it.
 - **Columns are beaten, not waited out.** `routCounts` closes a `destroy` goal when the tagged men are dead, broken or
-  gone from the field (`pos` + `radius`). Carmenca can fall and the fight goes on in the plaza.
-- **Named characters fight.** `heroMight` makes Cusi Yupanqui, Chañan Curi Coca and the two sinchis stronger than
-  the units that carry them. Losing Cusi Yupanqui or the seat ends the mission; `entity_hurt` warns first.
-- **Between battles.** The `rest` effect heals the player's men and `withdraw` with `disband` clears the beaten
-  ones, both under an act card.
+  gone from the field. Only waves with a `formation` have morale, so every column carries one.
+- **Garrisons hold.** The hosts at Ichupampa use `hold_works`; without it the enemy AI marched them past the prince to
+  Cusco.
+- **Named characters fight** (`heroMight`). Losing Cusi Yupanqui or the seat ends the mission; Apu Mayta, Vicaquirao and
+  Chañan Curi Coca are only wounded. Both sinchis cannot be killed until the pursuit ends.
 - **The truce** (`truce` effect) comes with the fringe (`t_borla`), after Urco's people have gone, since they play
   on the enemy side. The House of the Sun is built in peace.
 
-The two work turns consume food (1.5 per second) and the stored stone and wood; the crew must stand
-inside the objective's radius and the depot must stand, or the work stalls. No stone is handed over at the
-monument: `a4_acopio` is a stockpile gather and each turn takes its materials from the store as the timer runs.
+The two work turns consume food and the stored stone and wood; the crew must stand inside the objective's radius and
+the depot must stand, or the work stalls. `a5_acopio` is a stockpile gather (200 stone, 50 wood, 100 food) and each turn
+takes its materials from the store as the timer runs.
 
 ## Map
 
@@ -73,13 +84,13 @@ field.
   a column crosses stays under `MAX_WALKABLE_SLOPE` (`tests/yahuar-relief.test.ts`). Heights keep Cusco's
   order, not its scale.
 - **The Chanca camp** (north-west): the pucará with its two gates (south to the pampa, east toward Cusco),
-  corner towers, the muster ground, the shrine of Uscovilca on its altar, and round it the tents, llama corral
+  corner towers, the muster ground, and round it the tents, llama corral
   and hearths of a marching army. Its centre building stands
   inside the walls and decides nothing. The second battle is fought on the open grass south-west of it
   (`ICHUPAMPA_FIELD`), as Sarmiento tells it. Ichupampa is about five leagues (~25 km) from Cusco in the sources; the map
   compresses it to ≈130 m and the briefing and dossier say so. It is a spatial abstraction, not a claim that
   the camp was a hundred metres away.
-- **Andahuaylas route** (far west): the destination that closes Act III, by the road out of the camp. It is a
+- **Andahuaylas route** (far west): the destination that closes Act IV, by the road out of the camp. It is a
   reach point, not an authored road of the campaign.
 - **Andean ridges and the dry quebrada** frame the pampa; the `andes` vegetation kit (molle, riverbank willow,
   ichu ×1.6, density 0.08) keeps the high-puna reading.
@@ -97,11 +108,11 @@ seven phases (`YAHUAR_PHASE_PLAN` in `src/model/defs/yahuarCusco.ts`):
 | ------------ | ------------- | ------------------------------------------------------------------------------------------------------------------- |
 | `killke`     | start         | The Killke town (nine walled kanchas) and the old Inticancha shrine in its enclosure; a fieldstone heap at Carmenca |
 | `defences`   | `t_asalto`    | The heap is used up; the pircas and the gate are the player's own                                                   |
-| `desmonte`   | `a4_borla`    | The old shrine and enclosure are gone; the new plan is staked and corded over the rubble                            |
-| `acopio`     | `a4_deposito` | The masons' yard stands while blocks are dressed and stacked                                                        |
-| `muros`      | `a4_muros`    | The new enclosure at different courses, the gateway open                                                            |
-| `recintos`   | `a4_recintos` | The halls rise inside the enclosure and the court is laid before the gateway                                        |
-| `coricancha` | `a4_plaza`    | The finished House of the Sun: a 28 × 22 m kancha, gateway west, curved wall at the back, three halls               |
+| `desmonte`   | `a5_borla`    | The old shrine and enclosure are gone; the new plan is staked and corded over the rubble                            |
+| `acopio`     | `a5_deposito` | The masons' yard stands while blocks are dressed and stacked                                                        |
+| `muros`      | `a5_muros`    | The new enclosure at different courses, the gateway open                                                            |
+| `recintos`   | `a5_recintos` | The halls rise inside the enclosure and the court is laid before the gateway                                        |
+| `coricancha` | `a5_plaza`    | The finished House of the Sun: a 28 × 22 m kancha, gateway west, curved wall at the back, three halls               |
 
 The old shrine and its enclosure last until `desmonte`; the plan piece fills that phase and leaves at `muros`,
 so no two House-of-the-Sun states stand together. The House of the Sun's plan is inferred from the surviving
@@ -140,7 +151,7 @@ wall and a dwelling and a qollqa against the front.
 - Four fortresses guard the Cusco opening; the enemy is active and aggressive with scripted waves. Each
   column forms up at its entry and marches on its access, so nothing materialises inside the defence.
 - The narrator is **Cusi Yupanqui**, a documented figure; the pururaucas are presented as tradition, not as
-  an attested event. Asto Huaraca and Tomay Huaraca are board units: they guard the image in Act II, leave it
+  an attested event. Asto Huaraca and Tomay Huaraca are board units: they bring the image in Act III, leave it
   as the men of Cusco come on, and each leads his own body at Ichupampa.
 
 ## Opening and closing
@@ -169,26 +180,24 @@ briefing, the chapter cards and the Codex.
 ## Tests and evidence
 
 - Data: `tests/campaign.test.ts`, `tests/campaign-layout.test.ts`, `tests/authored-sites.test.ts`,
-  `tests/yahuar-cusco.test.ts` (seven phases, kit GLBs, reachable posts/gate/depot/court, the four-act chain,
+  `tests/yahuar-cusco.test.ts` (seven phases, kit GLBs, reachable posts/gate/depot/court, the five-act chain,
   the depot's stockpile and materials, no `deliver`, truce), `tests/wari-architecture-kit.test.ts` (both camp
   gates open, spacing, blockers) and `tests/campaign-waves.test.ts`.
 - Scale: `tests/campaign-scale.test.ts` enforces 320 m, 128² painted ground and the crossing band.
 - Battles: `tests/yahuar-battles.test.ts` runs the mission without a browser (late start, columns beaten or gone,
-  sinchis who survive Act II, the host breaking with Asto Huaraca, the truce of wounds between acts).
-- E2E: `campaign-playtest.spec.ts` plays the four acts with real orders (line, gate and pits, the columns, the
-  image, both sinchis, the spoils, the depot, two work turns and the final gathering); `save-campaign.spec.ts` saves during the rebuild (phase, truce, depot resources and work-turn
+  sinchis who survive the first battle, the host breaking with Asto Huaraca, the truce of wounds between acts).
+- E2E: `campaign-playtest.spec.ts` plays the five acts with `tests/yahuar-bot.ts`, giving each word with its HUD button; `save-campaign.spec.ts` saves during the rebuild (phase, truce, depot resources and work-turn
   progress survive); `hud-layout.spec.ts`.
+- Branches: `tests/yahuar-played.test.ts` plays both answers of both decisions to victory.
 - Bench: `yarn bench:check` for the opening, battle and late views (`scripts/bench_scene.mjs`).
-- Save compatibility: `SAVE_VERSION` 46 rejects m5 saves from before this redesign; `REPLAY_VERSION` 89.
+- Save compatibility: `SAVE_VERSION` 57 rejects m5 saves from before the five acts; `REPLAY_VERSION` 103.
 - Evidence: `yarn record --mission=m5_yahuar_pampa --mode=clip`, `yarn shot`, and the intro/epilogue captures.
 
 ## Pacing
 
-Simulated with real orders and no browser, a dozen ways of playing finish in **10 to 13 min** (the short end calls the
-assault early); the proposal estimated about 19. Act I takes 4:37 with the full clock, the assault and the image about
-3 min, Ichupampa and the pursuit about 2, the spoils and the rebuild about 3. The E2E locks its own run to 9–25 min.
-Preparing nothing can still be won, at the cost of up to half the army or most of the seat; standing idle loses the seat
-within two minutes of the assault. A bot's time is not a human duration: a human playtest is still needed.
+Played with real orders and no browser, six combinations of the choices finish in **13.4 to 15.4 min**; the E2E locks its
+own run to 12–28. The army that defends Cusco ends the image with 16 to 21 men, and Ichupampa costs 14 to 20 more. A
+bot never hesitates: a person should take 25 to 30 min, which no human playtest has measured yet.
 
 ## Open items
 

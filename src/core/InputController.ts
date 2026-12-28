@@ -230,7 +230,7 @@ export class InputController {
             const u = this.game.units.get(this.game.selectedUnits[0]);
             if (u && u.owner === 0) {
               const sameType = [...this.game.units.values()].filter(
-                (x) => x.owner === 0 && x.kind === u.kind && !x.dead,
+                (x) => x.owner === 0 && x.kind === u.kind && !x.dead && !x.bystander,
               );
               this.game.selectedUnits = sameType.map((x) => x.id);
               this.refreshSelectionVisuals();
@@ -568,7 +568,7 @@ export class InputController {
     const maxY = Math.max(a.y, b.y);
     const result: number[] = [];
     for (const u of this.game.units.values()) {
-      if (u.owner !== 0) continue;
+      if (u.owner !== 0 || u.bystander) continue;
       if (u.dead) continue;
       const screen = new THREE.Vector3(u.pos.x, u.pos.y, u.pos.z).project(this.game.camera.camera);
       const sx = (screen.x * 0.5 + 0.5) * window.innerWidth;
@@ -1203,7 +1203,7 @@ export class InputController {
     // select the whole army (own combat units)
     if (k === this.key('selectArmy')) {
       const army = [...this.game.units.values()].filter(
-        (u: Unit) => u.owner === 0 && !u.dead && u.kind !== UnitKind.WORKER,
+        (u: Unit) => u.owner === 0 && !u.dead && !u.bystander && u.kind !== UnitKind.WORKER,
       );
       this.game.selectedUnits = army.map((u: Unit) => u.id);
       this.game.selectedBuilding = null;

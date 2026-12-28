@@ -402,7 +402,7 @@ export class Mission {
     if (!tp) return 0;
     const pts = o.entityTag
       ? this.byTag(o.entityTag).filter((e) => !e.dead && 'owner' in e && (e as Unit).owner === 0)
-      : [...this.game.units.values()].filter((u) => u.owner === 0 && !u.dead);
+      : [...this.game.units.values()].filter((u) => u.owner === 0 && !u.dead && !u.bystander);
     return pts.filter((e) => distance2D(e.pos.x, e.pos.z, tp.x, tp.z) < (o.radius ?? 6)).length;
   }
 
@@ -487,11 +487,24 @@ export class Mission {
     }
     this.updateFires(dt);
     this.updateCovers(dt);
+    this.updateBystanders();
     this.burn(dt);
     this.battleGroups.update(dt);
     this.evalObjectives();
     if (this.ended) return;
     this.evalTriggers();
+  }
+
+  /** People who only looked on take their place in the ranks once their moment comes, a loaded match included. */
+  private updateBystanders(): void {
+    if (!this.def.bystanders?.length) return;
+    for (const u of this.game.units.values()) {
+      if (!u.tag || u.dead) continue;
+      const looksOn = this.game.looksOn(u.tag);
+      if (u.bystander === looksOn) continue;
+      u.bystander = looksOn;
+      u.fate = this.game.fateOf(u.tag);
+    }
   }
 
   private coverTimer = COVER_TICK;
@@ -796,6 +809,7 @@ export class Mission {
     return (
       u.owner === 0 &&
       !u.dead &&
+      !u.bystander &&
       (!o.handsFree || !u.orderQueue?.length || u.orderQueue[0].kind === OrderKind.MOVE) &&
       (!o.fighters || ['infantry', 'ranged', 'cavalry'].includes(unitClassFor(u.kind))) &&
       (!o.unitKind ||
@@ -1244,7 +1258,7 @@ export class Mission {
         const tp = this.resolvePoint(c.pos);
         const owner = c.owner ?? 1;
         for (const unit of this.game.units.values()) {
-          if (unit.owner !== owner || unit.dead) continue;
+          if (unit.owner !== owner || unit.dead || unit.bystander) continue;
           if (c.unitKinds && !c.unitKinds.includes(unit.kind)) continue;
           if (distance2D(unit.pos.x, unit.pos.z, tp.x, tp.z) <= c.radius) return true;
         }

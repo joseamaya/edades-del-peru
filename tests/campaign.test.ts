@@ -721,7 +721,7 @@ describe('campaign educational content', () => {
     expect(m4.objectives.some((o) => o.id === 'a1_andenes' && o.buildingKind === BuildingKind.FARM)).toBe(true);
   });
 
-  it('m5 is a model mission with four acts and in-engine images', () => {
+  it('m5 is a model mission with five acts and in-engine images', () => {
     const m5 = MISSIONS.find((m) => m.id === 'm5_yahuar_pampa')!;
     expect(m5.modelMission).toBe(true);
     expect(m5.narrator).toBe('Cusi Yupanqui');
@@ -737,13 +737,13 @@ describe('campaign educational content', () => {
     expect(m5Stills.every((image) => image.startsWith('media/chanca/cine-'))).toBe(true);
     expect(m5.epilogueImage).toContain('media/chanca/');
     const actTitles = m5.triggers.flatMap((t) => t.effects.flatMap((e) => (e.type === 'act' ? [e.title] : [])));
-    // Acts II, III and IV, and the years that pass inside the last one.
-    expect(actTitles).toHaveLength(4);
-    expect(actTitles[3]).toContain('transforma el mundo');
-    expect(m5.objectives.find((o) => o.id === 'a3_ruta')?.optional).toBeUndefined();
+    // Acts II to V, and the years that pass inside the last one.
+    expect(actTitles).toHaveLength(5);
+    expect(actTitles[4]).toContain('transforma el mundo');
+    expect(m5.objectives.find((o) => o.id === 'a4_ruta')?.optional).toBeUndefined();
     const counterattack = m5.objectives.find((o) => o.id === 'obj_kill')!;
     expect(counterattack.hidden).toBe(true);
-    expect(counterattack.requires).toBe('a3_marcha');
+    expect(counterattack.requires).toBe('a4_marcha');
   });
 
   it('opens every mission without an Act I card: the briefing already sets the scene, cards mark Acts II-IV', () => {

@@ -1,5 +1,5 @@
 import { Era, CivId, HistoricalPeriod, UnitKind, BuildingKind } from '../../../core/types';
-import type { MissionDef, TriggerEffect } from '../../types';
+import type { MissionDef, MissionPoint, TriggerDef, TriggerEffect } from '../../types';
 import { YAHUAR_MAP_SIZE, chancaLength, yahuarLength, yahuarPoint } from '../../../model/defs/chancaSite';
 import {
   YAHUAR_CARMENCA,
@@ -45,8 +45,11 @@ const TARGET_WEST = { x: 173, z: 206 };
 const TARGET_SOUTH = { x: 180, z: 233 };
 /** A world point as a mission point: no reference means absolute. */
 const point = (p: { x: number; z: number }) => ({ dx: p.x, dz: p.z });
-/** Carmenca's slope over the pampa, where the onlookers came down from once the prince had charged. */
-const ONLOOKERS_HILL = { dx: 168, dz: 168 };
+/** The slopes over Carmenca and the pampa where the undecided stand and watch, clear of the columns' roads. */
+const ONLOOKERS = [
+  { x: 160, z: 126 },
+  { x: 184, z: 150 },
+] as const;
 /** Chocos-chacona, the way in from the south-west: where Chañan Curi Coca and her neighbours stand. */
 const CHOCOS_CHACONA = { dx: 180, dz: 238 };
 /** The feint from the north: Sarmiento counts four directions and names only Chocos-chacona. */
@@ -55,9 +58,22 @@ const TARGET_NORTH = { dx: 226, dz: 184 };
 /** The image of Uscovilca on the pampa, and where its guard marches in from. */
 const IMAGE = { dx: YAHUAR_IMAGE.x, dz: YAHUAR_IMAGE.z };
 const IMAGE_GUARD_ENTRY = { dx: 100, dz: 196 };
+/** The two sides Apu Mayta and Vicaquirao attack on (Sarmiento, ch. XXVII), and how far the beaten are followed. */
+const IMAGE_NORTH = { dx: 146, dz: 178 };
+const IMAGE_SOUTH = { dx: 146, dz: 207 };
+const PURSUIT = { dx: 124, dz: 180 };
 /** The ground in front of the Carmenca line where the pits are dug (Cieza, Señorío ch. XLV). */
 const CARMENCA_PITS = { dx: 164, dz: 167 };
 const PITS_RADIUS = 9;
+/** The palm-wood stakes on the west road's slope (Cieza, ibid.). The side they stand on is the game's. */
+const WEST_STAKES = { dx: 158, dz: 206 };
+const STAKES_RADIUS = 9;
+/** The spring where Sarmiento sets the prince's vision (ch. XXVII); its place here is the game's. */
+export const YAHUAR_SUSURPUQUIO = { x: 198, z: 138 } as const;
+/** Before the pits: where the prince and Asto Huaraca meet, and the Chanca camp of that night (Cieza, ch. XLV). */
+const PARLEY = { dx: 148, dz: 164 };
+const PARLEY_CHANCAS = { dx: 140, dz: 159 };
+const NIGHT_CAMP = { x: 140, z: 170 } as const;
 /** The Carmenca works and the House of the Sun's gateway, in world metres (`yahuarCusco.ts`). */
 const CARMENCA = { dx: YAHUAR_CARMENCA.x, dz: YAHUAR_CARMENCA.z };
 const INTICANCHA_GATE = { dx: YAHUAR_INTICANCHA_GATE.x, dz: YAHUAR_INTICANCHA_GATE.z };
@@ -73,19 +89,26 @@ const ICHUPAMPA_ASTO = { dx: 88, dz: 194 };
 const ICHUPAMPA_TOMAY_POST = { dx: ICHUPAMPA_TOMAY.dx - 9, dz: ICHUPAMPA_TOMAY.dz + 3 };
 const ICHUPAMPA_ASTO_POST = { dx: ICHUPAMPA_ASTO.dx - 10, dz: ICHUPAMPA_ASTO.dz - 2 };
 const ICHUPAMPA_FIELD = { dx: 98, dz: 208 };
-const ICHUPAMPA_ENTRY = { dx: 48, dz: 216 };
 /** Carmenca's height over the field, from which the two bodies can be told apart. */
 const ICHUPAMPA_LOOKOUT = { dx: 150, dz: 166 };
 /** Where the host gathers more men (Sarmiento, ch. XXVIII), and where the beaten run. */
 const CHANCA_RECRUITS = { dx: 96, dz: 146 };
+const CAMP_ROAD = { dx: 102, dz: 174 };
 const CHANCA_FLIGHT = { dx: 30, dz: 112 };
 /** Viracocha's retreat in the northern hills: the chronicles do not agree on the place (Sarmiento, ch. XXVIII). */
-const VIRACOCHA_CAMP = { dx: 172, dz: 100 };
-const URCO_ENTRY = { dx: 158, dz: 84 };
+const VIRACOCHA_CAMP = { x: 172, z: 100 } as const;
+/** Everyone who left with him: they walk out at the start, and stay in the hills until the fringe. */
+const VIRACOCHA_COURT = ['inca_viracocha', 'inca_urco', 'corte_viracocha'] as const;
+/** The wood on the way back where Urco's men wait (Betanzos, ch. IX), and the slopes over and under it. */
+export const YAHUAR_WOOD = { x: 210, z: 116 } as const;
+const WOOD_NORTH = { dx: 214, dz: 103 };
+const WOOD_SOUTH = { dx: 209, dz: 130 };
 /** A column is fighting while it stands this close to what it attacks; past it, its men have gone back to camp. */
 const COLUMN_FIELD = 70;
 /** Seconds the player has between the reconnaissance and the assault. */
 const PREPARATION_TIME = 270;
+/** The night the parley wins, counted from the choice: longer than what was left of the clock it replaces. */
+const NIGHT_TIME = 290;
 /** The posts beside the gate are the line itself; the two outer ones are the optional reinforcement. */
 const PIRCA_LINE = YAHUAR_PIRCA_NODES.slice(1, -1);
 const PIRCA_WINGS = [YAHUAR_PIRCA_NODES[0]!, YAHUAR_PIRCA_NODES[YAHUAR_PIRCA_NODES.length - 1]!];
@@ -146,29 +169,144 @@ const CHANCA_VOLLEY = { kind: 'volley' as const, seconds: 8, standoff: 18 };
 /** The Inticancha's works: the crew eats from the depot while it lays the stored stone and wood. */
 const YAHUAR_WORK_TURN_TIME = 25;
 const YAHUAR_CREW_FOOD = 1.5;
-/** The materials both work turns consume, in the depot before the works start. */
-const YAHUAR_WORKS_STOCK = { stone: 240, wood: 60, food: 120 } as const;
-function yahuarWorkTurn(materials: { stone: number; wood: number }) {
-  return {
-    time: YAHUAR_WORK_TURN_TIME,
-    consume: {
-      resource: 'food' as const,
-      perSecond: YAHUAR_CREW_FOOD,
-      store: BuildingKind.MILL,
-      materials,
-    },
-  } as const;
-}
+/** The materials the work turn consumes, in the depot before the works start. */
+const YAHUAR_WORKS_STOCK = { stone: 200, wood: 50, food: 100 } as const;
 
 /** What Act I may leave unfinished: the assault closes it, so no stale goal stays on the panel. */
 const ACT_I_PREPARATIONS = [
-  'a1_paso_aviso',
+  'a1_mensajeros',
   'a1_pircas',
   'a1_acceso',
   'a1_hoyos',
+  'a1_estacas',
   'a1_alas',
   'a1_tierras',
+  'a1_fuente',
   'a1_listo',
+  'a1_vista',
+  'a1_encuentro',
+  'a1_palabras',
+  'a1_rina',
+] as const;
+/** The bodies beaten before Cusco, and those of Ichupampa. */
+const BEATEN_AT_CUSCO = [
+  'columna_carmenca',
+  'columna_oeste',
+  'columna_sur',
+  'columna_norte',
+  'guardia_imagen',
+  'guardia_norte',
+  'guardia_sur',
+] as const;
+const ICHUPAMPA_HOST = ['ala_tomay', 'hueste_asto', 'refuerzo_chanca'] as const;
+
+const at = (p: { x: number; z: number }): MissionPoint => ({ dx: p.x, dz: p.z });
+/** A line on screen long enough to be read; without a speaker, the narrator's. */
+const say = (text: string, speaker?: string, duration = Math.max(5, Math.ceil(text.length / 18))): TriggerEffect => ({
+  type: 'dialogue',
+  text,
+  duration,
+  ...(speaker ? { speaker } : {}),
+});
+const activate = (...ids: string[]): TriggerEffect[] =>
+  ids.map((objectiveId) => ({ type: 'objective', objectiveId, state: 'activate', announce: true }));
+const objective = (objectiveId: string, state: 'complete' | 'fail'): TriggerEffect => ({
+  type: 'objective',
+  objectiveId,
+  state,
+});
+/** What follows a goal, once and on its completion. */
+const after = (
+  id: string,
+  objectiveId: string,
+  effects: TriggerEffect[],
+  gate: Partial<TriggerDef> = {},
+): TriggerDef => ({ id, condition: { type: 'objective', objectiveId, state: 'completed' }, ...gate, effects });
+/** The clock has run out: what was not finished is closed, and a man brings the warning (Sarmiento, ch. XXVII). */
+const toArms = (): TriggerEffect[] => [
+  ...ACT_I_PREPARATIONS.map((id) => objective(id, 'fail')),
+  {
+    type: 'wave',
+    owner: 0,
+    quiet: true,
+    units: [{ kind: UnitKind.SCOUT, count: 1, tag: 'quilliscachi' }],
+    spawn: { dx: CARMENCA.dx + 6, dz: CARMENCA.dz + 8 },
+    pos: { ref: 'player', dx: 6, dz: -10 },
+    objective: 'position',
+  },
+  say('¡A las armas! ¡Los chancas están encima! Yo los he visto.', 'Un quilliscachi'),
+  ...activate('a1_alarma'),
+];
+const pits = (id: string, maxFires: number, gate: Partial<TriggerDef>): TriggerDef => ({
+  id,
+  condition: { type: 'enemy_in_area', pos: CARMENCA_PITS, radius: PITS_RADIUS },
+  requiresAll: ['a1_hoyos', 'a1_alarma'],
+  repeat: true,
+  cooldown: 3,
+  maxFires,
+  ...gate,
+  effects: [{ type: 'strike', pos: CARMENCA_PITS, radius: PITS_RADIUS, damage: 26, quiet: true }],
+});
+/** One side of the image's guard, that breaks when a captain of Cusco takes its ground. */
+const imageWing = (tag: string, pos: MissionPoint): TriggerEffect => ({
+  type: 'wave',
+  owner: 1,
+  quiet: true,
+  units: [
+    { kind: UnitKind.CHANCA_WARRIOR, count: 2, tag },
+    { kind: UnitKind.SOLDIER, count: 3, tag },
+    { kind: UnitKind.MUSKETEER, count: 2, tag },
+  ],
+  spawn: IMAGE_GUARD_ENTRY,
+  pos,
+  radius: 4,
+  objective: 'position',
+  formation: 'host',
+  tactic: { kind: 'hold_works' },
+});
+const neighbours = (soldiers: number, slingers: number): TriggerEffect => ({
+  type: 'reinforce',
+  owner: 0,
+  units: [
+    { kind: UnitKind.SOLDIER, count: soldiers },
+    { kind: UnitKind.INCA_SLINGER, count: slingers },
+  ],
+  pos: { dx: 168, dz: 204 },
+  radius: 6,
+  objective: 'position',
+});
+/** Urco's men: with `chase` they come out of the wood and go after the prince; without it they lie in wait there. */
+const urcosMen = (warriors: number, slingers: number, spawn: MissionPoint, chase?: MissionPoint): TriggerEffect => ({
+  type: 'wave',
+  owner: 1,
+  units: [
+    { kind: UnitKind.INCA_WARRIOR, count: warriors, tag: 'gente_urco' },
+    { kind: UnitKind.INCA_SLINGER, count: slingers, tag: 'gente_urco' },
+  ],
+  spawn,
+  radius: chancaLength(3),
+  formation: 'host',
+  ...(chase ? { pos: chase, target: chase } : { pos: spawn, objective: 'position' }),
+});
+
+/** Three rows of stakes across the slope, the pits in two staggered lines, and the tents of the night camp. */
+const STAKE_ROWS = [0, 1, 2].flatMap((row) =>
+  Array.from({ length: 13 }, (_, i) => ({
+    x: WEST_STAKES.dx - 3 + row * 3,
+    z: WEST_STAKES.dz - 9 + i * 1.5 + (row % 2) * 0.75,
+  })),
+);
+const PIT_SPOTS = Array.from({ length: 9 }, (_, i) => ({
+  x: CARMENCA_PITS.dx + (i - 4) * 1.5 + (i % 2) * 2.4,
+  z: CARMENCA_PITS.dz - (i - 4) * 1.5 + (i % 2) * 2.4,
+}));
+const NIGHT_TENTS = [
+  { x: 131, z: 160 },
+  { x: 136, z: 155 },
+  { x: 129, z: 168 },
+  { x: 133, z: 176 },
+  { x: 141, z: 179 },
+  { x: 125, z: 162 },
 ] as const;
 
 /** A normalized layout point, or an offset from the player's base, in world metres for the cinema map. */
@@ -180,7 +318,16 @@ const fromCusco = (p: { dx: number; dz: number }) => ({
 
 export const m5YahuarPampa: MissionDef = {
   id: 'm5_yahuar_pampa',
-  commanders: ['cusi_yupanqui', 'chanan_curi_coca', 'asto_huaraca', 'tomay_huaraca'],
+  commanders: [
+    'cusi_yupanqui',
+    'apu_mayta',
+    'vicaquirao',
+    'chanan_curi_coca',
+    'inca_viracocha',
+    'inca_urco',
+    'asto_huaraca',
+    'tomay_huaraca',
+  ],
   commanderNotes: {
     asto_huaraca: 'Sinchi chanca · manda en Ichupampa',
     tomay_huaraca: 'Sinchi chanca · guarda con él la imagen de Uscovilca',
@@ -196,6 +343,28 @@ export const m5YahuarPampa: MissionDef = {
   period: HistoricalPeriod.LATE_HORIZON,
   tutorial: true,
   modelMission: true,
+  fates: {
+    // The captains go on to serve Pachacútec (Sarmiento, chs. XXVII–XXXV): beaten, they leave the fight and mend.
+    apu_mayta: 'wounded',
+    vicaquirao: 'wounded',
+    chanan_curi_coca: 'wounded',
+    andas_uscovilca: 'untouchable',
+  },
+  bystanders: [
+    ...VIRACOCHA_COURT.map((tag) => ({ tag })),
+    { tag: 'quilliscachi' },
+    // «Great numbers of men» came down from the hills once the prince had charged (Sarmiento, ch. XXVII).
+    { tag: 'gente_cerros', until: 'a3_carga' },
+    // Both sinchis die at Ichupampa, not before: until then no one fights them.
+    { tag: 'asto_huaraca', until: 'a3_persigue' },
+    { tag: 'tomay_huaraca', until: 'a3_persigue' },
+  ],
+  markers: [
+    { kind: 'spring', pos: YAHUAR_SUSURPUQUIO, yaw: 0.25 },
+    { kind: 'stakes', from: 'a1_estacas', until: 'a5_borla', at: STAKE_ROWS, yaw: -Math.PI / 2 },
+    { kind: 'pits', from: 'a1_hoyos', until: 'a5_borla', at: PIT_SPOTS },
+    { kind: 'camp', from: 'a1_palabras', until: 'a3_persigue', at: NIGHT_TENTS },
+  ],
   narrator: 'Cusi Yupanqui',
   // Played as a letterboxed film: two in-engine stills and a campaign map drawn from this terrain. The columns
   // on the map enter where the mission's waves spawn and march on the access each one attacks. The intro states
@@ -292,6 +461,23 @@ export const m5YahuarPampa: MissionDef = {
     ],
     base: { x: CHANCA_CUSCO.x, z: CHANCA_CUSCO.z },
     enemyBase: { x: CHANCA_CITY.x, z: CHANCA_CITY.z },
+    // The host's founder came on its men's shoulders and was left on the pampa (Sarmiento, ch. XXVII).
+    litter: {
+      tag: 'andas_uscovilca',
+      halt: YAHUAR_IMAGE,
+      image: true,
+      until: 'a5_borla',
+      bearers: 'chanca_worker_m',
+    },
+    groves: [
+      {
+        x: YAHUAR_WOOD.x / YAHUAR_MAP_SIZE,
+        z: YAHUAR_WOOD.z / YAHUAR_MAP_SIZE,
+        rx: 12 / YAHUAR_MAP_SIZE,
+        rz: 11 / YAHUAR_MAP_SIZE,
+        count: 13,
+      },
+    ],
     // The roads the armies and the stone use: the Carmenca approach, the Ichupampa road (compressed: five
     // leagues in the sources), the retreat towards Andahuaylas and the southern approach.
     roads: [
@@ -370,10 +556,17 @@ export const m5YahuarPampa: MissionDef = {
     })),
     units: [
       { kind: UnitKind.INCA_WARRIOR, dx: chancaLength(8), dz: chancaLength(8), tag: 'cusi_yupanqui', count: 1 },
+      { kind: UnitKind.INCA_WARRIOR, dx: chancaLength(5), dz: chancaLength(7), tag: 'apu_mayta', count: 1 },
+      { kind: UnitKind.INCA_WARRIOR, dx: chancaLength(8), dz: chancaLength(5), tag: 'vicaquirao', count: 1 },
       { kind: UnitKind.SOLDIER, dx: chancaLength(6), dz: chancaLength(10), count: 12 },
       { kind: UnitKind.INCA_SLINGER, dx: chancaLength(10), dz: chancaLength(10), count: 8 },
       // The townspeople who stayed: they bring the stone for the Carmenca pircas.
       { kind: UnitKind.WORKER, dx: -chancaLength(4), dz: -chancaLength(2), count: 5 },
+      // Viracocha, Urco and some of those who leave with them: they walk out as the mission opens.
+      { kind: UnitKind.INCA_WARRIOR, dx: 2, dz: -14, tag: 'inca_viracocha', count: 1 },
+      { kind: UnitKind.INCA_WARRIOR, dx: -1, dz: -15, tag: 'inca_urco', count: 1 },
+      { kind: UnitKind.SOLDIER, dx: 0, dz: -19, tag: 'corte_viracocha', count: 3 },
+      { kind: UnitKind.WORKER, dx: 3, dz: -10, tag: 'corte_viracocha', count: 4 },
     ],
   },
   mark: [
@@ -431,14 +624,14 @@ export const m5YahuarPampa: MissionDef = {
     [BuildingKind.FARM]: 'Andén',
     [BuildingKind.MILL]: 'Depósito de la obra',
   },
-  // Act IV stockpiles stone, wood and food "in the depot", so the depot takes all three. As a plain troje it took
+  // Act V stockpiles stone, wood and food "in the depot", so the depot takes all three. As a plain troje it took
   // food only: a player whose centre fell to the Chanca assault had nowhere to unload stone, and the crew stood
   // at the quarry with full loads for good.
   buildingDropTypes: {
     [BuildingKind.MILL]: ['food', 'wood', 'stone'],
   },
   objectives: [
-    // --- Act I: los que se quedaron (Sarmiento chs. XXVI–XXVII; Cieza, Señorío ch. XLV) ---
+    // --- Act I: los que se quedaron (Sarmiento chs. XXVI–XXVII; Betanzos chs. VI–VIII; Cieza, Señorío ch. XLV) ---
     {
       // Walk the Carmenca spur first: the player sees the approach before choosing where the line goes.
       id: 'a1_carmenca',
@@ -449,8 +642,10 @@ export const m5YahuarPampa: MissionDef = {
     },
     {
       // The clock of the act: the assault comes when it runs out, ready or not. No source gives the interval.
+      // Talking to Asto Huaraca stops it for another (`a1_noche`): one of the two brings the host down.
       id: 'a1_plazo',
       kind: 'defend',
+      group: 'hora',
       entityTag: 'cusco',
       time: PREPARATION_TIME,
       hidden: true,
@@ -458,12 +653,15 @@ export const m5YahuarPampa: MissionDef = {
       title: 'Acto I · Prepara la defensa: los chancas llegarán pronto',
     },
     {
-      id: 'a1_paso_aviso',
-      kind: 'wait',
-      time: PREPARATION_TIME - 60,
+      // Betanzos (ch. VII): the lords round Cusco answer that they will help once the prince has men of his own.
+      id: 'a1_mensajeros',
+      kind: 'signal',
       optional: true,
       hidden: true,
-      title: 'Aviso del asalto',
+      requires: 'a1_carmenca',
+      title: 'Acto I · Pide ayuda a los pueblos vecinos',
+      call: { label: 'Enviar mensajeros', hint: 'Vendrán después del asalto; más, si Carmenca resiste.' },
+      reward: 'Más gente para la batalla de Ichupampa',
     },
     {
       // The townspeople quarry the stone and pile up the pircas themselves, post by post, where the player
@@ -512,6 +710,22 @@ export const m5YahuarPampa: MissionDef = {
       reward: 'Dañan a los chancas al llegar a Carmenca',
     },
     {
+      // Cieza (ch. XLV): the slopes were scarped, and stakes of palm wood set in them, «as hard as iron».
+      id: 'a1_estacas',
+      kind: 'hold',
+      pos: WEST_STAKES,
+      radius: STAKES_RADIUS,
+      unitKind: UnitKind.WORKER,
+      minUnits: 3,
+      time: 40,
+      consume: { resource: 'food', perSecond: 0.6, materials: { wood: 60 } },
+      optional: true,
+      hidden: true,
+      requires: 'a1_carmenca',
+      title: 'Acto I · Clava estacas de palma en la ladera del oeste: mantén 3 obreros en la obra',
+      reward: 'Dañan a la columna que sube por el oeste',
+    },
+    {
       id: 'a1_alas',
       kind: 'network',
       buildingKind: BuildingKind.WALL,
@@ -538,6 +752,20 @@ export const m5YahuarPampa: MissionDef = {
       reward: '8 defensores: 5 guerreros y 3 honderos',
     },
     {
+      // Sarmiento (ch. XXVII): the vision at Susurpuquio, and the prince going back to put heart into his people.
+      id: 'a1_fuente',
+      kind: 'hold',
+      pos: at(YAHUAR_SUSURPUQUIO),
+      radius: 7,
+      leadTag: 'cusi_yupanqui',
+      time: 8,
+      optional: true,
+      hidden: true,
+      requires: 'a1_carmenca',
+      title: 'Acto I · Reza en Susurpuquio: lleva a Cusi Yupanqui a la fuente',
+      reward: '4 guerreros que dudaban se quedan contigo',
+    },
+    {
       // The player who is ready does not wait for the clock.
       id: 'a1_listo',
       kind: 'hold',
@@ -560,6 +788,58 @@ export const m5YahuarPampa: MissionDef = {
       title: 'Acto I · Visita la Inticancha, la casa del Sol',
       reward: 'Solo historia: cómo era la casa del Sol',
     },
+    { id: 'a1_vista', kind: 'wait', time: 80, optional: true, hidden: true, title: 'Los chancas, a la vista' },
+    // The first decision: Cieza has the prince ask for an agreement and meet Asto Huaraca; Sarmiento has no parley.
+    {
+      id: 'a1_parlamento',
+      kind: 'signal',
+      group: 'trato',
+      hidden: true,
+      title: 'Acto I · Parlamenta con Asto Huaraca',
+      call: { label: 'Parlamentar', hint: 'Ganas una noche para preparar; ellos acampan junto a Carmenca.' },
+    },
+    {
+      id: 'a1_esperar',
+      kind: 'signal',
+      group: 'trato',
+      hidden: true,
+      title: 'Acto I · Espéralos tras la línea',
+      call: { label: 'Esperarlos aquí', hint: 'Hay menos tiempo; llegarán con furia y sin orden.' },
+    },
+    {
+      id: 'a1_encuentro',
+      kind: 'reach',
+      entityTag: 'cusi_yupanqui',
+      pos: PARLEY,
+      radius: 6,
+      optional: true,
+      hidden: true,
+      requires: 'a1_parlamento',
+      title: 'Acto I · Sal a hablar con Asto Huaraca: lleva a Cusi Yupanqui con escolta',
+      reward: 'Solo historia: lo que se dijeron ante el Cusco',
+    },
+    { id: 'a1_palabras', kind: 'wait', time: 15, optional: true, hidden: true, title: 'El parlamento' },
+    {
+      id: 'a1_rina',
+      kind: 'destroy',
+      entityTag: 'comitiva_asto',
+      routCounts: true,
+      optional: true,
+      hidden: true,
+      requires: 'a1_palabras',
+      title: 'Acto I · Rechaza a la comitiva de Asto Huaraca',
+      reward: 'Tus obreros trabajan tranquilos esta noche',
+    },
+    {
+      id: 'a1_noche',
+      kind: 'defend',
+      group: 'hora',
+      entityTag: 'cusco',
+      time: NIGHT_TIME,
+      hidden: true,
+      title: 'Acto I · Aprovecha la noche: atacarán cuando acabe',
+    },
+    { id: 'a1_alarma', kind: 'wait', time: 5, hidden: true, title: '¡A las armas!' },
     // --- Act II: por cuatro partes (Sarmiento ch. XXVII) ---
     {
       id: 'obj_defend',
@@ -569,7 +849,7 @@ export const m5YahuarPampa: MissionDef = {
       pos: point(TARGET_CARMENCA),
       radius: COLUMN_FIELD,
       hidden: true,
-      requires: 'a1_plazo',
+      requires: 'a1_alarma',
       title: 'Acto II · Rechaza la columna que baja por Carmenca',
     },
     { id: 'a2_paso_oeste', kind: 'wait', time: 40, hidden: true, title: 'La columna del oeste se acerca' },
@@ -581,7 +861,7 @@ export const m5YahuarPampa: MissionDef = {
       pos: point(TARGET_WEST),
       radius: COLUMN_FIELD,
       hidden: true,
-      requires: 'a1_plazo',
+      requires: 'a1_alarma',
       title: 'Acto II · Rechaza la columna del oeste, junto a su pucará',
     },
     { id: 'a2_paso_sur', kind: 'wait', time: 85, hidden: true, title: 'La columna de Chocos-chacona se acerca' },
@@ -593,63 +873,127 @@ export const m5YahuarPampa: MissionDef = {
       pos: point(TARGET_SOUTH),
       radius: COLUMN_FIELD,
       hidden: true,
-      requires: 'a1_plazo',
+      requires: 'a1_alarma',
       title: 'Acto II · Ayuda a Chañan Curi Coca a cerrar Chocos-chacona',
     },
+    // Bookkeeping: marks that the host broke through Carmenca, for who comes to help later. Never listed as a goal.
+    { id: 'a2_cede', kind: 'wait', time: 0.1, optional: true, hidden: true, title: 'Carmenca cede' },
+    // --- Act III: la imagen de Uscovilca (Sarmiento ch. XXVII) ---
     {
-      id: 'a2_carga',
+      id: 'a3_carga',
       kind: 'reach',
       entityTag: 'cusi_yupanqui',
       pos: IMAGE,
       radius: 26,
       hidden: true,
       requiresAll: ['obj_defend', 'a2_oeste', 'a2_sur'],
-      title: 'Acto II · Carga contra la imagen de Uscovilca: lleva a Cusi Yupanqui a la pampa del oeste',
+      title: 'Acto III · Carga contra la imagen de Uscovilca: lleva a Cusi Yupanqui a la pampa',
     },
     {
-      id: 'a2_imagen',
+      // Sarmiento: «attacking on two sides, Inca Rocca, Apu Mayta, and Vicaquirau made great havock».
+      id: 'a3_apu',
+      kind: 'hold',
+      pos: IMAGE_SOUTH,
+      radius: 9,
+      leadTag: 'apu_mayta',
+      fighters: true,
+      minUnits: 5,
+      time: 5,
+      optional: true,
+      hidden: true,
+      requires: 'a1_alarma',
+      title: 'Acto III · Ataca por el sur con Apu Mayta y 4 más',
+      reward: 'La guardia del sur huye',
+    },
+    {
+      id: 'a3_vica',
+      kind: 'hold',
+      pos: IMAGE_NORTH,
+      radius: 9,
+      leadTag: 'vicaquirao',
+      fighters: true,
+      minUnits: 5,
+      time: 5,
+      optional: true,
+      hidden: true,
+      requires: 'a1_alarma',
+      title: 'Acto III · Ataca por el norte con Vicaquirao y 4 más',
+      reward: 'La guardia del norte huye',
+    },
+    {
+      id: 'a3_imagen',
       kind: 'hold',
       pos: IMAGE,
-      radius: 9,
+      radius: 10,
       leadTag: 'cusi_yupanqui',
       minUnits: 5,
       time: 10,
       hidden: true,
-      requires: 'a2_carga',
-      title: 'Acto II · Toma la imagen: Cusi Yupanqui y 4 más junto a ella',
+      requires: 'a3_carga',
+      clearEnemies: true,
+      title: 'Acto III · Toma la imagen: vence a su guardia y lleva a Cusi Yupanqui y 4 más',
     },
-    { id: 'a2_huida', kind: 'wait', time: 12, hidden: true, title: 'Los chancas huyen' },
-    // --- Act III: Ichupampa (Sarmiento ch. XXVIII) ---
+    { id: 'a3_huida', kind: 'wait', time: 8, hidden: true, requires: 'a3_imagen', title: 'Los chancas huyen' },
     {
-      id: 'a3_marcha',
+      id: 'a3_persigue',
       kind: 'reach',
-      pos: YAHUAR_MARCHA,
-      radius: 14,
-      entityTag: 'cusi_yupanqui',
+      pos: PURSUIT,
+      radius: 12,
       hidden: true,
-      requires: 'a2_imagen',
-      title: 'Acto III · Reúne al ejército ante Ichupampa: Cusi Yupanqui debe ir con él',
+      requires: 'a3_huida',
+      title: 'Acto III · Persíguelos hasta el borde de la pampa',
+    },
+    // --- Act IV: Ichupampa (Sarmiento ch. XXVIII; Betanzos ch. X on the four squadrons) ---
+    {
+      // The four squadrons have to be there, not only the prince: the ones who have just come are still on the road.
+      id: 'a4_marcha',
+      kind: 'hold',
+      pos: YAHUAR_MARCHA,
+      radius: 16,
+      leadTag: 'cusi_yupanqui',
+      fighters: true,
+      minUnits: 16,
+      time: 6,
+      hidden: true,
+      requires: 'a3_persigue',
+      title: 'Acto IV · Forma los escuadrones ante Ichupampa: Cusi Yupanqui y 15 más',
     },
     {
-      id: 'a3_reconocer',
+      id: 'a4_reconocer',
       kind: 'reach',
       pos: ICHUPAMPA_LOOKOUT,
       radius: 10,
       optional: true,
       hidden: true,
-      requires: 'a2_imagen',
-      title: 'Acto III · Sube a la altura y mira dónde está cada sinchi',
+      requires: 'a3_persigue',
+      title: 'Acto IV · Sube a la altura y mira dónde está cada sinchi',
       reward: 'Descubres los dos cuerpos enemigos',
     },
     {
+      // Betanzos: the prince's squadrons took the enemy «en medio». Holding the camp's road is the game's way to say it.
+      id: 'a4_corte',
+      kind: 'hold',
+      pos: CAMP_ROAD,
+      radius: 9,
+      leadTag: 'vicaquirao',
+      fighters: true,
+      minUnits: 6,
+      time: 8,
+      optional: true,
+      hidden: true,
+      requires: 'a3_persigue',
+      title: 'Acto IV · Corta el camino del campamento: lleva a Vicaquirao y 5 más',
+      reward: 'Los chancas no reciben más gente',
+    },
+    {
       // Sarmiento: Tomay Huaraca was already dead when Asto Huaraca fell. Beating him first breaks one body.
-      id: 'a3_tomay',
+      id: 'a4_tomay',
       kind: 'destroy',
       entityTag: 'tomay_huaraca',
       optional: true,
       hidden: true,
-      requires: 'a3_marcha',
-      title: 'Acto III · Vence antes a Tomay Huaraca',
+      requires: 'a4_marcha',
+      title: 'Acto IV · Vence antes a Tomay Huaraca',
       reward: 'Su ala huye del campo',
     },
     {
@@ -657,51 +1001,115 @@ export const m5YahuarPampa: MissionDef = {
       kind: 'destroy',
       entityTag: 'asto_huaraca',
       hidden: true,
-      requires: 'a3_marcha',
-      title: 'Acto III · Vence a Asto Huaraca en Ichupampa',
+      requires: 'a4_marcha',
+      title: 'Acto IV · Vence a Asto Huaraca en Ichupampa',
     },
     {
       // Optional for the engine: it only times the recruits, and is closed if Asto Huaraca falls before.
-      id: 'a3_paso_refuerzo',
+      id: 'a4_paso_refuerzo',
       kind: 'wait',
       time: 45,
       optional: true,
       hidden: true,
-      requires: 'a3_marcha',
+      requires: 'a4_marcha',
       title: 'Los chancas juntan más gente',
     },
     {
-      id: 'a3_ruta',
+      id: 'a4_ruta',
       kind: 'reach',
       pos: YAHUAR_ANDAHUAYLAS,
       radius: 14,
       hidden: true,
       requires: 'obj_kill',
-      title: 'Acto III · Persigue a los vencidos por el camino de Andahuaylas',
+      title: 'Acto IV · Persigue a los vencidos por el camino de Andahuaylas',
     },
-    // --- Act IV: los despojos, la borla y la casa del Sol (Sarmiento chs. XXVIII–XXXI) ---
+    // --- Act V: los despojos, la emboscada, la borla y la casa del Sol (Sarmiento chs. XXVIII–XXXI) ---
     {
-      id: 'a4_despojos',
+      id: 'a5_despojos',
       kind: 'reach',
       entityTag: 'cusi_yupanqui',
-      pos: VIRACOCHA_CAMP,
-      radius: 12,
+      pos: at(VIRACOCHA_CAMP),
+      radius: 10,
       hidden: true,
-      requires: 'a3_ruta',
-      title: 'Acto IV · Lleva los despojos al inca Viracocha: Cusi Yupanqui lo busca en los cerros del norte',
+      requires: 'a4_ruta',
+      title: 'Acto V · Lleva los despojos al inca Viracocha: Cusi Yupanqui lo busca en los cerros del norte',
+    },
+    { id: 'a5_pisa', kind: 'wait', time: 16, hidden: true, requires: 'a5_despojos', title: 'Viracocha y los despojos' },
+    // The second decision: Sarmiento has the prince take no notice and go on; Betanzos has him ring the wood.
+    {
+      id: 'a5_seguir',
+      kind: 'signal',
+      group: 'urco',
+      hidden: true,
+      requires: 'a5_pisa',
+      title: 'Acto V · Sigue hacia el Cusco sin detenerte',
+      call: { label: 'Seguir adelante', hint: 'La escolta aguanta el golpe; gente de Viracocha se pasará a tu lado.' },
     },
     {
-      id: 'a4_retorno',
+      id: 'a5_rodear',
+      kind: 'signal',
+      group: 'urco',
+      hidden: true,
+      requires: 'a5_pisa',
+      title: 'Acto V · Rodea el monte de la emboscada',
+      call: { label: 'Rodear el monte', hint: 'Los sorprendes tú; nadie de Viracocha querrá unirse.' },
+    },
+    {
+      id: 'a5_cerco_norte',
+      kind: 'hold',
+      pos: WOOD_NORTH,
+      radius: 8,
+      leadTag: 'vicaquirao',
+      fighters: true,
+      minUnits: 4,
+      time: 4,
+      optional: true,
+      hidden: true,
+      requires: 'a5_rodear',
+      title: 'Acto V · Cierra el monte por arriba con Vicaquirao y 3 más',
+      reward: 'Con los dos lados cerrados, sorprendes a los emboscados',
+    },
+    {
+      id: 'a5_cerco_sur',
+      kind: 'hold',
+      pos: WOOD_SOUTH,
+      radius: 8,
+      leadTag: 'apu_mayta',
+      fighters: true,
+      minUnits: 4,
+      time: 4,
+      optional: true,
+      hidden: true,
+      requires: 'a5_rodear',
+      title: 'Acto V · Cierra el monte por abajo con Apu Mayta y 3 más',
+      reward: 'Con los dos lados cerrados, sorprendes a los emboscados',
+    },
+    // Bookkeeping: whether the ring closed on the ambush, or the prince rode in before it did.
+    { id: 'a5_cercado', kind: 'wait', time: 0.1, optional: true, hidden: true, title: 'El monte, cercado' },
+    { id: 'a5_cerco_roto', kind: 'wait', time: 0.1, optional: true, hidden: true, title: 'La emboscada salta' },
+    {
+      id: 'a5_monte',
+      kind: 'destroy',
+      entityTag: 'gente_urco',
+      routCounts: true,
+      optional: true,
+      hidden: true,
+      requires: 'a5_rodear',
+      title: 'Acto V · Vence a la gente de Urco en el monte',
+      reward: 'El camino al Cusco queda libre',
+    },
+    {
+      id: 'a5_retorno',
       kind: 'reach',
       entityTag: 'cusi_yupanqui',
       pos: INTICANCHA_GATE,
       radius: 11,
       hidden: true,
-      requires: 'a4_despojos',
-      title: 'Acto IV · Vuelve con Cusi Yupanqui a la casa del Sol: la retaguardia cubre el camino',
+      requires: 'a5_pisa',
+      title: 'Acto V · Vuelve con Cusi Yupanqui a la casa del Sol: el camino pasa por el monte',
     },
     {
-      id: 'a4_borla',
+      id: 'a5_borla',
       kind: 'hold',
       pos: INTICANCHA_GATE,
       radius: 11,
@@ -709,72 +1117,73 @@ export const m5YahuarPampa: MissionDef = {
       minUnits: 4,
       time: 8,
       hidden: true,
-      requires: 'a4_retorno',
-      title: 'Acto IV · Cusi Yupanqui recibe la borla: reúne a 3 más con él ante la casa del Sol',
+      requires: 'a5_retorno',
+      title: 'Acto V · Cusi Yupanqui recibe la borla: reúne a 3 más con él ante la casa del Sol',
     },
     {
-      id: 'a4_deposito',
+      id: 'a5_deposito',
       kind: 'build',
       buildingKind: BuildingKind.MILL,
       count: 1,
       pos: YAHUAR_DEPOT,
       radius: 12,
       hidden: true,
-      requires: 'a4_borla',
-      title: 'Acto IV · Levanta el depósito de la obra: la piedra se acopia allí',
+      requires: 'a5_borla',
+      title: 'Acto V · Levanta el depósito de la obra: la piedra se acopia allí',
     },
     {
-      id: 'a4_acopio',
+      id: 'a5_acopio',
       kind: 'gather',
       stockpile: YAHUAR_WORKS_STOCK,
       pos: YAHUAR_DEPOT,
       radius: 16,
       hidden: true,
-      requires: 'a4_borla',
-      title: 'Acto IV · Acopia la piedra, la madera y la comida de la obra',
+      requires: 'a5_borla',
+      title: 'Acto V · Acopia la piedra, la madera y la comida de la obra',
     },
     {
-      id: 'a4_muros',
+      id: 'a5_muros',
       kind: 'hold',
       pos: INTICANCHA_GATE,
       radius: 10,
       unitKind: UnitKind.WORKER,
-      ...yahuarWorkTurn({ stone: 140, wood: 40 }),
+      time: YAHUAR_WORK_TURN_TIME,
+      consume: {
+        resource: 'food',
+        perSecond: YAHUAR_CREW_FOOD,
+        store: BuildingKind.MILL,
+        materials: { stone: YAHUAR_WORKS_STOCK.stone, wood: YAHUAR_WORKS_STOCK.wood },
+      },
       afterPhase: 'muros',
       raisesPhase: 'muros',
       awaitsCall: true,
       startsAt: { heritageId: 'cusco_inticancha', label: '🏗️ Iniciar la casa del Sol' },
       hidden: true,
-      requires: 'a4_acopio',
-      requiresAll: ['a4_deposito'],
-      title: 'Acto IV · Levanta los muros del recinto: siguen la planta antigua',
+      requires: 'a5_acopio',
+      requiresAll: ['a5_deposito'],
+      title: 'Acto V · Levanta los muros del recinto: siguen la planta antigua',
     },
     {
-      id: 'a4_recintos',
-      kind: 'hold',
-      pos: INTICANCHA_GATE,
-      radius: 10,
-      unitKind: UnitKind.WORKER,
-      ...yahuarWorkTurn({ stone: 100, wood: 20 }),
-      afterPhase: 'recintos',
-      raisesPhase: 'recintos',
+      id: 'a5_recintos',
+      kind: 'wait',
+      time: 10,
       hidden: true,
-      requires: 'a4_muros',
-      title: 'Acto IV · Levanta los recintos y las salas de la casa del Sol',
+      requires: 'a5_muros',
+      title: 'Los recintos se levantan',
     },
     {
-      id: 'a4_recorrido',
+      id: 'a5_recorrido',
       kind: 'inspect',
       heritageIds: ['cusco_inticancha', 'chanca_pucara'],
       optional: true,
       hidden: true,
-      requires: 'a4_borla',
-      title: 'Acto IV · Recorre la casa del Sol y el viejo pucará chanca',
+      requires: 'a5_borla',
+      title: 'Acto V · Recorre la casa del Sol y el viejo pucará chanca',
       reward: 'Solo historia: qué cambió con Pachacútec',
     },
     {
       // The last phase rises while the city gathers in the court: the close is not one more shift of works.
-      id: 'a4_plaza',
+      id: 'a5_plaza',
       kind: 'hold',
       pos: YAHUAR_COURT,
       radius: 12,
@@ -784,8 +1193,8 @@ export const m5YahuarPampa: MissionDef = {
       afterPhase: 'coricancha',
       raisesPhase: 'coricancha',
       hidden: true,
-      requires: 'a4_recintos',
-      title: 'Acto IV · Termina la casa del Sol: reúne a la ciudad con Pachacútec en el patio',
+      requires: 'a5_recintos',
+      title: 'Acto V · Termina la casa del Sol: reúne a la ciudad con Pachacútec en el patio',
     },
     // Last on the list: the panel opens the first goal of the act, never a standing condition.
     { id: 'obj_cusi', kind: 'protect', entityTag: 'cusi_yupanqui', title: 'Mantén con vida a Cusi Yupanqui' },
@@ -795,7 +1204,7 @@ export const m5YahuarPampa: MissionDef = {
       kind: 'protect',
       entityTag: 'cusco',
       hidden: true,
-      requires: 'a1_plazo',
+      requires: 'a1_alarma',
       title: 'No dejes caer la sede del Inca',
     },
   ],
@@ -824,125 +1233,227 @@ export const m5YahuarPampa: MissionDef = {
       ],
     },
     {
+      // Sarmiento (ch. XXVI): Viracocha leaves Cusco with Urco. The road north is their road to Chita.
+      id: 't_partida',
+      condition: { type: 'time', seconds: 1 },
+      effects: VIRACOCHA_COURT.map((entityTag): TriggerEffect => ({
+        type: 'withdraw',
+        owner: 0,
+        entityTag,
+        pos: at(VIRACOCHA_CAMP),
+        pace: 2,
+      })),
+    },
+    {
       id: 't_acto_1',
-      condition: { type: 'time', seconds: 12 },
+      condition: { type: 'time', seconds: 8 },
       effects: [
-        {
-          type: 'dialogue',
-          text: 'El inca Viracocha se ha ido a Chita con Urco. Apu Mayta y Vicaquirao se quedan conmigo. Mirad primero Carmenca.',
-        },
+        say(
+          'Soy viejo para esta guerra. Me voy a los cerros con Urco. Que el Cusco se salve como pueda.',
+          'inca_viracocha',
+        ),
+        say(
+          'Mi padre se marcha con Urco y con casi todos. Apu Mayta y Vicaquirao se quedan conmigo. Miremos primero Carmenca.',
+        ),
         { type: 'camera', pos: CARMENCA, zoom: 46, seconds: 2.5 },
       ],
     },
-    {
-      id: 't_carmenca',
-      condition: { type: 'objective', objectiveId: 'a1_carmenca', state: 'completed' },
-      effects: [
-        { type: 'objective', objectiveId: 'a1_plazo', state: 'activate' },
-        { type: 'objective', objectiveId: 'a1_pircas', state: 'activate' },
-        { type: 'objective', objectiveId: 'a1_hoyos', state: 'activate' },
-        { type: 'objective', objectiveId: 'a1_tierras', state: 'activate' },
-        {
-          type: 'dialogue',
-          duration: 9,
-          text: 'Los chancas ya vienen y no alcanzará para todo. Primero, las pircas de Carmenca. Luego elegid: cavar hoyos ante la línea o levantar casas para quien venga a ser vecino del Cusco.',
-        },
+    after('t_carmenca', 'a1_carmenca', [
+      ...activate(
+        'a1_plazo',
+        'a1_pircas',
+        'a1_mensajeros',
+        'a1_hoyos',
+        'a1_estacas',
+        'a1_tierras',
+        'a1_fuente',
+        'a1_vista',
+      ),
+      say(
+        'Los chancas ya vienen y no alcanzará para todo. Primero, las pircas de Carmenca. Luego elige: hoyos ante la línea, estacas en la ladera o casas para quien venga a ser vecino del Cusco.',
+        undefined,
+        9,
+      ),
+    ]),
+    after('t_mensajeros', 'a1_mensajeros', [
+      say(
+        'Los pueblos responden que vendrán de corazón, pero cuando vean que tengo gente. Que nos vean resistir en Carmenca.',
+        undefined,
+        7,
+      ),
+    ]),
+    after('t_fuente', 'a1_fuente', [
+      { type: 'ritual', pos: at(YAHUAR_SUSURPUQUIO) },
+      say(
+        'Vi en el aire a alguien como el Sol, con un espejo, y en él las tierras que ganaremos. Volved a la ciudad: venceremos.',
+        undefined,
+        8,
+      ),
+      {
+        type: 'reinforce',
+        owner: 0,
+        units: [{ kind: UnitKind.SOLDIER, count: 4 }],
+        pos: { ref: 'player', dx: -8, dz: 10 },
+        radius: 3,
+        objective: 'position',
+      },
+    ]),
+    after('t_pircas', 'a1_pircas', [
+      ...activate('a1_acceso', 'a1_alas'),
+      say(
+        'La línea está cubierta. Levanta la puerta en el hueco: tus tropas saldrán por ella y los chancas tendrán que romper la piedra.',
+      ),
+    ]),
+    after('t_acceso', 'a1_acceso', [
+      ...activate('a1_listo'),
+      say('Carmenca está cerrada. Usa el tiempo que queda, o reúnenos aquí si ya quieres esperarlos.'),
+    ]),
+    after('t_hoyos_listos', 'a1_hoyos', [
+      say('Los hoyos están cavados y cubiertos. Que nadie de los nuestros los pise.'),
+    ]),
+    after('t_estacas_listas', 'a1_estacas', [say('Las estacas de palma son duras como el metal. Que suban por ahí.')]),
+    after('t_tierras', 'a1_tierras', [
+      {
+        type: 'reinforce',
+        owner: 0,
+        units: [
+          { kind: UnitKind.SOLDIER, count: 5 },
+          { kind: UnitKind.INCA_SLINGER, count: 3 },
+        ],
+        pos: { ref: 'player', dx: 10, dz: 10 },
+        radius: 4,
+        objective: 'position',
+      },
+      say('Han oído la oferta y vienen a ser vecinos del Cusco. Traen sus hondas y macanas.'),
+    ]),
+    // The player who is ready ends whichever clock is running.
+    after('t_listo', 'a1_listo', [objective('a1_plazo', 'complete')], { unlessAny: ['a1_parlamento'] }),
+    after('t_listo_noche', 'a1_parlamento', [objective('a1_noche', 'complete')], { requiresAll: ['a1_listo'] }),
+    after(
+      't_vista',
+      'a1_vista',
+      [
+        ...activate('a1_parlamento', 'a1_esperar'),
+        say(
+          'Su polvo ya se ve sobre Carmenca. Puedo salir a hablar con Asto Huaraca y ganar una noche, o esperarlo aquí, tras la piedra.',
+          undefined,
+          9,
+        ),
       ],
-    },
-    {
-      id: 't_pircas',
-      condition: { type: 'objective', objectiveId: 'a1_pircas', state: 'completed' },
-      effects: [
-        { type: 'objective', objectiveId: 'a1_acceso', state: 'activate' },
-        { type: 'objective', objectiveId: 'a1_alas', state: 'activate' },
-        {
-          type: 'dialogue',
-          text: 'La línea está cubierta. Levanta la puerta en el hueco: tus tropas saldrán por ella y los chancas tendrán que romper la piedra.',
-        },
+      { unlessAny: ['a1_plazo'] },
+    ),
+    after('t_esperar', 'a1_esperar', [
+      objective('a1_parlamento', 'fail'),
+      say('No hay nada que hablar. Aquí los esperamos, tras la piedra.'),
+    ]),
+    after('t_parlamento', 'a1_parlamento', [
+      objective('a1_esperar', 'fail'),
+      objective('a1_plazo', 'fail'),
+      ...activate('a1_noche', 'a1_encuentro'),
+      say('Saldré a hablar con él ante la línea. Que venga una escolta conmigo: no me fío.', undefined, 7),
+      {
+        type: 'wave',
+        owner: 1,
+        quiet: true,
+        units: [
+          { kind: UnitKind.CHANCA_WARRIOR, count: 1, tag: 'asto_huaraca' },
+          { kind: UnitKind.CHANCA_WARRIOR, count: 3, tag: 'comitiva_asto' },
+          { kind: UnitKind.SOLDIER, count: 4, tag: 'comitiva_asto' },
+        ],
+        spawn: { dx: 116, dz: 172 },
+        pos: PARLEY_CHANCAS,
+        objective: 'position',
+        formation: 'host',
+        tactic: { kind: 'hold_works' },
+      },
+      { type: 'camera', pos: PARLEY, zoom: 46, seconds: 2.5, reveal: 16 },
+    ]),
+    after('t_encuentro', 'a1_encuentro', [
+      ...activate('a1_palabras'),
+      say('Evitemos la matanza, Asto Huaraca. Hablemos de un acuerdo.', undefined, 5),
+      say(
+        'El Cusco lo dejó su propio Inca. ¿Y tú, muchacho, qué me ofreces? Lo que hay detrás ya es mío.',
+        'asto_huaraca',
+        6,
+      ),
+    ]),
+    after(
+      't_palabras',
+      'a1_palabras',
+      [
+        ...activate('a1_rina'),
+        { type: 'withdraw', owner: 1, entityTag: 'asto_huaraca', pos: at(NIGHT_CAMP), rout: true },
+        say(
+          '¡De las palabras pasan a los golpes! Volved a la línea: esta noche acampan ahí mismo, sobre Carmenca.',
+          undefined,
+          8,
+        ),
       ],
-    },
-    {
-      id: 't_acceso',
-      condition: { type: 'objective', objectiveId: 'a1_acceso', state: 'completed' },
-      effects: [
-        { type: 'objective', objectiveId: 'a1_listo', state: 'activate' },
-        {
-          type: 'dialogue',
-          text: 'Carmenca está cerrada. Usa el tiempo que queda, o reúnenos aquí si ya quieres esperarlos.',
-        },
-      ],
-    },
-    {
-      id: 't_hoyos_listos',
-      condition: { type: 'objective', objectiveId: 'a1_hoyos', state: 'completed' },
-      effects: [{ type: 'dialogue', text: 'Los hoyos están cavados y cubiertos. Que nadie de los nuestros los pise.' }],
-    },
-    {
-      id: 't_tierras',
-      condition: { type: 'objective', objectiveId: 'a1_tierras', state: 'completed' },
-      effects: [
-        {
-          type: 'reinforce',
-          owner: 0,
-          units: [
-            { kind: UnitKind.SOLDIER, count: 5 },
-            { kind: UnitKind.INCA_SLINGER, count: 3 },
-          ],
-          pos: { ref: 'player', dx: 10, dz: 10 },
-          radius: 4,
-          objective: 'position',
-        },
-        { type: 'dialogue', text: 'Han oído la oferta y vienen a ser vecinos del Cusco. Traen sus hondas y macanas.' },
-      ],
-    },
-    {
-      id: 't_listo',
-      condition: { type: 'objective', objectiveId: 'a1_listo', state: 'completed' },
-      effects: [{ type: 'objective', objectiveId: 'a1_plazo', state: 'complete' }],
-    },
-    {
-      // Halfway warning, so the clock never ends by surprise.
-      id: 't_aviso',
-      condition: { type: 'objective', objectiveId: 'a1_plazo', state: 'activate' },
-      effects: [{ type: 'objective', objectiveId: 'a1_paso_aviso', state: 'activate' }],
-    },
-    {
-      id: 't_aviso_voz',
-      condition: { type: 'objective', objectiveId: 'a1_paso_aviso', state: 'completed' },
-      effects: [
-        {
-          type: 'dialogue',
-          text: 'Se ve el polvo de los chancas sobre Carmenca. Queda poco: lo que no esté hecho, ya no se hará.',
-        },
-      ],
-    },
-    {
-      // The assault, on the clock. What was not finished is closed: it no longer matters.
-      id: 't_asalto',
-      condition: { type: 'objective', objectiveId: 'a1_plazo', state: 'completed' },
-      effects: [
-        ...ACT_I_PREPARATIONS.map((objectiveId): TriggerEffect => ({ type: 'objective', objectiveId, state: 'fail' })),
-        { type: 'site_phase', phase: 'defences' },
-        // The warning is read first; the chronicle can wait.
-        { type: 'dialogue', text: '¡Los chancas bajan por Carmenca! ¡A las pircas!' },
-        {
-          type: 'act',
-          kicker: 'Acto II · Por cuatro partes',
-          title: 'El asalto al Cusco',
-          speaker: 'Crónica',
-          image: 'media/chanca/intro-carmenca.webp',
-          text: 'Los chancas atacan por cuatro partes, cuenta Sarmiento, que solo nombra una, Chocos-chacona, donde pelea Chañan Curi Coca; las otras entradas son del juego. Muchos miran desde los cerros sin decidirse.',
-        },
-        { type: 'objective', objectiveId: 'obj_sede', state: 'activate' },
-        { type: 'objective', objectiveId: 'obj_defend', state: 'activate' },
-        { type: 'objective', objectiveId: 'a2_paso_oeste', state: 'activate' },
-        { type: 'objective', objectiveId: 'a2_paso_sur', state: 'activate' },
+      { requiresAll: ['a1_encuentro'] },
+    ),
+    // The assault, on either clock. What was not finished is closed: it no longer matters.
+    after('t_plazo', 'a1_plazo', [
+      objective('a1_parlamento', 'fail'),
+      objective('a1_esperar', 'complete'),
+      ...toArms(),
+    ]),
+    after('t_noche', 'a1_noche', toArms()),
+    after('t_asalto', 'a1_alarma', [
+      { type: 'withdraw', owner: 1, entityTag: 'asto_huaraca', pos: at(NIGHT_CAMP), disband: true },
+      { type: 'withdraw', owner: 1, entityTag: 'comitiva_asto', pos: at(NIGHT_CAMP), disband: true },
+      { type: 'site_phase', phase: 'defences' },
+      {
+        type: 'act',
+        kicker: 'Acto II · Por cuatro partes',
+        title: 'El asalto al Cusco',
+        speaker: 'Crónica',
+        image: 'media/chanca/intro-carmenca.webp',
+        text: 'Los chancas atacan por cuatro partes, cuenta Sarmiento, que solo nombra una, Chocos-chacona, donde pelea Chañan Curi Coca; las otras entradas son del juego. Muchos miran desde los cerros sin decidirse.',
+      },
+      ...activate('obj_sede', 'obj_defend', 'a2_paso_oeste', 'a2_paso_sur'),
+      // Sarmiento: the neighbours «from the hills round about» watched to see who won. They are people, seen all along.
+      ...ONLOOKERS.map((p, i): TriggerEffect => ({
+        type: 'wave',
+        owner: 0,
+        quiet: true,
+        units: [
+          { kind: UnitKind.SOLDIER, count: 4, tag: 'gente_cerros' },
+          { kind: UnitKind.INCA_SLINGER, count: i + 1, tag: 'gente_cerros' },
+        ],
+        spawn: at(p),
+        pos: at(p),
+        radius: 4,
+        objective: 'position',
+      })),
+      // Chañan Curi Coca and the neighbours who hold Chocos-chacona with her (Sarmiento has her fighting there;
+      // that she commands them is the game's).
+      {
+        type: 'wave',
+        owner: 0,
+        units: [
+          { kind: UnitKind.INCA_WARRIOR, count: 1, tag: 'chanan_curi_coca' },
+          { kind: UnitKind.SOLDIER, count: 4 },
+          { kind: UnitKind.INCA_SLINGER, count: 2 },
+        ],
+        spawn: { dx: 201, dz: 222 },
+        pos: CHOCOS_CHACONA,
+        radius: 3,
+        objective: 'position',
+        formation: 'host',
+        tactic: { kind: 'hold_works' },
+      },
+    ]),
+    // Sarmiento: they came on «in fury and without order». No barrage: they run straight at the line.
+    after(
+      't_columna_furia',
+      'a1_alarma',
+      [
         {
           type: 'wave',
           owner: 1,
           // `musketeer` is the legacy ranged id: in this era, the Chanca slingers.
           units: [
-            { kind: UnitKind.SOLDIER, count: 22, tag: 'columna_carmenca' },
+            { kind: UnitKind.SOLDIER, count: 24, tag: 'columna_carmenca' },
             { kind: UnitKind.MUSKETEER, count: 8, tag: 'columna_carmenca' },
           ],
           spawn: CHANCA_WAVE_CARMENCA,
@@ -950,50 +1461,53 @@ export const m5YahuarPampa: MissionDef = {
           target: point(TARGET_CARMENCA),
           radius: chancaLength(4),
           formation: 'host',
-          tactic: CHANCA_ASSAULT,
         },
-        // Chañan Curi Coca and the neighbours who hold Chocos-chacona with her (Sarmiento has her fighting there;
-        // that she commands them is the game's).
+      ],
+      { unlessAny: ['a1_parlamento'] },
+    ),
+    // Cieza: the second day they come out of their camp on Carmenca «with the intention of forcing an entry».
+    after(
+      't_columna_campo',
+      'a1_parlamento',
+      [
         {
           type: 'wave',
-          owner: 0,
+          owner: 1,
           units: [
-            { kind: UnitKind.INCA_WARRIOR, count: 1, tag: 'chanan_curi_coca' },
-            { kind: UnitKind.SOLDIER, count: 4 },
-            { kind: UnitKind.INCA_SLINGER, count: 2 },
+            { kind: UnitKind.SOLDIER, count: 24, tag: 'columna_carmenca' },
+            { kind: UnitKind.MUSKETEER, count: 10, tag: 'columna_carmenca' },
           ],
-          spawn: { dx: 201, dz: 222 },
-          pos: CHOCOS_CHACONA,
-          radius: 3,
-          objective: 'position',
+          spawn: at(NIGHT_CAMP),
+          pos: point(TARGET_CARMENCA),
+          target: point(TARGET_CARMENCA),
+          radius: chancaLength(4),
           formation: 'host',
-          tactic: { kind: 'hold_works' },
+          tactic: CHANCA_ASSAULT,
         },
       ],
-    },
+      { requiresAll: ['a1_alarma'] },
+    ),
+    // The pits answer the first men who cross them, and only if they were dug. A host in order goes round some.
+    pits('t_hoyos', 6, { unlessAny: ['a1_parlamento'] }),
+    pits('t_hoyos_campo', 3, { unlessAny: ['a1_esperar'] }),
     {
-      // The pits answer the first men who cross them, a few times, and only if they were dug.
-      id: 't_hoyos',
-      condition: { type: 'enemy_in_area', pos: CARMENCA_PITS, radius: PITS_RADIUS },
-      requiresAll: ['a1_hoyos', 'a1_plazo'],
+      id: 't_estacas',
+      condition: { type: 'enemy_in_area', pos: WEST_STAKES, radius: STAKES_RADIUS },
+      requiresAll: ['a1_estacas', 'a1_alarma'],
       repeat: true,
       cooldown: 4,
-      maxFires: 4,
-      effects: [
-        { type: 'strike', pos: CARMENCA_PITS, radius: PITS_RADIUS, damage: 26 },
-        { type: 'dialogue', text: '¡El suelo cede bajo ellos! Los hoyos les rompen el paso.' },
-      ],
+      maxFires: 3,
+      effects: [{ type: 'strike', pos: WEST_STAKES, radius: STAKES_RADIUS, damage: 24, quiet: true }],
     },
     {
       // Losing Carmenca is not losing the game: the fight goes on in the plaza.
       id: 't_carmenca_cede',
       condition: { type: 'enemy_in_area', pos: point(TARGET_CARMENCA), radius: 8 },
-      requiresAll: ['a1_plazo'],
+      requiresAll: ['a1_alarma'],
+      unlessAny: ['obj_defend'],
       effects: [
-        {
-          type: 'dialogue',
-          text: '¡Han pasado Carmenca! Replegaos a la plaza, bajo los pucarás: aún no nos han vencido.',
-        },
+        ...activate('a2_cede'),
+        say('¡Han pasado Carmenca! Replegaos a la plaza, bajo los pucarás: aún no nos han vencido.'),
       ],
     },
     {
@@ -1001,8 +1515,8 @@ export const m5YahuarPampa: MissionDef = {
       id: 't_oeste',
       condition: { type: 'objective', objectiveId: 'a2_paso_oeste', state: 'completed' },
       effects: [
-        { type: 'objective', objectiveId: 'a2_oeste', state: 'activate' },
-        { type: 'dialogue', text: '¡Otra columna sube por el oeste! Busca el pucará de la plaza.' },
+        ...activate('a2_oeste'),
+        say('¡Otra columna sube por el oeste! Busca el pucará de la plaza.'),
         {
           type: 'wave',
           owner: 1,
@@ -1023,12 +1537,8 @@ export const m5YahuarPampa: MissionDef = {
       id: 't_sur',
       condition: { type: 'objective', objectiveId: 'a2_paso_sur', state: 'completed' },
       effects: [
-        { type: 'objective', objectiveId: 'a2_sur', state: 'activate' },
-        {
-          type: 'dialogue',
-          speaker: 'chanan_curi_coca',
-          text: '¡Entran por Chocos-chacona! Somos pocos, pero de aquí no pasan.',
-        },
+        ...activate('a2_sur'),
+        say('¡Entran por Chocos-chacona! Somos pocos, pero de aquí no pasan.', 'chanan_curi_coca'),
         {
           type: 'wave',
           owner: 1,
@@ -1067,45 +1577,35 @@ export const m5YahuarPampa: MissionDef = {
       repeat: true,
       cooldown: 40,
       maxFires: 3,
-      effects: [
-        {
-          type: 'dialogue',
-
-          text: 'Estoy malherido. Sacadme de la línea, que si caigo yo cae el Cusco.',
-        },
-      ],
+      effects: [say('Estoy malherido. Sacadme de la línea, que si caigo yo cae el Cusco.')],
     },
     {
-      id: 't_chanan_cae',
-      condition: { type: 'entity_dead', entityTag: 'chanan_curi_coca' },
-      effects: [
-        {
-          type: 'dialogue',
-          text: 'Chañan Curi Coca ha caído herida y los suyos la sacan del combate. ¡Que no pasen por donde ella los detuvo!',
-        },
-      ],
+      id: 't_chanan_herida',
+      condition: { type: 'entity_hurt', entityTag: 'chanan_curi_coca', below: 0.02 },
+      effects: [say('Han herido a Chañan Curi Coca. ¡Que no pasen por donde ella los detuvo!')],
     },
     {
-      // Every column turned back: the image stands on the pampa, and the two sinchis guard it (Sarmiento ch. XXVII).
+      // Every column turned back: the image comes onto the pampa with the two sinchis (Sarmiento ch. XXVII).
       id: 't_imagen',
       condition: { type: 'objective', objectiveId: 'a2_sur', state: 'completed' },
       requiresAll: ['obj_defend', 'a2_oeste'],
       effects: [
-        { type: 'objective', objectiveId: 'a2_carga', state: 'activate' },
         {
-          type: 'dialogue',
-          duration: 8,
-          text: 'Las columnas ceden. Allí, en la pampa, está la imagen de Uscovilca, con Asto Huaraca y Tomay Huaraca. Voy yo: seguidme.',
+          type: 'act',
+          kicker: 'Acto III · La imagen de Uscovilca',
+          title: 'La carga del príncipe',
+          text: 'Las columnas ceden. Traen por la pampa la imagen de Uscovilca, con Asto Huaraca y Tomay Huaraca. Voy yo contra ella; Apu Mayta y Vicaquirao, por los dos lados.',
         },
+        ...activate('a3_carga', 'a3_apu', 'a3_vica'),
         {
           type: 'wave',
           owner: 1,
           units: [
             { kind: UnitKind.CHANCA_WARRIOR, count: 1, tag: 'asto_huaraca' },
             { kind: UnitKind.CHANCA_WARRIOR, count: 1, tag: 'tomay_huaraca' },
-            { kind: UnitKind.CHANCA_WARRIOR, count: 6, tag: 'guardia_imagen' },
-            { kind: UnitKind.SOLDIER, count: 7, tag: 'guardia_imagen' },
-            { kind: UnitKind.MUSKETEER, count: 5, tag: 'guardia_imagen' },
+            { kind: UnitKind.CHANCA_WARRIOR, count: 5, tag: 'guardia_imagen' },
+            { kind: UnitKind.SOLDIER, count: 5, tag: 'guardia_imagen' },
+            { kind: UnitKind.MUSKETEER, count: 4, tag: 'guardia_imagen' },
           ],
           spawn: IMAGE_GUARD_ENTRY,
           pos: IMAGE,
@@ -1114,9 +1614,31 @@ export const m5YahuarPampa: MissionDef = {
           formation: 'host',
           tactic: { kind: 'hold_works' },
         },
+        // The man who walks before the image; its bearers follow him (`layout.litter`).
+        {
+          type: 'wave',
+          owner: 1,
+          quiet: true,
+          units: [{ kind: UnitKind.CHANCA_WARRIOR, count: 1, tag: 'andas_uscovilca' }],
+          spawn: { dx: IMAGE_GUARD_ENTRY.dx - 4, dz: IMAGE_GUARD_ENTRY.dz },
+          pos: IMAGE,
+          objective: 'position',
+          formation: 'host',
+          tactic: { kind: 'hold_works' },
+        },
+        imageWing('guardia_norte', IMAGE_NORTH),
+        imageWing('guardia_sur', IMAGE_SOUTH),
         { type: 'camera', pos: IMAGE, zoom: 46, seconds: 3, reveal: 18 },
       ],
     },
+    after('t_apu', 'a3_apu', [
+      { type: 'withdraw', owner: 1, entityTag: 'guardia_sur', pos: ICHUPAMPA_FIELD, rout: true },
+      say('¡El lado del sur cede! Apu Mayta los ha roto.'),
+    ]),
+    after('t_vica', 'a3_vica', [
+      { type: 'withdraw', owner: 1, entityTag: 'guardia_norte', pos: ICHUPAMPA_FIELD, rout: true },
+      say('¡Vicaquirao los echa por el norte!'),
+    ]),
     {
       // The sinchis get away as soon as the men of Cusco come on: they have a second battle to lead. That they
       // leave before their guard does is the game's; Sarmiento only has them here first and at Ichupampa later.
@@ -1126,357 +1648,364 @@ export const m5YahuarPampa: MissionDef = {
       effects: [
         { type: 'withdraw', owner: 1, entityTag: 'tomay_huaraca', pos: ICHUPAMPA_TOMAY_POST, rout: true },
         { type: 'withdraw', owner: 1, entityTag: 'asto_huaraca', pos: ICHUPAMPA_ASTO_POST, rout: true },
-        { type: 'dialogue', text: 'Asto Huaraca y Tomay Huaraca se retiran, pero su guardia no suelta la imagen.' },
+        say('Asto Huaraca y Tomay Huaraca se retiran, pero su guardia no suelta la imagen.'),
       ],
     },
+    // Sarmiento's order: the prince charges, «great numbers of men» come down from the hills, the Chancas give
+    // way and leave the image. The Cusco tradition turned those men into the pururaucas, stones become
+    // warriors: the game shows the men, who have watched the whole assault, and names the legend as legend.
+    after('t_cerros', 'a3_carga', [
+      ...activate('a3_imagen'),
+      { type: 'withdraw', owner: 0, entityTag: 'gente_cerros', pos: { dx: IMAGE.dx + 8, dz: IMAGE.dz - 4 } },
+      say(
+        '¡Bajan de los cerros a ayudarnos! La tradición dirá que eran piedras hechas guerreros, los pururaucas.',
+        undefined,
+        8,
+      ),
+      { type: 'ritual', pos: at(ONLOOKERS[0]), sound: 'pututu' },
+    ]),
+    // The guard breaks and leaves the image. The flight is played before the next act covers the field.
+    after('t_huida', 'a3_imagen', [
+      objective('a3_apu', 'fail'),
+      objective('a3_vica', 'fail'),
+      ...['guardia_imagen', 'guardia_norte', 'guardia_sur'].map((entityTag): TriggerEffect => ({
+        type: 'withdraw',
+        owner: 1,
+        entityTag,
+        pos: ICHUPAMPA_FIELD,
+        rout: true,
+      })),
+      { type: 'environment', event: 'litter_down' },
+      say('¡Huyen, y dejan a su fundador en el suelo! La imagen de Uscovilca es nuestra.'),
+      ...activate('a3_huida'),
+    ]),
+    after('t_persigue', 'a3_huida', [
+      { type: 'withdraw', owner: 1, entityTag: 'andas_uscovilca', pos: ICHUPAMPA_FIELD, disband: true },
+      ...activate('a3_persigue'),
+      say('Seguidlos por la pampa, que no se junten tan pronto.'),
+    ]),
+    after('t_contra', 'a3_persigue', [
+      // Time passes: the wounded recover, and the beaten columns are not a second enemy scattered over the pampa.
+      { type: 'rest' },
+      ...BEATEN_AT_CUSCO.map((entityTag): TriggerEffect => ({
+        type: 'withdraw',
+        owner: 1,
+        entityTag,
+        pos: ICHUPAMPA_FIELD,
+        disband: true,
+      })),
+      { type: 'withdraw', owner: 0, entityTag: 'quilliscachi', pos: ICHUPAMPA_FIELD, disband: true },
+      {
+        type: 'act',
+        kicker: 'Acto IV · Ichupampa',
+        title: 'La segunda batalla',
+        speaker: 'Crónica',
+        image: 'media/chanca/intro-ichupampa.webp',
+        text: 'Los chancas vuelven a Ichupampa y juntan más gente. Al Cusco llegan los pueblos que habían prometido ayuda, y Betanzos cuenta que el príncipe hizo cuatro escuadrones: uno para él y tres para sus amigos.',
+      },
+      say('Que el Cusco se haga vasallo de los chancas, o teñiré mi lanza con sangre de inca.', 'asto_huaraca', 7),
+      say('Guardo esta ciudad por Ticci Viracocha, no por mí. No gastemos más palabras.', undefined, 6),
+      ...activate('a4_marcha', 'a4_reconocer', 'a4_corte'),
+      // The two bodies, with the long lances Sarmiento gives them.
+      {
+        type: 'wave',
+        owner: 1,
+        units: [
+          { kind: UnitKind.CHANCA_WARRIOR, count: 9, tag: 'ala_tomay' },
+          { kind: UnitKind.SOLDIER, count: 9, tag: 'ala_tomay' },
+          { kind: UnitKind.MUSKETEER, count: 5, tag: 'ala_tomay' },
+        ],
+        spawn: ICHUPAMPA_TOMAY,
+        pos: ICHUPAMPA_TOMAY,
+        radius: chancaLength(4),
+        objective: 'position',
+        formation: 'host',
+        // They hold the field and wait for the prince: left to themselves they would march past him on Cusco.
+        tactic: { kind: 'hold_works' },
+      },
+      {
+        type: 'wave',
+        owner: 1,
+        units: [
+          { kind: UnitKind.CHANCA_WARRIOR, count: 13, tag: 'hueste_asto' },
+          { kind: UnitKind.SOLDIER, count: 11, tag: 'hueste_asto' },
+          { kind: UnitKind.MUSKETEER, count: 6, tag: 'hueste_asto' },
+        ],
+        spawn: ICHUPAMPA_ASTO,
+        pos: ICHUPAMPA_ASTO,
+        radius: chancaLength(4),
+        objective: 'position',
+        formation: 'host',
+        // They hold the field and wait for the prince: left to themselves they would march past him on Cusco.
+        tactic: { kind: 'hold_works' },
+      },
+      // The city's reserve joins the army on the road.
+      neighbours(4, 2),
+    ]),
+    // The lords round Cusco keep their word, if they were asked; and more of them if they saw Carmenca hold.
+    after('t_vecinos', 'a3_persigue', [neighbours(6, 3), say('Llegan los pueblos vecinos, como prometieron.')], {
+      requiresAll: ['a1_mensajeros'],
+    }),
+    after(
+      't_vecinos_mas',
+      'a3_persigue',
+      [neighbours(6, 3), say('Vieron que Carmenca no cayó, y han traído a todos los suyos.')],
+      { requiresAll: ['a1_mensajeros'], unlessAny: ['a2_cede'] },
+    ),
+    after('t_reconocer', 'a4_reconocer', [
+      { type: 'explore', pos: ICHUPAMPA_TOMAY, radius: 20 },
+      { type: 'explore', pos: ICHUPAMPA_ASTO, radius: 20 },
+      say(
+        'Son dos cuerpos. Tomay Huaraca está al sur, con menos gente; Asto Huaraca, al norte, con las lanzas.',
+        undefined,
+        7,
+      ),
+      { type: 'camera', pos: ICHUPAMPA_FIELD, zoom: 52, seconds: 3 },
+    ]),
+    after('t_corte', 'a4_corte', [
+      objective('a4_paso_refuerzo', 'fail'),
+      say('Vicaquirao tiene el camino del campamento. Nadie más llegará a Ichupampa.'),
+    ]),
+    after('t_marcha', 'a4_marcha', [
+      ...activate('obj_kill', 'a4_tomay'),
+      say(
+        'Si cae Tomay Huaraca, su ala huirá, pero daremos tiempo a que lleguen más chancas. Ir de frente contra Asto Huaraca es más corto y más duro.',
+        undefined,
+        8,
+      ),
+      { type: 'camera', pos: ICHUPAMPA_FIELD, zoom: 52, seconds: 3 },
+    ]),
     {
-      // Sarmiento's order: the prince charges, «great numbers of men» come down from the hills, the Chancas give
-      // way and leave the image. The Cusco tradition turned those men into the pururaucas, stones become
-      // warriors: the game shows the men, and names the legend as legend.
-      id: 't_cerros',
-      condition: { type: 'objective', objectiveId: 'a2_carga', state: 'completed' },
-      effects: [
-        { type: 'objective', objectiveId: 'a2_imagen', state: 'activate' },
-        {
-          type: 'reinforce',
-          owner: 0,
-          units: [
-            { kind: UnitKind.INCA_WARRIOR, count: 8 },
-            { kind: UnitKind.INCA_SLINGER, count: 4 },
-          ],
-          pos: ONLOOKERS_HILL,
-          radius: chancaLength(4),
-          objective: 'position',
-          formation: 'host',
-          facing: IMAGE,
-        },
-        {
-          type: 'dialogue',
-          duration: 8,
-          text: '¡Bajan de los cerros a ayudarnos! La tradición dirá que eran piedras hechas guerreros, los pururaucas.',
-        },
-        { type: 'ritual', pos: ONLOOKERS_HILL, sound: 'pututu' },
-      ],
-    },
-    {
-      // The guard breaks and leaves the image. The flight is played before the act card covers the field.
-      id: 't_huida',
-      condition: { type: 'objective', objectiveId: 'a2_imagen', state: 'completed' },
-      effects: [
-        { type: 'withdraw', owner: 1, entityTag: 'guardia_imagen', pos: ICHUPAMPA_FIELD, rout: true },
-        { type: 'dialogue', text: '¡Huyen, y dejan a su fundador en el suelo! La imagen de Uscovilca es nuestra.' },
-        { type: 'objective', objectiveId: 'a2_huida', state: 'activate' },
-      ],
-    },
-    {
-      id: 't_contra',
-      condition: { type: 'objective', objectiveId: 'a2_huida', state: 'completed' },
-      effects: [
-        // Time passes: the wounded recover, and the beaten columns are not a second enemy scattered over the pampa.
-        { type: 'rest' },
-        ...['columna_carmenca', 'columna_oeste', 'columna_sur', 'columna_norte', 'guardia_imagen'].map(
-          (entityTag): TriggerEffect => ({
-            type: 'withdraw',
-            owner: 1,
-            entityTag,
-            pos: ICHUPAMPA_FIELD,
-            disband: true,
-          }),
-        ),
-        {
-          type: 'act',
-          kicker: 'Acto III · Ichupampa',
-          title: 'La segunda batalla',
-          speaker: 'Crónica',
-          image: 'media/chanca/intro-ichupampa.webp',
-          text: 'Los chancas huyen y abandonan la imagen de Uscovilca. En Ichupampa juntan más gente, y Asto Huaraca manda decir al Cusco que se someta. Cusi Yupanqui se niega.',
-        },
-        {
-          type: 'dialogue',
-          duration: 7,
-          speaker: 'asto_huaraca',
-          text: 'Que el Cusco se someta. Tengo más gente que antes, y esta vez no la dividiré.',
-        },
-        { type: 'objective', objectiveId: 'a3_marcha', state: 'activate' },
-        { type: 'objective', objectiveId: 'a3_reconocer', state: 'activate' },
-        // The two bodies, with the long lances Sarmiento gives them.
-        {
-          type: 'wave',
-          owner: 1,
-          units: [
-            { kind: UnitKind.CHANCA_WARRIOR, count: 7, tag: 'ala_tomay' },
-            { kind: UnitKind.SOLDIER, count: 7, tag: 'ala_tomay' },
-            { kind: UnitKind.MUSKETEER, count: 4, tag: 'ala_tomay' },
-          ],
-          spawn: ICHUPAMPA_ENTRY,
-          pos: ICHUPAMPA_TOMAY,
-          radius: chancaLength(4),
-          objective: 'position',
-          formation: 'host',
-        },
-        {
-          type: 'wave',
-          owner: 1,
-          units: [
-            { kind: UnitKind.CHANCA_WARRIOR, count: 10, tag: 'hueste_asto' },
-            { kind: UnitKind.SOLDIER, count: 9, tag: 'hueste_asto' },
-            { kind: UnitKind.MUSKETEER, count: 5, tag: 'hueste_asto' },
-          ],
-          spawn: ICHUPAMPA_ENTRY,
-          pos: ICHUPAMPA_ASTO,
-          radius: chancaLength(4),
-          objective: 'position',
-          formation: 'host',
-        },
-        // The city's reserve joins the army on the road.
-        {
-          type: 'reinforce',
-          owner: 0,
-          units: [
-            { kind: UnitKind.INCA_WARRIOR, count: 4 },
-            { kind: UnitKind.INCA_SLINGER, count: 2 },
-          ],
-          pos: { dx: 160, dz: 200 },
-          radius: chancaLength(3),
-          objective: 'position',
-          formation: 'host',
-          facing: ICHUPAMPA_FIELD,
-        },
-      ],
-    },
-    {
-      id: 't_reconocer',
-      condition: { type: 'objective', objectiveId: 'a3_reconocer', state: 'completed' },
-      effects: [
-        { type: 'explore', pos: ICHUPAMPA_TOMAY, radius: 20 },
-        { type: 'explore', pos: ICHUPAMPA_ASTO, radius: 20 },
-        {
-          type: 'dialogue',
-          duration: 7,
-          text: 'Son dos cuerpos. Tomay Huaraca está al sur, con menos gente; Asto Huaraca, al norte, con las lanzas.',
-        },
-        { type: 'camera', pos: ICHUPAMPA_FIELD, zoom: 52, seconds: 3 },
-      ],
-    },
-    {
-      id: 't_marcha',
-      condition: { type: 'objective', objectiveId: 'a3_marcha', state: 'completed' },
-      effects: [
-        { type: 'objective', objectiveId: 'obj_kill', state: 'activate' },
-        { type: 'objective', objectiveId: 'a3_tomay', state: 'activate' },
-        {
-          type: 'dialogue',
-          duration: 8,
-          text: 'Si cae Tomay Huaraca, su ala huirá, pero daremos tiempo a que lleguen más chancas. Ir de frente contra Asto Huaraca es más corto y más duro.',
-        },
-        { type: 'camera', pos: ICHUPAMPA_FIELD, zoom: 52, seconds: 3 },
-      ],
-    },
-    {
-      // The battle has begun: the Chancas' new men are on their way.
+      // The battle has begun: the Chancas' new men are on their way, unless their road is taken.
       id: 't_choque',
       condition: { type: 'enemy_in_area', pos: ICHUPAMPA_FIELD, radius: 28, owner: 0 },
-      requiresAll: ['a3_marcha'],
-      effects: [{ type: 'objective', objectiveId: 'a3_paso_refuerzo', state: 'activate' }],
+      requiresAll: ['a4_marcha'],
+      unlessAny: ['a4_corte'],
+      effects: activate('a4_paso_refuerzo'),
     },
+    after('t_refuerzo', 'a4_paso_refuerzo', [
+      objective('a4_corte', 'fail'),
+      say('¡Llega más gente del campamento chanca!'),
+      {
+        type: 'wave',
+        owner: 1,
+        units: [
+          { kind: UnitKind.CHANCA_WARRIOR, count: 5, tag: 'refuerzo_chanca' },
+          { kind: UnitKind.SOLDIER, count: 6, tag: 'refuerzo_chanca' },
+        ],
+        spawn: CHANCA_RECRUITS,
+        pos: ICHUPAMPA_ASTO,
+        target: ICHUPAMPA_ASTO,
+        radius: chancaLength(3),
+        formation: 'host',
+      },
+    ]),
+    after('t_tomay', 'a4_tomay', [
+      { type: 'withdraw', owner: 1, entityTag: 'ala_tomay', pos: CHANCA_FLIGHT, rout: true },
+      say('Tomay Huaraca ha caído y su ala huye. Queda Asto Huaraca.'),
+    ]),
+    after('t_kill', 'obj_kill', [
+      objective('a4_reconocer', 'fail'),
+      objective('a4_tomay', 'fail'),
+      objective('a4_paso_refuerzo', 'fail'),
+      objective('a4_corte', 'fail'),
+      // Sarmiento has both sinchis dead on the field.
+      { type: 'strike', pos: ICHUPAMPA_FIELD, radius: 1, damage: 10_000, entityTag: 'tomay_huaraca' },
+      // The whole host runs wherever it stands: men who slipped past to the city do not fight on without him.
+      ...ICHUPAMPA_HOST.map((entityTag): TriggerEffect => ({
+        type: 'withdraw',
+        owner: 1,
+        entityTag,
+        pos: CHANCA_FLIGHT,
+        rout: true,
+      })),
+      ...activate('a4_ruta'),
+      say(
+        'Asto Huaraca y Tomay Huaraca han muerto, y los suyos lo han visto. Seguidlos hacia Andahuaylas.',
+        undefined,
+        7,
+      ),
+    ]),
+    after('t_ruta', 'a4_ruta', [
+      // The fugitives are gone by the time the spoils reach Viracocha, before they rally on the prince's road;
+      // the camp's own men stay in it.
+      ...ICHUPAMPA_HOST.map((entityTag): TriggerEffect => ({
+        type: 'withdraw',
+        owner: 1,
+        entityTag,
+        pos: CHANCA_FLIGHT,
+        disband: true,
+      })),
+      { type: 'withdraw', owner: 1, from: ICHUPAMPA_FIELD, radius: 60, pos: CHANCA_FLIGHT, disband: true },
+      { type: 'withdraw', owner: 1, from: CHANCA_FLIGHT, radius: 50, pos: CHANCA_FLIGHT, disband: true },
+      { type: 'rest' },
+      {
+        type: 'act',
+        kicker: 'Acto V · Los despojos',
+        title: 'El padre y el heredero',
+        speaker: 'Crónica',
+        image: 'media/chanca/intro-epilogo.webp',
+        text: 'Cusi Yupanqui lleva los despojos y los prisioneros al inca Viracocha para que los pise, como manda la costumbre. Tras la primera batalla, Viracocha había querido dar ese honor a Urco, su heredero. Los cronistas no coinciden en el lugar.',
+      },
+      ...activate('a5_despojos'),
+      say('Llevaré los despojos a mi padre. Que me acompañe una escolta: la gente de Urco no nos quiere bien.'),
+      { type: 'camera', pos: at(VIRACOCHA_CAMP), zoom: 50, seconds: 3, reveal: 20 },
+    ]),
+    after('t_despojos', 'a5_despojos', [
+      ...activate('a5_pisa'),
+      say('Padre, pisa los despojos de los chancas. La victoria es tuya.', undefined, 5),
+      say('Que los pise Urco, que ha de sucederme.', 'inca_viracocha', 4),
+      say('No peleé para el triunfo de otro.', undefined, 4),
+    ]),
+    after('t_pisa', 'a5_pisa', [
+      { type: 'ritual', pos: at(VIRACOCHA_CAMP) },
+      ...activate('a5_seguir', 'a5_rodear'),
+      say('Los pisaré yo, por no ofenderte. Pero no volveré al Cusco: soy viejo.', 'inca_viracocha', 5),
+      say(
+        'Han escondido gente de Urco en el monte de la quebrada, camino del Cusco. ¿Seguimos, o los rodeamos?',
+        'vicaquirao',
+        8,
+      ),
+      { type: 'camera', pos: at(YAHUAR_WOOD), zoom: 46, seconds: 2.5, reveal: 14 },
+    ]),
+    // Sarmiento (ch. XXVIII): a quarrel in the rear between Urco's men and the prince's, or an ambush; Yupanqui took
+    // no notice and went on to Cusco. They play on the enemy side as Inca warriors, so the truce waits until it ends.
+    after('t_seguir', 'a5_seguir', [
+      objective('a5_rodear', 'fail'),
+      ...activate('a5_retorno'),
+      say('No me detendré por mi hermano. Cubridme, y al Cusco.'),
+    ]),
     {
-      id: 't_refuerzo',
-      condition: { type: 'objective', objectiveId: 'a3_paso_refuerzo', state: 'completed' },
+      id: 't_emboscada',
+      condition: { type: 'unit_near', entityTag: 'cusi_yupanqui', pos: at(YAHUAR_WOOD), radius: 24 },
+      // A choice counts as made with either answer (`Mission.met`), so the other one is ruled out by name.
+      requiresAll: ['a5_seguir'],
+      unlessAny: ['a5_rodear', 'a5_retorno'],
       effects: [
-        { type: 'dialogue', text: '¡Llega más gente del campamento chanca!' },
-        {
-          type: 'wave',
-          owner: 1,
-          units: [
-            { kind: UnitKind.CHANCA_WARRIOR, count: 4, tag: 'refuerzo_chanca' },
-            { kind: UnitKind.SOLDIER, count: 5, tag: 'refuerzo_chanca' },
-          ],
-          spawn: CHANCA_RECRUITS,
-          pos: ICHUPAMPA_ASTO,
-          target: ICHUPAMPA_ASTO,
-          radius: chancaLength(3),
-          formation: 'host',
-        },
+        urcosMen(6, 3, WOOD_NORTH, INTICANCHA_GATE),
+        urcosMen(6, 3, WOOD_SOUTH, INTICANCHA_GATE),
+        say('¡Una piedra desde el monte! Salen por los dos lados: no me detengo, cubridme.'),
       ],
     },
+    // Betanzos (ch. IX): warned by his friends, he sent two parts of his men round the wood and rode into it with the third.
+    after('t_rodear', 'a5_rodear', [
+      objective('a5_seguir', 'fail'),
+      ...activate('a5_cerco_norte', 'a5_cerco_sur', 'a5_retorno'),
+      say('Dos partes de la gente, una por cada lado del monte, sin ruido. Yo entraré por el camino.', undefined, 7),
+    ]),
+    after(
+      't_cerco',
+      'a5_cerco_norte',
+      [
+        ...activate('a5_cercado', 'a5_monte'),
+        urcosMen(8, 4, at(YAHUAR_WOOD)),
+        // Betanzos: taken from both sides while they waited for one man on the road.
+        { type: 'strike', pos: at(YAHUAR_WOOD), radius: 14, damage: 40, entityTag: 'gente_urco', quiet: true },
+        say('¡Ahora, por los dos lados! No esperaban a nadie a su espalda.'),
+      ],
+      { requiresAll: ['a5_cerco_sur'], unlessAny: ['a5_cerco_roto'] },
+    ),
     {
-      id: 't_tomay',
-      condition: { type: 'objective', objectiveId: 'a3_tomay', state: 'completed' },
+      // The prince went in before the ring was closed: they fall on him all the same.
+      id: 't_cerco_roto',
+      condition: { type: 'unit_near', entityTag: 'cusi_yupanqui', pos: at(YAHUAR_WOOD), radius: 14 },
+      requiresAll: ['a5_rodear'],
+      unlessAny: ['a5_seguir', 'a5_cercado', 'a5_retorno'],
       effects: [
-        { type: 'withdraw', owner: 1, entityTag: 'ala_tomay', pos: CHANCA_FLIGHT, rout: true },
-        { type: 'dialogue', text: 'Tomay Huaraca ha caído y su ala huye. Queda Asto Huaraca.' },
+        ...activate('a5_cerco_roto', 'a5_monte'),
+        objective('a5_cerco_norte', 'fail'),
+        objective('a5_cerco_sur', 'fail'),
+        urcosMen(9, 5, at(YAHUAR_WOOD)),
+        say('¡Entramos antes de tiempo! Salen del monte: ¡a ellos!'),
       ],
     },
-    {
-      id: 't_kill',
-      condition: { type: 'objective', objectiveId: 'obj_kill', state: 'completed' },
-      effects: [
-        { type: 'objective', objectiveId: 'a3_paso_refuerzo', state: 'fail' },
-        // Sarmiento has both sinchis dead on the field.
-        { type: 'strike', pos: ICHUPAMPA_FIELD, radius: 1, damage: 10_000, entityTag: 'tomay_huaraca' },
-        // The whole host runs wherever it stands: men who slipped past to the city do not fight on without him.
-        { type: 'withdraw', owner: 1, entityTag: 'hueste_asto', pos: CHANCA_FLIGHT, rout: true },
-        { type: 'withdraw', owner: 1, entityTag: 'ala_tomay', pos: CHANCA_FLIGHT, rout: true },
-        { type: 'withdraw', owner: 1, entityTag: 'refuerzo_chanca', pos: CHANCA_FLIGHT, rout: true },
-        { type: 'objective', objectiveId: 'a3_ruta', state: 'activate' },
-        {
-          type: 'dialogue',
-          duration: 7,
-          text: 'Asto Huaraca y Tomay Huaraca han muerto. Alzad sus cabezas en las lanzas, que los suyos las vean, y seguidlos hacia Andahuaylas.',
-        },
-      ],
-    },
-    {
-      id: 't_ruta',
-      condition: { type: 'objective', objectiveId: 'a3_ruta', state: 'completed' },
-      effects: [
-        // The fugitives are gone by the time the spoils reach Viracocha, before they rally on the prince's road;
-        // the camp's own men stay in it.
-        { type: 'withdraw', owner: 1, entityTag: 'hueste_asto', pos: CHANCA_FLIGHT, disband: true },
-        { type: 'withdraw', owner: 1, entityTag: 'ala_tomay', pos: CHANCA_FLIGHT, disband: true },
-        { type: 'withdraw', owner: 1, entityTag: 'refuerzo_chanca', pos: CHANCA_FLIGHT, disband: true },
-        { type: 'withdraw', owner: 1, from: ICHUPAMPA_FIELD, radius: 60, pos: CHANCA_FLIGHT, disband: true },
-        { type: 'withdraw', owner: 1, from: CHANCA_FLIGHT, radius: 50, pos: CHANCA_FLIGHT, disband: true },
-        {
-          type: 'act',
-          kicker: 'Acto IV · Los despojos',
-          title: 'El padre y el heredero',
-          speaker: 'Crónica',
-          image: 'media/chanca/intro-epilogo.webp',
-          text: 'Cusi Yupanqui lleva los despojos y los prisioneros al inca Viracocha para que los pise, como manda la costumbre. Tras la primera batalla, Viracocha había querido dar ese honor a Urco, su heredero. Los cronistas no coinciden en el lugar.',
-        },
-        { type: 'objective', objectiveId: 'a4_despojos', state: 'activate' },
-        {
-          type: 'dialogue',
-          text: 'Llevaré los despojos a mi padre. Que me acompañe una escolta: la gente de Urco no nos quiere bien.',
-        },
-        { type: 'camera', pos: VIRACOCHA_CAMP, zoom: 50, seconds: 3, reveal: 20 },
-      ],
-    },
-    {
-      // Sarmiento (ch. XXVIII): on the way back a quarrel broke out in the rear between Urco's men and the
-      // prince's; others say Urco had laid an ambush. Yupanqui took no notice and went on to Cusco. They play on
-      // the enemy side as Inca warriors, so the truce with the Chancas waits until this is over.
-      id: 't_despojos',
-      condition: { type: 'objective', objectiveId: 'a4_despojos', state: 'completed' },
-      effects: [
-        { type: 'objective', objectiveId: 'a4_retorno', state: 'activate' },
-        {
-          type: 'wave',
-          owner: 1,
-          units: [
-            { kind: UnitKind.INCA_WARRIOR, count: 10, tag: 'gente_urco' },
-            { kind: UnitKind.INCA_SLINGER, count: 5, tag: 'gente_urco' },
-          ],
-          spawn: URCO_ENTRY,
-          pos: VIRACOCHA_CAMP,
-          target: VIRACOCHA_CAMP,
-          radius: chancaLength(3),
-          formation: 'host',
-        },
-        {
-          type: 'dialogue',
-          duration: 9,
-          text: 'Viracocha ha pisado los despojos. ¡Atrás se pelean con la gente de Urco! Unos dicen que fue una riña; otros, una emboscada. No me detengo: cubridme hasta el Cusco.',
-        },
-      ],
-    },
-    {
-      id: 't_retorno',
-      condition: { type: 'objective', objectiveId: 'a4_retorno', state: 'completed' },
-      effects: [
-        { type: 'withdraw', owner: 1, entityTag: 'gente_urco', pos: URCO_ENTRY, rout: true },
-        { type: 'objective', objectiveId: 'a4_borla', state: 'activate' },
-        {
-          type: 'dialogue',
-          text: 'La casa del Sol nos espera. Que se acerquen los que se quedaron cuando los demás se fueron.',
-        },
-        { type: 'camera', pos: INTICANCHA_GATE, zoom: 46, seconds: 2.5 },
-      ],
-    },
-    {
-      // Sarmiento (ch. XXIX): the fringe is placed on him in the House of the Sun, without his father's consent.
-      // The Chancas later march with the Inca, and the rebuild of Cusco follows (chs. XXX–XXXI, XXXVIII).
-      id: 't_borla',
-      condition: { type: 'objective', objectiveId: 'a4_borla', state: 'completed' },
-      effects: [
-        { type: 'withdraw', owner: 1, entityTag: 'gente_urco', pos: URCO_ENTRY, disband: true },
-        { type: 'truce' },
-        { type: 'ritual', pos: INTICANCHA_GATE, sound: 'pututu' },
-        {
-          type: 'act',
-          kicker: 'Acto IV · Años después',
-          title: 'El que transforma el mundo',
-          pause: true,
-          image: 'media/chanca/intro-coricancha.webp',
-          text: 'Cusi Yupanqui recibe la borla en la casa del Sol, sin el consentimiento de su padre. Pasan los años. Reina como Pachacútec y los chancas luchan ya a su lado. Rehace el Cusco con piedra labrada: la vieja Inticancha se desmonta para levantar otra sobre su planta.',
-        },
-        { type: 'site_phase', phase: 'desmonte' },
-        {
-          type: 'dialogue',
-          text: "Llegan las cuadrillas de la mit'a. Levanta el depósito y acopia piedra de las canteras, madera y comida.",
-        },
-        // Years have passed and the works are the state's: crews come by turns (mit'a), not only the townspeople
-        // who carried stone to Carmenca and may have fallen in the assault (D'Altroy, The Incas, on labour duty).
+    after('t_retorno', 'a5_retorno', [
+      objective('a5_cerco_norte', 'fail'),
+      objective('a5_cerco_sur', 'fail'),
+      objective('a5_monte', 'fail'),
+      { type: 'withdraw', owner: 1, entityTag: 'gente_urco', pos: at(VIRACOCHA_CAMP), rout: true },
+      ...activate('a5_borla'),
+      say('La casa del Sol nos espera. Que se acerquen los que se quedaron cuando los demás se fueron.'),
+      { type: 'camera', pos: INTICANCHA_GATE, zoom: 46, seconds: 2.5 },
+    ]),
+    // Sarmiento (ch. XXVIII): «many of those who were at Caquia Xaquixahuana left it and came to the new Inca».
+    after(
+      't_se_pasan',
+      'a5_retorno',
+      [
         {
           type: 'reinforce',
           owner: 0,
-          units: [{ kind: UnitKind.WORKER, count: 6 }],
-          pos: INTICANCHA_GATE,
-          radius: chancaLength(3),
+          units: [
+            { kind: UnitKind.WORKER, count: 5 },
+            { kind: UnitKind.SOLDIER, count: 4 },
+          ],
+          pos: { dx: 214, dz: 190 },
+          radius: 5,
           objective: 'position',
         },
-        { type: 'objective', objectiveId: 'a4_deposito', state: 'activate' },
-        { type: 'objective', objectiveId: 'a4_acopio', state: 'activate' },
-        { type: 'objective', objectiveId: 'a4_recorrido', state: 'activate' },
-        { type: 'camera', pos: INTICANCHA_GATE, zoom: 50, seconds: 2.5 },
+        say('Gente de mi padre lo ha dejado y viene con nosotros. No derramamos sangre de los suyos sin causa.'),
       ],
-    },
-    {
-      id: 't_deposito',
-      condition: { type: 'objective', objectiveId: 'a4_deposito', state: 'completed' },
-      effects: [{ type: 'site_phase', phase: 'acopio' }],
-    },
-    {
-      id: 't_acopio',
-      condition: { type: 'objective', objectiveId: 'a4_acopio', state: 'completed' },
-      requiresAll: ['a4_deposito'],
-      effects: [
-        {
-          type: 'dialogue',
-          text: 'Los materiales están en el depósito. Abre la ficha de la Inticancha y pulsa «Iniciar la casa del Sol».',
-        },
+      { unlessAny: ['a5_rodear'] },
+    ),
+    // Sarmiento (ch. XXIX): the fringe is placed on him in the House of the Sun, without his father's consent.
+    // The Chancas later march with the Inca, and the rebuild of Cusco follows (chs. XXX–XXXI, XXXVIII).
+    after('t_borla', 'a5_borla', [
+      { type: 'withdraw', owner: 1, entityTag: 'gente_urco', pos: at(VIRACOCHA_CAMP), disband: true },
+      ...VIRACOCHA_COURT.map((entityTag): TriggerEffect => ({
+        type: 'withdraw',
+        owner: 0,
+        entityTag,
+        pos: at(VIRACOCHA_CAMP),
+        disband: true,
+      })),
+      { type: 'truce' },
+      { type: 'ritual', pos: INTICANCHA_GATE, sound: 'pututu' },
+      {
+        type: 'act',
+        kicker: 'Acto V · Años después',
+        title: 'El que transforma el mundo',
+        pause: true,
+        image: 'media/chanca/intro-coricancha.webp',
+        text: 'Cusi Yupanqui recibe la borla en la casa del Sol, sin el consentimiento de su padre. Pasan los años. Reina como Pachacútec y los chancas luchan ya a su lado. Rehace el Cusco con piedra labrada: la vieja Inticancha se desmonta para levantar otra sobre su planta.',
+      },
+      { type: 'site_phase', phase: 'desmonte' },
+      say("Llegan las cuadrillas de la mit'a. Levanta el depósito y acopia piedra de las canteras, madera y comida."),
+      // Years have passed and the works are the state's: crews come by turns (mit'a), not only the townspeople
+      // who carried stone to Carmenca and may have fallen in the assault (D'Altroy, The Incas, on labour duty).
+      {
+        type: 'reinforce',
+        owner: 0,
+        units: [{ kind: UnitKind.WORKER, count: 6 }],
+        pos: INTICANCHA_GATE,
+        radius: chancaLength(3),
+        objective: 'position',
+      },
+      ...activate('a5_deposito', 'a5_acopio', 'a5_recorrido'),
+      { type: 'camera', pos: INTICANCHA_GATE, zoom: 50, seconds: 2.5 },
+    ]),
+    after('t_deposito', 'a5_deposito', [{ type: 'site_phase', phase: 'acopio' }]),
+    after(
+      't_acopio',
+      'a5_acopio',
+      [
+        say('Los materiales están en el depósito. Abre la ficha de la Inticancha y pulsa «Iniciar la casa del Sol».'),
         { type: 'camera', pos: INTICANCHA_GATE, zoom: 46, seconds: 2.5 },
       ],
-    },
-    {
-      id: 't_muros',
-      condition: { type: 'objective', objectiveId: 'a4_muros', state: 'completed' },
-      effects: [
-        { type: 'site_phase', phase: 'muros' },
-        { type: 'objective', objectiveId: 'a4_recintos', state: 'activate' },
-        {
-          type: 'dialogue',
-          text: 'Los muros del recinto se levantan sobre la planta antigua. Continúa con los recintos.',
-        },
-      ],
-    },
-    {
-      id: 't_recintos',
-      condition: { type: 'objective', objectiveId: 'a4_recintos', state: 'completed' },
-      effects: [
-        { type: 'site_phase', phase: 'recintos' },
-        { type: 'objective', objectiveId: 'a4_plaza', state: 'activate' },
-        {
-          type: 'dialogue',
-          text: 'Falta la piedra fina, y esa la verá la ciudad entera. Reuníos en el patio: desde aquí empieza el Tahuantinsuyo.',
-        },
-      ],
-    },
-    {
-      id: 't_plaza',
-      condition: { type: 'objective', objectiveId: 'a4_plaza', state: 'completed' },
-      effects: [{ type: 'site_phase', phase: 'coricancha' }],
-    },
+      { requiresAll: ['a5_deposito'] },
+    ),
+    after('t_muros', 'a5_muros', [
+      { type: 'site_phase', phase: 'muros' },
+      ...activate('a5_recintos'),
+      say('Los muros se levantan sobre la planta antigua. Las cuadrillas siguen con las salas.'),
+    ]),
+    after('t_recintos', 'a5_recintos', [
+      { type: 'site_phase', phase: 'recintos' },
+      ...activate('a5_plaza'),
+      say(
+        'Falta la piedra fina, y esa la verá la ciudad entera. Reuníos en el patio: desde aquí empieza el Tahuantinsuyo.',
+      ),
+    ]),
+    after('t_plaza', 'a5_plaza', [{ type: 'site_phase', phase: 'coricancha' }]),
   ],
 };

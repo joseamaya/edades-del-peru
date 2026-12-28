@@ -216,11 +216,11 @@ describe('highland layouts', () => {
   });
 
   it('blocks the pucará walls and towers but keeps both gates open', () => {
-    // The camp's solid pieces (walls, towers, altar, image, tents, corral, fires), then Carmenca's works and the
-    // image of Uscovilca out on the pampa.
+    // The camp's solid pieces (walls, towers, altar, image, tents, corral, fires), then Carmenca's works.
+    // The image is carried to the pampa on a litter: it blocks nothing there.
     const blockers = chancaCityBlockers();
     const a = CHANCA_CITY_ANCHOR;
-    expect(blockers).toHaveLength(21);
+    expect(blockers).toHaveLength(20);
     expect(blockersCover(blockers, a.x, a.z - 9), 'north wall').toBe(true);
     expect(blockersCover(blockers, a.x - 9, a.z), 'west wall').toBe(true);
     expect(blockersCover(blockers, a.x, a.z + 6), 'muster ground').toBe(false);

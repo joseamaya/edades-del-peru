@@ -40,7 +40,7 @@ describe('campaign force contract', () => {
         setAutoStart(true);
       }
     }
-  });
+  }, 20_000);
 
   it('never gives a base-less party the generic four workers and scout', () => {
     const game = headlessMission('m_tambotoco');

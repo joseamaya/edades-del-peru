@@ -941,11 +941,11 @@ test('saves and loads m5 during the House of the Sun rebuild', async ({ page }) 
     return {
       phase: g.sitePhase as string,
       teams: g.players.map((p: any) => p.team),
-      borla: g.mission.getObjectiveState('a4_borla'),
-      deposito: g.mission.getObjectiveState('a4_deposito'),
-      acopio: g.mission.getObjectiveState('a4_acopio'),
-      muros: g.mission.getObjectiveState('a4_muros'),
-      progress: g.mission.getObjectiveProgress('a4_muros'),
+      borla: g.mission.getObjectiveState('a5_borla'),
+      deposito: g.mission.getObjectiveState('a5_deposito'),
+      acopio: g.mission.getObjectiveState('a5_acopio'),
+      muros: g.mission.getObjectiveState('a5_muros'),
+      progress: g.mission.getObjectiveProgress('a5_muros'),
       resources: { ...g.players[0].resources },
       cusi: g.mission.getObjectiveState('obj_cusi'),
       tutorialStep: g.tutorial?.toSave().stepId ?? null,
@@ -955,24 +955,29 @@ test('saves and loads m5 during the House of the Sun rebuild', async ({ page }) 
     const g = (window as unknown as { game: any }).game;
     g.loop.stop();
     if (g.getPaused()) g.togglePause();
-    // Acts I–III (the pircas, the defence, Ichupampa) are played in campaign-playtest: mark them done so the
-    // save lands in Act IV, after the old Inticancha came down and with the Chancas integrated.
+    // Acts I–IV (the pircas, the defence, the image, Ichupampa) are played in campaign-playtest: mark them done so
+    // the save lands in Act V, after the old Inticancha came down and with the Chancas integrated.
     for (const id of [
       'a1_carmenca',
       'a1_plazo',
+      'a1_esperar',
+      'a1_alarma',
       'a2_paso_oeste',
       'a2_paso_sur',
       'obj_defend',
       'a2_oeste',
       'a2_sur',
-      'a2_carga',
-      'a2_imagen',
-      'a2_huida',
-      'a3_marcha',
+      'a3_carga',
+      'a3_imagen',
+      'a3_huida',
+      'a3_persigue',
+      'a4_marcha',
       'obj_kill',
-      'a3_ruta',
-      'a4_despojos',
-      'a4_retorno',
+      'a4_ruta',
+      'a5_despojos',
+      'a5_pisa',
+      'a5_seguir',
+      'a5_retorno',
     ])
       g.mission.objState.set(id, 'completed');
     const dt = 1 / 60;
@@ -985,17 +990,17 @@ test('saves and loads m5 during the House of the Sun rebuild', async ({ page }) 
       }
     };
     run(2);
-    g.mission.objState.set('a4_borla', 'completed');
+    g.mission.objState.set('a5_borla', 'completed');
     run(3);
-    g.mission.objState.set('a4_deposito', 'completed');
+    g.mission.objState.set('a5_deposito', 'completed');
     run(2);
     // Materials hauled to the depot before the works start.
     Object.assign(g.players[0].resources, { stone: 260, wood: 90, food: 220 });
-    g.mission.objState.set('a4_acopio', 'completed');
+    g.mission.objState.set('a5_acopio', 'completed');
     run(2);
-    g.mission.activateObjective('a4_muros');
+    g.mission.activateObjective('a5_muros');
     run(2);
-    g.mission.holdTimers.set('a4_muros', 10);
+    g.mission.holdTimers.set('a5_muros', 10);
     g.saveMatch();
     return new Function(`return (${snap})()`)();
   }, snapshot.toString());

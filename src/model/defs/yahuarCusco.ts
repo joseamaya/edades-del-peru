@@ -226,9 +226,6 @@ export const YAHUAR_CUSCO_LAYOUT: readonly ArchPlacement[] = [
  */
 export const YAHUAR_CARMENCA_LAYOUT: readonly ArchPlacement[] = [
   { asset: 'stone_yard', ...at(YAHUAR_CARMENCA, 14.25, -5.5), rotY: CARMENCA_YAW, scale: ONE, until: 'defences' },
-  // The image of Uscovilca, carried to the city with the host and left on the pampa when it broke (Sarmiento,
-  // ch. XXVII). It is gone years later, when Pachacútec rebuilds.
-  { asset: 'idol', ...YAHUAR_IMAGE, rotY: HALF_PI, scale: ONE, since: 'defences', until: 'desmonte' },
 ];
 
 /** The House of the Sun blocks as one compound; the works block on the same plan. */

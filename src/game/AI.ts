@@ -868,9 +868,10 @@ export class AI {
     let best: Unit | null = null;
     let bestD = radius;
     for (const u of this.game.units.values()) {
-      if (!isSoldier(u) || !this.isEnemyUnit(u) || !this.canAttackEntity(s, u)) continue;
+      if (!isSoldier(u) || !this.isEnemyUnit(u)) continue;
       const d = distance2D(s.pos.x, s.pos.z, u.pos.x, u.pos.z);
-      if (d < bestD) {
+      // The way there is only worked out for a nearer man: over the whole field it took most of the turn.
+      if (d < bestD && this.canAttackEntity(s, u)) {
         bestD = d;
         best = u;
       }

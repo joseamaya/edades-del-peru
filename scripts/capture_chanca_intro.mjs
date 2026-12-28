@@ -96,7 +96,7 @@ try {
         const site = g.resolveMissionPoint({ ref: 'site', dx: 0, dz: 0 });
         const base = g.playerCenter(0);
         const proxy = (id) => g.siteDef?.heritageProxies?.find((p) => p.id === id);
-        const routeDef = g.mission.def.objectives.find((o) => o.id === 'a3_ruta');
+        const routeDef = g.mission.def.objectives.find((o) => o.id === 'a4_ruta');
         const route = routeDef ? g.resolveMissionPoint(routeDef.pos) : { x: base.x, z: base.z };
         if (shot.phase) g.setSitePhase(shot.phase);
         const centre = shot.world

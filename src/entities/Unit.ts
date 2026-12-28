@@ -386,6 +386,8 @@ export class Unit {
   routed = false;
   /** What a fight can do to this character: a mission decides it from the tag, so it is not saved. */
   fate: UnitFate = 'mortal';
+  /** Someone who only looks on (`MissionDef.bystanders`): takes no orders, no blows and no part until they join. */
+  bystander = false;
   /** Out of the enemy's sight in a prepared ambush (`MissionDef.covers`); worked out again on every mission tick. */
   hidden = false;
   buildEfficiency = 1;

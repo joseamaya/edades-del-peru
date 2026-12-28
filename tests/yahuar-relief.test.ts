@@ -116,7 +116,8 @@ describe('Yahuar Pampa relief', () => {
         if (e.type !== 'wave' || !e.spawn || !e.pos) continue;
         const a = point(e.spawn as { ref?: string; dx: number; dz: number });
         const b = point(e.pos as { ref?: string; dx: number; dz: number });
-        const steps = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z));
+        // A post stands where it is put: one step, on its own ground.
+        const steps = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.z - a.z)));
         for (let i = 0; i <= steps; i++) {
           const x = a.x + ((b.x - a.x) * i) / steps;
           const z = a.z + ((b.z - a.z) * i) / steps;

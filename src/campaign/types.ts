@@ -301,6 +301,10 @@ export interface MissionLayout {
     heir?: string;
     /** Under a canopy with a curtain that `curtain_falls` lets down (the Inca's litter). */
     canopy?: boolean;
+    /** It carries the image of a people's founder, not a lord: the tagged man walks before it. */
+    image?: boolean;
+    /** Taken away for good once this goal completes. */
+    until?: string;
     bearers?: RigVariant;
   };
   /** People of these tags sit down on the ground, knees drawn up, as this named event runs (presentation only). */
@@ -913,13 +917,21 @@ export interface MissionLookout {
 }
 
 /**
- * Something the script leaves on the ground (`MissionMarkers`), in world metres: it appears when `from` completes and
- * goes when `until` does. A staff flies from the hand that throws it; good soil swallows it (`sinks`).
+ * Something the script leaves on the ground (`MissionMarkers`), in world metres: it appears when `from` completes (from
+ * the opening without it) and goes when `until` does. A staff flies from the hand that throws it; good soil swallows it (`sinks`).
  */
-export type MissionMarker = { from: string; until?: string } & (
+export type MissionMarker = { from?: string; until?: string } & (
   | { kind: 'staff'; thrownFrom: { x: number; z: number }; pos: { x: number; z: number }; sinks: boolean }
   | { kind: 'landmarks'; at: readonly { x: number; z: number }[] }
   | { kind: 'rainbow'; pos: { x: number; z: number }; yaw?: number }
+  /** A spring in a stone basin, its water running off along `yaw`. */
+  | { kind: 'spring'; pos: { x: number; z: number }; yaw?: number }
+  /** Sharp stakes on a slope, leaning along `yaw` towards whoever comes up it. */
+  | { kind: 'stakes'; at: readonly { x: number; z: number }[]; yaw: number }
+  /** Pits under a cover of brush and earth. */
+  | { kind: 'pits'; at: readonly { x: number; z: number }[] }
+  /** A host's night camp: tents round their fires. */
+  | { kind: 'camp'; at: readonly { x: number; z: number }[] }
 );
 
 export interface MissionUnitTraining {
@@ -1007,6 +1019,11 @@ export interface MissionDef {
   markers?: MissionMarker[];
   /** Characters no one may kill, by tag: a lord on his litter, a captain history takes prisoner. */
   fates?: Readonly<Record<string, UnitFate>>;
+  /**
+   * People who only look on, by tag: they take no orders, no blows and no part, until the goal `until` completes and
+   * they join. Without it they never do (an old lord and his retinue).
+   */
+  bystanders?: readonly { tag: string; until?: string }[];
   /** Scenario-level map profile tweaks (terrain, climate, vegetation, resources). */
   mapOverrides?: MapOverrides;
   /**

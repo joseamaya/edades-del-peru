@@ -347,6 +347,13 @@ describe('save migrations', () => {
     const controlV54 = snapshot(54);
     controlV54.settings = { missionId: 'skirmish' } as never;
     expect(migrateSave(controlV54).status).toBe('migrated');
+    // Yahuar Pampa is rewritten in five acts.
+    const oldYahuar = snapshot(56);
+    oldYahuar.settings = { missionId: 'm5_yahuar_pampa' } as never;
+    expect(migrateSave(oldYahuar).status).toBe('too-old');
+    const controlV56 = snapshot(56);
+    controlV56.settings = { missionId: 'skirmish' } as never;
+    expect(migrateSave(controlV56).status).toBe('migrated');
     const controlV45 = snapshot(45);
     controlV45.settings = { missionId: 'skirmish' } as never;
     expect(migrateSave(controlV45).status).toBe('migrated');
