@@ -1237,6 +1237,11 @@ export class RuntimeController {
     return true;
   }
 
+  private readonly viewFrustum = new THREE.Frustum();
+  private readonly viewProjection = new THREE.Matrix4();
+  /** A figure with the longest shadow it throws into the view. */
+  private readonly figureBounds = new THREE.Sphere(new THREE.Vector3(), 8);
+
   /** Draw-side update, once per frame over the `dt` its steps covered; a held match only keeps its HUD alive. */
   present(dt: number, time: number, running: boolean): void {
     const realTime = performance.now() / 1000;
@@ -1349,12 +1354,19 @@ export class RuntimeController {
   private syncViews(d: number, t: number, realTime: number): void {
     this.game.updateCityLife(d);
     const eye = this.game.camera.camera;
+    eye.updateMatrixWorld();
+    this.viewFrustum.setFromProjectionMatrix(
+      this.viewProjection.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse),
+    );
+    // A script that stops the clock and moves the camera by hand expects every figure posed.
+    const cull = this.game.loop.isRunning;
     for (const u of this.game.units.values()) {
       if (u.dead) continue;
       // show a health bar for selected or damaged units (all owners): makes fights
       // and wounded enemies readable without hovering
       u.view?.showHealthBar(u.selected || u.hp < u.maxHp, playerColor(this.game.players[u.owner].colorHex));
-      u.unitView?.sync(d, t);
+      this.figureBounds.center.set(u.pos.x, u.pos.y + 1, u.pos.z);
+      u.unitView?.sync(d, t, !cull || this.viewFrustum.intersectsSphere(this.figureBounds));
       u.unitView?.updateLod(eye.position);
       u.view?.faceHealthBar(eye.quaternion);
     }
@@ -1562,11 +1574,17 @@ export class RuntimeController {
     // Under the briefing or a menu the canvas is hidden: drawing it cost an integrated GPU the whole frame
     // (Caral's briefing held 50 FPS of nothing on an Intel UHD 770). The canvas keeps the last frame drawn.
     if (this.game.hud?.isWorldCovered()) return;
+    if (!this.game.loop.isRunning) for (const u of this.game.units.values()) u.unitView?.wake();
     if ((window as any).__directRender) {
       this.game.renderer.render(this.game.scene, this.game.camera.camera);
     } else {
+      // The reflection and the main pass draw the same instant: walk the scene's matrices once for both.
+      const { scene } = this.game;
+      scene.updateMatrixWorld();
+      scene.matrixWorldAutoUpdate = false;
       this.renderWaterRefraction();
       this.game.postfx.render(0.016);
+      scene.matrixWorldAutoUpdate = true;
     }
     // The HTML names follow the camera of the frame just drawn (capture scripts move it by hand).
     this.game.worldLabels?.project(this.game.camera.camera);

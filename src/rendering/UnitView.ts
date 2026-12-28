@@ -45,6 +45,9 @@ const CARRY_COLORS: Record<keyof Resources, number> = {
   stone: 0x4ac6d8,
 };
 
+/** Most of the time a figure spent out of view that is replayed when it returns: enough to end any crossfade. */
+const MAX_MISSED = 1;
+
 /** Presentation for one simulated unit: model/rig, pivots, carry bundle and bob. */
 export class UnitView {
   readonly view: EntityView;
@@ -553,6 +556,10 @@ export class UnitView {
     this.rig?.setClipOverride('attack', attackClip);
   }
 
+  /** Out of view, with its body hidden and unposed (`sync`). */
+  private asleep = false;
+  private missed = 0;
+
   attach(scene: THREE.Scene): void {
     this.scene = scene;
     this.view.attachTo(scene);
@@ -606,15 +613,41 @@ export class UnitView {
     setRigFar(this.rig.root, far);
   }
 
-  sync(dt: number, time: number): void {
+  /**
+   * `seen` is false for a figure well outside the view. That one, or one the fog covers, is left unposed, and
+   * the time it missed is played at once when it comes back.
+   */
+  sync(dt: number, time: number, seen = true): void {
     this.ensureHeroIdentity();
     const u = this.unit;
-    this.animate(dt, time);
+    this.setAsleep(!seen || !this.view.group.visible);
+    if (this.asleep) this.missed = Math.min(this.missed + dt, MAX_MISSED);
+    else {
+      this.animate(dt + this.missed, time);
+      this.missed = 0;
+    }
     this.carry();
     this.view.setPosition(u.pos.x, u.pos.y, u.pos.z);
     this.view.setFacing(u.yaw);
     this.view.group.position.y += this.bobY;
     this.view.updateHealth(u.hp / u.maxHp);
+  }
+
+  /** Show a figure left out of view: the camera moved while the clock is stopped. */
+  wake(): void {
+    this.setAsleep(false);
+  }
+
+  /** The body stays on the field, in view or not: nothing syncs it after this. */
+  die(): void {
+    this.wake();
+    this.rig?.playDeath();
+  }
+
+  private setAsleep(asleep: boolean): void {
+    if (!this.rig || asleep === this.asleep) return;
+    this.asleep = asleep;
+    this.rig.setAsleep(asleep);
   }
 
   private animate(dt: number, time: number): void {
