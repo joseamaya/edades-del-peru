@@ -1,8 +1,9 @@
 import * as THREE from 'three';
-import { GROUND_GAIN, isNaturalLook } from './naturalLook';
+import { GROUND_GAIN, isNaturalLook, naturalGround } from './naturalLook';
+import { pathStroke, TroddenGround } from './TroddenGround';
 import { TERRAIN_LOD_BLOCK, TERRAIN_LOD_DISTANCE, buildTerrainLodIndex, terrainIndexCapacity } from './terrainLod';
 import { getGroundTextures, GroundTextures } from './Textures';
-import { TERRAIN_BASE_SLOTS, TERRAIN_VARIANT_SLOTS, TerrainLayerBank } from './terrainLayers';
+import { layerDensity, TERRAIN_BASE_SLOTS, TERRAIN_VARIANT_SLOTS, TerrainLayerBank } from './terrainLayers';
 import { TerrainRocks } from './terrainRocks';
 import { buildReliefAttribute } from './terrainRelief';
 import { decodeAuthoredRocks } from '../model/defs/authoredTerrain';
@@ -94,6 +95,9 @@ export class Terrain {
   private readonly splatTexture: THREE.DataTexture;
   /** GPU copy of `splat.variant`: the share of each material drawn with the site's variant. */
   private readonly variantTexture: THREE.DataTexture;
+  /** What people do to the ground (natural light only). */
+  readonly trodden: TroddenGround | null;
+  private paths = 0;
   /** Untouched weights, used as the base for wear/path painting. */
   private readonly splatBase: Uint8Array;
 
@@ -168,6 +172,9 @@ export class Terrain {
     variantTexture.colorSpace = THREE.NoColorSpace;
     variantTexture.needsUpdate = true;
     this.variantTexture = variantTexture;
+    this.trodden = naturalGround()
+      ? new TroddenGround(size, (x, z) => this.data.getHeight(x, z) < this.waterLevel + 0.15)
+      : null;
     this.mesh = this.buildMesh();
     this.group.add(this.mesh);
     this.buildSkirt();
@@ -499,6 +506,7 @@ export class Terrain {
       tints.push(variant?.tint ? new THREE.Color(...variant.tint) : baseTint(key));
     }
     this.layers = new TerrainLayerBank(slots, fallbacks);
+    const earths = naturalGround();
     // `lights: true` makes three wire the scene's light and shadow state into this material, so its
     // uniform object must contain the lights placeholders. The custom textures keep their references
     // (only the empty lights block is cloned).
@@ -510,6 +518,9 @@ export class Terrain {
       layerTint: { value: tints },
       splatMap: { value: this.splatTexture },
       variantMap: { value: this.variantTexture },
+      troddenMap: { value: this.trodden?.texture ?? null },
+      troddenColor: { value: new THREE.Color(earths?.trodden) },
+      tilledColor: { value: new THREE.Color(earths?.tilled) },
       flatNormals: { value: style?.flatNormals ? 1 : 0 },
       cavityStrength: { value: style?.shading?.cavity ?? 0 },
       rockSlope: { value: style?.shading?.rockSlope ?? 0 },
@@ -553,6 +564,7 @@ export class Terrain {
     };
     const mat = new THREE.ShaderMaterial({
       uniforms,
+      defines: this.trodden ? { NATURAL_GROUND: '' } : {},
       lights: true,
       vertexShader: /* glsl */ `
         #include <common>
@@ -587,6 +599,12 @@ export class Terrain {
         uniform vec3 layerTint[9];
         uniform sampler2D splatMap;
         uniform sampler2D variantMap;
+        #ifdef NATURAL_GROUND
+        const float LAYER_DENSITY[9] = float[](${slots.map((slot) => layerDensity(slot).toFixed(4)).join(', ')});
+        uniform sampler2D troddenMap;
+        uniform vec3 troddenColor;
+        uniform vec3 tilledColor;
+        #endif
         uniform float flatNormals;
         uniform float cavityStrength;
         uniform float rockSlope;
@@ -638,6 +656,20 @@ ${FOW_DIM_GLSL}
         const float LAYER_OFFSET[9] = float[9](0.0, 3.0, 7.0, 13.0, 19.0, 23.0, 29.0, 37.0, 43.0);
         const float LAYER_FAR_SCALE[9] = float[9](1.0, 0.87, 1.19, 0.93, 1.11, 1.05, 0.9, 1.15, 0.96);
         const float LAYER_FAR_OFFSET[9] = float[9](0.0, 11.0, 23.0, 31.0, 41.0, 47.0, 53.0, 59.0, 61.0);
+
+        // Natural light gives each material its own size. The far scale turns the photo as well as widening it, so
+        // the two grids never line up; its stones stay under twice their size.
+        #ifdef NATURAL_GROUND
+        vec2 nearUv(int i, vec2 p) { return p * LAYER_DENSITY[i] + LAYER_OFFSET[i]; }
+        const mat2 FAR_TURN = 0.57 * mat2(0.788, 0.616, -0.616, 0.788);
+        vec2 farUv(int i, vec2 p) { return FAR_TURN * p * LAYER_DENSITY[i] + LAYER_FAR_OFFSET[i]; }
+        // Below this share a material cannot be told in the blend, and its finer tile costs more to read.
+        const float FAINT_LAYER = 0.02;
+        #else
+        const float FAINT_LAYER = 0.003;
+        vec2 nearUv(int i, vec2 p) { return p * 0.075 * LAYER_SCALE[i] + LAYER_OFFSET[i]; }
+        vec2 farUv(int i, vec2 p) { return (p * 0.029 + 17.0) * LAYER_FAR_SCALE[i] + LAYER_FAR_OFFSET[i]; }
+        #endif
 
         vec3 sampleNormalMap(float layer, vec2 uv) {
           vec2 s = texture(groundSurface, vec3(uv, layer)).rg * 2.0 - 1.0;
@@ -709,8 +741,6 @@ ${FOW_DIM_GLSL}
           // Two non-integer scales plus a low-frequency macro mask hide the
           // tile grid without stochastic sampling.
           vec2 worldXZ = vWorldPos.xz;
-          vec2 uvNear = worldXZ * 0.075;
-          vec2 uvFar = worldXZ * 0.029 + 17.0;
           float macro = 1.0;
           if (terrainDetail > 0.5) macro = smoothstep(0.15, 0.85, fbm(worldXZ * 0.012 + 7.0));
 
@@ -723,11 +753,11 @@ ${FOW_DIM_GLSL}
             surf[i] = vec4(0.5, 0.5, 0.8, 0.5);
             // Low quality drops the faint layers of a transition (often four or five blend there): each costs a
             // surface and an albedo fetch over a fill-bound screen.
-            if (w[i] < (terrainDetail > 0.5 ? 0.003 : 0.06)) {
+            if (w[i] < (terrainDetail > 0.5 ? FAINT_LAYER : 0.06)) {
               w[i] = 0.0;
               continue;
             }
-            surf[i] = texture(groundSurface, vec3(uvNear * LAYER_SCALE[i] + LAYER_OFFSET[i], float(i)));
+            surf[i] = texture(groundSurface, vec3(nearUv(i, worldXZ), float(i)));
             w[i] *= 1.0 + surf[i].a * HEIGHT_STRENGTH;
             heightSum += w[i];
           }
@@ -750,14 +780,14 @@ ${FOW_DIM_GLSL}
             w[i] = wi;
             float layer = float(i);
             bool rockLayer = i == 3 || i == 8;
-            vec4 nearTex = texture(groundAlbedo, vec3(uvNear * LAYER_SCALE[i] + LAYER_OFFSET[i], layer));
+            vec4 nearTex = texture(groundAlbedo, vec3(nearUv(i, worldXZ), layer));
             if (rockLayer && rockTriplanarWeight > 0.0) {
               nearTex.rgb = mix(nearTex.rgb, triplanarAlbedo(layer, vWorldPos, geometricNormal, 0.075), rockTriplanarWeight);
             }
             groundNear += nearTex.rgb * layerTint[i] * wi;
             aoNear += nearTex.a * wi;
             if (terrainDetail > 0.5) {
-              vec4 farTex = texture(groundAlbedo, vec3(uvFar * LAYER_FAR_SCALE[i] + LAYER_FAR_OFFSET[i], layer));
+              vec4 farTex = texture(groundAlbedo, vec3(farUv(i, worldXZ), layer));
               if (rockLayer && rockTriplanarWeight > 0.0) {
                 farTex.rgb = mix(farTex.rgb, triplanarAlbedo(layer, vWorldPos, geometricNormal, 0.029), rockTriplanarWeight);
               }
@@ -807,6 +837,21 @@ ${FOW_DIM_GLSL}
             toned *= mix(vec3(0.95, 0.99, 1.05), vec3(1.05, 1.0, 0.92), smoothstep(-0.6, 0.6, swell));
             col = mix(col, toned, broadTone * (1.0 - shore));
           }
+          #ifdef NATURAL_GROUND
+          // Trodden and tilled earth keep the grain of the ground below, in the valley's own earth colour: the
+          // mission's tint is for its turf and would turn bare soil green.
+          vec2 worked = texture2D(troddenMap, splatUv).rg;
+          if (worked.r + worked.g > 0.01) {
+            float grain = clamp(0.72 + 1.5 * dot(ground, vec3(0.333)), 0.72, 1.25);
+            float patchy = (detail - 0.5) * 0.35;
+            float tilled = smoothstep(0.05, 0.9, worked.g + patchy * step(0.02, worked.g));
+            float trod = smoothstep(0.02, 0.95, worked.r + patchy * step(0.02, worked.r));
+            col = mix(col, tilledColor * grain, tilled * 0.9);
+            col = mix(col, troddenColor * grain, trod * 0.8);
+            // Feet press the relief flat.
+            normalBump *= 1.0 - 0.6 * trod;
+          }
+          #endif
           col = mix(col, col * vec3(0.55, 0.52, 0.45), shore * 0.6);
           // Relief shading: gullies, channels and slope feet darken, crests and spurs lift a little.
           float cavity = vRelief.x;
@@ -1080,6 +1125,10 @@ ${FOW_DIM_GLSL}
     mode: 'wear' | 'trail' | 'stone',
   ): void {
     if (points.length < 2) return;
+    // A stony path keeps its stones in view.
+    this.trodden?.set(`path${this.paths++}`, [
+      pathStroke(points, width, mode === 'stone' ? 0.35 : Math.min(0.85, strength)),
+    ]);
     const radius = Math.max(0.35, width / 2);
     const pad = radius * 1.35;
     for (let i = 0; i < points.length - 1; i++) {
@@ -1330,6 +1379,7 @@ ${FOW_DIM_GLSL}
     this.rocks?.dispose();
     this.splatTexture.dispose();
     this.variantTexture.dispose();
+    this.trodden?.dispose();
     this.group.removeFromParent();
   }
 }

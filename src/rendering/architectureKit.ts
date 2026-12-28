@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { loadStaticGltf } from './StaticModel';
 import { getGeneratedMaterial } from './Biomes';
-import { isNaturalLook } from './naturalLook';
+import { isNaturalLook, naturalGround } from './naturalLook';
 import { dequantize } from './mergeStatic';
 import { applyFow, type FowUniforms } from './FowMaterial';
 import { CARAL_MAYOR_PHASE_ASSET, type CaralArchPlacement } from '../model/defs/caralCity';
@@ -133,6 +133,19 @@ function loadArchModel(kit: ArchitectureKitId, id: ArchAssetId): Promise<ArchMod
     modelCache.set(key, model);
   }
   return model;
+}
+
+/** A baked piece with its placed bounds. */
+export interface StandingPiece {
+  asset: ArchAssetId;
+  x: number;
+  z: number;
+  /** +Y rotation; the model faces +Z before it. */
+  yaw: number;
+  /** Bounds of the model in its own space. */
+  box: THREE.Box3;
+  matrix: THREE.Matrix4;
+  inverse: THREE.Matrix4;
 }
 
 const footprints = new WeakMap<ArchModel, THREE.Box3>();
@@ -307,6 +320,69 @@ function applyArchTone(material: THREE.MeshStandardMaterial, saturation: number,
   material.customProgramCacheKey = () => `${previousKey()}|arch-tone-${value}-${hueValue}`;
 }
 
+/** The floor of an andén is soil turned for planting, not a packed court (natural light). */
+const TERRACE_EARTH = 'MAT-Arch_WariEarth';
+
+/**
+ * Draw the pieces marked `planted` as tilled soil: the valley's own colour, in furrows along the terrace. They stay
+ * in the packed floor's material, so they cost no draw call.
+ */
+function plantEarth(material: THREE.MeshStandardMaterial): void {
+  const ground = naturalGround();
+  if (!ground) return;
+  const soil = new THREE.Color(ground.tilled).multiplyScalar(1.5);
+  const { r, g, b } = material.color;
+  const plantedTint = { value: new THREE.Vector3(soil.r / r, soil.g / g, soil.b / b) };
+  const previousHook = material.onBeforeCompile;
+  material.onBeforeCompile = (shader, renderer) => {
+    previousHook.call(material, shader, renderer);
+    shader.uniforms.plantedTint = plantedTint;
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute float planted;\nvarying vec3 vFurrow;')
+      .replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\n  vFurrow = vec3((modelMatrix * vec4(position, 1.0)).xz, planted);',
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform vec3 plantedTint;\nvarying vec3 vFurrow;')
+      .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+  float furrowLine = vFurrow.y + 0.12 * sin(vFurrow.x * 0.7) + 0.05 * sin(vFurrow.x * 2.3);
+  diffuseColor.rgb *= mix(vec3(1.0), plantedTint * (0.9 + 0.22 * sin(furrowLine * 7.85)), vFurrow.z);`,
+      );
+  };
+  const previousKey = material.customProgramCacheKey.bind(material);
+  material.customProgramCacheKey = () => `${previousKey()}|planted`;
+}
+
+/** Packed-earth floors wide enough for the mirrored tile to show as a pattern. */
+const EARTH_FLOORS = new Set(['MAT-Arch_Earth', 'MAT-Arch_ChavinEarth', 'MAT-Arch_MocheEarth', 'MAT-Arch_WariEarth']);
+
+/**
+ * Natural light: a second, turned and wider reading of the same photo takes over in soft patches, so neither the
+ * mirrored tile nor its blemishes line up across a plaza. The floor's colour stays its own.
+ */
+function breakTiles(material: THREE.MeshStandardMaterial): void {
+  const previousHook = material.onBeforeCompile;
+  material.onBeforeCompile = (shader, renderer) => {
+    previousHook.call(material, shader, renderer);
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <map_fragment>',
+      `#ifdef USE_MAP
+  vec2 floorAt = vMapUv;
+  vec2 floorTurned = mat2(0.819, 0.574, -0.574, 0.819) * floorAt * 0.63 + vec2(0.37, 0.71);
+  float floorSwell = 0.5 + 0.25 * sin(floorAt.x * 2.3 + 1.7 * sin(floorAt.y * 1.1)) + 0.25 * sin(floorAt.y * 2.9 + 1.3 * sin(floorAt.x * 0.9 + 2.0));
+  vec4 floorTexel = mix(texture2D(map, floorAt), texture2D(map, floorTurned), smoothstep(0.3, 0.7, floorSwell));
+  diffuseColor *= floorTexel;
+  diffuseColor.rgb *= 0.93 + 0.14 * floorSwell;
+#endif`,
+    );
+  };
+  const previousKey = material.customProgramCacheKey.bind(material);
+  material.customProgramCacheKey = () => `${previousKey()}|earth-floor`;
+}
+
 export function applyArchSurface(material: THREE.MeshStandardMaterial, name: string): void {
   const surface = ARCH_SURFACES[name];
   const set = surface && getGeneratedMaterial(surface.set);
@@ -327,6 +403,7 @@ export function applyArchSurface(material: THREE.MeshStandardMaterial, name: str
   if (surface.saturation !== undefined || surface.hue !== undefined) {
     applyArchTone(material, surface.saturation ?? 1, surface.hue ?? 0);
   }
+  if (isNaturalLook() && EARTH_FLOORS.has(name)) breakTiles(material);
   material.needsUpdate = true;
 }
 
@@ -387,14 +464,9 @@ export class ArchitectureCity {
   /** The phase whose turn is taking pieces down now: the bake leaves them out. */
   private falling: string | null = null;
   /** The baked pieces with their placed bounds, for the tooltip (`pieceUnder`). */
-  private standing: {
-    asset: ArchAssetId;
-    x: number;
-    z: number;
-    box: THREE.Box3;
-    matrix: THREE.Matrix4;
-    inverse: THREE.Matrix4;
-  }[] = [];
+  private standing: StandingPiece[] = [];
+  /** Told which pieces stand after every bake. */
+  onStanding: ((pieces: readonly StandingPiece[]) => void) | null = null;
   /** Buildings the player has raised one by one (`ArchPlacement.build`). */
   private builds = new Set<string>();
 
@@ -703,11 +775,17 @@ export class ArchitectureCity {
         _m.compose(_pos.set(p.x, y, p.z), _q, _scale.set(p.scale[0], p.scale[1], p.scale[2]));
         if (lod === 0) {
           const [matrix, inverse] = [_m.clone(), _m.clone().invert()];
-          this.standing.push({ asset: model.id, x: p.x, z: p.z, box: footprint(model), matrix, inverse });
+          this.standing.push({ asset: model.id, x: p.x, z: p.z, yaw: p.rotY, box: footprint(model), matrix, inverse });
         }
         for (const [name, part] of model.lods[lod]) {
           const entry = byName.get(name) ?? { material: this.material(name, part.material), geometries: [] };
-          entry.geometries.push(part.geometry.clone().applyMatrix4(_m));
+          const geometry = part.geometry.clone().applyMatrix4(_m);
+          if (name === TERRACE_EARTH && isNaturalLook()) {
+            const planted = new Float32Array(geometry.getAttribute('position').count);
+            if (model.id === 'terrace') planted.fill(1);
+            geometry.setAttribute('planted', new THREE.BufferAttribute(planted, 1));
+          }
+          entry.geometries.push(geometry);
           byName.set(name, entry);
         }
       }
@@ -723,6 +801,7 @@ export class ArchitectureCity {
         target.add(mesh);
       }
     }
+    this.onStanding?.(this.standing);
   }
 
   /**
@@ -742,6 +821,7 @@ export class ArchitectureCity {
     if (!material) {
       material = source.clone();
       applyArchSurface(material as THREE.MeshStandardMaterial, name);
+      if (name === TERRACE_EARTH) plantEarth(material as THREE.MeshStandardMaterial);
       this.materials.set(name, material);
     }
     return material;

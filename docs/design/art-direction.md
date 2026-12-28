@@ -233,11 +233,18 @@ the engine. Do not rebuild the whole site as one GLB.
   `timeOfDayValue` (0 night .. 1 day) when the named preset is not the right sun height; it is the initial
   default and the player's time-of-day option still overrides it.
 - **Natural light (by stages; today Caral, Chavín, Moche and Wari):** a mission opts in with
-  `atmosphere.naturalLight: { bounce }` (`src/rendering/naturalLook.ts`). One light model for ground, loose
+  `atmosphere.naturalLight: { bounce, ground }` (`src/rendering/naturalLook.ts`). One light model for ground, loose
   cover, buildings and people: the sky fills the shade at about half the sun's strength and the ground gives its
   own colour back (`bounce`), so a wall in the shade keeps its material instead of going black. The scene takes
   the terrain's haze (capped at 30 %), under the fog of war. The other missions keep the light described above
   until their stage comes; do not mix the two in one mission.
+- **Natural ground (same missions):** each ground photo covers a believable size (`SLOT_METRES` in
+  `terrainLayers.ts`: a cobble is smaller than a person), and its second, wider reading is turned so the two grids
+  never line up. People wear the ground (`TroddenGround`): the yard before a door is bare, the way to the centre and
+  the mission's roads are packed, a hut's sides are a little worn and nothing shows behind a monument. Never paint an
+  even halo round a building. `ground.trodden` and `ground.tilled` are the valley's own earths; trodden earth outdoors
+  is an inference, and no ash or refuse is drawn. Fields have heaped, uneven borders, a planted andén has furrows, and
+  a canal that ends on dry ground closes with a rounded berm. Floors with a documented material keep it.
 - **Shadows:** PCF; 2048 high, 1024 medium/low; radius ~2; the frustum follows the view. Limit shadow casters
   to the silhouette. The terrain **receives** directional shadows: the custom `ShaderMaterial` declares
   `lights: true` and samples `directionalShadowMap[0]` with the same PCF settings (B11, E1). The late

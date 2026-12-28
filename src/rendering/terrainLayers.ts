@@ -20,6 +20,26 @@ export type TerrainBaseSlot = (typeof TERRAIN_BASE_SLOTS)[number];
 export type TerrainVariantSlot = Exclude<TerrainBaseSlot, 'snow'>;
 export const TERRAIN_VARIANT_SLOTS: readonly TerrainVariantSlot[] = ['grass', 'dirt', 'sand', 'rock'];
 
+/**
+ * Metres of ground a photo covers under natural light. Each is near what the photographer framed (mud 1.3 m,
+ * pebbles 2 m, turf 2.5 m, dry earth 4 m), widened where its tile would show from the game camera: a cobble is
+ * then smaller than a person. The rest of the game keeps one 13 m tile for all.
+ */
+const SLOT_METRES: Readonly<Record<string, number>> = {
+  grass: 5.2,
+  caral_grass: 5.2,
+  dirt: 4.6,
+  desert_gravel: 5.4,
+  river_cobbles: 4.4,
+  layered_rock: 7.5,
+  puna_grass: 11,
+};
+
+/** Tiles per metre of a slot under natural light. */
+export function layerDensity(slot: string): number {
+  return 1 / (SLOT_METRES[slot] ?? 12);
+}
+
 /** Neutral packed surface: flat normal, rough, mid height. */
 const FLAT_SURFACE = [128, 128, 204, 128] as const;
 

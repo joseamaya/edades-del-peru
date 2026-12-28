@@ -77,6 +77,12 @@ export interface ResourceProfile {
  */
 export type GroundPbrSlot = 'grass' | 'dirt' | 'sand' | 'rock' | 'snow';
 
+/** A mission's own earths, as display colours: packed by feet, and turned for planting (natural light). */
+export interface NaturalGround {
+  trodden: string;
+  tilled: string;
+}
+
 export interface HistoricalMapProfile {
   id: string;
   region: GeographicRegion;

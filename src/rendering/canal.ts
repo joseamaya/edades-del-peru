@@ -229,6 +229,8 @@ export function buildCanalGeometry(
   /** Points of the trace where people walk over the channel: on slabs where it is lined with stone, else on logs. */
   crossings: readonly { x: number; z: number }[] = [],
   lining: CanalLining = 'earth',
+  /** Close the last section with a rounded berm where the channel ends on dry ground, instead of a sawn cut. */
+  closeEnd = false,
 ): CanalMeshGeometry | null {
   if (path.length < 2) return null;
   const trace = smoothCanalTrace(path);
@@ -252,8 +254,8 @@ export function buildCanalGeometry(
   // The water meets each wall where the wall passes the water's height.
   const wetHalf = half + (WALL_RUN * (CANAL_WATER_LIFT - CANAL_BED_LIFT)) / (CANAL_BANK_LIFT - CANAL_BED_LIFT);
 
-  const bed = strip(secs, half, -half, at(CANAL_BED_LIFT), at(CANAL_BED_LIFT), width, 2);
-  const water = waterSheet(secs, wetHalf, at(CANAL_WATER_LIFT));
+  const openBed = strip(secs, half, -half, at(CANAL_BED_LIFT), at(CANAL_BED_LIFT), width, 2);
+  const openWater = waterSheet(secs, wetHalf, at(CANAL_WATER_LIFT));
   const earth: THREE.BufferGeometry[] = [];
   const walls: THREE.BufferGeometry[] = [];
   for (const side of [1, -1]) {
@@ -268,6 +270,23 @@ export function buildCanalGeometry(
     walls.push(strip(roof, wall, 0, slab(wall), slab(0), wall, 1.2, true));
     walls.push(strip(roof, 0, -wall, slab(0), slab(-wall), wall, 1.2, true));
   }
+  const last = secs[secs.length - 1]!;
+  const pool = closeEnd && !last.covered && heightAt(last.x, last.z) > waterLevel + 0.15;
+  if (pool) {
+    const rim = (r: number, lift: number) => ({ r, y: () => last.base + lift });
+    const outside = {
+      r: foot,
+      y: (x: number, z: number) => Math.min(last.base + CANAL_BANK_LIFT, heightAt(x, z) - FOOT_SINK),
+    };
+    earth.push(endRing(last, outside, rim(crest, CANAL_BANK_LIFT), 2));
+    earth.push(endRing(last, rim(crest, CANAL_BANK_LIFT), rim(wall, CANAL_BANK_LIFT), 2));
+    walls.push(endRing(last, rim(wall, CANAL_BANK_LIFT), rim(half, CANAL_BED_LIFT), 1.2));
+  }
+  const flat = (r: number, lift: number) => ({ r, y: () => last.base + lift });
+  const bed = pool ? joined(openBed, endRing(last, flat(half, CANAL_BED_LIFT), flat(TIP, CANAL_BED_LIFT), 2)) : openBed;
+  const water = pool
+    ? joined(openWater, shadedEnd(endRing(last, flat(wetHalf, CANAL_WATER_LIFT), flat(TIP, CANAL_WATER_LIFT), 4)))
+    : openWater;
   const earthMerged = mergeGeometries(earth, false);
   const liningMerged = mergeGeometries(walls, false);
   const banks = earthMerged && liningMerged ? mergeGeometries([earthMerged, liningMerged], true) : null;
@@ -294,6 +313,56 @@ export function buildCanalGeometry(
     foam,
     crossings: buildCrossings(spots, foot, heightAt, lining),
   };
+}
+
+/** Radius left at the centre of a closed end, so that no triangle there is without a face. */
+const TIP = 0.02;
+
+interface EndRim {
+  r: number;
+  y(x: number, z: number): number;
+}
+
+/** Half a ring round the last section, from its left bank over the end to its right one. */
+function endRing(end: Section, outer: EndRim, inner: EndRim, uScale: number): THREE.BufferGeometry {
+  const steps = 10;
+  const positions: number[] = [];
+  const uvs: number[] = [];
+  const indices: number[] = [];
+  // (nx, nz) points to the left bank; the direction of travel is a quarter turn from it.
+  const [tx, tz] = [end.nz, -end.nx];
+  for (let i = 0; i <= steps; i++) {
+    const a = (i / steps) * Math.PI;
+    const [dx, dz] = [end.nx * Math.cos(a) + tx * Math.sin(a), end.nz * Math.cos(a) + tz * Math.sin(a)];
+    for (const rim of [outer, inner]) {
+      const [x, z] = [end.x + dx * rim.r, end.z + dz * rim.r];
+      positions.push(x, rim.y(x, z), z);
+      uvs.push((end.along + a * outer.r) / uScale, (outer.r - rim.r) / uScale);
+    }
+    if (i < steps) indices.push(2 * i, 2 * i + 2, 2 * i + 1, 2 * i + 1, 2 * i + 2, 2 * i + 3);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/** The water of the end keeps the sheet's shading: light at the rim, deep in the middle. */
+function shadedEnd(geo: THREE.BufferGeometry): THREE.BufferGeometry {
+  const count = geo.getAttribute('position').count;
+  const colors = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++) colors.fill(i % 2 === 0 ? CANAL_EDGE_SHADE : 1, i * 3, i * 3 + 3);
+  geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  return geo;
+}
+
+function joined(a: THREE.BufferGeometry, b: THREE.BufferGeometry): THREE.BufferGeometry {
+  const merged = mergeGeometries([a, b], false)!;
+  a.dispose();
+  b.dispose();
+  return merged;
 }
 
 /** Water depth shade at the edges of the sheet against its centre line (vertex colour, multiplies the tint). */

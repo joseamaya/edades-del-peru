@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { NaturalGround } from '../model/defs/profiles';
 
 /**
  * Natural light (docs/design/art-direction.md §7): one light model for ground, plants, buildings and people,
@@ -8,7 +9,11 @@ import * as THREE from 'three';
  * Module state, not a parameter: surfaces are prepared deep inside the model builders and the kit loaders. A
  * match always starts from a page load and `Game` sets it before it builds anything.
  */
+/** Objects take the light with a different gain than the terrain shader. */
+const FOOTPATH_GAIN = 1.5;
+
 let active = false;
+let worn: NaturalGround | null = null;
 
 /**
  * The haze never hides more than this share of a colour (the terrain shader's own cap): distance reads, and
@@ -30,8 +35,9 @@ const SURFACE_SWAP: Readonly<Record<string, string>> = { roof_thatch: 'roof_ichu
 
 const stockFog = THREE.ShaderChunk.fog_fragment;
 
-export function setNaturalLook(on: boolean): void {
+export function setNaturalLook(on: boolean, ground: NaturalGround | null = null): void {
   active = on;
+  worn = on ? ground : null;
   // `scene.fog` stays null in the other missions, so only natural-light programs ever compile this.
   THREE.ShaderChunk.fog_fragment = on
     ? stockFog.replace(
@@ -43,6 +49,16 @@ export function setNaturalLook(on: boolean): void {
 
 export function isNaturalLook(): boolean {
   return active;
+}
+
+/** The trodden and tilled earths of the mission, while natural light is on. */
+export function naturalGround(): NaturalGround | null {
+  return worn;
+}
+
+/** The colour of a footpath's sheet, lit as an object: the same earth, a little paler for being fresher. */
+export function naturalFootpath(): number | undefined {
+  return worn ? new THREE.Color(worn.trodden).multiplyScalar(FOOTPATH_GAIN).getHex() : undefined;
 }
 
 /** The generated set to use for a surface under the current look. */

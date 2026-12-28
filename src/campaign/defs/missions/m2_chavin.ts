@@ -411,7 +411,12 @@ export const m2Chavin: MissionDef = {
   timeOfDay: 'noon',
   // The thin, clear air at 3150 m: Caral's light haze, not a fog bank (0.0042 washed the valley white from
   // the usual camera heights).
-  atmosphere: { fogDensity: 0.0014, skyTint: '#c8d6d0', sunWarmth: 0.9, naturalLight: { bounce: '#8a8468' } },
+  atmosphere: {
+    fogDensity: 0.0014,
+    skyTint: '#c8d6d0',
+    sunWarmth: 0.9,
+    naturalLight: { bounce: '#8a8468', ground: { trodden: '#94784f', tilled: '#6c5a3d' } },
+  },
   layout: {
     scenery: CHAVIN_SCENERY,
     labels: [

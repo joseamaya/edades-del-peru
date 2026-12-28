@@ -12,7 +12,8 @@ import { disposeStaticGltf } from '../rendering/StaticModel';
 import { loadSceneryModel } from '../rendering/sceneryModels';
 import { loadSiteModel } from '../rendering/siteModels';
 import { mergeStaticByMaterial } from '../rendering/mergeStatic';
-import { ArchitectureCity, CaralCity } from '../rendering/architectureKit';
+import { ArchitectureCity, CaralCity, type StandingPiece } from '../rendering/architectureKit';
+import { pieceStrokes } from '../rendering/TroddenGround';
 import type { ArchitectureKitId, ArchPlacement } from '../model/defs/architectureKit';
 import { AylluSite } from '../rendering/AylluSite';
 import { KILLKE_KIT, TAMBOTOCO_KIT_LAYOUT, TAMBOTOCO_PHASE_PLAN } from '../model/defs/tambotocoCity';
@@ -417,6 +418,7 @@ export class WorldViewDecor {
     const attachCity = (city: ArchitectureCity, assign: () => void): void => {
       city.setPhase(this.game.sitePhase);
       city.setBuilds(this.game.siteBuilds);
+      city.onStanding = (pieces) => this.wearCityGround(city.name, pieces);
       assign();
       void city.load().then((ok) => {
         if (!current()) {
@@ -1949,6 +1951,22 @@ export class WorldViewDecor {
     this.game.updateCanalVisual();
   }
 
+  /** Natural light: the yards, plazas and planted terraces of a kit city, as its pieces come and go. */
+  private wearCityGround(name: string, pieces: readonly StandingPiece[]): void {
+    const { trodden } = this.game.terrain;
+    if (!trodden) return;
+    trodden.set(
+      name,
+      pieces.flatMap(({ asset, box, matrix, yaw }) => {
+        const centre = box.getCenter(new THREE.Vector3()).applyMatrix4(matrix);
+        const scale = new THREE.Vector3().setFromMatrixScale(matrix);
+        const half = box.getSize(new THREE.Vector3()).multiply(scale).multiplyScalar(0.5);
+        return pieceStrokes(asset, centre, half, yaw);
+      }),
+    );
+    this.game.groundCover?.excludeWhere((x, z) => trodden.at(x, z).trodden > 0.6);
+  }
+
   /** Bed, water, berms, sluice and intake foam of one acequia, each with its own materials. */
   private canalMeshes(geometry: CanalMeshGeometry, suffix = '', lining: 'earth' | 'stone' = 'earth'): CanalMeshes {
     const textured = (texture: THREE.Texture, repeat: number, color: THREE.ColorRepresentation, roughness = 1) => {
@@ -2047,6 +2065,7 @@ export class WorldViewDecor {
       covered,
       this.game.canalCrossings,
       spec.lining,
+      isNaturalLook(),
     );
     if (!geometry) return false;
     const main = this.canalMeshes(geometry, '', spec.lining);
@@ -2064,6 +2083,7 @@ export class WorldViewDecor {
         undefined,
         state.crossings,
         spec.lining,
+        isNaturalLook(),
       );
       if (!branchGeometry) return;
       const meshes = this.canalMeshes(branchGeometry, `_${i}`, spec.lining);

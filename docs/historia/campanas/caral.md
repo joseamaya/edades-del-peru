@@ -254,6 +254,7 @@ Estas afirmaciones deben presentarse como **interpretaciones**, no como hechos c
 | Músicos y oficiantes en el Templo del Anfiteatro | Documentados los instrumentos (32 flautas, ~38 cornetas); quiénes los tocaban, cuántos y cómo es abstracción del juego (figuras de ambiente sin instrumentos visibles) |
 | Comerciante a pie, sin animales de carga | Decisión del juego: no hay evidencia de caravanas de camélidos de carga en Caral; la caravana de llamas queda para periodos posteriores |
 | Trueque en el juego: el comerciante del depósito comunal lleva 50 de pescado a Lurihuasi y vuelve con 40 de fibra de algodón, viaje tras viaje (el objetivo se cumple a los tres) | Abstracción del juego; tasas, número de viajes y la unidad «Comerciante» inventados |
+| Tierra apisonada ante las puertas, junto a las plazas y en los caminos | Inferencia: es lo que deja el paso de la gente; no se encontró una descripción publicada de los suelos al aire libre. No se dibujan ceniza ni basura |
 
 - **Casas que se rehacen**: las unidades domésticas se remodelaron muchas veces, como los edificios
   públicos. En Miraya se registró una plataforma de piedra que cubrió recintos anteriores y luego se amplió.

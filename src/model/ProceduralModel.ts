@@ -2194,6 +2194,24 @@ function buildAndeanFarm(b: Builder, terraced = b.arch.foundation === 'terrace')
   }
 }
 
+/** The earth borders of a hand-dug plot: heaped by the basket, so no side runs straight nor level (natural light). */
+function buildHeapedBanks(b: Builder, w: number, bank: string): void {
+  const heaps = 6;
+  const step = w / heaps;
+  const wander = (n: number) => Math.sin(n * 12.9898) * 0.5;
+  for (let side = 0; side < 4; side++) {
+    for (let i = 0; i < heaps; i++) {
+      const n = side * heaps + i + 1;
+      const along = -w / 2 + step * (i + 0.5);
+      const out = w / 2 - 0.1 + wander(n) * 0.2;
+      const h = 0.16 + wander(n + 40) * 0.07;
+      const [x, z] = side < 2 ? [along, side ? out : -out] : [side === 2 ? out : -out, along];
+      const ry = (side < 2 ? 0 : Math.PI / 2) + wander(n + 80) * 0.35;
+      b.box(step * 1.18, h, 0.27 + wander(n + 120) * 0.1, bank, { x, y: h / 2, z, ry, tex: 'dirt' });
+    }
+  }
+}
+
 /**
  * Irrigated valley field (coast and valley floors, e.g. the Supe): a plot of moist earth inside raised
  * earthen borders, furrow ridges planted with cotton and squash, and a small irrigation ditch along one
@@ -2209,9 +2227,12 @@ function buildValleyField(b: Builder): void {
   const bank = '#8b6b47';
   b.box(w, 0.08, w, earth, { y: 0.04, tex: 'dirt' });
   // Raised earthen borders (bordos) that hold the irrigation water.
-  for (const side of [-1, 1]) {
-    b.box(w, 0.16, 0.22, bank, { z: side * (w / 2 - 0.11), y: 0.08, tex: 'dirt' });
-    b.box(0.22, 0.16, w - 0.44, bank, { x: side * (w / 2 - 0.11), y: 0.08, tex: 'dirt' });
+  if (isNaturalLook()) buildHeapedBanks(b, w, bank);
+  else {
+    for (const side of [-1, 1]) {
+      b.box(w, 0.16, 0.22, bank, { z: side * (w / 2 - 0.11), y: 0.08, tex: 'dirt' });
+      b.box(0.22, 0.16, w - 0.44, bank, { x: side * (w / 2 - 0.11), y: 0.08, tex: 'dirt' });
+    }
   }
   // Irrigation ditch inside the upper border.
   b.box(w - 0.6, 0.03, 0.18, '#35534f', { z: -w / 2 + 0.36, y: 0.1, roughness: 0.3 });
@@ -4427,9 +4448,12 @@ function buildChavinField(b: Builder): void {
   const ridge = '#4c3824';
   const bank = '#77603f';
   b.box(w, 0.08, w, earth, { y: 0.04, tex: 'dirt' });
-  for (const side of [-1, 1]) {
-    b.box(w, 0.14, 0.24, bank, { z: side * (w / 2 - 0.12), y: 0.07, tex: 'dirt' });
-    b.box(0.24, 0.14, w - 0.48, bank, { x: side * (w / 2 - 0.12), y: 0.07, tex: 'dirt' });
+  if (isNaturalLook()) buildHeapedBanks(b, w, bank);
+  else {
+    for (const side of [-1, 1]) {
+      b.box(w, 0.14, 0.24, bank, { z: side * (w / 2 - 0.12), y: 0.07, tex: 'dirt' });
+      b.box(0.24, 0.14, w - 0.48, bank, { x: side * (w / 2 - 0.12), y: 0.07, tex: 'dirt' });
+    }
   }
   const rows = 5;
   const span = w - 1.0;
@@ -6811,9 +6835,9 @@ function instantiateTemplate(template: THREE.Group): THREE.Group {
 
 /** Build a parametric model. Returns a clone that owns its materials (geometry is shared). */
 export function buildModel(spec: ModelSpec, ctx: BuildContext): THREE.Group {
-  // Only the valley field changes with the late period (see buildValleyField), so only it needs a second
-  // cached template.
-  const late = ctx.caralLate && spec.type === 'farm' ? '|late' : '';
+  // Only the valley field changes with the late period (see buildValleyField) and with natural light, so only
+  // it needs more than one cached template.
+  const late = spec.type === 'farm' ? `${ctx.caralLate ? '|late' : ''}${isNaturalLook() ? '|heaped' : ''}` : '';
   const key = `${spec.type}|${spec.scale ?? 1}|${spec.barrel ?? ''}|${spec.gender ?? ''}|${ctx.era}|${ctx.civ.id}${late}`;
   let template = modelCache.get(key);
   if (!template) {
