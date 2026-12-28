@@ -13,6 +13,7 @@ import {
   keyPanVector,
   maxZoomForMap,
   rotateToWorld,
+  focusHeight,
   viewGroundQuad,
   type Vec2,
 } from './cameraMath';
@@ -67,6 +68,10 @@ export class RTSCamera {
     /** While it returns true the flight waits at its first frame. */
     waitWhile?: () => boolean;
   } | null = null;
+
+  private groundHeight: ((x: number, z: number) => number) | null = null;
+  /** Height of the focus point; null until the next frame takes the ground's as it is. */
+  private focusY: number | null = null;
 
   private mapSize: number;
   private viewportH: number;
@@ -136,6 +141,12 @@ export class RTSCamera {
   /** Resolve the entity to follow by id (units or buildings). */
   setFollowResolver(fn: (id: number) => CameraTarget | null | undefined): void {
     this.followResolver = fn;
+  }
+
+  /** The terrain under the focus: on a hillside the camera looks at the slope, not at the plain below it. */
+  setGroundHeight(fn: (x: number, z: number) => number): void {
+    this.groundHeight = fn;
+    this.focusY = null;
   }
 
   /** Terrain size, used to keep the viewport over the map. */
@@ -265,6 +276,7 @@ export class RTSCamera {
     this.desiredTarget.z = z;
     if (immediate) {
       this.target.copy(this.desiredTarget);
+      this.focusY = null;
     }
   }
 
@@ -437,6 +449,11 @@ export class RTSCamera {
       }
     }
 
+    const ground = this.groundHeight ? focusHeight(this.groundHeight, this.target.x, this.target.z) : 0;
+    if (this.focusY === null) this.focusY = ground;
+    // The map follows the hand exactly while it is dragged: the height waits until it lets go.
+    else if (!this.dragging) this.focusY = damp(this.focusY, ground, CAMERA_CONFIG.heightLambda, dt);
+
     const dist = this.zoom;
     const y = Math.sin(this.pitch) * dist;
     const horiz = Math.cos(this.pitch) * dist;
@@ -456,8 +473,8 @@ export class RTSCamera {
       this.shake = Math.max(0, this.shake - dt * 1.4);
     }
 
-    this.camera.position.set(px + sx, Math.max(1.5, y + sy), pz);
-    this.camera.lookAt(this.target.x, 0, this.target.z);
+    this.camera.position.set(px + sx, this.focusY + Math.max(1.5, y + sy), pz);
+    this.camera.lookAt(this.target.x, this.focusY, this.target.z);
   }
 
   /** Viewing angle for UI/minimap. */
@@ -468,6 +485,11 @@ export class RTSCamera {
   setYaw(yaw: number): void {
     this.yaw = yaw;
     this.refreshZoomLimit();
+  }
+
+  /** Height of the ground the camera looks at. */
+  getFocusHeight(): number {
+    return this.focusY ?? 0;
   }
 
   /** Current zoom distance (for LOD). */

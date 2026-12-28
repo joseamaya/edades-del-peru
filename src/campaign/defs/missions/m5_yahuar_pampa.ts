@@ -74,6 +74,8 @@ export const YAHUAR_SUSURPUQUIO = { x: 198, z: 138 } as const;
 const PARLEY = { dx: 148, dz: 164 };
 const PARLEY_CHANCAS = { dx: 140, dz: 159 };
 const NIGHT_CAMP = { x: 140, z: 170 } as const;
+/** The back of that camp, on the road they came by: where Asto Huaraca goes for the night, away from the line. */
+const ASTO_CAMP = { x: 116, z: 172 } as const;
 /** The Carmenca works and the House of the Sun's gateway, in world metres (`yahuarCusco.ts`). */
 const CARMENCA = { dx: YAHUAR_CARMENCA.x, dz: YAHUAR_CARMENCA.z };
 const INTICANCHA_GATE = { dx: YAHUAR_INTICANCHA_GATE.x, dz: YAHUAR_INTICANCHA_GATE.z };
@@ -187,6 +189,7 @@ const ACT_I_PREPARATIONS = [
   'a1_encuentro',
   'a1_palabras',
   'a1_rina',
+  'a1_oscurece',
 ] as const;
 /** The bodies beaten before Cusco, and those of Ichupampa. */
 const BEATEN_AT_CUSCO = [
@@ -355,6 +358,8 @@ export const m5YahuarPampa: MissionDef = {
     { tag: 'quilliscachi' },
     // «Great numbers of men» came down from the hills once the prince had charged (Sarmiento, ch. XXVII).
     { tag: 'gente_cerros', until: 'a3_carga' },
+    // They talk before they fight.
+    { tag: 'comitiva_asto', until: 'a1_palabras' },
     // Both sinchis die at Ichupampa, not before: until then no one fights them.
     { tag: 'asto_huaraca', until: 'a3_persigue' },
     { tag: 'tomay_huaraca', until: 'a3_persigue' },
@@ -543,8 +548,9 @@ export const m5YahuarPampa: MissionDef = {
   atmosphere: { fogDensity: 0.0012, sunWarmth: 0.94, skyTint: '#c9cdd2' },
   timeOfDay: 'morning',
   startingEra: Era.TAHUANTINSUYO,
-  // Little stone in store: the pircas and, years later, the House of the Sun are quarried by hand.
-  startingResources: { food: 500, wood: 350, silver: 150, stone: 20 },
+  // The stone in store covers the line of pircas; the gate, the wings and, years later, the House of the Sun are
+  // quarried by hand.
+  startingResources: { food: 500, wood: 350, silver: 150, stone: 50 },
   start: {
     enemyOpeningUnits: false,
     // The pucarás stand on the plaza's rim, over the western approaches the columns come by, and the
@@ -839,6 +845,8 @@ export const m5YahuarPampa: MissionDef = {
       hidden: true,
       title: 'Acto I · Aprovecha la noche: atacarán cuando acabe',
     },
+    // Dark comes with the blows; a player who never went to the meeting sees it fall all the same.
+    { id: 'a1_oscurece', kind: 'wait', time: 75, optional: true, hidden: true, title: 'Cae la noche' },
     { id: 'a1_alarma', kind: 'wait', time: 5, hidden: true, title: '¡A las armas!' },
     // --- Act II: por cuatro partes (Sarmiento ch. XXVII) ---
     {
@@ -1349,7 +1357,7 @@ export const m5YahuarPampa: MissionDef = {
     after('t_parlamento', 'a1_parlamento', [
       objective('a1_esperar', 'fail'),
       objective('a1_plazo', 'fail'),
-      ...activate('a1_noche', 'a1_encuentro'),
+      ...activate('a1_noche', 'a1_encuentro', 'a1_oscurece'),
       say('Saldré a hablar con él ante la línea. Que venga una escolta conmigo: no me fío.', undefined, 7),
       {
         type: 'wave',
@@ -1364,7 +1372,7 @@ export const m5YahuarPampa: MissionDef = {
         pos: PARLEY_CHANCAS,
         objective: 'position',
         formation: 'host',
-        tactic: { kind: 'hold_works' },
+        tactic: { kind: 'hold_works', breaks: true },
       },
       { type: 'camera', pos: PARLEY, zoom: 46, seconds: 2.5, reveal: 16 },
     ]),
@@ -1382,7 +1390,8 @@ export const m5YahuarPampa: MissionDef = {
       'a1_palabras',
       [
         ...activate('a1_rina'),
-        { type: 'withdraw', owner: 1, entityTag: 'asto_huaraca', pos: at(NIGHT_CAMP), rout: true },
+        objective('a1_oscurece', 'complete'),
+        { type: 'withdraw', owner: 1, entityTag: 'asto_huaraca', pos: at(ASTO_CAMP), rout: true },
         say(
           '¡De las palabras pasan a los golpes! Volved a la línea: esta noche acampan ahí mismo, sobre Carmenca.',
           undefined,
@@ -1391,6 +1400,15 @@ export const m5YahuarPampa: MissionDef = {
       ],
       { requiresAll: ['a1_encuentro'] },
     ),
+    after('t_oscurece', 'a1_oscurece', [{ type: 'environment', event: 'nightfall' }]),
+    {
+      // He goes into his camp for the night: nobody stands before the line where no one may touch him.
+      id: 't_asto_campo',
+      condition: { type: 'unit_near', entityTag: 'asto_huaraca', pos: at(ASTO_CAMP), radius: 6 },
+      requiresAll: ['a1_palabras'],
+      unlessAny: ['a1_alarma'],
+      effects: [{ type: 'withdraw', owner: 1, entityTag: 'asto_huaraca', pos: at(ASTO_CAMP), disband: true }],
+    },
     // The assault, on either clock. What was not finished is closed: it no longer matters.
     after('t_plazo', 'a1_plazo', [
       objective('a1_parlamento', 'fail'),
@@ -1398,9 +1416,11 @@ export const m5YahuarPampa: MissionDef = {
       ...toArms(),
     ]),
     after('t_noche', 'a1_noche', toArms()),
+    // Cieza: they come on the second day.
+    after('t_amanece', 'a1_noche', [{ type: 'environment', event: 'dawn' }], { requiresAll: ['a1_oscurece'] }),
     after('t_asalto', 'a1_alarma', [
-      { type: 'withdraw', owner: 1, entityTag: 'asto_huaraca', pos: at(NIGHT_CAMP), disband: true },
-      { type: 'withdraw', owner: 1, entityTag: 'comitiva_asto', pos: at(NIGHT_CAMP), disband: true },
+      { type: 'withdraw', owner: 1, entityTag: 'asto_huaraca', pos: at(ASTO_CAMP), disband: true },
+      { type: 'withdraw', owner: 1, entityTag: 'comitiva_asto', pos: at(ASTO_CAMP), disband: true },
       { type: 'site_phase', phase: 'defences' },
       {
         type: 'act',
@@ -1597,6 +1617,10 @@ export const m5YahuarPampa: MissionDef = {
           image: 'media/chanca/acto-imagen.webp',
           text: 'Las columnas ceden. Traen por la pampa la imagen de Uscovilca, con Asto Huaraca y Tomay Huaraca. Voy yo contra ella; Apu Mayta y Vicaquirao, por los dos lados.',
         },
+        // The two captains lead this charge (Sarmiento): what they took at the line does not keep them out of it.
+        { type: 'rest', entityTag: 'apu_mayta' },
+        { type: 'rest', entityTag: 'vicaquirao' },
+        { type: 'environment', event: 'daylight' },
         ...activate('a3_carga', 'a3_apu', 'a3_vica'),
         {
           type: 'wave',

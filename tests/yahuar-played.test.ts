@@ -63,6 +63,30 @@ describe('Yahuar Pampa, played', () => {
     expect(formed).toBeGreaterThan(column());
   }, 60_000);
 
+  it('talks before it fights, falls into night, and leaves no Chanca lord standing by the line', () => {
+    const plan = { parley: true, ring: false, bold: false };
+    play(plan, (state) => state('a1_palabras') === 'activo');
+    expect(living('comitiva_asto').length).toBe(7);
+    expect(living('comitiva_asto').every((u) => u.bystander && u.hp === u.maxHp)).toBe(true);
+    game.destroy();
+    const { bot } = play(plan, (state) => state('a1_rina') === 'completed' || state('a1_alarma') === 'completed');
+    expect(bot.state('a1_rina')).toBe('completed');
+    step(40);
+    expect(game.environment.nightfall).toBe(1);
+    expect(living('asto_huaraca'), 'he sleeps in his camp').toEqual([]);
+  }, 60_000);
+
+  it('brings both captains fit to the charge on the image', () => {
+    const plan = { parley: false, ring: false, bold: false };
+    play(plan, (state) => {
+      // Beaten at the line, as they are in most matches.
+      if (state('a2_sur') !== 'completed')
+        for (const tag of ['apu_mayta', 'vicaquirao']) if (living(tag)[0]) living(tag)[0].hp = 1;
+      return state('a3_carga') === 'activo';
+    });
+    for (const tag of ['apu_mayta', 'vicaquirao']) expect(living(tag)[0].hp, tag).toBe(living(tag)[0].maxHp);
+  }, 60_000);
+
   it('lets the people on the hills and Viracocha only look on', () => {
     game = headlessMission('m5_yahuar_pampa');
     step(1);

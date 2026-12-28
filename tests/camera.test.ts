@@ -5,6 +5,7 @@ import {
   edgeFactor,
   edgeSpeedFactor,
   edgeVector,
+  focusHeight,
   groundOffsetAtNdc,
   keyPanVector,
   maxZoomForMap,
@@ -43,6 +44,20 @@ describe('camera keyboard pan', () => {
 
   it('is zero with no keys', () => {
     expect(keyPanVector([])).toEqual({ x: 0, y: 0 });
+  });
+});
+
+describe('camera focus height', () => {
+  it('looks at the slope, not at the plain below it', () => {
+    expect(focusHeight(() => 18, 50, 50)).toBeCloseTo(18, 6);
+    expect(focusHeight((x) => x * 0.3, 100, 40)).toBeCloseTo(30, 6);
+  });
+
+  it('softens a bank and never sinks into a river bed', () => {
+    const bank = focusHeight((x) => (x > 50 ? 12 : 0), 50.1, 50);
+    expect(bank).toBeGreaterThan(0);
+    expect(bank).toBeLessThan(12);
+    expect(focusHeight(() => -4, 50, 50)).toBe(0);
   });
 });
 

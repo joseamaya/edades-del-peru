@@ -907,6 +907,16 @@ export const mTambotoco: MissionDef = {
       title: 'Acto IV · La cosecha: después, Copalimayta te esperará formado',
     },
     {
+      // With the maize sown and the barracks up, the player ready does not wait for the clock.
+      id: 'a4_segar',
+      kind: 'signal',
+      optional: true,
+      hidden: true,
+      title: 'Acto IV · Termina la cosecha cuando tu gente esté lista',
+      reward: 'No esperas al final del plazo',
+      call: { label: 'Terminar la cosecha', hint: 'Se acaba el tiempo de armar gente: Copalimayta te espera formado.' },
+    },
+    {
       id: 'a4_asalto',
       kind: 'reach',
       entityTag: 'manco_capac',
@@ -936,10 +946,10 @@ export const mTambotoco: MissionDef = {
     {
       id: 'a5_acopio',
       kind: 'gather',
-      stockpile: { food: 150, wood: 160 },
+      stockpile: { food: 150, wood: 120 },
       hidden: true,
       requires: 'a5_traza',
-      title: 'Acto V · Reúne 150 de maíz y 160 de madera: el depósito pagará las canchas',
+      title: 'Acto V · Reúne 150 de maíz y 120 de madera: el depósito pagará las canchas',
     },
     ...CANCHA_OBJECTIVES,
     {
@@ -1351,10 +1361,17 @@ export const mTambotoco: MissionDef = {
       joins(band(3, 1), { x: TAMBOTOCO_HUANAYPATA.x - 8, z: TAMBOTOCO_HUANAYPATA.z + 10 }),
       line('Mama Ocllo', '—Con maíz para todos, cuatro jóvenes más toman las armas.', 6),
     ]),
+    after('t_listos', 'a4_chacras', activate('a4_segar'), {
+      requiresAll: ['a4_cuartel'],
+      unlessAny: ['a4_meses'],
+    }),
+    after('t_segar', 'a4_segar', [objective('a4_meses', 'complete')]),
     after('t_meses', 'a4_meses', [
+      objective('a4_segar', 'fail'),
       joinsCopalimayta(),
       guard(8, 5, TAMBOTOCO_SAUASERAY, TAMBOTOCO_HUANAYPATA, 8),
-      { type: 'resources', amount: { food: 100 } },
+      // The barracks and the houses took the timber: the season's cutting is what the canchas will be roofed with.
+      { type: 'resources', amount: { food: 100, wood: 60 } },
       line(
         MEMORIA,
         'Pasa la cosecha, y Huanaypata da mucho maíz. Copalimayta también ha juntado a los suyos y espera formado ante su pueblo.',
@@ -1455,8 +1472,9 @@ export const mTambotoco: MissionDef = {
     after('t_fundada', 'a5_fundada', [
       { type: 'site_phase', phase: 'fundada' },
       { type: 'rest', owner: 0 },
-      // The first maize in the round qollqas of Chumpicancha arms whoever is missing for the water.
-      { type: 'resources', amount: { food: 120 } },
+      // The first maize in the round qollqas of Chumpicancha, and the timber left over from the roofs, arm whoever
+      // is missing for the water.
+      { type: 'resources', amount: { food: 120, wood: 80 } },
       // The raiders who got home put down their arms: the guard at the intake is what stands now.
       { type: 'withdraw', owner: 1, entityTag: 'alcabizas', pos: at(TAMBOTOCO_ENEMY), disband: true },
       guard(5, 3, TAMBOTOCO_INTAKE, TAMBOTOCO_INTICANCHA),
@@ -1496,7 +1514,7 @@ export const mTambotoco: MissionDef = {
       shot(TAMBOTOCO_INTICANCHA, TAMBOTOCO_SHOT.inticancha),
       line(
         'Ayar Manco',
-        '—Cuatro hermanos salimos de la cueva, y tres somos piedra en el camino. Que lo recuerde quien viva aquí.',
+        '—Cuatro hermanos salimos de la cueva, y tres son piedra en el camino. Que lo recuerde quien viva aquí.',
         10,
       ),
       ...activate('a5_en_uso'),

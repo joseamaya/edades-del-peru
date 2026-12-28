@@ -34,6 +34,9 @@ describe('environment events', () => {
     expect(nightSkyHour(0.62, {})).toBe(0.62);
     expect(nightSkyHour(0.62, { nightfall: 1 })).toBeCloseTo(NIGHT_SKY.night, 6);
     expect(nightSkyHour(0.62, { nightfall: 1, dawn: 1 })).toBeCloseTo(NIGHT_SKY.dawn, 6);
+    // The morning goes on to the mission's own hour; without a night there is nothing to come back from.
+    expect(nightSkyHour(0.62, { nightfall: 1, dawn: 1, daylight: 1 })).toBeCloseTo(0.62, 6);
+    expect(nightSkyHour(0.62, { daylight: 0.5 })).toBeCloseTo(0.62, 6);
     // Halfway down the evening the sky is between the two, and dawn never overshoots into full day.
     const dusk = nightSkyHour(0.62, { nightfall: 0.5 });
     expect(dusk).toBeLessThan(0.62);

@@ -642,6 +642,7 @@ export const es = {
   'hud.environment.wetSeason': 'Crecida de verano',
   'hud.environment.nightfall': 'Cae la noche',
   'hud.environment.dawn': 'Amanece',
+  'hud.environment.daylight': 'Ya es de día',
   'hud.environment.elNino': 'Lluvias de El Niño',
   'hud.environment.clearing': 'Escampa',
   'hud.environment.silt': 'Barro de la crecida',

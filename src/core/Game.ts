@@ -763,6 +763,7 @@ export class Game {
       const e = this.units.get(id) ?? this.buildings.get(id);
       return e ? { x: e.pos.x, z: e.pos.z } : null;
     });
+    this.camera.setGroundHeight((x, z) => this.terrain?.getHeight(x, z) ?? 0);
     this.camera.resize(window.innerWidth, window.innerHeight);
     this.postfx = createPostFX(this.renderer, this.scene, this.camera.camera);
     window.addEventListener('resize', this.onResizeBound);
@@ -2034,7 +2035,7 @@ export class Game {
     else if (event === 'el_nino' || event === 'clearing') this.applyStorm();
     else if (event.startsWith('dunes')) this.applyDunes();
     // Night and dawn only move the sky's hour; a loaded save lands on the same hour.
-    else if (event === 'nightfall' || event === 'dawn') {
+    else if (event === 'nightfall' || event === 'dawn' || event === 'daylight') {
       if (!this.headless) this.sky.setTimeOfDay(nightSkyHour(this.baseSkyHour, this.environment));
     }
   }

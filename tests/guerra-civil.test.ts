@@ -101,6 +101,7 @@ function play(plan: Plan) {
         m.signal(plan.spies ? 'a3_espias' : 'a3_descanso');
         hide();
       });
+    if (state('a3_alba') === 'activo') return once('alba', () => m.signal('a3_alba'));
     if (state('a4_ahora') === 'activo') {
       const inside = plan.early ? foes('avanzada').some((u) => u.pos.x < 80) : state('a4_dentro') === 'completed';
       if (inside) once('ahora', () => m.signal('a4_ahora'));

@@ -20,6 +20,8 @@ export const ENVIRONMENT_EVENTS = {
   nightfall: { labelKey: 'hud.environment.nightfall', duration: 25 },
   /** First light after a `nightfall`: the low sun of dawn, not full day. */
   dawn: { labelKey: 'hud.environment.dawn', duration: 40 },
+  /** The morning goes on after a `dawn`: the sky gets back to the mission's own hour. */
+  daylight: { labelKey: 'hud.environment.daylight', duration: 120, quiet: true },
   /** Torrential rain on the desert coast (an El Niño-type episode; Huacas de Moche, c. AD 600). */
   el_nino: { labelKey: 'hud.environment.elNino', duration: 12 },
   /** The end of an `el_nino`: the rain thins out and the river falls back to its bed. */
@@ -76,7 +78,9 @@ export function nightSkyHour(base: number, environment: Record<string, number>):
   const night = Math.max(0, Math.min(1, environment.nightfall ?? 0));
   const dawn = Math.max(0, Math.min(1, environment.dawn ?? 0));
   const dark = base + (NIGHT_SKY.night - base) * night;
-  return dark + (NIGHT_SKY.dawn - dark) * dawn;
+  const early = dark + (NIGHT_SKY.dawn - dark) * dawn;
+  const day = Math.max(0, Math.min(1, environment.daylight ?? 0));
+  return early + (base - early) * day;
 }
 
 /** Metres the water plane moves per event at full strength (the drought overrides the flood). */

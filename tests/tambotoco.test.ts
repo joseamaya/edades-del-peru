@@ -233,9 +233,9 @@ describe('Los hijos de Tambotoco', () => {
     expect(caza.title).toContain('60');
   });
 
-  it('asks nothing optional but the two works of the harvest', () => {
+  it('asks nothing optional but the two works of the harvest and its early end', () => {
     const optional = TAMBOTOCO.objectives.filter((o) => o.optional && o.kind !== 'wait').map((o) => o.id);
-    expect(optional).toEqual(['a4_chacras', 'a4_cuartel']);
+    expect(optional).toEqual(['a4_chacras', 'a4_cuartel', 'a4_segar']);
   });
 
   it('keeps the roster inside the Intermedio Tardío', () => {

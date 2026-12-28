@@ -1,7 +1,7 @@
 import type { EnvironmentEventId } from '../../../core/environment';
 import { Era, CivId, HistoricalPeriod, UnitKind, BuildingKind } from '../../../core/types';
 import { QUIPAIPAN_HEIGHTFIELD } from '../../../model/defs/quipaipanHeightmap';
-import type { MissionDef, TriggerEffect } from '../../types';
+import type { MissionDef, TriggerDef, TriggerEffect } from '../../types';
 import {
   QUIPAIPAN_BRIDGE,
   QUIPAIPAN_CAMP,
@@ -63,7 +63,7 @@ const BEYOND_BRIDGE = at(QUIPAIPAN_BRIDGE, 0, -40);
 /** The dry grass Huáscar's men fire, from their side of the plateau to the banks of the river. */
 const GRASS = { x: 171, z: 243, rx: 45, rz: 36 } as const;
 /** Metres a second the litter makes on its bearers' shoulders. */
-const LITTER_PACE = 1.5;
+const LITTER_PACE = 2.2;
 const LITTER_FLIGHT = 0.8;
 
 const line = (speaker: string, text: string, duration?: number, urgent?: boolean): TriggerEffect => ({
@@ -145,6 +145,7 @@ const SCATTERED: TriggerEffect = {
 
 /** Dawn: Tupac Atao's column comes over the ford and goes up the ravine without a word. */
 const DAWN: TriggerEffect[] = [
+  objective('a3_alba', 'fail'),
   objective('a4_ahora', 'activate'),
   objective('a4_limite', 'activate'),
   objective('a4_sigilo', 'activate'),
@@ -197,6 +198,8 @@ const huascarEnters = (squadron: ReturnType<typeof host>): TriggerEffect[] => [
     quiet: true,
   },
   { type: 'withdraw', owner: 1, entityTag: 'huascar', pos: at(QUIPAIPAN_RAVINE, 6), pace: LITTER_PACE },
+  // The column is seen as it comes down to the ford.
+  { type: 'camera', pos: at(QUIPAIPAN_FORD, 14, 0), zoom: 46, seconds: 2.5 },
 ];
 
 /** The host on the plateau breaks and runs for the narrow bridge. */
@@ -584,6 +587,16 @@ export const m6bGuerraCivil: MissionDef = {
       title: 'Acto III · Esconde a Quizquiz y su gente en el flanco sur',
       reward: 'Desde aquí se cierra la salida de la quebrada',
     },
+    {
+      // Both companies hidden: nothing is left to do but wait, so the player calls the dawn.
+      id: 'a3_alba',
+      kind: 'signal',
+      hidden: true,
+      optional: true,
+      title: 'Acto III · Todos escondidos: espera al alba',
+      reward: 'La noche pasa enseguida',
+      call: { label: 'Esperar al alba', hint: 'Pasa el resto de la noche; Tupac Atao entrará enseguida.' },
+    },
     // --- Act IV: the ravine, the capture and the litter (Sarmiento ch. LXV) ---
     {
       id: 'a4_ahora',
@@ -616,7 +629,7 @@ export const m6bGuerraCivil: MissionDef = {
     {
       id: 'a4_paso',
       kind: 'wait',
-      time: 45,
+      time: 30,
       countdown: true,
       hidden: true,
       optional: true,
@@ -1043,6 +1056,27 @@ export const m6bGuerraCivil: MissionDef = {
         line('quizquiz', '—Que duerman y curen a los heridos. Pero antes de que aclare, todos arriba.'),
       ],
     },
+    ...(
+      [
+        ['a3_espias', 'a3_vela'],
+        ['a3_descanso', 'a3_sueno'],
+      ] as const
+    ).flatMap(([choice, clock]): TriggerDef[] => [
+      {
+        id: `t_escondidos_${choice}`,
+        condition: { type: 'objective', objectiveId: 'a3_flanco_n', state: 'completed' },
+        requiresAll: ['a3_flanco_s', choice],
+        unlessAny: [clock],
+        effects: [objective('a3_alba', 'activate')],
+      },
+      {
+        id: `t_llama_alba_${choice}`,
+        condition: { type: 'objective', objectiveId: 'a3_alba', state: 'completed' },
+        requiresAll: [choice],
+        unlessAny: [clock],
+        effects: [objective(clock, 'complete')],
+      },
+    ]),
     {
       id: 't_alba_espias',
       condition: { type: 'objective', objectiveId: 'a3_vela', state: 'completed' },
