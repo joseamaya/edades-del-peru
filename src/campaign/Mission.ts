@@ -622,11 +622,32 @@ export class Mission {
     if (!man) return;
     this.holdTimers.set(o.id, this.timer);
     this.delivered.set(o.id, (this.delivered.get(o.id) ?? 0) + 1);
-    man.tag = o.sway.as;
+    this.leaveRanks(man, o.sway.as, home);
+  }
+
+  /** A soldier walks out of his army to `to`: no one commands him, strikes him or fears him any more. */
+  private leaveRanks(man: Unit, as: string, to: { x: number; z: number }): void {
+    man.tag = as;
     man.fate = 'untouchable';
     man.bystander = true;
     man.orderQueue.length = 0;
-    man.issueOrder({ kind: OrderKind.MOVE, target: home });
+    man.issueOrder({ kind: OrderKind.MOVE, target: to });
+  }
+
+  /** A shot that bursts on the ground and reaches no one. */
+  private fallShort(p: { x: number; z: number }): void {
+    const at = { x: p.x, y: this.game.terrain.getHeight(p.x, p.z) + 0.3, z: p.z };
+    this.game.particles?.emit({
+      ...at,
+      count: 14,
+      color: 0x7d6a50,
+      kind: 'dust',
+      speed: 3.2,
+      life: 1.1,
+      size: 1.6,
+      spread: 1.4,
+    });
+    this.game.particles?.emit({ ...at, count: 5, color: 0x6a6258, kind: 'smoke', speed: 1.2, life: 1.8, size: 1.5 });
   }
 
   private burnTimer = 0;
@@ -1354,6 +1375,8 @@ export class Mission {
         }
         return false;
       }
+      case 'stock_below':
+        return (this.game.players[0]?.resources[c.resource] ?? 0) < c.amount;
       default:
         return false;
     }
@@ -1501,6 +1524,10 @@ export class Mission {
     switch (fx.type) {
       case 'strike': {
         const p = this.resolvePoint(fx.pos);
+        if (fx.miss) {
+          this.fallShort(p);
+          break;
+        }
         const owner = fx.owner ?? 1;
         for (const unit of this.game.units.values()) {
           if (unit.owner !== owner || unit.dead) continue;
@@ -1536,6 +1563,28 @@ export class Mission {
         }
         break;
       }
+      case 'ration': {
+        const mouths = [...this.game.units.values()].filter(
+          (u) => u.owner === 0 && !u.dead && !u.bystander && SIEGE_FIGHTERS.includes(unitClassFor(u.kind)),
+        ).length;
+        const store = this.game.players[0].resources;
+        store.food = Math.max(0, store.food - Math.ceil(mouths * fx.perHead));
+        break;
+      }
+      case 'desert': {
+        const to = this.resolvePoint(fx.pos);
+        [...this.game.units.values()]
+          .filter(
+            (u) => u.owner === 0 && !u.dead && !u.tag && !u.bystander && SIEGE_FIGHTERS.includes(unitClassFor(u.kind)),
+          )
+          .sort(
+            (a, b) =>
+              distance2D(a.pos.x, a.pos.z, to.x, to.z) - distance2D(b.pos.x, b.pos.z, to.x, to.z) || a.id - b.id,
+          )
+          .slice(0, fx.count)
+          .forEach((u) => this.leaveRanks(u, fx.as, to));
+        break;
+      }
       case 'withdraw': {
         const to = this.resolvePoint(fx.pos);
         const from = fx.from ? this.resolvePoint(fx.from) : null;
@@ -1553,6 +1602,9 @@ export class Mission {
           }
         }
         if (routed.length) this.battleGroups.routTo(fx.owner, routed, to);
+        // A person sent away is not a person lost: the goal that guards them waits for their return.
+        if (fx.disband && fx.owner === 0 && fx.entityTag && this.countAlive(fx.entityTag) === 0)
+          this.spawnedCount.delete(fx.entityTag);
         break;
       }
       case 'flood': {

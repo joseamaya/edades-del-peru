@@ -714,27 +714,38 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
     ],
   },
-  // Training units at a barracks with a rally point, supplying a work by delivery and guarding a work turn.
+  // Splitting the army over several places, walking a pack train, feeding the men and guarding a work turn.
   m7_tupac_amaru: {
     advisor: { name: 'Micaela Bastidas', portrait: 'micaela_bastidas' },
     steps: [
       {
-        id: 'cuartel',
-        text: 'La rebelión se arma: con obreros seleccionados levanta un cuartel, luego selecciónalo y pulsa una unidad en su ficha para instruirla. Con Shift + clic derecho fijas dónde se reúnen.',
-        highlight: buildCard(BuildingKind.BARRACKS),
-        check: { type: 'build', buildingKind: BuildingKind.BARRACKS, baseline: 'barracks' },
+        id: 'recuas',
+        text: 'Hay dos recuas y un solo ejército: arrastra un recuadro sobre los comuneros y mándalos con clic derecho a los fusiles; con otro grupo, ve por las mulas. Mientras tanto, los obreros a los andenes: la comida hará falta.',
+        check: { type: 'objectiveCompleted', objectiveId: 'a1_fusiles' },
+      },
+      {
+        id: 'telas',
+        text: 'Las telas van en llamas: selecciona la recua del obraje y mándala con clic derecho a cada pueblo. Con Shift + clic derecho encolas la siguiente parada, y cada pueblo que recibe su ropa te da gente.',
+        gateObjective: 'a1_pomacanchi',
+        check: { type: 'objectiveCompleted', objectiveId: 'a1_pomacanchi' },
+      },
+      {
+        id: 'salidas',
+        text: 'Para cerrar tres caminos hacen falta tres grupos: selecciona uno y pulsa Ctrl + 1, otro con Ctrl + 2 y otro con Ctrl + 3. Rodea el pueblo sin cruzar la plaza.',
+        gateObjective: 'a2_noroeste',
+        check: { type: 'objectiveCompleted', objectiveId: 'a2_nordeste' },
       },
       {
         id: 'viveres',
-        text: 'Una rebelión come antes de marchar: recoge comida con los obreros, llévalos a la ramada de Tungasuca y usa «Entregar materiales» en su ficha. Después déjalos allí para que armen las cargas.',
-        gateObjective: 'a1_viveres',
-        check: { type: 'objectiveCompleted', objectiveId: 'a1_acopio' },
+        text: 'El ejército come de tu despensa, y si la dejas vacía los comuneros se van a sus casas. Pon obreros en los andenes, llévalos a la ramada de Tungasuca y usa «Entregar materiales» en su ficha.',
+        gateObjective: 'a3_viveres',
+        check: { type: 'objectiveCompleted', objectiveId: 'a3_viveres' },
       },
       {
-        id: 'trincheras',
-        text: 'Un cerco se cava: lleva piedra a la línea frente al Cusco y entrégala en su ficha. Mientras los obreros alzan las pircas, deja milicianos junto a ellos en postura «Agresivo» para que salgan a protegerlos.',
-        gateObjective: 'a3_piedra',
-        check: { type: 'objectiveCompleted', objectiveId: 'a3_trincheras' },
+        id: 'muro',
+        text: 'El muro lo levantan los obreros: llévalos al paso de Combapata y déjalos trabajar. Cuando empiecen los cañones, no te quedes donde caen las balas.',
+        gateObjective: 'a5_muro',
+        check: { type: 'objectiveCompleted', objectiveId: 'a5_muro' },
       },
     ],
   },
