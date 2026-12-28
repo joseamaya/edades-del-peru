@@ -8,7 +8,8 @@ import { bus } from './EventBus';
 import { createRenderer, createPostFX, keepSkinningCurrent } from '../rendering/Renderer';
 import { PostFX } from '../rendering/PostFX';
 import { SHADOW_MAP_SIZE } from '../rendering/shadowFrame';
-import { setNaturalLook } from '../rendering/naturalLook';
+import { naturalFootpath, setNaturalLook } from '../rendering/naturalLook';
+import { boxStroke, doorstep, pathStroke, yardStrokes } from '../rendering/TroddenGround';
 import { Sky } from '../rendering/Sky';
 import type { ArchitectureCity, CaralCity } from '../rendering/architectureKit';
 import { isKnownPhase, phaseWithin, standsAt, SINGLE_PHASE } from '../model/defs/sitePhases';
@@ -612,7 +613,8 @@ export class Game {
     this.missionRegion = mis?.region;
     this.missionAtmosphere = mis?.atmosphere;
     // Before the renderer, the terrain and any model: they all read it while they are built.
-    setNaturalLook(!headless && mis?.atmosphere?.naturalLight !== undefined);
+    const natural = headless ? undefined : mis?.atmosphere?.naturalLight;
+    setNaturalLook(natural !== undefined, natural?.ground);
     this.missionLayout = mis?.layout;
     const authoredSite = getAuthoredSite(this.missionLayout?.site?.id);
     const heightField = this.missionLayout?.site?.heightField;
@@ -2188,7 +2190,7 @@ export class Game {
       people,
       ground.map(({ x, z, rx, rz }) => ({ x: x * size, z: z * size, rx: rx * size, rz: rz * size })),
       { title, detalle: detail },
-      { soil, vessel },
+      { soil: naturalFootpath() ?? soil, vessel },
     );
   }
 
@@ -2672,8 +2674,33 @@ export class Game {
     if (b.isFarm) this.runtime.invalidateCanalDemand();
     if (!this.headless) {
       this.terrain.paintWear(b.pos.x, b.pos.z, b.radius * 1.6, 0.9);
+      this.wearGround(b);
       this.groundCover?.excludeCircle(b.pos.x, b.pos.z, b.radius + 0.7);
     }
+  }
+
+  /** Natural light: the packed yard of a building and the track to its centre, or the turned soil of a field. */
+  private wearGround(b: Building): void {
+    const ground = this.terrain.trodden;
+    if (!ground) return;
+    const half = { x: b.radius * 0.85, z: b.radius * 0.75 };
+    if (b.isFarm) {
+      ground.set(`b${b.id}`, [boxStroke('tilled', b.pos, { x: b.radius * 0.8, z: b.radius * 0.8 }, 0, 1.6, 0.7)]);
+      return;
+    }
+    const strokes = yardStrokes(b.pos, half, 0);
+    let centre: Building | null = null;
+    let nearest = 30;
+    for (const other of this.buildings.values()) {
+      if (other.owner !== b.owner || other.dead || other.isFarm || other.radius <= b.radius) continue;
+      const d = Math.hypot(other.pos.x - b.pos.x, other.pos.z - b.pos.z);
+      if (d < nearest) [centre, nearest] = [other, d];
+    }
+    if (centre)
+      strokes.push(
+        pathStroke([doorstep(b.pos, half.z, 0), doorstep(centre.pos, centre.radius * 0.75, 0, 1)], 1.8, 0.8),
+      );
+    ground.set(`b${b.id}`, strokes);
   }
 
   /** Remove cover under a settlement/field/road overlay created after the initial plan. */

@@ -95,6 +95,7 @@
 | Cuentas y piezas de Spondylus sin acabar | Documentado (Burger 2019) | El taller gasta los bienes que dejan los visitantes. |
 | Almacenes en Chavín | No documentados | El Depósito es abstracción: cuarto de piedra con ramada, cántaros y una vara de secado. |
 | Tamaño del recinto comunal, las viviendas y los talleres | No se encontraron medidas publicadas | Abstracción de juego: el recinto, a 1,5 veces su talla común, y las casas y talleres algo mayores, para que se lean desde la cámara. |
+| Tierra apisonada ante las puertas, junto a las plazas y en los caminos | No se encontró una descripción publicada de los suelos al aire libre | Inferencia: es lo que deja el paso de la gente. Las plazas conservan su piso. |
 | Cabezas clavas, hiladas alternas, bloques labrados y techos de losas | Documentados solo en la arquitectura monumental | No se ponen en viviendas, depósito ni recinto comunal. |
 
 ## Arquitectura doméstica

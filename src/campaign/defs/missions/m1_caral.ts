@@ -445,7 +445,12 @@ export const m1Caral: MissionDef = {
   region: 'central_coast',
   map: { seed: 3000, type: 'coast', size: CARAL_MAP_SIZE },
   // Light coastal haze: denser fog washed the green valley out from the RTS camera.
-  atmosphere: { fogDensity: 0.0015, sunWarmth: 0.9, skyTint: '#cdd3d2', naturalLight: { bounce: '#a08a6c' } },
+  atmosphere: {
+    fogDensity: 0.0015,
+    sunWarmth: 0.9,
+    skyTint: '#cdd3d2',
+    naturalLight: { bounce: '#a08a6c', ground: { trodden: '#b2976b', tilled: '#806a4a' } },
+  },
   layout: {
     // Geography of the west-to-east transect (docs/historia/campanas/caral.md, mapas.md):
     // the Supe runs south past Caral, then west through the wetlands to the Pacific. The sea

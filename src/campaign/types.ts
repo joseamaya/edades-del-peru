@@ -14,7 +14,7 @@ import {
   type CombatStance,
   type ResourceKey,
 } from '../core/types';
-import type { GeographicRegion, MapOverrides, TreeVariant } from '../model/defs/profiles';
+import type { GeographicRegion, MapOverrides, NaturalGround, TreeVariant } from '../model/defs/profiles';
 import type { PortraitId } from '../model/defs/commanders';
 import type { HazardPatch } from '../model/defs/hazards';
 import type { RigVariant } from '../model/defs/modelAssets';
@@ -858,7 +858,7 @@ export interface MissionAtmosphere {
    * Natural light (src/rendering/naturalLook.ts): `bounce` is the light the local ground throws back up into
    * the shade. Missions without it keep the previous light.
    */
-  naturalLight?: { bounce: string };
+  naturalLight?: { bounce: string; ground: NaturalGround };
 }
 
 export type TutorialBuildBaseline = 'houses' | 'barracks' | 'farms' | 'mills' | 'markets';

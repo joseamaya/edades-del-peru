@@ -1412,6 +1412,7 @@ export class RuntimeController {
         }
         if (b.view) this.spawnDeathFx(b.view, 'building', b.radius, () => detachBuilding(b));
         this.game.terrain.clearWear(b.pos.x, b.pos.z, b.radius * 1.6);
+        this.game.terrain.trodden?.set(`b${b.id}`, []);
         this.game.buildings.delete(id);
       }
     }

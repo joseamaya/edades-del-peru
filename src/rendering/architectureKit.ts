@@ -135,6 +135,19 @@ function loadArchModel(kit: ArchitectureKitId, id: ArchAssetId): Promise<ArchMod
   return model;
 }
 
+/** A baked piece with its placed bounds. */
+export interface StandingPiece {
+  asset: ArchAssetId;
+  x: number;
+  z: number;
+  /** +Y rotation; the model faces +Z before it. */
+  yaw: number;
+  /** Bounds of the model in its own space. */
+  box: THREE.Box3;
+  matrix: THREE.Matrix4;
+  inverse: THREE.Matrix4;
+}
+
 const footprints = new WeakMap<ArchModel, THREE.Box3>();
 
 /** Local bounds of a model's LOD0 (cached). */
@@ -387,14 +400,9 @@ export class ArchitectureCity {
   /** The phase whose turn is taking pieces down now: the bake leaves them out. */
   private falling: string | null = null;
   /** The baked pieces with their placed bounds, for the tooltip (`pieceUnder`). */
-  private standing: {
-    asset: ArchAssetId;
-    x: number;
-    z: number;
-    box: THREE.Box3;
-    matrix: THREE.Matrix4;
-    inverse: THREE.Matrix4;
-  }[] = [];
+  private standing: StandingPiece[] = [];
+  /** Told which pieces stand after every bake. */
+  onStanding: ((pieces: readonly StandingPiece[]) => void) | null = null;
   /** Buildings the player has raised one by one (`ArchPlacement.build`). */
   private builds = new Set<string>();
 
@@ -703,7 +711,7 @@ export class ArchitectureCity {
         _m.compose(_pos.set(p.x, y, p.z), _q, _scale.set(p.scale[0], p.scale[1], p.scale[2]));
         if (lod === 0) {
           const [matrix, inverse] = [_m.clone(), _m.clone().invert()];
-          this.standing.push({ asset: model.id, x: p.x, z: p.z, box: footprint(model), matrix, inverse });
+          this.standing.push({ asset: model.id, x: p.x, z: p.z, yaw: p.rotY, box: footprint(model), matrix, inverse });
         }
         for (const [name, part] of model.lods[lod]) {
           const entry = byName.get(name) ?? { material: this.material(name, part.material), geometries: [] };
@@ -723,6 +731,7 @@ export class ArchitectureCity {
         target.add(mesh);
       }
     }
+    this.onStanding?.(this.standing);
   }
 
   /**
