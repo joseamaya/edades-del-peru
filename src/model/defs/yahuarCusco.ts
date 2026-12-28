@@ -38,6 +38,8 @@ const at = (anchor: { x: number; z: number }, dx: number, dz: number) => ({ x: a
 export const YAHUAR_INTICANCHA = yahuarPoint({ x: 205, z: 148 } as const);
 /** The gateway of the House of the Sun (its front faces west): where the deliveries and the crew stand. */
 export const YAHUAR_INTICANCHA_GATE = yahuarPoint({ x: 191, z: 148 } as const);
+/** The court before that gateway: the level floor between the plaza and the terrace, in world metres. */
+export const YAHUAR_COURT = { ...at(YAHUAR_INTICANCHA_GATE, -8, 0), w: 38 * 0.35, d: 30 * 0.5 } as const;
 /** The masons' yard south-east of the works, beside the kancha south of the Inticancha. */
 export const YAHUAR_STONE_YARD = yahuarPoint({ x: 217, z: 170 } as const);
 /**
@@ -212,10 +214,12 @@ export const YAHUAR_CUSCO_LAYOUT: readonly ArchPlacement[] = [
   // The court before the gateway, laid when the new House of the Sun is in use.
   {
     asset: 'plaza',
-    ...at(YAHUAR_INTICANCHA_GATE, -8, 0),
+    x: YAHUAR_COURT.x,
+    z: YAHUAR_COURT.z,
     rotY: 0,
-    scale: [0.35, 1, 0.5],
-    lift: 0.02,
+    scale: [YAHUAR_COURT.w / 38, 1, YAHUAR_COURT.d / 30],
+    // The floor is 0.14 m thick: sunk into its levelled ground, so people walk on it and not in it.
+    lift: -0.11,
     since: 'recintos',
   },
 ];
