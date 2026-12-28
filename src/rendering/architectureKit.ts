@@ -345,10 +345,32 @@ export const ARCH_SURFACES: Record<
   'MAT-Arch_MocheCane': { set: 'plaster_detail', normal: 0.7, keepColor: true },
   // Highlands (Wari and the Chanca pucará): the field and cut stone are lifted out of the dark photographed
   // dry-stone tile; the plaster, earth, thatch and openings keep their paint under the detail sets.
-  'MAT-Arch_WariStone': { set: 'wall_fieldstone', tint: 0xd9c9ae, normal: 0.85, lift: 1.5 },
-  'MAT-Arch_WariCutstone': { set: 'wall_cutstone', tint: 0xe8dbca, normal: 0.75, lift: 1.15 },
-  'MAT-Arch_WariPlasterWhite': { set: 'plaster_detail', normal: 0.6, keepColor: true },
-  'MAT-Arch_WariPlasterRed': { set: 'plaster_detail', normal: 0.5, keepColor: true },
+  'MAT-Arch_WariStone': {
+    set: 'wall_fieldstone',
+    tint: 0xd9c9ae,
+    normal: 0.85,
+    lift: 1.5,
+    natural: { set: 'wall_pirca', tint: 0xf4e4cc, normal: 0.9, lift: 1.6 },
+  },
+  'MAT-Arch_WariCutstone': {
+    set: 'wall_cutstone',
+    tint: 0xe8dbca,
+    normal: 0.75,
+    lift: 1.15,
+    natural: { set: 'wall_ashlar', tint: 0xf4e6d2, normal: 0.7, lift: 1.4 },
+  },
+  'MAT-Arch_WariPlasterWhite': {
+    set: 'plaster_detail',
+    normal: 0.6,
+    keepColor: true,
+    natural: { set: 'plaster_hand', worn: { under: 0xa89272, amount: 0.25 } },
+  },
+  'MAT-Arch_WariPlasterRed': {
+    set: 'plaster_detail',
+    normal: 0.5,
+    keepColor: true,
+    natural: { set: 'plaster_hand', worn: { under: 0xcfc4ae, amount: 0.25 } },
+  },
   'MAT-Arch_WariEarth': { set: 'plaster_detail', normal: 0.9, keepColor: true },
   'MAT-Arch_WariThatch': { set: 'roof_thatch', tint: 0xd9bf86, normal: 0.9, natural: { tint: 0xdccfb8 } },
   'MAT-Arch_WariWood': { set: 'wood', tint: 0x7a5c46, normal: 0.7 },
