@@ -159,7 +159,7 @@ describe('period tactics: play', { timeout: 60_000 }, () => {
 
   it('keeps a garrison on its works in a defensive stance', () => {
     const g = boot('m7_tupac_amaru');
-    const garrison = fire(g, 't_sangarara');
+    const garrison = fire(g, 't_atacar');
     expect(garrison.length).toBeGreaterThan(0);
     expect(g.mission!.battleGroups.count).toBe(0);
     for (const u of garrison) {

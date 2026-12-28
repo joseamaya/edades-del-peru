@@ -1078,7 +1078,7 @@ test('m8 holds Junín, marches and then Ayacucho with Miller alive', async ({ pa
   expect(out.won).toBe(true);
 });
 
-test('m7 raises the rebellion, wins at Sangarará, lays the siege line and withdraws from Cusco', async ({ page }) => {
+test('m7 opens each act from the last, and Diego Cristóbal leaving the valley is what wins', async ({ page }) => {
   await page.goto('/?mission=m7_tupac_amaru&seed=777&fog=0&low=1&noloop=1');
   await page.waitForFunction(() => (window as unknown as { game?: any }).game?.mission !== undefined, null, {
     timeout: 30_000,
@@ -1094,39 +1094,45 @@ test('m7 raises the rebellion, wins at Sangarará, lays the siege line and withd
     };
     const states: Record<string, string> = {};
     const phases: Record<string, string> = { start: g.sitePhase };
-    // Each goal opens the next: the cuartel, the provisions and their work turn, Sangarará, the siege stone
-    // and its work turn, the hold, the retreat.
+    // One goal of each step, with those that share it.
     const chain = [
-      'a1_cuartel',
-      'a1_viveres',
-      'a1_acopio',
-      'a2_sangarara',
-      'a2_batalla',
-      'a3_piedra',
-      'a3_trincheras',
-      'a3_sostener',
+      ['a1_fusiles', 'a1_mulas'],
+      ['a1_obraje'],
+      ['a1_pomacanchi', 'a1_acomayo'],
+      ['a2_noroeste', 'a2_nordeste', 'a2_sur'],
+      ['a2_atacar'],
+      ['a2_batalla'],
+      ['a2_duelo'],
+      ['a3_viveres', 'a3_centinela_norte', 'a3_centinela_oeste', 'a3_puente'],
+      ['a4_subir'],
+      ['a4_canones'],
+      ['a4_figueroa'],
+      ['a4_bateria'],
+      ['a4_contener'],
+      ['a4_sostener'],
+      ['a4_retirada'],
+      ['a5_muro'],
+      ['a5_resistir'],
     ];
-    for (const id of chain) {
-      states[id] = m.getObjectiveState(id) as string;
-      m.objState.set(id, 'completed');
+    for (const ids of chain) {
+      states[ids[0]!] = m.getObjectiveState(ids[0]) as string;
+      for (const id of ids) m.objState.set(id, 'completed');
       step();
-      phases[id] = g.sitePhase;
+      phases[ids[0]!] = g.sitePhase;
     }
-    const retirada = m.getObjectiveState('a4_retirada') as string;
-    // Only reaching the departure with Túpac wins.
-    const anchor = m.getObjectiveAnchor('a4_retirada') as { x: number; z: number };
-    const tupac = [...g.units.values()].find((u: any) => u.tag === 'tupac_amaru') as any;
-    tupac.pos.set(anchor.x, g.terrain.getHeight(anchor.x, anchor.z), anchor.z);
+    const early = m.ended as boolean;
+    const anchor = m.getObjectiveAnchor('a5_diego') as { x: number; z: number };
+    const diego = [...g.units.values()].find((u: any) => u.tag === 'diego_cristobal') as any;
+    diego.pos.set(anchor.x, g.terrain.getHeight(anchor.x, anchor.z), anchor.z);
     step();
-    return { states, phases, retirada, ended: m.ended as boolean, won: m.won as boolean | null };
+    return { states, phases, early, ended: m.ended as boolean, won: m.won as boolean | null };
   });
   const why = JSON.stringify(out);
-  for (const state of Object.values(out.states)) expect(state, why).toBe('activo');
+  for (const [id, state] of Object.entries(out.states)) expect(state, `${id} ${why}`).toBe('activo');
   expect(out.phases.start).toBe('alzamiento');
-  expect(out.phases.a1_acopio, 'the loads are made up after the work turn').toBe('acopio');
-  expect(out.phases.a2_batalla, 'the siege works start with Act III').toBe('cerco_obras');
-  expect(out.phases.a3_trincheras, 'the parapets stand after the work turn').toBe('cerco');
-  expect(out.retirada).toBe('activo');
+  expect(out.phases.a4_retirada, 'the wall is begun with Act V').toBe('muro_obras');
+  expect(out.phases.a5_muro, 'the wall stands after the work turn').toBe('muro');
+  expect(out.early, why).toBe(false);
   expect(out.ended, why).toBe(true);
   expect(out.won).toBe(true);
 });

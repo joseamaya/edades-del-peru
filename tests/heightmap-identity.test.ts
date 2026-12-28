@@ -5,7 +5,6 @@ import { CARAL_HEIGHTMAP } from '../src/model/defs/caralHeightmap';
 import { CHANCA_HEIGHTMAP } from '../src/model/defs/chancaHeightmap';
 import { CHAVIN_HEIGHTMAP } from '../src/model/defs/chavinHeightmap';
 import { CHIMU_HEIGHTMAP } from '../src/model/defs/chimuHeightmap';
-import { COLONIAL_HEIGHTMAP } from '../src/model/defs/colonialHeightmap';
 import { INDEPENDENCE_HEIGHTMAP } from '../src/model/defs/independenceHeightmap';
 import { JUNTA_HEIGHTMAP } from '../src/model/defs/juntaHeightmap';
 import { LIMA_HEIGHTMAP } from '../src/model/defs/limaHeightmap';
@@ -32,7 +31,6 @@ const EXPECTED: Record<string, string> = {
   // hill of Paramonga and the plain of Chan Chan.
   chimu: '0e96dd5fe7b36d94a7196a143d3631516b5cf72a01c705d4440e6a8593b171fa',
   // Mirrored east-west so Cusco and Sangarará lie north-west of Tinta (historical-fidelity pass).
-  colonial: 'c80b84e5dbf062b8f4a7bda9763cbdb63513416efb8e80f729cc89b798133023',
   // Mirrored north-south so Ayacucho lies south-east of Junín (historical-fidelity pass).
   independence: '1ec3c83cccbced4eb472a914d71b205ab5d25bb1c62d30e573a65cee90feed06',
   junta: 'af3bfeab230456b3516c21bf18ef046ac830a909651737e64f971a2abde9a03b',
@@ -58,7 +56,6 @@ const FIELDS: Record<string, Float32Array> = {
   chanca: CHANCA_HEIGHTMAP,
   chavin: CHAVIN_HEIGHTMAP,
   chimu: CHIMU_HEIGHTMAP,
-  colonial: COLONIAL_HEIGHTMAP,
   independence: INDEPENDENCE_HEIGHTMAP,
   junta: JUNTA_HEIGHTMAP,
   lima: LIMA_HEIGHTMAP,

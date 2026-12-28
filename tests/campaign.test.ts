@@ -6,7 +6,6 @@ import { getPeriod } from '../src/model/defs/periods';
 import { getCiv } from '../src/model/defs/civs';
 import { BuildingKind, CivId, HistoricalPeriod, UnitKind } from '../src/core/types';
 import { BUILDING_DEFS } from '../src/model/defs/buildings';
-import { COLONIAL_COMPOSITION_SCALE } from '../src/model/defs/colonialSite';
 import { UNIT_ARCHETYPES, unitTrainableInPeriod } from '../src/model/defs/units';
 import { getTech, techAvailable } from '../src/model/defs/techs';
 
@@ -306,7 +305,7 @@ describe('campaign educational content', () => {
     // stack on top of it. Only the fort is authored.
     expect(m9.start.buildings?.some((b) => b.kind === BuildingKind.CENTER)).toBe(false);
     expect(m9.periodNote).toBeDefined();
-    // Model mission: 256 m, a three-beat cinema intro and its own epilogue capture.
+    // Model mission: 320 m, a three-beat cinema intro and its own epilogue capture.
     expect(m9.modelMission).toBe(true);
     expect(m9.map.size).toBe(256);
     expect(m9.unitSpeedScale).toBe(0.75);
@@ -357,45 +356,29 @@ describe('campaign educational content', () => {
 
   it('m7 plays the documented rebellion, not a counterfactual', () => {
     const amaru = MISSIONS.find((m) => m.id === 'm7_tupac_amaru')!;
-    // The city is not taken: no victory objective destroys the Cusco centre or survives a clock.
+    // The city is not taken: nothing asks for the Cusco, and it is not won by surviving a clock.
     expect(
-      amaru.objectives.some((o) => o.kind === 'destroy'),
+      amaru.objectives.some((o) => o.kind === 'destroy' && !o.entityTag),
       'm7 wins by taking Cusco',
     ).toBe(false);
     expect(
       amaru.objectives.some((o) => o.kind === 'survive'),
       'm7 wins by holding a timer',
     ).toBe(false);
-    expect(
-      amaru.objectives.some((o) => o.group),
-      'm7 still branches on a counterfactual',
-    ).toBe(false);
-    // Túpac is not a victory-gating protect; his death is an explicit scripted defeat.
-    expect(amaru.objectives.some((o) => o.kind === 'protect' && o.entityTag === 'tupac_amaru')).toBe(false);
-    expect(
-      amaru.triggers.some(
-        (t) =>
-          t.condition.type === 'entity_dead' &&
-          t.condition.entityTag === 'tupac_amaru' &&
-          t.effects.some((fx) => fx.type === 'defeat'),
-      ),
-      'Túpac dying must end the mission',
-    ).toBe(true);
-    // Acts: the rising and its provisions, Sangarará, the siege line that does not take the city, the retreat.
-    expect(amaru.objectives.some((o) => o.id === 'a1_cuartel' && o.kind === 'build')).toBe(true);
-    expect(amaru.objectives.some((o) => o.id === 'a1_viveres' && o.kind === 'deliver')).toBe(true);
-    expect(amaru.objectives.some((o) => o.id === 'a2_batalla' && o.kind === 'hold')).toBe(true);
-    expect(amaru.objectives.some((o) => o.id === 'a3_piedra' && o.kind === 'deliver')).toBe(true);
-    expect(amaru.objectives.some((o) => o.id === 'a3_sostener' && o.kind === 'hold')).toBe(true);
-    const retreat = amaru.objectives.find((o) => o.id === 'a4_retirada')!;
-    expect(retreat.kind).toBe('reach');
-    expect(retreat.entityTag).toBe('tupac_amaru');
+    // Neither decision leads to another history: the church burns and the Cusco holds either way.
+    expect(new Set(amaru.objectives.flatMap((o) => (o.group ? [o.group] : [])))).toEqual(
+      new Set(['iglesia', 'vanguardia', 'cerro']),
+    );
+    for (const tag of ['tupac_amaru', 'micaela_bastidas', 'diego_cristobal'])
+      expect(
+        amaru.objectives.some((o) => o.kind === 'protect' && o.entityTag === tag),
+        tag,
+      ).toBe(true);
     expect(amaru.layout?.departure).toBeDefined();
     expect(amaru.periodNote).toBeDefined();
-    // Model mission: 256 m, a three-beat cinema intro and its own epilogue capture.
+    // Model mission: 320 m, a three-beat cinema intro and its own epilogue capture.
     expect(amaru.modelMission).toBe(true);
-    expect(amaru.map.size).toBe(256);
-    expect(amaru.unitSpeedScale).toBe(0.75);
+    expect(amaru.map.size).toBe(320);
     expect(amaru.intro?.length).toBe(3);
     // Cinema intro: two of its own stills around the campaign map.
     expect(amaru.introStyle).toBe('cinema');
@@ -404,16 +387,6 @@ describe('campaign educational content', () => {
     expect(new Set(stills).size, 'two distinct intro captures').toBe(2);
     expect(amaru.intro?.filter((beat) => beat.map).length).toBe(1);
     expect(amaru.epilogueImage).toContain('media/cusco/');
-    // The 4/3 composition scale reaches the mission anchors and hold radii, not only the heightfield.
-    const scale = COLONIAL_COMPOSITION_SCALE;
-    // Mirrored east-west with the heightfield (Cusco and Sangarará lie north-west of Tinta): x -> 192 - x.
-    // The provisions are delivered at the ramada beside Tungasuca (142, 138 in the 192 m composition).
-    const viveres = amaru.objectives.find((o) => o.id === 'a1_viveres')!.pos!;
-    expect(Math.hypot(viveres.dx - 142 * scale, viveres.dz - 138 * scale)).toBeLessThan(14);
-    const sangarara = amaru.objectives.find((o) => o.id === 'a2_batalla')!.pos!;
-    expect(sangarara.dx).toBeCloseTo(87 * scale);
-    expect(sangarara.dz).toBeCloseTo(80 * scale);
-    expect(amaru.objectives.find((o) => o.id === 'a2_batalla')!.radius).toBeCloseTo(18 * scale);
     // Every chapter card carries its own image.
     for (const trigger of amaru.triggers) {
       for (const effect of trigger.effects) {
@@ -422,8 +395,8 @@ describe('campaign educational content', () => {
     }
     // 1780 rebels had no artillery train: the old roster's two cannon are gone.
     expect(amaru.allowedUnits).not.toContain(UnitKind.ARTILLERY);
-    expect(amaru.victory).toMatch(/no toma la ciudad|retira/i);
-    expect(amaru.victory).not.toMatch(/centro realista cae/i);
+    expect(amaru.history).toMatch(/cerca el Cusco en enero sin poder tomarlo/);
+    expect(amaru.victory).toMatch(/Diego Cristóbal escapa/);
     const edu = getEducational(amaru.id)!;
     expect(edu.epilogue).toContain('Sangarará');
     expect(edu.context).toContain('Langui');
@@ -978,6 +951,7 @@ describe('campaign educational content', () => {
       for (const m of mis.mark ?? []) declared.add(m.tag);
       for (const e of mis.triggers.flatMap((t) => t.effects)) {
         if (e.type === 'wave') for (const u of e.units) if (u.tag) declared.add(u.tag);
+        if (e.type === 'desert') declared.add(e.as);
       }
       for (const o of mis.objectives) {
         if (o.entityTag) {
