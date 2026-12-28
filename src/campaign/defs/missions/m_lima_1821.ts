@@ -1,28 +1,109 @@
 import { Era, CivId, HistoricalPeriod, UnitKind, BuildingKind } from '../../../core/types';
 import { LIMA1821_HEIGHTFIELD } from '../../../model/defs/lima1821Heightmap';
-import type { MissionDef } from '../../types';
-import { LIMA_SITE_ORIGIN } from '../../../model/defs/sites';
-import { LIMA_1821_SITIO, LIMA_1821_SITIO_REAR } from '../../../model/defs/lima1821Works';
+import type { MissionDef, MissionPoint, ObjectiveDef, TriggerDef, TriggerEffect } from '../../types';
+import { LIMA_1821_SITIO } from '../../../model/defs/lima1821Works';
+import {
+  LIMA_1821_CITY,
+  LIMA_1821_FORT,
+  LIMA_1821_GATE,
+  LIMA_1821_SIZE,
+  VALLEY,
+} from '../../../model/defs/lima1821Valley';
 
-// Lima 1821: the patriot camp, the capital, the Callao fortress and the supply roads (+x east, +z south).
-// After Paracas the expedition re-embarked for Huacho and Huaura, north of Lima, and advanced on the capital
-// from there when La Serna evacuated it: the patriot camp sits north of the city, beyond the Rímac.
-const LIMA_1821_CITY = LIMA_SITE_ORIGIN;
-const LIMA_1821_CALLAO = { x: 52, z: 120 } as const;
-const LIMA_1821_CAMP = { x: 80, z: 52 } as const;
-const LIMA_1821_LURIN = { x: 154, z: 206 } as const;
-const LIMA_1821_CARABAYLLO = { x: 96, z: 96 } as const;
-// Canterac's relief column comes down from the sierra east of the capital and crosses the patriot lines on its
-// way to the fortresses. The quebrada it took is not verified (García Camba 1846, Paz Soldán 1868): the
-// approach is a game choice that keeps the column clear of the patriot camp until it meets the siege line.
-const CANTERAC_FROM = { x: 146, z: 100 } as const;
-const PLAZA = { dx: LIMA_1821_CITY.x, dz: LIMA_1821_CITY.z } as const;
-const SITIO_REAR = { dx: LIMA_1821_SITIO_REAR.x, dz: LIMA_1821_SITIO_REAR.z } as const;
-/** The siege line behind the battery, across Canterac's road to the Callao. */
-const LINE_HOLD = { dx: LIMA_1821_SITIO_REAR.x + 2, dz: LIMA_1821_SITIO.z } as const;
-const CALLAO = { dx: LIMA_1821_CALLAO.x, dz: LIMA_1821_CALLAO.z } as const;
-/** A work turn: the crew eats while it digs. */
-const WORK_TURN = { consume: { resource: 'food', perSecond: 1.5 } } as const;
+// El cerco de Lima: hunger and containment, not a pitched battle. The roads, Montemira's test, the rush of
+// 14 August, Canterac's march (García Camba 1846, who rode in it) and the desertion at Copacabana are documented;
+// the clocks of food, the convoys' roads and hours, the wheat saved at Chorrillos and the number of deserters are
+// the game's (docs/historia/campanas/lima_1821.md).
+type Place = { readonly x: number; readonly z: number };
+const at = (p: Place, dx = 0, dz = 0): MissionPoint => ({ dx: p.x + dx, dz: p.z + dz });
+const norm = (p: Place) => ({ x: p.x / LIMA_1821_SIZE, z: p.z / LIMA_1821_SIZE });
+const PLAZA = at(LIMA_1821_CITY);
+/** Outside the raised drawbridge: what reaches it is inside the fort for the story. */
+const GATE = at(LIMA_1821_GATE, 6, 2);
+
+const say = (speaker: string, text: string, duration = 9): TriggerEffect => ({
+  type: 'dialogue',
+  speaker,
+  text,
+  duration,
+});
+const open = (objectiveId: string): TriggerEffect => ({
+  type: 'objective',
+  objectiveId,
+  state: 'activate',
+  announce: true,
+});
+const close = (objectiveId: string, state: 'complete' | 'fail' = 'complete'): TriggerEffect => ({
+  type: 'objective',
+  objectiveId,
+  state,
+});
+const march = (entityTag: string, pos: MissionPoint, pace?: number): TriggerEffect => ({
+  type: 'withdraw',
+  owner: 1,
+  entityTag,
+  pos,
+  ...(pace === undefined ? {} : { pace }),
+});
+const gone = (entityTag: string, owner: 0 | 1 = 1): TriggerEffect => ({
+  type: 'withdraw',
+  owner,
+  entityTag,
+  pos: PLAZA,
+  disband: true,
+});
+const done = (objectiveId: string): TriggerDef['condition'] => ({ type: 'objective', objectiveId, state: 'completed' });
+
+const CANTERAC_PACE = 1.7;
+const TRAIN_PACE = 1.5;
+
+/** A pack train and its escort on the road to a hungry place, over and over until the hunger wins. */
+const convoy = (
+  id: string,
+  first: TriggerDef['condition'],
+  from: Place,
+  to: MissionPoint,
+  opts: { train: string; guard: string; goal: string; cooldown: number; maxFires: number; unless?: string },
+): TriggerDef => ({
+  id,
+  condition: first,
+  unlessAny: [opts.goal, ...(opts.unless ? [opts.unless] : [])],
+  repeat: true,
+  cooldown: opts.cooldown,
+  maxFires: opts.maxFires,
+  effects: [
+    {
+      type: 'wave',
+      owner: 1,
+      units: [
+        { kind: UnitKind.CARAVAN, count: 1, tag: opts.train },
+        { kind: UnitKind.SOLDIER, count: 3, tag: opts.guard },
+        { kind: UnitKind.REALISTA_DRAGON, count: 1, tag: opts.guard },
+      ],
+      pos: at(from),
+      target: to,
+      radius: 3,
+      quiet: true,
+    },
+    // Laden beasts: slower than the men who guard them, and than the riders who come for them.
+    march(opts.train, to, TRAIN_PACE),
+  ],
+});
+
+/** One of San Martín's three positions between Canterac and Lima. */
+const cover = (id: string, place: Place, deadline: number, title: string, requires?: string): ObjectiveDef => ({
+  id,
+  kind: 'hold',
+  pos: at(place),
+  radius: 18,
+  time: 25,
+  minUnits: 12,
+  fighters: true,
+  deadline,
+  hidden: true,
+  ...(requires ? { requires } : {}),
+  title,
+});
 
 export const mLima1821: MissionDef = {
   id: 'm_lima_1821',
@@ -44,71 +125,72 @@ export const mLima1821: MissionDef = {
   playerName: 'Expedición Libertadora',
   enemyName: 'Realistas del Callao',
   region: 'central_coast',
-  map: { seed: 1821, type: 'coast', size: 256 },
+  map: { seed: 1821, type: 'coast', size: LIMA_1821_SIZE },
   layout: {
     labels: [
-      { text: 'Mar del Sur', x: 24 / 256, z: 130 / 256, kind: 'water' },
-      { text: 'Río Rímac', x: 120 / 256, z: 124 / 256, kind: 'water' },
-      { text: 'Lima', x: LIMA_1821_CITY.x / 256, z: LIMA_1821_CITY.z / 256, kind: 'settlement' },
-      { text: 'Callao', x: LIMA_1821_CALLAO.x / 256, z: LIMA_1821_CALLAO.z / 256, kind: 'settlement' },
-      { text: 'Lurín', x: LIMA_1821_LURIN.x / 256, z: LIMA_1821_LURIN.z / 256, kind: 'region' },
-      { text: 'Carabayllo', x: LIMA_1821_CARABAYLLO.x / 256, z: LIMA_1821_CARABAYLLO.z / 256, kind: 'region' },
+      { text: 'Mar del Sur', x: 0.04, z: 0.8, kind: 'water' },
+      { text: 'Río Rímac', x: 0.42, z: 0.37, kind: 'water' },
+      { text: 'Lima', ...norm(LIMA_1821_CITY), kind: 'settlement' },
+      { text: 'Real Felipe', ...norm(LIMA_1821_FORT), kind: 'settlement' },
+      { text: 'Bellavista', ...norm(VALLEY.bellavista), kind: 'region' },
+      { text: 'La Magdalena', ...norm(VALLEY.magdalena), kind: 'region' },
+      { text: 'Chorrillos', ...norm(VALLEY.chorrillos), kind: 'region' },
+      { text: 'Surco', ...norm(VALLEY.surco), kind: 'region' },
+      { text: 'Monterrico', ...norm(VALLEY.monterrico), kind: 'region' },
+      { text: 'Late', ...norm(VALLEY.late), kind: 'region' },
+      { text: 'Copacabana', ...norm(VALLEY.copacabana), kind: 'region' },
     ],
-    base: { x: LIMA_1821_CAMP.x / 256, z: LIMA_1821_CAMP.z / 256 },
-    opening: { x: 88 / 256, z: 66 / 256 },
-    enemyBase: { x: LIMA_1821_CALLAO.x / 256, z: LIMA_1821_CALLAO.z / 256 },
+    base: norm(VALLEY.camp),
+    opening: { x: 168 / LIMA_1821_SIZE, z: 74 / LIMA_1821_SIZE },
+    enemyBase: norm(LIMA_1821_FORT),
     discoveries: [{ heritageId: 'lima_plaza', initial: true }],
     decor: { model: 'patriotas_camp', at: 'player', dx: 7, dz: 4, yaw: 0.4, scale: 0.9 },
     terrain: {
       flats: [
-        { name: 'Llano de Lima', x: LIMA_1821_CITY.x / 256, z: LIMA_1821_CITY.z / 256, rx: 0.2, rz: 0.16 },
-        { name: 'Callao', x: LIMA_1821_CALLAO.x / 256, z: LIMA_1821_CALLAO.z / 256, rx: 0.12, rz: 0.1 },
-        { name: 'Camino de Lurín', x: LIMA_1821_LURIN.x / 256, z: LIMA_1821_LURIN.z / 256, rx: 0.12, rz: 0.1 },
+        { name: 'Llano de Lima', ...norm(LIMA_1821_CITY), rx: 0.17, rz: 0.13 },
+        { name: 'Callao', ...norm(LIMA_1821_FORT), rx: 0.1, rz: 0.1 },
+        { name: 'Bellavista', ...norm(VALLEY.bellavista), rx: 0.06, rz: 0.06 },
       ],
     },
     site: {
-      id: 'lima_site',
+      id: 'lima_1821_site',
       y: 5.6,
       heightField: LIMA1821_HEIGHTFIELD,
       phase: 'ciudad',
-      focus: { x: LIMA_1821_CITY.x / 256, z: LIMA_1821_CITY.z / 256 },
+      focus: norm(LIMA_1821_CITY),
       keepout: [
-        { x: LIMA_1821_CITY.x / 256, z: LIMA_1821_CITY.z / 256, rx: 0.1, rz: 0.11 },
-        // The siege battery and its crew's ground stay clear of trees and resource nodes.
-        { x: (LIMA_1821_SITIO.x + 3) / 256, z: LIMA_1821_SITIO.z / 256, rx: 0.045, rz: 0.08 },
+        { ...norm(LIMA_1821_CITY), rx: 0.08, rz: 0.088 },
+        { ...norm(LIMA_1821_FORT), rx: 0.075, rz: 0.075 },
+        { ...norm(LIMA_1821_SITIO), rx: 0.045, rz: 0.065 },
+        // The army forms on these grounds: no grove and no house.
+        ...[VALLEY.bellavista, VALLEY.mirones, VALLEY.pino, VALLEY.mendoza, VALLEY.legua].map((p) => ({
+          ...norm(p),
+          rx: 0.045,
+          rz: 0.045,
+        })),
       ],
-      buildKeepout: [{ x: LIMA_1821_CITY.x / 256, z: LIMA_1821_CITY.z / 256, rx: 0.1, rz: 0.11 }],
+      buildKeepout: [
+        { ...norm(LIMA_1821_CITY), rx: 0.08, rz: 0.088 },
+        { ...norm(LIMA_1821_FORT), rx: 0.08, rz: 0.08 },
+      ],
     },
     roads: [
-      {
-        from: { dx: LIMA_1821_CAMP.x, dz: LIMA_1821_CAMP.z },
-        to: { dx: LIMA_1821_CITY.x, dz: LIMA_1821_CITY.z },
-        width: 3,
-      },
-      {
-        from: { dx: LIMA_1821_CITY.x, dz: LIMA_1821_CITY.z },
-        to: { dx: LIMA_1821_CALLAO.x, dz: LIMA_1821_CALLAO.z },
-        width: 3,
-      },
-      {
-        from: { dx: LIMA_1821_CITY.x, dz: LIMA_1821_CITY.z },
-        to: { dx: LIMA_1821_LURIN.x, dz: LIMA_1821_LURIN.z },
-        width: 3,
-      },
-      {
-        from: { dx: LIMA_1821_CITY.x, dz: LIMA_1821_CITY.z },
-        to: { dx: LIMA_1821_CARABAYLLO.x, dz: LIMA_1821_CARABAYLLO.z },
-        width: 3,
-      },
+      { from: at(VALLEY.camp), to: PLAZA, width: 3 },
+      { from: PLAZA, to: at(LIMA_1821_GATE), width: 3 },
+      { from: PLAZA, to: at(VALLEY.late), width: 3 },
+      { from: at(VALLEY.late), to: at(VALLEY.sanMateo), width: 3 },
+      { from: PLAZA, to: at(LIMA_1821_CITY, 0, 48), width: 3 },
+      { from: at(LIMA_1821_CITY, 0, 48), to: at(VALLEY.surco), width: 3 },
+      { from: at(VALLEY.surco), to: at(VALLEY.lurin), width: 3 },
+      { from: at(VALLEY.surco), to: at(VALLEY.cieneguilla), width: 3 },
     ],
   },
   atmosphere: { fogDensity: 0.002, sunWarmth: 0.98, skyTint: '#d9d9cf' },
   timeOfDay: 'morning',
   startingEra: Era.REPUBLIC,
-  // 256 m / (2.4 m/s × 0.75) ≈ 2:22, the model-mission crossing band.
   unitSpeedScale: 0.75,
-  // Lean on food and stone: the capital's provisions and the battery's stone are gathered and carried.
-  startingResources: { food: 250, wood: 800, silver: 900, stone: 40 },
+  // The army lives off what it takes: each captured pack train is food.
+  startingResources: { food: 400, wood: 600, silver: 700, stone: 200 },
   start: {
     enemyOpeningUnits: false,
     units: [
@@ -116,15 +198,14 @@ export const mLima1821: MissionDef = {
       { kind: UnitKind.SOLDIER, dx: 9, dz: 0, count: 20 },
       { kind: UnitKind.MUSKETEER, dx: 11, dz: 2, count: 6 },
       { kind: UnitKind.RIFLEMAN, dx: 8, dz: 0, count: 4 },
-      { kind: UnitKind.PATRIOTA_MONTONERA, dx: 14, dz: 1, count: 8 },
+      { kind: UnitKind.PATRIOTA_MONTONERA, dx: 14, dz: 1, count: 12 },
       { kind: UnitKind.CAVALRY, dx: 14, dz: -2, count: 4 },
       { kind: UnitKind.ARTILLERY, dx: 6, dz: 8, count: 1 },
       { kind: UnitKind.RIFLEMAN, dx: 6, dz: 0, count: 1, tag: 'san_martin' },
     ],
   },
   mark: [{ tag: 'callao_realista', kind: BuildingKind.CENTER, owner: 1 }],
-  // Callao is a besieged fortress, not a town: its centre and houses stay, its pressure is the relief
-  // column from the sierra and the capitulation clock.
+  // A besieged fort: its pressure is the authored columns.
   enemy: { active: true, difficulty: 'normal', aggression: 0.7, economy: false, attacks: false },
   tutorial: true,
   modelMission: true,
@@ -144,68 +225,37 @@ export const mLima1821: MissionDef = {
       motion: 'push',
     },
     {
-      kicker: 'Lima · julio de 1821',
+      kicker: 'Lima · junio de 1821',
       title: 'El cerco',
-      text: 'Cochrane bloquea el Callao y las montoneras cortan los caminos que abastecen Lima. El virrey La Serna abandona la capital y se repliega a la sierra; las fortalezas del Callao siguen en manos realistas.',
+      text: 'Cochrane bloquea el Callao. Por tierra, Lima aún come de las recuas que llegan por Lurín, por Late y por San Mateo, y de noche sus soldados salen a buscar más. El virrey La Serna no puede sostenerla sin pan.',
       seconds: 12,
       source: 'docs/historia/campanas/lima_1821.md',
       map: {
-        // The coast from the patriot camp north of the Rímac (z 52) to the Lurín road (x 154, z 206).
-        view: { x: 24, z: 36, size: 184 },
+        view: { x: 16, z: 8, size: 304 },
         marks: [
-          { x: LIMA_1821_CITY.x + 4, z: LIMA_1821_CITY.z - 8, label: 'Lima', side: 'place' },
-          { x: LIMA_1821_LURIN.x, z: LIMA_1821_LURIN.z + 8, label: 'Lurín', side: 'place' },
-          { x: LIMA_1821_CARABAYLLO.x + 4, z: LIMA_1821_CARABAYLLO.z - 8, label: 'Carabayllo', side: 'place' },
-          { x: LIMA_1821_CALLAO.x, z: LIMA_1821_CALLAO.z - 8, label: 'Callao', side: 'enemy', delay: 0.4 },
-          { x: LIMA_1821_CAMP.x, z: LIMA_1821_CAMP.z - 8, label: 'San Martín', side: 'player', delay: 0.8 },
+          { x: LIMA_1821_CITY.x, z: LIMA_1821_CITY.z - 10, label: 'Lima', side: 'enemy' },
+          { x: LIMA_1821_FORT.x, z: LIMA_1821_FORT.z - 10, label: 'Callao', side: 'enemy', delay: 0.4 },
+          { x: VALLEY.camp.x, z: VALLEY.camp.z - 10, label: 'San Martín', side: 'player', delay: 0.8 },
         ],
         routes: [
-          {
-            side: 'player',
-            label: 'Montoneras',
-            points: [
-              { x: LIMA_1821_CAMP.x, z: LIMA_1821_CAMP.z },
-              // Around the capital by the east, across the Rímac at the ford.
-              { x: 132, z: 120 },
-              { x: LIMA_1821_LURIN.x - 6, z: LIMA_1821_LURIN.z },
-            ],
-            delay: 1.4,
-          },
-          {
-            side: 'player',
-            label: 'Expedición',
-            points: [
-              { x: LIMA_1821_CAMP.x, z: LIMA_1821_CAMP.z },
-              { x: LIMA_1821_CITY.x, z: LIMA_1821_CITY.z - 6 },
-            ],
-            delay: 3.4,
-          },
-          {
-            side: 'player',
-            label: 'Sitio',
-            dashed: true,
-            points: [
-              { x: LIMA_1821_CITY.x, z: LIMA_1821_CITY.z },
-              { x: LIMA_1821_CALLAO.x + 6, z: LIMA_1821_CALLAO.z + 4 },
-            ],
-            delay: 5.4,
-          },
-          {
-            side: 'enemy',
-            label: 'Socorro realista',
-            points: [
-              { x: CANTERAC_FROM.x, z: CANTERAC_FROM.z },
-              { x: LIMA_1821_CALLAO.x + 4, z: LIMA_1821_CALLAO.z - 4 },
-            ],
-            delay: 7.2,
-          },
-        ],
+          { from: VALLEY.lurin, label: 'Lurín', delay: 1.4 },
+          { from: VALLEY.late, label: 'Late', delay: 3 },
+          { from: VALLEY.sanMateo, label: 'San Mateo', delay: 4.6 },
+        ].map(({ from, label, delay }) => ({
+          side: 'enemy' as const,
+          label,
+          points: [
+            { x: from.x, z: from.z },
+            { x: LIMA_1821_CITY.x + 8, z: LIMA_1821_CITY.z },
+          ],
+          delay,
+        })),
       },
     },
     {
       kicker: 'Tu mando',
-      title: 'Corta el camino de Lurín',
-      text: 'San Martín no viene a arrasar Lima. Lleva las montoneras al camino de Lurín y córtalo: cuando la capital sienta el cerco, la Expedición podrá entrar y proclamar la independencia en la Plaza Mayor.',
+      title: 'Lima sin pan',
+      text: 'No vienes a asaltar Lima. Reparte las montoneras por los tres caminos, bate a las escoltas y quédate con las recuas: cada una que entra da días a la capital, cada una que tomas alimenta a tu ejército.',
       seconds: 12,
       source: 'docs/historia/campanas/lima_1821.md',
       image: 'media/lima-1821/cine-lurin.webp',
@@ -232,15 +282,12 @@ export const mLima1821: MissionDef = {
     BuildingKind.BARRACKS,
     BuildingKind.ARSENAL,
     BuildingKind.STABLE,
-    BuildingKind.FACTORY,
     BuildingKind.FORTRESS,
     BuildingKind.WALL,
     BuildingKind.GATE,
     BuildingKind.MARKET,
   ],
   allowedTechs: ['rifle_drill', 'shock_cavalry', 'siege_engines', 'patriota_sierra'],
-  // A siege battery of 1821 was earth, fascines and gabions, not masonry.
-  resourceNames: { stone: 'Tierra y fajinas' },
   buildingNames: {
     // Two «Plaza Mayor» on the map (the camp and the Callao forts) while Act II sends the player to Lima's.
     [BuildingKind.CENTER]: 'Cuartel general',
@@ -256,40 +303,62 @@ export const mLima1821: MissionDef = {
   },
   // San Martín took the title of Protector on 3 August 1821, after the proclamation.
   commanderRoles: { san_martin: 'Patriotas · Expedición Libertadora' },
+  // Pack trains are taken, not killed.
+  fates: {
+    recua: 'untouchable',
+    reses: 'untouchable',
+    forraje: 'untouchable',
+    sueltos: 'captive',
+    sueltos_puerta: 'captive',
+  },
+  // Canterac's army and San Martín's stood face to face and never fought: his columns march, strike no one and
+  // cannot be struck.
+  bystanders: [{ tag: 'canterac' }, { tag: 'salida' }, { tag: 'pasados' }, { tag: 'rendidos' }],
   objectives: [
-    // --- Act I: the roads of Lima ---
+    // --- Act I: Lima without bread ---
     {
-      id: 'a1_cortar',
+      id: 'a1_hambre',
+      kind: 'starve',
+      pos: PLAZA,
+      radius: 20,
+      time: 190,
+      siege: { carriers: [{ tag: 'recua', gives: 32 }], most: 230, seized: { food: 60 } },
+      title: 'Acto I · Deja a Lima sin víveres: toma las recuas antes de que entren',
+    },
+    { id: 'a2_san_martin', kind: 'protect', entityTag: 'san_martin', title: 'Mantén con vida a José de San Martín' },
+    {
+      id: 'a1_salida',
+      kind: 'wait',
+      time: 70,
+      hidden: true,
+      optional: true,
+      requires: 'a1_hambre',
+      title: 'La Serna se aleja',
+    },
+    // --- Act II: the keys of Lima ---
+    {
+      id: 'a2_legua',
       kind: 'hold',
-      pos: { dx: LIMA_1821_LURIN.x, dz: LIMA_1821_LURIN.z },
-      radius: 18,
-      time: 45,
-      minUnits: 3,
+      pos: at(VALLEY.legua),
+      radius: 16,
+      time: 10,
+      minUnits: 5,
       unitKind: UnitKind.PATRIOTA_MONTONERA,
-      title: 'Acto I · Corta el camino de Lurín con las montoneras',
+      hidden: true,
+      requires: 'a1_hambre',
+      title: 'Acto II · Aleja las montoneras una legua de Lima, como pide el gobernador',
     },
     {
-      id: 'a1_lima',
+      id: 'a2_trigo',
       kind: 'reach',
+      entityTag: 'trigo',
       pos: PLAZA,
       radius: 18,
+      optional: true,
       hidden: true,
-      requires: 'a1_cortar',
-      title: 'Acto I · Entra en Lima con la Expedición Libertadora',
-    },
-    // --- Act II: the proclamation ---
-    {
-      id: 'a2_viveres',
-      kind: 'deliver',
-      resource: 'food',
-      count: 400,
-      step: 50,
-      heritageId: 'lima_plaza',
-      pos: PLAZA,
-      radius: 14,
-      hidden: true,
-      requires: 'a1_lima',
-      title: 'Acto II · Lleva 400 de comida a la Plaza Mayor: la capital está desabastecida',
+      requires: 'a1_hambre',
+      title: 'Acto II · Lleva a la Plaza Mayor el trigo de Chorrillos',
+      reward: '300 de comida para el ejército',
     },
     {
       id: 'a2_plaza',
@@ -299,200 +368,676 @@ export const mLima1821: MissionDef = {
       pos: PLAZA,
       radius: 20,
       hidden: true,
-      requires: 'a2_viveres',
+      requires: 'a2_legua',
       title: 'Acto II · Proclama la independencia en la Plaza Mayor',
     },
+    // --- Act III: the rush of 14 August ---
     {
-      id: 'a2_san_martin',
-      kind: 'protect',
-      entityTag: 'san_martin',
-      // The protector is on the field from the opening; hiding him until Act II made the goal appear
-      // only after the danger had already started.
-      title: 'Mantén con vida a José de San Martín',
-    },
-    // --- Act III: the battery before the Callao ---
-    {
-      id: 'a3_piedra',
-      kind: 'deliver',
-      resource: 'stone',
-      count: 300,
-      step: 50,
-      heritageId: 'lima_bateria_callao',
-      pos: SITIO_REAR,
-      radius: 12,
+      id: 'a3_bellavista',
+      kind: 'hold',
+      pos: at(VALLEY.bellavista),
+      radius: 16,
+      time: 10,
+      minUnits: 10,
+      fighters: true,
       hidden: true,
       requires: 'a2_plaza',
-      title: 'Acto III · Lleva 300 de tierra y fajinas: son para la batería frente al Callao',
+      title: 'Acto III · Reúne la tropa en Bellavista, fuera del alcance de los cañones',
     },
     {
-      id: 'a3_bateria',
-      kind: 'hold',
-      pos: SITIO_REAR,
-      radius: 10,
-      unitKind: UnitKind.WORKER,
-      time: 35,
-      ...WORK_TURN,
-      afterPhase: 'sitio',
+      id: 'a3_presos',
+      kind: 'destroy',
+      entityTag: 'sueltos',
       hidden: true,
-      requires: 'a3_piedra',
-      title: 'Acto III · Levanta la batería de sitio: mantén obreros en las obras',
+      requires: 'a3_bellavista',
+      title: 'Acto III · Corre al Callao y toma prisioneros a los soldados que siguen fuera del fuerte',
     },
-    // --- Act IV: Canterac ---
     {
-      id: 'a4_sitio',
+      id: 'a3_volver',
+      kind: 'signal',
+      group: 'asalto',
+      hidden: true,
+      title: 'Acto III · Vuelve ya con los prisioneros',
+      call: {
+        label: 'Retirarse ya',
+        hint: 'Salvas a tu gente; la guarnición conserva hombres para salir a forrajear.',
+      },
+    },
+    {
+      id: 'a3_arriesgar',
+      kind: 'signal',
+      group: 'asalto',
+      hidden: true,
+      title: 'Acto III · Ve a por los que esperan ante la puerta',
+      call: { label: 'Arriesgar más', hint: 'Más prisioneros y menos salidas en septiembre, pero bajo los cañones.' },
+    },
+    {
+      id: 'a3_puerta',
+      kind: 'destroy',
+      entityTag: 'sueltos_puerta',
+      optional: true,
+      hidden: true,
+      title: 'Acto III · Toma prisioneros a los que esperan ante la puerta',
+      reward: 'La guarnición hará la mitad de salidas en septiembre',
+    },
+    {
+      id: 'a3_retirada',
       kind: 'hold',
-      pos: LINE_HOLD,
-      radius: 18,
+      pos: at(VALLEY.bellavista),
+      radius: 16,
+      time: 6,
+      minUnits: 8,
+      fighters: true,
+      hidden: true,
+      requires: 'a3_presos',
+      title: 'Acto III · Retírate a Bellavista',
+    },
+    // --- Act IV: «mis medidas están tomadas» ---
+    {
+      id: 'a4_contener',
+      kind: 'signal',
+      group: 'canterac',
+      hidden: true,
+      title: 'Acto IV · Contente y conserva la fuerza',
+      call: { label: 'Contenerse', hint: 'Tu gente descansa y se cura; el ganado de Canterac llegará al Callao.' },
+    },
+    {
+      id: 'a4_hostigar',
+      kind: 'signal',
+      group: 'canterac',
+      hidden: true,
+      title: 'Acto IV · Hostiga su retaguardia en Monterrico',
+      call: {
+        label: 'Hostigar',
+        hint: 'Se te unen 6 montoneros de Huarochirí para quitarle ganado; Canterac responderá con más fuerza.',
+      },
+    },
+    cover('a4_mendoza', VALLEY.mendoza, 130, 'Acto IV · Cubre Lima en la chacra de Mendoza antes que Canterac'),
+    {
+      id: 'a4_reses',
+      kind: 'destroy',
+      entityTag: 'guardia_reses',
+      optional: true,
+      hidden: true,
+      title: 'Acto IV · Bate a la escolta del ganado y quédate con él',
+      reward: 'El Callao tendrá menos víveres',
+    },
+    cover('a4_pino', VALLEY.pino, 110, 'Acto IV · Pasa al cerro del Pino: Canterac rodea por Surco', 'a4_mendoza'),
+    cover('a4_mirones', VALLEY.mirones, 120, 'Acto IV · Cierra el camino del Callao en Mirones', 'a4_pino'),
+    {
+      id: 'a4_entra',
+      kind: 'wait',
+      time: 80,
+      hidden: true,
+      requires: 'a4_mirones',
+      title: 'Acto IV · Canterac pasa hacia el Callao: no le des batalla',
+    },
+    // --- Act V: hunger in the Callao ---
+    {
+      id: 'a5_hambre',
+      kind: 'starve',
+      pos: GATE,
+      radius: 12,
+      time: 170,
+      siege: {
+        carriers: [
+          { tag: 'reses', gives: 20 },
+          { tag: 'forraje', gives: 30 },
+        ],
+        most: 260,
+        seized: { food: 60 },
+      },
+      hidden: true,
+      requires: 'a4_entra',
+      title: 'Acto V · Deja al Callao sin víveres: corta las salidas a forrajear',
+    },
+    {
+      id: 'a5_desertores',
+      kind: 'sway',
+      entityTag: 'salida',
+      unitKind: UnitKind.PATRIOTA_MONTONERA,
+      minUnits: 4,
+      count: 12,
+      sway: { every: 2.5, reach: 18, as: 'pasados' },
+      pos: at(VALLEY.sanLorenzo),
+      radius: 8,
+      optional: true,
+      hidden: true,
+      requires: 'a5_hambre',
+      title: 'Acto V · Sigue a Canterac con las montoneras y llama a sus soldados a desertar',
+      reward: 'Menos realistas en la campaña de la sierra',
+    },
+    {
+      id: 'a5_sale',
+      kind: 'wait',
       time: 150,
-      minUnits: 6,
       hidden: true,
-      requires: 'a3_bateria',
-      title: 'Acto IV · Sostén la línea de sitio: Canterac pasa cerca; aguanta hasta la capitulación',
+      requires: 'a5_hambre',
+      title: 'Acto V · Canterac se retira hacia Carabayllo',
+    },
+    {
+      id: 'a5_honores',
+      kind: 'hold',
+      pos: at(VALLEY.bellavista),
+      radius: 20,
+      time: 30,
+      minUnits: 8,
+      fighters: true,
+      hidden: true,
+      requires: 'a5_sale',
+      title: 'Acto V · Forma la tropa en Bellavista: La Mar entrega el Callao',
     },
   ],
   triggers: [
     {
       id: 't_intro',
-      condition: { type: 'time', seconds: 6 },
+      condition: { type: 'time', seconds: 5 },
+      effects: [
+        say(
+          'San Martín',
+          '—No quiero dar un paso más allá de donde vaya la opinión. Sin pan, el virrey no puede sostener Lima.',
+        ),
+      ],
+    },
+    convoy('t_recua_lurin', { type: 'time', seconds: 12 }, VALLEY.lurin, PLAZA, {
+      train: 'recua',
+      guard: 'escolta',
+      goal: 'a1_hambre',
+      cooldown: 84,
+      maxFires: 8,
+    }),
+    convoy('t_recua_late', { type: 'time', seconds: 40 }, VALLEY.sanMateo, PLAZA, {
+      train: 'recua',
+      guard: 'escolta',
+      goal: 'a1_hambre',
+      cooldown: 84,
+      maxFires: 8,
+    }),
+    convoy('t_recua_cieneguilla', { type: 'time', seconds: 68 }, VALLEY.cieneguilla, PLAZA, {
+      train: 'recua',
+      guard: 'escolta',
+      goal: 'a1_hambre',
+      cooldown: 84,
+      maxFires: 8,
+    }),
+    ...(
+      [
+        [15, VALLEY.lurin, 'Una recua sube por el camino de Lurín, al sur.'],
+        [43, VALLEY.sanMateo, 'Otra recua baja de San Mateo y entra por Late, al este.'],
+        [
+          71,
+          VALLEY.cieneguilla,
+          'También llegan por la Cieneguilla, al sureste. Son tres caminos: reparte a tu gente.',
+        ],
+      ] as const
+    ).map(([seconds, from, text], i): TriggerDef => ({
+      id: `t_aviso_${i}`,
+      condition: { type: 'time', seconds },
+      unlessAny: ['a1_hambre'],
+      effects: [{ type: 'explore', pos: at(from), radius: 24 }, say('Montonero', `—${text}`, 6)],
+    })),
+    {
+      id: 't_guarnicion_lima',
+      condition: { type: 'time', seconds: 1 },
       effects: [
         {
-          type: 'dialogue',
-          speaker: 'San Martín',
-          duration: 9,
-          text: '—No venimos a arrasar Lima. Cortemos sus abastos, ganemos la calle y que la independencia sea una decisión de sus vecinos.',
+          type: 'reinforce',
+          owner: 1,
+          units: [
+            { kind: UnitKind.SOLDIER, count: 14 },
+            { kind: UnitKind.MUSKETEER, count: 8 },
+          ],
+          pos: at(LIMA_1821_CITY, 0, 6),
+          radius: 8,
+          objective: 'position',
         },
       ],
     },
     {
-      id: 't_cortar',
-      condition: { type: 'objective', objectiveId: 'a1_cortar', state: 'completed' },
+      id: 't_acto2',
+      condition: done('a1_hambre'),
       effects: [
-        {
-          type: 'dialogue',
-          speaker: 'San Martín',
-          duration: 8,
-          text: '—El camino de Lurín está cortado. Lima siente el cerco; si La Serna la abandona, entraremos sin disparar un tiro.',
-        },
-        { type: 'objective', objectiveId: 'a1_lima', state: 'activate', announce: true },
-      ],
-    },
-    {
-      id: 't_lima',
-      condition: { type: 'objective', objectiveId: 'a1_lima', state: 'completed' },
-      effects: [
+        gone('recua'),
+        // Everything royalist in and around the city marches off with the viceroy (6 July).
+        { type: 'withdraw', owner: 1, from: PLAZA, radius: 60, pos: at(VALLEY.lurin) },
+        march('escolta', at(VALLEY.lurin)),
+        open('a1_salida'),
         {
           type: 'act',
           kicker: 'Acto II · Julio de 1821',
-          title: 'La proclamación',
+          title: 'Las llaves de Lima',
           image: 'media/lima-1821/intro-plaza.webp',
-          text: 'La Serna ha evacuado la capital y el cabildo llama a San Martín; el 15 de julio sus vecinos firman el acta de independencia. Lima está desabastecida tras el cerco: lleva víveres a la Plaza Mayor y proclama allí la independencia.',
+          speaker: 'Campaña de Lima',
+          text: 'La Serna deja Lima el 6 de julio. El gobernador, marqués de Montemira, teme el desorden y pone a prueba a San Martín: que su caballería se aleje una legua.',
         },
-        { type: 'objective', objectiveId: 'a2_viveres', state: 'activate', announce: true },
+        {
+          type: 'reinforce',
+          owner: 0,
+          units: [{ kind: UnitKind.PATRIOTA_MONTONERA, count: 6 }],
+          pos: at(VALLEY.camp, 14, 6),
+          radius: 4,
+        },
+        open('a2_legua'),
+        {
+          type: 'wave',
+          owner: 0,
+          units: [{ kind: UnitKind.CARAVAN, count: 3, tag: 'trigo' }],
+          pos: at(VALLEY.chorrillos),
+          radius: 3,
+        },
+        { type: 'explore', pos: at(VALLEY.chorrillos), radius: 26 },
+        open('a2_trigo'),
       ],
     },
     {
-      id: 't_viveres',
-      condition: { type: 'objective', objectiveId: 'a2_viveres', state: 'completed' },
+      id: 't_serna_lejos',
+      condition: done('a1_salida'),
+      effects: [{ type: 'withdraw', owner: 1, from: at(VALLEY.lurin), radius: 90, pos: PLAZA, disband: true }],
+    },
+    {
+      id: 't_trigo',
+      condition: { type: 'objective', objectiveId: 'a2_trigo', state: 'activate' },
+      effects: [
+        say(
+          'San Martín',
+          '—El navío San Martín ha encallado en Chorrillos con el trigo para Lima. Salvad lo que se pueda y traedlo con escolta.',
+        ),
+      ],
+    },
+    {
+      id: 't_trigo_asalto',
+      // The Callao's horse comes out against the wheat once it is on the road to Lima.
+      condition: { type: 'unit_near', entityTag: 'trigo', pos: at(VALLEY.chorrillos, 22, -30), radius: 20 },
       effects: [
         {
-          type: 'dialogue',
-          speaker: 'San Martín',
-          duration: 8,
-          text: '—Que el pan llegue antes que los bandos. Ahora sí: a la Plaza Mayor, que Lima oiga la proclamación.',
+          type: 'wave',
+          owner: 1,
+          units: [
+            { kind: UnitKind.REALISTA_DRAGON, count: 5 },
+            { kind: UnitKind.SOLDIER, count: 3 },
+          ],
+          pos: at(VALLEY.magdalena),
+          target: at(VALLEY.chorrillos, 22, -30),
+          radius: 4,
         },
-        { type: 'objective', objectiveId: 'a2_plaza', state: 'activate', announce: true },
+      ],
+    },
+    {
+      id: 't_trigo_perdido',
+      condition: { type: 'entity_dead', entityTag: 'trigo' },
+      effects: [close('a2_trigo', 'fail')],
+    },
+    {
+      id: 't_trigo_llega',
+      condition: done('a2_trigo'),
+      effects: [
+        gone('trigo', 0),
+        { type: 'resources', amount: { food: 300 } },
+        say('San Martín', '—Que el pan llegue antes que los bandos.', 6),
+      ],
+    },
+    {
+      id: 't_legua',
+      condition: done('a2_legua'),
+      effects: [
+        say('Montemira', '—El regimiento ha obedecido mi orden. Lima abre sus puertas: entrad sin temor.'),
+        open('a2_plaza'),
       ],
     },
     {
       id: 't_acto3',
-      condition: { type: 'objective', objectiveId: 'a2_plaza', state: 'completed' },
+      condition: done('a2_plaza'),
       effects: [
+        { type: 'rest' },
+        {
+          type: 'act',
+          kicker: 'Acto III · 14 de agosto de 1821',
+          title: 'El golpe de mano',
+          image: 'media/lima-1821/intro-callao.webp',
+          speaker: 'Campaña de Lima',
+          text: 'La independencia está proclamada desde el 28 de julio, pero La Mar resiste en el Callao. Tras diez noches de obuses, Las Heras quiere sorprender la puerta del Real Felipe a plena luz.',
+        },
+        { type: 'camera', pos: at(VALLEY.bellavista), seconds: 2.5, reveal: 40 },
+        open('a3_bellavista'),
+      ],
+    },
+    {
+      id: 't_carrera',
+      condition: done('a3_bellavista'),
+      effects: [
+        {
+          type: 'wave',
+          owner: 1,
+          units: [{ kind: UnitKind.SOLDIER, count: 7, tag: 'sueltos' }],
+          pos: at(LIMA_1821_GATE, 24, 12),
+          objective: 'position',
+          radius: 6,
+          quiet: true,
+        },
+        {
+          type: 'wave',
+          owner: 1,
+          units: [{ kind: UnitKind.SOLDIER, count: 6, tag: 'sueltos_puerta' }],
+          pos: at(LIMA_1821_GATE, 9, 2),
+          objective: 'position',
+          radius: 4,
+          quiet: true,
+        },
+        say('Las Heras', '—¡A la puerta, a la carrera! Hay soldados comprando en el pueblo: que no vuelvan al fuerte.'),
+        open('a3_presos'),
+      ],
+    },
+    {
+      id: 't_rastrillo',
+      condition: { type: 'enemy_in_area', owner: 0, pos: GATE, radius: 34 },
+      requiresAll: ['a3_bellavista'],
+      effects: [
+        say('Las Heras', '—¡Han alzado el rastrillo! La puerta está cerrada. Tomad a los que quedan fuera.', 7),
+      ],
+    },
+    // The fort's guns sweep the ground before the gate until it yields.
+    ...[at(LIMA_1821_GATE, 6, 3), at(LIMA_1821_GATE, 14, 8), at(LIMA_1821_GATE, 13, -7)].map((pos, i): TriggerDef => ({
+      id: `t_canones_${i}`,
+      condition: { type: 'enemy_in_area', owner: 0, pos, radius: 8 },
+      unlessAny: ['a5_sale'],
+      repeat: true,
+      cooldown: 5 + i,
+      effects: [{ type: 'strike', owner: 0, pos, radius: 8, damage: 14 }],
+    })),
+    {
+      id: 't_presos',
+      condition: done('a3_presos'),
+      effects: [
+        gone('sueltos'),
+        say('Las Heras', '—Ya son nuestros. Quedan más al pie de la puerta, bajo los cañones. ¿Volvemos o seguimos?'),
+        open('a3_volver'),
+        open('a3_arriesgar'),
+      ],
+    },
+    { id: 't_volver', condition: done('a3_volver'), effects: [gone('sueltos_puerta'), open('a3_retirada')] },
+    { id: 't_arriesgar', condition: done('a3_arriesgar'), effects: [open('a3_puerta'), open('a3_retirada')] },
+    { id: 't_puerta', condition: done('a3_puerta'), effects: [gone('sueltos_puerta')] },
+    {
+      id: 't_acto4',
+      condition: done('a3_retirada'),
+      effects: [
+        close('a3_puerta', 'fail'),
+        gone('sueltos_puerta'),
         { type: 'site_phase', phase: 'sitio_obras' },
         {
           type: 'act',
-          // The land siege began on 13 July, before the proclamation, and ended on 19 September.
-          kicker: 'Acto III · Julio–septiembre de 1821',
-          title: 'El primer sitio del Callao',
+          kicker: 'Acto IV · 5 de septiembre de 1821',
+          title: '«Mis medidas están tomadas»',
           image: 'media/lima-1821/intro-sitio.webp',
-          text: 'La independencia está proclamada, pero las fortalezas del Callao siguen en manos realistas y La Mar no se rinde. Lleva tierra y fajinas a las obras frente a las fortalezas y levanta la batería de sitio.',
+          pause: true,
+          text: 'Canterac baja de Jauja con más de tres mil hombres y se reúne en la Cieneguilla. Cochrane y Las Heras piden atacarlo; San Martín se niega: el Callao no puede dar de comer a otro ejército. Para unos fue prudencia, para otros una ocasión perdida.',
         },
-        { type: 'camera', pos: { dx: LIMA_1821_SITIO.x, dz: LIMA_1821_SITIO.z }, seconds: 2.5 },
-        { type: 'objective', objectiveId: 'a3_piedra', state: 'activate', announce: true },
+        { type: 'camera', pos: at(VALLEY.mendoza), seconds: 2.5, reveal: 46 },
+        {
+          type: 'wave',
+          owner: 1,
+          units: [
+            { kind: UnitKind.SOLDIER, count: 26, tag: 'canterac' },
+            { kind: UnitKind.REALISTA_DRAGON, count: 9, tag: 'canterac' },
+          ],
+          formation: 'column',
+          pos: at(VALLEY.cieneguilla),
+          target: at(VALLEY.monterrico),
+          radius: 8,
+        },
+        march('canterac', at(VALLEY.monterrico), CANTERAC_PACE),
+        {
+          type: 'wave',
+          owner: 1,
+          units: [
+            { kind: UnitKind.CARAVAN, count: 4, tag: 'reses' },
+            { kind: UnitKind.REALISTA_DRAGON, count: 4, tag: 'guardia_reses' },
+            { kind: UnitKind.SOLDIER, count: 5, tag: 'guardia_reses' },
+          ],
+          pos: at(VALLEY.cieneguilla, 4, 0),
+          target: at(VALLEY.monterrico, 6, 20),
+          radius: 5,
+          quiet: true,
+        },
+        open('a4_contener'),
+        open('a4_hostigar'),
+        open('a4_mendoza'),
       ],
     },
+    { id: 't_contener', condition: done('a4_contener'), effects: [{ type: 'rest' }] },
     {
-      id: 't_bateria',
-      condition: { type: 'objective', objectiveId: 'a3_piedra', state: 'completed' },
+      id: 't_hostigar',
+      condition: done('a4_hostigar'),
       effects: [
         {
-          type: 'dialogue',
-          speaker: 'San Martín',
-          duration: 8,
-          text: '—Las fajinas están en las obras. Que los obreros levanten la batería; la infantería, delante, por si La Mar sale.',
+          type: 'reinforce',
+          owner: 0,
+          units: [{ kind: UnitKind.PATRIOTA_MONTONERA, count: 6 }],
+          pos: at(VALLEY.late, 0, 14),
+          radius: 4,
         },
-        { type: 'objective', objectiveId: 'a3_bateria', state: 'activate', announce: true },
+        open('a4_reses'),
+        {
+          type: 'wave',
+          owner: 1,
+          units: [
+            { kind: UnitKind.SOLDIER, count: 6 },
+            { kind: UnitKind.REALISTA_DRAGON, count: 3 },
+          ],
+          pos: at(VALLEY.monterrico),
+          target: at(VALLEY.mendoza),
+          radius: 5,
+        },
       ],
     },
     {
-      id: 't_salida',
-      // La Mar's garrison sallies against the works while they go up.
-      condition: { type: 'objective', objectiveId: 'a3_bateria', state: 'activate' },
+      id: 't_tiroteo',
+      condition: { type: 'enemy_in_area', owner: 0, pos: at(VALLEY.mendoza), radius: 16 },
+      requiresAll: ['a3_retirada'],
+      unlessAny: ['a4_mendoza'],
       effects: [
         {
           type: 'wave',
           owner: 1,
           units: [
-            { kind: UnitKind.SOLDIER, count: 8 },
+            { kind: UnitKind.SOLDIER, count: 6 },
             { kind: UnitKind.MUSKETEER, count: 4 },
           ],
           formation: 'line',
-          tactic: { kind: 'volley', seconds: 12, standoff: 14 },
-          pos: CALLAO,
-          radius: 8,
-          target: SITIO_REAR,
+          tactic: { kind: 'volley', seconds: 10, standoff: 14 },
+          pos: at(VALLEY.monterrico),
+          target: at(VALLEY.mendoza),
+          radius: 6,
         },
       ],
     },
     {
-      id: 't_acto4',
-      condition: { type: 'objective', objectiveId: 'a3_bateria', state: 'completed' },
+      id: 't_surco',
+      condition: done('a4_mendoza'),
       effects: [
+        march('canterac', at(VALLEY.surco), CANTERAC_PACE),
+        march('reses', at(VALLEY.surco, 10, 6), CANTERAC_PACE),
+        march('guardia_reses', at(VALLEY.surco, 10, 6), CANTERAC_PACE),
+        say('San Martín', '—Canterac no ataca: rodea por Surco. Moveos con él, siempre entre su ejército y Lima.'),
+        open('a4_pino'),
+      ],
+    },
+    {
+      id: 't_magdalena',
+      condition: done('a4_pino'),
+      effects: [
+        march('canterac', at(VALLEY.magdalena, 0, 6), CANTERAC_PACE),
+        march('reses', at(VALLEY.magdalena, 6, 12), CANTERAC_PACE),
+        march('guardia_reses', at(VALLEY.magdalena, 6, 12), CANTERAC_PACE),
+        {
+          type: 'wave',
+          owner: 1,
+          units: [{ kind: UnitKind.REALISTA_DRAGON, count: 5, tag: 'amago' }],
+          pos: at(VALLEY.surco),
+          target: at(VALLEY.pino),
+          radius: 4,
+          quiet: true,
+        },
+        say(
+          'Las Heras',
+          '—Su caballería amaga sobre Cocharcas, pero la infantería va por la Magdalena hacia el Callao.',
+        ),
+        open('a4_mirones'),
+      ],
+    },
+    {
+      id: 't_entra',
+      condition: done('a4_mirones'),
+      effects: [
+        march('canterac', GATE, 2.2),
+        march('reses', GATE, 2.2),
+        march('guardia_reses', GATE, 2.2),
+        say('Cochrane', '—¡Os ruego que los ataquéis! No volveréis a tenerlos así.', 6),
+        say('San Martín', '—Mis medidas están tomadas.', 6),
+        open('a4_entra'),
+      ],
+    },
+    {
+      id: 't_en_la_puerta',
+      condition: { type: 'unit_near', entityTag: 'canterac', pos: GATE, radius: 12 },
+      requiresAll: ['a4_mirones'],
+      repeat: true,
+      cooldown: 1,
+      effects: [
+        { type: 'withdraw', owner: 1, entityTag: 'canterac', from: GATE, radius: 16, pos: GATE, disband: true },
+      ],
+    },
+    {
+      id: 't_acto5',
+      condition: done('a4_entra'),
+      effects: [
+        gone('canterac'),
+        gone('amago'),
         { type: 'site_phase', phase: 'sitio' },
         {
           type: 'act',
-          kicker: 'Acto IV · Septiembre de 1821',
-          title: 'Canterac',
-          image: 'media/lima-1821/intro-callao.webp',
-          text: 'Canterac baja de la sierra con la columna de socorro y busca paso hacia el Callao. San Martín no le da batalla campal: sostén la línea de sitio, sin perseguirlo, hasta que La Mar capitule.',
+          kicker: 'Acto V · 11 de septiembre de 1821',
+          title: 'Hambre en el Callao',
+          speaker: 'Campaña de Lima',
+          text: 'Canterac ha entrado en el Callao con salvas, pero ahora hay que alimentar a dos ejércitos. La línea patriota va del Rímac a la Magdalena, con una batería en el camino real.',
         },
-        { type: 'objective', objectiveId: 'a4_sitio', state: 'activate', announce: true },
+        open('a5_hambre'),
+      ],
+    },
+    convoy(
+      't_forraje_sur',
+      { type: 'objective', objectiveId: 'a5_hambre', state: 'activate' },
+      VALLEY.magdalena,
+      GATE,
+      {
+        train: 'forraje',
+        guard: 'forrajeros',
+        goal: 'a5_hambre',
+        cooldown: 50,
+        maxFires: 8,
+      },
+    ),
+    // The prisoners taken before the gate in August are men who do not go out for food now.
+    convoy(
+      't_forraje_norte',
+      { type: 'objective', objectiveId: 'a5_hambre', state: 'activate' },
+      VALLEY.oquendo,
+      GATE,
+      {
+        train: 'forraje',
+        guard: 'forrajeros',
+        goal: 'a5_hambre',
+        unless: 'a3_puerta',
+        cooldown: 60,
+        maxFires: 8,
+      },
+    ),
+    {
+      id: 't_salida',
+      condition: done('a5_hambre'),
+      effects: [
+        gone('forraje'),
+        march('forrajeros', GATE),
         {
           type: 'wave',
           owner: 1,
           units: [
-            { kind: UnitKind.SOLDIER, count: 14 },
-            { kind: UnitKind.REALISTA_DRAGON, count: 6 },
-            { kind: UnitKind.RIFLEMAN, count: 4 },
+            { kind: UnitKind.SOLDIER, count: 24, tag: 'salida' },
+            { kind: UnitKind.REALISTA_DRAGON, count: 8, tag: 'salida' },
           ],
-          formation: 'line',
-          tactic: { kind: 'volley', seconds: 15, standoff: 14 },
-          pos: { dx: CANTERAC_FROM.x, dz: CANTERAC_FROM.z },
-          radius: 12,
-          // The column forms against the siege line that bars its road to the fortresses.
-          target: LINE_HOLD,
+          spawn: GATE,
+          pos: at(VALLEY.bocanegra),
+          target: at(VALLEY.bocanegra),
+          radius: 8,
+          quiet: true,
         },
+        march('salida', at(VALLEY.bocanegra), CANTERAC_PACE),
+        {
+          type: 'reinforce',
+          owner: 0,
+          units: [{ kind: UnitKind.PATRIOTA_MONTONERA, count: 6 }],
+          pos: at(VALLEY.sanLorenzo),
+          radius: 5,
+        },
+        say(
+          'San Martín',
+          '—Canterac se va como vino, sin víveres. Que las montoneras ocupen las alturas y llamen a los suyos a dejarlo.',
+        ),
+        open('a5_desertores'),
+        open('a5_sale'),
+      ],
+    },
+    ...(
+      [
+        ['bocanegra', 'oquendo'],
+        ['oquendo', 'copacabana'],
+        ['copacabana', 'carabayllo'],
+      ] as const
+    ).map(([from, to]): TriggerDef => ({
+      id: `t_salida_${to}`,
+      condition: { type: 'unit_near', entityTag: 'salida', pos: at(VALLEY[from]), radius: 10 },
+      effects: [march('salida', at(VALLEY[to]), CANTERAC_PACE)],
+    })),
+    {
+      id: 't_capitula',
+      condition: done('a5_sale'),
+      effects: [
+        close('a5_desertores', 'fail'),
+        gone('salida'),
+        { type: 'truce' },
+        say(
+          'Campaña de Lima',
+          'La Mar tiene víveres para tres días. El 19 de septiembre capitula; el 21 la guarnición saldrá con honores entre las tropas que la cercaban.',
+        ),
+        {
+          type: 'wave',
+          owner: 1,
+          units: [
+            { kind: UnitKind.SOLDIER, count: 12, tag: 'rendidos' },
+            { kind: UnitKind.MUSKETEER, count: 4, tag: 'rendidos' },
+          ],
+          formation: 'column',
+          pos: GATE,
+          target: at(VALLEY.mirones),
+          radius: 5,
+          quiet: true,
+        },
+        open('a5_honores'),
       ],
     },
     {
+      id: 't_honores',
+      condition: { type: 'objective', objectiveId: 'a5_honores', state: 'activate' },
+      effects: [march('rendidos', at(VALLEY.mirones), 1.4)],
+    },
+    {
       id: 't_final',
-      condition: { type: 'objective', objectiveId: 'a4_sitio', state: 'completed' },
+      condition: done('a5_honores'),
       effects: [
-        {
-          type: 'dialogue',
-          speaker: 'San Martín',
-          duration: 9,
-          text: '—Canterac se ha vuelto a la sierra y La Mar ha capitulado. El Callao es nuestro; la sierra todavía no, y allí habrá que ganar la independencia.',
-        },
+        say(
+          'San Martín',
+          '—El Callao es nuestro sin haberlo asaltado. La sierra todavía no: allí habrá que ganar la independencia.',
+        ),
       ],
     },
   ],

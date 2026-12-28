@@ -484,8 +484,8 @@ export class WorldViewDecor {
         applyFowToObject(colonial.group, this.game.fowUniforms);
         this.game.colonialSite = colonial;
       }
-      if (def.id === 'lima_site' && (this.game.mission?.def.id ?? this.game.settings.missionId) === 'm_lima_1821') {
-        // El cerco de Lima: the siege battery before the Callao going up (Cusco kit works), then the gun
+      if (def.id === 'lima_1821_site') {
+        // El cerco de Lima: the Real Felipe, and the battery on the royal road going up (Cusco kit works), then the gun
         // platform (Republican kit) between two earthworks (Independence kit), by phase.
         const plan = def.phases ?? COLONIAL_PHASE_PLAN;
         spawnKitCity('cusco_city', 'cusco', LIMA_1821_CUSCO_WORKS_LAYOUT, plan, (city) => {

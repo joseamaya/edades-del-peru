@@ -458,13 +458,14 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
   },
   m_lima_1821: {
     briefing:
-      'Lima, 1821. La Expedición Libertadora desembarca en la costa, las montoneras cortan los abastos y Cochrane ' +
-      'bloquea el Callao. La Serna evacua la capital y San Martín proclama la independencia el 28 de julio.',
+      'Lima, 1821. Cochrane bloquea el Callao y las montoneras cortan los caminos. Sin asaltar la capital, San Martín ' +
+      'la rinde por hambre, proclama la independencia y cierra el paso a Canterac hasta que el Callao capitula.',
     context:
       'La independencia del Perú no se decidió en una sola batalla. Entre 1820 y 1821, la Expedición Libertadora de ' +
       'San Martín combinó desembarcos, montoneras, bloqueo naval y presión política. El virrey La Serna abandonó Lima ' +
       'en julio de 1821 y San Martín proclamó la independencia el 28 de julio. El primer sitio del Callao se extendió ' +
-      'hasta septiembre, cuando la guarnición de José de La Mar capituló. La guerra continuó en la sierra hasta Junín ' +
+      'hasta septiembre: Canterac bajó de la sierra, entró en las fortalezas sin que San Martín le diera batalla y salió ' +
+      'seis días después, sin víveres y con cientos de desertores; José de La Mar capituló el 19. La guerra continuó en la sierra hasta Junín ' +
       'y Ayacucho, en 1824.',
     didYouKnow:
       'La independencia proclamada en Lima no puso fin a la guerra: la sierra siguió en manos realistas hasta 1824, y ' +
@@ -472,8 +473,12 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
     epilogue:
       'Lima proclama la independencia y el Callao capitula en septiembre de 1821. La capital cambia de bando, pero la ' +
       'guerra continúa en la sierra. Los historiadores discuten si fue una independencia «concedida» o ' +
-      '«conseguida» (Bonilla y Spalding, 1972, y las respuestas posteriores); el juego no zanja ese debate.',
+      '«conseguida» (Bonilla y Spalding, 1972, y las respuestas posteriores), y ya entonces se discutió si San Martín ' +
+      'debió atacar a Canterac: Cochrane y Las Heras lo pidieron. El juego no zanja ninguno de los dos debates.',
     sources: [
+      { text: 'García Camba, Memorias para la historia de las armas españolas en el Perú (1846), t. I' },
+      { text: 'Hall, Extracts from a Journal (1824)' },
+      { text: 'Stevenson, Historical and Descriptive Narrative (1825), t. III' },
       { text: 'Primer sitio del Callao (Wikipedia)', url: 'https://es.wikipedia.org/wiki/Primer_sitio_del_Callao' },
       { text: 'Independencia del Perú (Wikipedia)', url: 'https://es.wikipedia.org/wiki/Independencia_del_Per%C3%BA' },
       { text: 'Basadre, Historia de la República del Perú' },

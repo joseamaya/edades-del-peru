@@ -1,3 +1,4 @@
+import { LIMA_1821_CITY } from './lima1821Valley';
 import type { SiteBlocker } from './sites';
 
 /**
@@ -58,6 +59,17 @@ export const LIMA_COLONIAL: ColonialLayout = {
   reserved: [{ x: 90, z: 168.5, w: 16, d: 9 }],
 };
 
+/** The same city on El cerco de Lima's own map. */
+const shiftLima = <T extends { x: number; z: number }>(points: readonly T[]): T[] =>
+  points.map((p) => ({ ...p, x: p.x + LIMA_1821_CITY.x - 90, z: p.z + LIMA_1821_CITY.z - 150 }));
+export const LIMA_1821_COLONIAL: ColonialLayout = {
+  center: LIMA_1821_CITY,
+  traza: [],
+  houses: shiftLima(LIMA_COLONIAL.houses),
+  stalls: shiftLima(LIMA_COLONIAL.stalls),
+  well: shiftLima([LIMA_COLONIAL.well])[0]!,
+};
+
 export const CUSCO_COLONIAL: ColonialLayout = {
   center: { x: 72, z: 58 },
   traza: [],
@@ -81,6 +93,7 @@ export const CUSCO_COLONIAL: ColonialLayout = {
 
 export const COLONIAL_LAYOUTS = {
   lima_site: LIMA_COLONIAL,
+  lima_1821_site: LIMA_1821_COLONIAL,
   cusco_junta_site: CUSCO_COLONIAL,
 } as const;
 

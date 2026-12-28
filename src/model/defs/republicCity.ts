@@ -100,8 +100,8 @@ export function realFelipeSideAngle(k: number): number {
   return -Math.PI / 2 + ((k + 0.5) * 2 * Math.PI) / REAL_FELIPE_SIDES;
 }
 
-export const REAL_FELIPE_CITY_LAYOUT: readonly ArchPlacement[] = (() => {
-  const a = REAL_FELIPE_CITY_ANCHOR;
+/** The trace at any anchor; `shut` raises the drawbridges, so no gate is left in the walls. */
+export function realFelipeLayoutAt(a: { x: number; z: number }, shut = false): readonly ArchPlacement[] {
   const inradius = REAL_FELIPE_VERTEX_RADIUS * Math.cos(Math.PI / REAL_FELIPE_SIDES);
   const out: ArchPlacement[] = [
     // The 30 x 24 m courtyard scaled to 18 x 18 so its corners stay inside the pentagon.
@@ -123,23 +123,24 @@ export const REAL_FELIPE_CITY_LAYOUT: readonly ArchPlacement[] = (() => {
     const tx = -Math.sin(phi);
     const tz = Math.cos(phi);
     const rotY = -phi - Math.PI / 2;
-    const pieces: Array<[number, number]> = REAL_FELIPE_GATED_SIDES.has(k)
-      ? (() => {
-          const len = (REAL_FELIPE_CURTAIN - REAL_FELIPE_GATE) / 2;
-          const off = REAL_FELIPE_GATE / 2 + len / 2;
-          return [
-            [-off, len],
-            [off, len],
-          ];
-        })()
-      : (() => {
-          const len = REAL_FELIPE_CURTAIN / 3;
-          return [
-            [-len, len],
-            [0, len],
-            [len, len],
-          ];
-        })();
+    const pieces: Array<[number, number]> =
+      !shut && REAL_FELIPE_GATED_SIDES.has(k)
+        ? (() => {
+            const len = (REAL_FELIPE_CURTAIN - REAL_FELIPE_GATE) / 2;
+            const off = REAL_FELIPE_GATE / 2 + len / 2;
+            return [
+              [-off, len],
+              [off, len],
+            ];
+          })()
+        : (() => {
+            const len = REAL_FELIPE_CURTAIN / 3;
+            return [
+              [-len, len],
+              [0, len],
+              [len, len],
+            ];
+          })();
     for (const [offset, len] of pieces) {
       out.push({
         asset: 'curtain',
@@ -152,7 +153,9 @@ export const REAL_FELIPE_CITY_LAYOUT: readonly ArchPlacement[] = (() => {
   out.push({ asset: 'magazine', ...at(a, -5, -5), rotY: 0, scale: ONE });
   out.push({ asset: 'well', ...at(a, 6, 6), rotY: 0, scale: ONE });
   return out;
-})();
+}
+
+export const REAL_FELIPE_CITY_LAYOUT: readonly ArchPlacement[] = realFelipeLayoutAt(REAL_FELIPE_CITY_ANCHOR);
 
 const TARAPACA_PACHICA_HOUSES: ReadonlyArray<readonly [number, number, number, number, number]> = [
   [-6, -5, 5, 4, 0.05],

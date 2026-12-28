@@ -744,13 +744,13 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
   },
   lima_bateria_callao: {
     id: 'lima_bateria_callao',
-    name: 'Batería del sitio del Callao',
+    name: 'Batería del camino real',
     sector: 'Independencia',
-    role: 'Las obras de la Expedición Libertadora frente a las fortalezas',
+    role: 'La línea patriota entre Lima y el Callao',
     summary:
-      'Del 13 de julio al 19 de septiembre de 1821 el ejército de San Martín sitió por tierra las fortalezas del Callao mientras Cochrane las bloqueaba por mar. En septiembre Canterac bajó de la sierra, pasó entre las líneas patriotas sin que San Martín le diera batalla, entró en la plaza y se retiró; La Mar capituló poco después. El sitio está documentado; el lugar y el trazado de esta batería son una reconstrucción inferida.',
-    confidence: 'sitio y paso de Canterac documentados; la batería es inferida',
-    citation: 'Paz Soldán 1868, Historia del Perú independiente; Anna 1979; Dossier del cerco de Lima',
+      'El 11 de septiembre de 1821, con Canterac dentro del Callao, los patriotas formaron desde el Rímac hasta la Magdalena y pusieron una batería en el camino real de Lima. Desde esa línea impidieron que los realistas sacaran comida del valle. Canterac se fue el 16 y La Mar capituló el 19. La línea está documentada; el lugar exacto y el trazado de la batería son una reconstrucción.',
+    confidence: 'línea y batería documentadas; lugar y trazado, inferidos',
+    citation: 'García Camba 1846, Memorias; Dossier del cerco de Lima',
     sources: ['docs/historia/campanas/lima_1821.md'],
   },
   rancas_viveres: {

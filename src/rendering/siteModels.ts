@@ -44,6 +44,7 @@ const SITE_MODEL_URLS: Partial<Record<AuthoredSiteId, { lod0: string; lod1: stri
   cusco_junta_site: { lod0: colonialLod0Url, lod1: colonialLod1Url },
   // Lima (1535) reuses the colonial plaza/church on its own coast transect.
   lima_site: { lod0: colonialLod0Url, lod1: colonialLod1Url },
+  lima_1821_site: { lod0: colonialLod0Url, lod1: colonialLod1Url },
   miraflores_site: { lod0: colonialLod0Url, lod1: colonialLod1Url },
   // Vilcabamba sets `hideModel` and draws its own low refuge; the Chanca GLB stays as a fallback.
   vilcabamba_site: { lod0: chancaLod0Url, lod1: chancaLod1Url },

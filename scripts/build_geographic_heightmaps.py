@@ -21,6 +21,7 @@ from __future__ import annotations
 import base64
 import math
 import subprocess
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
@@ -244,21 +245,38 @@ def paint_pampa(h: Height, x: float, z: float) -> tuple[float, float, float, flo
     return normalize((grass, dirt, sand, rock))
 
 
+# El cerco de Lima on its own 320 m valley (src/model/defs/lima1821Valley.ts holds the same places).
+LIMA_1821_SITE = (176.0, 150.0)
+LIMA_1821_FORT = (50.0, 174.0)
+# Where the Rimac can be crossed: Bocanegra, the bridge of Lima and the road to Late.
+LIMA_1821_FORDS = (74.0, 176.0, 272.0)
+# Low hills: (x, z, radius, rise): San Lorenzo, El Pino and the heights of Monterrico.
+LIMA_1821_HILLS = ((118.0, 72.0, 20.0, 3.6), (228.0, 236.0, 14.0, 1.6), (282.0, 214.0, 20.0, 3.4))
+
+
+def lima1821_coast(z: float) -> float:
+    """Shoreline: straight past the Callao, then bending south-east to Chorrillos."""
+    return 24.0 + 92.0 * smooth(196.0, 316.0, z)
+
+
 def lima1821(x: float, z: float) -> float:
+    shore = lima1821_coast(z)
     h = 4.8 + 0.3 * noise(x, z, 0.2)
-    coast = smooth(26.0, 46.0, x)
-    h = 0.7 + (h - 0.7) * coast
-    sea = 1.0 - smooth(20.0, 30.0, x)
+    h = 0.7 + (h - 0.7) * smooth(shore - 2.0, shore + 14.0, x)
+    sea = 1.0 - smooth(shore - 8.0, shore + 2.0, x)
     h = h * (1.0 - sea) + 0.4 * sea
-
-    enemy = 1.0 - smooth(0.3, 1.0, math.hypot((x - 52) / 34, (z - 120) / 30))
-    h = h * (1.0 - enemy) + 6.6 * enemy
-
-    h += smooth(206.0, 244.0, x) * (9.0 + 2.2 * math.sin(z * 0.1 + 0.7))
-    h += smooth(34.0, 0.0, z) * (7.0 + 1.8 * math.sin(x * 0.11))
-    h += smooth(238.0, 256.0, z) * (5.0 + 1.4 * math.sin(x * 0.1 + 0.4))
-    h = carve_river(h, x, z, 120.0)
-    return site_pad(max(0.3, h), x, z, LIMA_SITE, LIMA_Y)
+    for hx, hz, radius, rise in LIMA_1821_HILLS:
+        h += rise * (1.0 - smooth(0.0, 1.0, math.hypot(x - hx, z - hz) / radius))
+    # The Andes close the east, open at the Rimac and at the Lurin valley (the Cieneguilla).
+    gap = max(1.0 - smooth(12.0, 30.0, abs(z - 128.0)), 1.0 - smooth(12.0, 30.0, abs(z - 252.0)))
+    h += smooth(286.0, 320.0, x) * (11.0 + 2.2 * math.sin(z * 0.1 + 0.7)) * (1.0 - gap)
+    h += smooth(18.0, 0.0, z) * (4.0 + math.sin(x * 0.11)) * smooth(150.0, 190.0, x)
+    fort = 1.0 - smooth(25.0, 36.0, math.hypot(x - LIMA_1821_FORT[0], z - LIMA_1821_FORT[1]))
+    h = h * (1.0 - fort) + 4.0 * fort
+    mask = (1.0 - smooth(2.5, 6.5, abs(z - rimac_z(x)))) * smooth(26.0, 38.0, x)
+    bar = max(1.0 - smooth(9.0, 16.0, abs(x - ford)) for ford in LIMA_1821_FORDS)
+    h = h * (1.0 - mask) + min(h, 1.0 + 2.5 * bar) * mask
+    return site_pad(max(0.3, h), x, z, LIMA_1821_SITE, LIMA_Y)
 
 
 def miraflores(x: float, z: float) -> float:
@@ -421,12 +439,14 @@ FIELDS = (
     # Quipaipan's base (`quipaipan`, `paint_pampa`) is finished by scripts/build_quipaipan_heightmap.py.
     Field(
         'lima1821',
-        129,
+        161,
         lima1821,
-        lambda h, x, z: paint_coastal_city(h, x, z, LIMA_SITE),
-        'limaHeightmap',
-        ('LIMA_RIVER_HALF_WIDTH', 'LIMA_RIVER_PATH'),
-        river='LIMA',
+        lambda h, x, z: paint_coastal_city(h, x, z, LIMA_1821_SITE),
+        'heightmapCodec',
+        (),
+        world=320.0,
+        inline_river=tuple((float(x), round(rimac_z(x), 1)) for x in range(28, 321, 4)),
+        inline_half_width=4.5,
     ),
     Field(
         'miraflores',
@@ -608,6 +628,8 @@ def write(field: Field) -> None:
 
 
 if __name__ == '__main__':
+    # Names on the command line build only those fields.
+    FIELDS = tuple(f for f in FIELDS if len(sys.argv) < 2 or f.name in sys.argv[1:])
     for item in FIELDS:
         write(item)
     # The generated TS must satisfy `yarn format:check` on its own, like the game's other generators.

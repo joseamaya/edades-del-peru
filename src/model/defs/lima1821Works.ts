@@ -1,28 +1,27 @@
 import { layoutBlockers, type ArchFootprint, type ArchPlacement } from './architectureKit';
-import { REPUBLIC_KIT_FOOTPRINTS } from './republicCity';
+import { REPUBLIC_KIT_FOOTPRINTS, realFelipeLayoutAt } from './republicCity';
 import { INDEPENDENCE_KIT_FOOTPRINTS } from './independenceCity';
+import { LIMA_1821_FORT } from './lima1821Valley';
 
 /**
- * El cerco de Lima (`m_lima_1821`): the colonial city of `lima_site` plus the patriot siege works before the
- * Callao, following the mission's acts. `lima_site` is shared with the founding of Lima (`m_lima`), whose
- * plan ends at `ciudad`; this mission opens at `ciudad` and goes on:
- * - `sitio_obras`: east of the Callao, the Expedition digs a siege battery facing the fortresses (Act III).
- * - `sitio`: the battery stands, an earthwork either side of the gun platform, facing west.
+ * El cerco de Lima (`m_lima_1821`): the Callao's fort and town, and the battery the Expedition raised on the
+ * royal road, following the mission's acts:
+ * - `sitio_obras`: soldiers dig the battery between Lima and the Callao (Act IV).
+ * - `sitio`: it stands, an earthwork either side of the gun platform, facing west (Act V).
  *
- * The land siege of the Callao (13 July–19 September 1821) and Canterac's passage between the patriot lines
- * to reach the fortresses are documented (`docs/historia/campanas/lima_1821.md`); the place and plan of this
- * battery are inferred. Positions are world metres on the 256 m map; the Cusco kit draws the works going up,
- * the Republican kit the gun platform and the Independence kit the earthworks.
+ * The patriot line of 11 September 1821, from the Rímac to the Magdalena with a battery on the royal road, is
+ * documented (García Camba 1846); the exact place and plan are inferred. The fort is the shared kit's regular
+ * pentagon, not a survey. World metres on the mission's 320 m map (`lima1821Valley.ts`).
  */
-export const LIMA_1821_PHASES = ['traza', 'obras', 'ciudad', 'sitio_obras', 'sitio'] as const;
+export const LIMA_1821_PHASES = ['ciudad', 'sitio_obras', 'sitio'] as const;
 
 const ONE: [number, number, number] = [1, 1, 1];
 /** Yaw that turns a kit piece's front (+Z) west (-X), towards the Callao fortresses. */
 const FACE_WEST = -Math.PI / 2;
 
-/** The siege battery east of the Callao, on the north bank of the Rímac. */
-export const LIMA_1821_SITIO = { x: 68, z: 100 } as const;
-/** Behind the battery: where the stone is delivered and the crew works. */
+/** The battery on the royal road from Lima to the Callao. */
+export const LIMA_1821_SITIO = { x: 104, z: 160 } as const;
+/** Behind the battery, where its crew works. */
 export const LIMA_1821_SITIO_REAR = { x: LIMA_1821_SITIO.x + 7, z: LIMA_1821_SITIO.z } as const;
 const along = (offset: number) => ({ x: LIMA_1821_SITIO.x, z: LIMA_1821_SITIO.z + offset });
 const FLANKS = [along(-11.5), along(11.5)] as const;
@@ -37,8 +36,12 @@ export const LIMA_1821_CUSCO_WORKS_LAYOUT: readonly ArchPlacement[] = [along(0),
   until: 'sitio',
 }));
 
-/** The finished gun platform (Republican kit). */
+/** The Real Felipe, the houses of the Callao outside its gate, and the finished gun platform (Republican kit). */
 export const LIMA_1821_REPUBLIC_WORKS_LAYOUT: readonly ArchPlacement[] = [
+  ...realFelipeLayoutAt(LIMA_1821_FORT, true),
+  { asset: 'adobe_row', x: 78, z: 156, rotY: Math.PI / 2, scale: ONE },
+  { asset: 'adobe_row', x: 70, z: 204, rotY: 0, scale: ONE },
+  { asset: 'adobe_house', x: 88, z: 150, rotY: -Math.PI / 2, scale: ONE },
   { asset: 'battery', ...along(0), rotY: FACE_WEST, scale: ONE, lift: 0.08, since: 'sitio' },
 ];
 
@@ -74,8 +77,8 @@ const behind = (offset: number, back: number) => {
 export const LIMA_1821_CREWS = {
   diggers: {
     route: [
-      { x: 96, z: 84 },
-      { x: 86, z: 94 },
+      { x: 128, z: 172 },
+      { x: 118, z: 166 },
       { x: LIMA_1821_SITIO_REAR.x, z: LIMA_1821_SITIO_REAR.z },
     ],
     stations: [behind(14, 1.8), behind(6, 1.8), behind(-6, 1.8), behind(-14, 1.8)],
