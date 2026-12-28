@@ -25,8 +25,8 @@ Four acts on the model pattern: each one is a chain of hidden goals revealed by 
 | --- | --- | --- | --- |
 | I · Conchopata | The productive settlement | Condition three andenes, open the canal, raise a depot, three dwellings and the potters' workshop; the community grows and stores pots | Potters lived and worked in the same compounds |
 | II · The capital | Wari | Dismantle Moraduchayuq's sunken temple, raise the patio groups, the enclosure and a residential quarter; weavers and a brewery; fill the feast's baskets and celebrate the plaza offering | The capital grows by sectors; cloth and feasts are instruments of the state |
-| III · The network | Capital and provincial nodes | Raise the capital's own centre and two provincial ones, bring both bonds to 80 with caravans of tunics and pots, then hold them at 60 with a wellbeing of 50 through 120 s of drought | Rule through local leaders and shared goods, not conquest |
-| IV · Cerro Baúl | The southern enclave | Reach the mesa, raise its centre and brewery, bind it to the capital, exchange with the Tiahuanaco sector, hold three bonds for 120 s and serve the closing feast | Coexistence on the frontier; the excavated brewery |
+| III · The network | Capital and provincial nodes | Raise the capital's own centre and two provincial ones, bring both bonds to 80 with caravans of tunics and pots, then hold them at 60 with a wellbeing of 50 through 60 s of drought, with the south asking for pots and the north for tunics | Rule through local leaders and shared goods, not conquest |
+| IV · Cerro Baúl | The southern enclave | Reach the mesa, raise its centre and brewery, bind it to the capital, exchange with the Tiahuanaco sector, hold three bonds for 60 s (an optional toast of chicha in the capital brings every centre closer) and serve the closing feast | Coexistence on the frontier; the excavated brewery |
 
 Optional: visit Conchopata's D-shaped precinct (Act I); tour Cheqo Wasi, the great enclosure and the painted
 walls (Act II); research irrigation canals and supply the third centre (Act III); tour the enclave and the

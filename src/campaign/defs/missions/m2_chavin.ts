@@ -251,6 +251,7 @@ const CHAVIN_CITY: CityDef = {
     ],
     until: 'a4_mantenimiento',
     every: 70,
+    soon: 35,
     patience: 75,
     stay: 25,
     foodEach: 5,

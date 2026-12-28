@@ -632,7 +632,7 @@ describe('campaign educational content', () => {
     const rescue = m3.objectives.find((o) => o.id === 'a2_rescate')!;
     const camp = m3.objectives.find((o) => o.id === 'a3_paso_pelear')!;
     const post = m3.objectives.find((o) => o.id === 'a3_ruta')!.nodes![1];
-    expect(waves).toHaveLength(5);
+    expect(waves).toHaveLength(6);
     for (const wave of waves) {
       expect(wave.type === 'wave' && wave.objective).toBe('position');
       expect([rescue.pos, camp.pos, post]).toContainEqual(wave.type === 'wave' && wave.pos);

@@ -87,15 +87,41 @@ const CARAL_QUARRIES_CENTER = { x: 276, z: 47 } as const;
 const CARAL_QUARRIES_RADIUS = 32;
 const CARAL_WORKS_STONE = { terrace: 60, fill: 60, walls: 120 } as const;
 /**
- * The interregional fair, in the open ground among the fair tents (`CARAL_FAIR_TENTS`), once the city is in use:
- * the merchants bring the store's dried anchoveta and cotton, and the traders from the sierra, the selva and the
- * far north coast leave oca, feathers, snails and Spondylus. Game quantities; the goods are documented.
+ * The interregional fair, among the fair tents (`CARAL_FAIR_TENTS`), once the city is in use: the merchants bring the
+ * store's dried anchoveta and cotton, and the traders from the sierra, the selva and the far north coast leave oca,
+ * feathers, snails and Spondylus. The goods are documented; that each group has its own tent and comes in its turn,
+ * and every quantity, are the game's.
  */
-const CARAL_FAIR = caralPoint({ x: 164, z: 80 });
-const CARAL_FAIR_FOOD = 60;
-const CARAL_FAIR_FIBRE = 40;
+const CARAL_FAIR = {
+  sierra: caralPoint({ x: 150, z: 88.5 }),
+  selva: caralPoint({ x: 164, z: 87 }),
+  norte: caralPoint({ x: 178, z: 90 }),
+} as const;
+const CARAL_FAIR_CENTRE = caralPoint({ x: 164, z: 86 });
+/** Game seconds of each barter, and of the wait for the next group: the houses are rebuilt meanwhile. */
+const CARAL_FAIR_TIME = 8;
+const CARAL_FAIR_WAIT = 25;
 /** The sierra's oca the fair leaves in the store (game food). */
 const CARAL_FAIR_OCA = 120;
+
+/** One barter of the fair: two merchants at that group's tent, with what the communal store sends. */
+function caralBarter(at: { x: number; z: number }, food: number, fibre: number) {
+  return {
+    kind: 'hold' as const,
+    pos: { dx: at.x, dz: at.z },
+    radius: 7,
+    time: CARAL_FAIR_TIME,
+    unitKind: UnitKind.MERCHANT,
+    minUnits: 2,
+    consume: {
+      resource: 'food' as const,
+      perSecond: food / CARAL_FAIR_TIME,
+      store: BuildingKind.MILL,
+      ...(fibre ? { materials: { wood: fibre } } : {}),
+    },
+    hidden: true,
+  };
+}
 /** Lurihuasi's barter: food (dried anchoveta) handed over per trade, and the cotton fibre (game wood) it returns. */
 const LURIHUASI_BARTER_FOOD = 50;
 const LURIHUASI_BARTER_FIBRE = 40;
@@ -948,23 +974,45 @@ export const m1Caral: MissionDef = {
     },
     {
       // Long-distance exchange is the consolidated city's: the merchants of the communal store take its dried
-      // anchoveta and cotton to the fair while the turn runs (the store pays it as the timer advances).
+      // anchoveta and cotton to the fair, group by group (the store pays each barter as its timer advances).
       id: 'a3_feria',
-      kind: 'hold',
-      pos: { dx: CARAL_FAIR.x, dz: CARAL_FAIR.z },
-      radius: 16,
-      time: CARAL_TURN_TIME,
-      unitKind: UnitKind.MERCHANT,
-      minUnits: 2,
-      consume: {
-        resource: 'food',
-        perSecond: CARAL_FAIR_FOOD / CARAL_TURN_TIME,
-        store: BuildingKind.MILL,
-        materials: { wood: CARAL_FAIR_FIBRE },
-      },
+      ...caralBarter(CARAL_FAIR.sierra, 40, 0),
+      title: 'Acto III · Feria interregional: lleva 2 comerciantes con anchoveta seca a la tienda de la sierra',
+    },
+    {
+      id: 'a3_feria_llega_selva',
+      kind: 'wait',
+      time: CARAL_FAIR_WAIT,
+      optional: true,
       hidden: true,
-      title:
-        'Acto III · Feria interregional: lleva 2 comerciantes con anchoveta seca y algodón del depósito a la feria',
+      requires: 'a3_feria',
+      countdown: true,
+      title: 'Acto III · Llegan a la feria los comerciantes de la selva',
+    },
+    {
+      id: 'a3_feria_selva',
+      ...caralBarter(CARAL_FAIR.selva, 8, 20),
+      requires: 'a3_feria',
+      // A save past the city's best years does not go back to the fair.
+      afterPhase: 'late',
+      title: 'Acto III · Feria interregional: cambia algodón por plumas y caracoles en la tienda de la selva',
+    },
+    {
+      id: 'a3_feria_llega_norte',
+      kind: 'wait',
+      time: CARAL_FAIR_WAIT,
+      optional: true,
+      hidden: true,
+      requires: 'a3_feria_selva',
+      countdown: true,
+      title: 'Acto III · Llegan a la feria los comerciantes del norte',
+    },
+    {
+      id: 'a3_feria_norte',
+      ...caralBarter(CARAL_FAIR.norte, 12, 20),
+      requires: 'a3_feria_selva',
+      afterPhase: 'late',
+      title: 'Acto III · Feria interregional: cambia algodón y anchoveta por Spondylus del Ecuador',
     },
     {
       id: 'a3_conjuntos',
@@ -1331,13 +1379,13 @@ export const m1Caral: MissionDef = {
         },
         {
           type: 'dialogue',
-          text: 'A la feria llegan comerciantes y peregrinos del área norcentral, con productos de la sierra, la selva y la costa del norte. Que dos de nuestros comerciantes lleven anchoveta seca y algodón.',
+          text: 'A la feria llegan comerciantes y peregrinos del área norcentral, con productos de la sierra, la selva y la costa del norte. Que dos de nuestros comerciantes lleven anchoveta seca a los de la sierra. (La tienda y el turno de cada grupo son del juego.)',
         },
         {
           type: 'dialogue',
           text: 'Las casas también se rehacen. Donde hay agua, taller y un altar del fuego cerca, la gente entierra los cuartos viejos bajo una plataforma de piedra y levanta otros nuevos encima.',
         },
-        { type: 'explore', pos: { dx: CARAL_FAIR.x, dz: CARAL_FAIR.z }, radius: 24 },
+        { type: 'explore', pos: { dx: CARAL_FAIR_CENTRE.x, dz: CARAL_FAIR_CENTRE.z }, radius: 24 },
         { type: 'objective', objectiveId: 'a3_conjuntos', state: 'activate', announce: true },
         { type: 'objective', objectiveId: 'a3_feria', state: 'activate', announce: true },
       ],
@@ -1349,7 +1397,39 @@ export const m1Caral: MissionDef = {
         { type: 'resources', amount: { food: CARAL_FAIR_OCA } },
         {
           type: 'dialogue',
-          text: 'Del Ecuador llegan conchas Spondylus para las cuentas de los principales; de la Amazonía, plumas de guacamayo y caracoles; de la sierra, oca. Caral participa de una red de intercambio que une la costa, la sierra y la selva.',
+          text: 'De la sierra llega oca para la despensa. Por el camino vienen los de la selva: guarda algodón para ellos.',
+        },
+        { type: 'objective', objectiveId: 'a3_feria_llega_selva', state: 'activate', announce: true },
+      ],
+    },
+    {
+      id: 't_a3_feria_selva',
+      condition: { type: 'objective', objectiveId: 'a3_feria_llega_selva', state: 'completed' },
+      effects: [{ type: 'objective', objectiveId: 'a3_feria_selva', state: 'activate', announce: true }],
+    },
+    {
+      id: 't_a3_feria_selva_fin',
+      condition: { type: 'objective', objectiveId: 'a3_feria_selva', state: 'completed' },
+      effects: [
+        {
+          type: 'dialogue',
+          text: 'De la Amazonía quedan plumas de guacamayo y caracoles grandes. Faltan los que vienen de más lejos, por la costa del norte.',
+        },
+        { type: 'objective', objectiveId: 'a3_feria_llega_norte', state: 'activate', announce: true },
+      ],
+    },
+    {
+      id: 't_a3_feria_norte',
+      condition: { type: 'objective', objectiveId: 'a3_feria_llega_norte', state: 'completed' },
+      effects: [{ type: 'objective', objectiveId: 'a3_feria_norte', state: 'activate', announce: true }],
+    },
+    {
+      id: 't_a3_feria_norte_fin',
+      condition: { type: 'objective', objectiveId: 'a3_feria_norte', state: 'completed' },
+      effects: [
+        {
+          type: 'dialogue',
+          text: 'Del Ecuador llegan conchas Spondylus para las cuentas de los principales. Caral participa de una red de intercambio que une la costa, la sierra y la selva.',
         },
         { type: 'objective', objectiveId: 'a3_prosperidad', state: 'activate', announce: true },
       ],
