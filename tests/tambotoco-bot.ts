@@ -164,6 +164,7 @@ export function tambotocoBot(g: any, plan: TambotocoPlan, press: (id: string) =>
       if (g.players[0].populationUsed >= g.players[0].populationCap - 1 && buildings('house').length < 5)
         raise('house', camp, 5, 2);
       train();
+      if (on('a4_segar') && fighters().length >= 24) return press('a4_segar');
       return share(huanay);
     }
     if (on('a4_asalto')) {
@@ -215,6 +216,12 @@ export function tambotocoBot(g: any, plan: TambotocoPlan, press: (id: string) =>
       if (buildings('farm').filter((b) => b.constructionComplete && far(b, plaza) < 45).length < 2)
         return raise('farm', yard, 2);
       if (g.players[0].resources.food > 200 && g.players[0].resources.wood > 60) recruit(14, yard);
+      // The alcabizas come back while the walls go up: men first, with the timber the canchas would take.
+      const armed = buildings('barracks').some((b) => b.constructionComplete);
+      if (armed && g.players[0].resources.food > 200 && fighters().length < 14) {
+        recruit(14, yard);
+        return share(yard);
+      }
       const turn = ['a5_quinti', 'a5_chumpi', 'a5_sayri', 'a5_yaram'].find(on);
       if (turn && g.players[0].resources.wood > 5 && g.players[0].resources.food > 10)
         return walk(workers(), spot(turn));
