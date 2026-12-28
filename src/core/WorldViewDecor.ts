@@ -34,7 +34,14 @@ import {
 } from '../model/defs/caralCity';
 import { CHAVIN_CITY_LAYOUT, CHAVIN_CREWS, CHAVIN_PHASE_PLAN } from '../model/defs/chavinCity';
 import { CUSCO_1536_CREWS, CUSCO_1536_LAYOUT, CUSCO_1536_PHASE_PLAN } from '../model/defs/cusco1536Works';
-import { TUPAC_CREWS, TUPAC_PHASE_PLAN, TUPAC_WORKS_LAYOUT } from '../model/defs/tupacWorks';
+import {
+  TUPAC_CREWS,
+  TUPAC_INDEPENDENCE_LAYOUT,
+  TUPAC_PHASE_PLAN,
+  TUPAC_REPUBLIC_LAYOUT,
+  TUPAC_WORKS_LAYOUT,
+} from '../model/defs/tupacWorks';
+import { TUPAC_PILPINTO } from '../model/defs/tupacValley';
 import {
   JUNTA_CREWS,
   JUNTA_CUSCO_WORKS_LAYOUT,
@@ -48,8 +55,14 @@ import {
   LIMA_1821_REPUBLIC_WORKS_LAYOUT,
 } from '../model/defs/lima1821Works';
 import { VILCABAMBA_CREWS, VILCABAMBA_PHASE_PLAN, VILCABAMBA_WORKS_LAYOUT } from '../model/defs/vilcabambaWorks';
-import { QUIPAIPAN_CREWS, QUIPAIPAN_LAYOUT, QUIPAIPAN_PHASE_PLAN } from '../model/defs/quipaipanCamp';
-import { quipaipanBridge } from '../rendering/quipaipanBridge';
+import {
+  QUIPAIPAN_BRIDGE,
+  QUIPAIPAN_BRIDGE_WIDTH,
+  QUIPAIPAN_CREWS,
+  QUIPAIPAN_LAYOUT,
+  QUIPAIPAN_PHASE_PLAN,
+} from '../model/defs/quipaipanCamp';
+import { logBridge } from '../rendering/logBridge';
 import {
   COLONIAL_CITY_PHASE,
   COLONIAL_PHASE_PLAN,
@@ -572,42 +585,44 @@ export class WorldViewDecor {
         }
       }
       if (def.id === 'colonial_site') {
-        // La Gran Rebelión: the provisions at Tungasuca and the siege parapets are Cusco kit pieces, by phase.
+        // La Gran Rebelión: the church and hamlets (Independence kit), Sangarará and the obraje (Republican kit), the
+        // provisions and the wall going up (Cusco kit), by phase, and the bridge of Pilpinto.
         spawnKitCity('cusco_city', 'cusco', TUPAC_WORKS_LAYOUT, TUPAC_PHASE_PLAN, (city) => {
           this.game.cuscoCity = city;
         });
+        spawnKitCity('republic_city', 'republic', TUPAC_REPUBLIC_LAYOUT, TUPAC_PHASE_PLAN, (city) => {
+          this.game.republicCity = city;
+        });
+        spawnKitCity('independence_city', 'independence', TUPAC_INDEPENDENCE_LAYOUT, TUPAC_PHASE_PLAN, (city) => {
+          this.game.independenceCity = city;
+        });
         if (!this.game.headless) {
           const heightAt = (x: number, z: number) => this.game.terrain.getHeight(x, z);
-          // The communities' porters and diggers in Andean dress; rebel militia watch the finished line.
+          const landmark = this.game.landmark;
+          if (landmark) {
+            const bridge = logBridge(heightAt, { ...TUPAC_PILPINTO, width: 7.4, span: 20, deck: 3.32 });
+            bridge.position.y = -landmark.position.y;
+            applyFowToObject(bridge, this.game.fowUniforms);
+            landmark.add(bridge);
+          }
+          // The communities' porters and diggers in Andean dress.
           const porter = (index: number): CrewCast => ({
             asset: HUMAN_BASE_ASSET_ID,
             variant: index % 2 === 0 ? 'inca_worker_m' : 'inca_worker_f',
           });
-          const watch = (): CrewCast => ({ asset: HUMAN_BASE_ASSET_ID, variant: 'rebelde_soldier_m' });
           const crew = (spec: (typeof TUPAC_CREWS)[keyof typeof TUPAC_CREWS], options = {}) =>
             new SiteCrew(this.game.scene, heightAt, spec.route, spec.stations, {
               countForPhase: (phase) => spec.phases[phase] ?? 0,
               cast: porter,
+              laneWidth: WORK_LANES,
               ...options,
             });
           this.spawnSiteCrews(current, [
             crew(TUPAC_CREWS.porters, {
-              label: { title: 'Cargadores de las comunidades', detalle: 'Llevan víveres al campamento rebelde' },
-              laneWidth: WORK_LANES,
+              label: { title: 'Cargadores de las comunidades', detalle: 'Llevan víveres a Tungasuca' },
             }),
             crew(TUPAC_CREWS.diggers, {
-              label: { title: 'Comuneros rebeldes', detalle: 'Levantan los parapetos del cerco' },
-              laneWidth: WORK_LANES,
-            }),
-            crew(TUPAC_CREWS.watch, {
-              label: { title: 'Milicianos rebeldes', detalle: 'Vigilan la línea' },
-              workersFor: () => 0,
-              cast: watch,
-              carry: false,
-              speed: 0.8,
-              dwell: [4, 9] as [number, number],
-              dwellClip: 'idle' as const,
-              visibleDistance: 120,
+              label: { title: 'Comuneros rebeldes', detalle: 'Levantan el muro de Combapata' },
             }),
           ]);
         }
@@ -1376,7 +1391,12 @@ export class WorldViewDecor {
         // The narrow bridge of Cotabamba over the causeway the host walks; it goes with the site.
         const landmark = this.game.landmark;
         if (landmark) {
-          const bridge = quipaipanBridge(heightAt);
+          const bridge = logBridge(heightAt, {
+            ...QUIPAIPAN_BRIDGE,
+            width: QUIPAIPAN_BRIDGE_WIDTH,
+            span: 19,
+            deck: 3.12,
+          });
           bridge.position.y = -landmark.position.y;
           applyFowToObject(bridge, this.game.fowUniforms);
           landmark.add(bridge);

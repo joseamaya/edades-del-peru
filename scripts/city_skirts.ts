@@ -43,7 +43,8 @@ import {
   mirafloresCityBlockers,
   tarapacaCityBlockers,
 } from '../src/model/defs/republicCity';
-import { AUTHORED_SITES, COLONIAL_SITE_POINT, LIMA_SITE_ORIGIN } from '../src/model/defs/sites';
+import { TUPAC_CUSCO } from '../src/model/defs/tupacValley';
+import { AUTHORED_SITES, LIMA_SITE_ORIGIN } from '../src/model/defs/sites';
 
 export const MAP_SIZE = 256;
 /** Metres kept free at the map edge (the ground gives way to the sea and the hills). */
@@ -131,9 +132,14 @@ export const PLANS: readonly SitePlan[] = [
   {
     id: 'colonial_site',
     kit: 'colonial',
-    anchor: COLONIAL_SITE_POINT,
-    baseBlockers: colonialCityBlockers(COLONIAL_SITE_POINT),
-    target: 5,
+    anchor: TUPAC_CUSCO,
+    baseBlockers: colonialCityBlockers(TUPAC_CUSCO),
+    target: 4,
+    // The hill of the siege and the slope down to the city, where its sorties climb; and open country before Acomayo.
+    keepFree: [
+      { x: 90, z: 48, w: 180, d: 72 },
+      { x: 90, z: 240, w: 180, d: 170 },
+    ],
   },
   {
     id: 'cusco_junta_site',

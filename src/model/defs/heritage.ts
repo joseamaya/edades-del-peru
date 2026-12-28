@@ -57,7 +57,8 @@ export type HeritageBuildingId =
   | 'vilcabamba_galgas'
   | 'vilcabamba_fardos'
   | 'tupac_viveres'
-  | 'tupac_trincheras'
+  | 'tupac_obraje'
+  | 'tupac_muro'
   | 'junta_viveres'
   | 'junta_bateria'
   | 'lima_bateria_callao'
@@ -709,15 +710,26 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     citation: 'Walker 2014, The Tupac Amaru Rebellion; Stavig 1999, The World of Túpac Amaru',
     sources: ['docs/historia/campanas/tupac_amaru.md'],
   },
-  tupac_trincheras: {
-    id: 'tupac_trincheras',
-    name: 'Pircas del cerco del Cusco',
+  tupac_obraje: {
+    id: 'tupac_obraje',
+    name: 'Obraje de Pomacanchi',
     sector: 'Virreinato',
-    role: 'Parapetos de campaña frente a una salida de la ciudad',
+    role: 'Taller de telas donde se trabajaba a la fuerza',
     summary:
-      'En enero de 1781 el ejército rebelde ocupó las alturas sobre el Cusco y trató de cortar sus salidas. La rebelión no tuvo fortificaciones permanentes: estos dos tramos de pirca con fosos delante, a ambos lados de una salida, son una reconstrucción inferida de un parapeto de campaña.',
-    confidence: 'ocupación de las alturas documentada; parapetos inferidos',
-    citation: "O'Phelan 2021; Walker 2014, The Tupac Amaru Rebellion",
+      'En los obrajes tejían, encerrados, quienes debían tributos o deudas. En noviembre de 1780 Túpac Amaru abrió los de Parapuquio y Pomacanchi, mandó pagar lo que se debía a los trabajadores y repartió las telas. Un testigo dice en cambio que el de Pomacanchi fue saqueado, y que no lo quemaron porque el cura pidió la madera. La guardia que lo defiende y la forma del edificio son del juego.',
+    confidence: 'apertura y reparto documentados; guardia y traza, abstracción',
+    citation: 'Colección documental de la Independencia; Walker 2014, The Tupac Amaru Rebellion',
+    sources: ['docs/historia/campanas/tupac_amaru.md'],
+  },
+  tupac_muro: {
+    id: 'tupac_muro',
+    name: 'Muro de Combapata',
+    sector: 'Virreinato',
+    role: 'Muro de adobe con espinos en el camino de Tinta',
+    summary:
+      'En abril de 1781 los rebeldes esperaron al ejército de José del Valle junto a Combapata, tras un muro de adobes coronado de espinos. Con cinco cañones, los realistas los hicieron retirarse en menos de una hora. Que lo defendieran para dar tiempo a Diego Cristóbal es del juego, igual que la traza del muro.',
+    confidence: 'muro, espinos y cañones documentados; motivo y traza, abstracción',
+    citation: 'Relación histórica de los sucesos de la rebelión, en De Angelis 1836',
     sources: ['docs/historia/campanas/tupac_amaru.md'],
   },
   junta_viveres: {
