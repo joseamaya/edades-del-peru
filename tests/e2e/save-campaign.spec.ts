@@ -1154,10 +1154,12 @@ test('saves and loads m6b in the middle of the ambush', async ({ page }) => {
 
   await page.goto('/?load=1');
   await page.waitForFunction(ready, null, { timeout: 45_000 });
-  await page.waitForSelector('#ed-signals [data-signal="a4_ahora"]', { timeout: 15_000 });
   const after = await page.evaluate((snap) => {
     const g = (window as unknown as { game: any }).game;
+    // Without a GPU each frame of the loaded match takes seconds: step the clock by hand until the button is out.
     g.loop.stop();
+    if (g.getPaused()) g.togglePause();
+    for (let i = 0; i < 60 && !document.querySelector('#ed-signals [data-signal]'); i++) g.update(1 / 60, i / 60);
     return new Function(`return (${snap})()`)();
   }, snapshot.toString());
   expect(after).toEqual(before);
