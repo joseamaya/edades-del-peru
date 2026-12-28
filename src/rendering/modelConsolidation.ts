@@ -160,7 +160,7 @@ export interface RigConsolidation {
   materials: THREE.Material[];
 }
 
-interface RigPart {
+export interface RigPart {
   mesh: THREE.Mesh;
   material: THREE.MeshStandardMaterial;
   /** Bone that carries a rigid (non-skinned) part. */
@@ -338,7 +338,7 @@ export function consolidateRig(root: THREE.Object3D, options: RigConsolidationOp
   return out;
 }
 
-interface PartBinding {
+export interface PartBinding {
   /** Part bone index -> shared bone index (a rigid part has one entry: its bone). */
   remap: number[];
   /** From the part's geometry space to the anchor's bind space. */
@@ -349,7 +349,7 @@ interface PartBinding {
  * How a part maps onto the shared skeleton, adding its missing bones to it. Null when its skeleton
  * disagrees with the shared one.
  */
-function partBinding(
+export function partBinding(
   part: RigPart,
   bones: THREE.Bone[],
   inverses: THREE.Matrix4[],
@@ -400,8 +400,13 @@ function partBinding(
  * colour × existing colour) and skin attributes remapped onto the shared bone list. Null when it
  * lacks an attribute the merge needs.
  */
-function partGeometry(part: RigPart, { remap, toAnchor }: PartBinding, hasMap: boolean): THREE.BufferGeometry | null {
-  const src = dequantize(part.mesh.geometry);
+export function partGeometry(
+  part: RigPart,
+  { remap, toAnchor }: PartBinding,
+  hasMap: boolean,
+  source: THREE.BufferGeometry = part.mesh.geometry,
+): THREE.BufferGeometry | null {
+  const src = dequantize(source);
   if (!src.getAttribute('normal') || (hasMap && !src.getAttribute('uv'))) {
     src.dispose();
     return null;
