@@ -40,9 +40,13 @@ MATERIALS = {
     'wood': ('MAT-Arch_MocheWood', ak.hex_rgb('#6b4a33'), 0.9),
     'dark': ('MAT-Arch_MocheDark', ak.hex_rgb('#241b15'), 1.0),
     # The Huaca de la Luna friezes add ochre to the red, white and black; the urban roofs are cane mats.
+    'frieze_black': ('MAT-Arch_MocheFriezeBlack', ak.hex_rgb('#2a2320'), 0.9),
     'ochre': ('MAT-Arch_MocheOchre', ak.hex_rgb('#c99a3c'), 0.9),
     'cane': ('MAT-Arch_MocheCane', ak.hex_rgb('#c4a972'), 0.95),
 }
+
+# The charcoal black is the red panel under a dark tint: no fifth material on the facade.
+FOLDS = {'frieze_black': ('frieze_red', (0.09, 0.38, 0.6))}
 
 TILE = {
     'MAT-Arch_MocheAdobe': 2.8,
@@ -50,6 +54,7 @@ TILE = {
     'MAT-Arch_MochePlaster': 2.4,
     'MAT-Arch_MocheFriezeCream': 1.6,
     'MAT-Arch_MocheFriezeRed': 1.6,
+    'MAT-Arch_MocheFriezeBlack': 1.6,
     'MAT-Arch_MocheEarth': 4.0,
     'MAT-Arch_MocheWood': 1.2,
     'MAT-Arch_MocheDark': 1.5,
@@ -97,7 +102,8 @@ def ramp(kit, cx, y_front, y_back, width, height, key):
 # The Huaca de la Luna platform shares one front plane through its rebuilds: the old temple and the new one
 # that encased it both face the plaza from y = -LUNA_FRONT, so the plaza edge never moves.
 LUNA_FRONT = 12.0
-FRIEZE_COLOURS = ('frieze_red', 'ochre', 'frieze_cream')
+# Red, yellow, white and black: the four paints of the reliefs (Wright 2010). Their order on the tiers is the game's.
+FRIEZE_COLOURS = ('frieze_red', 'frieze_cream', 'frieze_black', 'ochre')
 
 
 def frieze_panel(kit, cx, y, z, width, height, key, lod):
@@ -261,23 +267,17 @@ def plaza_luna(mats, lod):
 def sol(mats, lod):
     """The Huaca del Sol: the largest adobe platform of the site, built in segments of marked adobes. Four
     battered bodies stepping up toward the back, the cruciform front arm with its ramp (north, as documented),
-    painted bands on the tiers and the rooms on the summit. A representative massing, not a survey."""
+    and the rooms on the summit, all in plain clay: no paint is reported for it. A representative massing, not a survey."""
     kit = ak.Kit(mats, MATERIALS, lod, 241)
     bodies = ((30.0, 22.0, 0.0, 3.2), (25.0, 17.0, 1.5, 3.0), (19.0, 12.0, 3.0, 3.0), (11.0, 7.0, 4.5, 2.8))
     z = 0.0
-    for i, (w, d, back, h) in enumerate(bodies):
+    for w, d, back, h in bodies:
         kit.frustum(0.0, back, w, d, z, h, 0.32, 'adobe')
-        if lod == 0 or i < 2:
-            key = 'frieze_red' if i % 2 == 0 else 'ochre'
-            kit.box(0.0, back - d / 2 + 0.14, z + h * 0.45, w - 1.6, 0.14, h * 0.32, key)
-            for sx in (-1, 1):
-                kit.box(sx * (w / 2 - 0.14), back, z + h * 0.45, 0.14, d - 1.6, h * 0.32, key)
         z += h
     # The summit rooms.
     enclosure(kit, 0.0, 4.5, z, 8.0, 5.0, 1.5, 0.45, 'adobe_dark', gate=1.6)
     # The front arm and its ramp.
     kit.frustum(0.0, -11.0 - 4.0, 12.0, 8.0, 0.0, 4.0, 0.3, 'adobe')
-    kit.box(0.0, -15.0 - 3.86, 1.6, 10.6, 0.14, 1.2, 'frieze_red')
     ramp(kit, 0.0, -27.0, -19.0, 4.0, 4.0, 'adobe')
     ramp(kit, 0.0, -11.0, -6.0, 3.4, 9.2, 'adobe')
     return kit
@@ -560,6 +560,7 @@ def main():
         kit=KIT,
         materials=MATERIALS,
         tile=TILE,
+        folds=FOLDS,
         assets=ASSETS,
         budgets=BUDGET,
         confidence=CONFIDENCE,

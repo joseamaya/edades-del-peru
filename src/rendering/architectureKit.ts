@@ -303,15 +303,45 @@ export const ARCH_SURFACES: Record<
   // North coast (Moche and Chimú): packed adobe, its shadowed face, lime plaster and the painted friezes
   // keep their documented paint under the plaster detail set; the packed plaza is the same set, and the
   // timber is mapped like the other kits' wood.
-  'MAT-Arch_MocheAdobe': { set: 'plaster_detail', normal: 0.9, keepColor: true },
-  'MAT-Arch_MocheAdobeDark': { set: 'plaster_detail', normal: 0.8, keepColor: true },
-  'MAT-Arch_MochePlaster': { set: 'plaster_detail', normal: 0.6, keepColor: true },
-  'MAT-Arch_MocheFriezeCream': { set: 'plaster_detail', normal: 0.5, keepColor: true },
-  'MAT-Arch_MocheFriezeRed': { set: 'plaster_detail', normal: 0.5, keepColor: true },
+  'MAT-Arch_MocheAdobe': {
+    set: 'plaster_detail',
+    normal: 0.9,
+    keepColor: true,
+    natural: { set: 'plaster_hand', worn: { under: 0xa07a50, amount: 0.25, bricks: true } },
+  },
+  'MAT-Arch_MocheAdobeDark': {
+    set: 'plaster_detail',
+    normal: 0.8,
+    keepColor: true,
+    natural: { set: 'plaster_hand', worn: { under: 0x8a6846, amount: 0.5, bricks: true } },
+  },
+  'MAT-Arch_MochePlaster': {
+    set: 'plaster_detail',
+    normal: 0.6,
+    keepColor: true,
+    natural: { set: 'plaster_hand', worn: { under: 0xc09c6c, amount: 0.3 } },
+  },
+  'MAT-Arch_MocheFriezeCream': {
+    set: 'plaster_detail',
+    normal: 0.5,
+    keepColor: true,
+    natural: { set: 'plaster_hand', tint: 0xe6dcc8, worn: { under: 0xc9a878, amount: 0.3 } },
+  },
+  'MAT-Arch_MocheFriezeRed': {
+    set: 'plaster_detail',
+    normal: 0.5,
+    keepColor: true,
+    natural: { set: 'plaster_hand', tint: 0x9a3a26, worn: { under: 0xb88a62, amount: 0.3 } },
+  },
   'MAT-Arch_MocheEarth': { set: 'plaster_detail', normal: 0.9, keepColor: true },
   'MAT-Arch_MocheWood': { set: 'wood', tint: 0x7a5c46, normal: 0.7 },
   'MAT-Arch_MocheDark': { set: 'plaster_detail', normal: 0.6, keepColor: true },
-  'MAT-Arch_MocheOchre': { set: 'plaster_detail', normal: 0.5, keepColor: true },
+  'MAT-Arch_MocheOchre': {
+    set: 'plaster_detail',
+    normal: 0.5,
+    keepColor: true,
+    natural: { set: 'plaster_hand', tint: 0xcf9d3c, worn: { under: 0xc9a878, amount: 0.3 } },
+  },
   'MAT-Arch_MocheCane': { set: 'plaster_detail', normal: 0.7, keepColor: true },
   // Highlands (Wari and the Chanca pucará): the field and cut stone are lifted out of the dark photographed
   // dry-stone tile; the plaster, earth, thatch and openings keep their paint under the detail sets.
