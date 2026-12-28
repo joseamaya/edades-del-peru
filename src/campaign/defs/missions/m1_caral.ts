@@ -587,6 +587,8 @@ export const m1Caral: MissionDef = {
       density: 0.06,
       groundCoverWeights: { grass: 3.4, pebble: 0.14, gravel: 0.12, shrub: 0.45 },
       coverStyle: 'caral',
+      wild: { dry: 0.1 },
+      riverbank: { reach: 14, variants: { sauce: 0.7, algarrobo: 0.3 } },
       variants: { algarrobo: 0.7, sauce: 0.3, molle: 0, pacay: 0 },
     },
     berryShrub: 'pacae',

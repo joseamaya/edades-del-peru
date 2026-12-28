@@ -781,8 +781,8 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       // art-direction §4: sea #3f5f5c -> #24413f, darkened for the high coastal sun; the Pacific off Áspero
       // reads blue-green over its shallow shelf, with the surf breaking white on the beach.
       water: {
-        deep: '#123646',
-        shallow: '#3f7c78',
+        deep: '#1b3a44',
+        shallow: '#557f76',
         sheen: 0.08,
         foam: 0.5,
         fog: 0.3,
@@ -790,7 +790,7 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
         surf: 1,
         seaDetail: 1,
         // The Supe: a shallow, silty river over cobbles, olive-grey rather than the sea's blue-green.
-        river: { ...CARAL_RIVER, deep: '#34514a', shallow: '#7a8a6e', speed: 1.1 },
+        river: { ...CARAL_RIVER, deep: '#39504a', shallow: '#80886d', speed: 1.1 },
       },
     },
     life: {
