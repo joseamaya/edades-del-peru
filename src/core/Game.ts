@@ -1012,6 +1012,7 @@ export class Game {
           markers,
           (x, z) => this.terrain.getHeight(x, z),
           (root) => applyFowToObject(root, this.fowUniforms),
+          this.terrain.waterLevel,
         )
       : null;
     this.discoveries = new Discoveries(this.missionLayout?.discoveries, this.siteDef, !!this.pendingSnapshot);
@@ -1453,7 +1454,10 @@ export class Game {
 
   /** Name of one entity: a tagged named character keeps their name instead of the generic unit kind. */
   unitNameFor(unit: Pick<Unit, 'kind' | 'owner' | 'tag'>): string {
-    return namedEntityName(unit.tag, this.unitName(unit.kind, unit.owner));
+    return namedEntityName(
+      unit.tag,
+      (unit.tag && this.missionDef?.tagNames?.[unit.tag]) || this.unitName(unit.kind, unit.owner),
+    );
   }
 
   /**

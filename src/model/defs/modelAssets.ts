@@ -477,6 +477,8 @@ export function unitModelAsset(
   }
   const andeanCulture = andeanCultureForEra(civ, era);
   if (kind === UnitKind.CARAVAN) {
+    // A herd out at pasture carries nothing.
+    if (tag === 'ganado') return { asset: 'llama' };
     return { asset: 'llama', variant: 'caravan' };
   }
   if ((kind === UnitKind.HUSSAR || kind === UnitKind.CAVALRY) && (era === Era.VICEROYALTY || era === Era.REPUBLIC)) {

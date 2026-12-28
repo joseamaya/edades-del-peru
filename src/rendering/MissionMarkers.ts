@@ -17,7 +17,7 @@ interface Entry {
   readonly def: MissionMarker;
   readonly group: THREE.Group;
   shown: boolean;
-  /** Seconds since the staff left the hand; null once it stands (or when a loaded match finds it standing). */
+  /** Seconds since it set out (staff, boats); null once there, or when a loaded match finds it there. */
   flight: number | null;
 }
 
@@ -57,6 +57,7 @@ export class MissionMarkers {
     markers: readonly MissionMarker[],
     private readonly groundAt: (x: number, z: number) => number,
     decorate?: (root: THREE.Object3D) => void,
+    private readonly waterLevel = 0,
   ) {
     this.group.name = 'mission-markers';
     for (const def of markers) {
@@ -69,6 +70,8 @@ export class MissionMarkers {
       else if (def.kind === 'spring') this.buildSpring(group, def);
       else if (def.kind === 'stakes') this.buildStakes(group, def);
       else if (def.kind === 'pits') this.buildPits(group, def);
+      else if (def.kind === 'boats') this.buildBoats(group, def);
+      else if (def.kind === 'sap') this.buildSap(group, def);
       else this.buildCamp(group, def);
       // The rainbow hangs in the sky: the fog of war lies on the ground.
       if (def.kind !== 'rainbow') decorate?.(group);
@@ -86,12 +89,19 @@ export class MissionMarkers {
       if (shown !== entry.shown) {
         entry.shown = shown;
         group.visible = shown;
-        // Only a staff thrown before our eyes flies: one found standing on the first pass was thrown before the save.
-        entry.flight = shown && this.synced && def.kind === 'staff' ? 0 : null;
+        // Only what sets out before our eyes travels: found in place on the first pass, it went before the save.
+        entry.flight = shown && this.synced && (def.kind === 'staff' || def.kind === 'boats') ? 0 : null;
         if (shown && def.kind === 'staff' && entry.flight === null) this.landStaff(entry);
+        if (shown && def.kind === 'boats') this.rowBoats(entry, entry.flight === null ? 1 : 0);
       }
       if (entry.flight === null) continue;
       entry.flight += dt;
+      if (def.kind === 'boats') {
+        const t = Math.min(1, entry.flight / def.seconds);
+        this.rowBoats(entry, t);
+        if (t >= 1) entry.flight = null;
+        continue;
+      }
       if (entry.flight >= FLIGHT_SECONDS) {
         entry.flight = null;
         this.landStaff(entry);
@@ -131,6 +141,138 @@ export class MissionMarkers {
       .sub(here)
       .normalize();
     group.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), heading);
+  }
+
+  /** `t` 0 is out on the water, 1 with the bows on the beach. The oars pull until then. */
+  private rowBoats({ def, group }: Entry, t: number): void {
+    if (def.kind !== 'boats') return;
+    group.children.forEach((boat, i) => {
+      const from = def.at[i]!;
+      const lane = (i - (def.at.length - 1) / 2) * 3.4;
+      const yaw = Math.atan2(def.to.x - from.x, def.to.z - from.z);
+      // Each one stops where its own bows touch the beach, not on a ruled line.
+      const way = t * (boat.userData.beach ??= this.beachOn(from, { x: def.to.x + lane, z: def.to.z }));
+      const x = from.x + (def.to.x + lane - from.x) * way;
+      const z = from.z + (def.to.z - from.z) * way;
+      const sway = t < 1 ? Math.sin(t * 70 + i) : 0;
+      boat.position.set(x, Math.max(this.waterLevel - 0.05, this.groundAt(x, z) + 0.32) + sway * 0.05, z);
+      boat.rotation.set(0, yaw, sway * 0.03);
+      // Ashore the men are the mission's own troops: nobody stays drawn on the thwarts.
+      boat.children[1]!.visible = t < 1;
+      for (const [k, oars] of boat.children.slice(2).entries())
+        oars.rotation.y = (k ? -1 : 1) * (t < 1 ? Math.sin(t * 70 + i) * 0.4 : 1.32);
+    });
+  }
+
+  /** How much of the way `from` → `to` is water, plus the metre or so a boat runs up the sand. */
+  private beachOn(from: { x: number; z: number }, to: { x: number; z: number }): number {
+    const length = Math.hypot(to.x - from.x, to.z - from.z);
+    for (let d = 0; d < length; d += 0.5) {
+      const k = d / length;
+      if (this.groundAt(from.x + (to.x - from.x) * k, from.z + (to.z - from.z) * k) > this.waterLevel + 0.15) return k;
+    }
+    return 1;
+  }
+
+  /** One hull with its rowers and soldiers, shared by every boat, and two banks of oars that pull. */
+  private buildBoats(group: THREE.Group, def: Extract<MissionMarker, { kind: 'boats' }>): void {
+    const paint = (g: THREE.BufferGeometry, color: number): THREE.BufferGeometry => {
+      const flat = g.index ? g.toNonIndexed() : g;
+      if (flat !== g) g.dispose();
+      const c = new THREE.Color(color);
+      const n = flat.getAttribute('position').count;
+      const colors = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) c.toArray(colors, i * 3);
+      return flat.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    };
+    const LENGTH = 7.6;
+    // Half a barrel, pinched at the bow and the stern.
+    const hull = new THREE.CylinderGeometry(1, 1, LENGTH, 10, 12, true, Math.PI / 2, Math.PI)
+      .rotateX(-Math.PI / 2)
+      .scale(1, 0.75, 1);
+    const at = hull.getAttribute('position');
+    for (let i = 0; i < at.count; i++) {
+      const end = Math.abs(at.getZ(i)) / (LENGTH / 2);
+      at.setX(i, at.getX(i) * Math.sqrt(Math.max(0, 1 - end ** 3)));
+      at.setY(i, at.getY(i) * (1 - 0.35 * end ** 2) + 0.55 + 0.3 * end ** 3);
+    }
+    const parts = [paint(hull, 0x5a3d27)];
+    for (let k = -2; k <= 2; k++)
+      parts.push(paint(new THREE.BoxGeometry(1.7, 0.07, 0.3).translate(0, 0.32, k), 0x7a5a3a));
+    const crew: THREE.BufferGeometry[] = [];
+    for (let k = 0; k < 10; k++) {
+      const x = k % 2 ? 0.42 : -0.42;
+      const z = (Math.floor(k / 2) - 2) * 1.15;
+      crew.push(paint(new THREE.CapsuleGeometry(0.2, 0.5, 3, 7).translate(x, 0.75, z), k < 6 ? 0x2c3a55 : 0xb9b2a0));
+      crew.push(paint(new THREE.SphereGeometry(0.15, 7, 5).translate(x, 1.28, z), 0x9a6a4a));
+      crew.push(paint(new THREE.CylinderGeometry(0.16, 0.14, 0.2, 7).translate(x, 1.42, z), 0x1d1f26));
+    }
+    const body = this.geometry(mergeGeometries(parts));
+    const men = this.geometry(mergeGeometries(crew));
+    for (const part of [...parts, ...crew]) part.dispose();
+    const bank = [-1, 0, 1].map((k) =>
+      new THREE.CylinderGeometry(0.035, 0.05, 2.6, 5).rotateZ(Math.PI / 2 - 0.22).translate(1.9, 0.35, k * 1.2),
+    );
+    const oars = this.geometry(mergeGeometries(bank));
+    for (const oar of bank) oar.dispose();
+    const wood = this.material(
+      new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side: THREE.DoubleSide }),
+    );
+    const pole = this.material(new THREE.MeshStandardMaterial({ color: 0x8a6a45, roughness: 0.9 }));
+    for (let i = 0; i < def.at.length; i++) {
+      const boat = new THREE.Group();
+      const shell = new THREE.Mesh(body, wood);
+      shell.castShadow = true;
+      boat.add(shell, new THREE.Mesh(men, wood));
+      for (const side of [1, -1]) {
+        const mesh = new THREE.Mesh(oars, pole);
+        const mount = new THREE.Group();
+        mesh.rotation.y = side > 0 ? 0 : Math.PI;
+        mount.add(mesh);
+        boat.add(mount);
+      }
+      group.add(boat);
+    }
+  }
+
+  private buildSap(group: THREE.Group, def: Extract<MissionMarker, { kind: 'sap' }>): void {
+    const length = Math.hypot(def.b.x - def.a.x, def.b.z - def.a.z);
+    const [tx, tz] = [(def.b.x - def.a.x) / length, (def.b.z - def.a.z) / length];
+    const side = Math.sign((def.facing.x - def.a.x) * -tz + (def.facing.z - def.a.z) * tx) || 1;
+    const [nx, nz] = [-tz * side, tx * side];
+    const floor = new Pieces();
+    const steps = Math.ceil(length / 1.2);
+    for (let i = 0; i <= steps; i++) {
+      const k = (i / steps) * length;
+      const wander = Math.sin(i * 1.7) * 0.15;
+      const x = def.a.x + tx * k + nx * wander;
+      const z = def.a.z + tz * k + nz * wander;
+      const patch = new THREE.CircleGeometry(1.35, 9).rotateX(-Math.PI / 2);
+      floor.add(patch, x, this.groundAt(x, z) + 0.05 + (i % 2) * 0.01, z);
+    }
+    floor.into(group, this, new THREE.MeshStandardMaterial({ color: 0x4d3b29, roughness: 1 }));
+    // Wicker gabions shoulder to shoulder, filled with the earth of the ditch.
+    const wicker = new Pieces();
+    const earth = new Pieces();
+    for (let k = 2.2; k < length - 2.2; k += 1.02) {
+      const x = def.a.x + tx * k + nx * 1.3;
+      const z = def.a.z + tz * k + nz * 1.3;
+      const y = this.groundAt(x, z);
+      const tall = 0.95 + 0.1 * Math.sin(k * 5);
+      wicker.add(new THREE.CylinderGeometry(0.5, 0.44, tall, 9, 1, true), x, y + tall / 2, z);
+      earth.add(
+        new THREE.SphereGeometry(0.47, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.45, 1),
+        x,
+        y + tall - 0.05,
+        z,
+      );
+    }
+    wicker.into(
+      group,
+      this,
+      new THREE.MeshStandardMaterial({ color: 0x6a4f30, roughness: 1, flatShading: true, side: THREE.DoubleSide }),
+    );
+    earth.into(group, this, new THREE.MeshStandardMaterial({ color: 0x7a6044, roughness: 1 }));
   }
 
   private buildStaff(group: THREE.Group): void {

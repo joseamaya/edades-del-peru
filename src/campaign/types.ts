@@ -957,6 +957,10 @@ export type MissionMarker = { from?: string; until?: string } & (
   | { kind: 'pits'; at: readonly { x: number; z: number }[] }
   /** A host's night camp: tents round their fires. */
   | { kind: 'camp'; at: readonly { x: number; z: number }[] }
+  /** Rowing boats full of men, crossing in `seconds` from the open water to the beach and drawn up there. */
+  | { kind: 'boats'; at: readonly { x: number; z: number }[]; to: { x: number; z: number }; seconds: number }
+  /** A covered way: its trodden floor and a row of gabions on the side of the enemy at `facing`. */
+  | { kind: 'sap'; a: { x: number; z: number }; b: { x: number; z: number }; facing: { x: number; z: number } }
 );
 
 export interface MissionUnitTraining {
@@ -1205,6 +1209,8 @@ export interface MissionDef {
    * era's generic card (Manco's levies are no «base de los ejércitos virreinales»).
    */
   unitDescriptions?: Partial<Record<UnitKind, string>>;
+  /** Player-facing names of the people and beasts of one tag, on either side (a herd, refugees), over their unit's. */
+  tagNames?: Readonly<Record<string, string>>;
   /**
    * Briefing-only notes for commander cards, e.g. Buendía as the army's overall commander when he is
    * not a unit on the field. Not a likeness claim.

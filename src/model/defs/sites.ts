@@ -198,6 +198,7 @@ import {
   ARICA_BATTERY_ANCHOR,
   ARICA_CITY_ANCHOR,
   REAL_FELIPE_CITY_ANCHOR,
+  SANTA_ROSA_ANCHOR,
   TARAPACA_CITY_ANCHOR,
   mirafloresCityBlockers,
   realFelipeCityBlockers,
@@ -1446,19 +1447,21 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       ground: { size: ARICA_GROUND_SIZE, weights: ARICA_GROUND },
     },
     pathCellSize: 1,
-    // Salom's batteries by act: the Bellavista battery going up and standing (Act I), the advanced battery
-    // going up and standing (Act III).
+    // Salom's works by act: the Bellavista battery (Act II), then the covered way and the advanced battery (Act III).
     phases: REAL_FELIPE_PHASE_PLAN,
     heritageProxies: [
       { id: 'bellavista_bateria', ...REAL_FELIPE_BATTERY_A, w: 14, d: 14, h: 2 },
       { id: 'callao_bateria_avanzada', ...REAL_FELIPE_BATTERY_B, w: 14, d: 14, h: 2 },
     ],
-    heritageSince: { callao_bateria_avanzada: 'bateria_b_obras' },
+    heritageSince: { callao_bateria_avanzada: 'zapa_1' },
     blockers: [...realFelipeCityBlockers(), ...realFelipeWorksBlockers()],
     simulationCollision: true,
     blockerPadding: aricaLength(0.5),
     buildKeepout: [
       { x: 0.702, z: 0.38, rx: 0.08, rz: 0.07 },
+      { x: SANTA_ROSA_ANCHOR.x / 256, z: SANTA_ROSA_ANCHOR.z / 256, rx: 0.06, rz: 0.06 },
+      // The covered way, from the Bellavista battery to the head of the sap.
+      { x: 184 / 256, z: 148 / 256, rx: 0.06, rz: 0.07 },
       { x: REAL_FELIPE_BATTERY_A.x / 256, z: REAL_FELIPE_BATTERY_A.z / 256, rx: 0.06, rz: 0.06 },
       { x: REAL_FELIPE_BATTERY_B.x / 256, z: REAL_FELIPE_BATTERY_B.z / 256, rx: 0.06, rz: 0.06 },
     ],

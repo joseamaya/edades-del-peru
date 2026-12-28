@@ -10,6 +10,7 @@ import { layoutBlockers } from '../src/model/defs/architectureKit';
 import {
   ARICA_CITY_LAYOUT,
   REAL_FELIPE_CITY_LAYOUT,
+  SANTA_ROSA_ANCHOR,
   REPUBLIC_KIT_FOOTPRINTS,
   TARAPACA_CITY_LAYOUT,
   aricaCityBlockers,
@@ -181,9 +182,13 @@ describe('republican layouts', () => {
   it('closes the pentagonal Real Felipe curtains and keeps the sally gates open', () => {
     const blockers = realFelipeCityBlockers();
     const anchor = AUTHORED_SITES.real_felipe_site.anchor;
-    expect(blockers).toHaveLength(20);
+    // The fortress's twenty pieces and the nine of the small Santa Rosa beside it.
+    expect(blockers).toHaveLength(29);
     // A pentagon with five bastions (Rey, Reina, San Felipe, San Carlos, San José), not a square.
-    expect(REAL_FELIPE_CITY_LAYOUT.filter((p) => p.asset === 'bastion')).toHaveLength(5);
+    const near = (p: { x: number; z: number }) => Math.hypot(p.x - anchor.x, p.z - anchor.z) < 22;
+    expect(REAL_FELIPE_CITY_LAYOUT.filter((p) => p.asset === 'bastion' && near(p))).toHaveLength(5);
+    expect(blockersCover(blockers, SANTA_ROSA_ANCHOR.x, SANTA_ROSA_ANCHOR.z + 7), 'Santa Rosa gate').toBe(false);
+    expect(blockersCover(blockers, SANTA_ROSA_ANCHOR.x, SANTA_ROSA_ANCHOR.z - 7), 'Santa Rosa wall').toBe(true);
     expect(blockersCover(blockers, anchor.x, anchor.z - 16), 'north bastion').toBe(true);
     expect(blockersCover(blockers, anchor.x, anchor.z + 12.9), 'south gate').toBe(false);
     expect(blockersCover(blockers, anchor.x + 12.3, anchor.z + 4), 'east-south-east gate').toBe(false);
