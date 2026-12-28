@@ -3701,7 +3701,15 @@ test('plays La Independencia in four acts: Rancas, Junín, the march and the biv
     phases.vivac = g.sitePhase;
 
     // Act IV: the line holds the pampa while La Serna and Canterac come down from the Condorcunca.
-    const ayacucho = runUntil('obj_ayacucho', 400, () => attackMove(army(), hold), 4);
+    // Only whoever stands idle away from the post is sent back to it: an order every few seconds would cut short
+    // each man's answer to the shots he takes, which no player does.
+    attackMove(army(), hold);
+    const strayed = () =>
+      army().filter((id) => {
+        const u = g.units.get(id);
+        return u.orderQueue.length === 0 && Math.hypot(u.pos.x - hold.x, u.pos.z - hold.z) > 12;
+      });
+    const ayacucho = runUntil('obj_ayacucho', 400, () => attackMove(strayed(), hold), 4);
     bot.run(3);
     return {
       setup: true,
