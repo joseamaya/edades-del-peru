@@ -7,7 +7,7 @@ const DIST = path.join(ROOT, 'dist');
 // Proposed ADR 0013 limits are currently enforced here pending the project author's decision.
 // The earlier accepted limits were 40 MB in ADR 0009 and 28 MB in ADR 0008.
 // Proposed ADR 0015 raises 0013's 44 MB total to 48 MB for the sheet heroes of Tambotoco; the caps are 0013's.
-// Proposed ADR 0016 raises the total to 56 MB for the graphics stages; the caps stay.
+// Proposed ADR 0016 raises that total to 56 MB for the campaign scenes.
 const TOTAL_LIMIT = 56 * 1024 * 1024;
 // Proposed ADR 0013 category caps: kits and characters have separate budgets; heroes have a per-file cap.
 // Proposed ADR 0014 splits the kit cap: buildings and sites keep 12.5 MB, vegetation and props get 2.5 MB.

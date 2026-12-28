@@ -151,6 +151,16 @@ export const CHAVIN_LANDSCAPE: CulturalLandscapeProfile = {
     'docs/historia/campanas/chavin.md (Conchucos: chacras de la región Quechua, sin andenes documentados; abstracción)',
 };
 
+/**
+ * El Callao under siege (m_real_felipe): the bare shingle between the castles and Bellavista. No fields, plazas or
+ * canals: the siege works and the roads are authored (realFelipeWorks.ts).
+ */
+export const CALLAO_LANDSCAPE: CulturalLandscapeProfile = {
+  features: [{ feature: 'path', weight: 0.2 }],
+  settlementShape: 'dispersed',
+  provenance: 'docs/historia/campanas/real_felipe.md (glacis y cascajal del Callao; abstracción: senderos)',
+};
+
 export function landscapeWeight(profile: CulturalLandscapeProfile, feature: LandscapeFeature): number {
   return profile.features.find((f) => f.feature === feature)?.weight ?? 0;
 }

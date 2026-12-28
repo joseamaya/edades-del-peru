@@ -16,6 +16,35 @@ function setup(states: Record<string, string>) {
 }
 
 describe('mission markers', () => {
+  it('rows the boats to the beach before our eyes, and finds them there after a load', () => {
+    const def: MissionMarker = {
+      kind: 'boats',
+      from: 'night',
+      at: [
+        { x: 0, z: 0 },
+        { x: 5, z: 0 },
+      ],
+      to: { x: 0, z: 40 },
+      seconds: 10,
+    };
+    const states: Record<string, string> = { night: 'activo' };
+    const fleet = () => new MissionMarkers(new THREE.Scene(), [def], () => 0, undefined, 2);
+    const markers = fleet();
+    const step = (m: MissionMarkers, dt: number) => m.update(dt, (id) => states[id]);
+    step(markers, 0.1);
+    states.night = 'completed';
+    step(markers, 5);
+    const boat = markers.group.children[0]!.children[0]!;
+    expect(boat.position.z).toBeCloseTo(20, 0);
+    expect(boat.position.y, 'afloat').toBeGreaterThan(1.8);
+    step(markers, 6);
+    expect(boat.position.z).toBeCloseTo(40, 3);
+    expect(boat.children[1]!.visible, 'nobody left aboard once ashore').toBe(false);
+    const loaded = fleet();
+    step(loaded, 0.1);
+    expect(loaded.group.children[0]!.children[0]!.position.z).toBeCloseTo(40, 3);
+  });
+
   it('flies the staff from the hand to the ground when its objective completes', () => {
     const states: Record<string, string> = { throw: 'activo' };
     const { step, staff, markers } = setup(states);

@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { tambotocoBot } from '../tambotoco-bot';
 import { yahuarBot } from '../yahuar-bot';
 import { limaBot } from '../lima-1821-bot';
+import { felipeBot } from '../real-felipe-bot';
 import type { HeritageBuildingId } from '../../src/model/defs/heritage';
 import { installHeritageClick, type HeritageClickWindow } from './heritage';
 import { installCampaignBot, type CampaignBotWindow } from './campaignBot';
@@ -3631,7 +3632,7 @@ test('plays La Independencia in four acts: Rancas, Junín, the march and the biv
   expect(errors).toEqual([]);
 });
 
-test('plays El último bastión in four acts: Bellavista, the blockade, the advanced battery, the capitulation', async ({
+test('plays El último bastión in five acts through the HUD: the cattle, the white flags, the sap, the mines, the surrender', async ({
   page,
 }) => {
   test.setTimeout(300_000);
@@ -3639,6 +3640,8 @@ test('plays El último bastión in four acts: Bellavista, the blockade, the adva
   page.on('pageerror', (e) => errors.push(e.message));
   await installCampaignBot(page);
   await installHeritageClick(page);
+  // Both answers are played headless in real-felipe-played.test.ts with this same player.
+  await page.addInitScript({ content: `window.__felipeBot = ${felipeBot.toString()};` });
   await page.goto('/?mission=m_real_felipe&seed=777&fog=0&low=1&noloop=1&intro=0');
   await page.waitForFunction(() => (window as unknown as { game?: any }).game?.mission !== undefined, null, {
     timeout: 30_000,
@@ -3649,179 +3652,46 @@ test('plays El último bastión in four acts: Bellavista, the blockade, the adva
 
   const out = await page.evaluate(() => {
     const g = (window as unknown as { game: any }).game;
-    const bot = (window as unknown as CampaignBotWindow).__campaignBot;
+    const run = (window as unknown as CampaignBotWindow).__campaignBot;
     g.loop.stop();
     if (g.getPaused()) g.togglePause();
-    const m = g.mission;
-    const center = [...g.buildings.values()].find((b: any) => b.owner === 0 && b.kind === 'center') as any;
-    const salom = [...g.units.values()].find((u: any) => u.owner === 0 && u.tag === 'salom') as any;
-    const workers = [...g.units.values()].filter((u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead) as any[];
-    if (!salom || workers.length < 3) return { setup: false, workers: workers.length };
-    const ids = (list: any[]) => list.filter((u) => u && !u.dead).map((u) => u.id);
-    const res = () => g.players[0].resources;
-    const ofKind = (kind: string) =>
-      [...g.units.values()].filter((u: any) => u.owner === 0 && !u.dead && u.kind === kind).map((u: any) => u.id);
-    // Salom must survive: a real player keeps the general behind the siege line.
-    const army = () =>
-      [...g.units.values()]
-        .filter(
-          (u: any) =>
-            u.owner === 0 &&
-            !u.dead &&
-            u.kind !== 'worker' &&
-            u.kind !== 'scout' &&
-            u.kind !== 'artillery' &&
-            u !== salom,
-        )
-        .map((u: any) => u.id);
-    const point = (id: string) =>
-      g.resolveMissionPoint(m.def.objectives.find((o: any) => o.id === id).pos) as { x: number; z: number };
-    const attackMove = (unitIds: number[], target: { x: number; z: number }) => {
-      if (unitIds.length)
-        g.executeCommand({ kind: 'order', unitIds, order: { kind: 'attack_move', target }, clear: true }, false);
+    const pressed: string[] = [];
+    const press = (id: string) => {
+      const button = document.querySelector<HTMLElement>(`#ed-signals [data-signal="${id}"]`);
+      if (!button) return;
+      pressed.push(id);
+      button.click();
     };
-    const marks: Record<string, number> = {};
-    const runUntil = (objectiveId: string, cap: number, each?: () => void, step = 2) => {
-      let waited = 0;
-      while (bot.state(objectiveId) !== 'completed' && waited < cap && !bot.ended()) {
-        each?.();
-        bot.run(step);
-        waited += step;
-      }
-      marks[objectiveId] = Math.round(bot.time());
-      return bot.state(objectiveId);
-    };
-    const mine = (resource: string, near: { x: number; z: number }, crew = workers) => {
-      for (const u of crew) {
-        if (!bot.free(u, resource)) continue;
-        const node = ([...g.resourceNodes.values()] as any[])
-          .filter((n) => !n.dead && !n.depleted && n.resource === resource)
-          .sort(
-            (a, b) => Math.hypot(a.pos.x - near.x, a.pos.z - near.z) - Math.hypot(b.pos.x - near.x, b.pos.z - near.z),
-          )[0];
-        if (node)
-          g.executeCommand(
-            { kind: 'order', unitIds: [u.id], order: { kind: 'gather', entityId: node.id }, clear: true },
-            false,
-          );
-      }
-    };
-    const stockUp = (resource: string, amount: number, cap: number, near: { x: number; z: number }) => {
-      let wait = 0;
-      while (res()[resource] < amount && wait < cap && !bot.ended()) {
-        mine(resource, near);
-        bot.run(3);
-        wait += 3;
-      }
-      return { wait, have: Math.round(res()[resource]) };
-    };
-    const phases: Record<string, string> = { start: g.sitePhase };
-    const camp = center ? { x: center.pos.x, z: center.pos.z } : { x: salom.pos.x, z: salom.pos.z };
-    bot.move([salom.id], camp.x + 10, camp.z + 8);
-
-    // Act I: the workers quarry the stone, carry it to the Bellavista works and raise the battery.
-    const rearA = point('a1_piedra');
-    const bloqueoBefore = bot.state('a2_bloqueo');
-    const stoneI = stockUp('stone', 420, 540, camp);
-    bot.move(ids(workers), rearA.x, rearA.z);
-    let loadsI = 0;
-    const piedraI = runUntil('a1_piedra', 180, () => {
-      if (bot.deliver('bellavista_bateria')) loadsI++;
-    });
-    const bateriaA = runUntil('a1_bateria', 120, () => bot.move(ids(workers), rearA.x, rearA.z), 3);
-    phases.bateria_a = g.sitePhase;
-
-    // Act II: the guns cover the beach for the squadron; the infantry screens them from the fortress.
-    const beach = point('a2_bloqueo');
-    bot.move(ofKind('artillery'), beach.x, beach.z);
-    const bloqueo = runUntil(
-      'a2_bloqueo',
-      240,
-      () => {
-        bot.move(ofKind('artillery'), beach.x, beach.z);
-        mine('stone', camp);
-      },
-      4,
-    );
-
-    // Act III: the stone goes to the advanced battery and the crew raises it under Rodil's sorties, with the
-    // infantry between the fortress and the works.
-    phases.bateria_b_obras = g.sitePhase;
-    const rearB = point('a3_piedra');
-    const screen = { x: (rearB.x + beach.x) / 2, z: rearB.z - 6 };
-    const stoneIII = stockUp('stone', 420, 540, camp);
-    const foodIII = stockUp('food', 680, 300, camp);
-    attackMove(army(), screen);
-    bot.move(ids(workers), rearB.x, rearB.z);
-    let loadsIII = 0;
-    const piedraIII = runUntil('a3_piedra', 180, () => {
-      if (bot.deliver('callao_bateria_avanzada')) loadsIII++;
-    });
-    const bateriaB = runUntil(
-      'a3_bateria',
-      150,
-      () => {
-        bot.move(ids(workers), rearB.x, rearB.z);
-        attackMove(army(), screen);
-      },
-      3,
-    );
-    phases.bateria_b = g.sitePhase;
-    bot.move(ids(workers), camp.x, camp.z);
-
-    // Act IV: the army closes on the fortress and holds until Rodil capitulates.
-    const fort = point('a4_capitulacion');
-    const capitulacion = runUntil('a4_capitulacion', 300, () => attackMove(army(), fort), 4);
-    bot.run(3);
+    const player = (window as any).__felipeBot(g, { cut: true, families: true }, press, (id: any) => run.deliver(id));
+    const phases = new Set<string>();
+    let boats = false;
+    for (let t = 0; t < 1500 && !run.ended(); t += 2) {
+      player.think();
+      run.run(2);
+      phases.add(g.sitePhase);
+      boats ||= !!g.missionMarkers.group.children.find((m: any) => m.name.includes(':boats:') && m.visible);
+    }
     return {
-      setup: true,
-      bloqueoBefore,
-      stoneI,
-      piedraI,
-      loadsI,
-      bateriaA,
-      bloqueo,
-      stoneIII,
-      foodIII,
-      piedraIII,
-      loadsIII,
-      bateriaB,
-      capitulacion,
-      phases,
-      marks,
-      salomAlive: !salom.dead,
-      minutes: Math.round(bot.time() / 6) / 10,
-      mapSize: g.settings.mapSize,
-      site: g.siteDef?.id,
-      objectives: Object.fromEntries(m.def.objectives.map((o: any) => [o.id, m.getObjectiveState(o.id)])),
-      won: m.won as boolean | null,
-      royalistLost: g.players[1].totalLost as number,
-      royalistKilledByPlayer: g.players[0].kills as number,
+      won: run.won(),
+      minutes: Math.round(run.time() / 6) / 10,
+      pressed,
+      phases: [...phases],
+      boats,
+      signalsLeft: document.querySelectorAll('#ed-signals [data-signal]').length,
+      states: Object.fromEntries(g.mission.def.objectives.map((o: any) => [o.id, player.state(o.id)])),
     };
   });
   const why = JSON.stringify(out);
   test.info().annotations.push({ type: 'real-felipe-bot', description: why });
-  expect(out.setup, why).toBe(true);
-  expect(out.bloqueoBefore, 'the blockade waits for the first battery').toBe('pendiente');
-  expect(out.phases?.start, 'the siege opens with the first battery being dug').toBe('cerco');
-  expect(out.piedraI, why).toBe('completed');
-  expect(out.bateriaA, why).toBe('completed');
-  expect(out.phases?.bateria_a, 'the Bellavista battery stands after the work turn').toBe('bateria_a');
-  expect(out.bloqueo, why).toBe('completed');
-  expect(out.phases?.bateria_b_obras, 'the advanced battery works start with Act III').toBe('bateria_b_obras');
-  expect(out.piedraIII, why).toBe('completed');
-  expect(out.bateriaB, why).toBe('completed');
-  expect(out.phases?.bateria_b, 'the advanced battery stands after the work turn').toBe('bateria_b');
-  expect(out.capitulacion, why).toBe('completed');
-  expect(out.salomAlive, why).toBe(true);
-  expect(out.objectives?.a4_salom, why).toBe('completed');
-  // Pacing lock, like the other four-act missions.
-  expect(out.minutes, why).toBeGreaterThanOrEqual(9);
-  expect(out.minutes, why).toBeLessThanOrEqual(20);
-  expect(out.mapSize, 'the model mission runs on 256 m').toBe(256);
-  expect(out.site).toBe('real_felipe_site');
   expect(out.won, why).toBe(true);
-  expect(out.royalistLost).toBeGreaterThanOrEqual(out.royalistKilledByPlayer ?? 0);
+  expect(out.pressed, why).toEqual(['a4_guias']);
+  expect(out.signalsLeft, 'the answer not taken leaves the screen').toBe(0);
+  expect(out.phases, why).toEqual(['cerco', 'bateria_a', 'zapa_1', 'zapa_2', 'zapa_3', 'parlamento']);
+  expect(out.boats, 'the boats row in').toBe(true);
+  expect(out.states.a2_familias, why).toBe('completed');
+  // Pacing lock: the player here never hesitates.
+  expect(out.minutes, why).toBeGreaterThanOrEqual(9);
+  expect(out.minutes, why).toBeLessThanOrEqual(22);
   expect(errors).toEqual([]);
 });
 

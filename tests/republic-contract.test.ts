@@ -29,16 +29,6 @@ describe('republic campaign contract', () => {
     expect(junin.effects.some((fx) => fx.type === 'withdraw')).toBe(true);
   });
 
-  it('tightens the Real Felipe siege and adds a second sortie', () => {
-    const felipe = mission('m_real_felipe');
-    expect(felipe.startingResources.food).toBe(800);
-    const capitulation = felipe.objectives.find((o) => o.id === 'a4_capitulacion')!;
-    expect(capitulation.consume?.perSecond).toBe(5);
-    const sorties = felipe.triggers.find((tr) => tr.id === 't_salidas_oleadas')!;
-    expect(sorties.repeat).toBe(true);
-    expect(sorties.maxFires).toBe(2);
-  });
-
   it('gives Miraflores a second wave and a cavalry pursuit', () => {
     const miraflores = mission('m_miraflores');
     const act = miraflores.triggers.find((tr) => tr.id === 't_trinchera')!;

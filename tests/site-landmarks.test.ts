@@ -86,8 +86,9 @@ describe('mission site landmarks', () => {
     const site = getAuthoredSite('real_felipe_site')!;
     // Salom's siege batteries stand by phase; the fortress's own blockers are the ones that never change.
     const blockers = site.blockers.filter((b) => !b.since && !b.until);
-    // Five bastions, three closed curtains of three segments, two gated curtains of two, the magazine and the well.
-    expect(blockers).toHaveLength(20);
+    // Five bastions, three closed curtains of three segments, two gated curtains of two, the magazine and the well;
+    // and the Santa Rosa's four bastions, three walls and two halves of its gated one.
+    expect(blockers).toHaveLength(29);
     const anchor = site.anchor;
     const inradius = REAL_FELIPE_VERTEX_RADIUS * Math.cos(Math.PI / 5);
     const side = (k: number, r = inradius) => {

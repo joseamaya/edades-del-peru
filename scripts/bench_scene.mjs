@@ -236,7 +236,9 @@ const BUDGETS = {
   m_miraflores: { sceneTriangles: 890_000, sceneDrawCalls: 610, kitTriangles: 210_000, kitDrawCalls: 22 },
   // Callao 1824 on the bay field: the Real Felipe and the royalist garrison. Measured 725,170-728,950 / 679-683
   // with 37,680-39,972 / 18. The patriot and royalist camps measure 32,916 / 21; the 23-call cap leaves two.
-  m_real_felipe: { sceneTriangles: 790_000, sceneDrawCalls: 750, kitTriangles: 60_000, kitDrawCalls: 23 },
+  // 2026-12-28 (`--gpu`), five acts: the relief battalions, the sap and the boats; measured 828,620 / 776, kit 33 calls
+  // (main already drew 33).
+  m_real_felipe: { sceneTriangles: 885_000, sceneDrawCalls: 830, kitTriangles: 60_000, kitDrawCalls: 36 },
   // Tarapacá 1879 in the inland quebrada: measured 569,480-569,816 / 502-505 with 2,160 / 2 kit.
   m_tarapaca: { sceneTriangles: 620_000, sceneDrawCalls: 550, kitTriangles: 10_000, kitDrawCalls: 4 },
   // Vilcabamba 1572 in the cloud-forest valley (amazon region, no GLB tree kit). The wet Urubamba and
@@ -257,7 +259,9 @@ const BUDGETS = {
   // Real Felipe: 942,257-942,297 / 624-626, kit 25,656 / 22; the kit call cap leaves two.
   // 2026-12-07 (`--gpu`, period battles rollout): the doubled garrison stands in this view; measured 678,629 / 727.
   // ~5 draws per added rig (no instancing); re-recorded ~7 % over.
-  m_real_felipe_late: { sceneTriangles: 990_000, sceneDrawCalls: 780, kitTriangles: 60_000, kitDrawCalls: 24 },
+  // 2026-12-28 (`--gpu`), five acts: the relief battalions, the sap and the boats; 104 rigs in view, measured
+  // 929,806 / 873, p50 as Lima 1821's late view on the same machine.
+  m_real_felipe_late: { sceneTriangles: 995_000, sceneDrawCalls: 935, kitTriangles: 60_000, kitDrawCalls: 36 },
   // Tarapacá: 648,623 / 357, kit 720 / 2.
   // 2026-12-07 (`--gpu`, period battles rollout): the doubled garrison stands in this view; measured 413,568 / 456.
   // ~5 draws per added rig (no instancing); re-recorded ~7 % over.
@@ -348,7 +352,8 @@ const BUDGETS = {
   // 2026-12-07: the army starts with its six labourers for the rations and the bivouac: 607,619 / 395.
   m8_independencia_battle: { sceneTriangles: 625_000, sceneDrawCalls: 435, kitTriangles: 2_500, kitDrawCalls: 6 },
   // m_real_felipe: 561,195 / 557, 59 rigs.
-  m_real_felipe_battle: { sceneTriangles: 605_000, sceneDrawCalls: 605, kitTriangles: 29_000, kitDrawCalls: 24 },
+  // 2026-12-28 (`--gpu`), five acts: 857,180 / 776, kit 24,480 / 33.
+  m_real_felipe_battle: { sceneTriangles: 915_000, sceneDrawCalls: 830, kitTriangles: 29_000, kitDrawCalls: 36 },
   // m_tarapaca: 339,944 / 286, 55 rigs.
   m_tarapaca_battle: { sceneTriangles: 365_000, sceneDrawCalls: 310, kitTriangles: 2_500, kitDrawCalls: 4 },
   // m9_guerra_pacifico: 537,440 / 510, 57 rigs.

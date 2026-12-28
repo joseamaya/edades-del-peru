@@ -94,24 +94,24 @@ documented by palaeoclimate, never the single cause of the end.
 
 ## Progression for the other missions
 
-| Mission                | Historical idea                          | Player action                                     | Decision                           | Consequence                            |
-| ---------------------- | ---------------------------------------- | ------------------------------------------------- | ---------------------------------- | -------------------------------------- |
-| m2 Chavín              | Ceremonial prestige and pilgrimage       | Deliver offerings, receive pilgrims, open feria   | Ceremony vs subsistence            | Prestige and continuity                |
-| m3 Moche–Recuay        | Valleys, canals and attested conflict    | Open the canal, rebuild the Luna, hold the huacas, sustain the exchange | Defend vs counter-raid             | Control or loss of the valley          |
-| m4 Wari                | Production, urban growth and a territorial network | Farm and craft at Conchopata, build the capital by sectors, provision the centres, coexist at Cerro Baúl | Produce vs build; expand vs sustain | A working network, not an invented war |
-| m5 Yahuar Pampa        | Defence of Cusco and the Chanca war       | Cover the accesses, hold the assault, counterattack, rebuild from the depot | Resist vs. sortie; stockpile vs. spend | Survival, Chanca integration and the new Cusco |
-| m6 Chimú–Inca          | A war up four valleys                    | Win each valley, hold, then counterattack         | Free the captives vs keep allies   | Minchancaman surrenders on his litter  |
-| m6b Guerra Civil Inca  | Dynastic war and division                | Hold Quipaipan, capture Huáscar                   | Advance vs consolidate             | Atahualpa wins; the empire is weakened |
-| m7 Túpac Amaru         | Rebellion, the failed siege and memory   | Provision, win at Sangarará, dig in, withdraw     | Hold vs. withdraw                  | Defeat, execution and legacy           |
-| m_lima_1821           | Pressure and legitimacy in 1821          | Starve Lima, proclaim, cover it from Canterac, starve the Callao | Risk vs. restraint                  | Independence proclaimed; war continues |
-| m_cusco_1536          | The 1536 siege and the farming calendar  | Take Sacsayhuamán, hold the siege, withdraw | Assault vs. endure                 | City not taken; resistance continues   |
-| m_vilcabamba          | The last neo-Inca state                  | Defend Huayna Pucará, evacuate the refuge, escape | Resist vs. save the court          | Inca captured; memory remains          |
-| m8 Independencia       | Campaign logistics and coordination      | Move, take the royalist centre, hold              | Timing and concentration           | Patriotic victory                      |
-| m_real_felipe         | The last royalist bastion                | Build batteries, blockade, resist sorties, wait   | Siege vs. assault                  | Capitulation after a costly siege      |
-| m9 Guerra del Pacífico | The documented defence and fall of Arica  | Refuse the summons, mine the approaches, hold the battery | Prepare vs. hold the last line    | The plaza falls; the defence becomes a symbol |
-| m_tarapaca             | Tactical victory, strategic retreat       | Hold the village, recover the heights, take the guns | Assault vs. hold                    | Victory, retreat and lost province     |
-| m_miraflores           | The redoubt line and the fall of Lima     | Build redoubts, hold the line, withdraw Cáceres | Hold vs. withdraw                   | Lima falls; the sierra resists          |
-| m_brena                | Guerrilla war and community networks      | Build communities, ambush, withdraw from Huamachuco | Resist vs. survive                  | War ends at Ancón; Cáceres escapes      |
+| Mission                | Historical idea                                    | Player action                                                                                            | Decision                               | Consequence                                    |
+| ---------------------- | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | -------------------------------------- | ---------------------------------------------- |
+| m2 Chavín              | Ceremonial prestige and pilgrimage                 | Deliver offerings, receive pilgrims, open feria                                                          | Ceremony vs subsistence                | Prestige and continuity                        |
+| m3 Moche–Recuay        | Valleys, canals and attested conflict              | Open the canal, rebuild the Luna, hold the huacas, sustain the exchange                                  | Defend vs counter-raid                 | Control or loss of the valley                  |
+| m4 Wari                | Production, urban growth and a territorial network | Farm and craft at Conchopata, build the capital by sectors, provision the centres, coexist at Cerro Baúl | Produce vs build; expand vs sustain    | A working network, not an invented war         |
+| m5 Yahuar Pampa        | Defence of Cusco and the Chanca war                | Cover the accesses, hold the assault, counterattack, rebuild from the depot                              | Resist vs. sortie; stockpile vs. spend | Survival, Chanca integration and the new Cusco |
+| m6 Chimú–Inca          | A war up four valleys                              | Win each valley, hold, then counterattack                                                                | Free the captives vs keep allies       | Minchancaman surrenders on his litter          |
+| m6b Guerra Civil Inca  | Dynastic war and division                          | Hold Quipaipan, capture Huáscar                                                                          | Advance vs consolidate                 | Atahualpa wins; the empire is weakened         |
+| m7 Túpac Amaru         | Rebellion, the failed siege and memory             | Provision, win at Sangarará, dig in, withdraw                                                            | Hold vs. withdraw                      | Defeat, execution and legacy                   |
+| m_lima_1821            | Pressure and legitimacy in 1821                    | Starve Lima, proclaim, cover it from Canterac, starve the Callao                                         | Risk vs. restraint                     | Independence proclaimed; war continues         |
+| m_cusco_1536           | The 1536 siege and the farming calendar            | Take Sacsayhuamán, hold the siege, withdraw                                                              | Assault vs. endure                     | City not taken; resistance continues           |
+| m_vilcabamba           | The last neo-Inca state                            | Defend Huayna Pucará, evacuate the refuge, escape                                                        | Resist vs. save the court              | Inca captured; memory remains                  |
+| m8 Independencia       | Campaign logistics and coordination                | Move, take the royalist centre, hold                                                                     | Timing and concentration               | Patriotic victory                              |
+| m_real_felipe          | The last royalist bastion                          | Seize cattle, shelter families, sap, storm Santa Rosa                                                    | Siege vs. assault                      | Capitulation after a costly siege              |
+| m9 Guerra del Pacífico | The documented defence and fall of Arica           | Refuse the summons, mine the approaches, hold the battery                                                | Prepare vs. hold the last line         | The plaza falls; the defence becomes a symbol  |
+| m_tarapaca             | Tactical victory, strategic retreat                | Hold the village, recover the heights, take the guns                                                     | Assault vs. hold                       | Victory, retreat and lost province             |
+| m_miraflores           | The redoubt line and the fall of Lima              | Build redoubts, hold the line, withdraw Cáceres                                                          | Hold vs. withdraw                      | Lima falls; the sierra resists                 |
+| m_brena                | Guerrilla war and community networks               | Build communities, ambush, withdraw from Huamachuco                                                      | Resist vs. survive                     | War ends at Ancón; Cáceres escapes             |
 
 The released missions are implemented across the five chapters. m7 and m9 now play their documented outcomes;
 no released mission wins with an undeclared counterfactual. Each mission remains reviewed against its dossier
@@ -128,13 +128,13 @@ green, and no balance change was needed. The campaign unit test and the `civ-uni
 name the unique unit when it belongs to the player's civilization, and the Codex keeps the fuller
 source.
 
-| Mission               | Player unique  | Enemy unique                                               |
-| --------------------- | -------------- | ---------------------------------------------------------- |
-| m3 Moche–Recuay       | Guerrero Moche | Guerrero Recuay                                            |
+| Mission               | Player unique                | Enemy unique                                               |
+| --------------------- | ---------------------------- | ---------------------------------------------------------- |
+| m3 Moche–Recuay       | Guerrero Moche               | Guerrero Recuay                                            |
 | m4 Wari               | — (network mission: no army) | — (Tiahuanaco has a documented gap; the enemy is inactive) |
-| m5 Yahuar Pampa       | Guerrero Inca  | Guerrero Chanca                                            |
-| m6 Chimú–Inca         | Guerrero Inca  | Guerrero Chimú                                             |
-| m6b Guerra Civil Inca | Guerrero Inca  | Guerrero Inca                                              |
+| m5 Yahuar Pampa       | Guerrero Inca                | Guerrero Chanca                                            |
+| m6 Chimú–Inca         | Guerrero Inca                | Guerrero Chimú                                             |
+| m6b Guerra Civil Inca | Guerrero Inca                | Guerrero Inca                                              |
 
 The enemy AI may train its own unique unit when the mission has an active enemy. This is the same
 civilization-scoped rule used in skirmish, not a hidden production advantage.

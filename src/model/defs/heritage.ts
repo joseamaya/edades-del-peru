@@ -777,24 +777,24 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
   },
   bellavista_bateria: {
     id: 'bellavista_bateria',
-    name: 'Batería de Bellavista',
+    name: 'Batería Bolívar',
     sector: 'Independencia',
     role: 'La primera batería de Salom frente al Real Felipe',
     summary:
-      'Tras Ayacucho, Rodil se negó a capitular y el general Bartolomé Salom sitió el Real Felipe por tierra desde Bellavista, al este del Callao, mientras la escuadra lo bloqueaba por mar. El sitio duró hasta enero de 1826, con baterías de los sitiadores frente a la fortaleza. El sitio está documentado; el lugar y el trazado de esta batería son una reconstrucción inferida.',
-    confidence: 'sitio documentado; la batería es inferida',
-    citation: 'Anna 1979; Paz Soldán 1868; Segundo sitio del Callao',
+      'Tras Ayacucho, Rodil se negó a capitular y el general Bartolomé Salom sitió el Real Felipe por tierra desde Bellavista, al este del Callao, mientras la escuadra lo bloqueaba por mar. El sitio duró hasta enero de 1826, con cuatro baterías que las fuentes llaman Bolívar, Valero, Puller y Libertad. Los nombres están documentados; el lugar y el trazado de esta son una reconstrucción inferida.',
+    confidence: 'sitio y nombre documentados; el lugar de la batería es inferido',
+    citation: 'Rodríguez Aldana 2025; Stiglich 1926',
     sources: ['docs/historia/campanas/real_felipe.md'],
   },
   callao_bateria_avanzada: {
     id: 'callao_bateria_avanzada',
-    name: 'Batería avanzada del sitio',
+    name: 'Batería Puller',
     sector: 'Independencia',
     role: 'Las obras que estrechan el cerco bajo las salidas de Rodil',
     summary:
-      'Durante el largo sitio, la guarnición de Rodil hizo salidas contra las líneas sitiadoras y en busca de víveres, mientras dentro de la fortaleza el hambre y las enfermedades diezmaban a soldados y refugiados. Esta segunda batería, más cerca de la plaza, es una reconstrucción inferida de cómo se estrechó el cerco.',
-    confidence: 'salidas y hambre documentadas; la batería es inferida',
-    citation: 'Anna 1979; Paz Soldán 1868; Segundo sitio del Callao',
+      'Entre mayo y septiembre de 1825 los sitiadores cavaron fosos cubiertos hacia el Callao y los ingenieros de Juan Jacinto Puller adelantaron la artillería tras ellos. Quienes cavaban eran soldados pardos y morenos, bajo las salidas y los cañones de Rodil. Una de las baterías llevó el nombre de Puller; su lugar y el zigzag de la zanja son una reconstrucción inferida.',
+    confidence: 'fosos, ingenieros y nombre documentados; lugar y trazado, inferidos',
+    citation: 'Rodríguez Aldana 2025; Stiglich 1926; Memorias de Miller',
     sources: ['docs/historia/campanas/real_felipe.md'],
   },
   tarapaca_rancho: {
