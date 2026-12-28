@@ -557,7 +557,14 @@ export const m4Wari: MissionDef = {
     // The Ayacucho–Huanta valley (~2700–2900 m) is semi-arid, rains December–March, with molle-dominated
     // xerophytic scrub and riverside willows; no pacay (Pulgar Vidal 1987, Quechua baja).
     climate: { aridity: 0.4, moisture: 0.35, temperature: 0.25 },
-    vegetation: { density: 0.4, variants: { molle: 0.85, sauce: 0.15, pacay: 0, broad: 0, needle: 0 } },
+    vegetation: {
+      density: 0.4,
+      variants: { molle: 0.85, sauce: 0.15, pacay: 0, broad: 0, needle: 0 },
+      coverStyle: 'caral',
+      wild: { dry: 0.8, dryScrub: true, highland: true },
+      groundCoverWeights: { shrub: 0.25, pebble: 0.2, gravel: 0.15 },
+      groundCover: 0.45,
+    },
     // No food shrubs: the dossier documents no wild fruit for the valley, and the generic red-berry bush is not a
     // real plant. Food comes from the andenes, the chacras and the hunt.
     resources: { tree: 0.55, mine: 0.7, well: 0.5, hunt: 0.35, berry: 0 },
