@@ -742,8 +742,10 @@ export type TriggerEffect =
    * Draw what takes them with a `MissionLayout.hazards` patch over the same ground. A real loss: what falls has to be built again.
    */
   | { type: 'flood'; pos: MissionPoint; radius: number; buildingKind: BuildingKind; count: number }
-  /** Time passes between two acts: a side's wounded recover. Fire it with an act card. */
-  | { type: 'rest'; owner?: 0 | 1 }
+  /**
+   * Time passes between two acts: a side's wounded recover, or only those of a tag. Fire it with an act card.
+   */
+  | { type: 'rest'; owner?: 0 | 1; entityTag?: string }
   /** `urgent` puts the line on screen at once, over whatever was being told: a quake, a raid on its way. */
   | { type: 'dialogue'; text: string; duration?: number; speaker?: string; urgent?: boolean }
   /**

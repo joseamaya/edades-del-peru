@@ -2035,7 +2035,7 @@ export class Game {
     else if (event === 'el_nino' || event === 'clearing') this.applyStorm();
     else if (event.startsWith('dunes')) this.applyDunes();
     // Night and dawn only move the sky's hour; a loaded save lands on the same hour.
-    else if (event === 'nightfall' || event === 'dawn') {
+    else if (event === 'nightfall' || event === 'dawn' || event === 'daylight') {
       if (!this.headless) this.sky.setTimeOfDay(nightSkyHour(this.baseSkyHour, this.environment));
     }
   }

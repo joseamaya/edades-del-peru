@@ -713,6 +713,9 @@ export class Unit {
   }
 
   issueOrder(order: Order, clear = true): void {
+    // No one may strike a bystander, so a bystander strikes no one, whoever gives the order.
+    if (this.bystander && order.kind === OrderKind.ATTACK) return;
+    if (this.bystander && order.kind === OrderKind.ATTACK_MOVE) order = { ...order, kind: OrderKind.MOVE };
     this.waits = false;
     this.idleFor = 0;
     // Every unit owns its order: `startOrder` resolves a move goal in the unit's own reachable

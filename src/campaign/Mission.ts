@@ -1350,6 +1350,12 @@ export class Mission {
         unit.setCombatStance('defensivo');
         unit.issueOrder({ kind: OrderKind.MOVE, target: slotToWorld(position, fwd, members[i]) });
       });
+      if (fx.tactic.breaks)
+        this.battleGroups.track(
+          fx.owner,
+          units.map((u) => u.id),
+          origin,
+        );
       return;
     }
     if (!objective) return;
@@ -1471,7 +1477,8 @@ export class Mission {
       }
       case 'rest':
         for (const unit of this.game.units.values()) {
-          if (unit.owner === (fx.owner ?? 0) && !unit.dead) unit.hp = unit.maxHp;
+          if (unit.owner !== (fx.owner ?? 0) || unit.dead) continue;
+          if (!fx.entityTag || unit.tag === fx.entityTag) unit.hp = unit.maxHp;
         }
         break;
       case 'dialogue':

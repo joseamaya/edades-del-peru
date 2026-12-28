@@ -37,7 +37,8 @@ export type WaveTactic =
   | { kind: 'volley'; seconds: number; standoff: number }
   | { kind: 'flank'; seconds: number; standoff: number; share: number; reach: number }
   | { kind: 'charge'; standoff: number }
-  | { kind: 'hold_works' };
+  /** `breaks`: the garrison runs for where it came from once it has lost half its men, as a marching wave does. */
+  | { kind: 'hold_works'; breaks?: boolean };
 
 /** The tactics `BattleGroups` plays: every one but the garrison's, which needs no group. */
 export type GroupTactic = Exclude<WaveTactic, { kind: 'hold_works' }>;
