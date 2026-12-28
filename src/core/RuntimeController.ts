@@ -5,6 +5,7 @@ import { t } from '../i18n';
 import { barterLabel, barterReturn } from '../campaign/barter';
 import { saveToStorage, serializeGame } from '../game/SaveGame';
 import * as THREE from 'three';
+import { isNaturalLook } from '../rendering/naturalLook';
 import { bus } from './EventBus';
 import { cloudDensity } from '../rendering/Sky';
 import { Unit, UnitContext } from '../entities/Unit';
@@ -33,6 +34,7 @@ import type { SaveData } from '../game/saveTypes';
 import type { RigInstance } from '../rendering/RigInstance';
 import { CANAL_SLAB_RAISE } from '../rendering/canal';
 import { playerColor } from '../rendering/playerColor';
+import { waterLevelOffset } from './environment';
 import { SHADOW_MAP_SIZE, viewFootprint } from '../rendering/shadowFrame';
 import { OccluderGrid, UnitSilhouette, mayBeOccluded } from '../rendering/UnitSilhouettes';
 
@@ -73,6 +75,10 @@ export function presetPixelRatio(quality: GameSettings['quality'], devicePixelRa
   if (quality !== 'low') return dpr;
   return dpr > 1 ? 1 : dpr * LOW_RENDER_SCALE;
 }
+
+/** Samples per side when looking for water in the view, and how far over the level still counts (waves). */
+const WATER_VIEW_STEPS = 32;
+const WATER_VIEW_MARGIN = 0.5;
 
 /** Simulation/render loop, save mission and combat plumbing. Transitional host. */
 export class RuntimeController {
@@ -1285,7 +1291,8 @@ export class RuntimeController {
     this.updateCanalFlow(d);
     this.game.updateRain(realTime);
     this.game.updateHazards(d, realTime);
-    this.game.terrain.setSunLight(this.game.sky.sunDir, this.game.sky.getSunColor());
+    const sunStrength = this.game.sky.getSunLight().intensity;
+    this.game.terrain.setSunLight(this.game.sky.sunDir, this.game.sky.getSunColor(), sunStrength);
     const hemi = this.game.sky.getHemi();
     this.game.terrain.setHemisphere(hemi.color, hemi.groundColor, hemi.intensity);
     this.game.terrain.update(realTime);
@@ -1295,6 +1302,7 @@ export class RuntimeController {
       hemi.color,
       hemi.groundColor,
       hemi.intensity,
+      sunStrength,
     );
     this.game.groundCover?.update(realTime);
     // cloud shadows: dim the sun according to cloud density near the sun
@@ -1575,15 +1583,63 @@ export class RuntimeController {
   renderWaterRefraction(): void {
     // extra full-scene pass: off in classic mode and once the preset drops to low
     if (!this.syncWaterRefraction()) return;
-    // Frames 1, 3, 5…: the first frame primes the target, the rest reuse the previous reflection.
+    // Natural light: a view with no water in it has nothing to bend. The first wet frame draws at once.
+    if (isNaturalLook() && !this.waterInView()) {
+      this.refractionFrame = 0;
+      return;
+    }
+    // Frames 1, 3, 5…: the first frame primes the target, the rest reuse the previous reflection. Under natural
+    // light every third, which leaves room for the contact shade.
     this.refractionFrame += 1;
-    if (this.refractionFrame % 2 === 0) return;
+    if (this.refractionFrame % (isNaturalLook() ? 3 : 2) !== 1) return;
     const prev = this.game.renderer.getRenderTarget();
+    // Natural light: the surface only bends the bed under it, so the pass draws the ground alone instead of the
+    // whole city again. That pays for the contact shade.
+    // Until the first shadow map exists the pass stays whole, or the ground would sample a missing one.
+    const groundOnly = isNaturalLook() && this.game.sky.getSunLight().shadow.map !== null;
+    const hidden = groundOnly ? this.hideAllButGround() : [];
+    const shadowMap = this.game.renderer.shadowMap;
+    const shadowsDue = shadowMap.needsUpdate;
+    // With the casters hidden this pass would draw an empty shadow map: the main pass draws the frame's.
+    if (groundOnly) shadowMap.needsUpdate = false;
     this.game.water.mesh.visible = false;
     this.game.renderer.setRenderTarget(this.game.water.refractionRT);
     this.game.renderer.render(this.game.scene, this.game.camera.camera);
     this.game.renderer.setRenderTarget(prev);
     this.game.water.mesh.visible = true;
+    for (const object of hidden) object.visible = true;
+    if (groundOnly) shadowMap.needsUpdate = shadowsDue;
+  }
+
+  /** Whether the view shows any water: the seen ground, sampled on a grid finer than a river is wide. */
+  private waterInView(): boolean {
+    const { terrain, camera, settings } = this.game;
+    const target = camera.getTarget();
+    const [a, b, c, d] = viewFootprint(camera.camera, terrain.getHeight(target.x, target.z));
+    const level = terrain.waterLevel + waterLevelOffset(this.game.environment) + WATER_VIEW_MARGIN;
+    for (let i = 0; i <= WATER_VIEW_STEPS; i++) {
+      const v = i / WATER_VIEW_STEPS;
+      for (let j = 0; j <= WATER_VIEW_STEPS; j++) {
+        const u = j / WATER_VIEW_STEPS;
+        const x = (a.x * (1 - u) + b.x * u) * (1 - v) + (d.x * (1 - u) + c.x * u) * v;
+        const z = (a.z * (1 - u) + b.z * u) * (1 - v) + (d.z * (1 - u) + c.z * u) * v;
+        // The sea goes on past the edge of the map.
+        if (x < 0 || z < 0 || x > settings.mapSize || z > settings.mapSize) return true;
+        if (terrain.getHeight(x, z) < level) return true;
+      }
+    }
+    return false;
+  }
+
+  /** Hide every top-level object but the terrain and the lights; returns what it hid. */
+  private hideAllButGround(): THREE.Object3D[] {
+    const hidden: THREE.Object3D[] = [];
+    for (const object of this.game.scene.children) {
+      if (!object.visible || object === this.game.terrain.group || (object as THREE.Light).isLight) continue;
+      object.visible = false;
+      hidden.push(object);
+    }
+    return hidden;
   }
 
   /** Apply the refraction gate to the water material; returns whether it is on. */

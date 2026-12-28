@@ -8,6 +8,7 @@ import { bus } from './EventBus';
 import { createRenderer, createPostFX, keepSkinningCurrent } from '../rendering/Renderer';
 import { PostFX } from '../rendering/PostFX';
 import { SHADOW_MAP_SIZE } from '../rendering/shadowFrame';
+import { setNaturalLook } from '../rendering/naturalLook';
 import { Sky } from '../rendering/Sky';
 import type { ArchitectureCity, CaralCity } from '../rendering/architectureKit';
 import { isKnownPhase, phaseWithin, standsAt, SINGLE_PHASE } from '../model/defs/sitePhases';
@@ -610,6 +611,8 @@ export class Game {
     this.unitSpeedScale = mis?.unitSpeedScale ?? 1;
     this.missionRegion = mis?.region;
     this.missionAtmosphere = mis?.atmosphere;
+    // Before the renderer, the terrain and any model: they all read it while they are built.
+    setNaturalLook(!headless && mis?.atmosphere?.naturalLight !== undefined);
     this.missionLayout = mis?.layout;
     const authoredSite = getAuthoredSite(this.missionLayout?.site?.id);
     const heightField = this.missionLayout?.site?.heightField;
@@ -893,7 +896,10 @@ export class Game {
     if (departure) this.departureSite = { x: departure.x * s.mapSize, z: departure.z * s.mapSize };
     this.sky = new Sky(this.scene);
     this.sky.setShadowMapSize(SHADOW_MAP_SIZE[this.softwareFallback ? 'low' : this.settings.quality]);
-    // No atmospheric fog over the board: classic RTS look, sharp.
+    const natural = this.missionDef?.atmosphere?.naturalLight;
+    if (natural) this.sky.setNaturalLight(natural.bounce);
+    // No atmospheric fog over the board: classic RTS look, sharp. Under natural light `applyAtmosphere` gives
+    // the scene the terrain's own haze.
     this.scene.fog = null;
     this.setTimeOfDay(s.timeOfDay);
     if (this.missionDef?.timeOfDayValue !== undefined) {

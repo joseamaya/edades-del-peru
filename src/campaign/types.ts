@@ -834,6 +834,11 @@ export interface MissionAtmosphere {
   fogDensity?: number;
   skyTint?: string;
   sunWarmth?: number;
+  /**
+   * Natural light (src/rendering/naturalLook.ts): `bounce` is the light the local ground throws back up into
+   * the shade. Missions without it keep the previous light.
+   */
+  naturalLight?: { bounce: string };
 }
 
 export type TutorialBuildBaseline = 'houses' | 'barracks' | 'farms' | 'mills' | 'markets';

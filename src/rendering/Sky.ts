@@ -25,6 +25,8 @@ export class Sky {
   /** Region atmosphere: horizon tint and sun warmth (1 = neutral). */
   private atmTint = new THREE.Color(0xffffff);
   private warmth = 1;
+  /** Natural light: the colour the ground throws back into the shade; null keeps the previous sky light. */
+  private bounce: THREE.Color | null = null;
   /** Storm cloud over the sun, 0..1: the direct light greys and fades. */
   private overcast = 0;
 
@@ -253,6 +255,11 @@ export class Sky {
     this.warmth = warmth;
   }
 
+  /** Light the shade from the whole sky and from the ground's own colour (`MissionAtmosphere.naturalLight`). */
+  setNaturalLight(bounce: string): void {
+    this.bounce = new THREE.Color(bounce);
+  }
+
   /** Cover the sun with storm cloud (0 = the open sky of the hour). */
   setOvercast(level: number): void {
     this.overcast = Math.max(0, Math.min(1, level));
@@ -328,6 +335,13 @@ export class Sky {
     this._cGndDay.setHex(0x55664a).lerp(this._cGndNight, 1 - day);
     this.hemi.color.copy(this._cSkyDay);
     this.hemi.groundColor.copy(this._cGndDay);
+    if (this.bounce) {
+      // The sky fills the shade at about half the sun's strength on level ground. The old hemisphere was a sixth
+      // of it on standard materials (three divides by pi), which left stone walls almost black in the shade.
+      this.hemi.intensity = 0.8 + day * 1.4;
+      this.hemi.color.lerp(this._cSkyOpen, day * 0.2);
+      this.hemi.groundColor.lerp(this.bounce, day);
+    }
 
     // Sky
     const domeMat = this.dome.material as THREE.ShaderMaterial;
@@ -368,6 +382,7 @@ export class Sky {
   private _cWarm = new THREE.Color(0xff8844);
   private _cSkyDay = new THREE.Color(0xbfd4ff);
   private _cSkyNight = new THREE.Color(0x2a3350);
+  private readonly _cSkyOpen = new THREE.Color(0xe6e9ea);
   private _cGndDay = new THREE.Color(0x55664a);
   private _cGndNight = new THREE.Color(0x1a1a22);
   private _cHorizon = new THREE.Color(0xc8d9e8);

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { GROUND_GAIN, isNaturalLook } from './naturalLook';
 import { TERRAIN_LOD_BLOCK, TERRAIN_LOD_DISTANCE, buildTerrainLodIndex, terrainIndexCapacity } from './terrainLod';
 import { getGroundTextures, GroundTextures } from './Textures';
 import { TERRAIN_BASE_SLOTS, TERRAIN_VARIANT_SLOTS, TerrainLayerBank } from './terrainLayers';
@@ -528,6 +529,9 @@ export class Terrain {
       skyColor: { value: new THREE.Color(0xcdd6e6) },
       groundColor: { value: new THREE.Color(0x55664a) },
       hemiIntensity: { value: 0.4 },
+      /** Natural light: the ground takes the buildings' light, times this gain; 0 keeps its own formula. */
+      groundGain: { value: isNaturalLook() ? GROUND_GAIN : 0 },
+      sunStrength: { value: 1 },
       fogColor: { value: new THREE.Color(0.78, 0.85, 0.92) },
       fogDensity: { value: 0.0 },
       cloudShadow: { value: 1.0 },
@@ -602,6 +606,8 @@ export class Terrain {
         uniform vec3 skyColor;
         uniform vec3 groundColor;
         uniform float hemiIntensity;
+        uniform float groundGain;
+        uniform float sunStrength;
         uniform vec3 fogColor;
         uniform float fogDensity;
         uniform float cloudShadow;
@@ -860,13 +866,18 @@ ${FOW_DIM_GLSL}
             );
           #endif
           vec3 lit = col * (ambientColor + hemi + sunColor * ndl * cloudShadow * 1.15 * shadow);
+          // Natural light: the same irradiance over pi the standard materials use, so a wall and the ground at
+          // its foot fall into the same shade.
+          if (groundGain > 0.0) {
+            lit = col * groundGain * RECIPROCAL_PI * (hemi + sunColor * sunStrength * ndl * cloudShadow * shadow);
+          }
           // weak specular highlight modulated by roughness
           vec3 V = normalize(cameraPos - vWorldPos);
           vec3 Hv = normalize(sunDir + V);
           float shin = mix(12.0, 90.0, 1.0 - clamp(rough, 0.0, 1.0));
           float spec = pow(max(dot(N, Hv), 0.0), shin) * (1.0 - clamp(rough, 0.0, 1.0)) * 0.22;
           lit += sunColor * spec * cloudShadow * shadow;
-          lit *= 0.7 + 0.35 * ndl * cloudShadow * shadow;
+          if (groundGain <= 0.0) lit *= 0.7 + 0.35 * ndl * cloudShadow * shadow;
 
           // atmospheric fog (aerial perspective)
           float dist = distance(cameraPos, vWorldPos);
@@ -1000,10 +1011,11 @@ ${FOW_DIM_GLSL}
     mat.uniforms.fogDensity.value = density;
   }
 
-  setSunLight(sunDir: THREE.Vector3, color: THREE.Color): void {
+  setSunLight(sunDir: THREE.Vector3, color: THREE.Color, strength: number): void {
     const mat = this.mesh.material as THREE.ShaderMaterial;
     mat.uniforms.sunDir.value.copy(sunDir);
     mat.uniforms.sunColor.value.copy(color);
+    mat.uniforms.sunStrength.value = strength;
   }
 
   /** Share the scene hemisphere light with the terrain shader. */

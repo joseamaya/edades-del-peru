@@ -505,7 +505,7 @@ export const m3MocheRecuay: MissionDef = {
     // A light sand tint: the desert plain stays pale and the irrigated plots keep their green.
     groundTint: '#e2cc9a',
   },
-  atmosphere: { fogDensity: 0.0018, sunWarmth: 1.05, skyTint: '#e2d8c6' },
+  atmosphere: { fogDensity: 0.0014, sunWarmth: 1.05, skyTint: '#e2d8c6', naturalLight: { bounce: '#a89070' } },
   timeOfDay: 'dusk',
   // Mid-afternoon sun from the west (~40°), not the preset dusk (~11°): at 0.28 the flat pampa took a fifth of
   // the direct light and half the frame read near black. The warm sky and the side shadows stay.

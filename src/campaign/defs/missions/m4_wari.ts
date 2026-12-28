@@ -567,7 +567,7 @@ export const m4Wari: MissionDef = {
     groundTint: '#c8b48e',
     vegetationKit: 'andes',
   },
-  atmosphere: { fogDensity: 0.001, sunWarmth: 1.0, skyTint: '#c9d2d4' },
+  atmosphere: { fogDensity: 0.001, sunWarmth: 1.0, skyTint: '#c9d2d4', naturalLight: { bounce: '#96866a' } },
   timeOfDay: 'noon',
   startingEra: Era.TAHUANTINSUYO,
   // Tahuantinsuyo is only the technical level of the Middle Horizon (periods.ts): the stats show the period.

@@ -154,6 +154,12 @@ describe('campaign educational content', () => {
     }
   });
 
+  it('natural light is on in the pre-Inca missions and nowhere else yet', () => {
+    const lit = MISSIONS.filter((m) => m.atmosphere?.naturalLight);
+    expect(lit.map((m) => m.id).sort()).toEqual(['m1_caral', 'm2_chavin', 'm3_moche_recuay', 'm4_wari']);
+    for (const m of lit) expect(m.atmosphere!.naturalLight!.bounce, m.id).toMatch(/^#[0-9a-f]{6}$/);
+  });
+
   it('the coetaneous missions are construction scenarios (no documented war)', () => {
     const peaceful = ['m1_caral', 'm2_chavin', 'm4_wari'];
     for (const id of peaceful) {

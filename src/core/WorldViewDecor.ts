@@ -1,6 +1,7 @@
 import type { Game } from './Game';
 import type { MissionDecor } from '../campaign/types';
 import * as THREE from 'three';
+import { isNaturalLook, sceneHaze } from '../rendering/naturalLook';
 import type { TerrainData } from '../sim/TerrainData';
 import { CulturalLandscape } from '../rendering/CulturalLandscape';
 import { SacredCity } from '../rendering/SacredCity';
@@ -236,6 +237,7 @@ export class WorldViewDecor {
     this.game.terrain.setFogDensity(fogDensity);
     this.game.water.setFog(skyTint, fogDensity);
     this.game.sky.setAtmosphere(skyTint, sunWarmth);
+    if (isNaturalLook()) this.game.scene.fog = sceneHaze(tint, fogDensity);
   }
 
   addSiteHeritageProxies(parent: THREE.Group, proxies: readonly SiteHeritageProxy[]): void {

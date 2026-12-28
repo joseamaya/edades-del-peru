@@ -20,6 +20,7 @@ import { mixHex, rotateXZ } from '../util/math';
 import { scaleUv } from '../util/uv';
 import { MaterialTex } from '../rendering/Textures';
 import { getGeneratedMaterial } from '../rendering/Biomes';
+import { isNaturalLook, surfaceSet, thatchTone } from '../rendering/naturalLook';
 
 /** Procedural texture types available for materials. */
 type TexKind =
@@ -160,7 +161,7 @@ const TEX_GEN: Partial<Record<TexKind, string>> = {
  * differ only by colour collapse into a single material and one merged mesh.
  */
 function mat(opts: MatOpts = {}): THREE.MeshStandardMaterial {
-  const key = `${opts.metalness ?? ''}|${opts.roughness ?? ''}|${opts.emissive ?? ''}|${opts.emissiveIntensity ?? ''}|${opts.opacity ?? ''}|${opts.transparent ? 1 : 0}|${opts.flatShading ? 1 : 0}|${opts.tex ?? ''}|${opts.normal ?? ''}`;
+  const key = `${opts.metalness ?? ''}|${opts.roughness ?? ''}|${opts.emissive ?? ''}|${opts.emissiveIntensity ?? ''}|${opts.opacity ?? ''}|${opts.transparent ? 1 : 0}|${opts.flatShading ? 1 : 0}|${opts.tex ? surfaceSet(TEX_GEN[opts.tex] ?? opts.tex) : ''}|${opts.tex ?? ''}|${opts.normal ?? ''}`;
   const cached = matCache.get(key);
   if (cached) return cached;
   const m = new THREE.MeshStandardMaterial({
@@ -219,6 +220,11 @@ interface PartOpts extends MatOpts {
   sharp?: boolean;
 }
 
+/** The colour a part bakes: natural light's thatch set brings the straw colour, so the part only shades it. */
+function partColor(color: string, o: PartOpts): string {
+  return o.tex === 'thatch' && isNaturalLook() ? thatchTone(color) : color;
+}
+
 class Builder {
   group = new THREE.Group();
   private ctx: BuildContext;
@@ -256,7 +262,7 @@ class Builder {
       return g;
     });
     const mesh = new THREE.Mesh(geo, m);
-    mesh.userData.color = color;
+    mesh.userData.color = partColor(color, o);
     mesh.position.set(o.x ?? 0, o.y ?? 0, o.z ?? 0);
     if (o.ry) mesh.rotation.y = o.ry;
     if (o.rx) mesh.rotation.x = o.rx;
@@ -276,7 +282,7 @@ class Builder {
       return g;
     });
     const mesh = new THREE.Mesh(geo, m);
-    mesh.userData.color = color;
+    mesh.userData.color = partColor(color, o);
     mesh.position.set(o.x ?? 0, o.y ?? 0, o.z ?? 0);
     if (o.ry) mesh.rotation.y = o.ry;
     if (o.rx) mesh.rotation.x = o.rx;
@@ -300,7 +306,7 @@ class Builder {
       return g;
     });
     const mesh = new THREE.Mesh(geo, m);
-    mesh.userData.color = color;
+    mesh.userData.color = partColor(color, o);
     mesh.position.set(o.x ?? 0, o.y ?? 0, o.z ?? 0);
     mesh.castShadow = true;
     mesh.receiveShadow = true;
@@ -326,7 +332,7 @@ class Builder {
       return g;
     });
     const mesh = new THREE.Mesh(geo, m);
-    mesh.userData.color = color;
+    mesh.userData.color = partColor(color, o);
     mesh.position.set(o.x ?? 0, o.y ?? 0, o.z ?? 0);
     if (o.ry) mesh.rotation.y = o.ry;
     if (o.rx) mesh.rotation.x = o.rx;
