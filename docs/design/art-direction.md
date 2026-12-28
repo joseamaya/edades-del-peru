@@ -232,6 +232,12 @@ the engine. Do not rebuild the whole site as one GLB.
   the flat "ambient fill" look where every face has the same value. A mission may set an explicit
   `timeOfDayValue` (0 night .. 1 day) when the named preset is not the right sun height; it is the initial
   default and the player's time-of-day option still overrides it.
+- **Natural light (by stages; today Caral, Chavín, Moche and Wari):** a mission opts in with
+  `atmosphere.naturalLight: { bounce }` (`src/rendering/naturalLook.ts`). One light model for ground, loose
+  cover, buildings and people: the sky fills the shade at about half the sun's strength and the ground gives its
+  own colour back (`bounce`), so a wall in the shade keeps its material instead of going black. The scene takes
+  the terrain's haze (capped at 30 %), under the fog of war. The other missions keep the light described above
+  until their stage comes; do not mix the two in one mission.
 - **Shadows:** PCF; 2048 high, 1024 medium/low; radius ~2; the frustum follows the view. Limit shadow casters
   to the silhouette. The terrain **receives** directional shadows: the custom `ShaderMaterial` declares
   `lights: true` and samples `directionalShadowMap[0]` with the same PCF settings (B11, E1). The late
@@ -239,8 +245,10 @@ the engine. Do not rebuild the whole site as one GLB.
   plaster and loose rock); roofs and stone keep casting, and the cave/shrine phases keep their rock and earth
   shadows.
 - **AO:** bake vertex AO into kit geometry (0.65–1.0 in bases and corners) and use slope/valley shading on the
-  terrain. Do not add SSAO: it was removed because its cost was high and its effect invisible with the camera
-  range.
+  terrain. Under natural light, and only on the high preset, `ContactShade` adds ground-truth AO: 2.2 m radius,
+  0.4 of the resolution, read from the depth the frame already has, so it never draws the scene again. It is paid
+  for by the water refraction, which draws only the ground, every third frame, and only with water in view. The
+  older SSAO stays out: it drew the scene twice and found nothing at the camera's range.
 - **Post-processing:** keep the existing chain (bloom, vignette, chromatic aberration, colour grade, FXAA).
   No new expensive pass without a measured frame-time justification. The grade protects stone and plaster
   contrast; it does not flatten it.
@@ -475,8 +483,8 @@ Preceramic language.
 - The Caral architecture kit, vegetation kit, prop kit and fauna kit are the template for Tambotoco's Blender
   pipeline.
 - The shadow map, not the geometry, was the largest frame cost. The current policy (view-fitted frustum,
-  2048/1024, PCF, casters only) came from that measurement. SSAO was removed after it proved invisible at the
-  camera range.
+  2048/1024, PCF, casters only) came from that measurement. The first SSAO was removed after it proved
+  invisible at the camera range (§4.4 has its replacement).
 - Merging by material, instancing and LOD cut the opening from ~414 to ~203 draw calls and ~685k to ~497k
   triangles in the Caral pass. The same discipline applies here.
 - The Caral measured details and implementation status stay in

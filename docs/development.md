@@ -1086,7 +1086,7 @@ decline`) share the generic `standsAt` rule. `{ type: 'environment', event: 'dro
   `Water.mesh.position` goes at `(size/2, waterLevel, size/2)`; the shader discards water over land (`discard`
   using the heightmap). Do not change this without checking map flooding.
 - **Default camera `zoom ≈ 34`** (not 62): at 62 units are tiny and impossible to select.
-- **Classic look by default**: no atmospheric fog (`scene.fog = null`), no SSAO/bloom/vignette -> sharp and
+- **Classic look by default**: no atmospheric fog (`scene.fog = null`, except under natural light: art-direction §4.4), no AO/bloom/vignette -> sharp and
   saturated (classic RTS style). `settings.cinematic` (toggle in Options) re-enables the set via
   `PostFX.setCinematic`. Tone `NeutralToneMapping` + `exposure 1.0`. Do not re-enable fog or raise exposure
   without checking that buildings are not washed out.
@@ -1538,7 +1538,7 @@ calls as the actionable signal. Those are 2026-10-20 SwiftShader numbers on the 
 **17 with post-processing**, so read the ~34/unit figure as history, not as today's rate
 ([`performance-audit.md`](development/performance-audit.md) §"Render en GPU real").
 
-Post-processing is **off** in these runs (`?low=1`). The cinematic set (default on) adds SSAO/bloom/grading and,
+Post-processing is **off** in these runs (`?low=1`). The cinematic set (default on) adds bloom/grading (and contact shade under natural light) and,
 when quality ≠ `low`, one extra full-scene pass for water refraction — the `QualityGovernor` drops to `low`
 (disabling refraction) when the frame rate stays below its threshold, so measure on a real GPU before drawing
 conclusions from the SwiftShader numbers above.
