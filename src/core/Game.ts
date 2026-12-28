@@ -729,6 +729,10 @@ export class Game {
     if (!this.headless) this.initGroundCover();
     if (mis?.guaranteedFishing) this.world.ensureFishingGrounds(mis.guaranteedFishing);
     this.loop.onUpdate = (dt, t) => this.update(dt, t);
+    if (!headless) {
+      this.loop.onStep = (dt, t) => this.runtime.step(dt, t);
+      this.loop.onPresent = (dt, t, stepped) => this.present(dt, t, stepped);
+    }
     this.loop.onRender = () => this.render();
     if (autoStart && !headless) this.loop.start();
     if (mis && !this.pendingSnapshot) this.mission?.start();
@@ -3451,15 +3455,24 @@ export class Game {
     this.runtime.applySnapshot(data);
   }
 
+  /** One step of the match and, in the browser, everything drawn after it. */
   update(dt: number, time: number): boolean {
-    const running = this.runtime.update(dt, time);
-    if (!this.headless) this.updateAudio();
+    const running = this.runtime.step(dt, time);
+    this.present(dt, time, running);
+    return running;
+  }
+
+  /** Bring what is seen and heard up to the match: once per drawn frame, over the `dt` its steps covered. */
+  private present(dt: number, time: number, running: boolean): void {
+    if (!this.headless) {
+      this.runtime.present(dt, time, running);
+      this.updateAudio();
+    }
     if (this.missionRings) {
       const goals = this.gameEnded ? [] : ((ALL_RINGS ? this.mission?.activeGoals() : this.mission?.ringGoals()) ?? []);
       this.missionRings.sync(goals);
       this.missionRings.pulse(time);
     }
-    return running;
   }
 
   private render(): void {

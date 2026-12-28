@@ -38,6 +38,9 @@ export class RigInstance {
   private disposed = false;
   private warnedMissingAttack = false;
 
+  /** Seconds of the fall still to play; null while alive, negative once it lies still. */
+  private deathLeft: number | null = null;
+
   constructor(asset: LoadedModelAsset, variant?: RigVariant) {
     this.asset = asset;
     asset.refs++;
@@ -174,6 +177,7 @@ export class RigInstance {
     }
     const next = this.actions.get(actual);
     if (!next || this.current === actual) return;
+    this.deathLeft = null;
 
     const previous = this.current ? this.actions.get(this.current) : undefined;
     next.reset();
@@ -207,6 +211,7 @@ export class RigInstance {
   /** Play the rig's death clip when it has one, otherwise freeze the current pose. */
   playDeath(): void {
     if (this.disposed) return;
+    this.deathLeft = this.deathAction?.getClip().duration ?? 0;
     this.hitRemaining = 0;
     this.hitCooldown = 0;
     this.pendingState = null;
@@ -263,6 +268,11 @@ export class RigInstance {
 
   update(dt: number): void {
     if (this.disposed) return;
+    // A corpse lies for half a minute: once its fall has played, there is nothing left to pose.
+    if (this.deathLeft !== null) {
+      if (this.deathLeft < 0) return;
+      this.deathLeft -= dt;
+    }
     this.hitCooldown = Math.max(0, this.hitCooldown - dt);
     if (this.hitRemaining > 0) {
       this.hitRemaining = Math.max(0, this.hitRemaining - dt);
@@ -279,6 +289,17 @@ export class RigInstance {
     }
     this.mixer.update(dt);
     this.variant?.update?.(dt);
+  }
+
+  /**
+   * Take the body out of the frame, or bring it back. Only the model under `root`: the fog owns `root.visible`,
+   * and the ring and the health bar hang from it.
+   */
+  setAsleep(asleep: boolean): void {
+    this.model.visible = !asleep;
+    // three.js walks hidden objects too, some sixty bones a figure.
+    if (asleep) this.model.updateMatrixWorld = () => {};
+    else delete (this.model as Partial<THREE.Object3D>).updateMatrixWorld;
   }
 
   /** Release the instance's skeleton/mixer; shared resources stay cached. */
