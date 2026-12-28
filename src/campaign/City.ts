@@ -75,6 +75,8 @@ export interface CityVisitorsDef {
   until?: string;
   /** Seconds between two groups at half renown. */
   every: number;
+  /** The wait after a group that was well received, when it is shorter: the word is out on the road. */
+  soon?: number;
   /** Seconds a group waits to be received, and stays once it is. */
   patience: number;
   stay: number;
@@ -262,6 +264,8 @@ export class City {
     people: 0,
     renown: START_RENOWN,
     hosted: 0,
+    /** Whether the last group found its feast. */
+    welcomed: false,
   };
 
   constructor(
@@ -692,7 +696,8 @@ export class City {
 
   /** A known centre is visited more often: 1.4 times the interval with no renown, 0.6 with all of it. */
   private visitInterval(def: CityVisitorsDef): number {
-    return def.every * (1.4 - (0.8 * this.guests.renown) / 100);
+    const wait = def.every * (1.4 - (0.8 * this.guests.renown) / 100);
+    return this.guests.welcomed && def.soon ? Math.min(def.soon, wait) : wait;
   }
 
   /** The visitors as the panel shows them, or null while nobody comes. */
@@ -727,7 +732,7 @@ export class City {
       const from = this.game.resolveMissionPoint(leavers.at);
       this.game.familyLeaves?.(from, leavers.to, leavers.people);
     }
-    Object.assign(g, { phase: 'coming', people: 0, timer: 0 });
+    Object.assign(g, { phase: 'coming', people: 0, timer: 0, welcomed: false });
   }
 
   private updateVisitors(dt: number): void {
@@ -748,6 +753,7 @@ export class City {
       );
       g.renown = Math.min(100, g.renown + RENOWN_HOSTED);
       g.hosted++;
+      g.welcomed = true;
       if (def.bond) this.provinces?.celebrate(def.bond);
       Object.assign(g, { phase: 'staying', timer: 0 });
       this.game.hud.showToast(t('city.toast.hosted', { people: now.people }), 'success');
@@ -761,6 +767,7 @@ export class City {
     }
     if (now.phase === 'waiting') {
       g.renown = Math.max(0, g.renown - RENOWN_MISSED);
+      g.welcomed = false;
       this.game.hud.showToast(t('city.toast.unhosted'), 'warning');
     }
     Object.assign(g, { phase: 'coming', people: 0 });
@@ -807,7 +814,7 @@ export class City {
     this.routeTimer = s.routeTimer;
     this.homes.applySave(s.homes ?? []);
     if (s.hardship) this.hardship?.applySave(s.hardship);
-    if (s.guests) this.guests = { ...s.guests };
+    if (s.guests) this.guests = { ...this.guests, ...s.guests };
     if (s.provinces) this.provinces?.applySave(s.provinces);
     if (s.larder) {
       const [sea, seaSeen, valley, valleySeen] = s.larder;

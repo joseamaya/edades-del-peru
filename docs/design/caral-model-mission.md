@@ -343,10 +343,11 @@ Dialogue speaker labels must not say "Comandante" in this mission.
   Workers left on a site when its monument turns solid step out to the nearest open ground of the main region
   (`Game.releaseEmbeddedUnits`), instead of staying buried in the model.
 - **The interregional fair** comes between the fire offering and the drought (`a3_feria`): two merchants of
-  the communal store (Intercambio Interregional) stand at the fair among the tents for a 20 s turn that takes
-  60 dried anchoveta and 40 cotton from the store; the fair leaves 120 oca (food) and the advisor names the
-  documented long-distance goods (Spondylus from Ecuador, macaw feathers and snails from the Amazon, oca from
-  the sierra). The consolidated city now has its own beat before the crisis, and Lurihuasi stays the
+  the communal store (Intercambio Interregional) barter with three groups, one after another and each at its own
+  tent: the sierra (40 anchoveta for 120 oca), the selva (8 and 20 cotton for macaw feathers and snails) and the
+  north (12 and 20 cotton for Spondylus from Ecuador). Each barter takes 8 s and the next group arrives 25 s
+  later, while the dwellings are rebuilt. The goods are documented; the order, the tents and the figures are the
+  game's. The consolidated city now has its own beat before the crisis, and Lurihuasi stays the
   valley's regional barter in act II.
 - **The cane is cut, not given**: the mission starts with 40 cane, enough for the first dwelling, and the
   huaca's 60 come from Áspero's own brake on the Supe's near bank (`ASPERO_CANE_BRAKE`, ringed by

@@ -255,9 +255,17 @@ describe('Moche, the living city', () => {
       // Act IV: the eve, the host (by one side or by two) and the feast.
       tick(mission, 60);
       expect(mission.getObjectiveState('a4_batalla'), 'the eve gives time to muster').toBe('pendiente');
-      until(mission, 'a4_batalla', 'activo', 30);
+      until(mission, 'a4_grueso', 'activo', 30);
       tick(mission);
-      expect(enemies(game)).toHaveLength(choice === 'a3_paso_pactar' ? 16 : 12);
+      // Two blows: a vanguard comes ahead, and beating it buys time but does not win the road.
+      expect(enemies(game)).toHaveLength(5);
+      for (const u of enemies(game)) u.dead = true;
+      tick(mission, 20);
+      expect(mission.getObjectiveState('a4_batalla'), 'the main body is still coming').toBe('pendiente');
+      expect(game.truces).toEqual([]);
+      until(mission, 'a4_batalla', 'activo', 60);
+      tick(mission);
+      expect(enemies(game)).toHaveLength(choice === 'a3_paso_pactar' ? 11 : 7);
       for (const u of enemies(game)) u.dead = true;
       tick(mission, 2);
       expect(game.truces).toEqual([1]);

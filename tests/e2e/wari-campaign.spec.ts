@@ -197,6 +197,15 @@ test('m4 runs the acts, the bonds of its centres and the southern enclave withou
     complete('a4_abastecer');
     complete('a4_cerveceria');
     complete('a4_convivencia');
+    // The leaders' toast: the capital's chicha brings every centre closer.
+    setCity([
+      ['sur', 60],
+      ['norte', 60],
+      ['baul', 60],
+    ]);
+    m.recordGoodsDelivery('a4_brindis');
+    step(1);
+    const toast = [state('a4_brindis'), Math.round(m.city.provinces.bondOf('sur'))];
     const sustained = hold('a4_sequia', [
       ['sur', 95],
       ['norte', 95],
@@ -216,6 +225,7 @@ test('m4 runs the acts, the bonds of its centres and the southern enclave withou
       tunics,
       kept,
       sustained,
+      toast,
       feast,
       drought: g.environment.drought ?? 0,
       won: m.won as boolean | null,
@@ -227,6 +237,8 @@ test('m4 runs the acts, the bonds of its centres and the southern enclave withou
   expect(out.mapSize, 'the model mission runs on 320 m').toBe(320);
   expect(out.actTwo, JSON.stringify(out)).not.toBe('pendiente');
   expect(out.actThree, JSON.stringify(out)).not.toBe('pendiente');
+  expect(out.toast[0], JSON.stringify(out)).toBe('completed');
+  expect(out.toast[1]).toBeGreaterThan(68);
   expect(out.phaseAfterCapital).toBe('in_use');
   expect(out.phaseAfterNetwork).toBe('frontier');
   expect(out.finalPhase).toBe('late');

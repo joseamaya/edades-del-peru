@@ -24,6 +24,8 @@ const CARAL_ACTS_III_IV = [
   'a3_conjuntos',
   'a3_fuego',
   'a3_feria',
+  'a3_feria_selva',
+  'a3_feria_norte',
   'a4_sellar',
   'a4_partida',
 ] as const;
@@ -294,10 +296,12 @@ test('plays m1 Caral with real construction and gathering, without objective che
           if (g.executeCommand({ kind: 'train', buildingId: b.id, unit: 'merchant' }, false)) missing--;
         }
       }
-      if (active('a3_feria')) {
-        const fair = m.getObjectiveAnchor('a3_feria');
+      // The three groups of the fair, each at its own tent.
+      const barter = ['a3_feria', 'a3_feria_selva', 'a3_feria_norte'].find(active);
+      if (barter) {
+        const fair = m.getObjectiveAnchor(barter);
         for (const u of merchants)
-          if (Math.hypot(u.pos.x - fair.x, u.pos.z - fair.z) > 8 && u.orderQueue[0]?.kind !== 'move')
+          if (Math.hypot(u.pos.x - fair.x, u.pos.z - fair.z) > 5 && u.orderQueue[0]?.kind !== 'move')
             order(u, { kind: 'move', target: { x: fair.x, z: fair.z } });
       }
       // The works crew: three workers stand at the works (the Huaca in act I, the Pyramid Mayor later).
@@ -326,7 +330,7 @@ test('plays m1 Caral with real construction and gathering, without objective che
       const fairFood =
         techs.has('caral_trade') &&
         state('a3_fuego') === 'completed' &&
-        state('a3_feria') !== 'completed' &&
+        state('a3_feria_norte') !== 'completed' &&
         res.food < 150;
       // The turns feed their crew from the store: a player seeing it run dry moves hands back to the shore.
       const crewFood = act3 && res.food < 60;
@@ -1924,6 +1928,9 @@ test('plays m3 Moche as a living city: water, families, workshops, the raided ro
     // Act IV: the eve, the host and the feast.
     play(100, () => !open('a4_vispera'), develop);
     const muster = army().length;
+    // The vanguard first, then the main body: what is left of the post between the two is part of the report.
+    play(100, () => open('a4_batalla'));
+    const between = { army: army().length, foes: foes().length };
     play(400, () => done('a4_batalla'));
     const battle = state('a4_batalla');
     const armyLeft = army().length;
@@ -1946,6 +1953,7 @@ test('plays m3 Moche as a living city: water, families, workshops, the raided ro
       caravans,
       summit,
       muster,
+      between,
       battle,
       armyLeft,
       feast,

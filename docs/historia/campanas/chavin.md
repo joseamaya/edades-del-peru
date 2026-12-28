@@ -65,7 +65,7 @@
 | Andenes del Formativo en Chavín | No documentados | No hay andenes: el edificio agrícola es la «Chacra», sin muros de contención, y el paisaje no pinta terrazas en las laderas. |
 | Dieta basada en papa y quinua, con poco maíz | Documentado (isótopos; Burger y van der Merwe 1990) | La chacra muestra papa, quinua y un surco de maíz; ni algodón ni acequia. |
 | Bienes de larga distancia: Spondylus y Strombus, obsidiana de Quispisisa, cinabrio, cerámica de otras regiones (Galería de las Ofrendas) | Documentado (Lumbreras; Burger; Rick) | Ramadas de intercambio con esos bienes sobre mantas y cargas de caravana. |
-| Peregrinación como vía de llegada de visitantes y bienes | Interpretación (Burger 1992, 2019) | Grupos de visitantes que hay que recibir. Su número, su frecuencia, la «fama» y lo que dejan son del juego. |
+| Peregrinación como vía de llegada de visitantes y bienes | Interpretación (Burger 1992, 2019) | Grupos de visitantes que hay que recibir. Su número, su frecuencia (el siguiente llega antes si el anterior comió bien), la «fama» y lo que dejan son del juego. |
 | Mercado o feria | No atestiguados | El edificio se llama «Ramadas de intercambio» y su forma es abstracción; no se usa «feria». |
 | Pututos de Strombus | Documentados como objetos; la acústica es interpretación | Señal sonora sintetizada en el ritual, no una grabación. |
 | Especialistas rituales | Documentados como categoría; sin cargos nombrados | Unidad `PRIEST` que se forma en el Recinto comunal al terminar la Portada; sin altar ni cargo inventado. El lugar de formación, el coste y el tiempo son del juego. |

@@ -87,7 +87,7 @@ const WARI_HOMES_SOUTH = world({ x: WARI_CITY_ANCHOR.x - 28.8, z: WARI_CITY_ANCH
 const WARI_PROVINCES = ['sur', 'norte'] as const;
 const WARI_BOND = { close: 80, held: 60 } as const;
 /** Seconds of drought the network has to hold, in each of the two acts. */
-const WARI_HOLD = 120;
+const WARI_HOLD = 60;
 /**
  * Sharing the store in the drought. The Quelccaya ice records the dry years (c. AD 562–594), before Wari's height; who
  * was given food, who left and how much of either are the game's (docs/historia/campanas/wari_tiahuanaco.md).
@@ -101,6 +101,8 @@ const WARI_LARDER_AT = { dx: 93, dz: 213 } as const;
 /** The townspeople, as figures: whoever rebuilds a house, walks the streets or leaves in the drought. */
 const WARI_PEOPLE = ['wari_worker_f', 'wari_worker_m'] as const;
 const WARI_LEAVING = { to: { dx: 20, dz: 262 }, people: WARI_PEOPLE } as const;
+/** The leaders' toast in the capital while the three centres are held (Act IV). */
+const WARI_TOAST = { chicha: 4, bond: 12 } as const;
 const WARI_FEAST = { chicha: 4, vasijas: 4 } as const;
 
 /**
@@ -208,6 +210,8 @@ const WARI_CITY: CityDef = {
         at: WARI_NODE_A,
         radius: wariLength(16),
         asks: { tunicas: 1, vasijas: 1 },
+        // What each centre misses in the dry years is the game's: it makes the two of them ask for different work.
+        droughtAsks: { vasijas: 2 },
         gives: { food: 40, silver: 15 },
       },
       {
@@ -216,6 +220,7 @@ const WARI_CITY: CityDef = {
         at: WARI_NODE_B,
         radius: wariLength(16),
         asks: { tunicas: 1, vasijas: 1 },
+        droughtAsks: { tunicas: 2 },
         gives: { stone: 40, silver: 15 },
       },
       {
@@ -1022,6 +1027,20 @@ export const m4Wari: MissionDef = {
       title: `Acto IV · Sostén los tres centros: vínculos en ${WARI_BOND.held} o más y 50 de bienestar, ${WARI_HOLD} s`,
     },
     {
+      // Chicha does not travel: the leaders come to drink it, in the patios where the capital feasted.
+      id: 'a4_brindis',
+      kind: 'deliver',
+      goods: { chicha: WARI_TOAST.chicha },
+      heritageId: 'wari_moraduchayuq',
+      pos: WARI_PATIOS,
+      radius: 24,
+      requires: 'a4_abastecer',
+      optional: true,
+      hidden: true,
+      title: `Acto IV · Brinda con los jefes en la capital: sirve ${WARI_TOAST.chicha} de chicha en los patios de Moraduchayuq`,
+      reward: `+${WARI_TOAST.bond} de vínculo con cada centro`,
+    },
+    {
       id: 'a4_banquete',
       kind: 'deliver',
       goods: { ...WARI_FEAST },
@@ -1295,6 +1314,11 @@ export const m4Wari: MissionDef = {
           text: 'Las lluvias fallan y el canal se seca. El hielo del Quelccaya guarda la huella de una larga sequía hacia 562–594 d.C., anterior al auge wari: el juego la trae a este momento. Los centros piden comida y las casas también: ¿abrimos el depósito a los centros o lo guardamos para los nuestros?',
           duration: 12,
         },
+        {
+          type: 'dialogue',
+          text: 'Las caravanas traen dos pedidos distintos. El sur quiere vasijas; el norte, túnicas. Que trabajen los dos talleres. (Los pedidos son del juego.)',
+          duration: 8,
+        },
         { type: 'objective', objectiveId: 'a3_mantener', state: 'activate', announce: true },
         { type: 'objective', objectiveId: 'a3_repartir', state: 'activate', announce: true },
         { type: 'objective', objectiveId: 'a3_guardar', state: 'activate', announce: true },
@@ -1335,8 +1359,8 @@ export const m4Wari: MissionDef = {
         { type: 'city', bond: -WARI_SHARE.bond / 2, leave: { homes: 1, ...WARI_LEAVING } },
         {
           type: 'dialogue',
-          text: 'El depósito siguió cerrado y sin dueño. Los centros se enfrían y una casa se va a buscar comida a otra parte.',
-          duration: 8,
+          text: 'El depósito siguió cerrado y sin dueño. Los centros se enfrían y una casa se va a buscar comida a otra parte. (Este reparto es una escena del juego.)',
+          duration: 9,
         },
       ],
     },
@@ -1408,13 +1432,32 @@ export const m4Wari: MissionDef = {
           type: 'dialogue',
           text: 'La mesa del sur ya es parte de la red. La sequía sigue, pero el molle da fruto aun sin lluvia: en Cerro Baúl la chicha no faltó.',
         },
+        {
+          type: 'dialogue',
+          text: 'Los jefes de los centros suben a la capital y esperan chicha en los patios. Un obrero puede servirla desde la ficha de Moraduchayuq. (Este brindis es una escena del juego.)',
+          duration: 9,
+        },
+        { type: 'objective', objectiveId: 'a4_brindis', state: 'activate', announce: true },
         { type: 'objective', objectiveId: 'a4_sequia', state: 'activate', announce: true },
+      ],
+    },
+    {
+      id: 't_a4_brindis',
+      condition: { type: 'objective', objectiveId: 'a4_brindis', state: 'completed' },
+      effects: [
+        { type: 'city', bond: WARI_TOAST.bond },
+        {
+          type: 'dialogue',
+          text: 'Los jefes beben juntos y vuelven a su tierra con más ganas de seguir cerca.',
+        },
       ],
     },
     {
       id: 't_a4_sequia',
       condition: { type: 'objective', objectiveId: 'a4_sequia', state: 'completed' },
       effects: [
+        // The toast bought closeness for this hold: once it is over, the chicha is for the feast.
+        { type: 'objective', objectiveId: 'a4_brindis', state: 'fail' },
         {
           type: 'dialogue',
           text: 'La red aguantó la sequía. Queda reunir a todos en la cumbre de Cerro Baúl y servir la chicha.',
