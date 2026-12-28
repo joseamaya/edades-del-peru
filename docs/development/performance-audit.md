@@ -64,6 +64,29 @@ Con la cámara y la pose fijas, la imagen con piezas y con una sola difiere en m
 Agrupar además por instancias daría poco más: sin ninguna figura la Guerra Civil cuesta 28,3 ms. Lo siguiente es el
 suelo, cuyo shader pesa ahí tanto como las tropas.
 
+### El suelo que no se ve, no se calcula (2026-12-28)
+
+El shader del suelo cuesta unos 13 ms a pantalla completa en 1920×1080 (Intel UHD 770). Dos cambios quitan lo que no
+llega a la imagen:
+
+- **Niebla cerrada**: lee primero la niebla y, donde el terreno está sin explorar, devuelve negro sin mezclar materiales.
+- **Orden de dibujo**: el suelo va después de edificios, árboles y objetos (`TERRAIN_RENDER_ORDER`), así que no calcula
+  los píxeles que ellos tapan; sigue antes que las siluetas, que necesitan las lomas en el buffer de profundidad.
+
+Render de una escena parada, cámara a 45, calidad alta, antes y después alternados:
+
+| | pantalla en negro | ms por frame |
+| --- | ---: | ---: |
+| Guerra Civil, batalla | 59 % | 36,1 → 25,6 |
+| Yahuar Pampa, batalla | 37 % | 35,9 → 29,8 |
+| Guerra del Norte, batalla | 58 % | 36,6 → 30,9 |
+| Caral, Áspero | 0 % | 31,9 → 30,5 |
+
+La imagen es la misma: con la escena quieta, hasta 58 de 2 millones de píxeles cambian en más de 2 niveles de 255. Con el
+mapa ya explorado solo queda la ganancia del orden. Se probó y se descartó, por no ahorrar o por dejar motas en los bordes
+entre materiales: fundir las dos pasadas por capa, recorrer solo las capas presentes, saltar ejes del triplanar, bajar la
+anisotropía, leer el ruido fino en menos accesos y recortar la malla a la vista (sus vértices no pesan).
+
 ## Render en GPU real (#447)
 
 Medición del render con hardware real: `yarn bench --gpu` desactiva SwiftShader y **falla** si el navegador vuelve

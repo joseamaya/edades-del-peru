@@ -9,6 +9,11 @@ import * as THREE from 'three';
  */
 export const UNIT_RENDER_ORDER = 2;
 export const SILHOUETTE_RENDER_ORDER = 1;
+/**
+ * The ground draws after the buildings, trees and props standing on it (order 0), so the pixels they hide skip
+ * its shader, the dearest in the scene; and before the silhouettes, which must find a hill in the depth buffer.
+ */
+export const TERRAIN_RENDER_ORDER = 0.5;
 
 /** One flat material per team colour, lifted a little towards white so a dark civ colour still reads behind a crown. */
 const materials = new Map<number, THREE.MeshBasicMaterial>();

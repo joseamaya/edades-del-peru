@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { TERRAIN_RENDER_ORDER } from './UnitSilhouettes';
 import { GROUND_GAIN, isNaturalLook, naturalGround } from './naturalLook';
 import { pathStroke, TroddenGround } from './TroddenGround';
 import { TERRAIN_LOD_BLOCK, TERRAIN_LOD_DISTANCE, buildTerrainLodIndex, terrainIndexCapacity } from './terrainLod';
@@ -698,6 +699,14 @@ ${FOW_DIM_GLSL}
         }
 
         void main() {
+          // Fog of war glued to the relief: unexplored black, explored dimmed, visible clear. It comes first
+          // because unexplored ground is black whatever lies there, and early in a battle it fills half the screen.
+          float fogDim = fowEnabled > 0.5 ? fowDim(texture(fowMap, vWorldPos.xz / mapSize).r) : 1.0;
+          if (fogDim <= 0.0) {
+            gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0);
+            return;
+          }
+
           // local fractal detail (two octaves to break repetition)
           float detail = fbm(vUv * 6.0 + vWorldPos.xz * 0.02);
           float detail2 = fbm(vUv * 15.0 - vWorldPos.xz * 0.04);
@@ -944,9 +953,7 @@ ${FOW_DIM_GLSL}
           float valleyHazeAmt = valleyHaze * valleyMask;
           outCol = mix(outCol, fogColor, valleyHazeAmt * 0.09);
 
-          // fog of war glued to the relief: unexplored black, explored dimmed, visible clear
-          float fw = fowEnabled > 0.5 ? texture(fowMap, vWorldPos.xz / mapSize).r : 1.0;
-          outCol *= fowDim(fw);
+          outCol *= fogDim;
 
           gl_FragColor = vec4(outCol, 1.0);
         }
@@ -958,6 +965,7 @@ ${FOW_DIM_GLSL}
     // keeps its authored response while casters (huts, trees, people) land on the ground.
     const mesh = new THREE.Mesh(geo, mat);
     mesh.receiveShadow = true;
+    mesh.renderOrder = TERRAIN_RENDER_ORDER;
     // The layer arrays fill on the GPU as their textures decode; the renderer is only at hand here.
     mesh.onBeforeRender = (renderer) => this.layers.flush(renderer);
     return mesh;
