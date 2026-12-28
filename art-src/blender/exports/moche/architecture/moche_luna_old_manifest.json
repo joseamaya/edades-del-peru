@@ -51,7 +51,7 @@
         ]
       },
       "file": "moche_luna_old_lod0.glb",
-      "bytes": 65488
+      "bytes": 65552
     },
     "LOD1": {
       "triangles": 230,
@@ -80,7 +80,7 @@
         ]
       },
       "file": "moche_luna_old_lod1.glb",
-      "bytes": 23368
+      "bytes": 23432
     }
   }
 }

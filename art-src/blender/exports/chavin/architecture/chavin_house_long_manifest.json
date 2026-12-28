@@ -24,8 +24,8 @@
       "triangles": 258,
       "draw_calls": 3,
       "materials": [
-        "MAT-Arch_ChavinDark",
-        "MAT-Arch_ChavinStone",
+        "MAT-Arch_ChavinBlack",
+        "MAT-Arch_ChavinFieldstone",
         "MAT-Arch_ChavinThatch"
       ],
       "bounds": {
@@ -46,14 +46,14 @@
         ]
       },
       "file": "chavin_house_long_lod0.glb",
-      "bytes": 24196
+      "bytes": 24236
     },
     "LOD1": {
       "triangles": 162,
       "draw_calls": 3,
       "materials": [
-        "MAT-Arch_ChavinDark",
-        "MAT-Arch_ChavinStone",
+        "MAT-Arch_ChavinBlack",
+        "MAT-Arch_ChavinFieldstone",
         "MAT-Arch_ChavinThatch"
       ],
       "bounds": {
@@ -74,7 +74,7 @@
         ]
       },
       "file": "chavin_house_long_lod1.glb",
-      "bytes": 15612
+      "bytes": 15652
     }
   }
 }

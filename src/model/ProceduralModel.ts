@@ -20,7 +20,7 @@ import { mixHex, rotateXZ } from '../util/math';
 import { scaleUv } from '../util/uv';
 import { MaterialTex } from '../rendering/Textures';
 import { getGeneratedMaterial } from '../rendering/Biomes';
-import { isNaturalLook, surfaceSet, thatchTone } from '../rendering/naturalLook';
+import { MASONRY_LIFT, isNaturalLook, thatchTone, wallSet } from '../rendering/naturalLook';
 
 /** Procedural texture types available for materials. */
 type TexKind =
@@ -161,7 +161,7 @@ const TEX_GEN: Partial<Record<TexKind, string>> = {
  * differ only by colour collapse into a single material and one merged mesh.
  */
 function mat(opts: MatOpts = {}): THREE.MeshStandardMaterial {
-  const key = `${opts.metalness ?? ''}|${opts.roughness ?? ''}|${opts.emissive ?? ''}|${opts.emissiveIntensity ?? ''}|${opts.opacity ?? ''}|${opts.transparent ? 1 : 0}|${opts.flatShading ? 1 : 0}|${opts.tex ? surfaceSet(TEX_GEN[opts.tex] ?? opts.tex) : ''}|${opts.tex ?? ''}|${opts.normal ?? ''}`;
+  const key = `${opts.metalness ?? ''}|${opts.roughness ?? ''}|${opts.emissive ?? ''}|${opts.emissiveIntensity ?? ''}|${opts.opacity ?? ''}|${opts.transparent ? 1 : 0}|${opts.flatShading ? 1 : 0}|${opts.tex ? wallSet(TEX_GEN[opts.tex] ?? opts.tex) : ''}|${opts.tex ?? ''}|${opts.normal ?? ''}`;
   const cached = matCache.get(key);
   if (cached) return cached;
   const m = new THREE.MeshStandardMaterial({
@@ -176,8 +176,10 @@ function mat(opts: MatOpts = {}): THREE.MeshStandardMaterial {
     flatShading: opts.flatShading ?? false,
   });
   if (opts.tex) {
-    const genKey = TEX_GEN[opts.tex];
-    const gen = genKey ? getGeneratedMaterial(genKey) : null;
+    const masonry = opts.tex === 'stone' && isNaturalLook();
+    if (masonry) m.color.setScalar(MASONRY_LIFT);
+    const genKey = masonry ? opts.tex : TEX_GEN[opts.tex];
+    const gen = genKey ? getGeneratedMaterial(wallSet(genKey)) : null;
     if (gen) {
       // AI-generated PBR material (wood/adobe/tile)
       m.map = gen.diffuse;
@@ -225,6 +227,25 @@ function partColor(color: string, o: PartOpts): string {
   return o.tex === 'thatch' && isNaturalLook() ? thatchTone(color) : color;
 }
 
+/** Walls whose stones keep one size under natural light, whatever the box they face. */
+const LAID_TEX: ReadonlySet<TexKind> = new Set<TexKind>(['stone', 'fieldstone', 'cutstone', 'plaster']);
+/** Width of one tile of masonry, in model units. */
+const LAID_TILE = 2;
+
+/** Project the UVs of a box from its own faces at a fixed scale, so courses run level and never stretch. */
+function layUv(g: THREE.BufferGeometry, tile: number): void {
+  const at = g.getAttribute('position');
+  const normal = g.getAttribute('normal');
+  const uv = g.getAttribute('uv');
+  for (let i = 0; i < at.count; i++) {
+    const nx = Math.abs(normal.getX(i));
+    const ny = Math.abs(normal.getY(i));
+    const nz = Math.abs(normal.getZ(i));
+    const flat = ny >= nx && ny >= nz;
+    uv.setXY(i, (nx > nz && !flat ? at.getZ(i) : at.getX(i)) / tile, (flat ? at.getZ(i) : at.getY(i)) / tile);
+  }
+}
+
 class Builder {
   group = new THREE.Group();
   private ctx: BuildContext;
@@ -254,11 +275,14 @@ class Builder {
       ry = Math.max(1, Math.min(6, Math.round(h * 2.2) * scale));
       uvKey = `-${rx}x${ry}`;
     }
+    const laid = o.tex !== undefined && LAID_TEX.has(o.tex) && isNaturalLook();
+    if (laid) uvKey = `-laid${o.texScale ?? 1}`;
     const plain = o.flatShading || o.sharp;
     const geo = cachedGeo(`box-${w}-${h}-${d}-${o.flatShading ? 1 : o.sharp ? 2 : 0}${uvKey}`, () => {
       const g = plain ? new THREE.BoxGeometry(w, h, d) : new RoundedBoxGeometry(w, h, d, 2, 0.045);
       if (o.flatShading) g.toNonIndexed();
-      if (uvKey) scaleUv(g, rx, ry);
+      if (laid) layUv(g, LAID_TILE / (o.texScale ?? 1));
+      else if (uvKey) scaleUv(g, rx, ry);
       return g;
     });
     const mesh = new THREE.Mesh(geo, m);

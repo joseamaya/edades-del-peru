@@ -77,12 +77,14 @@ export function getGroundPbrUrls(slot: string): { albedo: string; surface: strin
   return albedo && surface ? { albedo, surface } : null;
 }
 
+const TILING_SETS = new Set(['roof_ichu', 'wall_ashlar', 'wall_caral', 'wall_pirca', 'floor_pavers', 'plaster_hand']);
+
 /** PBR material set for modeling (wood, adobe, tile, clay, mud, textile). */
 export function getGeneratedMaterial(kind: string): PbrSet | null {
   const base = '../assets/textures/materials';
   const set = surfaceSet(kind);
-  // The ichu courses overlap down the slope: mirrored, every second tile would shade upwards.
-  const wrap = set === 'roof_ichu' ? THREE.RepeatWrapping : THREE.MirroredRepeatWrapping;
+  // Drawn to tile without mirroring: mirrored, every second tile would be lit from the wrong side.
+  const wrap = TILING_SETS.has(set) ? THREE.RepeatWrapping : THREE.MirroredRepeatWrapping;
   const diffuse = load(materialMods, base, set, 'diffuse', true, wrap);
   if (!diffuse) return null;
   return {

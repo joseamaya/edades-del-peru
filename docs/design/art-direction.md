@@ -252,7 +252,10 @@ the engine. Do not rebuild the whole site as one GLB.
   plaster and loose rock); roofs and stone keep casting, and the cave/shrine phases keep their rock and earth
   shadows.
 - **AO:** bake vertex AO into kit geometry (0.65–1.0 in bases and corners) and use slope/valley shading on the
-  terrain. Under natural light, and only on the high preset, `ContactShade` adds ground-truth AO: 2.2 m radius,
+  terrain. Walls wear their own masonry (`scripts/art/make_preinca_walls.py`): dressed courses at Chavín, long
+  quarried stones with wedges at Caral, mud-set fieldstone in the highlands, clay smoothed by hand under the paint.
+  `ARCH_SURFACES[...].natural` holds what a kit material changes, `wallSet` does it for the player's buildings, and
+  `FOLDS` in the kit scripts keeps a second colour of the same stone in one draw call. Under natural light, and only on the high preset, `ContactShade` adds ground-truth AO: 2.2 m radius,
   0.4 of the resolution, read from the depth the frame already has, so it never draws the scene again. It is paid
   for by the water refraction, which draws only the ground, every third frame, and only with water in view. The
   older SSAO stays out: it drew the scene twice and found nothing at the camera's range.
