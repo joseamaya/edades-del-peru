@@ -45,6 +45,10 @@ export const CAMERA_CONFIG = {
   panLambda: 8,
   /** Smoothing rate (per second) of the zoom. */
   zoomLambda: 6,
+  /** Smoothing rate (per second) of the focus height, slower than the pan so slopes do not shake the view. */
+  heightLambda: 4,
+  /** Radius (world units) the ground height under the focus is averaged over. */
+  heightRadius: 10,
   /** Keep the camera focus near the map edge (0 A.D.-style, in world units). */
   edgeMargin: 8,
 } as const;
@@ -185,6 +189,25 @@ export function groundOffsetAtNdc(
 export function clampFocusToMap(x: number, z: number, size: number, margin: number): Vec2 {
   const m = Math.min(margin, size / 2);
   return { x: clampNum(x, m, size - m), y: clampNum(z, m, size - m) };
+}
+
+/**
+ * Height the camera looks at over the point (x, z): the ground averaged over a ring, so a bank or a terrace does not
+ * jolt the view. A river bed never pulls it under the plain (0).
+ */
+export function focusHeight(
+  ground: (x: number, z: number) => number,
+  x: number,
+  z: number,
+  radius: number = CAMERA_CONFIG.heightRadius,
+): number {
+  const RING = 8;
+  let sum = ground(x, z);
+  for (let i = 0; i < RING; i++) {
+    const a = (i / RING) * Math.PI * 2;
+    sum += ground(x + Math.cos(a) * radius, z + Math.sin(a) * radius);
+  }
+  return Math.max(0, sum / (RING + 1));
 }
 
 /**

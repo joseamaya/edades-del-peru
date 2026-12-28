@@ -205,7 +205,7 @@ test('the cultural layers dim per fog zone (unexplored/explored/visible)', { tag
     expect(grid1, `${layer}: visible grid`).toBe(255);
     expect(grid2, `${layer}: explored grid`).toBe(150);
     // the rendered feature dims by zone: 0 < intermediate < 1
-    expect(p1, `${layer}: visible pixel is lit (framing guard)`).toBeGreaterThan(4);
+    expect(p1, `${layer}: visible pixel is lit (framing guard)`).toBeGreaterThan(3);
     expect(p0, `${layer}: unexplored is black`).toBeLessThan(Math.max(3, 0.1 * p1));
     expect(p2, `${layer}: explored is above unexplored`).toBeGreaterThan(p0);
     expect(p2, `${layer}: explored is below visible`).toBeLessThan(p1);

@@ -29,8 +29,8 @@ async function panFrames(page: Page, frames: number): Promise<number> {
   }, frames);
 }
 
-/** Ground point (y = 0) under a client-space position, using the live camera matrices. */
-async function groundUnderCursor(page: Page, x: number, y: number): Promise<{ x: number; z: number }> {
+/** Point under a client-space position on the plane the camera looks at, using the live camera matrices. */
+async function groundUnderCursor(page: Page, x: number, y: number): Promise<{ x: number; y: number; z: number }> {
   return page.evaluate(
     ({ x, y }) => {
       const w = window as unknown as { game: any; THREE: any };
@@ -39,19 +39,23 @@ async function groundUnderCursor(page: Page, x: number, y: number): Promise<{ x:
       const ray = new w.THREE.Raycaster();
       ray.setFromCamera(ndc, w.game.camera.camera);
       const hit = new w.THREE.Vector3();
-      ray.ray.intersectPlane(new w.THREE.Plane(new w.THREE.Vector3(0, 1, 0), 0), hit);
-      return { x: hit.x, z: hit.z };
+      const height = w.game.camera.getFocusHeight();
+      ray.ray.intersectPlane(new w.THREE.Plane(new w.THREE.Vector3(0, 1, 0), -height), hit);
+      return { x: hit.x, y: height, z: hit.z };
     },
     { x, y },
   );
 }
 
 /** Project a ground point back to client pixels with the live camera matrices. */
-async function projectGround(page: Page, world: { x: number; z: number }): Promise<{ x: number; y: number }> {
+async function projectGround(
+  page: Page,
+  world: { x: number; y: number; z: number },
+): Promise<{ x: number; y: number }> {
   return page.evaluate((world) => {
     const w = window as unknown as { game: any; THREE: any };
     w.game.camera.camera.updateMatrixWorld();
-    const p = new w.THREE.Vector3(world.x, 0, world.z).project(w.game.camera.camera);
+    const p = new w.THREE.Vector3(world.x, world.y, world.z).project(w.game.camera.camera);
     return { x: ((p.x + 1) / 2) * window.innerWidth, y: ((1 - p.y) / 2) * window.innerHeight };
   }, world);
 }
@@ -575,8 +579,9 @@ test('wheel zoom keeps the ground point under the cursor', { tag: '@smoke' }, as
     return Math.hypot(screen.x - cursor.x, screen.y - cursor.y);
   };
 
-  expect(await anchorError(0)).toBeLessThan(2);
-  expect(await anchorError(Math.PI / 2)).toBeLessThan(2);
+  // A few pixels are the slope's: the focus moves towards the cursor, and its height goes with the ground there.
+  expect(await anchorError(0)).toBeLessThan(6);
+  expect(await anchorError(Math.PI / 2)).toBeLessThan(6);
 });
 
 test('middle-drag follows the hand without damping', async ({ page }) => {
@@ -619,6 +624,32 @@ test('middle-drag follows the hand without damping', async ({ page }) => {
     groundOffsetAtNdc(0, -(2 * 100) / 800, aspect, CAMERA_PITCH, 0, CAMERA_FOV_RAD, vertical.during.zoom).y;
   expect(vertical.during.target.z - vertical.before.z).toBeCloseTo(expectedZ, 1);
   expect(Math.abs(vertical.visible.z - vertical.during.target.z)).toBeLessThan(0.01);
+});
+
+test('the camera looks at the ground of a hill, not at the plain below it', async ({ page }) => {
+  await bootMatch(page);
+  await stopLoop(page);
+  const offCentre = await page.evaluate(() => {
+    const w = window as unknown as { game: any; THREE: any };
+    const g = w.game;
+    // The highest ground of the map, away from its edges.
+    let top = { x: 0, z: 0, y: -Infinity };
+    for (let x = 30; x < g.settings.mapSize - 30; x += 4)
+      for (let z = 30; z < g.settings.mapSize - 30; z += 4) {
+        const y = g.terrain.getHeight(x, z);
+        if (y > top.y) top = { x, z, y };
+      }
+    g.camera.moveTo(top.x, top.z, true);
+    g.camera.setHeight(g.camera.minZoom);
+    for (let i = 0; i < 90; i++) g.camera.update(1 / 60, i / 60);
+    g.camera.camera.updateMatrixWorld();
+    const y = g.camera.getFocusHeight();
+    const p = new w.THREE.Vector3(top.x, y, top.z).project(g.camera.camera);
+    return { height: top.y, y, ndc: Math.hypot(p.x, p.y) };
+  });
+  expect(offCentre.height).toBeGreaterThan(3);
+  expect(offCentre.y).toBeGreaterThan(offCentre.height / 2);
+  expect(offCentre.ndc).toBeLessThan(0.01);
 });
 
 test('middle-drag still clamps at the map edge', async ({ page }) => {

@@ -763,6 +763,7 @@ export class Game {
       const e = this.units.get(id) ?? this.buildings.get(id);
       return e ? { x: e.pos.x, z: e.pos.z } : null;
     });
+    this.camera.setGroundHeight((x, z) => this.terrain?.getHeight(x, z) ?? 0);
     this.camera.resize(window.innerWidth, window.innerHeight);
     this.postfx = createPostFX(this.renderer, this.scene, this.camera.camera);
     window.addEventListener('resize', this.onResizeBound);
