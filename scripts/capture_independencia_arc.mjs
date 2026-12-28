@@ -5,11 +5,10 @@ import { launchChromium, withViteServer, cliArg } from './lib.mjs';
 
 /**
  * Capture the Independencia arc's own in-engine intro, briefing, act-card and epilogue images:
- * the capital from the patriot camp, the Plaza Mayor, the siege battery and the Callao for m_lima_1821; the bastion,
- * Salom's two batteries by act and the epilogue for m_real_felipe; the rations at Rancas for m8_independencia; the works the
+ * the bastion, Salom's two batteries by act and the epilogue for m_real_felipe; the rations at Rancas for m8_independencia; the works the
  * four-act missions raise by deliveries
  * and work turns, at the site phase (`phase`) their card opens on. These are game captures, never
- * historical photographs.
+ * historical photographs. El cerco de Lima's are staged with troops: scripts/cinema-shots/independencia.mjs.
  *
  * Every card ships at 960x540 WebP q58 with the world label layer hidden: the chapter card already names
  * the place, and the smaller 640x360 cards the arcs started with went soft next to the rest of the set.
@@ -20,45 +19,6 @@ const only = cliArg('only', '');
 const onlyMission = cliArg('mission', '');
 
 const SHOTS = [
-  {
-    mission: 'm_lima_1821',
-    dir: 'lima-1821',
-    id: 'plaza',
-    at: [90, 150],
-    height: 38,
-    time: 0.62,
-  },
-  // El cerco de Lima, Act I: the capital from the patriot camp north of the Rímac, the roads that feed it and
-  // the Callao on the coast.
-  {
-    mission: 'm_lima_1821',
-    dir: 'lima-1821',
-    id: 'lurin',
-    phase: 'ciudad',
-    cinematic: { center: [90, 110], eye: [-6, 30, -58], look: [0, 2, 8], fov: 52, time: 0.33 },
-  },
-  // Act III: the siege battery going up before the Callao (`sitio_obras`), the fortresses beyond.
-  {
-    mission: 'm_lima_1821',
-    dir: 'lima-1821',
-    id: 'sitio',
-    phase: 'sitio_obras',
-    cinematic: { center: [68, 100], eye: [24, 10, -12], look: [-2, 2, 2], fov: 50, time: 0.4 },
-  },
-  // Act IV: the finished battery facing the Callao (`sitio`), where the line waits for Canterac.
-  {
-    mission: 'm_lima_1821',
-    dir: 'lima-1821',
-    id: 'callao',
-    phase: 'sitio',
-    cinematic: { center: [66, 102], eye: [24, 12, 16], look: [-2, 2, -2], fov: 50, time: 0.3 },
-  },
-  {
-    mission: 'm_lima_1821',
-    dir: 'lima-1821',
-    id: 'epilogo',
-    cinematic: { center: [90, 140], eye: [-38, 22, 44], look: [0, 3, 0], fov: 50, time: 0.28 },
-  },
   {
     mission: 'm_real_felipe',
     dir: 'real-felipe',

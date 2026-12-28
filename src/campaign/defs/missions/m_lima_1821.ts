@@ -57,13 +57,16 @@ const done = (objectiveId: string): TriggerDef['condition'] => ({ type: 'objecti
 const CANTERAC_PACE = 1.7;
 const TRAIN_PACE = 1.5;
 
-/** A pack train and its escort on the road to a hungry place, over and over until the hunger wins. */
+/**
+ * A pack train and its escort on the road to a hungry place, over and over until the hunger wins. Without `maxFires`
+ * the place never starves on its own: somebody has to cut its roads.
+ */
 const convoy = (
   id: string,
   first: TriggerDef['condition'],
   from: Place,
   to: MissionPoint,
-  opts: { train: string; guard: string; goal: string; cooldown: number; maxFires: number; unless?: string },
+  opts: { train: string; guard: string; goal: string; cooldown: number; maxFires?: number; unless?: string },
 ): TriggerDef => ({
   id,
   condition: first,
@@ -228,7 +231,7 @@ export const mLima1821: MissionDef = {
       kicker: 'Lima · junio de 1821',
       title: 'El cerco',
       text: 'Cochrane bloquea el Callao. Por tierra, Lima aún come de las recuas que llegan por Lurín, por Late y por San Mateo, y de noche sus soldados salen a buscar más. El virrey La Serna no puede sostenerla sin pan.',
-      seconds: 12,
+      seconds: 14,
       source: 'docs/historia/campanas/lima_1821.md',
       map: {
         view: { x: 16, z: 8, size: 304 },
@@ -256,7 +259,7 @@ export const mLima1821: MissionDef = {
       kicker: 'Tu mando',
       title: 'Lima sin pan',
       text: 'No vienes a asaltar Lima. Reparte las montoneras por los tres caminos, bate a las escoltas y quédate con las recuas: cada una que entra da días a la capital, cada una que tomas alimenta a tu ejército.',
-      seconds: 12,
+      seconds: 14,
       source: 'docs/historia/campanas/lima_1821.md',
       image: 'media/lima-1821/cine-lurin.webp',
       motion: 'pan-left',
@@ -282,6 +285,7 @@ export const mLima1821: MissionDef = {
     BuildingKind.BARRACKS,
     BuildingKind.ARSENAL,
     BuildingKind.STABLE,
+    BuildingKind.FACTORY,
     BuildingKind.FORTRESS,
     BuildingKind.WALL,
     BuildingKind.GATE,
@@ -329,7 +333,7 @@ export const mLima1821: MissionDef = {
     {
       id: 'a1_salida',
       kind: 'wait',
-      time: 70,
+      time: 45,
       hidden: true,
       optional: true,
       requires: 'a1_hambre',
@@ -346,7 +350,7 @@ export const mLima1821: MissionDef = {
       unitKind: UnitKind.PATRIOTA_MONTONERA,
       hidden: true,
       requires: 'a1_hambre',
-      title: 'Acto II · Aleja las montoneras una legua de Lima, como pide el gobernador',
+      title: 'Acto II · Aleja las montoneras: retíralas una legua de Lima, como pide el gobernador',
     },
     {
       id: 'a2_trigo',
@@ -382,7 +386,7 @@ export const mLima1821: MissionDef = {
       fighters: true,
       hidden: true,
       requires: 'a2_plaza',
-      title: 'Acto III · Reúne la tropa en Bellavista, fuera del alcance de los cañones',
+      title: 'Acto III · Reúne la tropa en Bellavista: allí no alcanzan los cañones',
     },
     {
       id: 'a3_presos',
@@ -390,7 +394,7 @@ export const mLima1821: MissionDef = {
       entityTag: 'sueltos',
       hidden: true,
       requires: 'a3_bellavista',
-      title: 'Acto III · Corre al Callao y toma prisioneros a los soldados que siguen fuera del fuerte',
+      title: 'Acto III · Corre al Callao: toma prisioneros a los soldados que siguen fuera del fuerte',
     },
     {
       id: 'a3_volver',
@@ -452,7 +456,7 @@ export const mLima1821: MissionDef = {
         hint: 'Se te unen 6 montoneros de Huarochirí para quitarle ganado; Canterac responderá con más fuerza.',
       },
     },
-    cover('a4_mendoza', VALLEY.mendoza, 130, 'Acto IV · Cubre Lima en la chacra de Mendoza antes que Canterac'),
+    cover('a4_mendoza', VALLEY.mendoza, 130, 'Acto IV · Cubre Lima en la chacra de Mendoza: llega antes que Canterac'),
     {
       id: 'a4_reses',
       kind: 'destroy',
@@ -504,7 +508,7 @@ export const mLima1821: MissionDef = {
       optional: true,
       hidden: true,
       requires: 'a5_hambre',
-      title: 'Acto V · Sigue a Canterac con las montoneras y llama a sus soldados a desertar',
+      title: 'Acto V · Sigue a Canterac: que tus montoneras llamen a sus soldados a desertar',
       reward: 'Menos realistas en la campaña de la sierra',
     },
     {
@@ -544,21 +548,18 @@ export const mLima1821: MissionDef = {
       guard: 'escolta',
       goal: 'a1_hambre',
       cooldown: 84,
-      maxFires: 8,
     }),
     convoy('t_recua_late', { type: 'time', seconds: 40 }, VALLEY.sanMateo, PLAZA, {
       train: 'recua',
       guard: 'escolta',
       goal: 'a1_hambre',
       cooldown: 84,
-      maxFires: 8,
     }),
     convoy('t_recua_cieneguilla', { type: 'time', seconds: 68 }, VALLEY.cieneguilla, PLAZA, {
       train: 'recua',
       guard: 'escolta',
       goal: 'a1_hambre',
       cooldown: 84,
-      maxFires: 8,
     }),
     ...(
       [
@@ -754,8 +755,16 @@ export const mLima1821: MissionDef = {
         open('a3_arriesgar'),
       ],
     },
-    { id: 't_volver', condition: done('a3_volver'), effects: [gone('sueltos_puerta'), open('a3_retirada')] },
-    { id: 't_arriesgar', condition: done('a3_arriesgar'), effects: [open('a3_puerta'), open('a3_retirada')] },
+    {
+      id: 't_volver',
+      condition: done('a3_volver'),
+      effects: [close('a3_arriesgar', 'fail'), gone('sueltos_puerta'), open('a3_retirada')],
+    },
+    {
+      id: 't_arriesgar',
+      condition: done('a3_arriesgar'),
+      effects: [close('a3_volver', 'fail'), open('a3_puerta'), open('a3_retirada')],
+    },
     { id: 't_puerta', condition: done('a3_puerta'), effects: [gone('sueltos_puerta')] },
     {
       id: 't_acto4',
@@ -804,11 +813,12 @@ export const mLima1821: MissionDef = {
         open('a4_mendoza'),
       ],
     },
-    { id: 't_contener', condition: done('a4_contener'), effects: [{ type: 'rest' }] },
+    { id: 't_contener', condition: done('a4_contener'), effects: [close('a4_hostigar', 'fail'), { type: 'rest' }] },
     {
       id: 't_hostigar',
       condition: done('a4_hostigar'),
       effects: [
+        close('a4_contener', 'fail'),
         {
           type: 'reinforce',
           owner: 0,

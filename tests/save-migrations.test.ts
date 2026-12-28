@@ -188,6 +188,13 @@ describe('save migrations', () => {
     const controlV22 = snapshot(22);
     controlV22.settings = { missionId: 'skirmish' } as never;
     expect(migrateSave(controlV22).status).toBe('migrated');
+    // It was rebuilt again, into five acts on its own 320 m valley.
+    const oldCerco = snapshot(57);
+    oldCerco.settings = { missionId: 'm_lima_1821' } as never;
+    expect(migrateSave(oldCerco).status).toBe('too-old');
+    const controlV57 = snapshot(57);
+    controlV57.settings = { missionId: 'skirmish' } as never;
+    expect(migrateSave(controlV57).status).toBe('migrated');
     // La Independencia was rebuilt into four acts, with the review camp and the bivouac raised by work turns.
     const oldM8V23 = snapshot(23);
     oldM8V23.settings = { missionId: 'm8_independencia' } as never;

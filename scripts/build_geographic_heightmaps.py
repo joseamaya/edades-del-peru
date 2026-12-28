@@ -273,9 +273,10 @@ def lima1821(x: float, z: float) -> float:
     h += smooth(18.0, 0.0, z) * (4.0 + math.sin(x * 0.11)) * smooth(150.0, 190.0, x)
     fort = 1.0 - smooth(25.0, 36.0, math.hypot(x - LIMA_1821_FORT[0], z - LIMA_1821_FORT[1]))
     h = h * (1.0 - fort) + 4.0 * fort
-    mask = (1.0 - smooth(2.5, 6.5, abs(z - rimac_z(x)))) * smooth(26.0, 38.0, x)
+    # A ford is a gravel bar above the wading margin of the path grid, with banks low enough to walk down (tests/lima-1821-played.test.ts).
     bar = max(1.0 - smooth(9.0, 16.0, abs(x - ford)) for ford in LIMA_1821_FORDS)
-    h = h * (1.0 - mask) + min(h, 1.0 + 2.5 * bar) * mask
+    mask = (1.0 - smooth(2.5, 6.5 + 7.0 * bar, abs(z - rimac_z(x)))) * smooth(26.0, 38.0, x)
+    h = h * (1.0 - mask) + min(h, 1.0 + 2.0 * bar) * mask
     return site_pad(max(0.3, h), x, z, LIMA_1821_SITE, LIMA_Y)
 
 

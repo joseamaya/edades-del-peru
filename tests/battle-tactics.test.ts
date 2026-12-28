@@ -92,15 +92,15 @@ describe('period tactics: play', { timeout: 60_000 }, () => {
   it('halts the line at firing range, fires by ranks, then goes in with the bayonet', () => {
     const g = boot('m_lima_1821');
     clearPlayer(g);
-    const wave = fire(g, 't_acto4');
-    const riflemen = wave.filter((u) => u.kind === UnitKind.RIFLEMAN);
+    const wave = fire(g, 't_tiroteo');
+    const shooters = wave.filter((u) => u.kind === UnitKind.MUSKETEER);
     const foot = wave.filter((u) => unitClassFor(u.kind) !== 'cavalry');
     expect(g.mission!.battleGroups.phaseOf(foot[0].id)).toBe('march');
 
     expect(until(g, foot[0].id, ['fire', null], 120)).toBe('fire');
     // Every man holds his place in a defensive stance; the ranks reload in turn.
     for (const u of wave) expect(u.combatStance, u.kind).toBe('defensivo');
-    const cooldowns = new Set(riflemen.map((u) => Math.round(u.attackCooldown * 10)));
+    const cooldowns = new Set(shooters.map((u) => Math.round(u.attackCooldown * 10)));
     expect(cooldowns.size, 'the rear rank starts half a reload behind').toBeGreaterThan(1);
     // Stragglers dress on their slots; then the line holds its ground while it fires.
     step(g, 3);
@@ -174,7 +174,7 @@ describe('period tactics: play', { timeout: 60_000 }, () => {
   it('breaks a wave that has lost half its men, runs it home and rallies it there', () => {
     const g = boot('m_lima_1821');
     clearPlayer(g);
-    const wave = fire(g, 't_acto4');
+    const wave = fire(g, 't_tiroteo');
     const home = {
       x: wave.reduce((s, u) => s + u.pos.x, 0) / wave.length,
       z: wave.reduce((s, u) => s + u.pos.z, 0) / wave.length,
@@ -228,7 +228,7 @@ describe('period tactics: play', { timeout: 60_000 }, () => {
   it('keeps a broken wave broken through save and load', () => {
     const g = boot('m_lima_1821');
     clearPlayer(g);
-    const wave = fire(g, 't_acto4');
+    const wave = fire(g, 't_tiroteo');
     for (const u of wave.slice(0, Math.ceil(wave.length / 2))) u.takeDamage(1e6, -1);
     step(g, 1);
     const save = g.mission!.toSave();
