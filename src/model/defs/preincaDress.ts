@@ -58,7 +58,27 @@ const townspeople = (mantle: number, band: number): Looks => [
   plain(UNDYED.grey, UNDYED.cream, UNDYED.brown, band, { mantle: { color: mantle, length: 0.3 } }),
 ];
 
-export const PREINCA_DRESS: Partial<Record<AndeanCulture, Partial<Record<DressRole, RoleDress>>>> = {};
+export const PREINCA_DRESS: Partial<Record<AndeanCulture, Partial<Record<DressRole, RoleDress>>>> = {
+  // Caral's cotton grew in its own colours and was worn undyed. The priest's red ochre mantle is a game abstraction;
+  // the fibre headdress, ear ornaments and necklace are those of the figurines and burials of its authorities.
+  caral: {
+    worker: [
+      plain(0xcbbb99, 0x9c8465, 0x6b533c, 0x8a3b2a),
+      plain(0xae9870, 0xc4b38f, 0x6b533c, 0x8a3b2a),
+      plain(0xa08763, 0xb8a47e, 0x5c4632, 0x8a3b2a),
+      plain(0xbfae8a, 0x84694c, 0x5c4632, 0x8a3b2a),
+    ],
+    scout: [plain(0xcbbb99, 0xae9870, 0x6b533c, 0x9a5a3a, { mantle: { color: 0xa08763, length: 0.3 } })],
+    priest: [
+      dress(0xd2c4a6, 0x8a7355, 0xb59a6c, {
+        head: 'fibre',
+        ears: BONE,
+        necklace: [0xe8dfcc, 0xb8573a],
+        mantle: { color: 0x8c3f2c, length: 0.5 },
+      }),
+    ],
+  },
+};
 
 /** The looks of a figure, or null when these missions do not dress it apart. */
 export function preincaLooks(culture: AndeanCulture, role: DressRole, male: boolean): Looks | null {
