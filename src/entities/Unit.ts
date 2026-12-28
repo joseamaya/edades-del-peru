@@ -125,6 +125,8 @@ export interface UnitContext {
     damage: number;
     kind: string;
     owner: number;
+    /** Who fired it, so that whoever it hits knows whom to answer; a tower has nobody to go after. */
+    shooterId?: number;
     area?: number;
     arc?: number;
     trail?: string;
@@ -292,6 +294,8 @@ const ACQUIRE_MARGIN = 4;
 const RETALIATION_RADIUS = 6;
 /** Seconds a unit keeps its attacker in mind when it has no other order. */
 const RETALIATION_MEMORY = 6;
+/** How near a comrade has to stand to answer a blow on this unit as if it were on them. */
+const HELP_RADIUS = 8;
 /** Re-path cadence while walking back to the defensive anchor. */
 const LEASH_REPATH = 0.6;
 /** Extra build reach so large buildings remain constructible from their approach cell. */
@@ -374,6 +378,8 @@ export class Unit {
   /** Last unit that damaged this one; a defensive unit returns fire even from outside its leash. */
   private retaliationId: number | null = null;
   private retaliationTimer = 0;
+  /** The blow it answers fell on a comrade: it may stand further from the attacker than the one hit. */
+  private helping = false;
   /** Share of the speed kept while carrying a load (mission pacing). */
   loadedPace = 1;
   /** Covers ground faster than a walk, so its view plays the longer brisk stride. */
@@ -1003,6 +1009,7 @@ export class Unit {
   private clearRetaliation(): void {
     this.retaliationId = null;
     this.retaliationTimer = 0;
+    this.helping = false;
   }
 
   /** True when `unit` is the attacker this unit is currently answering. */
@@ -1015,7 +1022,8 @@ export class Unit {
     const target = this.retaliationTarget();
     if (!target) return null;
     const d = distance2D(this.pos.x, this.pos.z, target.pos.x, target.pos.z);
-    if (d <= this.attackEnvelope() + RETALIATION_RADIUS) return target;
+    const reach = this.attackEnvelope() + RETALIATION_RADIUS + (this.helping ? HELP_RADIUS : 0);
+    if (d <= reach) return target;
     this.clearRetaliation();
     return null;
   }
@@ -1079,14 +1087,41 @@ export class Unit {
     return (k === OrderKind.GATHER || k === OrderKind.BUILD) && this.walkCycle <= 0.01;
   }
 
+  /**
+   * A gun keeps to the target its crew was given: were it to turn on whoever hit it, two batteries would duel until
+   * one was left alone to shell the line at leisure.
+   */
+  private answersShots(): boolean {
+    return unitClassFor(this.kind) !== 'siege';
+  }
+
+  /**
+   * A post answers together: a sling reaches further than a warrior at rest looks, so the comrades beside the one
+   * hit went on watching him fall. Whoever is already fighting, marching or answering someone keeps to it, and a unit
+   * told to hold its post (`defensivo`) still goes no further from it than for a blow of its own.
+   */
+  private callForHelp(attackerId: number): void {
+    for (const u of this.ctx?.unitsNear?.(this.pos.x, this.pos.z, HELP_RADIUS) ?? []) {
+      if (u === this || u.dead || u.owner !== this.owner || !u.answersShots()) continue;
+      if (u.orderQueue.length > 0 || u.retaliationTimer > 0) continue;
+      u.retaliationId = attackerId;
+      u.retaliationTimer = RETALIATION_MEMORY;
+      u.helping = true;
+    }
+  }
+
   takeDamage(dmg: number, fromId?: number): void {
     if (this.dead || this.fate === 'untouchable' || this.beaten) return;
     this.hitReact = 0.3;
     // Fire is answered: remember the shooter so an idle defensive unit can return fire from just
     // outside its leash instead of watching its squad die without reacting.
-    if (fromId !== undefined && fromId !== this.id) {
-      this.retaliationId = fromId;
-      this.retaliationTimer = RETALIATION_MEMORY;
+    if (fromId !== undefined && fromId >= 0 && fromId !== this.id) {
+      if (this.answersShots()) {
+        this.retaliationId = fromId;
+        this.retaliationTimer = RETALIATION_MEMORY;
+        this.helping = false;
+      }
+      this.callForHelp(fromId);
     }
     this.hp -= dmg;
     if (this.beaten) {
@@ -1853,6 +1888,7 @@ export class Unit {
       damage: this.stats.attack * this.attackMultiplier,
       kind: pKind,
       owner: this.owner,
+      shooterId: this.id,
       area: this.stats.area,
       arc,
       trail: pKind === 'tracer' ? 'tracer' : undefined,

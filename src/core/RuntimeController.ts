@@ -703,6 +703,7 @@ export class RuntimeController {
     const impact = o.target as THREE.Vector3;
     const damageType: DamageClass = o.damageType ?? 'heavy';
     const from = { owner: o.owner, attackerKind: o.attackerKind, bonusVs: o.bonusVs, origin: o.from };
+    const shooter: number = o.shooterId ?? -1;
     if (o.area && o.area > 0) {
       const ground = new THREE.Vector3(impact.x, this.game.terrain.getHeight(impact.x, impact.z), impact.z);
       const targets = selectAreaTargets<Unit | Building>(
@@ -715,7 +716,7 @@ export class RuntimeController {
       );
       for (const { target, distance } of targets) {
         this.resolveDamage(
-          o.owner,
+          shooter,
           target.id,
           areaDamage(o.damage, distance, o.area),
           { ...from, pos: ground },
@@ -739,7 +740,7 @@ export class RuntimeController {
     } else if (targetId !== undefined) {
       const target = this.game.units.get(targetId) ?? this.game.buildings.get(targetId);
       if (target && !target.dead) {
-        this.resolveDamage(o.owner, targetId, o.damage, from, damageType);
+        this.resolveDamage(shooter, targetId, o.damage, from, damageType);
       }
     } else {
       // no targetId: damage the enemy closest to the impact point
@@ -751,7 +752,7 @@ export class RuntimeController {
         (owner) => this.game.players[owner]?.team,
         3,
       );
-      if (best) this.resolveDamage(o.owner, best.id, o.damage, from, damageType);
+      if (best) this.resolveDamage(shooter, best.id, o.damage, from, damageType);
     }
   }
 

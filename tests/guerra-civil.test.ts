@@ -271,8 +271,8 @@ describe('La Guerra Civil: played', { timeout: 120_000 }, () => {
     expect(r.state('a4_aviso'), 'some of the column got away').toBe('completed');
     expect(r.state('a4_sigilo')).toBe('failed');
     expect(r.state('a4_cerca')).not.toBe('completed');
-    // Dropped from afar, the curtain leaves a rearguard to beat at the bridge.
-    expect(r.left).toBeLessThan(45);
+    // Dropped from afar, the curtain leaves a rearguard to beat at the bridge: dearer than the well-timed one (64 left).
+    expect(r.left).toBeLessThan(55);
   });
 
   it('pays dearly for a curtain that falls too late, and can still win', () => {
