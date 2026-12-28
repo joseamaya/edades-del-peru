@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { loadStaticGltf } from './StaticModel';
 import { getGeneratedMaterial } from './Biomes';
+import { isNaturalLook } from './naturalLook';
 import { dequantize } from './mergeStatic';
 import { applyFow, type FowUniforms } from './FowMaterial';
 import { CARAL_MAYOR_PHASE_ASSET, type CaralArchPlacement } from '../model/defs/caralCity';
@@ -170,6 +171,8 @@ export const ARCH_SURFACES: Record<
     saturation?: number;
     /** Hue rotation in degrees around the grey axis, before the saturation mix. */
     hue?: number;
+    /** Tint under natural light, where the thatch set already has the straw's colour. */
+    natural?: number;
   }
 > = {
   // Set stone: the light, coursed dry-stone tile, warmed towards the local granodiorite.
@@ -180,9 +183,9 @@ export const ARCH_SURFACES: Record<
   'MAT-Arch_PlasterOchre': { set: 'plaster_detail', normal: 0.6, keepColor: true },
   'MAT-Arch_PlasterRed': { set: 'plaster_detail', normal: 0.6, keepColor: true },
   'MAT-Arch_Earth': { set: 'plaster_detail', normal: 0.9, keepColor: true },
-  'MAT-Arch_Shicra': { set: 'roof_thatch', tint: 0xa8957a, normal: 0.9 },
+  'MAT-Arch_Shicra': { set: 'roof_thatch', tint: 0xa8957a, normal: 0.9, natural: 0xc9bda6 },
   'MAT-Arch_Wood': { set: 'wood', tint: 0x7a5c46, normal: 0.7 },
-  'MAT-Arch_CaneMat': { set: 'roof_thatch', tint: 0xcdbd9e, normal: 0.8 },
+  'MAT-Arch_CaneMat': { set: 'roof_thatch', tint: 0xcdbd9e, normal: 0.8, natural: 0xe6dcc6 },
   // Chavín: the wide courses of quartzite and sandstone, the thin courses, cornice and heads of white granite,
   // the black limestone of the Portada's south half, the plaza paving, earth, thatch, timber and the dark
   // gallery and duct mouths.
@@ -191,7 +194,7 @@ export const ARCH_SURFACES: Record<
   'MAT-Arch_ChavinBlack': { set: 'wall_cutstone', tint: 0x6a6460, normal: 0.75, lift: 0.9 },
   'MAT-Arch_ChavinPlaster': { set: 'ground_plaza', tint: 0xdcd6ca, normal: 0.35, lift: 1.15, saturation: 0.3 },
   'MAT-Arch_ChavinEarth': { set: 'plaster_detail', normal: 0.9, keepColor: true },
-  'MAT-Arch_ChavinThatch': { set: 'roof_thatch', tint: 0xd9bf86, normal: 0.9 },
+  'MAT-Arch_ChavinThatch': { set: 'roof_thatch', tint: 0xd9bf86, normal: 0.9, natural: 0xd6ccb6 },
   'MAT-Arch_ChavinWood': { set: 'wood', tint: 0x7a5c46, normal: 0.7 },
   'MAT-Arch_ChavinDark': { set: 'plaster_detail', normal: 0.6, keepColor: true },
   // Cusco: each cut stone is modelled, so the stones keep their colour under the fine grit of the plaster
@@ -260,7 +263,7 @@ export const ARCH_SURFACES: Record<
   'MAT-Arch_WariPlasterWhite': { set: 'plaster_detail', normal: 0.6, keepColor: true },
   'MAT-Arch_WariPlasterRed': { set: 'plaster_detail', normal: 0.5, keepColor: true },
   'MAT-Arch_WariEarth': { set: 'plaster_detail', normal: 0.9, keepColor: true },
-  'MAT-Arch_WariThatch': { set: 'roof_thatch', tint: 0xd9bf86, normal: 0.9 },
+  'MAT-Arch_WariThatch': { set: 'roof_thatch', tint: 0xd9bf86, normal: 0.9, natural: 0xdccfb8 },
   'MAT-Arch_WariWood': { set: 'wood', tint: 0x7a5c46, normal: 0.7 },
   'MAT-Arch_WariDark': { set: 'plaster_detail', normal: 0.6, keepColor: true },
   // Killke (Tambotoco): the same warm highland fieldstone and straw thatch as the procedural ayllu kit
@@ -309,7 +312,8 @@ export function applyArchSurface(material: THREE.MeshStandardMaterial, name: str
   const set = surface && getGeneratedMaterial(surface.set);
   if (!surface || !set) return;
   material.map = set.diffuse;
-  if (!surface.keepColor) material.color.set(surface.tint ?? 0xffffff);
+  const tint = (isNaturalLook() ? surface.natural : undefined) ?? surface.tint ?? 0xffffff;
+  if (!surface.keepColor) material.color.set(tint);
   // The dry-stone tile is dark (mean ~0.42); lift it towards the light local stone.
   if (surface.lift) material.color.multiplyScalar(surface.lift);
   if (set.normal) {

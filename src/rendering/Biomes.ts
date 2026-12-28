@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { surfaceSet } from './naturalLook';
 
 /**
  * PBR textures in WebP:
@@ -79,12 +80,15 @@ export function getGroundPbrUrls(slot: string): { albedo: string; surface: strin
 /** PBR material set for modeling (wood, adobe, tile, clay, mud, textile). */
 export function getGeneratedMaterial(kind: string): PbrSet | null {
   const base = '../assets/textures/materials';
-  const diffuse = load(materialMods, base, kind, 'diffuse', true);
+  const set = surfaceSet(kind);
+  // The ichu courses overlap down the slope: mirrored, every second tile would shade upwards.
+  const wrap = set === 'roof_ichu' ? THREE.RepeatWrapping : THREE.MirroredRepeatWrapping;
+  const diffuse = load(materialMods, base, set, 'diffuse', true, wrap);
   if (!diffuse) return null;
   return {
     diffuse,
-    normal: load(materialMods, base, kind, 'normal', false),
-    roughness: load(materialMods, base, kind, 'roughness', false),
+    normal: load(materialMods, base, set, 'normal', false, wrap),
+    roughness: load(materialMods, base, set, 'roughness', false, wrap),
   };
 }
 

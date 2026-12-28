@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { COVER_GAIN, isNaturalLook } from './naturalLook';
 import type { HistoricalMapProfile } from '../model/defs/profiles';
 import {
   GROUND_COVER_INSTANCE_BUDGET,
@@ -140,6 +141,8 @@ export class GroundCover {
   private readonly skyColorUniform = { value: new THREE.Color(0.8, 0.85, 0.9) };
   private readonly groundColorUniform = { value: new THREE.Color(0.25, 0.22, 0.18) };
   private readonly hemiIntensityUniform = { value: 1 };
+  private readonly sunStrengthUniform = { value: 1 };
+  private readonly groundGainUniform = { value: isNaturalLook() ? COVER_GAIN : 0 };
   private readonly fadeStart: number;
   private readonly fadeEnd: number;
   /** Textured tufts and kit shrubs (`vegetation.coverStyle`). */
@@ -425,6 +428,8 @@ export class GroundCover {
         uSkyColor: this.skyColorUniform,
         uGroundColor: this.groundColorUniform,
         uHemiIntensity: this.hemiIntensityUniform,
+        uSunStrength: this.sunStrengthUniform,
+        uGroundGain: this.groundGainUniform,
         uFowMap: this.fow.fowMap,
         uFowEnabled: this.fow.fowEnabled,
         uFowMapSize: this.fow.mapSize,
@@ -489,6 +494,8 @@ ${TERRAIN_NOISE_GLSL}
         uniform vec3 uSkyColor;
         uniform vec3 uGroundColor;
         uniform float uHemiIntensity;
+        uniform float uSunStrength;
+        uniform float uGroundGain;
         uniform sampler2D uFowMap;
         uniform float uFowEnabled;
         uniform float uFowMapSize;
@@ -517,6 +524,10 @@ ${TERRAIN_NOISE_GLSL}
           float ndl = max(dot(n, normalize(uSunDir)), 0.0);
           vec3 hemi = mix(uGroundColor, uSkyColor, n.y * 0.5 + 0.5) * uHemiIntensity;
           vec3 lit = albedo * (hemi * 0.7 + uSunColor * ndl * 0.4);
+          // Natural light: the terrain's own formula (Terrain.ts), so cover and ground share one brightness.
+          if (uGroundGain > 0.0) {
+            lit = albedo * uGroundGain * 0.3183098862 * (hemi + uSunColor * uSunStrength * ndl);
+          }
           if (uFowEnabled > 0.5) {
             float fowValue = texture2D(uFowMap, vWorldPos.xz / uFowMapSize).r;
             lit *= fowDim(fowValue);
@@ -558,12 +569,14 @@ ${TERRAIN_NOISE_GLSL}
     sky: THREE.Color,
     ground: THREE.Color,
     intensity: number,
+    sunStrength: number,
   ): void {
     this.sunDirUniform.value.copy(sunDir);
     this.sunColorUniform.value.copy(sunColor);
     this.skyColorUniform.value.copy(sky);
     this.groundColorUniform.value.copy(ground);
     this.hemiIntensityUniform.value = intensity;
+    this.sunStrengthUniform.value = sunStrength;
   }
 
   /** Remove instances under a new building (or any circular keep-out). */

@@ -77,17 +77,19 @@ export function applyFow(material: THREE.Material, u: FowUniforms): void {
       .replace(
         '#include <opaque_fragment>',
         `#include <opaque_fragment>
+        float fow = 1.0;
         if (fowEnabled > 0.5) {
-          float fowValue = texture2D(fowMap, vFowWorld.xz / fowMapSize).r;
-          float fow = fowDim(fowValue);
+          fow = fowDim(texture2D(fowMap, vFowWorld.xz / fowMapSize).r);
           gl_FragColor.rgb *= fow;
         }`,
-      );
+      )
+      // The haze is added after the dimming: it is dimmed too, or the unexplored land would glow with it.
+      .replace('#include <fog_fragment>', THREE.ShaderChunk.fog_fragment.replace(/\bfogColor\b/, 'fogColor * fow'));
   };
   // A material may bring its own program variant (the colonial tile desaturation); keep it in the key so
   // two fow materials with different shader hooks do not share a compiled program.
   const previousKey = material.customProgramCacheKey.bind(material);
-  material.customProgramCacheKey = () => `${previousKey()}|fow-v3`;
+  material.customProgramCacheKey = () => `${previousKey()}|fow-v4`;
   material.needsUpdate = true;
 }
 

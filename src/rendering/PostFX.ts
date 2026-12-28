@@ -6,6 +6,8 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { VignetteShader } from 'three/addons/shaders/VignetteShader.js';
 import { FXAAShader } from 'three/addons/shaders/FXAAShader.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { ContactShade } from './ContactShade';
+import { isNaturalLook } from './naturalLook';
 import type { ColorGrade } from '../model/defs/grades';
 
 const ChromaticAberrationShader = {
@@ -77,11 +79,9 @@ const ColorGradeShader = {
 /**
  * Post-processing chain: Render -> Bloom -> Vignette+Aberration -> Output -> ColorGrade -> FXAA.
  *
- * There is no SSAO pass. three's SSAOPass normalises depth over the camera range (near 0.5, far 6000),
- * so at RTS distances its depth buffer is flat and it never found any occlusion: frames with and
- * without it were pixel-identical, while it cost a second scene render (which also redrew the VSM
- * shadow map), the AO and blur passes (~7 ms per frame at 1600×443 on an Intel UHD). Real ambient
- * occlusion would need a depth range that fits the view, and is an art decision of its own.
+ * Under natural light, on the high preset, `ContactShade` follows the render pass (GroundTruth AO from the
+ * composer's own depth). It is not the SSAO that was removed: that one normalised depth over the camera range,
+ * so at RTS distances it found no occlusion at all, and it drew the scene a second time to get its depth.
  */
 export class PostFX {
   composer: EffectComposer;
@@ -91,6 +91,8 @@ export class PostFX {
   private outputPass: OutputPass;
   private chromaticPass: ShaderPass;
   private colorGradePass: ShaderPass;
+  /** Contact shade; only built under natural light. */
+  private readonly contactShade: ContactShade | null = null;
 
   /** Cinematic effects (bloom, vignette, aberration, grade). Off = sharp classic look. */
   cinematicEnabled = false;
@@ -100,6 +102,7 @@ export class PostFX {
   colorGradeEnabled = false;
   /** The `low` preset drops the expensive passes entirely (not just their strength). */
   private qualityLow = false;
+  private qualityHigh = true;
   private appliedRatio: number;
 
   constructor(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera, width: number, height: number) {
@@ -107,6 +110,10 @@ export class PostFX {
     this.appliedRatio = renderer.getPixelRatio();
 
     this.composer.addPass(new RenderPass(scene, camera));
+    if (isNaturalLook()) {
+      this.contactShade = new ContactShade(this.composer, scene, camera);
+      this.composer.addPass(this.contactShade);
+    }
 
     const pixelRatio = renderer.getPixelRatio();
     this.bloomPass = new UnrealBloomPass(new THREE.Vector2(width * pixelRatio, height * pixelRatio), 0.35, 0.3, 0.85);
@@ -159,6 +166,7 @@ export class PostFX {
   /** Adjust the cinematic effects quality (does not enable them). */
   setQuality(level: 'high' | 'medium' | 'low'): void {
     this.qualityLow = level === 'low';
+    this.qualityHigh = level === 'high';
     if (level === 'high') {
       this.bloomPass.strength = 0.35;
     } else if (level === 'medium') {
@@ -195,6 +203,7 @@ export class PostFX {
 
   render(dt: number): void {
     this.bloomPass.enabled = this.bloomEnabled && !this.qualityLow;
+    if (this.contactShade) this.contactShade.enabled = this.cinematicEnabled && this.qualityHigh;
     this.vignettePass.enabled = this.vignetteEnabled;
     this.chromaticPass.enabled = this.chromaticEnabled;
     this.colorGradePass.enabled = this.colorGradeEnabled;

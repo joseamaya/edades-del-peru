@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { isNaturalLook } from './naturalLook';
 import { RNG } from '../util/rng';
 
 type P = {
@@ -79,6 +80,7 @@ const VERTEX_SHADER = /* glsl */ `
 `;
 
 const FRAGMENT_SHADER = /* glsl */ `
+  uniform float wisps;
   varying vec3 vColor;
   varying float vAlpha;
   varying float vEmissive;
@@ -109,6 +111,14 @@ const FRAGMENT_SHADER = /* glsl */ `
       float rim = smoothstep(0.5, 0.2, d);
       float center = smoothstep(0.5, 0.42, d);
       float alpha = rim * (0.55 + center * 0.45) * vAlpha;
+      if (wisps > 0.5) {
+        // A torn, soft-edged puff in place of a round disc, each with its own shape.
+        vec2 q = uv * 5.0 + vSeed * 37.0;
+        float n = sin(q.x + 1.7 * sin(q.y * 1.3)) * sin(q.y * 1.1 - 1.3 * sin(q.x * 0.9));
+        n += 0.5 * sin(q.x * 2.3 + q.y * 1.9) * sin(q.y * 2.7 - q.x);
+        float puff = smoothstep(0.5, 0.0, d + 0.09 * n);
+        alpha = puff * puff * (0.72 + 0.2 * n) * vAlpha;
+      }
       gl_FragColor = vec4(vColor, alpha);
     }
   }
@@ -132,7 +142,7 @@ function createLayer(scene: THREE.Scene, max: number, additive: boolean): Layer 
     transparent: true,
     depthWrite: false,
     blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending,
-    uniforms: { time: { value: 0 } },
+    uniforms: { time: { value: 0 }, wisps: { value: isNaturalLook() ? 1 : 0 } },
     vertexShader: VERTEX_SHADER,
     fragmentShader: FRAGMENT_SHADER,
   });
