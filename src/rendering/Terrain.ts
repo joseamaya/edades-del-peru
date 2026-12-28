@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { GROUND_GAIN, isNaturalLook } from './naturalLook';
 import { TERRAIN_LOD_BLOCK, TERRAIN_LOD_DISTANCE, buildTerrainLodIndex, terrainIndexCapacity } from './terrainLod';
 import { getGroundTextures, GroundTextures } from './Textures';
-import { TERRAIN_BASE_SLOTS, TERRAIN_VARIANT_SLOTS, TerrainLayerBank } from './terrainLayers';
+import { layerDensity, TERRAIN_BASE_SLOTS, TERRAIN_VARIANT_SLOTS, TerrainLayerBank } from './terrainLayers';
 import { TerrainRocks } from './terrainRocks';
 import { buildReliefAttribute } from './terrainRelief';
 import { decodeAuthoredRocks } from '../model/defs/authoredTerrain';
@@ -553,6 +553,7 @@ export class Terrain {
     };
     const mat = new THREE.ShaderMaterial({
       uniforms,
+      defines: isNaturalLook() ? { NATURAL_GROUND: '' } : {},
       lights: true,
       vertexShader: /* glsl */ `
         #include <common>
@@ -587,6 +588,9 @@ export class Terrain {
         uniform vec3 layerTint[9];
         uniform sampler2D splatMap;
         uniform sampler2D variantMap;
+        #ifdef NATURAL_GROUND
+        const float LAYER_DENSITY[9] = float[](${slots.map((slot) => layerDensity(slot).toFixed(4)).join(', ')});
+        #endif
         uniform float flatNormals;
         uniform float cavityStrength;
         uniform float rockSlope;
@@ -638,6 +642,20 @@ ${FOW_DIM_GLSL}
         const float LAYER_OFFSET[9] = float[9](0.0, 3.0, 7.0, 13.0, 19.0, 23.0, 29.0, 37.0, 43.0);
         const float LAYER_FAR_SCALE[9] = float[9](1.0, 0.87, 1.19, 0.93, 1.11, 1.05, 0.9, 1.15, 0.96);
         const float LAYER_FAR_OFFSET[9] = float[9](0.0, 11.0, 23.0, 31.0, 41.0, 47.0, 53.0, 59.0, 61.0);
+
+        // Natural light gives each material its own size. The far scale turns the photo as well as widening it, so
+        // the two grids never line up; its stones stay under twice their size.
+        #ifdef NATURAL_GROUND
+        vec2 nearUv(int i, vec2 p) { return p * LAYER_DENSITY[i] + LAYER_OFFSET[i]; }
+        const mat2 FAR_TURN = 0.57 * mat2(0.788, 0.616, -0.616, 0.788);
+        vec2 farUv(int i, vec2 p) { return FAR_TURN * p * LAYER_DENSITY[i] + LAYER_FAR_OFFSET[i]; }
+        // Below this share a material cannot be told in the blend, and its finer tile costs more to read.
+        const float FAINT_LAYER = 0.02;
+        #else
+        const float FAINT_LAYER = 0.003;
+        vec2 nearUv(int i, vec2 p) { return p * 0.075 * LAYER_SCALE[i] + LAYER_OFFSET[i]; }
+        vec2 farUv(int i, vec2 p) { return (p * 0.029 + 17.0) * LAYER_FAR_SCALE[i] + LAYER_FAR_OFFSET[i]; }
+        #endif
 
         vec3 sampleNormalMap(float layer, vec2 uv) {
           vec2 s = texture(groundSurface, vec3(uv, layer)).rg * 2.0 - 1.0;
@@ -709,8 +727,6 @@ ${FOW_DIM_GLSL}
           // Two non-integer scales plus a low-frequency macro mask hide the
           // tile grid without stochastic sampling.
           vec2 worldXZ = vWorldPos.xz;
-          vec2 uvNear = worldXZ * 0.075;
-          vec2 uvFar = worldXZ * 0.029 + 17.0;
           float macro = 1.0;
           if (terrainDetail > 0.5) macro = smoothstep(0.15, 0.85, fbm(worldXZ * 0.012 + 7.0));
 
@@ -723,11 +739,11 @@ ${FOW_DIM_GLSL}
             surf[i] = vec4(0.5, 0.5, 0.8, 0.5);
             // Low quality drops the faint layers of a transition (often four or five blend there): each costs a
             // surface and an albedo fetch over a fill-bound screen.
-            if (w[i] < (terrainDetail > 0.5 ? 0.003 : 0.06)) {
+            if (w[i] < (terrainDetail > 0.5 ? FAINT_LAYER : 0.06)) {
               w[i] = 0.0;
               continue;
             }
-            surf[i] = texture(groundSurface, vec3(uvNear * LAYER_SCALE[i] + LAYER_OFFSET[i], float(i)));
+            surf[i] = texture(groundSurface, vec3(nearUv(i, worldXZ), float(i)));
             w[i] *= 1.0 + surf[i].a * HEIGHT_STRENGTH;
             heightSum += w[i];
           }
@@ -750,14 +766,14 @@ ${FOW_DIM_GLSL}
             w[i] = wi;
             float layer = float(i);
             bool rockLayer = i == 3 || i == 8;
-            vec4 nearTex = texture(groundAlbedo, vec3(uvNear * LAYER_SCALE[i] + LAYER_OFFSET[i], layer));
+            vec4 nearTex = texture(groundAlbedo, vec3(nearUv(i, worldXZ), layer));
             if (rockLayer && rockTriplanarWeight > 0.0) {
               nearTex.rgb = mix(nearTex.rgb, triplanarAlbedo(layer, vWorldPos, geometricNormal, 0.075), rockTriplanarWeight);
             }
             groundNear += nearTex.rgb * layerTint[i] * wi;
             aoNear += nearTex.a * wi;
             if (terrainDetail > 0.5) {
-              vec4 farTex = texture(groundAlbedo, vec3(uvFar * LAYER_FAR_SCALE[i] + LAYER_FAR_OFFSET[i], layer));
+              vec4 farTex = texture(groundAlbedo, vec3(farUv(i, worldXZ), layer));
               if (rockLayer && rockTriplanarWeight > 0.0) {
                 farTex.rgb = mix(farTex.rgb, triplanarAlbedo(layer, vWorldPos, geometricNormal, 0.029), rockTriplanarWeight);
               }
