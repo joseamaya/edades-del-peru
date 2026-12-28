@@ -203,9 +203,17 @@ export class AI {
     return [...this.game.buildings.values()].filter((b) => b.owner === this.playerId && !b.dead);
   }
 
-  /** The AI's fighting men; a broken wave running for the rear is not one of them until it rallies. */
+  /**
+   * The AI's fighting men; a broken wave running for the rear is not one of them until it rallies, nor is a man
+   * already beaten and spared.
+   */
   private soldiers(): Unit[] {
-    return this.myUnits().filter((u) => isSoldier(u) && !u.routed);
+    return this.myUnits().filter((u) => isSoldier(u) && !u.routed && !u.beaten);
+  }
+
+  /** Those a mission asks the player to take alive stand where they are: sent home they would be out of reach. */
+  private mayRetreat(s: Unit): boolean {
+    return s.fate !== 'captive';
   }
 
   private center(): Building | null {
@@ -569,7 +577,9 @@ export class AI {
       const mine = soldiers.reduce((sum, s) => sum + s.stats.attack * (s.hp / s.maxHp), 0);
       const danger = this.threatNear(base.pos.x, base.pos.z, DEFEND_RADIUS + 8);
       if (mine < danger * 0.75) {
-        const far = soldiers.filter((s) => distance2D(s.pos.x, s.pos.z, base.pos.x, base.pos.z) > DEFEND_RADIUS);
+        const far = soldiers.filter(
+          (s) => this.mayRetreat(s) && distance2D(s.pos.x, s.pos.z, base.pos.x, base.pos.z) > DEFEND_RADIUS,
+        );
         for (const s of far) s.issueOrder({ kind: OrderKind.MOVE, target: { x: base.pos.x, z: base.pos.z } }, true);
       }
     }
@@ -579,7 +589,7 @@ export class AI {
       !this.keepsPost && ![...this.game.units.values()].some((u) => isSoldier(u) && this.isEnemyUnitKnown(u));
     let fallback: Building | null | undefined;
     for (const s of soldiers) {
-      if (base && s.hp / s.maxHp < this.profile.retreatHp) {
+      if (base && this.mayRetreat(s) && s.hp / s.maxHp < this.profile.retreatHp) {
         const distHome = distance2D(s.pos.x, s.pos.z, base.pos.x, base.pos.z);
         if (distHome > RETREAT_MIN_DIST && s.orderQueue[0]?.kind !== OrderKind.MOVE) {
           s.issueOrder({ kind: OrderKind.MOVE, target: { x: base.pos.x, z: base.pos.z } }, true);

@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { setAutoStart } from '../src/core/Game';
+import { LIMA_1821_GATE } from '../src/model/defs/lima1821Valley';
 import { limaBot, type LimaPlan } from './lima-1821-bot';
 import { headlessMission } from './headless';
 
@@ -99,5 +100,21 @@ describe('El cerco de Lima, played', () => {
     }
     for (const u of game.units.values())
       expect(pf.componentAt(u.pos.x, u.pos.z), `${u.kind} starts cut off`).toBe(pf.mainComponent());
+  });
+
+  it('leaves the men to be taken outside the fort, wounded or already prisoners', () => {
+    game = headlessMission('m_lima_1821');
+    const [wounded, prisoner] = [28, 34].map((dx) => {
+      const u = game.spawnScriptedUnit('soldier', 1, LIMA_1821_GATE.x + dx, LIMA_1821_GATE.z + 12, 'sueltos');
+      u.fate = 'captive';
+      return u;
+    });
+    wounded.hp = 4;
+    prisoner.hp = 1;
+    const from = [wounded, prisoner].map((u) => ({ x: u.pos.x, z: u.pos.z }));
+    // The commander sends his wounded home every few seconds: these two would walk into the fort, out of reach.
+    for (let i = 0; i < 20 * 20; i++) game.update(1 / 20, i / 20);
+    for (const [i, u] of [wounded, prisoner].entries())
+      expect(Math.hypot(u.pos.x - from[i]!.x, u.pos.z - from[i]!.z)).toBeLessThan(4);
   });
 });
