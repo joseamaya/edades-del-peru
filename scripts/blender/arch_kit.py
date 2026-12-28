@@ -346,7 +346,40 @@ def tint(mesh, flat=(), earth=(), dark=()):
     mesh.color_attributes.render_color_index = mesh.color_attributes.find('Col')
 
 
-def make_object(kit, kit_id, asset, lod, materials, tile, index, tint_sets):
+def fold_finishes(mesh, folds):
+    """Repaint the faces of each finish in `folds` (`name: (host, rgb)`) with the host's material and a coloured
+    vertex tint, so a second colour of the same stone costs no draw call."""
+    names = [m.name for m in mesh.materials]
+    hosts = {names.index(name): value for name, value in folds.items() if name in names}
+    if not hosts:
+        return
+    col = mesh.color_attributes['Col']
+    slots = {}
+    for i, name in enumerate(names):
+        host = hosts[i][0] if i in hosts else name
+        slots[i] = slots.get(names.index(host), names.index(host)) if host in names else None
+        if slots[i] is None:
+            mesh.materials.append(bpy.data.materials[host])
+            names.append(host)
+            slots[i] = len(names) - 1
+    for poly in mesh.polygons:
+        old = poly.material_index
+        if old in hosts:
+            for li in poly.loop_indices:
+                c = col.data[li].color
+                col.data[li].color = (*(c[k] * hosts[old][1][k] for k in range(3)), 1.0)
+        poly.material_index = slots[old]
+    used = sorted({p.material_index for p in mesh.polygons})
+    indices = [used.index(p.material_index) for p in mesh.polygons]
+    kept = [mesh.materials[i] for i in used]
+    mesh.materials.clear()
+    for mat in kept:
+        mesh.materials.append(mat)
+    for poly, i in zip(mesh.polygons, indices):
+        poly.material_index = i
+
+
+def make_object(kit, kit_id, asset, lod, materials, tile, index, tint_sets, folds=None):
     bm = kit.bm
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.0005)
     used = sorted({f.material_index for f in bm.faces})
@@ -363,6 +396,7 @@ def make_object(kit, kit_id, asset, lod, materials, tile, index, tint_sets):
     for mat in kept:
         mesh.materials.append(mat)
     tint(mesh, **tint_sets)
+    fold_finishes(mesh, folds or {})
     obj = bpy.data.objects.new(name, mesh)
     col = bpy.data.collections.get(f'COL-Arch_{kit_id}_{asset}') or bpy.data.collections.new(
         f'COL-Arch_{kit_id}_{asset}')
@@ -407,7 +441,8 @@ def material_names(materials):
 
 
 def run_kit(*, kit, materials, tile, assets, budgets=None, confidence=None, sources,
-            collision, export_dir, game_dir, source_blend, tint_sets=None, confidence_default='inferred'):
+            collision, export_dir, game_dir, source_blend, tint_sets=None, folds=None,
+            confidence_default='inferred'):
     """Build every piece twice, copy the GLBs into the game and write the manifests."""
     args = parse_args()
     only = [a for a in args.only.split(',') if a] or list(assets)
@@ -419,6 +454,7 @@ def run_kit(*, kit, materials, tile, assets, budgets=None, confidence=None, sour
     budgets = budgets or {}
     confidence = confidence or {}
     tint_sets = {key: tuple(names[name] for name in value) for key, value in (tint_sets or {}).items()}
+    folds = {names[key]: (names[host], rgb) for key, (host, rgb) in (folds or {}).items()}
     failures = []
     for index, asset in enumerate(only):
         limit = budgets.get(asset, (LOD0_BUDGET, LOD1_BUDGET))
@@ -430,7 +466,7 @@ def run_kit(*, kit, materials, tile, assets, budgets=None, confidence=None, sour
                     'budget': {'LOD0': limit[0], 'LOD1': limit[1]}, 'reviewed': False, 'lods': {}}
         for lod in (0, 1):
             built = assets[asset](mats, lod)
-            obj = make_object(built, kit, asset, lod, names, tile, index, tint_sets)
+            obj = make_object(built, kit, asset, lod, names, tile, index, tint_sets, folds)
             info = stats(obj)
             file = f'{kit}_{asset}_lod{lod}.glb'
             path = os.path.join(export_dir, file)

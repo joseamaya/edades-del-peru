@@ -184,8 +184,17 @@ export const ARCH_SURFACES: Record<
     saturation?: number;
     /** Hue rotation in degrees around the grey axis, before the saturation mix. */
     hue?: number;
-    /** Tint under natural light, where the thatch set already has the straw's colour. */
-    natural?: number;
+    /** What changes under natural light (the pre-Inca missions); every other mission keeps the entry as it is. */
+    natural?: {
+      set?: string;
+      /** Tint of the set, or of the paint when the entry keeps its colour. */
+      tint?: number;
+      lift?: number;
+      normal?: number;
+      saturation?: number;
+      /** Paint that has worn through to this coat below: 0 whole, 1 mostly gone. */
+      worn?: { under: number; amount: number };
+    };
   }
 > = {
   // Set stone: the light, coursed dry-stone tile, warmed towards the local granodiorite.
@@ -196,20 +205,20 @@ export const ARCH_SURFACES: Record<
   'MAT-Arch_PlasterOchre': { set: 'plaster_detail', normal: 0.6, keepColor: true },
   'MAT-Arch_PlasterRed': { set: 'plaster_detail', normal: 0.6, keepColor: true },
   'MAT-Arch_Earth': { set: 'plaster_detail', normal: 0.9, keepColor: true },
-  'MAT-Arch_Shicra': { set: 'roof_thatch', tint: 0xa8957a, normal: 0.9, natural: 0xc9bda6 },
+  'MAT-Arch_Shicra': { set: 'roof_thatch', tint: 0xa8957a, normal: 0.9, natural: { tint: 0xc9bda6 } },
   'MAT-Arch_Wood': { set: 'wood', tint: 0x7a5c46, normal: 0.7 },
-  'MAT-Arch_CaneMat': { set: 'roof_thatch', tint: 0xcdbd9e, normal: 0.8, natural: 0xe6dcc6 },
-  // Chavín: the wide courses of quartzite and sandstone, the thin courses, cornice and heads of white granite,
-  // the black limestone of the Portada's south half, the plaza paving, earth, thatch, timber and the dark
-  // gallery and duct mouths.
-  'MAT-Arch_ChavinStone': { set: 'wall_drystone', tint: 0xe4e2dc, normal: 0.85, lift: 1.35, saturation: 0.45 },
-  'MAT-Arch_ChavinGranite': { set: 'wall_cutstone', tint: 0xf2eee6, normal: 0.75, lift: 1.3 },
-  'MAT-Arch_ChavinBlack': { set: 'wall_cutstone', tint: 0x6a6460, normal: 0.75, lift: 0.9 },
-  'MAT-Arch_ChavinPlaster': { set: 'ground_plaza', tint: 0xdcd6ca, normal: 0.35, lift: 1.15, saturation: 0.3 },
+  'MAT-Arch_CaneMat': { set: 'roof_thatch', tint: 0xcdbd9e, normal: 0.8, natural: { tint: 0xe6dcc6 } },
+  // Chavín: the dressed facing of quartzite and sandstone, the thin courses, cornice and heads of white granite,
+  // the black limestone of the Portada's north half, the houses' fieldstone, the plaza paving (the yellow floor
+  // of the Circular Plaza is the same paving under its vertex tint), earth, thatch and timber.
+  'MAT-Arch_ChavinStone': { set: 'wall_ashlar', tint: 0xf0dfc6, normal: 0.9, lift: 1.35 },
+  'MAT-Arch_ChavinGranite': { set: 'wall_ashlar', tint: 0xfff2dc, normal: 0.6, lift: 1.9 },
+  'MAT-Arch_ChavinBlack': { set: 'wall_ashlar', tint: 0x605f5e, normal: 0.6, lift: 1.2 },
+  'MAT-Arch_ChavinFieldstone': { set: 'wall_pirca', tint: 0xf2e2cc, normal: 0.9, lift: 1.4 },
+  'MAT-Arch_ChavinPlaster': { set: 'floor_pavers', tint: 0xf4e4ca, normal: 0.7, lift: 1.05 },
   'MAT-Arch_ChavinEarth': { set: 'plaster_detail', normal: 0.9, keepColor: true },
-  'MAT-Arch_ChavinThatch': { set: 'roof_thatch', tint: 0xd9bf86, normal: 0.9, natural: 0xd6ccb6 },
+  'MAT-Arch_ChavinThatch': { set: 'roof_thatch', tint: 0xd9bf86, normal: 0.9, natural: { tint: 0xd6ccb6 } },
   'MAT-Arch_ChavinWood': { set: 'wood', tint: 0x7a5c46, normal: 0.7 },
-  'MAT-Arch_ChavinDark': { set: 'plaster_detail', normal: 0.6, keepColor: true },
   // Cusco: each cut stone is modelled, so the stones keep their colour under the fine grit of the plaster
   // set (a coursed-stone texture would draw a second set of joints across them).
   'MAT-Arch_IncaAshlar': { set: 'plaster_detail', normal: 0.8, keepColor: true },
@@ -276,7 +285,7 @@ export const ARCH_SURFACES: Record<
   'MAT-Arch_WariPlasterWhite': { set: 'plaster_detail', normal: 0.6, keepColor: true },
   'MAT-Arch_WariPlasterRed': { set: 'plaster_detail', normal: 0.5, keepColor: true },
   'MAT-Arch_WariEarth': { set: 'plaster_detail', normal: 0.9, keepColor: true },
-  'MAT-Arch_WariThatch': { set: 'roof_thatch', tint: 0xd9bf86, normal: 0.9, natural: 0xdccfb8 },
+  'MAT-Arch_WariThatch': { set: 'roof_thatch', tint: 0xd9bf86, normal: 0.9, natural: { tint: 0xdccfb8 } },
   'MAT-Arch_WariWood': { set: 'wood', tint: 0x7a5c46, normal: 0.7 },
   'MAT-Arch_WariDark': { set: 'plaster_detail', normal: 0.6, keepColor: true },
   // Killke (Tambotoco): the same warm highland fieldstone and straw thatch as the procedural ayllu kit
@@ -383,13 +392,41 @@ function breakTiles(material: THREE.MeshStandardMaterial): void {
   material.customProgramCacheKey = () => `${previousKey()}|earth-floor`;
 }
 
+/**
+ * Paint worn through to the coat below it: at the foot of the walls, where the kit's vertex tint already darkens
+ * them, and in irregular patches higher up. It reads the wall's own UVs (world scale), so it follows the building.
+ */
+function wearPaint(material: THREE.MeshStandardMaterial, under: number, amount: number): void {
+  const below = new THREE.Color(under);
+  const { r, g, b } = material.color;
+  const ratio = [below.r / r, below.g / g, below.b / b].map((v) => v.toFixed(3)).join(', ');
+  const previousHook = material.onBeforeCompile;
+  material.onBeforeCompile = (shader, renderer) => {
+    previousHook.call(material, shader, renderer);
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <color_fragment>',
+      `#include <color_fragment>
+#if defined( USE_MAP ) && defined( USE_COLOR )
+  vec2 wearAt = vMapUv * 2.1;
+  float wear = texture2D(map, wearAt * 0.31 + 0.17).g + texture2D(map, wearAt.yx * 0.13 + 0.61).g + 0.5 * texture2D(map, wearAt * 1.7).g;
+  float foot = 1.0 - smoothstep(0.52, 0.8, vColor.g);
+  float bare = smoothstep(0.0, 0.07, ${(2.05 + 0.16 * amount).toFixed(3)} + 0.12 * foot - wear);
+  diffuseColor.rgb *= mix(vec3(1.0), vec3(${ratio}), bare * 0.85);
+#endif`,
+    );
+  };
+  const previousKey = material.customProgramCacheKey.bind(material);
+  material.customProgramCacheKey = () => `${previousKey()}|worn-${ratio}-${amount}`;
+}
+
 export function applyArchSurface(material: THREE.MeshStandardMaterial, name: string): void {
-  const surface = ARCH_SURFACES[name];
+  const entry = ARCH_SURFACES[name];
+  const natural = isNaturalLook() ? entry?.natural : undefined;
+  const surface = entry && { ...entry, ...natural };
   const set = surface && getGeneratedMaterial(surface.set);
   if (!surface || !set) return;
   material.map = set.diffuse;
-  const tint = (isNaturalLook() ? surface.natural : undefined) ?? surface.tint ?? 0xffffff;
-  if (!surface.keepColor) material.color.set(tint);
+  if (!surface.keepColor || natural?.tint !== undefined) material.color.set(surface.tint ?? 0xffffff);
   // The dry-stone tile is dark (mean ~0.42); lift it towards the light local stone.
   if (surface.lift) material.color.multiplyScalar(surface.lift);
   if (set.normal) {
@@ -403,6 +440,7 @@ export function applyArchSurface(material: THREE.MeshStandardMaterial, name: str
   if (surface.saturation !== undefined || surface.hue !== undefined) {
     applyArchTone(material, surface.saturation ?? 1, surface.hue ?? 0);
   }
+  if (natural?.worn) wearPaint(material, natural.worn.under, natural.worn.amount);
   if (isNaturalLook() && EARTH_FLOORS.has(name)) breakTiles(material);
   material.needsUpdate = true;
 }

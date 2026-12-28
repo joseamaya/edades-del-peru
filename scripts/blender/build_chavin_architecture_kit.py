@@ -10,8 +10,8 @@ Pieces and their evidence (docs/historia/campanas/chavin.md, docs/design/chavin-
   of terraces, the stair and the duct openings drawn on the facade are a reading aid.
 - New Temple (Edificio A): the enlargement of the Old Temple's south wing, larger and taller, same masonry.
   Documented; the sequence and the summit are inferred. No roof or summit building is invented.
-- Portada de las Falcónidas: documented on the New Temple's east face. Its south half in black limestone and
-  its north half in white granite, the two cylindrical columns and the jambs are documented; the frieze is
+- Portada de las Falcónidas: documented on the New Temple's east face. Its south half in white granite and
+  its north half in black limestone, the stair split the same way, the two cylindrical columns and the jambs are documented; the frieze is
   drawn split over the columns because no surviving lintel is attested (chavin.md certainty table).
 - Plaza Circular: documented, sunken, with two opposed stairs on the east-west axis and two bands of carved
   slabs in its wall. Depth compressed: the terrain is not carved, so the floor sits on the ground.
@@ -50,25 +50,33 @@ EXPORT_DIR = os.path.join(ROOT, 'art-src', 'blender', 'exports', 'chavin', 'arch
 GAME_DIR = os.path.join(ROOT, 'src', 'assets', 'architecture', 'chavin')
 SOURCE_BLEND = os.path.join(ROOT, 'art-src', 'blender', 'scenes', 'chavin_architecture_kit.blend')
 
-# Eight materials: the coursed quartzite/sandstone of the walls, the white granite of the thin courses, cornice
-# and heads, the black limestone of the Portada's south half, the plaza paving, earth fill, thatch, timber and
-# the dark openings of the galleries and ducts.
+# Eight materials: the dressed quartzite/sandstone of the walls, the white granite of the thin courses, cornice
+# and heads, the black limestone of the Portada's north half, the houses' fieldstone, the plaza paving, earth fill,
+# thatch and timber. The yellow floor of the Circular Plaza and the dark openings are folded into the paving and
+# the black stone (`FOLDS`).
 MATERIALS = {
     'stone': ('MAT-Arch_ChavinStone', ak.hex_rgb('#9a9183'), 0.95),
     'granite': ('MAT-Arch_ChavinGranite', ak.hex_rgb('#d4cfc4'), 0.9),
     'black': ('MAT-Arch_ChavinBlack', ak.hex_rgb('#3b3836'), 0.85),
+    'fieldstone': ('MAT-Arch_ChavinFieldstone', ak.hex_rgb('#8d8069'), 0.95),
     'paving': ('MAT-Arch_ChavinPlaster', ak.hex_rgb('#b2a48c'), 0.95),
     'earth': ('MAT-Arch_ChavinEarth', ak.hex_rgb('#7d6448'), 0.98),
     'thatch': ('MAT-Arch_ChavinThatch', ak.hex_rgb('#b39a62'), 1.0),
     'wood': ('MAT-Arch_ChavinWood', ak.hex_rgb('#6b4a33'), 0.9),
     'dark': ('MAT-Arch_ChavinDark', ak.hex_rgb('#1d1814'), 1.0),
+    'yellow': ('MAT-Arch_ChavinYellow', ak.hex_rgb('#c9a24a'), 0.95),
 }
+
+# Yellow diatomite pavers over the same paving; openings as unlit black stone.
+FOLDS = {'yellow': ('paving', (1.0, 0.84, 0.5)), 'dark': ('black', (0.12, 0.11, 0.1))}
 
 TILE = {
     'MAT-Arch_ChavinStone': 3.0,
     'MAT-Arch_ChavinGranite': 2.4,
     'MAT-Arch_ChavinBlack': 2.4,
-    'MAT-Arch_ChavinPlaster': 3.6,
+    'MAT-Arch_ChavinFieldstone': 2.6,
+    'MAT-Arch_ChavinPlaster': 5.0,
+    'MAT-Arch_ChavinYellow': 4.4,
     'MAT-Arch_ChavinEarth': 4.0,
     'MAT-Arch_ChavinThatch': 1.6,
     'MAT-Arch_ChavinWood': 1.2,
@@ -101,7 +109,7 @@ def coursed(kit, cx, cy, z0, w, d, h, top='stone'):
 
 def cornice(kit, cx, cy, z, w, d, overhang=0.35, height=0.34):
     """The projecting cornice slab that crowns each platform."""
-    kit.box(cx, cy, z, w + overhang * 2, d + overhang * 2, height, 'granite')
+    kit.box(cx, cy, z, w + overhang * 2, d + overhang * 2, height, 'granite', 'paving')
 
 
 def heads(kit, cx, cy, w, d, z, spacing=2.6, faces=('front', 'left', 'right')):
@@ -142,8 +150,16 @@ def ducts(kit, cx, cy, w, d, z, spacing=3.2, face='front'):
         kit.box(cx - w / 2 + w * (k + 0.5) / n, y, z, 0.34, 0.06, 0.3, 'dark')
 
 
-def stair(kit, cx, y_front, y_back, z0, z1, width, steps, key='granite', side_key='stone'):
-    """A stair with treads from y_front (at z0) to y_back (at z1), between two low side walls."""
+def stair(kit, cx, y_front, y_back, z0, z1, width, steps, key='granite', side_key='stone', north_key=None):
+    """A stair with treads from y_front (at z0) to y_back (at z1), between two low side walls. With
+    `north_key` the +X half is of that stone."""
+    def tread(y0, z, width, rise):
+        halves = ((cx, width, key),)
+        if north_key:
+            halves = ((cx - width / 4, width / 2, key), (cx + width / 4, width / 2, north_key))
+        for x, w, k in halves:
+            kit.box(x, (y0 + y_back) / 2, z, w, abs(y_back - y0), rise, k)
+
     run = (y_back - y_front) / steps
     rise = (z1 - z0) / steps
     if kit.lod:
@@ -152,11 +168,11 @@ def stair(kit, cx, y_front, y_back, z0, z1, width, steps, key='granite', side_ke
         rise = (z1 - z0) / steps_lod
         for s in range(steps_lod):
             y0 = y_front + run * s
-            kit.box(cx, (y0 + y_back) / 2, z0, width + 0.8, abs(y_back - y0), rise * (s + 1), key)
+            tread(y0, z0, width + 0.8, rise * (s + 1))
         return
     for s in range(steps):
         y0 = y_front + run * s
-        kit.box(cx, (y0 + y_back) / 2, z0 + rise * s, width, abs(y_back - y0), rise, key)
+        tread(y0, z0 + rise * s, width, rise)
     for side in (-1, 1):
         sx = cx + side * (width / 2 + 0.25)
         lo = y_front
@@ -338,17 +354,17 @@ def edificio_a_foundation(mats, lod):
 
 def portada(mats, lod):
     """The Portada de las Falcónidas: a stair to a landing, two cylindrical columns between rectangular jambs
-    and the facade split in a black south half (-X) and a white north half (+X), its frieze broken over the
+    and the facade split in a white south half (-X) and a black north half (+X), its frieze broken over the
     columns. 10 wide, 4 deep, set against the New Temple's east wall (its back is at +Y)."""
     kit = new_kit(lod, 231)
     w, d = 10.0, 4.0
     landing = 1.8
-    # The base and its stair (black steps to the south, white to the north, as the two halves).
+    # The base and its stair (white steps to the south, black to the north, as the two halves).
     kit.box(0.0, 0.6, 0.0, w, d - 1.2, landing, 'stone', 'granite')
-    stair(kit, 0.0, -d / 2 - 2.4, -d / 2 + 0.6, 0.0, landing, 4.4, 7, key='granite')
+    stair(kit, 0.0, -d / 2 - 2.4, -d / 2 + 0.6, 0.0, landing, 4.4, 7, key='granite', north_key='black')
     # The two halves of the facade, up to the cornice.
     top = 8.2
-    for side, key in ((-1, 'black'), (1, 'granite')):
+    for side, key in ((-1, 'granite'), (1, 'black')):
         x0 = side * 1.9
         x1 = side * (w / 2)
         kit.box((x0 + x1) / 2, 1.2, landing, abs(x1 - x0), d - 2.4, top - landing, key)
@@ -361,7 +377,7 @@ def portada(mats, lod):
                 kit.box((x0 + x1) / 2 + side * (k - 1) * 0.9, -0.45, landing + 4.45, 0.42, 0.08, 0.4, 'dark')
     # The doorway behind the columns and the two cylindrical columns.
     kit.box(0.0, 0.9, landing, 3.2, 0.2, 4.3, 'dark')
-    for side, key in ((-1, 'black'), (1, 'granite')):
+    for side, key in ((-1, 'granite'), (1, 'black')):
         kit.cylinder(side * 0.75, 0.1, landing, landing + 4.3, 0.36, key, sides=10 if not lod else 6)
         kit.box(side * 0.75, 0.1, landing, 0.86, 0.86, 0.18, key)
     return kit
@@ -376,32 +392,34 @@ def plaza_circular(mats, lod):
     segs = 40 if not lod else 16
     gap = 0.2  # half-angle (radians) of each stair opening
 
-    def arc_band(r0, r1, z0, z1, key, a0, a1, n):
+    def arc_band(r0, r1, z0, z1, key, a0, a1, n, top=None):
         for k in range(n):
             t0, t1 = a0 + (a1 - a0) * k / n, a0 + (a1 - a0) * (k + 1) / n
             pts = [(r0 * math.cos(t0), r0 * math.sin(t0)), (r1 * math.cos(t0), r1 * math.sin(t0)),
                    (r1 * math.cos(t1), r1 * math.sin(t1)), (r0 * math.cos(t1), r0 * math.sin(t1))]
-            kit.prism(pts, z0, z1, key)
+            kit.prism(pts, z0, z1, key, top)
 
     kit.prism([(r_in * math.cos(a), r_in * math.sin(a)) for a in
-               (math.tau * k / segs for k in range(segs))], -0.3, 0.22, 'paving')
+               (math.tau * k / segs for k in range(segs))], -0.3, 0.22, 'yellow')
+    # The line of black limestone blocks along the plaza's east-west axis.
+    kit.box(0.0, 0.0, 0.2, 0.42, 2 * r_in - 0.3, 0.05, 'black')
     for a0, a1 in ((-math.pi / 2 + gap, math.pi / 2 - gap), (math.pi / 2 + gap, 3 * math.pi / 2 - gap)):
         n = segs // 2
         if lod:
-            arc_band(r_in, r_out, 0.0, rim, 'stone', a0, a1, n)
+            arc_band(r_in, r_out, 0.0, rim, 'stone', a0, a1, n, 'paving')
         else:
             # Lower band of slabs, a stone course, the upper band of slabs, the coping.
             arc_band(r_in, r_out, 0.0, 0.62, 'granite', a0, a1, n)
             arc_band(r_in + 0.06, r_out, 0.62, 0.8, 'stone', a0, a1, n)
             arc_band(r_in, r_out, 0.8, 1.32, 'granite', a0, a1, n)
-            arc_band(r_in - 0.08, r_out + 0.1, 1.32, rim, 'stone', a0, a1, n)
+            arc_band(r_in - 0.08, r_out + 0.1, 1.32, rim, 'stone', a0, a1, n, 'paving')
             # Joints between the carved slabs read as thin dark lines on the inner face.
             for k in range(n):
                 t = a0 + (a1 - a0) * (k + 0.5) / n
                 for z0 in (0.05, 0.85):
                     kit.box((r_in - 0.01) * math.cos(t), (r_in - 0.01) * math.sin(t), z0, 0.05, 0.05, 0.42, 'dark')
         # The outer platform ring around the rim.
-        arc_band(r_out, r_out + 1.2, 0.0, rim - 0.2, 'stone', a0, a1, n // 2 if lod else n)
+        arc_band(r_out, r_out + 1.2, 0.0, rim - 0.2, 'stone', a0, a1, n // 2 if lod else n, 'paving')
     # Stairs in the two openings, down from the rim to the floor (the floor is at ground level here).
     for sign in (-1, 1):
         y_out = sign * (r_out + 1.2)
@@ -436,13 +454,13 @@ def house(mats, lod):
     """A fieldstone dwelling with a thatch gable roof and a door on its front: 5.2 by 4.2."""
     kit = new_kit(lod, 261)
     w, d, h = 5.2, 4.2, 2.1
-    ak.wall(kit, w, d, h, 0.42, front=((0.0, 0.9, 1.5, 0.0),), wall_key='stone', hole_key='dark')
+    ak.wall(kit, w, d, h, 0.42, front=((0.0, 0.9, 1.5, 0.0),), wall_key='fieldstone', hole_key='dark')
     ak.gable_roof(kit, w, d, h, 1.7, 'thatch', overhang=0.45, end_overhang=0.3)
     # Gable ends under the thatch.
     for side in (-1, 1):
         x = side * (w / 2 - 0.21)
         v = [kit.bm.verts.new(c) for c in ((x, -d / 2, h), (x, d / 2, h), (x, 0.0, h + 1.6))]
-        kit.bm.faces.new(v).material_index = kit.mat('stone')
+        kit.bm.faces.new(v).material_index = kit.mat('fieldstone')
     if not lod:
         rock_heap(kit, w / 2 + 0.9, -d / 2 + 0.4, 3, 0.4, 0.25)
     return kit
@@ -452,14 +470,14 @@ def house_long(mats, lod):
     """A longer fieldstone house, two rooms under one roof: 8.4 by 4.2."""
     kit = new_kit(lod, 262)
     w, d, h = 8.4, 4.2, 2.1
-    ak.wall(kit, w, d, h, 0.42, front=((-2.0, 0.9, 1.5, 0.0), (2.0, 0.9, 1.5, 0.0)), wall_key='stone',
+    ak.wall(kit, w, d, h, 0.42, front=((-2.0, 0.9, 1.5, 0.0), (2.0, 0.9, 1.5, 0.0)), wall_key='fieldstone',
             hole_key='dark')
-    kit.box(0.0, 0.0, 0.0, 0.36, d - 0.6, h, 'stone')
+    kit.box(0.0, 0.0, 0.0, 0.36, d - 0.6, h, 'fieldstone')
     ak.gable_roof(kit, w, d, h, 1.7, 'thatch', overhang=0.45, end_overhang=0.3)
     for side in (-1, 1):
         x = side * (w / 2 - 0.21)
         v = [kit.bm.verts.new(c) for c in ((x, -d / 2, h), (x, d / 2, h), (x, 0.0, h + 1.6))]
-        kit.bm.faces.new(v).material_index = kit.mat('stone')
+        kit.bm.faces.new(v).material_index = kit.mat('fieldstone')
     return kit
 
 
@@ -584,7 +602,8 @@ def main():
             export_dir=EXPORT_DIR,
             game_dir=GAME_DIR,
             source_blend=SOURCE_BLEND,
-            tint_sets={'flat': ('paving', 'earth'), 'earth': ('earth', 'thatch'), 'dark': ('dark', 'wood')},
+            folds=FOLDS,
+            tint_sets={'flat': ('paving', 'yellow', 'earth'), 'earth': ('earth', 'thatch'), 'dark': ('dark', 'wood')},
         )
     finally:
         ak.build_materials = original

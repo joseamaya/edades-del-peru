@@ -24,7 +24,7 @@
       "triangles": 1150,
       "draw_calls": 4,
       "materials": [
-        "MAT-Arch_ChavinDark",
+        "MAT-Arch_ChavinBlack",
         "MAT-Arch_ChavinGranite",
         "MAT-Arch_ChavinPlaster",
         "MAT-Arch_ChavinStone"
@@ -47,7 +47,7 @@
         ]
       },
       "file": "chavin_wing_lod0.glb",
-      "bytes": 103456
+      "bytes": 103496
     },
     "LOD1": {
       "triangles": 60,
@@ -75,7 +75,7 @@
         ]
       },
       "file": "chavin_wing_lod1.glb",
-      "bytes": 8600
+      "bytes": 8436
     }
   }
 }

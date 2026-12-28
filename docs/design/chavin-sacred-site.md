@@ -43,7 +43,7 @@ Old/New Temple labels are not the construction sequence:
 | Circular Plaza | Late in Kembel's model, with opposed stairs and carved bands; date debated |
 | Plaza Mayor / Plaza Menor | Black and White stage; the square sunken plaza in front of the Portada |
 | Edificio A («Castillo») | Late Building A axis; terraced massing and east facade |
-| Portada de las Falcónidas | On Edificio A's east wall: black limestone south half, white granite north half, two columns, split frieze, no invented lintel |
+| Portada de las Falcónidas | On Edificio A's east wall: white granite south half, black limestone north half (stair included), two columns, split frieze, no invented lintel |
 | Masonry | Alternating wide and thin courses, projecting cornice, tenoned heads, duct mouths |
 | Galleries, ducts, drains | One representative sequence, not all the known galleries |
 | Dwellings | Fieldstone houses west and north of the temple, south-east of the Plaza Mayor and at La Banda across the Mosna |

@@ -81,6 +81,8 @@ export type GroundPbrSlot = 'grass' | 'dirt' | 'sand' | 'rock' | 'snow';
 export interface NaturalGround {
   trodden: string;
   tilled: string;
+  /** Generated set of the walls the people here laid; mud-set fieldstone when left out. */
+  masonry?: 'wall_caral' | 'wall_pirca';
 }
 
 export interface HistoricalMapProfile {

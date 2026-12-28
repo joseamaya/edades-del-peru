@@ -61,6 +61,11 @@
 | Canales: abastecimiento de agua | Hipótesis | No se implementa: las viviendas toman el agua de los ríos y el canal solo drena. |
 | Cauces del Mosna y Wacheqsa modificados | Documentado / interpretado (Contreras 2007; Rick 2005) | Paisaje y canal; la traza es representativa. |
 | Materiales: cuarcita, arenisca, granito blanco, caliza negra | Documentado; procedencia discutida | Cantera local y cantera fina lejana, marcadas como abstracción. |
+| Muros de sillares labrados en hiladas anchas y finas | Documentado (revestimiento de piedra labrada; hiladas alternas) | Templos con sillares; la piedra de campo queda para las casas. El tamaño de cada bloque es del juego. |
+| Suelo de la Plaza Circular de losas amarillas de diatomita, con una línea central de bloques de caliza negra de este a oeste | Documentado, consultado en síntesis (Wikipedia, «Chavín de Huántar») | Losas amarillas y línea negra. El dibujo de las losas es del juego. |
+| Portada de las Falcónidas: mitad sur blanca y mitad norte negra, también en la escalera | Citado en divulgación (cshistorica.wordpress.com) y coherente con un relato de visita (H. Jasper: blanca a la izquierda, negra a la derecha); falta confirmarlo en una publicación arqueológica | Así se dibuja. Antes el juego la tenía invertida. |
+| Enlosado de la Plaza Mayor y de las terrazas de los templos | No encontrado | Losas grises claras: inferencia. |
+| Enlucido o pintura en el exterior de los templos | Solo en divulgación; los murales hallados en 2019 están en galerías interiores (_El Comercio_, 18 de agosto de 2019) | No se pintan los muros exteriores. |
 | Canteras concretas | No cartografiadas | Dos zonas abstractas; no se afirma que sean yacimientos reales. |
 | Andenes del Formativo en Chavín | No documentados | No hay andenes: el edificio agrícola es la «Chacra», sin muros de contención, y el paisaje no pinta terrazas en las laderas. |
 | Dieta basada en papa y quinua, con poco maíz | Documentado (isótopos; Burger y van der Merwe 1990) | La chacra muestra papa, quinua y un surco de maíz; ni algodón ni acequia. |

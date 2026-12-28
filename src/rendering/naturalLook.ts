@@ -33,6 +33,16 @@ export const COVER_GAIN = 0.77;
 /** Shared generated sets that natural light replaces. */
 const SURFACE_SWAP: Readonly<Record<string, string>> = { roof_thatch: 'roof_ichu' };
 
+/**
+ * Walls of the player's own buildings: the photographed sets are blue or almost black, and no pre-Inca people here
+ * cut stone like them. Not in `SURFACE_SWAP`, because quarry boulders wear the fieldstone photo too.
+ */
+const WALL_SWAP: Readonly<Record<string, string>> = {
+  wall_fieldstone: 'wall_pirca',
+  wall_cutstone: 'wall_ashlar',
+  plaster_detail: 'plaster_hand',
+};
+
 const stockFog = THREE.ShaderChunk.fog_fragment;
 
 export function setNaturalLook(on: boolean, ground: NaturalGround | null = null): void {
@@ -64,6 +74,16 @@ export function naturalFootpath(): number | undefined {
 /** The generated set to use for a surface under the current look. */
 export function surfaceSet(kind: string): string {
   return active ? (SURFACE_SWAP[kind] ?? kind) : kind;
+}
+
+/** `stone` is a flat grey canvas in the other missions; the masonry photo is darker, so it is lifted to match. */
+export const MASONRY_LIFT = 1.9;
+
+/** The generated set of a building's wall under the current look. */
+export function wallSet(kind: string): string {
+  if (!active) return kind;
+  if (kind === 'stone') return worn?.masonry ?? 'wall_pirca';
+  return WALL_SWAP[kind] ?? surfaceSet(kind);
 }
 
 /** The scene haze that matches the terrain shader's aerial perspective. */

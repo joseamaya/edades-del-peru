@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { applyArchSurface } from '../src/rendering/architectureKit';
 import { applyFow, createFowUniforms } from '../src/rendering/FowMaterial';
-import { HAZE_CAP, sceneHaze, setNaturalLook, surfaceSet, thatchTone } from '../src/rendering/naturalLook';
+import { HAZE_CAP, sceneHaze, setNaturalLook, surfaceSet, thatchTone, wallSet } from '../src/rendering/naturalLook';
 
 function thatchTint(name: string): string {
   const material = new THREE.MeshStandardMaterial();
@@ -33,6 +33,17 @@ describe('natural light', () => {
     setNaturalLook(true);
     expect(surfaceSet('roof_thatch')).toBe('roof_ichu');
     expect(surfaceSet('adobe')).toBe('adobe');
+  });
+
+  it('gives the walls their own masonry and leaves every other mission alone', () => {
+    const kinds = ['wall_fieldstone', 'wall_cutstone', 'plaster_detail', 'stone', 'wall_brick'];
+    expect(kinds.map(wallSet)).toEqual(kinds);
+    setNaturalLook(true);
+    expect(kinds.map(wallSet)).toEqual(['wall_pirca', 'wall_ashlar', 'plaster_hand', 'wall_pirca', 'wall_brick']);
+    // Quarry boulders wear the fieldstone photo through `surfaceSet`: no mortar on them.
+    expect(surfaceSet('wall_fieldstone')).toBe('wall_fieldstone');
+    setNaturalLook(true, { trodden: '#000000', tilled: '#000000', masonry: 'wall_caral' });
+    expect(wallSet('stone')).toBe('wall_caral');
   });
 
   it('retints the pre-Inca roofs and leaves the Inca and Killke ones alone', () => {

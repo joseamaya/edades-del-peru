@@ -21,11 +21,10 @@
   "reviewed": false,
   "lods": {
     "LOD0": {
-      "triangles": 326,
-      "draw_calls": 4,
+      "triangles": 382,
+      "draw_calls": 3,
       "materials": [
         "MAT-Arch_ChavinBlack",
-        "MAT-Arch_ChavinDark",
         "MAT-Arch_ChavinGranite",
         "MAT-Arch_ChavinStone"
       ],
@@ -47,14 +46,13 @@
         ]
       },
       "file": "chavin_portada_lod0.glb",
-      "bytes": 31160
+      "bytes": 34180
     },
     "LOD1": {
-      "triangles": 172,
-      "draw_calls": 4,
+      "triangles": 188,
+      "draw_calls": 3,
       "materials": [
         "MAT-Arch_ChavinBlack",
-        "MAT-Arch_ChavinDark",
         "MAT-Arch_ChavinGranite",
         "MAT-Arch_ChavinStone"
       ],
@@ -76,7 +74,7 @@
         ]
       },
       "file": "chavin_portada_lod1.glb",
-      "bytes": 19020
+      "bytes": 19208
     }
   }
 }
