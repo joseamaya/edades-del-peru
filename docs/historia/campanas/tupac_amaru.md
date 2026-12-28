@@ -25,29 +25,48 @@
   **Plaza de Armas del Cusco** (18 may 1781).
 - **Desenlace documentado**: la rebelión es derrotada; se abolen el reparto y los corregimientos. Es un
   antecedente central del proceso de independencia.
-- **Mapa**: `andes`, sobre el heightfield autoral `colonial_site`. El Cusco (−13,52; −71,97) y Sangarará
-  (−13,95; −71,61) están al **noroeste** de Tinta (−14,14; −71,41): el campamento está al sureste y la
-  ciudad al noroeste. El transecto de 256 m comprime unos 100 km del valle del Vilcanota; Tungasuca, a pocos
-  kilómetros de Tinta, se dibuja junto al campamento (al sureste, aunque en el terreno queda al
-  suroeste).
-- **En el juego**: cuatro actos. **I · El alzamiento (nov 1780)**: la rebelión levanta el cuartel, lleva
-  350 de comida a la ramada de Tungasuca y los obreros arman las cargas para la marcha (un turno de trabajo):
-  el avituallamiento de Micaela es la economía del acto. **II · Sangarará (18 nov 1780)**: la expedición de
-  Landa, salida del Cusco, acampa en el pueblo, se encierra en la iglesia y la rebelión la vence.
-  **III · El cerco del Cusco (ene 1781)**: la carta del acto cuenta la campaña del Collao y que el socorro de
-  Lima ya ha entrado en la ciudad; Micaela recuerda que pidió marchar sobre el Cusco tras Sangarará. La
-  rebelión lleva 300 de piedra a una línea frente a la ciudad y alza pircas con fosos delante mientras una
-  partida tantea las obras; después sostiene la línea contra las salidas de la guarnición y de las milicias
-  leales. **IV · La retirada**: el cerco se deshace por las deserciones y la misión termina con la retirada de
-  Túpac Amaru hacia Tungasuca, no con la toma de la ciudad. La llegada de Del Valle y Areche, la captura en
-  Langui y la ejecución del 18 de mayo de 1781 quedan en la victoria y el epílogo. La victoria es táctica:
-  salvar a la dirigencia y al ejército cuando la historia ya había decidido la derrota. Los rebeldes tuvieron
-  **pocas piezas ligeras, fundidas o capturadas**, pero ningún tren de artillería profesional; la misión no
-  les da artillería entrenable. La ramada de víveres y la línea de pircas y fosos son **inferidas**: el
-  avituallamiento y el campamento sobre el Cusco están documentados, no su forma. Las oleadas realistas
-  son una abstracción del asalto, no una orden de batalla literal. El jugador entrena **milicias**; los
-  pocos **fusileros** y los cuatro jinetes del inicio representan armas y caballos capturados y no se
-  reemplazan. Los realistas de 1780 llevan **tricornio** (el bicornio lo sustituye a finales de los años 1790) y su infantería de fuego se llama «Fusilero».
+- **Mapa**: valle propio de 320 m (`colonial_site`). Comprime unos 100 km: el Cusco y el cerro Picchu al
+  noroeste, Sangarará en el centro, Pomacanchi, Acomayo y Acos al oeste, el Apurímac con el puente de Pilpinto
+  al suroeste, el Vilcanota al este, Combapata en el camino real y Tungasuca al sureste. El río Combapata, y su
+  puente, que los rebeldes habían destruido, no se dibujan.
+- **En el juego**: cinco actos.
+  - **I · Las cartas de Arriaga (nov 1780)**. Dos recuas llegan por las cartas que Arriaga firmó preso; el
+    jugador sale a su encuentro, abre el obraje de Pomacanchi y reparte las telas entre los pueblos, que se suman.
+  - **II · Sangarará (17–18 nov)**. De noche y nevando se cierran las tres salidas. Túpac Amaru llama a salir a
+    los de la iglesia. El jugador decide si **espera** (sale más gente, y Landa se refuerza) o **ataca ya**. La
+    pólvora arde en los dos casos y nunca da premio.
+  - **III · «Harto te he encargado» (dic)**. Manda Micaela Bastidas: víveres, centinelas en Combapata y
+    Pomacanchi, y el puente de Pilpinto con Tomasa Tito Condemayta. El ejército come de la despensa; si se vacía,
+    los comuneros se vuelven a sus casas.
+  - **IV · El cerco del Cusco (ene 1781)**. Los cañones tiran corto hasta que se aparta a Figueroa. Los realistas
+    ponen delante a los indios de los curacas leales: el jugador decide si **contiene el fuego** o **ataca**. Si
+    ataca, parte de su gente se va. El Cusco no cae en ningún caso.
+  - **V · El muro de Combapata (abr 1781)**. Se levanta el muro de adobe con espinos y se resiste ante los cinco
+    cañones de Del Valle mientras Diego Cristóbal sale hacia Langui.
+  - Se gana si Diego Cristóbal escapa. La captura y las ejecuciones se cuentan en el epílogo y no se muestran.
+
+## Licencias del juego
+
+Aprobadas por el autor del proyecto en diciembre de 2026. Ninguna debe presentarse como hecho.
+
+- **El obraje**: la guardia que lo defiende es inventada. El reparto de las telas sigue la versión favorable; un
+  testigo dijo que el obraje fue saqueado, y que no se quemó porque el cura pidió la madera.
+- **La iglesia**: consta que Túpac Amaru pidió que salieran criollos, mujeres y niños, con versiones distintas de
+  quién salió. Que esperar haga salir a más gente, y que ocho indios auxiliares de Landa se pasen, es del juego.
+- **Pilpinto**: lo cuentan historiadores modernos; no se ha encontrado un documento de 1780. Una fuente lo pone el
+  26 de noviembre, el juego en diciembre. Las fuentes nombran el puente y no dicen cómo era: se dibuja de troncos.
+- **Figueroa**: el sabotaje es una **acusación del obispo Moscoso**, y así lo dice el juego. Que Túpac Amaru lo
+  descubra y lo aparte es inventado.
+- **Combapata**: la relación dice que los rebeldes se retiraron en menos de una hora. Unir esa defensa con la
+  salida de Diego Cristóbal es inventado, igual que los jinetes que le salen al paso.
+- **Acomayo, Acos y Pomacanchi** como pueblos que reciben las telas son del juego, y también los diálogos, las
+  cantidades, los plazos y la forma exacta de cada lugar.
+
+## Dudas abiertas
+
+- La ejecución de Arriaga se fecha el 9 o el 10 de noviembre.
+- El cerco empieza el 2 o el 4 de enero, según la fuente.
+- El libro de Walker se cita por referencias de otros autores; no se ha consultado directamente.
 
 ## Tabla de certeza
 
@@ -65,13 +84,21 @@
 | Checacupe/Combapata y captura en Langui                 | Documentado               | Abril de 1781; cifras aproximadas.                                                                                                                                  |
 | Micaela Bastidas y el avituallamiento                   | Documentado               | Papel central en la organización y la intendencia.                                                                                                                  |
 | Ramada de víveres en Tungasuca                          | Inferido                  | El acopio de víveres está documentado (cartas de Micaela; Stavig; Walker); la ramada y las cargas son una forma plausible.                                          |
-| Línea de pircas y fosos frente al Cusco                 | Inferido                  | El campamento rebelde sobre la ciudad está documentado; su traza y sus parapetos no. La línea se dibuja al este de la ciudad por la geometría del mapa.             |
+| Cartas en nombre de Arriaga                             | Documentado               | Pidieron 75 fusiles, mulas, pólvora y 22.000 pesos; el juego reduce las cantidades.                                                                                 |
+| Obrajes de Parapuquio y Pomacanchi                      | Documentado               | Abiertos y pagados los trabajadores; versiones distintas sobre reparto o saqueo.                                                                                    |
+| Nevada, iglesia y pólvora en Sangarará                  | Documentado               | Relación de 1836 y otras; la pólvora derribó un lienzo de la iglesia.                                                                                               |
+| Carta de Micaela del 6 de diciembre                     | Documentado               | Los soldados se van si no hay con qué mantenerlos.                                                                                                                  |
+| Tomasa Tito Condemayta en Pilpinto                      | Historiografía moderna    | Sin documento de 1780 encontrado.                                                                                                                                   |
+| Sabotaje de Figueroa                                    | Acusación                 | La hace el obispo Moscoso.                                                                                                                                          |
+| Indios en la vanguardia realista                        | Documentado               | Túpac Amaru se negó a atacarlos.                                                                                                                                    |
+| Muro de adobe con espinos en Combapata                  | Documentado               | Relación de 1836: batería de cinco cañones y retirada en menos de una hora.                                                                                         |
+| Escape de Diego Cristóbal al sur                        | Documentado               | Con Mariano y Andrés; siguió hasta el indulto de enero de 1782.                                                                                                     |
 | Diego Cristóbal Túpac Amaru y la continuidad hasta 1783 | Documentado               | La rebelión no termina con la ejecución de mayo de 1781.                                                                                                            |
 | Ejecución de Túpac Amaru y Micaela (18 may 1781)        | Documentado               | Se cuenta en el epílogo, fuera de pantalla.                                                                                                                         |
 | Cifras de tropas                                        | Aproximado                | Las fuentes varían; no se muestran como dato duro.                                                                                                                  |
 | Armas de fuego rebeldes                                 | Documentado en lo general | Unos mil fusiles y cañones pequeños fundidos o capturados; la misión no les da un tren de artillería.                                                               |
 | Tricornio realista y «Fusilero»                         | Documentado               | Tricornio reglamentario hacia 1780; fusil de chispa en la infantería. Las milicias del Cusco apenas vestían uniforme: la casaca es una abstracción.                 |
-| Orientación del mapa                                    | Inferido                  | Orden noroeste–sureste real (Cusco, Sangarará, Tinta); distancias comprimidas.                                                                                      |
+| Orientación del mapa                                    | Inferido                  | Orden real de los lugares, con las distancias comprimidas.                                                                                                          |
 | Caballería rebelde                                      | Plausible                 | Documentada en la campaña; el juego la abstrae.                                                                                                                     |
 | Traza y edificios del Cusco de 1780                     | Inferido                  | La plaza y el templo colonial son una abstracción tipológica.                                                                                                       |
 | Oleadas realistas                                       | Abstracción               | Representan las salidas de la guarnición y la persecución, no una orden de batalla literal.                                                                         |
@@ -84,3 +111,8 @@
 - Walker, C. F. (2014). _The Tupac Amaru Rebellion_. Harvard University Press, caps. 2–5.
 - Stavig, W. (1999). _The World of Túpac Amaru_. University of Nebraska Press.
 - Wikipedia: [Rebelión de Túpac Amaru II](https://es.wikipedia.org/wiki/Rebeli%C3%B3n_de_T%C3%BApac_Amaru_II), [Túpac Amaru II](https://es.wikipedia.org/wiki/T%C3%BApac_Amaru_II), [Battle of Sangarará](https://en.wikipedia.org/wiki/Battle_of_Sangarar%C3%A1).
+- De Angelis, P. (ed., 1836). _Relación histórica de los sucesos de la rebelión de José Gabriel Túpac-Amaru_: [Gutenberg](https://www.gutenberg.org/ebooks/10293).
+- Guardia, S. B. _Micaela Bastidas_: [CEMHAL](https://www.cemhal.org/Libro_Micaela_Bastidas.pdf).
+- _Colección documental del bicentenario de la revolución emancipadora de Túpac Amaru_, vol. 6 (testimonio sobre el obraje, p. 125).
+- Vega, F. (2017). Cuadernos de Marte: [Dialnet](https://dialnet.unirioja.es/servlet/articulo?codigo=6114342).
+- Wikipedia: [Siege of Cusco (1781)](<https://en.wikipedia.org/wiki/Siege_of_Cusco_(1781)>), [Tomasa Tito Condemayta](https://es.wikipedia.org/wiki/Tomasa_Tito_Condemayta), [Diego Cristóbal Túpac Amaru](https://es.wikipedia.org/wiki/Diego_Crist%C3%B3bal_T%C3%BApac_Amaru).

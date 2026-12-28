@@ -68,7 +68,7 @@ A native 320 m field built by [`scripts/build_quipaipan_heightmap.py`](../../scr
   from the Cusco valley.
 - **The Cotabamba river:** it runs west along z≈175, then turns south. It has **one ford** (the shallow bar,
   marked as a ford in the heightfield) and **one narrow bridge**. The bridge is a 4 m walkable causeway, drawn
-  as logs on stone abutments with rope rails (`src/rendering/quipaipanBridge.ts`).
+  as logs on stone abutments with rope rails (`src/rendering/logBridge.ts`).
 - **South-west:** the ravine of the ambush, west of the ford, between two flanks nine metres high.
 - **South-east:** the Huanacu-pampa plateau, Huáscar's position beyond it, and the gully Arampa comes down.
 - **North-east:** the houses of Quiuipay, and Cusco.

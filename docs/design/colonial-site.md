@@ -35,7 +35,7 @@ a survey and **not** a historical photograph.
   (`colonialHouseBlockers`). Lima and Cusco 1814 show six each; the south-west stays clear for the camp
   route.
 - The three site definitions (`colonial_site`, `lima_site`, `cusco_junta_site`) hide the old
-  `colonial_church` GLB, keep their authored heightfields (`colonialHeightmap.ts`, `limaHeightmap.ts`,
+  `colonial_church` GLB, keep their authored heightfields (`tupacHeightmap.ts`, `limaHeightmap.ts`,
   `juntaHeightmap.ts`) and apply their blockers headless too (`simulationCollision`).
 - A 1 m pathfinding grid and a walkable corridor connect each base to its site. Construction is forbidden
   inside the kit's footprints from the opening (so the city can rise without a building in it), and the
@@ -79,7 +79,7 @@ instead. The kit is seven materials (the §4.2 ceiling is eight per kit and four
 - Mission data: `src/campaign/defs/missions/{m7_tupac_amaru,m_lima,m_lima_1821,m_junta_cusco,m_miraflores}.ts`.
 - Layout and collision: `src/model/defs/colonialCity.ts`; site registry: `src/model/defs/sites.ts`;
   drawing: `ArchitectureCity` in `src/rendering/architectureKit.ts`.
-- Heightfield: `scripts/build_colonial_heightmap.py` → `src/model/defs/colonialHeightmap.ts`.
+- Heightfield: `scripts/build_geographic_heightmaps.py tupac` → `src/model/defs/tupacHeightmap.ts`.
 - Heritage: `colonial_church` in `src/model/defs/heritage.ts`.
 - Tests: `tests/architecture-layout-blockers.test.ts` (layout → blockers, the three sites),
   `tests/headless-game.test.ts` (headless collision), `tests/authored-sites.test.ts`,
@@ -87,30 +87,13 @@ instead. The kit is seven materials (the §4.2 ceiling is eight per kit and four
 
 ## Mission acts
 
-The mission follows the documented arc (1780–1781), not a counterfactual capture of Cusco:
-
-1. **Act I · El alzamiento.** The rebels raise a cuartel, deliver food to the provisions ramada at
-   Tungasuca and make up the loads for the march in a work turn (phases `alzamiento` → `acopio`); the
-   capture of Arriaga is narrated, not played.
-2. **Act II · Sangarará (18 November 1780).** The column marches to the Sangarará road, where the
-   militia expedition from Cusco (Tiburcio Landa) has camped and shut itself in the church. The player
-   surrounds it and holds the field: it is the campaign's documented victory.
-3. **Act III · El cerco (January 1781).** The rebels deliver stone to a line on the eastern edge of the
-   city's terrace and raise parapets with pits in front while a party tests the works (`cerco_obras` →
-   `cerco`), then hold the line against the sorties of the garrison and the loyal militias.
-4. **Act IV · La retirada.** Desertions break the siege up (the Lima relief had entered the city before it
-   began); the player withdraws Túpac Amaru to the departure point on the road to Tungasuca. The city is
-   never taken; the epilogue tells the capture at Langui and the execution of 18 May 1781.
-
-The rebellion's works (`src/model/defs/tupacWorks.ts`) are Cusco kit pieces placed as the site's phases;
-the colonial city itself has no construction phases. The cathedral is the Cusco plaza card; a smaller typological chapel anchors Sangarará on the road.
-The map compresses Tinta, Tungasuca, Sangarará and Cusco into one transect; the royalist waves are an
-abstraction of the documented actions, not a literal order of battle.
+See [`colonial-model-mission.md`](./colonial-model-mission.md): five acts (1780–1781) on a 320 m valley. The city itself
+has no construction phases and is never taken.
 
 ## Status
 
-The site, heightfield, painted ground, collision, heritage cards, four-act documented path with the
-rebellion's works as site phases, no-cheat playtest and save/load path are implemented. The 256 m transects, the opening scenes in
-`scripts/bench_scene.mjs`, the in-engine intro/epilogue captures (`scripts/capture_colonial_intro.mjs`) and
+The site, heightfield, painted ground, collision, heritage cards, five-act documented path with the
+rebellion's works as site phases, no-cheat playtest and save/load path are implemented. The transects, the opening scenes in
+`scripts/bench_scene.mjs`, the in-engine intro/epilogue captures (`scripts/capture_cinema.mjs`) and
 `modelMission: true` are part of the model-mission pass. The colonial kit replaces the approved
 `colonial_church` GLB (2026-11-23) and is evidence-gated by `PROVENANCE.md`; there is no CI pixel gate.

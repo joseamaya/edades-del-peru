@@ -766,18 +766,12 @@ re-encoded as Vorbis 112 kbps, 44.1 kHz stereo. Licence: <https://creativecommon
 
 ### Cusco (Túpac Amaru) intro and epilogue images (in-engine recreations)
 
-- **Location**: `public/media/cusco/intro-{valle,sangarara,cusco,epilogo}.webp` (960x540, WebP q58).
-- **Source**: captured from the game itself by `scripts/capture_colonial_intro.mjs` on the 256 m Cusco
-  transect: the rebel valley camp, the Sangarará chapel, the Cusco siege view and a low cinematic
-  epilogue. Rendered without the HUD or character nameplates at 1600x900 and resized with `sharp`.
-  Regenerate with `node scripts/capture_colonial_intro.mjs` (one with `--only=ID`) after art changes.
-- **Runtime**: the briefing and the campaign path's mission list use `intro-valle`; the three intro beats use the
-  valley, Sangarará and Cusco captures; the victory epilogue uses `intro-epilogo`.
-- **Act cards (2026-12-06)**: `intro-alzamiento.webp` (Act I: the provisions ramada going up at Tungasuca,
-  the camp and its chapel behind) and `intro-trincheras.webp` (Act III: the siege parapets going up on the edge
-  of the city's terrace, the diggers at work) are captured by `scripts/capture_virreinato_arc.mjs
---mission=m7_tupac_amaru` at their site phases (`alzamiento`, `cerco_obras`), 960x540 WebP q58 with the
-  label layer hidden; Act II uses `intro-sangarara` and Act IV `intro-cusco`.
+- **Location**: `public/media/cusco/intro-{sangarara,pilpinto,cusco,muro,epilogo}.webp` and `cine-{valle,rebelion}.webp`
+  (1920x1080 WebP, 2026-12-28).
+- **Source**: captured from the game itself on the mission's 320 m valley by
+  `node scripts/capture_cinema.mjs --mission=m7_tupac_amaru [--only=ID] --gpu`.
+- **Runtime**: the `cine-*` stills open the mission and are its menu card; `intro-sangarara`, `intro-pilpinto`,
+  `intro-cusco` and `intro-muro` are the cards of Acts II to V; the epilogue uses `intro-epilogo`.
 - **Content**: project-owned game renders (authored Cusco heightfield, the reused `colonial_site` plaza and
   chapel, the procedural camp and the units). They are recreations of the game's own scenes: never
   historical photographs, and not Blender renders (so not in `src/art/manifest.json`).
