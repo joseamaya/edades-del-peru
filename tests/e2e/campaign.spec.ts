@@ -1359,7 +1359,7 @@ test('the Ayar cast is on the board and named after the briefing', async ({ page
   await expect(page.locator('.brief-map .route')).toHaveCount(1);
   await expect(page.locator('.brief-map-legend')).toContainText('Ayllus de Ayar');
   // The render becomes a framed vignette and keeps its disclaimer.
-  await expect(briefing.locator('.brief-vignette figcaption')).toContainText('No es una fotografía histórica');
+  await expect(briefing.locator('.brief-vignette figcaption')).toContainText('no es una imagen histórica');
   // At 1280×720 the whole briefing fits without a hidden cast row.
   const box = await briefing.evaluate((el) => ({ scroll: el.scrollHeight, client: el.clientHeight }));
   expect(box.scroll, 'the briefing scrolls at 1280×720').toBeLessThanOrEqual(box.client + 1);
