@@ -1000,15 +1000,15 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       // The Pacific as off Áspero (smooth swell, wind ripples, whitecaps broken into flecks, surf on the
       // beach), and the Moche as a flowing river: a silty, brown-olive channel off the Andes.
       water: {
-        deep: '#123646',
-        shallow: '#3f7c78',
+        deep: '#1b3a44',
+        shallow: '#557f76',
         sheen: 0.08,
         foam: 0.5,
         fog: 0.3,
         refraction: 0.2,
         surf: 1,
         seaDetail: 1,
-        river: { ...MOCHE_RIVER, deep: '#3d4a3e', shallow: '#8a8364', speed: 1.0 },
+        river: { ...MOCHE_RIVER, deep: '#434e42', shallow: '#8c8666', speed: 1.0 },
       },
     },
     hideNodePatterns: [/Moche_LOD[01]_(Terrain|Apron)/],

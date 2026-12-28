@@ -495,7 +495,16 @@ export const m3MocheRecuay: MissionDef = {
     // species the coastal kit draws, instead of the profile's generic broadleaf.
     // Ground cover as in Caral: grass tufts as blade cards and the coastal shrubs (chilca, pájaro bobo) from
     // the Blender kit; both grow on the north coast's irrigated valleys and river banks.
-    vegetation: { density: 0.24, variants: { broad: 0, algarrobo: 0.7, sauce: 0.3 }, coverStyle: 'caral' },
+    vegetation: {
+      density: 0.24,
+      variants: { broad: 0, algarrobo: 0.7, sauce: 0.3 },
+      coverStyle: 'caral',
+      wild: { dry: 0.5 },
+      groundCoverWeights: { grass: 1.6, shrub: 0.4, pebble: 0.4, gravel: 0.3 },
+      groundCover: 0.7,
+      // The valley has no dense algarrobo stands today (Bardolph 2017): by the river the willow leads.
+      riverbank: { reach: 30, variants: { sauce: 0.75, algarrobo: 0.25 } },
+    },
     // The food shrubs are pacae, a fruit the Moche dossier documents, not the generic red-berry bush.
     berryShrub: 'pacae',
     // The adobes come from clay banks (the stone slot, `well` nodes), not from stone quarries: plenty of
