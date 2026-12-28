@@ -168,9 +168,11 @@ function objectiveIcon(kind: ObjectiveKind): string {
     case 'protect':
       return OBJECTIVE_ICONS.shield;
     case 'survive':
+    case 'starve':
     case 'wait':
       return OBJECTIVE_ICONS.time;
     case 'signal':
+    case 'sway':
       return OBJECTIVE_ICONS.flag;
     case 'canal_open':
     case 'canal_closed':
@@ -1822,6 +1824,7 @@ export class HUD {
       row.progress !== null &&
       (row.def.kind === 'defend' ||
         row.def.kind === 'survive' ||
+        row.def.kind === 'starve' ||
         row.def.countdown === 'always' ||
         row.progress.secondsLeft !== undefined);
     // Every main goal the player can work on now is in sight, in mission order so a click never shuffles the
@@ -2045,6 +2048,7 @@ export class HUD {
   }
 
   private objectiveProgressText(p: ObjectiveProgress): string {
+    if (p.stores) return t('hud.objective.stores', { time: this.clockText(p.current) });
     if (p.format === 'time') return `${this.clockText(p.current)} / ${this.clockText(p.target)}`;
     const current = Math.max(0, Math.min(p.current, p.target));
     return `${Math.floor(current)}/${p.target}`;

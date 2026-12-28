@@ -194,8 +194,9 @@ export class AI {
     return this.game.players[this.playerId];
   }
 
+  /** The side's living units. Those who only look on (`MissionDef.bystanders`) take no orders from the AI either. */
   private myUnits(): Unit[] {
-    return [...this.game.units.values()].filter((u) => u.owner === this.playerId && !u.dead);
+    return [...this.game.units.values()].filter((u) => u.owner === this.playerId && !u.dead && !u.bystander);
   }
 
   private myBuildings(): Building[] {

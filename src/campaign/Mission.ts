@@ -39,6 +39,12 @@ const FIRE_TICK = 0.12;
 /** Seconds between two looks at who lies hidden, and between two bites of a grass fire. */
 const COVER_TICK = 0.2;
 const BURN_TICK = 0.25;
+/** Seconds between two looks at a siege's convoys and at the men who may leave their column. */
+const SIEGE_TICK = 0.25;
+/** A pack train falls to fighters this close, unless an enemy fighter stands within the guard distance (metres). */
+const SIEGE_TAKE = 7;
+const SIEGE_GUARD = 14;
+const SIEGE_FIGHTERS: readonly string[] = ['infantry', 'ranged', 'cavalry'];
 /** Tongues of flame each bite lights along the front. */
 const BURN_TONGUES = 22;
 /** The two effects that put men on the board. */
@@ -487,6 +493,7 @@ export class Mission {
     }
     this.updateFires(dt);
     this.updateCovers(dt);
+    this.updateSieges(dt);
     this.updateBystanders();
     this.burn(dt);
     this.battleGroups.update(dt);
@@ -540,6 +547,86 @@ export class Mission {
       );
       return manned ? [{ x: at.x, z: at.z, radius: l.radius }] : [];
     });
+  }
+
+  private siegeTimer = 0;
+
+  /** Convoys that reach a besieged place or fall into the player's hands, and soldiers who leave their column. */
+  private updateSieges(dt: number): void {
+    this.siegeTimer += dt;
+    if (this.siegeTimer < SIEGE_TICK) return;
+    this.siegeTimer = 0;
+    for (const o of this.def.objectives) {
+      const state = this.objState.get(o.id);
+      if (o.siege && (state === 'activo' || state === 'pendiente')) this.updateConvoys(o, state === 'activo');
+      if (o.sway) this.updateSway(o, state === 'activo');
+    }
+  }
+
+  private updateConvoys(o: ObjectiveDef, open: boolean): void {
+    const at = this.objectivePoint(o);
+    if (!at || !o.siege) return;
+    for (const { tag, gives } of o.siege.carriers) {
+      for (const u of this.unitsTagged(tag)) {
+        if (distance2D(u.pos.x, u.pos.z, at.x, at.z) <= (o.radius ?? 10)) {
+          const room = Math.max(0, (o.siege.most ?? Infinity) - this.storesLeft(o));
+          this.delivered.set(o.id, (this.delivered.get(o.id) ?? 0) + Math.min(gives, room));
+          this.game.dismissUnit(u.id);
+          if (open) this.game.hud.showToast(t('hud.siege.arrived'), 'warning');
+        } else if (this.seizedByPlayer(u)) {
+          this.game.dismissUnit(u.id);
+          this.game.runtime.adjustStock(0, o.siege.seized ?? {});
+          this.game.hud.showToast(t('hud.siege.seized', { food: o.siege.seized?.food ?? 0 }), 'info');
+        }
+      }
+    }
+  }
+
+  private unitsTagged(tag: string): Unit[] {
+    return [...this.game.units.values()].filter((u) => u.tag === tag && !u.dead);
+  }
+
+  /** A pack train is taken when the player's fighters reach it and no enemy fighter still guards it. */
+  private seizedByPlayer(train: Unit): boolean {
+    let taken = false;
+    for (const u of this.game.units.values()) {
+      if (u.dead || u.bystander || !SIEGE_FIGHTERS.includes(unitClassFor(u.kind))) continue;
+      const near = distance2D(u.pos.x, u.pos.z, train.pos.x, train.pos.z);
+      if (u.owner !== 0) {
+        if (near <= SIEGE_GUARD && u.targetable && !u.routed) return false;
+      } else if (near <= SIEGE_TAKE) taken = true;
+    }
+    return taken;
+  }
+
+  /** Seconds of food a besieged place still has. Before its goal opens the stores only grow. */
+  private storesLeft(o: ObjectiveDef): number {
+    const since = this.activatedAt.get(o.id);
+    const eaten = this.objState.get(o.id) === 'pendiente' ? 0 : this.timer - (since ?? 0);
+    return Math.max(0, (o.time ?? 0) + (this.delivered.get(o.id) ?? 0) - eaten);
+  }
+
+  private updateSway(o: ObjectiveDef, open: boolean): void {
+    const home = this.objectivePoint(o);
+    if (!o.sway || !home) return;
+    for (const u of this.unitsTagged(o.sway.as)) {
+      if (distance2D(u.pos.x, u.pos.z, home.x, home.z) <= (o.radius ?? 6)) this.game.dismissUnit(u.id);
+    }
+    if (!open || this.timer - (this.holdTimers.get(o.id) ?? -Infinity) < o.sway.every) return;
+    const callers = [...this.game.units.values()].filter((u) => this.holdsFor(u, o));
+    const man = this.unitsTagged(o.entityTag ?? '').find(
+      (e) =>
+        callers.filter((u) => distance2D(u.pos.x, u.pos.z, e.pos.x, e.pos.z) <= o.sway!.reach).length >=
+        (o.minUnits ?? 1),
+    );
+    if (!man) return;
+    this.holdTimers.set(o.id, this.timer);
+    this.delivered.set(o.id, (this.delivered.get(o.id) ?? 0) + 1);
+    man.tag = o.sway.as;
+    man.fate = 'untouchable';
+    man.bystander = true;
+    man.orderQueue.length = 0;
+    man.issueOrder({ kind: OrderKind.MOVE, target: home });
   }
 
   private burnTimer = 0;
@@ -1068,7 +1155,10 @@ export class Mission {
         // A craft hand-over counts its basket, and only when the workshops' goods really exist.
         if (o.goods) return (this.delivered.get(o.id) ?? 0) > 0 && this.goodsReady(o) ? 'win' : 'ok';
         return (this.delivered.get(o.id) ?? 0) >= (o.count ?? 0) ? 'win' : 'ok';
+      case 'starve':
+        return this.storesLeft(o) <= 0 ? 'win' : 'ok';
       case 'supply':
+      case 'sway':
         return (this.delivered.get(o.id) ?? 0) >= (o.count ?? 0) ? 'win' : 'ok';
       case 'network':
         return this.countNetwork(o) >= (o.count ?? o.nodes?.length ?? 0) ? 'win' : 'ok';
@@ -2073,7 +2163,15 @@ export class Mission {
           format: 'count',
           ...(o.goods ? { goods: this.basketGoods(o.goods) } : {}),
         };
+      case 'starve':
+        return {
+          current: this.storesLeft(o),
+          target: o.siege?.most ?? o.time ?? 0,
+          format: 'time',
+          stores: true,
+        };
       case 'supply':
+      case 'sway':
         return {
           current: Math.min(this.delivered.get(o.id) ?? 0, o.count ?? 0),
           target: o.count ?? 0,
