@@ -135,6 +135,28 @@ export const PREINCA_DRESS: Partial<Record<AndeanCulture, Partial<Record<DressRo
       f: townspeople(0x9c7236, 0x7a4a36).map((look) => ({ ...look, lower: look.tunic })),
     },
   },
+  // Tapestry tunics were high officials' and the four-cornered hat high-ranking men's: the guardian has both. The
+  // workers' plain wool with one coloured stripe is inference.
+  wari: {
+    worker: [
+      plain(0xb39f7a, 0x7d644b, 0x54402f, 0x8e3a30, { pattern: 'wari_stripe' }),
+      plain(0x8a6e52, 0xaa9670, 0x54402f, 0x8e3a30, { pattern: 'wari_stripe' }),
+      plain(0x8d7a5b, 0x6b5540, 0x453527, 0x8e3a30, { pattern: 'wari_stripe' }),
+    ],
+    scout: [
+      plain(0xb39f7a, 0x8a6e52, 0x54402f, 0x8e3a30, {
+        pattern: 'wari_stripe',
+        mantle: { color: 0x5d4a3a, length: 0.24 },
+      }),
+    ],
+    amauta: [plain(0x84382e, 0xb39f7a, 0x3f3026, 0xb98f4c, { mantle: { color: 0x4a4038, length: 0.4 } })],
+    soldier: {
+      m: [plain(0x8e3a30, 0xa98a55, 0x3f3026, 0x3f3026, { pattern: 'wari_tapestry', head: 'corners' })],
+      f: [plain(0x8e3a30, 0xa98a55, 0x3f3026, 0xb98f4c, { pattern: 'wari_tapestry' })],
+    },
+    ranged: [plain(0x84382e, 0xaa9670, 0x3f3026, 0xb98f4c)],
+    villager: townspeople(0x4d443d, 0x54402f),
+  },
 };
 
 /** The looks of a figure, or null when these missions do not dress it apart. */

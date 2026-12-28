@@ -15,6 +15,8 @@ Como no se controlan, no deben confundirse con las unidades del jugador. Las reg
    en los colores de la cultura, sin herramienta, sin carga y sin armas. Lo usan los vecinos, peregrinos,
    deudos, oficiantes, caravaneros y las mujeres de la corte. Las cuadrillas de trabajo (canteros, cargadores,
    comuneros, soldados que cavan) siguen con el traje de su oficio: son trabajadores, y el letrero los nombra.
+   En Caral, Chavín, Moche y Wari los obreros también van sin teñir (`preincaDress.ts`), así que allí el manto es
+   la única marca: lo llevan los vecinos y los exploradores, y ningún obrero.
 3. **Son un pueblo, no un puñado.** Las cuadrillas de vecinos, peregrinos, procesiones y caravanas dibujan el
    doble de figuras de las que autoriza su plan (`TOWN_CROWD` en `WorldViewDecor.ts`); las de trabajo
    conservan su tamaño. El tope lo ponen los benches de escena.
