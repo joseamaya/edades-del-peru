@@ -6,6 +6,7 @@ import {
   UNIT_RENDER_ORDER,
   UnitSilhouette,
   mayBeOccluded,
+  TERRAIN_RENDER_ORDER,
 } from '../src/rendering/UnitSilhouettes';
 
 const towardEye = { x: 0, z: 1 }; // the camera looks from +Z
@@ -25,6 +26,15 @@ describe('mayBeOccluded', () => {
 
   it('ignores an occluder far away', () => {
     expect(mayBeOccluded(0, 0, towardEye, [{ x: 0, z: 30, radius: 3.5 }])).toBe(false);
+  });
+});
+
+describe('draw order', () => {
+  it('draws the ground after what stands on it and before the silhouettes a hill can cover', () => {
+    const standing = new THREE.Mesh().renderOrder;
+    expect(TERRAIN_RENDER_ORDER).toBeGreaterThan(standing);
+    expect(TERRAIN_RENDER_ORDER).toBeLessThan(SILHOUETTE_RENDER_ORDER);
+    expect(SILHOUETTE_RENDER_ORDER).toBeLessThan(UNIT_RENDER_ORDER);
   });
 });
 
