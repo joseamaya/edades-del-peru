@@ -887,8 +887,8 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       valleyHaze: true,
       // The Mosna and the Wacheqsa: clear, cold Andean rivers, green-grey over their cobbles, running fast.
       water: {
-        deep: '#204a4a',
-        shallow: '#4f7d72',
+        deep: '#34453f',
+        shallow: '#6b7c69',
         sheen: 0.12,
         foam: 0.12,
         fog: 0.25,
@@ -899,8 +899,8 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
             CHAVIN_WACHEQSA_PATH.map(([x, z]): [number, number] => [x * CHAVIN_STRETCH, z * CHAVIN_STRETCH]),
           ],
           halfWidth: chavinLength(CHAVIN_RIVER_HALF_WIDTH),
-          deep: '#24453f',
-          shallow: '#6f8a78',
+          deep: '#36483f',
+          shallow: '#7d8872',
           speed: 1.4,
         },
       },
