@@ -15,6 +15,7 @@ import type { GroundCoverWeights } from '../model/defs/groundCover';
 import { smoothstep, type Polyline } from '../util/math';
 import { fbm2 } from '../util/noise';
 import { FOW_DIM_GLSL } from './fowGlsl';
+import { applyFow } from './FowMaterial';
 import { getTerrainNoiseTexture, TERRAIN_NOISE_GLSL } from './terrainNoise';
 import type { GroundPbrSlot, HistoricalMapProfile } from '../model/defs/profiles';
 import {
@@ -306,6 +307,20 @@ export class Terrain {
       vertexColors: true,
       side: THREE.DoubleSide,
     });
+    // Past the border the fog goes on as it is on the border: a pale apron beside black ground gave the map's end away.
+    // Beside explored ground it goes dark within a few metres, so the border reads as the edge of the known world.
+    mat.onBeforeCompile = (shader) => {
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <dithering_fragment>',
+        `#include <dithering_fragment>
+        if (fowEnabled > 0.5) {
+          vec2 past = max(-vFowWorld.xz, vFowWorld.xz - fowMapSize);
+          gl_FragColor.rgb *= 1.0 - smoothstep(0.0, 14.0, max(past.x, past.y));
+        }`,
+      );
+    };
+    const u = (this.mesh.material as THREE.ShaderMaterial).uniforms;
+    applyFow(mat, { fowMap: u.fowMap!, fowEnabled: u.fowEnabled!, mapSize: u.mapSize! });
     this.skirt = new THREE.Mesh(geo, mat);
     this.skirt.receiveShadow = false;
     this.skirt.castShadow = false;

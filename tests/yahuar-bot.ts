@@ -243,7 +243,7 @@ export function yahuarBot(g: any, plan: YahuarPlan, press: (id: string) => void)
       if (short) gather(crew, short[0], short[0] === 'stone' ? { x: 255, z: 128 } : seat);
       return;
     }
-    if (!done('a5_muros') && done('a5_acopio')) {
+    if (!done('a5_muros') && done('a5_acopio') && done('a5_deposito')) {
       if (m.isAwaitingCall('a5_muros')) press('a5_muros');
       return walk(workers(), spot('a5_muros'), 5);
     }

@@ -19,6 +19,11 @@ export function tutorialText(text: string, hotkeys: HotkeyMap = DEFAULT_KEYMAP):
   });
 }
 
+/** Seconds a hint stays open: time to read it twice, and never a glance. Then only its header is left. */
+export function hintReadingTime(text: string): number {
+  return Math.max(14, text.length / 8);
+}
+
 /**
  * Data-driven guided tutorial. It observes the game state and advances when the
  * player performs each action. It is independent of mission objectives and
@@ -35,6 +40,8 @@ export class Tutorial {
   private visible = false;
   /** Time the current step has been on screen, for informational `elapsed` steps. */
   private stepTime = 0;
+  /** Seconds left before the open hint folds; null once it has. */
+  private foldIn: number | null = null;
   /** The step whose starting goals `stepGates` holds, and the later steps' goals already active then. */
   private stepGatesAt = -1;
   private stepGates = new Set<string>();
@@ -90,6 +97,10 @@ export class Tutorial {
       return;
     }
     this.stepTime += dt;
+    if (this.foldIn !== null && (this.foldIn -= dt) <= 0) {
+      this.foldIn = null;
+      this.game.hud.foldTutorial();
+    }
     if (this.checkStep(paso)) {
       this.idx++;
       this.stepTime = 0;
@@ -225,6 +236,7 @@ export class Tutorial {
     }
     this.visible = true;
     const text = tutorialText(paso.text, this.game.settings.hotkeys);
+    this.foldIn = hintReadingTime(text);
     this.game.hud.showTutorialStep(text, this.idx, this.pasos.length, () => this.finish(true), this.advisor);
     if (paso.highlight) this.game.hud.highlightHud(paso.highlight);
     else this.game.hud.clearHudHighlight();

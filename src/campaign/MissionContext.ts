@@ -33,6 +33,8 @@ export interface MissionHud extends SimNotifier {
   playMissionIntro(mis: MissionDef, done: () => void): void;
   showTutorialStep(text: string, index: number, total: number, onSkip?: () => void, advisor?: TutorialAdvisor): void;
   hideTutorial(): void;
+  /** Leave only the header of the hint on screen; the player can open it again. */
+  foldTutorial(): void;
   highlightHud(selector: string): void;
   clearHudHighlight(): void;
 }

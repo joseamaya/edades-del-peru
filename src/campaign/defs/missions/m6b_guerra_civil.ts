@@ -73,10 +73,15 @@ const line = (speaker: string, text: string, duration?: number, urgent?: boolean
   ...(duration ? { duration } : {}),
   ...(urgent ? { urgent } : {}),
 });
-const objective = (objectiveId: string, state: 'activate' | 'complete' | 'fail'): TriggerEffect => ({
+const objective = (
+  objectiveId: string,
+  state: 'activate' | 'complete' | 'fail',
+  announce?: boolean,
+): TriggerEffect => ({
   type: 'objective',
   objectiveId,
   state,
+  ...(announce === undefined ? {} : { announce }),
 });
 const environment = (event: EnvironmentEventId): TriggerEffect => ({ type: 'environment', event });
 
@@ -636,6 +641,16 @@ export const m6bGuerraCivil: MissionDef = {
       title: 'Acto IV · Vuelve a los flancos: Huáscar viene detrás en su litera',
     },
     {
+      // Nothing is left to do once the companies are back in hiding: the player calls the litter in.
+      id: 'a4_listos',
+      kind: 'signal',
+      hidden: true,
+      optional: true,
+      title: 'Acto IV · Todos en los flancos: deja que venga Huáscar',
+      reward: 'La litera llega enseguida, sin esperar al reloj',
+      call: { label: 'Que entre Huáscar', hint: 'Su columna llega al vado enseguida. Escóndete antes.' },
+    },
+    {
       id: 'a4_cerrar',
       kind: 'signal',
       hidden: true,
@@ -1137,6 +1152,7 @@ export const m6bGuerraCivil: MissionDef = {
       condition: { type: 'objective', objectiveId: 'a4_avanzada', state: 'completed' },
       effects: [
         objective('a4_paso', 'activate'),
+        objective('a4_listos', 'activate', false),
         { type: 'strike', pos: at(QUIPAIPAN_RAVINE), radius: 1, damage: 999, entityTag: 'tupac_atao', quiet: true },
         { type: 'withdraw', owner: 1, entityTag: 'tupac_atao', pos: RAVINE_END },
         { type: 'withdraw', owner: 1, entityTag: 'avanzada', pos: RAVINE_END, disband: true },
@@ -1148,6 +1164,18 @@ export const m6bGuerraCivil: MissionDef = {
           true,
         ),
       ],
+    },
+    {
+      id: 't_llama_litera',
+      condition: { type: 'objective', objectiveId: 'a4_listos', state: 'completed' },
+      unlessAny: ['a4_paso'],
+      effects: [objective('a4_paso', 'complete', false)],
+    },
+    {
+      id: 't_litera_en_camino',
+      condition: { type: 'objective', objectiveId: 'a4_paso', state: 'completed' },
+      unlessAny: ['a4_listos'],
+      effects: [objective('a4_listos', 'fail', false)],
     },
     {
       id: 't_huascar_confiado',

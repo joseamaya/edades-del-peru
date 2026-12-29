@@ -30,6 +30,8 @@ interface Plan {
   spies: boolean;
   /** Give the word before the rear of the column is inside. */
   early?: boolean;
+  /** Call the litter in as soon as the men are back on the flanks. */
+  calls?: boolean;
   curtain: 'pronto' | 'justo' | 'tarde';
 }
 
@@ -108,7 +110,13 @@ function play(plan: Plan) {
       return;
     }
     if (state('a4_avanzada') === 'activo') return send(army(), { x: QUIPAIPAN_RAVINE.x - 8, z: QUIPAIPAN_RAVINE.z });
-    if (state('a4_paso') === 'activo') return once('vuelven', hide);
+    if (state('a4_paso') === 'activo') {
+      once('vuelven', hide);
+      const lead = by('quizquiz')!;
+      if (plan.calls && distance2D(lead.pos.x, lead.pos.z, QUIPAIPAN_FLANK_SOUTH.x, QUIPAIPAN_FLANK_SOUTH.z) < 14)
+        once('litera ya', () => m.signal('a4_listos'));
+      return;
+    }
     if (state('a4_cerrar') === 'activo') {
       const lord = by('huascar');
       if (lord && lord.pos.x < 84) once('cerrad', () => m.signal('a4_cerrar'));
@@ -253,6 +261,7 @@ describe('La Guerra Civil: played', { timeout: 120_000 }, () => {
     expect(r.m.won).toBe(true);
     expect(r.tomayBeforeBattle).toBe(true);
     expect(r.huascarDied).toBe(false);
+    expect(r.state('a4_listos'), 'uncalled, it comes by the clock').toBe('failed');
     expect(r.litterWaits, 'the vanguard does not shove the litter into the ravine').toBe(true);
     for (const id of ['a1_rescate', 'a4_sigilo', 'a4_cerca']) expect(r.state(id), id).toBe('completed');
     for (const id of ['a1_formar', 'a3_descanso']) expect(r.state(id), id).toBe('failed');
@@ -284,9 +293,10 @@ describe('La Guerra Civil: played', { timeout: 120_000 }, () => {
   });
 
   it('forms on the plateau by itself when nobody decides in time', () => {
-    const r = play({ help: false, undecided: true, spies: false, curtain: 'justo' });
+    const r = play({ help: false, undecided: true, spies: false, calls: true, curtain: 'justo' });
     expect(r.state('a1_formar')).toBe('completed');
     expect(r.state('a1_socorrer')).toBe('failed');
+    expect(r.state('a4_listos'), 'the litter is called in').toBe('completed');
     expect(r.m.won).toBe(true);
   });
 

@@ -1,6 +1,6 @@
 import { RELEASED_MISSIONS } from '../src/campaign/defs/campaigns';
 import { describe, it, expect } from 'vitest';
-import { Tutorial, tutorialText } from '../src/campaign/Tutorial';
+import { Tutorial, hintReadingTime, tutorialText } from '../src/campaign/Tutorial';
 import { DEFAULT_KEYMAP } from '../src/core/hotkeys';
 import { TUTORIALS, tutorialForMission } from '../src/campaign/defs/tutorials';
 import type { TutorialDef } from '../src/campaign/types';
@@ -133,6 +133,10 @@ function gameForSteps() {
     hideTutorial() {
       this.last = '';
     },
+    folds: 0,
+    foldTutorial() {
+      this.folds++;
+    },
     showToast() {},
     announceObjective() {},
   };
@@ -162,6 +166,26 @@ function tutorialAt(game: ReturnType<typeof gameForSteps>, stepId: string): Tuto
 }
 
 describe('tutorial checks', () => {
+  it('folds a hint once it has been read, and opens the next one', () => {
+    const game = gameForSteps();
+    const tutorial = tutorialAt(game, 'select');
+    tutorial.update(0.1);
+    const text = game.hud.last;
+    tutorial.update(hintReadingTime(text) - 1);
+    expect(game.hud.folds).toBe(0);
+    tutorial.update(1.1);
+    tutorial.update(60);
+    expect(game.hud.folds).toBe(1);
+    expect(game.hud.last).toBe(text);
+
+    game.units.set(1, { owner: 0, kind: UnitKind.WORKER, dead: false, pos: { x: 0, z: 0 } });
+    game.selectedUnits = [1];
+    tutorial.update(0.1);
+    expect(game.hud.last).not.toBe(text);
+    tutorial.update(100);
+    expect(game.hud.folds).toBe(2);
+  });
+
   it('advances when a worker is selected', () => {
     const game = gameForSteps();
     game.units.set(1, { owner: 0, kind: 'worker', dead: false, pos: { x: 0, z: 0 } });
