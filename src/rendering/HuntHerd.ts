@@ -11,6 +11,9 @@ const LEGS = 4;
 export const HUNT_RIG_RANGE = 60;
 /** Extra metres before a detailed herd drops back, so a camera hovering at the edge does not flicker. */
 export const HUNT_RIG_HYSTERESIS = 12;
+/** Seconds the herd stays wary after its hunter was last seen, and seconds it takes to move off. */
+const ALARM_SECONDS = 1.5;
+const FLIGHT_SECONDS = 1.2;
 
 interface HerdAnimal {
   angle: number;
@@ -52,6 +55,10 @@ export class HuntHerd {
   private time = 0;
   private lastTime = 0;
   private detailed = false;
+  /** Direction of the hunter (node space), when the alarm ends, and how far the herd has moved off (0–1). */
+  private hunter = 0;
+  private alarm = -1;
+  private fear = 0;
   private fadeStart = -1;
   private fadeSeconds = 0;
 
@@ -128,6 +135,12 @@ export class HuntHerd {
     return ANIMALS - this.liveCount;
   }
 
+  /** Someone hunts from here (node space): the animals bunch on the other side until he leaves. */
+  shyFrom(x: number, z: number): void {
+    this.hunter = Math.atan2(z, x);
+    this.alarm = this.time + ALARM_SECONDS;
+  }
+
   /** `cameraDistance` lets the herd drop to the instanced meshes when it is far from the camera. */
   update(time: number, cameraDistance?: number): void {
     const dt = Math.min(0.1, Math.max(0, time - this.lastTime));
@@ -136,14 +149,14 @@ export class HuntHerd {
     const near = cameraDistance === undefined || cameraDistance <= HUNT_RIG_RANGE;
     const stillNear = cameraDistance === undefined || cameraDistance <= HUNT_RIG_RANGE + HUNT_RIG_HYSTERESIS;
     this.detailed = this.rigs.length > 0 && (near || (this.detailed && stillNear));
+    this.fear = THREE.MathUtils.clamp(this.fear + (time < this.alarm ? dt : -dt) / FLIGHT_SECONDS, 0, 1);
+    const fear = this.fear * this.fear * (3 - 2 * this.fear);
     const t = this.template;
     for (let i = 0; i < this.liveCount; i++) {
       const a = this.animals[i];
       const grazing = Math.sin(time * 0.23 + a.phase) > 0.72;
       if (!grazing) a.travelled += a.speed * dt;
-      const angle = a.angle + a.travelled;
-      const x = Math.cos(angle) * a.radius;
-      const z = Math.sin(angle) * a.radius;
+      const { x, z, angle } = this.spot(a, i, fear);
 
       if (this.detailed) {
         const rig = this.rigs[i];
@@ -175,13 +188,31 @@ export class HuntHerd {
     this.syncCounts();
   }
 
+  /** Where an animal is: on its round, or off beyond the node with the others, its back to the hunter. */
+  private spot(a: HerdAnimal, index: number, fear: number): { x: number; z: number; angle: number } {
+    const round = a.angle + a.travelled;
+    const x = Math.cos(round) * a.radius;
+    const z = Math.sin(round) * a.radius;
+    if (fear === 0) return { x, z, angle: round };
+    const away = this.hunter + Math.PI + (index - (ANIMALS - 1) / 2) * 0.75;
+    const reach = 1.5 + (index % 2) * 0.35;
+    // `angle` is the round's: an animal faces along it, a quarter turn from the way it looks when it flees.
+    const heading = away - Math.PI / 2 + Math.sin(this.time * 0.6 + a.phase) * 0.35;
+    const turn = Math.atan2(Math.sin(heading - round), Math.cos(heading - round));
+    return {
+      x: x + (Math.cos(away) * reach - x) * fear,
+      z: z + (Math.sin(away) * reach - z) * fear,
+      angle: round + turn * fear,
+    };
+  }
+
   /** Map the remaining resource fraction to live animals and carcasses. */
   setRemaining(ratio: number): void {
     const wantedCarcasses = ratio > 2 / 3 ? 0 : ratio > 1 / 3 ? 1 : ratio > 0 ? 2 : ANIMALS;
     while (this.carcassCount < wantedCarcasses && this.liveCount > 0) {
       const a = this.animals[this.liveCount - 1];
-      const angle = a.angle + a.travelled;
-      this.carcassSpots.push({ x: Math.cos(angle) * a.radius, z: Math.sin(angle) * a.radius, yaw: -angle });
+      const { x, z, angle } = this.spot(a, this.liveCount - 1, this.fear);
+      this.carcassSpots.push({ x, z, yaw: -angle });
       const rig = this.rigs[this.liveCount - 1];
       if (rig) rig.root.visible = false;
       this.liveCount--;

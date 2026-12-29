@@ -745,6 +745,11 @@ export class ResourceNodeView {
     }
   }
 
+  /** The herd keeps to the far side of whoever hunts it. */
+  shyFrom(hunter: { x: number; z: number }): void {
+    this.huntHerd?.shyFrom(hunter.x - this.node.pos.x, hunter.z - this.node.pos.z);
+  }
+
   syncHuntHerd(): void {
     if (this.node.kind === 'hunt') this.huntHerd?.setRemaining(this.node.amount / this.node.maxAmount);
   }

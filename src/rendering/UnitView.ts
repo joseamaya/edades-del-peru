@@ -681,7 +681,8 @@ export class UnitView {
       const working = u.isWorkingNow();
       const speed = Math.hypot(u.vel.x, u.vel.z);
       // Preparing a field is digging with the stick, not raising a building: play the work clip.
-      const tilling = working && order === 'build' && !!u.ctx?.buildings.get(u.orderQueue[0]?.entityId ?? -1)?.isFarm;
+      const onField = working && !!u.ctx?.buildings.get(u.orderQueue[0]?.entityId ?? -1)?.isFarm;
+      const tilling = onField && order === 'build';
       // A mount charges at the gallop; anyone on foot hurrying keeps a brisk walk, since the jog slowed to
       // that pace floats between strides, as if hopping.
       const charging = (order === 'attack' || order === 'attack_move') && this.rig.chargeRuns();
@@ -696,10 +697,14 @@ export class UnitView {
         running,
         brisk,
         chopping: CHOP_NODES.has(u.lastGather?.kind ?? ''),
+        // A field is a building: whoever works it has no `lastGather`.
+        task: onField ? 'farm' : u.lastGather?.kind,
       });
       this.rig.play(this.court ? 'idle' : state);
       if (!u.dead && u.hitReact > 0 && !this.rig.hitPlaying) this.rig.playHit();
       this.animateFishing(state === 'gather', time);
+      if (state === 'hunt' && this.rig.hasState('hunt') && u.lastGather)
+        u.ctx?.resourceNodes.get(u.lastGather.id)?.nodeView?.shyFrom(u.pos);
       const reference = this.rig.referenceSpeed(state);
       const maxRate = state === 'run' ? RUN_CLIP_RATE_MAX : WALK_CLIP_RATE_MAX;
       this.rig.setPlaybackRate(reference ? clamp(speed / reference, WALK_CLIP_RATE_MIN, maxRate) : 1);

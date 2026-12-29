@@ -115,7 +115,21 @@ export type RigVariant =
  * A flying rig's `idle` is its gliding loop (the condor soars) and `flap` is the wing beat.
  */
 export type RigClipState =
-  'idle' | 'walk' | 'walk_carry' | 'brisk' | 'run' | 'gather' | 'chop' | 'build' | 'attack' | 'eat' | 'flap';
+  | 'idle'
+  | 'walk'
+  | 'walk_carry'
+  | 'brisk'
+  | 'run'
+  | 'gather'
+  | 'chop'
+  | 'quarry'
+  | 'dig'
+  | 'hunt'
+  | 'craft'
+  | 'build'
+  | 'attack'
+  | 'eat'
+  | 'flap';
 
 /** The states every rig understands; fauna map `eat` (grazing) and fliers `flap` on their own assets. */
 export const RIG_CLIP_STATES: readonly RigClipState[] = [
@@ -292,6 +306,15 @@ export interface RigStateInput {
   brisk?: boolean;
   /** The work is felling or quarrying: a swing, not the field harvest (rigs without `chop` fall back). */
   chopping?: boolean;
+  /** The node or the field worked, for the rigs with a gesture of their own for it (`workStateFor`). */
+  task?: string | null;
+}
+
+/** The gesture a task asks for; a rig without it falls back to `chop` or `gather`. */
+export function workStateFor(task: string | null | undefined): RigClipState | null {
+  if (task === 'well' || task === 'mine') return 'quarry';
+  if (task === 'farm') return 'dig';
+  return task === 'hunt' ? 'hunt' : null;
 }
 
 /**
@@ -304,7 +327,7 @@ export function rigClipStateFor(input: RigStateInput): RigClipState {
     if (input.brisk && !input.carrying) return 'brisk';
     return input.carrying ? 'walk_carry' : 'walk';
   }
-  if (input.gathering) return input.chopping ? 'chop' : 'gather';
+  if (input.gathering) return workStateFor(input.task) ?? (input.chopping ? 'chop' : 'gather');
   if (input.building) return 'build';
   if (input.attacking) return 'attack';
   return 'idle';

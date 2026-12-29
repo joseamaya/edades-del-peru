@@ -256,6 +256,10 @@ the engine. Do not rebuild the whole site as one GLB.
   between patches the ground stays open. `vegetation.riverbank` changes the species of trees by the water, never
   their number or wood. `preincaCrops.ts` holds each people's field: a crop must be told apart by its shape at the
   game camera, not by its colour.
+- **Work and crafts (same missions):** sources in `docs/historia/oficios-preincas.md`. `workClips.ts` solves each
+  gesture from key poses on the shared skeleton, once, so it weighs nothing in the download: a tool is held by both
+  hands, feet and knees stay on the ground, and a loop ends as it began. `craftProps.ts` holds the things of the four
+  seated crafts, one mesh each. They go to people already at a workshop, never to added figures.
 - **Shadows:** PCF; 2048 high, 1024 medium/low; radius ~2; the frustum follows the view. Limit shadow casters
   to the silhouette. The terrain **receives** directional shadows: the custom `ShaderMaterial` declares
   `lights: true` and samples `directionalShadowMap[0]` with the same PCF settings (B11, E1). The late

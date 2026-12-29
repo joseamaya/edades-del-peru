@@ -834,10 +834,11 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
     // The tool is out only while the worker works: the node's tool while gathering or chopping, and the
     // hammerstone while an Andean crew builds (the rig has no construction clip, so the hammer swing
     // stands in for it). Walking, idling and non-Andean builds keep it put away.
-    const working = task === 'gather' || task === 'chop';
+    // With the natural look a wall is laid by hand, on the knees, and the hunter throws a stone.
+    const working = task === 'gather' || task === 'chop' || task === 'quarry' || task === 'dig';
     // The stone hammer belongs to the Andean worker bodies (Chavín, Moche, Wari… and Caral's own).
     const stoneWorker = andean || variant.startsWith('caral_worker');
-    const active = working ? workerToolFor(gatherKind) : task === 'build' && stoneWorker ? 'maul' : null;
+    const active = working ? workerToolFor(gatherKind) : task === 'build' && stoneWorker && !natural ? 'maul' : null;
     for (const [kind, group] of toolSet) group.visible = !fishing && kind === active;
     if (net) net.visible = fishing && netInHand;
     carry?.set(carrying ? workerLoadFor(load) : null, task);
@@ -879,6 +880,12 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
         [new THREE.TorusGeometry(0.07, 0.012, 4, 10).rotateY(Math.PI / 2).translate(0.02, -0.46, 0), fibreCord],
       ],
     };
+    if (natural) {
+      // Swung with both hands: the haft runs on behind the right fist to where the left one holds it.
+      const butt = (): THREE.BufferGeometry => new THREE.CylinderGeometry(0.017, 0.016, 0.26, 6).translate(0, 0.22, 0);
+      toolGeometry.axe.push([butt(), wood]);
+      toolGeometry.maul.push([butt(), wood]);
+    }
     const toBody = new THREE.Vector3(root.position.x - hand.x, 0, root.position.z - hand.z).normalize();
     for (const kind of ['stick', 'axe', 'maul'] as const) {
       const geometry = mergeColoredGeometry(toolGeometry[kind]);
