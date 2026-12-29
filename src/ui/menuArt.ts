@@ -56,7 +56,7 @@ export const MISSION_ART: Partial<Record<string, string>> = {
   m7_tupac_amaru: publicAsset('media/cusco/cine-rebelion.webp'),
   m_cusco_1536: publicAsset('media/cusco-1536/intro-ciudad.webp'),
   m_vilcabamba: publicAsset('media/vilcabamba/intro-pucara.webp'),
-  m9_guerra_pacifico: publicAsset('media/generated/campaigns/republica/m9_guerra_pacifico/intro.webp'),
+  m9_guerra_pacifico: publicAsset('media/arica/cine-puerto.webp'),
   m_tarapaca: publicAsset('media/tarapaca/cine-quebrada.webp'),
   m_miraflores: publicAsset('media/miraflores/cine-linea.webp'),
   m_brena: publicAsset('media/brena/cine-valle.webp'),

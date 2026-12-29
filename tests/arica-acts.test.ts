@@ -1,77 +1,83 @@
 import { describe, expect, it } from 'vitest';
-import { MISSIONS } from '../src/campaign/defs/campaign';
-import { tutorialForMission } from '../src/campaign/defs/tutorials';
+import { m9GuerraPacifico as m } from '../src/campaign/defs/missions/m9_guerra_pacifico';
+import { getEducational } from '../src/campaign/defs/educational';
+import { ARICA_COURSE, ARICA_GUN_REACH, ARICA_IN_REACH, aricaShipAt } from '../src/model/defs/aricaPlaza';
 import { getAuthoredSite } from '../src/model/defs/sites';
-import { UnitKind } from '../src/core/types';
 
-const ARICA = MISSIONS.find((m) => m.id === 'm9_guerra_pacifico')!;
-const goal = (id: string) => ARICA.objectives.find((o) => o.id === id)!;
+const goal = (id: string) => m.objectives.find((o) => o.id === id)!;
+const trigger = (id: string) => m.triggers.find((t) => t.id === id)!;
+const effects = m.triggers.flatMap((t) => t.effects);
+const said = JSON.stringify(effects);
 
-describe('La Defensa de Arica in four acts', () => {
-  it('plays the parley and the forts, the bombardment, the Morro by night and the assault', () => {
-    const shown = ['obj_puerto', 'a1_parlamento', 'bonus_bateria'];
-    for (const id of shown) expect(goal(id).hidden, id).toBeFalsy();
-    for (const o of ARICA.objectives.filter((o) => !shown.includes(o.id))) expect(o.hidden, o.id).toBe(true);
-
-    const acts = ARICA.triggers.flatMap((t) => t.effects.filter((fx) => fx.type === 'act'));
-    expect(acts.map((fx) => (fx.type === 'act' ? fx.kicker.split(' ·')[0] : ''))).toEqual([
+describe('La Defensa de Arica in five acts', () => {
+  it('names an act card for each act after the first, and stops the clock once', () => {
+    const acts = effects.flatMap((e) => (e.type === 'act' ? [e] : []));
+    expect([...new Set(acts.map((e) => e.kicker.split(' · ')[0]))]).toEqual([
       'Acto II',
       'Acto III',
       'Acto IV',
+      'Acto V',
     ]);
-    expect(new Set(acts.map((fx) => (fx.type === 'act' ? fx.image : undefined))).size).toBe(3);
-
-    expect(goal('a1_piedra')).toMatchObject({
-      kind: 'deliver',
-      resource: 'stone',
-      heritageId: 'arica_fuertes',
-      requires: 'a1_minas',
-    });
-    expect(goal('a1_fuertes')).toMatchObject({ kind: 'hold', unitKind: UnitKind.WORKER, afterPhase: 'fuertes' });
-    expect(goal('a2_bombardeo')).toMatchObject({ kind: 'hold', requires: 'a1_fuertes' });
-    expect(goal('a3_piedra')).toMatchObject({
-      kind: 'deliver',
-      resource: 'stone',
-      heritageId: 'arica_morro',
-      requires: 'a2_bombardeo',
-    });
-    expect(goal('a3_parapeto')).toMatchObject({ kind: 'hold', unitKind: UnitKind.WORKER, afterPhase: 'morro' });
-    expect(goal('a4_asalto')).toMatchObject({ kind: 'hold', requires: 'a3_parapeto' });
-    // The parapets are quarried: the deliveries outweigh the starting stone.
-    expect(ARICA.startingResources.stone).toBeLessThan(goal('a1_piedra').count!);
-
-    const phases = ARICA.triggers.flatMap((t) =>
-      t.effects.flatMap((fx) => (fx.type === 'site_phase' ? [fx.phase] : [])),
-    );
-    expect(phases).toEqual(['fuertes', 'morro_obras', 'morro']);
-    const site = getAuthoredSite(ARICA.layout?.site?.id)!;
-    expect(site.phases).toEqual({
-      phases: ['fuertes_obras', 'fuertes', 'morro_obras', 'morro'],
-      initial: 'fuertes_obras',
-    });
-    expect(site.heritageSince).toEqual({ arica_morro: 'morro_obras' });
-
-    const activated = new Set(
-      ARICA.triggers.flatMap((t) =>
-        t.effects.flatMap((fx) => (fx.type === 'objective' && fx.state === 'activate' ? [fx.objectiveId] : [])),
-      ),
-    );
-    for (const o of ARICA.objectives.filter((o) => o.hidden)) expect(activated.has(o.id), o.id).toBe(true);
+    expect(new Set(acts.filter((e) => e.pause).map((e) => e.kicker)).size).toBe(1);
+    expect(new Set(acts.map((e) => e.image)).size).toBe(4);
   });
 
-  it('keeps the parapets in front of the lines the garrison holds', () => {
-    // The work turns stand behind the parapet, inside the hold the act asks for.
-    const near = (a: string, b: string) => {
-      const p = goal(a).pos as { dx: number; dz: number };
-      const q = goal(b).pos as { dx: number; dz: number };
-      return Math.hypot(p.dx - q.dx, p.dz - q.dz);
+  it('opens every goal it hides, the first apart', () => {
+    const opened = new Set(effects.flatMap((e) => (e.type === 'objective' ? [e.objectiveId] : [])));
+    for (const o of m.objectives) {
+      if (o.id === 'a1_salvo') expect(o.hidden).toBe(false);
+      else expect(opened.has(o.id), o.id).toBe(true);
+    }
+  });
+
+  it('gives each ship one salvo, which only hits while she crosses the ring', () => {
+    const inside = (s: number) => {
+      const ship = aricaShipAt(s);
+      return Math.hypot(ship.x - ARICA_GUN_REACH.x, ship.z - ARICA_GUN_REACH.z) <= ARICA_GUN_REACH.radius;
     };
-    expect(near('a1_fuertes', 'a2_bombardeo')).toBeLessThan(goal('a2_bombardeo').radius!);
-    expect(near('a3_parapeto', 'a4_asalto')).toBeLessThan(goal('a4_asalto').radius!);
+    expect(ARICA_IN_REACH.to - ARICA_IN_REACH.from).toBeGreaterThan(5);
+    expect(inside(ARICA_IN_REACH.from + 1) && inside(ARICA_IN_REACH.to - 1)).toBe(true);
+    expect(inside(ARICA_IN_REACH.from - 2) || inside(ARICA_IN_REACH.to + 2)).toBe(false);
+    expect(ARICA_COURSE.seconds).toBeGreaterThan(ARICA_IN_REACH.to + 10);
+    for (const n of [1, 2, 3]) {
+      expect(trigger(`t_blanco_${n}`).requiresAll).toEqual([`a2_a_tiro_${n}`]);
+      expect(JSON.stringify(trigger(`t_blanco_${n}`).effects)).toContain(`a2_impacto_${n}`);
+      expect(JSON.stringify(trigger(`t_corto_${n}`).effects)).not.toContain(`a2_impacto_${n}`);
+    }
   });
 
-  it('ships a tutorial for the fort, the mines, the parapets and the Morro', () => {
-    const tutorial = tutorialForMission('m9_guerra_pacifico')!;
-    expect(tutorial.steps.map((step) => step.id)).toEqual(['battery', 'parlamento', 'minas', 'parapetos', 'morro']);
+  it('sends the Lautaro back along the beach without a fight', () => {
+    const back = trigger('t_chinchorro').effects.find((e) => e.type === 'withdraw');
+    expect(back).toMatchObject({ entityTag: 'lautaro' });
+  });
+
+  it('loses both forts whatever the player does, and pays for the men brought out', () => {
+    for (const id of ['a3_ciudadela', 'a3_este', 'a3_repliega', 'a3_repliega_media'])
+      expect(goal(id).optional).toBe(true);
+    expect(goal('a3_alba').kind).toBe('wait');
+    const phases = effects.flatMap((e) => (e.type === 'site_phase' ? [e.phase] : []));
+    expect([...new Set(phases)]).toEqual(['brechas', 'ciudadela', 'norte']);
+    expect(getAuthoredSite('arica_site')!.phases!.phases).toEqual(['plaza', 'brechas', 'ciudadela', 'norte']);
+  });
+
+  it('names nobody for the powder of the Ciudadela, whose author is disputed', () => {
+    expect(said).not.toMatch(/Cadenas|Maldonado/);
+    expect(getEducational(m.id)!.context).toMatch(/polvorín/);
+  });
+
+  it('counts the last cartridges on the summit alone', () => {
+    expect(m.ammunition).toMatchObject({ resource: 'silver', crates: [{ from: 'a0_plaza', until: 'a5_reune' }] });
+    expect([m.allowedUnits, m.allowedBuildings, m.allowedTechs]).toEqual([[], [], []]);
+  });
+
+  it('never makes the great mine go off', () => {
+    expect(trigger('t_mina_grande').effects.some((e) => e.type === 'strike')).toBe(false);
+  });
+
+  it('tells how the chiefs died without staging it, and tells what was done to the men who gave up', () => {
+    for (const tag of ['bolognesi', 'ugarte', 'more', 'inclan', 'saenz']) expect(m.fates?.[tag], tag).toBe('wounded');
+    expect(said).not.toMatch(/caballo|bandera al mar/i);
+    expect(m.victory).toMatch(/no cuentan igual/);
+    expect(m.victory).toMatch(/se mató a hombres rendidos/);
   });
 });
