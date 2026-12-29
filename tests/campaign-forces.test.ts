@@ -18,7 +18,6 @@ const SCRIPTED_ENEMY = [
   'm_cusco_1536',
   'm_vilcabamba',
   'm_real_felipe',
-  'm_miraflores',
   'm_brena',
   'm_lima_1821',
   'm8_independencia',
@@ -301,28 +300,23 @@ describe('campaign force contract', () => {
     }
   });
 
-  it('ends a retreat whose required build goal has no camp and no worker', () => {
+  it('ends a retreat once too few men are left to hold, whoever the script could still send', () => {
     const game = headlessMission('m_miraflores');
     try {
-      for (const b of [...game.buildings.values()]) if (b.owner === 0) game.buildings.delete(b.id);
-      for (const u of [...game.units.values()]) if (u.owner === 0 && u.kind === UnitKind.WORKER) u.dead = true;
+      const m = game.mission as any;
+      for (const o of m.def.objectives) m.objState.set(o.id, 'completed');
+      // The flag is still behind redoubt 2: its bearer is one man, not the five the rearguard needs.
+      m.objState.set('a5_bandera', 'activo');
+      m.objState.set('a5_cubrir', 'activo');
+      for (const tr of m.def.triggers) if (tr.id !== 't_bandera') m.fired.add(tr.id);
+      for (const u of [...game.units.values()]) if (u.owner === 0 && u.tag !== 'caceres') u.dead = true;
       game.update(1 / 60, 0);
-      // Cáceres is still alive, but the redoubts can no longer be raised: no dead end disguised as a retreat.
-      expect(game.mission.ended, 'an impossible build goal never ends the retreat').toBe(true);
+      expect(game.mission.ended, 'a lone bearer keeps a lost line alive').toBe(true);
       expect(game.mission.won).toBe(false);
     } finally {
       game.destroy();
       setAutoStart(true);
     }
-  });
-
-  it('keeps the Miraflores assault infantry-only and the line at six', () => {
-    // The siege battery one-shots the reservist line; the hold's core is six after the real-order pass.
-    const miraflores = MISSIONS.find((m) => m.id === 'm_miraflores')!;
-    const waves = miraflores.triggers.flatMap((t) => t.effects).filter((e) => e.type === 'wave');
-    const artillery = waves.flatMap((w) => w.units).filter((u) => u.kind === UnitKind.ARTILLERY);
-    expect(artillery).toHaveLength(0);
-    expect(miraflores.objectives.find((o) => o.id === 'a3_linea')!.minUnits).toBe(6);
   });
 
   it('keeps a documented scripted defence without an enemy economy', () => {

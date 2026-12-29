@@ -69,6 +69,16 @@ describe('dialogue speakers', () => {
       'Comuneros de Pomacanchi',
       'Comuneros de Acomayo',
       'Milicianos de Landa',
+      // Los reductos: its narrator, groups with no names, and people the sources name who have no portrait.
+      'Defensa de Lima',
+      'Dispersos',
+      'Rezagados',
+      'Reservistas',
+      'Capitán Flores',
+      'Ramón Ribeyro',
+      'Juan Fanning',
+      'Ambrosio del Valle',
+      'Narciso de la Colina',
       // La Junta del Cusco: its narrator, groups with no names, and people the sources name who have no portrait.
       'Junta del Cusco',
       'Conjurados',
