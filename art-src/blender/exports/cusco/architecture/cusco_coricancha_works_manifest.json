@@ -20,12 +20,11 @@
   "reviewed": false,
   "lods": {
     "LOD0": {
-      "triangles": 4258,
-      "draw_calls": 4,
+      "triangles": 4078,
+      "draw_calls": 3,
       "materials": [
         "MAT-Arch_IncaAshlar",
         "MAT-Arch_IncaEarth",
-        "MAT-Arch_IncaJoint",
         "MAT-Arch_IncaMegalith"
       ],
       "bounds": {
@@ -36,25 +35,24 @@
         ],
         "max": [
           14.055,
-          15.395,
+          14.925,
           2.74
         ],
         "size": [
           28.109,
-          26.449,
+          25.979,
           2.74
         ]
       },
       "file": "cusco_coricancha_works_lod0.glb",
-      "bytes": 370076
+      "bytes": 354024
     },
     "LOD1": {
       "triangles": 1116,
-      "draw_calls": 4,
+      "draw_calls": 3,
       "materials": [
         "MAT-Arch_IncaAshlar",
         "MAT-Arch_IncaEarth",
-        "MAT-Arch_IncaJoint",
         "MAT-Arch_IncaMegalith"
       ],
       "bounds": {
@@ -65,17 +63,17 @@
         ],
         "max": [
           14.03,
-          15.209,
+          14.739,
           2.74
         ],
         "size": [
           28.06,
-          26.239,
+          25.769,
           2.74
         ]
       },
       "file": "cusco_coricancha_works_lod1.glb",
-      "bytes": 99884
+      "bytes": 99276
     }
   }
 }

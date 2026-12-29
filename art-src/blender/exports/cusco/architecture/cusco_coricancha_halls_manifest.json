@@ -20,7 +20,7 @@
   "reviewed": false,
   "lods": {
     "LOD0": {
-      "triangles": 6672,
+      "triangles": 6752,
       "draw_calls": 4,
       "materials": [
         "MAT-Arch_IncaAdobe",
@@ -36,20 +36,20 @@
         ],
         "max": [
           14.055,
-          15.395,
+          14.925,
           3.34
         ],
         "size": [
           28.109,
-          26.449,
+          25.979,
           3.34
         ]
       },
       "file": "cusco_coricancha_halls_lod0.glb",
-      "bytes": 576556
+      "bytes": 584424
     },
     "LOD1": {
-      "triangles": 1508,
+      "triangles": 1558,
       "draw_calls": 3,
       "materials": [
         "MAT-Arch_IncaAshlar",
@@ -64,17 +64,17 @@
         ],
         "max": [
           14.03,
-          15.209,
+          14.739,
           3.34
         ],
         "size": [
           28.06,
-          26.239,
+          25.769,
           3.34
         ]
       },
       "file": "cusco_coricancha_halls_lod1.glb",
-      "bytes": 131348
+      "bytes": 136632
     }
   }
 }
