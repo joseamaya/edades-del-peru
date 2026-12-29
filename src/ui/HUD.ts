@@ -131,8 +131,11 @@ const HERITAGE_SLOT = { gate: 0, branch: 1, exchange: 3, delivery: 4, call: 5, a
 
 /** How long a met goal stays ticked in the current list before it moves to the archive. */
 const OBJ_LINGER_MS = 4000;
-/** Goals announced this soon after a plaque came up belong to the same moment and join its list. */
-const BANNER_JOIN_MS = 250;
+/**
+ * Goals announced within this many steps of the match (half a second) after a plaque came up belong to the same moment
+ * and join its list. Counted in steps, not on the clock: a slow machine takes longer to draw the plaque.
+ */
+const BANNER_JOIN_STEPS = 30;
 
 const svg = (body: string): string =>
   `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
@@ -1008,9 +1011,10 @@ export class HUD {
   private objectivesAtStart = false;
   private objBannerEl!: HTMLElement;
   private objBannerQueue: BannerNotice[] = [];
-  /** The plaque on screen, and when it came up: goals of the same instant still join it. */
+  /** The plaque on screen: goals of the same moment still join it. */
   private objBanner: Banner | null = null;
-  private objBannerAt = 0;
+  /** Step of the match at which the plaque came up. */
+  private objBannerStep = 0;
   /** When each goal was first seen met, so it lingers ticked in the current list before archiving. */
   private objDoneAt = new Map<string, number>();
   private objListEl!: HTMLElement;
@@ -1451,7 +1455,7 @@ export class HUD {
     // A loss is heard at once; the other sounds come with their plaque, one for the whole list.
     if (kind === 'failed') this.game.audio?.objectiveFailed?.();
     const up = this.objBanner;
-    if (up && joinsBanner(up.kind, kind) && performance.now() - this.objBannerAt < BANNER_JOIN_MS) {
+    if (up && joinsBanner(up.kind, kind) && this.game.stepCount - this.objBannerStep < BANNER_JOIN_STEPS) {
       up.goals.push(title);
       if (up.act && up.goals.length === 1) this.game.audio?.objectiveNew?.();
       this.renderObjectiveBanner(up);
@@ -1467,7 +1471,7 @@ export class HUD {
     const next = takeBanner(this.objBannerQueue, (id) => !mis || mis.getObjectiveState(id) === 'activo');
     if (!next) return;
     this.objBanner = next;
-    this.objBannerAt = performance.now();
+    this.objBannerStep = this.game.stepCount;
     if (next.kind === 'completed') this.game.audio?.objectiveDone?.();
     else if (next.kind !== 'failed' && next.goals.length) this.game.audio?.objectiveNew?.();
     this.objBannerEl.className = next.kind;
