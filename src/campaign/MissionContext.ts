@@ -82,7 +82,7 @@ export interface MissionContext extends SimWorld {
   readonly particles: MissionEffects;
   readonly fow: { explore(cx: number, cz: number, radius: number): void };
   readonly loop: { start(): void };
-  readonly terrain: { getHeight(x: number, z: number): number };
+  readonly terrain: { getHeight(x: number, z: number): number; readonly waterLevel?: number };
   /** The authored site's landmark, where the tutorial walks the player to. */
   readonly landmark: { position: { x: number; z: number } } | null;
   readonly runtime: {

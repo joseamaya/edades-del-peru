@@ -94,6 +94,64 @@ export function warshipGeometry(): THREE.BufferGeometry {
   return out;
 }
 
+/** A turret ship: a raft of iron awash, one round turret with two guns, a pilot house on it and a single funnel. */
+export function monitorGeometry(): THREE.BufferGeometry {
+  const m = new Model();
+  const raft = new THREE.CylinderGeometry(1, 0.95, 1.3, 24, 1).translate(0, 0.05, 0);
+  const p = raft.getAttribute('position');
+  for (let i = 0; i < p.count; i++) {
+    const end = p.getZ(i);
+    p.setX(i, Math.sign(p.getX(i)) * 2.5 * Math.pow(Math.max(0, 1 - end * end), 0.42));
+    p.setZ(i, end * 11);
+  }
+  raft.computeVertexNormals();
+  m.add(raft, 0x2c2f31);
+  m.add(new THREE.CylinderGeometry(1.75, 1.75, 1.7, 20).translate(0, 1.5, 3.4), 0x3a3d3f);
+  m.add(new THREE.CylinderGeometry(0.75, 0.75, 0.9, 12).translate(0, 2.8, 3.4), 0x44484a);
+  for (const side of [-0.5, 0.5])
+    m.add(bar(new THREE.Vector3(side, 1.5, 4.6), new THREE.Vector3(side, 1.6, 6.6), 0.2, 0.15, 7), 0x141618);
+  m.add(new THREE.CylinderGeometry(0.65, 0.75, 3.4, 12).translate(0, 2.3, -2.4), 0x4b4034);
+  m.box(0.9, 0.7, 1.6, 0x55585a, 0, 1, -5.2);
+  const hull = m.finish();
+  const flag = flagGeometry('peru')
+    .rotateY(Math.PI / 2)
+    .translate(0, 0.6, -9.4);
+  const out = mergeGeometries([hull, flag]);
+  hull.dispose();
+  flag.dispose();
+  return out;
+}
+
+/** A gutted wooden steamer, heeled over on the sand: ribs, a deck half gone and the stump of a mast. */
+export function hulkGeometry(): THREE.BufferGeometry {
+  const m = new Model();
+  const WOOD = [0x6d6152, 0x7b6d5a, 0x5f5447] as const;
+  const wide = (z: number) => 2.4 * Math.pow(Math.max(0, 1 - (z / 10) ** 2), 0.5);
+  for (let k = 0; k < 14; k++) {
+    const [z0, z1] = [-9.8 + k * 1.4, -8.4 + k * 1.4];
+    for (const side of [-1, 1])
+      for (let row = 0; row < 4; row++) {
+        // The planking is missing here and there, more on one side.
+        if ((k * 7 + row * 5 + (side > 0 ? 3 : 0)) % (side > 0 ? 5 : 9) === 0) continue;
+        const spread = 0.62 + row * 0.13;
+        const y = 0.25 + row * 0.72;
+        m.add(
+          bar(
+            new THREE.Vector3(side * wide(z0) * spread, y, z0),
+            new THREE.Vector3(side * wide(z1) * spread, y, z1),
+            0.38,
+            0.38,
+            4,
+          ),
+          WOOD[(k + row) % 3]!,
+        );
+      }
+    if (k % 2 === 0) m.box(2 * wide(z0), 0.16, 0.3, WOOD[k % 3]!, 0, 2.5, z0);
+  }
+  m.add(bar(new THREE.Vector3(0, 0.5, 2.5), new THREE.Vector3(0.3, 5.2, 2.2), 0.24, 0.18, 7), WOOD[1]);
+  return m.finish().rotateZ(0.24).translate(0, -0.35, 0);
+}
+
 /** The flag of 1881 (1.5 by 1 m) flying from the top of a 3 m pole that stands at the origin. */
 export function flagGeometry(nation: 'peru' | 'chile'): THREE.BufferGeometry {
   const m = new Model();

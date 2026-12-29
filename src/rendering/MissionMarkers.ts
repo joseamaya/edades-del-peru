@@ -7,6 +7,8 @@ import {
   felledGeometry,
   flagGeometry,
   hangingBridgeGeometry,
+  hulkGeometry,
+  monitorGeometry,
   olivesGeometry,
   pircaGeometry,
   pouchGeometry,
@@ -25,6 +27,12 @@ const STAFF_LENGTH = 2.6;
 const RAINBOW_RADIUS = 13;
 const RAINBOW_BAND = 0.34;
 const RAINBOW_BANDS = [0xd8574a, 0xe0954a, 0xe6d169, 0x6fb06a, 0x5b8fc4, 0x7a68b0] as const;
+
+/** What lies on the water, clear of the fog of war. */
+const AFLOAT: ReadonlySet<MissionMarker['kind']> = new Set(['warships', 'steamer', 'monitor']);
+/** Seconds a scuttled ship takes to settle, and how deep she goes. */
+const SINK_SECONDS = 16;
+const SINK_DEPTH = 5.2;
 
 export type MarkerState = (objectiveId: string) => string | undefined;
 
@@ -102,7 +110,18 @@ export class MissionMarkers {
       else if (def.kind === 'boats') this.buildBoats(group, def);
       else if (def.kind === 'sap') this.buildSap(group, def);
       else if (def.kind === 'warships') this.buildWarships(group, def);
-      else if (def.kind === 'rails') this.buildPainted(group, railsGeometry(def.path, groundAt));
+      else if (def.kind === 'steamer') {
+        this.buildShip(group, warshipGeometry());
+        this.buildSmoke(group);
+      } else if (def.kind === 'monitor') {
+        this.buildShip(group, monitorGeometry());
+        group.position.set(def.at.x, waterLevel, def.at.z);
+        group.rotation.y = def.yaw;
+      } else if (def.kind === 'hulk') {
+        this.buildPainted(group, hulkGeometry());
+        group.position.set(def.at.x, groundAt(def.at.x, def.at.z), def.at.z);
+        group.rotation.y = def.yaw;
+      } else if (def.kind === 'rails') this.buildPainted(group, railsGeometry(def.path, groundAt));
       else if (def.kind === 'brook') this.buildBrook(group, def);
       else if (def.kind === 'olives') this.buildPainted(group, olivesGeometry(def.at, groundAt));
       else if (def.kind === 'felled') this.buildPainted(group, felledGeometry(def.at, groundAt));
@@ -115,7 +134,7 @@ export class MissionMarkers {
       else if (def.kind === 'flag') this.buildFlag(group, def);
       else this.buildCamp(group, def);
       // The rainbow hangs in the sky and the squadron stands off the coast: the fog of war lies on the ground.
-      if (def.kind !== 'rainbow' && def.kind !== 'warships') decorate?.(group);
+      if (!AFLOAT.has(def.kind) && def.kind !== 'rainbow') decorate?.(group);
       this.group.add(group);
       this.entries.push({ def, group, shown: false, flight: null });
     }
@@ -137,9 +156,17 @@ export class MissionMarkers {
         entry.shown = shown;
         group.visible = shown;
         // Only what sets out before our eyes travels: found in place on the first pass, it went before the save.
-        entry.flight = shown && this.synced && (def.kind === 'staff' || def.kind === 'boats') ? 0 : null;
+        entry.flight =
+          shown && this.synced && (def.kind === 'staff' || def.kind === 'boats' || def.kind === 'steamer') ? 0 : null;
         if (shown && def.kind === 'staff' && entry.flight === null) this.landStaff(entry);
+        if (shown && def.kind === 'steamer') this.steam(entry, entry.flight === null ? 1 : 0);
         if (shown && def.kind === 'boats') this.rowBoats(entry, entry.flight === null ? 1 : 0);
+      }
+      if (shown && def.kind === 'steamer') group.children[1]!.visible = !!def.burns && state(def.burns) === 'completed';
+      if (shown && def.kind === 'monitor' && !group.userData.sunk && state(def.sinks) === 'completed') {
+        group.userData.sunk = true;
+        if (this.synced) entry.flight = 0;
+        else this.sink(entry, 1);
       }
       if (def.kind === 'flag' && def.tag && shown) {
         const hand = field.bearer?.(def.tag);
@@ -159,6 +186,13 @@ export class MissionMarkers {
       if (def.kind === 'boats') {
         const t = Math.min(1, entry.flight / def.seconds);
         this.rowBoats(entry, t);
+        if (t >= 1) entry.flight = null;
+        continue;
+      }
+      if (def.kind === 'steamer' || def.kind === 'monitor') {
+        const t = Math.min(1, entry.flight / (def.kind === 'steamer' ? def.seconds : SINK_SECONDS));
+        if (def.kind === 'steamer') this.steam(entry, t);
+        else this.sink(entry, t);
         if (t >= 1) entry.flight = null;
         continue;
       }
@@ -201,6 +235,56 @@ export class MissionMarkers {
     const mesh = new THREE.Mesh(this.geometry(brookGeometry(def.path, def.width, this.groundAt)), water);
     mesh.receiveShadow = true;
     group.add(mesh);
+  }
+
+  /** One ship on its own iron, seen through the fog of war that the other pieces lie under. */
+  private buildShip(group: THREE.Group, geometry: THREE.BufferGeometry): void {
+    const iron = this.material(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, metalness: 0.1 }));
+    const mesh = new THREE.Mesh(this.geometry(geometry), iron);
+    mesh.castShadow = true;
+    group.add(mesh);
+  }
+
+  /** What pours from a ship that has been hit, trailing astern. */
+  private buildSmoke(group: THREE.Group): void {
+    const soot = this.material(
+      new THREE.MeshBasicMaterial({ color: 0x3d3935, transparent: true, opacity: 0.4, depthWrite: false }),
+    );
+    const puffs = Array.from({ length: 7 }, (_, i) => {
+      const puff = new THREE.IcosahedronGeometry(0.9 + i * 0.42, 1);
+      return puff.translate(Math.sin(i * 2.1) * 0.5, 2.6 + i * 1.5, 1 - i * 1.6);
+    });
+    const plume = new THREE.Mesh(this.geometry(mergeGeometries(puffs)), soot);
+    for (const puff of puffs) puff.dispose();
+    plume.visible = false;
+    group.add(plume);
+  }
+
+  /** `t` of the way along her course, bows first. */
+  private steam({ def, group }: Entry, t: number): void {
+    if (def.kind !== 'steamer') return;
+    const legs = def.path.slice(1).map((b, i) => Math.hypot(b.x - def.path[i]!.x, b.z - def.path[i]!.z));
+    let left = legs.reduce((sum, l) => sum + l, 0) * t;
+    for (const [i, length] of legs.entries()) {
+      const [a, b] = [def.path[i]!, def.path[i + 1]!];
+      if (left > length && i < legs.length - 1) {
+        left -= length;
+        continue;
+      }
+      const k = Math.min(1, left / length);
+      group.position.set(a.x + (b.x - a.x) * k, this.waterLevel, a.z + (b.z - a.z) * k);
+      const turn = Math.atan2(b.x - a.x, b.z - a.z) - group.rotation.y;
+      group.rotation.y += Math.atan2(Math.sin(turn), Math.cos(turn)) * (t === 0 || t === 1 ? 1 : 0.04);
+      return;
+    }
+  }
+
+  /** Down by the stern, slowly, until the water closes over the turret. */
+  private sink({ def, group }: Entry, t: number): void {
+    if (def.kind !== 'monitor') return;
+    group.position.y = this.waterLevel - SINK_DEPTH * t * t;
+    group.rotation.x = -0.16 * Math.sin(Math.PI * Math.min(1, t * 1.2));
+    group.visible = t < 1;
   }
 
   private buildWarships(group: THREE.Group, def: Extract<MissionMarker, { kind: 'warships' }>): void {
