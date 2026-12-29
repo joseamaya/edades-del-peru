@@ -416,6 +416,12 @@ const STEPS: Record<number, Step> = {
     if (settings?.missionId === 'm_miraflores') return null;
     return { ...save, version: 62 };
   },
+  // v62 → v63 rewrites La quebrada in five acts on its own 320 m valley: an old save's goals no longer exist.
+  62: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm_tarapaca') return null;
+    return { ...save, version: 63 };
+  },
 };
 
 export type MigrationResult =
