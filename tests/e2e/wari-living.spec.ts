@@ -240,6 +240,7 @@ test('the line that closes the story is read before the farewell', async ({ page
   });
   await expect(page.locator('#ed-dialogue')).toContainText('La que cierra la historia.');
   await expect(page.locator('.ed-farewell')).toHaveCount(0);
-  await expect(page.locator('.ed-farewell')).toBeVisible({ timeout: 15_000 });
+  // A frame counts for at most 0.25 s of reading, so a runner without a GPU takes far longer than the line lasts.
+  await expect(page.locator('.ed-farewell')).toBeVisible({ timeout: 45_000 });
   expect(errors).toEqual([]);
 });
