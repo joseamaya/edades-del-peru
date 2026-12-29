@@ -51,11 +51,11 @@ usan el colonial o el republicano.
 La ocupación Killke del valle del Cusco (c. 1000–1400) es anterior al Estado inca. Para el sitio de
 Tambotoco se usa un lenguaje **doméstico**: piedra de campo con mortero de barro, muros de tierra o
 revoque, techos de paja, plantas irregulares, andenes y acequias. **No** se aplican la cantería pulida, los
-nichos en los muros, los vanos de doble jamba ni el ushnu imperiales; el nicho del monolito de Huanacaure
-es una estilización del mito, no un nicho arquitectónico. La forma exacta de una casa Killke no está
+nichos en los muros, los vanos de doble jamba ni el ushnu imperiales; en la cumbre de
+Huanacaure no se construye nada: solo hay peñas, tierra pisada y ofrendas. La forma exacta de una casa Killke no está
 documentada, así que las proporciones, las esquinas redondeadas, el depósito redondo, la Casa del Sol y el
 trazado de las cuatro canchas (barrios de casas sin muro, según el texto de Sarmiento) son una
-**reconstrucción plausible** para el juego; la cueva, el monolito de Huanacaure y el vestuario de los
+**reconstrucción plausible** para el juego; la cueva, la peña de Huanacaure y el vestuario de los
 Ayar son **estilizaciones**, no reconstrucciones. Fuentes: Bauer y Covey (2002), Covey (2006) y
 [`campanas/tambotoco.md`](./campanas/tambotoco.md).
 

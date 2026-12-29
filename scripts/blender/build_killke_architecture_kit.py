@@ -54,7 +54,6 @@ CONFIDENCE = {
     'house_earth': 'plausible',
     'qollqa': 'plausible',
     'ramada': 'inferred',
-    'shrine': 'stylized',
     'hut_works': 'inferred',
     'kancha_wall': 'plausible',
     'hut_straight': 'inferred',
@@ -204,27 +203,6 @@ def ramada(mats, lod):
                   thick=0.24, ridge_key='thatch')
     if lod == 0:
         kit.box(0.0, 0.0, 0.3, w * 0.7, 0.42, 0.14, 'earth')
-    return kit
-
-
-def shrine(mats, lod):
-    """Huanacaure's stepped platform: three fieldstone tiers, cut-stone caps, a stair on the south and four
-    corner stones around the summit where the huaca rises."""
-    kit = ak.Kit(mats, MATERIALS, lod, 341)
-    tiers = ((9.0, 7.5), (7.0, 5.5), (5.0, 4.0))
-    height = 0.75
-    kit.frustum(0.0, 0.0, 9.4, 7.9, -0.9, 0.9, 0.2, 'stone')
-    for i, (tw, td) in enumerate(tiers):
-        kit.box(0.0, 0.0, i * height, tw, td, height, 'stone')
-        kit.box(0.0, 0.0, (i + 1) * height - 0.1, tw + 0.14, td + 0.14, 0.12, 'cutstone')
-    top = len(tiers) * height
-    ak.stairs(kit, 0.0, -tiers[0][1] / 2 - 1.7, -tiers[0][1] / 2, 2.4, top, 6 if lod == 0 else 3, 'cutstone')
-    # The summit slab carries the huaca in both LODs and sets the base `tambotocoCity.ts` seats it on.
-    kit.box(0.0, 0.0, top, 3.4, 2.6, 0.16, 'cutstone')
-    if lod == 0:
-        for sx, sz in ((-2.4, -1.8), (2.4, -1.8), (-2.4, 1.8), (2.4, 1.8)):
-            kit.box(sx, sz, top, 0.7, 0.7, 0.72, 'stone')
-            kit.box(sx, sz, top + 0.72, 0.8, 0.8, 0.1, 'cutstone')
     return kit
 
 
@@ -452,7 +430,6 @@ ASSETS = {
     'house_earth': house_earth,
     'qollqa': qollqa,
     'ramada': ramada,
-    'shrine': shrine,
     'hut_works': hut_works,
     'kancha_wall': kancha_wall,
     'hut_straight': hut_straight,

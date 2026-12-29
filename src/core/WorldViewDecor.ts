@@ -1061,8 +1061,8 @@ export class WorldViewDecor {
       }
     }
     if (def.style === 'ayllu') {
-      // The legend has its own places: the cave mouth, the Huanacaure shrine platform, the valley hamlets
-      // and Inticancha. The hamlets, qollqas, ramadas and shrine platform are Killke kit pieces; the
+      // The legend has its own places: the cave mouth, Huanacaure's summit, the valley hamlets
+      // and Inticancha. The hamlets, qollqas, ramadas and House of the Sun are Killke kit pieces; the
       // ground site keeps the cave/huaca heroes, the paving, the fields and the people.
       spawnKitCity('tambotoco_city', KILLKE_KIT, TAMBOTOCO_KIT_LAYOUT, def.phases ?? TAMBOTOCO_PHASE_PLAN, (city) => {
         this.game.tambotocoCity = city;
@@ -2026,7 +2026,13 @@ export class WorldViewDecor {
   }
 
   spawnCulturalLandscape(): void {
-    this.game.landscape = new CulturalLandscape(this.game.terrain, this.game.mapProfile, this.game.settings.mapSeed);
+    const clear = this.game.siteDef?.landscapeClear ?? [];
+    this.game.landscape = new CulturalLandscape(
+      this.game.terrain,
+      this.game.mapProfile,
+      this.game.settings.mapSeed,
+      (x, z) => clear.some((c) => Math.hypot(x - c.x, z - c.z) < c.r),
+    );
     applyFowToObject(this.game.landscape.group, this.game.fowUniforms);
     this.game.scene.add(this.game.landscape.group);
   }

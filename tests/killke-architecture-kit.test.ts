@@ -5,7 +5,6 @@ import { ARCH_SURFACES } from '../src/rendering/architectureKit';
 import { layoutBlockers } from '../src/model/defs/architectureKit';
 import {
   KILLKE_KIT_FOOTPRINTS,
-  KILLKE_SHRINE_TOP,
   TAMBOTOCO_KIT_LAYOUT,
   hutApex,
   hutPieceId,
@@ -92,7 +91,7 @@ function glbJson(file: string): Record<string, any> {
 }
 
 describe('killke architecture kit', () => {
-  it('ships the twelve pieces within the §4.2 triangle and material budgets', () => {
+  it('ships the eleven pieces within the §4.2 triangle and material budgets', () => {
     expect(names).toEqual([
       'house',
       'house_earth',
@@ -103,7 +102,6 @@ describe('killke architecture kit', () => {
       'kancha_wall',
       'qollqa',
       'ramada',
-      'shrine',
       'store_round',
       'sun_house',
     ]);
@@ -149,8 +147,8 @@ describe('killke architecture kit', () => {
     }
   });
 
-  it('maps every authored hut to a kit piece and keeps the shrine on its anchor', () => {
-    expect(TAMBOTOCO_KIT_LAYOUT).toHaveLength(HUTS.length + RAISED.length + 2);
+  it('maps every authored hut to a kit piece and builds nothing on the summit of Huanacaure', () => {
+    expect(TAMBOTOCO_KIT_LAYOUT).toHaveLength(HUTS.length + RAISED.length + 1);
     for (const hut of HUTS) {
       const placement = hutPlacement(hut);
       expect(placement.asset, `${hut.x},${hut.z}`).toBe(hutPieceId(hut));
@@ -162,11 +160,9 @@ describe('killke architecture kit', () => {
       expect(blocker.d, `${hut.x},${hut.z} depth`).toBeGreaterThan(hut.d);
       expect(blocker.d, `${hut.x},${hut.z} depth`).toBeLessThan(hut.d + 2.5);
     }
-    // The shrine and the House of the Sun are the two pieces that are not huts.
-    const shrine = TAMBOTOCO_KIT_LAYOUT[0]!;
-    expect(shrine.asset).toBe('shrine');
-    expect(shrine.x).toBe(TAMBOTOCO_SHRINE.x);
-    expect(shrine.z).toBe(TAMBOTOCO_SHRINE.z);
+    // The House of the Sun is the one piece that is not a hut; no source has a building round the huaca.
+    for (const piece of TAMBOTOCO_KIT_LAYOUT)
+      expect(Math.hypot(piece.x - TAMBOTOCO_SHRINE.x, piece.z - TAMBOTOCO_SHRINE.z), piece.asset).toBeGreaterThan(12);
   });
 
   it("raises the tambo from a works piece in each hut's frame", () => {
@@ -192,22 +188,19 @@ describe('killke architecture kit', () => {
       const apex = manifests.get(placement.asset)!.lods.LOD0.bounds.max[2];
       expect(hutApex(hut), `${hut.x},${hut.z}`).toBeCloseTo(apex * placement.scale[1], 5);
     }
-    // The huaca sits on the shrine's summit slab, which both LODs carry; LOD0 adds the corner stones.
-    const shrine = manifests.get('shrine')!.lods;
-    expect(KILLKE_SHRINE_TOP).toBeCloseTo(shrine.LOD1.bounds.max[2], 5);
-    expect(shrine.LOD0.bounds.max[2]).toBeGreaterThan(KILLKE_SHRINE_TOP);
   });
 
   it('gives every hut a solid blocker and leaves the plaza and the yards open', () => {
     const blockers = tambotocoBlockers();
     expect(blockers).toEqual(AUTHORED_SITES.tambotoco_site.blockers);
     expect(AUTHORED_SITES.tambotoco_site.simulationCollision).toBe(true);
-    // The hill keeps its own three boxes; every other solid piece comes from the layout.
-    expect(blockers).toHaveLength(layoutBlockers(TAMBOTOCO_KIT_LAYOUT, KILLKE_KIT_FOOTPRINTS).length + 3);
+    // The hill keeps its own three boxes and the huaca one; every other solid piece comes from the layout.
+    expect(blockers).toHaveLength(layoutBlockers(TAMBOTOCO_KIT_LAYOUT, KILLKE_KIT_FOOTPRINTS).length + 4);
     for (const hut of HUTS) {
       expect(blockersCover(blockers, hut.x, hut.z), `hut at ${hut.x},${hut.z}`).toBe(true);
     }
-    expect(blockersCover(blockers, TAMBOTOCO_SHRINE.x, TAMBOTOCO_SHRINE.z), 'the shrine platform').toBe(true);
+    expect(blockersCover(blockers, TAMBOTOCO_SHRINE.x, TAMBOTOCO_SHRINE.z), 'the huaca').toBe(true);
+    expect(blockersCover(blockers, TAMBOTOCO_SHRINE.x, TAMBOTOCO_SHRINE.z + 2.6), 'before the huaca').toBe(false);
     expect(blockersCover(blockers, TAMBOTOCO_INTICANCHA.x, TAMBOTOCO_INTICANCHA.z), 'plaza centre').toBe(false);
     for (const cancha of TAMBOTOCO_CANCHAS) {
       expect(blockersCover(blockers, cancha.dx, cancha.dz), `cancha at ${cancha.dx},${cancha.dz}`).toBe(false);

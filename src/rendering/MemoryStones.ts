@@ -2,8 +2,14 @@ import * as THREE from 'three';
 import type { WorldLabel, WorldLabelLayer } from '../ui/WorldLabels';
 import { sealBoulder } from './aylluKit';
 
-/** What stands at the place: the marker slab, or the boulder that shuts a cave (no slab and no ring). */
-export type MemoryForm = 'slab' | 'boulder';
+/**
+ * What stands at the place: the marker slab, the boulder that shuts a cave (no slab and no ring), or nothing but the
+ * name, where the site itself draws the stone.
+ */
+export type MemoryForm = 'slab' | 'boulder' | 'name';
+
+/** How high each form carries its name. */
+const NAME_HEIGHT: Record<MemoryForm, number> = { slab: 2.6, boulder: 2.2, name: 5.4 };
 
 interface Stone {
   readonly group: THREE.Group;
@@ -57,14 +63,14 @@ export class MemoryStones {
     stone.name = `memory-stone:${id}`;
     stone.position.set(x, this.groundAt(x, z), z);
 
-    const ring = form === 'boulder' ? this.sealWith(stone) : this.markWith(stone);
+    const ring = form === 'slab' ? this.markWith(stone) : form === 'boulder' ? this.sealWith(stone) : null;
 
     // The name is HTML over the view (crisp at any render scale), anchored above the slab.
     const name = this.labels?.create(label, 'memory') ?? null;
     if (name) {
       name.el.dataset.memory = id;
       name.x = x;
-      name.y = stone.position.y + (form === 'boulder' ? 2.2 : 2.6);
+      name.y = stone.position.y + NAME_HEIGHT[form];
       name.z = z;
       name.visible = true;
     }

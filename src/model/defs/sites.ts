@@ -458,6 +458,8 @@ export interface AuthoredSiteDef {
   simulationCollision?: boolean;
   blockerPadding: number;
   buildKeepout: readonly SiteKeepoutRect[];
+  /** World-metre circles the scattered field walls of the map's profile stay out of. */
+  landscapeClear?: readonly { x: number; z: number; r: number }[];
   wallCollision: SiteWallCollision;
   terrain: SiteTerrainStyle;
   environs?: SiteEnvirons;
@@ -1903,11 +1905,13 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     // Inticancha's card takes the Act IV deliveries; it is clickable once the plaza is traced.
     heritageSince: { tambotoco_inticancha: 'inticancha' },
     heritageProxies: [
-      { id: 'tambotoco_huanacaure', x: TAMBOTOCO_SHRINE.x, z: TAMBOTOCO_SHRINE.z, w: 12, d: 10, h: 5 },
+      { id: 'tambotoco_huanacaure', x: TAMBOTOCO_SHRINE.x, z: TAMBOTOCO_SHRINE.z - 0.5, w: 8, d: 6, h: 4.5 },
       { id: 'tambotoco_inticancha', x: TAMBOTOCO_INTICANCHA.x, z: TAMBOTOCO_INTICANCHA.z, w: 12, d: 12, h: 1.5 },
     ],
     // One source: the cave footprint plus every solid Killke piece, derived from the same layout that draws them.
     blockers: tambotocoBlockers(),
+    // Huanacaure's summit: nothing is built there.
+    landscapeClear: [{ ...TAMBOTOCO_SHRINE, r: 20 }],
     simulationCollision: true,
     blockerPadding: 0.5,
     buildKeepout: [

@@ -816,8 +816,8 @@ export type TriggerEffect =
    */
   | { type: 'ritual'; pos: MissionPoint; sound?: 'pututu' }
   /** A named character leaves the board and becomes a huaca at `pos`. */
-  /** `form: 'boulder'` shuts a cave mouth with a rock instead of raising the marker slab. */
-  | { type: 'memory'; tag: string; pos: MissionPoint; label: string; form?: 'slab' | 'boulder' }
+  /** `form: 'boulder'` shuts a cave mouth with a rock instead of raising the marker slab; `'name'` only names the site's own stone. */
+  | { type: 'memory'; tag: string; pos: MissionPoint; label: string; form?: 'slab' | 'boulder' | 'name' }
   /** A named environmental event (drought, flood, ...). */
   | { type: 'environment'; event: string }
   /** A blow or a relief for the living city: families who leave, bonds that cool, spirits that rise (`City.suffer`). */

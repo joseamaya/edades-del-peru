@@ -670,7 +670,7 @@ rock outcrops and puna density if the budget allows.
 - **Modified asset:** none.
 - **Generation system:** none.
 
-**Audit of Huanacaure and Inticancha.** Huanacaure is implemented as a three-tier shrine platform with a
+**Audit of Huanacaure and Inticancha.** (Superseded: no source has a platform there, so the summit is now a bare rock.) Huanacaure was implemented as a three-tier shrine platform with a
 route and a discovery; Inticancha is a paved plaza, altar and four cancha plots, raised in phases, ringed by
 Killke kit houses. These are the strongest foundation beats in the catalogue and match the dossier’s
 four-cancha account. Keep them. The only gap is the surrounding highland (distant peaks, rock outcrops,

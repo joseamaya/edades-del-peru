@@ -34,9 +34,6 @@ export const TAMBOTOCO_PHASE_PLAN: SitePhasePlan = {
   initial: 'cave',
 };
 
-/** The summit slab of the shrine piece; the huaca rests on it. */
-export const KILLKE_SHRINE_TOP = 2.41;
-
 const HOUSE_WALL = 2.55;
 const QOLLQA_WALL = 2.35;
 const RAMADA_POST = 2.45;
@@ -101,7 +98,6 @@ export const KILLKE_KIT_FOOTPRINTS: Partial<Record<string, ArchFootprint>> = {
     PieceId,
     ArchFootprint
   >),
-  shrine: { minX: -4.7, maxX: 4.7, minZ: -5.45, maxZ: 4.0 },
   // The half-raised walls have no eaves: the footing's top is the solid outline.
   hut_works: { minX: -3.45, maxX: 3.45, minZ: -2.45, maxZ: 2.45 },
 };
@@ -165,15 +161,6 @@ export function hutApex(hut: AylluHut): number {
   return model.apex * (hut.wall / model.wall);
 }
 
-/** Huanacaure's stepped platform; the huaca stands on its summit slab. */
-const SHRINE_PLACEMENT: ArchPlacement = {
-  asset: 'shrine',
-  x: TAMBOTOCO_SHRINE.x,
-  z: TAMBOTOCO_SHRINE.z,
-  rotY: 0,
-  scale: [1, 1, 1],
-};
-
 /** The House of the Sun: it stands from the moment Inticancha is traced, before any of the quarters. */
 const SUN_HOUSE_PLACEMENT: ArchPlacement = {
   asset: 'sun_house',
@@ -201,12 +188,11 @@ function canchaBuild(hut: AylluHut): string {
 }
 
 /**
- * All kit pieces of the site: the shrine, the two shrine huts, the three hamlets, the tambo at Tambo Quiro
+ * All kit pieces of the site: the two huts of Huanacaure's keepers, the three hamlets, the tambo at Tambo Quiro
  * (its works from the start, its huts from `tambo`), the House of the Sun and Inticancha's four quarters, each
  * house standing once its own quarter is raised.
  */
 export const TAMBOTOCO_KIT_LAYOUT: readonly ArchPlacement[] = [
-  SHRINE_PLACEMENT,
   SUN_HOUSE_PLACEMENT,
   ...TAMBOTOCO_SHRINE_HUTS.map((hut) => hutPlacement(hut)),
   ...TAMBOTOCO_VILLAGES.flatMap((village) => village.huts.map((hut) => hutPlacement(hut))),
@@ -216,8 +202,8 @@ export const TAMBOTOCO_KIT_LAYOUT: readonly ArchPlacement[] = [
 ];
 
 /**
- * The hill of the three windows is ground, not a kit piece: three boxes along its turned length. Every other
- * solid piece comes from the kit layout. The shrine's heritage proxy stays a separate heritage/camera contract.
+ * The hill of the three windows and Huanacaure's rock are ground, not kit pieces: three boxes along the hill's turned
+ * length and one round the huaca and its ledges, open to the south. Every other solid piece comes from the kit layout.
  */
 export function tambotocoBlockers(): SiteBlocker[] {
   const hill = [-6, 0, 6].map((along) => ({
@@ -226,5 +212,6 @@ export function tambotocoBlockers(): SiteBlocker[] {
     w: 8,
     d: 8,
   }));
-  return [...hill, ...layoutBlockers(TAMBOTOCO_KIT_LAYOUT, KILLKE_KIT_FOOTPRINTS)];
+  const huaca = { x: TAMBOTOCO_SHRINE.x, z: TAMBOTOCO_SHRINE.z - 0.9, w: 7, d: 4.6 };
+  return [...hill, huaca, ...layoutBlockers(TAMBOTOCO_KIT_LAYOUT, KILLKE_KIT_FOOTPRINTS)];
 }
