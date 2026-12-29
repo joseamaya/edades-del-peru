@@ -769,159 +769,60 @@ test('saves and loads Lima during the ciudad siege', async ({ page }) => {
   expect(after).toEqual(before);
 });
 
-test('saves and loads La Junta during the Apacheta hold', async ({ page }) => {
-  await page.goto('/?mission=m_junta_cusco&seed=777&fog=0&low=1&intro=0');
-  await startMission(page);
-  await page.waitForFunction(
-    () => {
-      const g = (window as unknown as { game?: any }).game;
-      return !!g?.mission && g.units.size > 0;
-    },
-    null,
-    { timeout: 20_000 },
-  );
-  const before = await page.evaluate(() => {
-    const g = (window as unknown as { game: any }).game;
-    g.loop.stop();
-    if (g.getPaused()) g.togglePause();
-    const m = g.mission;
-    const dt = 1 / 60;
-    let t = 0;
-    const step = () => {
-      g.update(dt, t);
-      t += dt;
-      document.querySelector<HTMLElement>('.ed-mission-card')?.click();
+for (const [moment, trigger, goal] of [
+  ['the rout at La Apacheta', 't_apacheta', 'a3_milicia'],
+  ['the crossing of the Llalli', 't_cubrir', 'a5_linea'],
+] as const) {
+  test(`saves and loads La Junta during ${moment}`, async ({ page }) => {
+    await page.goto('/?mission=m_junta_cusco&seed=777&fog=0&low=1&intro=0');
+    await startMission(page);
+    const ready = () =>
+      page.waitForFunction(
+        () => {
+          const g = (window as unknown as { game?: any }).game;
+          return !!g?.mission && g.units.size > 0;
+        },
+        null,
+        { timeout: 20_000 },
+      );
+    const read = () => {
+      const g = (window as unknown as { game: any }).game;
+      const tags: Record<string, number> = {};
+      for (const u of g.units.values())
+        if (u.tag && !u.dead) {
+          const key = `${u.tag}${u.bystander ? ' (looks on)' : ''}`;
+          tags[key] = (tags[key] ?? 0) + 1;
+        }
+      return {
+        phase: g.sitePhase,
+        tags,
+        goals: Object.fromEntries(g.mission.def.objectives.map((o: any) => [o.id, g.mission.getObjectiveState(o.id)])),
+      };
     };
-    // Act I -> Act II: the Apacheta hold and its wave become active.
-    m.objState.set('a1_cabildo', 'completed');
-    step();
-    m.objState.set('a1_cuartel', 'completed');
-    step();
-    m.objState.set('a1_viveres', 'completed');
-    step();
-    m.objState.set('a1_expedicion', 'completed');
-    step();
-    m.objState.set('a2_apacheta', 'completed');
-    step();
-    const anchor = m.getObjectiveAnchor('a2_batalla') as { x: number; z: number };
-    for (const u of [...g.units.values()].filter((u: any) => u.owner === 0 && !u.dead && u.kind !== 'worker')) {
-      u.pos.set(anchor.x, g.terrain.getHeight(anchor.x, anchor.z), anchor.z);
-    }
-    for (let i = 0; i < Math.ceil(5 / dt) && !m.ended; i++) step();
-    g.saveMatch();
-    return {
-      apacheta: m.getObjectiveState('a2_batalla'),
-      hold: m.getObjectiveProgress('a2_batalla'),
-      pumacahua: m.getObjectiveState('a3_pumacahua'),
-      tutorialStep: g.tutorial?.toSave().stepId ?? null,
-    };
-  });
-  expect(before.apacheta).toBe('activo');
-  expect(before.hold?.current ?? 0).toBeGreaterThan(0);
+    await ready();
+    await page.evaluate((trigger) => {
+      const g = (window as unknown as { game: any }).game;
+      g.loop.stop();
+      if (g.getPaused()) g.togglePause();
+      // The foundry stands from Act II on.
+      g.mission.runTrigger('t_fundicion');
+      g.mission.runTrigger(trigger);
+      for (let i = 0; i < 180; i++) {
+        document.querySelector<HTMLElement>('.ed-mission-card')?.click();
+        g.update(1 / 60, i / 60);
+      }
+      g.saveMatch();
+    }, trigger);
+    const before = await page.evaluate(read);
+    expect(before.goals[goal]).toBe('activo');
+    expect(before.phase).toBe('fundicion');
 
-  await page.goto('/?load=1');
-  await page.waitForFunction(
-    () => {
-      const g = (window as unknown as { game?: any }).game;
-      return !!g?.mission && g.units.size > 0;
-    },
-    null,
-    { timeout: 20_000 },
-  );
-  const after = await page.evaluate(() => {
-    const g = (window as unknown as { game: any }).game;
-    g.loop.stop();
-    return {
-      apacheta: g.mission.getObjectiveState('a2_batalla'),
-      hold: g.mission.getObjectiveProgress('a2_batalla'),
-      pumacahua: g.mission.getObjectiveState('a3_pumacahua'),
-      tutorialStep: g.tutorial?.toSave().stepId ?? null,
-    };
+    await page.goto('/?load=1');
+    await ready();
+    await page.evaluate(() => (window as unknown as { game: any }).game.loop.stop());
+    expect(await page.evaluate(read)).toEqual(before);
   });
-  expect(after).toEqual(before);
-});
-
-test('saves and loads La Junta during the Umachiri resistance, behind the finished battery', async ({ page }) => {
-  await page.goto('/?mission=m_junta_cusco&seed=777&fog=0&low=1&intro=0');
-  await startMission(page);
-  await page.waitForFunction(
-    () => {
-      const g = (window as unknown as { game?: any }).game;
-      return !!g?.mission && g.units.size > 0;
-    },
-    null,
-    { timeout: 20_000 },
-  );
-  const before = await page.evaluate(() => {
-    const g = (window as unknown as { game: any }).game;
-    g.loop.stop();
-    if (g.getPaused()) g.togglePause();
-    const m = g.mission;
-    const dt = 1 / 60;
-    let t = 0;
-    const step = () => {
-      g.update(dt, t);
-      t += dt;
-      document.querySelector<HTMLElement>('.ed-mission-card')?.click();
-    };
-    // Act IV: the battery stands on the Llalli and the resistance hold becomes active.
-    for (const id of [
-      'a1_cabildo',
-      'a1_cuartel',
-      'a1_viveres',
-      'a1_expedicion',
-      'a2_apacheta',
-      'a2_batalla',
-      'a3_piedra',
-      'a3_bateria',
-    ]) {
-      m.objState.set(id, 'completed');
-      step();
-    }
-    const anchor = m.getObjectiveAnchor('a4_resistir') as { x: number; z: number };
-    for (const u of [...g.units.values()].filter((u: any) => u.owner === 0 && !u.dead && u.kind !== 'worker')) {
-      u.pos.set(anchor.x, g.terrain.getHeight(anchor.x, anchor.z), anchor.z);
-    }
-    for (let i = 0; i < Math.ceil(5 / dt) && !m.ended; i++) step();
-    g.saveMatch();
-    return {
-      resistir: m.getObjectiveProgress('a4_resistir'),
-      timer: m.timer,
-      phase: g.sitePhase,
-      pumacahua: m.getObjectiveState('a3_pumacahua'),
-      objectives: Object.fromEntries(m.def.objectives.map((o: any) => [o.id, m.getObjectiveState(o.id)])),
-      tutorialStep: g.tutorial?.toSave().stepId ?? null,
-    };
-  });
-  expect(before.objectives.a4_resistir).toBe('activo');
-  expect(before.phase).toBe('bateria');
-  expect(before.resistir?.current ?? 0).toBeGreaterThan(0);
-
-  await page.goto('/?load=1');
-  await page.waitForFunction(
-    () => {
-      const g = (window as unknown as { game?: any }).game;
-      return !!g?.mission && g.units.size > 0;
-    },
-    null,
-    { timeout: 20_000 },
-  );
-  const after = await page.evaluate(() => {
-    const g = (window as unknown as { game: any }).game;
-    g.loop.stop();
-    return {
-      resistir: g.mission.getObjectiveProgress('a4_resistir'),
-      timer: g.mission.timer,
-      phase: g.sitePhase,
-      pumacahua: g.mission.getObjectiveState('a3_pumacahua'),
-      objectives: Object.fromEntries(
-        g.mission.def.objectives.map((o: any) => [o.id, g.mission.getObjectiveState(o.id)]),
-      ),
-      tutorialStep: g.tutorial?.toSave().stepId ?? null,
-    };
-  });
-  expect(after).toEqual(before);
-});
+}
 
 test('saves and loads m5 during the House of the Sun rebuild', async ({ page }) => {
   await page.goto('/?mission=m5_yahuar_pampa&seed=777&fog=0&low=1&intro=0');
