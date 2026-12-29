@@ -128,18 +128,9 @@ const BUDGETS = {
   // ground (the 2026-11-16 pass measured 927,198/928); hardware high 1,134,038/931 (1,267,920/1,226 with
   // VSM), over §7's target. The 1.2M cap gives the groves ~6% headroom over both.
   m_lima_late: { sceneTriangles: 1_200_000, sceneDrawCalls: 1_250, kitTriangles: 140_000, kitDrawCalls: 25 },
-  // La Junta's opening army is large; a regression cap, still over §7's target. Remeasured 632,454 /
-  // 410-411 with 9,876 / 12 kit on 2026-11-26 (software); it was 629,854 / 438 before the mounted horse
-  // merged, and the 673,132 / 669 recorded when the highland pack landed. An occasional heavy highland-kit
-  // load adds ~18k triangles (kit 41.6k instead of 9.9k). 690k/470 leaves 6-9% / 13% headroom; the 35
-  // rigged units are 220 calls and their shadow pass 42, so the call margin needs a rig or Blender pass,
-  // not more scene merging. The colonial and republican camp dressing (crate/barrel, four materials per
-  // base) measures 11,408 / 15 at the frame; the 19-call cap leaves two.
-  // 2026-12-07 (`--gpu`, period battles rollout): the doubled garrison stands in this view; measured 583,523 / 553.
-  // ~5 draws per added rig (no instancing); re-recorded ~7 % over.
-  // 2026-12-07: the expedition ramada and the Llalli battery clear their ground of trees, which the scatter
-  // places elsewhere in view: kit 20,826 tris / 15 calls (--gpu).
-  m_junta_cusco: { sceneTriangles: 690_000, sceneDrawCalls: 590, kitTriangles: 21_500, kitDrawCalls: 19 },
+  // La Junta's opening on its 320 m valley, by night (2026-12-28, software): 418,674 / 291 with 33,022 / 17 kit,
+  // capped ~7 % over. The four-act version drew 700,460.
+  m_junta_cusco: { sceneTriangles: 450_000, sceneDrawCalls: 315, kitTriangles: 36_000, kitDrawCalls: 19 },
   // Moche valley opening on the 320 m map (the 256 m transect stretched ×1.25): the canal, the huacas, the
   // works' quarries and the starting column. 2026-12-10 software: 530,520 / 352 (kit 115,228 / 22); the
   // 550k / 125k cap leaves ~4 % / 8 % headroom. The late view measures 501,740 / 429 (kit 113,132 / 10) and
@@ -341,9 +332,9 @@ const BUDGETS = {
   m_vilcabamba_battle: { sceneTriangles: 520_000, sceneDrawCalls: 310, kitTriangles: 2_500, kitDrawCalls: 6 },
   // m7_tupac_amaru, Del Valle before the wall (2026-12-28): 484,977 / 296 with 40,764 / 9 kit.
   m7_tupac_amaru_battle: { sceneTriangles: 520_000, sceneDrawCalls: 320, kitTriangles: 44_000, kitDrawCalls: 11 },
-  // 2026-12-07: Umachiri is now fought behind the battery on the Llalli's west bank (t_acto4): 598,428 / 486,
-  // kit 16,146 / 10.
-  m_junta_cusco_battle: { sceneTriangles: 620_000, sceneDrawCalls: 570, kitTriangles: 16_500, kitDrawCalls: 11 },
+  // Umachiri, the king's infantry in the Llalli (`t_acto5`, `t_cubrir`; 2026-12-28, software): 455,042 / 366, kit
+  // 12,320 / 2.
+  m_junta_cusco_battle: { sceneTriangles: 490_000, sceneDrawCalls: 395, kitTriangles: 14_000, kitDrawCalls: 4 },
   // m_lima_1821: 838,770 / 692, 74 rigs. 2026-12-07: the battle row is Canterac against the siege line
   // (`t_acto4`), framed on the groves east of the battery: 861,606 / 639, kit 81,112 / 20.
   m_lima_1821_battle: { sceneTriangles: 900_000, sceneDrawCalls: 750, kitTriangles: 84_000, kitDrawCalls: 21 },
