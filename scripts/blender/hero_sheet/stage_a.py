@@ -7,6 +7,7 @@ import math
 import os
 import sys
 
+import bmesh
 import bpy
 import numpy as np
 from mathutils import Euler, Matrix, Vector
@@ -28,6 +29,7 @@ HEAD_CRANIUM_FROM, HEAD_CRANIUM_SCALE = _P['head_cranium_from'], _P['head_craniu
 # Arm map along |x| in the T pose: shoulder joint, elbow, wrist.
 X_POINTS = [tuple(p) for p in _P['x_points']]
 HAND_SCALE = _P['hand_scale']
+HEAD_SHIFT_Y = _P.get('head_shift_y', 0.0)  # the sheet's head sits further forward (negative) on the neck
 JAW_WIDEN = _P.get('jaw_widen', 1.0)
 ARM_Z_OLD, ARM_Y = _P['arm_z_old'], _P['arm_y']
 
@@ -79,7 +81,7 @@ def f_vertical(p):
 
 def f_head(p):
     c_old = Vector((0.0, 0.011, HEAD_PIVOT_OLD))
-    c_new = Vector((0.0, 0.011, HEAD_PIVOT_NEW))
+    c_new = Vector((0.0, 0.011 + HEAD_SHIFT_Y, HEAD_PIVOT_NEW))
     d = p - c_old
     if d.z > HEAD_CRANIUM_FROM:
         d.z = HEAD_CRANIUM_FROM + (d.z - HEAD_CRANIUM_FROM) * HEAD_CRANIUM_SCALE
@@ -256,6 +258,16 @@ def set_world_rotation(arm, pose_bone, rot):
     bpy.context.view_layer.update()
 
 
+def weld(obj):
+    """Join the vertices glTF splits along the UV seams, so the fit moves both sides of a seam together."""
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+    bm.to_mesh(obj.data)
+    bm.free()
+    obj.data.update()
+
+
 def posed_arrays(obj):
     dg = bpy.context.evaluated_depsgraph_get()
     ev = obj.evaluated_get(dg)
@@ -291,6 +303,8 @@ def main():
         if obj.type == 'MESH' and obj.name.startswith(tuple(BASE['drop_prefixes'])):
             bpy.data.objects.remove(obj, do_unlink=True)
     body, hair = bpy.data.objects[BASE['body']], bpy.data.objects[BASE['hair']]
+    if BASE.get('weld'):
+        weld(body)
     # Optional: a hand closed round the hero's prop (`stance.fist`: {"sides": ["r"], "knuckle_x", "radius"}).
     fist = CFG['stance'].get('fist')
     for side in fist['sides'] if fist else []:

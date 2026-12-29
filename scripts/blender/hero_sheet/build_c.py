@@ -8,6 +8,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from calib import cameras  # noqa: E402
 from config import CFG, WORK as D  # noqa: E402
+import closeup  # noqa: E402
 from extras import build_garment  # noqa: E402
 
 ARM_BONES = ('upperarm', 'lowerarm', 'hand', 'thumb', 'index', 'middle', 'ring', 'pinky')
@@ -54,16 +55,21 @@ def main():
         z_hi, z_lo = ((cam.by - row) / cam.s for row in hidden)
         under = core & (co[:, 2] < z_hi) & (co[:, 2] > z_lo)
         body_polys = [f for f in body_polys if not under[f].all()]
-    pieces = [
-        ('body', co, body_polys, W),
-        ('haircap', hco, hair_polys, b['hw']),
-    ]
+    pieces = [('body', co, body_polys, W)]
+    if not any(spec['type'] == 'mane' for spec in CFG.get('garments', [])):
+        pieces.append(('haircap', hco, hair_polys, b['hw']))
+    ctx = dict(co=co, normals=closeup.vertex_normals(co, b['tris']), w=W, bi=bi, nb=nb, core=core, head=head_sel)
     for spec in CFG.get('garments', []):
+        if spec['type'] in closeup.BUILDERS:
+            pieces.append(closeup.build(spec, ctx))
+            continue
         pieces.append(build_garment(spec, co, masks, bi, nb, core, co[head_sel], W))
 
-    allc, allp, allw, pid, off = [], [], [], [], 0
-    for k, (name, c, faces, w) in enumerate(pieces):
+    allc, allp, allw, pid, params, off = [], [], [], [], [], 0
+    for k, (name, c, faces, w, *grid) in enumerate(pieces):
         faces = [list(f) for f in faces]
+        # grid pieces carry (u, v) per face corner, for their own unwrap and the cloth's picture
+        params.append(grid[0].reshape(-1, 2) if grid else np.full((sum(map(len, faces)), 2), np.nan, np.float32))
         allc.append(c)
         allp += [[i + off for i in f] for f in faces]
         allw.append(w)
@@ -79,6 +85,8 @@ def main():
         piece=np.array(pid, np.int32),
         pcount=np.array([len(f) for f in allp], np.int32),
         ploops=np.array([i for f in allp for i in f], np.int32),
+        pparams=np.concatenate(params).astype(np.float32),
+        grids=np.array([p[5] if len(p) > 5 else (0, 0) for p in pieces], np.int32),
         piece_names=np.array([p[0] for p in pieces]),
     )
     np.savez_compressed(D + 'stage_c.npz', **out)

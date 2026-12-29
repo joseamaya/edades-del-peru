@@ -156,6 +156,19 @@ def metrics(obj):
     }
 
 
+def weld(obj):
+    """Join the source body's UV seams. `relax` moves each side of an open seam on its own and tears it: heroes
+    built on an unwelded base showed slits at the neck, the shoulders, the waist and the ankles."""
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    before = len(bm.verts)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+    print('SCULPT weld', before, '->', len(bm.verts))
+    bm.to_mesh(obj.data)
+    bm.free()
+    obj.data.update()
+
+
 def relax(obj, iterations=1, factor=0.25):
     """Light Laplacian smoothing so the strokes blend instead of stepping."""
     bm = bmesh.new()
@@ -179,6 +192,8 @@ def main():
             bpy.data.objects.remove(obj, do_unlink=True)
     body = next(o for o in bpy.data.objects if o.type == 'MESH' and o.name.startswith('Body'))
     groups_before = [group.name for group in body.vertex_groups]
+    if '--weld' in ARGS:
+        weld(body)
     before = metrics(body)
     sculpt_body(body, arm.data.bones)
     middle = metrics(body)

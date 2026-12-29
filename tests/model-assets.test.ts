@@ -279,7 +279,8 @@ describe('rigged model assets', () => {
         'human_base',
       );
       const file = fileURLToPath(new URL(`../src/assets/models/${asset}.glb`, import.meta.url));
-      expect(fs.statSync(file).size).toBeLessThan(800_000);
+      // Ayar Cachi is built for close-ups: the full body and a 2048 px atlas (heroes-from-sheet.md, section 8).
+      expect(fs.statSync(file).size).toBeLessThan(tag === 'ayar_cachi' ? 1_500_000 : 800_000);
       expect(modelAssetIdsForMatch(HistoricalPeriod.LATE_INTERMEDIATE, [CivId.INCA_KILLKE], 'm_tambotoco')).toContain(
         asset,
       );

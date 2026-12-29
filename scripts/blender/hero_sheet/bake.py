@@ -11,9 +11,11 @@ import sys
 import numpy as np
 from PIL import Image
 from scipy import ndimage as ndi
+from scipy.spatial import cKDTree
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from calib import cameras  # noqa: E402
+from cloth import unrolled, weave  # noqa: E402
 from views import SHEET_H, SHEET_W, VIEWS, rasterize  # noqa: E402
 
 from config import CFG, SHEET, WORK as D  # noqa: E402
@@ -72,6 +74,38 @@ def bilinear(img, x, y):
     return (a * (1 - fx) + b * fx) * (1 - fy) + (c * (1 - fx) + d * fx) * fy
 
 
+def material_masks(sheet, masks):
+    """Which sheet pixels are skin, hair or cloth, by colour (`bake.materials`), so no piece is painted with another's.
+
+    `skin` = {"sat": [lo, hi], "min": value}, `hair` = {"max": value, "red": max red-blue}; cloth is the rest of
+    the figure between the rows of `cloth_rows`, and skin is only told apart on those rows (sandals are not skin).
+    """
+    rule = CFG['bake'].get('materials')
+    if not rule:
+        return None
+    px = sheet * 255
+    top = px.max(2)
+    sat = 1 - px.min(2) / np.maximum(top, 1)
+    lo, hi = rule['skin']['sat']
+    skin = (sat > lo) & (sat < hi) & (top > rule['skin']['min'])
+    skin = ndi.binary_opening(ndi.median_filter(skin.astype(np.uint8), 7) > 0, iterations=2)
+    hair = (top < rule['hair']['max']) & (px[..., 0] - px[..., 2] < rule['hair']['red'])
+    rows = np.zeros(skin.shape, bool)
+    rows[rule['cloth_rows'][0] : rule['cloth_rows'][1]] = True
+    out = {}
+    for view, mask in masks.items():
+        inside = ndi.binary_erosion(mask, iterations=2)
+        cloth = ndi.binary_erosion(inside & rows & ~ndi.binary_dilation(skin, iterations=2) & ~hair, iterations=1)
+        out[view] = {
+            'cloth': cloth,
+            'skin': inside & (~rows | ndi.binary_erosion(skin, iterations=2)),
+            'hair': ndi.binary_erosion(mask, iterations=4) & hair,
+            'strands': hair,
+            'band': inside & ~skin & ~hair & (top < 150),
+        }
+    return out
+
+
 def push_pull(color, weight):
     """Fill zero-weight texels from weighted neighbours across a pyramid."""
     levels = [(color * weight[..., None], weight)]
@@ -117,6 +151,8 @@ def main():
     sheet = np.asarray(Image.open(SHEET).convert('RGB')).astype(np.float32) / 255
     masks = np.load(D + 'masks.npz')
     cams = cameras()
+    materials = material_masks(sheet, {k: masks[k] for k in ('front', 'side', 'back', 'close')})
+    paint = CFG['bake'].get('piece_material', {})  # piece name -> material; e.g. {"body": "skin", "mane": "hair"}
     acc = np.zeros((len(xs), 3))
     wsum = np.zeros(len(xs))
     best = {}
@@ -137,6 +173,19 @@ def main():
         inside = mask[mi[:, 1], mi[:, 0]]
         w = np.clip((facing - 0.08) / 0.92, 0, 1) ** 2.5 * VIEW_GAIN[name]
         w = w * visible * inside * part_gain.get(name, 1.0)
+        # hair that falls over the jaw and the neck in the sheet belongs to the mane, not to the skin under it
+        if materials and 'loose_hair' in CFG['bake']:
+            under_hair = (tex_piece == 0) & (np.abs(pos[:, 0]) > CFG['bake']['loose_hair']['x'])
+            under_hair &= pos[:, 2] < (cams['front'].by - CFG['bake']['loose_hair']['row']) / cams['front'].s
+            under_hair &= pos[:, 2] > (cams['front'].by - CFG['bake']['materials']['cloth_rows'][0] - 60) / cams['front'].s
+            under_hair |= (tex_piece == 0) & (head_w > 0.5) & (nrm[:, 1] > 0.3)
+            strands = ndi.binary_dilation(materials[view]['strands'], iterations=9)
+            w = np.where(under_hair & strands[mi[:, 1], mi[:, 0]], 0.0, w)
+        for piece_name, material in paint.items() if materials else []:
+            of_piece = tex_piece == piece_names.index(piece_name)
+            if piece_name == 'body':
+                of_piece &= head_w < 0.5  # the face keeps the whole picture: brows, lips, hairline
+            w = np.where(of_piece & ~materials[view][material][mi[:, 1], mi[:, 0]], 0.0, w)
         col = bilinear(sheet, txy[:, 0], txy[:, 1])
         acc += col * w[:, None]
         wsum += w
@@ -150,6 +199,14 @@ def main():
             in_crop = (close_xy[:, 0] > x0) & (close_xy[:, 0] < x1) & (close_xy[:, 1] > y0) & (close_xy[:, 1] < y1)
             wc = np.clip((facing - 0.2) / 0.8, 0, 1) ** 1.5 * np.clip((head_w - 0.4) / 0.4, 0, 1)
             wc = wc * visible * cmask * in_crop * CLOSE_GAIN
+            if materials and 'loose_hair' in CFG['bake']:
+                strands = ndi.binary_dilation(materials['close']['strands'], iterations=10)
+                wc = np.where(under_hair & strands[ci[:, 1], ci[:, 0]], 0.0, wc)
+            if materials:
+                for piece_name in paint:
+                    if piece_name != 'body':
+                        ok = materials['close'][paint[piece_name]][ci[:, 1], ci[:, 0]]
+                        wc = np.where((tex_piece == piece_names.index(piece_name)) & ~ok, 0.0, wc)
             acc += bilinear(sheet, close_xy[:, 0], close_xy[:, 1]) * wc[:, None]
             wsum += wc
             print('close', 'weighted', int((wc > 0).sum()))
@@ -169,10 +226,49 @@ def main():
         texel_color[on_hand] = skin
         seen = seen | on_hand
         print('hand skin', np.round(skin, 3), int(on_hand.sum()))
+    for name, spec in CFG['bake'].get('cloth', {}).items():
+        k = piece_names.index(name)
+        rows_n, cols_n = data['grids'][k]
+        grid = co[np.flatnonzero(piece == k)].reshape(rows_n, cols_n, 3)
+        band = spec.get('side_rows')  # sheet rows near the hem where the side view shows the cloth clean
+        if band:
+            down = cams['front'].by - grid[:-1, 0, 2] * cams['front'].s
+            band = [float(np.interp(r, down, np.arange(rows_n - 1))) / (rows_n - 1) for r in band]
+        picture = unrolled(np.concatenate([grid, grid[:, :1]], 1), sheet, {v: m['cloth'] for v, m in materials.items()},
+                           bilinear, period=spec.get('period', 0), side_band=band)
+        Image.fromarray((np.clip(picture, 0, 1) * 255).astype(np.uint8)).save(D + f'debug/cloth_{name}.png')
+        sel = tex_piece == k
+        uv = (uvd['param'][t[sel]] * bary[sel][:, :, None]).sum(1)
+        texel_color[sel] = bilinear(picture, uv[:, 0] * picture.shape[1], uv[:, 1] * picture.shape[0])
+        if 'weave' in spec:
+            tile = weave(sheet, spec['weave']['crop'], spec['weave']['strength'])
+            size = np.array([np.linalg.norm(np.diff(np.concatenate([grid, grid[:, :1]], 1)[rows_n // 2], axis=0), axis=1).sum(),
+                             np.linalg.norm(np.diff(grid[:, 0], axis=0), axis=1).sum()])
+            px = (uv * size * spec['weave']['px_per_m']).astype(int)
+            texel_color[sel] *= tile[px[:, 1] % tile.shape[0], px[:, 0] % tile.shape[1]][:, None]
+        seen = seen | sel
+    if CFG['bake'].get('fill') == 'space':
+        # what no view sees takes the colour of the nearest skin (or hair) on the figure, not of the nearest atlas
+        # island: under the arms the atlas left hard-edged patches
+        for k in np.unique(tex_piece):
+            of = tex_piece == k
+            have, need = np.flatnonzero(of & seen), np.flatnonzero(of & ~seen)
+            if not len(have) or not len(need):
+                continue
+            have = have[:: max(1, len(have) // 120000)]
+            dist, near = cKDTree(pos[have]).query(pos[need], k=24, workers=-1)
+            share = 1 / (dist + 0.004) ** 2
+            texel_color[need] = (texel_color[have][near] * share[..., None]).sum(1) / share.sum(1, keepdims=True)
+        seen = np.ones_like(seen)
     color[ys[seen], xs[seen]] = texel_color[seen].astype(np.float32)
     weight[ys[seen], xs[seen]] = 1.0
     print('coverage', round(seen.mean(), 3))
-    filled = push_pull(color, weight)
+    if CFG['bake'].get('fill') == 'space':
+        # the gutter repeats the island's edge; a blockier fill bled into it as lines
+        near = ndi.distance_transform_edt(weight == 0, return_distances=False, return_indices=True)
+        filled = color[near[0], near[1]]
+    else:
+        filled = push_pull(color, weight)
     out = np.clip(filled * 255, 0, 255).astype(np.uint8)
     Image.fromarray(out).save(D + 'tex_2048.png')
     cov = np.zeros((N, N, 3), np.uint8)

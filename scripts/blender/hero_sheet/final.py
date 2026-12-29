@@ -64,7 +64,7 @@ def main():
     nt = mat.node_tree
     bsdf = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED')
     tex = nt.nodes.new('ShaderNodeTexImage')
-    tex.image = bpy.data.images.load(D + 'tex_1024.png')
+    tex.image = bpy.data.images.load(D + f"tex_{CFG['bake'].get('ship_size', 1024)}.png")
     tex.image.name = CFG['id'] + '_color'
     nt.links.new(tex.outputs['Color'], bsdf.inputs['Base Color'])
     bsdf.inputs['Roughness'].default_value = 0.8

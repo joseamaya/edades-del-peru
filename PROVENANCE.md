@@ -1756,9 +1756,11 @@ models:ayar-cachi`, `models:ayar-uchu`, `models:ayar-auca`) over `art-src/heroes
     account (OpenAI's terms assign the output to the user) from the prompts in
     `docs/art/hero-sheet-prompts.md`. They are **not in the repo**. Each baked colour atlas (1024² JPEG inside
     the GLB) is derived from its sheet.
-  - `ayar_cachi_hero.glb`: SHA-256 `9802fb3abd19c506f1bf7c389535952c5595237cc1d1f3bf789f0b95b6f4613c`
-    (594,284 bytes); 1 skinned mesh (`GEO-AyarCachi_Body`, 7,787 triangles), 6 clips. Silhouette IoU: front
-    0.88, side 0.92, back 0.86 (his arms touch the tunic in the sheet, so the torso is fitted on few rows).
+  - `ayar_cachi_hero.glb`: SHA-256 `683fa8323b5986b387ad029844f830a8e81fb813d4aae3e99781e447e7076a3f`
+    (1,065,288 bytes); 1 skinned mesh (`GEO-AyarCachi_Body`, 26,664 triangles), 6 clips, 2048² JPEG. Rebuilt for
+    close-ups on 2026-12-29 over `art-src/heroes/hero_base_m_hi.glb` (the same CC0 body at full detail, welded;
+    `yarn models:hero-base-m-hi`) with a one-piece uncu, a mane and a woven band (`closeup.py`), from the same
+    sheet. Silhouette IoU: front 0.93, side 0.95, back 0.90.
   - `ayar_uchu_hero.glb`: SHA-256 `451335697d6871c9983ccc25b590e577f03e50d4307f61c275f673cffed0bc24`
     (609,672 bytes); 1 skinned mesh (`GEO-AyarUchu_Body`, 7,555 triangles), 6 clips. Silhouette IoU: front
     0.91, side 0.91, back 0.87.
