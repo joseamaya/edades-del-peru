@@ -1419,11 +1419,21 @@ export class Mission {
         }
         return false;
       }
+      case 'army_below':
+        return this.playerFighters() < c.count;
       case 'stock_below':
         return (this.game.players[0]?.resources[c.resource] ?? 0) < c.amount;
       default:
         return false;
     }
+  }
+
+  /** The player's living fighters, the named ones included. */
+  private playerFighters(): number {
+    let count = 0;
+    for (const u of this.game.units.values())
+      if (u.owner === 0 && !u.dead && !u.bystander && SIEGE_FIGHTERS.includes(unitClassFor(u.kind))) count++;
+    return count;
   }
 
   private applyEffect(fx: TriggerEffect): void {
@@ -1608,9 +1618,7 @@ export class Mission {
         break;
       }
       case 'ration': {
-        const mouths = [...this.game.units.values()].filter(
-          (u) => u.owner === 0 && !u.dead && !u.bystander && SIEGE_FIGHTERS.includes(unitClassFor(u.kind)),
-        ).length;
+        const mouths = this.playerFighters();
         const store = this.game.players[0].resources;
         store.food = Math.max(0, store.food - Math.ceil(mouths * fx.perHead));
         break;
