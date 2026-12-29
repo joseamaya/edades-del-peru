@@ -260,6 +260,10 @@ the engine. Do not rebuild the whole site as one GLB.
   gesture from key poses on the shared skeleton, once, so it weighs nothing in the download: a tool is held by both
   hands, feet and knees stay on the ground, and a loop ends as it began. `craftProps.ts` holds the things of the four
   seated crafts, one mesh each. They go to people already at a workshop, never to added figures.
+- **Deposits (same missions):** `deposits` in a mission's map says what its stone and mineral nodes are, and
+  `groundDeposits.ts` draws them as ground: a dug clay bank, an outcrop of weathered ore. No framed adit and no bright
+  crystals. A mission whose silver slot is prestige goods has no mines (`noMines`); they are left out after the scatter
+  so trees and stone keep their places. A covered stone drain is roofed with single slabs, never one flat strip.
 - **Shadows:** PCF; 2048 high, 1024 medium/low; radius ~2; the frustum follows the view. Limit shadow casters
   to the silhouette. The terrain **receives** directional shadows: the custom `ShaderMaterial` declares
   `lights: true` and samples `directionalShadowMap[0]` with the same PCF settings (B11, E1). The late
