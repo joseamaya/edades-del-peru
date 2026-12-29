@@ -399,6 +399,127 @@ export const ESPLANADES: Partial<Record<AuthoredSiteId, Esplanade>> = {
       },
     ],
   },
+  // The capital's plateau: ground worn round the D-shaped temple and between the precincts, stony where nobody walks.
+  wari_site: {
+    tracks: [
+      {
+        points: [
+          [166, 132],
+          [179, 133],
+          [193, 132],
+        ],
+        width: 6,
+        strength: 0.8,
+      },
+      {
+        points: [
+          [167, 130],
+          [165, 118],
+          [174, 113],
+        ],
+        width: 3.5,
+        strength: 0.65,
+      },
+      {
+        points: [
+          [192, 130],
+          [194, 119],
+          [186, 113],
+        ],
+        width: 3.5,
+        strength: 0.65,
+      },
+      {
+        points: [
+          [194, 134],
+          [197, 124],
+        ],
+        width: 4,
+        strength: 0.7,
+      },
+      {
+        points: [
+          [150, 107],
+          [158, 118],
+          [167, 131],
+        ],
+        width: 3.5,
+        strength: 0.7,
+      },
+      {
+        points: [
+          [148, 148],
+          [158, 144],
+          [167, 142],
+        ],
+        width: 3.5,
+        strength: 0.7,
+      },
+      {
+        points: [
+          [140, 82.5],
+          [220, 82.5],
+        ],
+        width: 4,
+        strength: 0.7,
+      },
+      {
+        points: [
+          [168, 59.5],
+          [190, 59.5],
+        ],
+        width: 4,
+        strength: 0.7,
+      },
+      {
+        points: [
+          [164, 70],
+          [164, 92],
+          [158, 104],
+        ],
+        width: 3.5,
+        strength: 0.65,
+      },
+    ],
+    stony: [
+      {
+        points: [
+          [128, 114],
+          [134, 140],
+        ],
+        width: 22,
+      },
+      {
+        points: [
+          [166, 98],
+          [194, 100],
+        ],
+        width: 14,
+      },
+      {
+        points: [
+          [206, 160],
+          [228, 176],
+        ],
+        width: 24,
+      },
+      {
+        points: [
+          [154, 170],
+          [180, 176],
+        ],
+        width: 22,
+      },
+      {
+        points: [
+          [234, 86],
+          [238, 116],
+        ],
+        width: 22,
+      },
+    ],
+    pale: [],
+  },
 };
 
 const flat = ({ points }: GroundReach) => points.map(([x, z]) => ({ x, z }));

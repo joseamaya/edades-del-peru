@@ -580,7 +580,7 @@ export const m4Wari: MissionDef = {
     fogDensity: 0.001,
     sunWarmth: 1.0,
     skyTint: '#c9d2d4',
-    naturalLight: { bounce: '#96866a', ground: { trodden: '#9a7c55', tilled: '#6f573a' } },
+    naturalLight: { bounce: '#96866a', ground: { trodden: '#9a7c55', tilled: '#6f573a', stony: '#8a7350' } },
   },
   timeOfDay: 'noon',
   startingEra: Era.TAHUANTINSUYO,
