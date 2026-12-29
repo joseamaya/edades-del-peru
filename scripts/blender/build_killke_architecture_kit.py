@@ -1,6 +1,6 @@
 """Build the Killke/ayllu architecture kit: the domestic language of Tambotoco and Inticancha.
 
-One script, seven pieces and two LODs, following the Caral method (art-direction §4.2): modelled volumes,
+One script, twelve pieces and two LODs, following the Caral method (art-direction §4.2): modelled volumes,
 box-projected UVs, a per-vertex tint and shared PBR detail sets at runtime. Run with
 
     blender --background --python scripts/blender/build_killke_architecture_kit.py -- --only=house
@@ -57,6 +57,11 @@ CONFIDENCE = {
     'shrine': 'stylized',
     'hut_works': 'inferred',
     'kancha_wall': 'plausible',
+    'hut_straight': 'inferred',
+    'hut_apse': 'inferred',
+    'hut_oval': 'inferred',
+    'store_round': 'inferred',
+    'sun_house': 'inferred',
 }
 
 # The plinth reaches 4.2 m below the model datum; each piece is seated at the ground under its centre,
@@ -196,7 +201,7 @@ def ramada(mats, lod):
     kit.box(-w / 2 + 0.05, 0.0, 0.34, 0.28, d, 0.95, 'stone')
     kit.box(0.0, 0.0, 0.34 + post - 0.16, w + 0.1, 0.16, 0.16, 'wood')
     ak.gable_roof(kit, w, d, 0.34 + post, 0.85, 'thatch', overhang=0.34, end_overhang=0.2,
-                  thick=0.24, ridge_key='wood')
+                  thick=0.24, ridge_key='thatch')
     if lod == 0:
         kit.box(0.0, 0.0, 0.3, w * 0.7, 0.42, 0.14, 'earth')
     return kit
@@ -289,6 +294,159 @@ def kancha_wall(mats, lod):
     return kit
 
 
+def corner_plan(w, d, radii, steps):
+    """A rectangle whose four corners are rounded by their own radius, counter-clockwise from above, starting at the
+    front left corner (front -Y). A radius of half the depth turns a whole end into a curve."""
+    points = []
+    for (sx, sy, start), radius in zip(((-1, -1, math.pi), (1, -1, 1.5 * math.pi), (1, 1, 0.0), (-1, 1, 0.5 * math.pi)),
+                                       radii):
+        cx, cy = sx * (w / 2 - radius), sy * (d / 2 - radius)
+        for i in range(steps + 1):
+            a = start + 0.5 * math.pi * i / steps
+            point = (cx + radius * math.cos(a), cy + radius * math.sin(a))
+            if not points or math.dist(points[-1], point) > 0.02:
+                points.append(point)
+    # Long straight sides get middle points, so a wall or an eave can bend.
+    out = []
+    for i, a in enumerate(points):
+        b = points[(i + 1) % len(points)]
+        cuts = max(1, round(math.dist(a, b) / (0.9 if steps > 2 else 2.4)))
+        out += [(a[0] + (b[0] - a[0]) * k / cuts, a[1] + (b[1] - a[1]) * k / cuts) for k in range(cuts)]
+    return out
+
+
+def loft(kit, rings, key, cap=True):
+    """Skin a stack of rings with the same number of points, each a list of (x, y, z)."""
+    rows = [[kit.bm.verts.new(p) for p in ring] for ring in rings]
+    n = len(rows[0])
+    for lo, hi in zip(rows, rows[1:]):
+        for i in range(n):
+            j = (i + 1) % n
+            quad = kit.bm.faces.new((lo[i], lo[j], hi[j], hi[i]))
+            quad.material_index = kit.mat(key)
+            quad.smooth = False
+    if cap:
+        top = kit.bm.faces.new(rows[-1])
+        top.material_index = kit.mat(key)
+
+
+def grown(plan, out):
+    """The plan pushed `out` metres outwards, each point along the line from the middle of its own side."""
+    n = len(plan)
+    ring = []
+    for i, (x, y) in enumerate(plan):
+        (ax, ay), (bx, by) = plan[i - 1], plan[(i + 1) % n]
+        tx, ty = bx - ax, by - ay
+        length = math.hypot(tx, ty) or 1.0
+        ring.append((x + ty / length * out, y - tx / length * out))
+    return ring
+
+
+def thatch_roof(kit, plan, eave, rise, ridge, overhang, courses):
+    """A thatched roof over any rounded plan: courses of ichu from the eave to a short ridge along X, each hanging a
+    little over the one below, with an uneven edge."""
+    rng = kit.rng
+    edge = grown(plan, overhang)
+
+    def toward(t, drop=0.0, ragged=0.0):
+        ring = []
+        for x, y in edge:
+            rx = max(-ridge, min(ridge, x))
+            # Straw sags between the wall and the ridge.
+            z = eave + rise * (t - 0.09 * math.sin(math.pi * t)) - drop + rng.uniform(-ragged, ragged)
+            ring.append((x + (rx - x) * t, y * (1.0 - t), z))
+        return ring
+
+    top = 0.93
+    under = [(x, y, eave + 0.04) for x, y in grown(plan, -0.05)]
+    low = toward(0.0, 0.2, 0.05)
+    rings = [under, low]
+    for c in range(courses):
+        t0, t1 = top * c / courses, top * (c + 1) / courses
+        rings.append(toward(t0, -0.05, 0.04))
+        last = c == courses - 1
+        rings.append(toward(t1, 0.0 if last else 0.09, 0.02))
+    kit.shell(lambda: loft(kit, rings, 'thatch'))
+    # The ridge is the same straw, bundled and pressed down.
+    bundles = 4 if kit.lod == 0 else 1
+    z = eave + rise * 0.9
+    span = 2 * ridge + 0.5
+    for i in range(bundles):
+        x = -span / 2 + span * (i + 0.5) / bundles
+        kit.box(x, rng.uniform(-0.05, 0.05), z + rng.uniform(-0.03, 0.05), span / bundles + 0.05, 0.42, 0.24, 'thatch')
+
+
+def fieldstone_hut(mats, lod, *, seed, radii, wall=2.55, w=6.4, d=4.4, rise=2.0, ridge=1.5, mud=None, door=(1.05, 1.8),
+                   overhang=0.5):
+    """A small house of field stones laid in mud under thatch, front -Y. The plan follows the little that is known
+    (straight and curved corners at Salapunku); the heights, the roof and the door are the game's."""
+    kit = ak.Kit(mats, MATERIALS, lod, seed)
+    rng = kit.rng
+    plan = corner_plan(w, d, radii, 4 if lod == 0 else 2)
+    wobble = [rng.uniform(-0.05, 0.05) if lod == 0 else 0.0 for _ in plan]
+
+    def ring(out, z):
+        return [(x + k, y + k, z) for (x, y), k in zip(grown(plan, out), wobble)]
+
+    # Buried footing, then a battered wall. A mud render may cover the upper courses.
+    seam = mud if mud is not None else wall
+    kit.shell(lambda: loft(kit, [ring(0.32, PLINTH), ring(0.2, 0.3), ring(0.08, 0.42), ring(0.0, seam)], 'stone'))
+    if mud is not None:
+        kit.shell(lambda: loft(kit, [ring(0.03, seam - 0.05), ring(-0.03, wall)], 'earth'))
+    width, height = door
+    front = -d / 2
+    kit.box(0.0, front + 0.02, 0.2, width, 0.3, height, 'dark')
+    # Jambs of longer stones, a slab over them and a worn step.
+    for side in (-1, 1):
+        for k in range(3 if lod == 0 else 1):
+            part = height / (3 if lod == 0 else 1)
+            kit.box(side * (width / 2 + 0.16), front - 0.05, 0.2 + k * part, 0.34 - 0.06 * (k % 2), 0.36, part - 0.03,
+                    'stone')
+    kit.box(0.0, front - 0.06, 0.2 + height, width + 0.75, 0.4, 0.24, 'stone')
+    kit.box(0.05, front - 0.42, -0.2, width + 0.3, 0.6, 0.36, 'stone')
+    if lod == 0:
+        # Larger stones standing proud of the face, so the wall reads as laid by hand.
+        n = len(plan)
+        for k in range(12):
+            i = (k * 5 + seed) % n
+            x, y = grown(plan, 0.02)[i]
+            if y < front + 0.3 and abs(x) < width / 2 + 0.7:
+                continue
+            z = rng.uniform(0.35, seam - 0.45)
+            kit.box(x, y, z, rng.uniform(0.35, 0.6), rng.uniform(0.35, 0.6), rng.uniform(0.2, 0.34), 'stone')
+    thatch_roof(kit, plan, wall, rise, ridge, overhang, 4 if lod == 0 else 2)
+    return kit
+
+
+def hut_straight(mats, lod):
+    """Four corners barely rounded."""
+    return fieldstone_hut(mats, lod, seed=401, radii=(0.5, 0.35, 0.6, 0.45), ridge=1.9, rise=1.95)
+
+
+def hut_apse(mats, lod):
+    """One end straight, the other a curve; mud over the upper courses."""
+    return fieldstone_hut(mats, lod, seed=411, radii=(0.4, 2.0, 2.1, 0.5), ridge=1.4, rise=2.1, mud=1.35)
+
+
+def hut_oval(mats, lod):
+    """Both ends curved."""
+    return fieldstone_hut(mats, lod, seed=421, radii=(1.9, 2.1, 1.8, 2.05), ridge=0.9, rise=2.2, overhang=0.46)
+
+
+def store_round(mats, lod):
+    """A round store: the same wall in a ring, a small raised door and a steep cap of straw. Kept round for the
+    game's sake; no store of the period is securely known."""
+    return fieldstone_hut(mats, lod, seed=431, radii=(1.6,) * 4, w=3.2, d=3.2, wall=2.35, rise=1.75, ridge=0.12,
+                          door=(0.66, 0.95), overhang=0.42)
+
+
+def sun_house(mats, lod):
+    """The small stone house with a roof of straw that Cieza makes the beginning of Cusco. The huts' own masonry, a
+    little larger and higher; its size and plan are the game's."""
+    return fieldstone_hut(mats, lod, seed=441, radii=(0.45, 0.45, 0.4, 0.5), w=7.0, d=4.8, wall=2.9, rise=2.35,
+                          ridge=2.1, door=(1.2, 2.0), overhang=0.55)
+
+
 ASSETS = {
     'house': house,
     'house_earth': house_earth,
@@ -297,6 +455,11 @@ ASSETS = {
     'shrine': shrine,
     'hut_works': hut_works,
     'kancha_wall': kancha_wall,
+    'hut_straight': hut_straight,
+    'hut_apse': hut_apse,
+    'hut_oval': hut_oval,
+    'store_round': store_round,
+    'sun_house': sun_house,
 }
 
 

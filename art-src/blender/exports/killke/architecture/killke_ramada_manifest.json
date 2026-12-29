@@ -48,7 +48,7 @@
         ]
       },
       "file": "killke_ramada_lod0.glb",
-      "bytes": 24556
+      "bytes": 24588
     },
     "LOD1": {
       "triangles": 140,
@@ -77,7 +77,7 @@
         ]
       },
       "file": "killke_ramada_lod1.glb",
-      "bytes": 15904
+      "bytes": 15936
     }
   }
 }

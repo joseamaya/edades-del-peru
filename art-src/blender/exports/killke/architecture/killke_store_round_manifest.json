@@ -1,0 +1,81 @@
+{
+  "asset_id": "killke_store_round",
+  "source_scene": "scenes/killke_architecture_kit.blend",
+  "script": "scripts/blender/build_killke_architecture_kit.py",
+  "scale": 1.0,
+  "up": "Y",
+  "front": "+Z",
+  "pivot": "footprint centre at ground level",
+  "collision": "tambotocoBlockers in src/model/defs/tambotocoCity.ts",
+  "confidence": "inferred",
+  "sources": [
+    "docs/historia/arquitectura.md",
+    "docs/design/tambotoco-model-mission.md",
+    "docs/design/art-direction.md",
+    "docs/historia/campanas/tambotoco.md"
+  ],
+  "license": "project-owned procedural geometry (no third-party asset)",
+  "budget": {
+    "LOD0": 5000,
+    "LOD1": 1500
+  },
+  "reviewed": false,
+  "lods": {
+    "LOD0": {
+      "triangles": 668,
+      "draw_calls": 3,
+      "materials": [
+        "MAT-Arch_KillkeDark",
+        "MAT-Arch_KillkeStone",
+        "MAT-Arch_KillkeThatch"
+      ],
+      "bounds": {
+        "min": [
+          -2.012,
+          -2.32,
+          -4.2
+        ],
+        "max": [
+          2.02,
+          2.02,
+          4.209
+        ],
+        "size": [
+          4.032,
+          4.34,
+          8.409
+        ]
+      },
+      "file": "killke_store_round_lod0.glb",
+      "bytes": 60004
+    },
+    "LOD1": {
+      "triangles": 216,
+      "draw_calls": 3,
+      "materials": [
+        "MAT-Arch_KillkeDark",
+        "MAT-Arch_KillkeStone",
+        "MAT-Arch_KillkeThatch"
+      ],
+      "bounds": {
+        "min": [
+          -1.988,
+          -2.32,
+          -4.2
+        ],
+        "max": [
+          2.02,
+          2.02,
+          4.139
+        ],
+        "size": [
+          4.008,
+          4.34,
+          8.339
+        ]
+      },
+      "file": "killke_store_round_lod1.glb",
+      "bytes": 21844
+    }
+  }
+}
