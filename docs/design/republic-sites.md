@@ -62,7 +62,7 @@ was checked against:
 
 | Pad                                                          | Height    |
 | ------------------------------------------------------------ | --------- |
-| Arica port terrace                                           | 4.0 m     |
+| Arica (town / summit of the Morro)                           | 4.6 / 18 m |
 | Callao fort pad (the mission overrides the site heightfield) | 3.535 m   |
 | Tarapacá village                                             | 6.942 m   |
 | Tarapacá crest                                               | 9.0–9.5 m |
@@ -89,9 +89,8 @@ was checked against:
 
 ## Compositions
 
-- **Arica.** The 30 × 22 m packed terrace, the battery facing the Pacific, the warehouse behind it and the
-  pier running west. Only the battery and warehouse block; the apron and pier are walkable. The battery
-  card still points at the drawn piece.
+- **Arica.** The town under the Morro (mole, warehouses, San Marcos, two rows and loose houses), four gun batteries, the two
+  square forts and the trenches, in parapets of sandbags that fall by phase: [`arica-site.md`](./arica-site.md).
 - **Real Felipe.** A regular pentagon of five bastions (the real trace is an irregular pentagon with five
   bastions and the Rey and Reina towers, which the kit does not draw yet), curtains laid as short segments so
   the slanted sides block tightly, 4 m sally gates on the south and east-south-east sides (the scripted sortie

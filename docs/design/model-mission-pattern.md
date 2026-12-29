@@ -277,7 +277,7 @@ When the mission is about named people, put them on the board instead of only in
   in their place. Professional RTS leads are readable at a glance; a name over a generic soldier is not
   enough. Modern leads use `fieldCommander: true` (marker and a slight scale, no Andean hero attire); the
   Ayar keep `hero: true`.
-- Mission-scoped names belong in `MissionDef.unitNames` (Arica's «Defensor de Arica», Tarapacá's
+- Mission-scoped names belong in `MissionDef.unitNames` (Arica's «Artillero del Morro», Tarapacá's
   «Defensor de Tarapacá», Miraflores' «Reservista de Miraflores», the Breña's «Guerrillero de la Breña»)
   rather than in a global archetype name: the shared republican infantry is «Defensor republicano», and a
   mission that inherits another mission's place name is a naming bug.

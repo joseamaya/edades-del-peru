@@ -545,6 +545,9 @@ fights uphill/downhill, not across a lawn.
 
 #### 9. `m9_guerra_pacifico` — Arica
 
+> **Built (2026-12-29).** Own 320 m map with the Morro, Cerro Gordo, both forts and the beach batteries, all playable:
+> [`arica-site.md`](./arica-site.md). What follows is the earlier analysis.
+
 **A. Identity.** The port terrace of Arica, the Morro as a backdrop, the Pacific, the fort and the battery.
 **[DOC/ABS]** Arica and its port are documented; the Morro is a documented landmark but its in-game
 representation is an abstraction.
