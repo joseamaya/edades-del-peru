@@ -47,7 +47,8 @@ import {
   REAL_FELIPE_PHASE_PLAN,
   realFelipeWorksBlockers,
 } from './realFelipeWorks';
-import { ARICA_EAST_WORKS, ARICA_MORRO_WORKS, ARICA_PHASE_PLAN, aricaWorksBlockers } from './aricaWorks';
+import { ARICA_PLACES, ARICA_PLAZA_SIZE } from './aricaPlaza';
+import { ARICA_LAST_LINE, ARICA_MORRO_GUNS, ARICA_PHASE_PLAN, aricaWorksBlockers } from './aricaWorks';
 import { TARAPACA_HEIGHTFIELD } from './tarapacaHeightmap';
 import { TARAPACA_PLACES, TARAPACA_SIZE } from './tarapacaValley';
 import { BRENA_PHASE_PLAN, brenaWorksBlockers } from './brenaWorks';
@@ -151,13 +152,8 @@ import {
   INDEPENDENCE_HEIGHTMAP_SIZE,
   INDEPENDENCE_HEIGHTMAP_WORLD_SIZE,
 } from './independenceHeightmap';
-import {
-  ARICA_GROUND,
-  ARICA_GROUND_SIZE,
-  ARICA_HEIGHTMAP,
-  ARICA_HEIGHTMAP_SIZE,
-  ARICA_HEIGHTMAP_WORLD_SIZE,
-} from './aricaHeightmap';
+import { ARICA_HEIGHTFIELD } from './aricaHeightmap';
+import { CALLAO_HEIGHTFIELD } from './callaoHeightmap';
 import { aricaLength } from './aricaSite';
 import { cuscoIncaLength, cuscoIncaPoint } from './cuscoIncaSite';
 import { independenceLength } from './independenceSite';
@@ -182,8 +178,6 @@ import { colonialCityBlockers } from './colonialCity';
 import { citySkirtBlockers } from './cityFabric';
 import {
   aricaCityBlockers,
-  ARICA_BATTERY_ANCHOR,
-  ARICA_CITY_ANCHOR,
   REAL_FELIPE_CITY_ANCHOR,
   SANTA_ROSA_ANCHOR,
   TARAPACA_CITY_ANCHOR,
@@ -690,7 +684,6 @@ export function caralKeepout(r: SiteKeepoutRect): SiteKeepoutRect {
 }
 
 /** The battery point in the former 192 m frame, scaled into the 256 m map. */
-const ARICA_SITE_POINT = ARICA_CITY_ANCHOR;
 
 /**
  * The Cusco plaza point in the former 192 m frame, scaled into the 256 m map. The field is mirrored east-west
@@ -1340,59 +1333,44 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
   },
   arica_site: {
     id: 'arica_site',
-    label: 'Terraza portuaria y batería de Arica',
+    // Nothing grows on that coast, not even cactus.
+    environs: { suppressPropIds: ['cactus', 'shrub'] },
+    label: 'Arica, su Morro y sus fuertes',
     modelName: 'arica_site',
     hideModel: true,
     style: 'republic',
-    // The kit is modelled in game metres; the site point is the 256 m transect anchor.
     scale: aricaLength(0.8),
-    origin: ARICA_SITE_POINT,
-    anchor: ARICA_SITE_POINT,
-    // With the site-biased +10 the opening settles at 64, close to the other campaigns' 54-60 (it was 74:
-    // the garrison read as specks under the Morro).
-    cameraHeight: 54,
+    origin: ARICA_PLACES.pueblo,
+    anchor: ARICA_PLACES.pueblo,
+    cameraHeight: 56,
     framing: 'site-biased',
-    heightField: {
-      size: ARICA_HEIGHTMAP_SIZE,
-      worldSize: ARICA_HEIGHTMAP_WORLD_SIZE,
-      heights: ARICA_HEIGHTMAP,
-      ground: { size: ARICA_GROUND_SIZE, weights: ARICA_GROUND },
-    },
+    heightField: ARICA_HEIGHTFIELD,
     pathCellSize: 1,
     heritageProxies: [
-      {
-        id: 'arica_battery',
-        x: ARICA_BATTERY_ANCHOR.x,
-        z: ARICA_BATTERY_ANCHOR.z,
-        w: aricaLength(6),
-        d: aricaLength(10),
-        h: aricaLength(4.5),
-      },
-      { id: 'arica_fuertes', ...ARICA_EAST_WORKS, w: 16, d: 12, h: 2 },
-      { id: 'arica_morro', ...ARICA_MORRO_WORKS, w: 14, d: 12, h: 2 },
+      { id: 'arica_battery', ...ARICA_PLACES.sanJose, w: 9, d: 14, h: 3 },
+      { id: 'arica_fuertes', ...ARICA_PLACES.ciudadela, w: 16, d: 16, h: 2 },
+      { id: 'arica_morro', ...ARICA_MORRO_GUNS, w: 9, d: 14, h: 3 },
     ],
-    // The garrison's works by act: the eastern forts' parapets (Act I), the Morro's last line (Act III).
+    // The breaches, the powder of the Ciudadela and the batteries of the beach, as they fall.
     phases: ARICA_PHASE_PLAN,
-    heritageSince: { arica_morro: 'morro_obras' },
     blockers: [...aricaCityBlockers(), ...aricaWorksBlockers()],
     simulationCollision: true,
-    blockerPadding: aricaLength(0.5),
-    buildKeepout: [
-      { x: 0.702, z: 0.38, rx: 0.08, rz: 0.07 },
-      { x: ARICA_EAST_WORKS.x / 256, z: ARICA_EAST_WORKS.z / 256, rx: 0.07, rz: 0.08 },
-      { x: ARICA_MORRO_WORKS.x / 256, z: ARICA_MORRO_WORKS.z / 256, rx: 0.06, rz: 0.06 },
-    ],
-    wallCollision: {
-      meshPatterns: [],
-      maxStartYAboveBase: 1.2,
-    },
-    walkableCorridor: { width: aricaLength(8) },
+    blockerPadding: 0.5,
+    buildKeepout: [ARICA_PLACES.pueblo, ARICA_PLACES.ciudadela, ARICA_PLACES.este, ARICA_LAST_LINE].map((p) => ({
+      x: p.x / ARICA_PLAZA_SIZE,
+      z: p.z / ARICA_PLAZA_SIZE,
+      rx: 0.07,
+      rz: 0.07,
+    })),
+    wallCollision: { meshPatterns: [], maxStartYAboveBase: 1.2 },
+    walkableCorridor: { width: 8 },
     terrain: {
       ...DEFAULT_SITE_TERRAIN,
       flatNormals: true,
       suppressSnow: true,
-      // The Arica transect is bare gravel and sand under the Morro; no turf.
-      dryGround: { amount: 0.85, sand: 0.9, dirt: 0.5 },
+      palette: 'atacama',
+      grade: { saturation: 0.82, balance: [1.02, 1, 1.04] },
+      water: { deep: '#16343c', shallow: '#3b6765', sheen: 0.2, foam: 0.2, fog: 0.3, refraction: 0.2 },
     },
   },
   // Callao (1824–1826): the Arica battery GLB is kept as a registry fallback, and the Republican kit
@@ -1408,12 +1386,7 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     anchor: REAL_FELIPE_CITY_ANCHOR,
     cameraHeight: 64,
     framing: 'site-biased',
-    heightField: {
-      size: ARICA_HEIGHTMAP_SIZE,
-      worldSize: ARICA_HEIGHTMAP_WORLD_SIZE,
-      heights: ARICA_HEIGHTMAP,
-      ground: { size: ARICA_GROUND_SIZE, weights: ARICA_GROUND },
-    },
+    heightField: CALLAO_HEIGHTFIELD,
     pathCellSize: 1,
     // Salom's works by act: the Bellavista battery (Act II), then the covered way and the advanced battery (Act III).
     phases: REAL_FELIPE_PHASE_PLAN,

@@ -1,4 +1,5 @@
 import { QUIPAIPAN_CUSCO, QUIPAIPAN_FIELD } from '../src/model/defs/quipaipanCamp';
+import { ARICA_PLACES } from '../src/model/defs/aricaPlaza';
 import { describe, expect, it } from 'vitest';
 import { MISSIONS } from '../src/campaign/defs/campaign';
 import { tutorialForMission } from '../src/campaign/defs/tutorials';
@@ -284,21 +285,15 @@ describe('authored campaign sites', () => {
     expect(sacsay[3], 'Sacsayhuamán is painted rock').toBeGreaterThan(0.35);
   });
 
-  it('keeps the Arica mission on its authored port site and heightfield', () => {
+  it('keeps the Arica mission on its own plaza', () => {
     const site = getAuthoredSite('arica_site')!;
-    expect(site.scale).toBeCloseTo(1.0667, 3);
-    expect(site.anchor.x).toBeCloseTo(179.733, 3);
-    expect(site.anchor.z).toBeCloseTo(97.333, 3);
-    expect(site.heightField?.worldSize).toBe(256);
-    expect(site.heightField?.ground?.size).toBe(128);
+    expect(site.anchor).toEqual(ARICA_PLACES.pueblo);
+    expect(site.heightField?.worldSize).toBe(320);
     expect(site.heritageProxies.map((p) => p.id)).toEqual(['arica_battery', 'arica_fuertes', 'arica_morro']);
-    expect(site.heritageProxies[0]?.x).toBeCloseTo(site.anchor.x - 7, 3);
-    expect(site.heritageProxies[0]?.w).toBeCloseTo(8, 3);
-    expect(site.heritageProxies[0]?.d).toBeCloseTo(13.333, 3);
-    expect(site.heritageProxies[0]?.h).toBeCloseTo(6, 3);
+    expect(site.heritageProxies[0]).toMatchObject(ARICA_PLACES.sanJose);
+    expect(site.heritageProxies[1]).toMatchObject(ARICA_PLACES.ciudadela);
     expect(site.style).toBe('republic');
     expect(site.simulationCollision).toBe(true);
-    expect(site.walkableCorridor?.width).toBeCloseTo(10.667, 3);
     const mission = MISSIONS.find((m) => m.id === 'm9_guerra_pacifico')!;
     expect(mission.layout?.site?.id).toBe('arica_site');
   });

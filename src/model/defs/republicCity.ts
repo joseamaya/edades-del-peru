@@ -1,4 +1,5 @@
 import { layoutBlockers, type ArchFootprint, type ArchPlacement } from './architectureKit';
+import { ARICA_PLACES } from './aricaPlaza';
 import { aricaPoint } from './aricaSite';
 import { MIRAFLORES_PLACES, MIRAFLORES_VILLAGE } from './mirafloresValley';
 import { TARAPACA_PLACES, TARAPACA_VILLAGE } from './tarapacaValley';
@@ -6,7 +7,7 @@ import { SINGLE_PHASE, type SitePhasePlan } from './sitePhases';
 
 /**
  * The Republican sites, assembled from the shared Republican architecture kit
- * (`scripts/blender/build_republic_architecture_kit.py`): Arica's port terrace and battery, the Real
+ * (`scripts/blender/build_republic_architecture_kit.py`): Arica and its port, the Real
  * Felipe bastioned trace, and the Tarapacá village with its heights and the Pachica hamlet. Each
  * composition is a representative abstraction, not a survey; the mission docs record what is documented
  * and what is assumed.
@@ -16,18 +17,13 @@ import { SINGLE_PHASE, type SitePhasePlan } from './sitePhases';
  */
 export const REPUBLIC_PHASE_PLAN: SitePhasePlan = SINGLE_PHASE;
 
-/** The Arica terrace, Real Felipe and Tarapacá are static in their missions: one phase. */
+/** Tarapacá is static in its mission: one phase. The others are static in their missions: one phase. */
 const ONE: [number, number, number] = [1, 1, 1];
 const at = (anchor: { x: number; z: number }, dx: number, dz: number) => ({ x: anchor.x + dx, z: anchor.z + dz });
 
-/** The Arica site point on the 256 m map; Real Felipe reuses the coastal fort anchor. */
-export const ARICA_CITY_ANCHOR = aricaPoint({ x: 134.8, z: 73 });
-export const REAL_FELIPE_CITY_ANCHOR = ARICA_CITY_ANCHOR;
-/** The battery faces the Pacific from the seaward half of the terrace; the warehouse sits landward. */
-export const ARICA_BATTERY_ANCHOR = at(ARICA_CITY_ANCHOR, -7, 0);
-export const ARICA_WAREHOUSE_ANCHOR = at(ARICA_CITY_ANCHOR, 8, 7);
-/** The port town, on the beach flat west of the garrison's terrace (the shore is at x 38). */
-export const ARICA_TOWN_ANCHOR = { x: 60, z: 150 } as const;
+/** The coastal fort anchor of the Callao, on its 256 m map. */
+export const REAL_FELIPE_CITY_ANCHOR = aricaPoint({ x: 134.8, z: 73 });
+export const ARICA_CITY_ANCHOR = ARICA_PLACES.pueblo;
 export const TARAPACA_CITY_ANCHOR = TARAPACA_VILLAGE;
 
 /**
@@ -50,29 +46,29 @@ export const REPUBLIC_KIT_FOOTPRINTS: Partial<Record<string, ArchFootprint>> = {
 };
 
 /**
- * Arica: the battery terrace (apron, battery and its warehouse) on the high ground, and the port town on
- * the beach with its pier. The apron and pier stay walkable; the buildings block.
+ * Arica (1880), at the foot of the Morro on its own 320 m map (`aricaPlaza.ts`): the mole and the customs house, San
+ * Marcos, the station of the Tacna railway, Bolognesi's house and a few streets. A representative composition, not a
+ * survey; the works of the plaza are the mission's (`aricaWorks.ts`).
  */
+const ARICA_HOUSES: ReadonlyArray<readonly [number, number, number, number, number]> = [
+  [ARICA_PLACES.casa.x + 6, ARICA_PLACES.casa.z + 2, 9, 6, Math.PI / 2],
+  [114, 150, 7, 5, 0.1],
+  [58, 174, 7, 5, -0.1],
+  [96, 178, 6, 5, 0],
+  [118, 168, 6, 5, 0.2],
+];
+
 export const ARICA_CITY_LAYOUT: readonly ArchPlacement[] = [
-  { asset: 'apron', ...ARICA_CITY_ANCHOR, rotY: 0, scale: ONE, lift: 0.02 },
-  // The battery's front (+Z) turns west, toward the Pacific.
-  { asset: 'battery', ...ARICA_BATTERY_ANCHOR, rotY: -Math.PI / 2, scale: ONE, lift: 0.12 },
-  { asset: 'warehouse', ...ARICA_WAREHOUSE_ANCHOR, rotY: 0, scale: ONE },
-  // The port town on the beach flat between the shore (x 38) and the garrison's terrace: the battery
-  // terrace stands 140 m inland, so the pier belongs here, on the water. San Marcos (the 1876 iron church),
-  // the customs house by the landing and two rows of houses along the street that climbs to the terrace.
-  { asset: 'pier', ...at(ARICA_TOWN_ANCHOR, -22, 3), rotY: Math.PI / 2, scale: [0.78, 1, 0.78], lift: 0.1 },
-  { asset: 'warehouse', ...at(ARICA_TOWN_ANCHOR, -12, 16), rotY: Math.PI / 2, scale: ONE },
-  { asset: 'chapel', ...at(ARICA_TOWN_ANCHOR, -2, -18), rotY: 0, scale: ONE },
-  { asset: 'adobe_row', ...at(ARICA_TOWN_ANCHOR, 2, -5), rotY: 0, scale: ONE },
-  { asset: 'adobe_row', ...at(ARICA_TOWN_ANCHOR, 0, 10), rotY: Math.PI, scale: ONE },
-  ...[
-    [12, -18, 6, 5, 0.1],
-    [-13, -13, 6, 4, 1.5],
-    [10, 22, 6, 4.5, -0.15],
-  ].map(([dx, dz, w, d, rotY]): ArchPlacement => ({
+  { asset: 'pier', x: 37, z: 152, rotY: Math.PI / 2, scale: [0.78, 1, 0.78], lift: 0.1 },
+  { asset: 'warehouse', x: 54, z: 160, rotY: Math.PI / 2, scale: ONE },
+  { asset: 'chapel', x: 98, z: 145, rotY: 0, scale: ONE },
+  { asset: 'warehouse', x: 112, z: 134, rotY: 0, scale: [0.8, 1, 0.8] },
+  { asset: 'adobe_row', x: 77, z: 155, rotY: 0, scale: ONE },
+  { asset: 'adobe_row', x: 77, z: 170, rotY: Math.PI, scale: ONE },
+  ...ARICA_HOUSES.map(([x, z, w, d, rotY]): ArchPlacement => ({
     asset: 'adobe_house',
-    ...at(ARICA_TOWN_ANCHOR, dx, dz),
+    x,
+    z,
     rotY,
     scale: [w / 8, 1, d / 6],
   })),

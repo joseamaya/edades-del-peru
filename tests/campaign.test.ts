@@ -262,8 +262,8 @@ describe('campaign educational content', () => {
     const waveKinds = (mission: (typeof MISSIONS)[number]): UnitKind[] => effectKinds(mission, 'wave');
     const reinforceKinds = (mission: (typeof MISSIONS)[number]): UnitKind[] => effectKinds(mission, 'reinforce');
     expect(reinforceKinds(m8)).toContain(UnitKind.PATRIOTA_MONTONERA);
-    expect(m9.start.units?.some((u) => u.kind === UnitKind.REPUBLICA_DEFENSOR)).toBe(true);
-    expect(m9.allowedUnits?.includes(UnitKind.REPUBLICA_DEFENSOR)).toBe(true);
+    // The gunners of the Morro.
+    expect(waveKinds(m9)).toContain(UnitKind.REPUBLICA_DEFENSOR);
     expect(waveKinds(m7)).toContain(UnitKind.REALISTA_DRAGON);
     expect(waveKinds(m8)).toContain(UnitKind.REALISTA_DRAGON);
     expect(waveKinds(m9)).toContain(UnitKind.CHILE_INFANTE);
@@ -309,46 +309,23 @@ describe('campaign educational content', () => {
 
   it('m9 follows the documented fall of Arica', () => {
     const m9 = MISSIONS.find((m) => m.id === 'm9_guerra_pacifico')!;
-    expect(m9.start.buildings?.some((b) => b.kind === BuildingKind.FORTRESS)).toBe(true);
-    // The player base (the cuartel) is the auto-built settlement centre; a second `center` here would
-    // stack on top of it. Only the fort is authored.
-    expect(m9.start.buildings?.some((b) => b.kind === BuildingKind.CENTER)).toBe(false);
     expect(m9.periodNote).toBeDefined();
-    // Model mission: 320 m, a three-beat cinema intro and its own epilogue capture.
     expect(m9.modelMission).toBe(true);
-    expect(m9.map.size).toBe(256);
+    expect(m9.map.size).toBe(320);
     expect(m9.unitSpeedScale).toBe(0.75);
-    expect(m9.intro?.length).toBe(3);
     // A cinema intro: two in-engine stills of Arica and one campaign map beat.
+    expect(m9.intro?.length).toBe(3);
     expect(m9.intro?.filter((beat) => beat.image).every((beat) => beat.image!.startsWith('media/arica/'))).toBe(true);
     expect(m9.intro?.filter((beat) => beat.map).length).toBe(1);
     expect(m9.epilogueImage).toContain('media/arica/');
-    // The defence is played, but its outcome is not rewritten: the final line ends the mission and the
-    // epilogue tells the fall. No victory objective keeps Bolognesi alive for the whole mission and none
-    // asks to destroy the Chilean command.
-    expect(m9.objectives.some((o) => o.kind === 'destroy')).toBe(false);
-    const bolognesi = m9.objectives.find((o) => o.kind === 'protect' && o.entityTag === 'bolognesi')!;
-    expect(bolognesi.hidden).toBe(true);
-    expect(
-      m9.triggers.some((t) =>
-        t.effects.some((fx) => fx.type === 'objective' && fx.objectiveId === bolognesi.id && fx.state === 'complete'),
-      ),
-      'Bolognesi is credited at the act transition, not at the fall',
-    ).toBe(true);
-    // Acts: the summons beat, the sappers' work turn, the bombardment and the final line.
-    expect(m9.objectives.some((o) => o.id === 'a1_parlamento' && o.kind === 'wait')).toBe(true);
-    const minas = m9.objectives.find((o) => o.id === 'a1_minas')!;
-    expect(minas.kind).toBe('hold');
-    expect(minas.unitKind).toBe(UnitKind.WORKER);
-    expect(minas.consume?.resource, 'the sappers work a costed turn').toBe('food');
-    expect(m9.objectives.some((o) => o.id === 'a2_bombardeo' && o.kind === 'hold')).toBe(true);
-    expect(m9.objectives.some((o) => o.id === 'a4_asalto' && o.kind === 'hold')).toBe(true);
-    expect(m9.triggers.some((t) => t.effects.some((fx) => fx.type === 'act'))).toBe(true);
-    expect(m9.victory).toContain('historia');
+    // The defence is played, but its outcome is not rewritten: the last line ends the mission and the epilogue tells
+    // the fall. Nobody is asked to keep Bolognesi alive nor to destroy the Chilean command.
+    expect(m9.objectives.some((o) => o.kind === 'destroy' || o.kind === 'protect')).toBe(false);
+    expect(m9.fates?.bolognesi).toBe('wounded');
+    expect(m9.outcome).toBe('resistencia');
+    expect(m9.victory).toContain('Arica cae');
     expect(m9.victory).not.toMatch(/Arica resiste/i);
-    const edu = getEducational(m9.id)!;
-    expect(edu.epilogue).toContain('cayó');
-    expect(edu.context).toContain('Salvo');
+    expect(getEducational(m9.id)!.epilogue).toContain('cayó');
   });
 
   it('scales the opening economy: a scarcity mission forces expansion', () => {
@@ -441,10 +418,11 @@ describe('campaign educational content', () => {
   it('m9 is the Arica land defense, not a naval promise', () => {
     const m9 = MISSIONS.find((m) => m.id === 'm9_guerra_pacifico')!;
     expect(m9.title).toContain('Arica');
-    expect(m9.objectives.some((o) => o.entityTag === 'bolognesi')).toBe(true);
     expect(m9.start.units?.some((u) => u.tag === 'bolognesi')).toBe(true);
-    expect(m9.objectives.map((o) => o.title).join(' ')).not.toMatch(/monitor|Huáscar|escuadra/i);
-    expect(m9.defeat).toContain('Arica');
+    // Ships are fired on from the Morro, never steered.
+    expect(m9.start.units?.some((u) => u.kind.includes('ship'))).toBe(false);
+    expect(m9.objectives.map((o) => o.title).join(' ')).not.toMatch(/Huáscar|escuadra/i);
+    expect(m9.defeat).toContain('Morro');
   });
 
   it('m2 builds the ceremonial centre from a community, not from pilgrims', () => {
@@ -940,16 +918,9 @@ describe('campaign educational content', () => {
       }
     }
 
+    // A plaza cut off: nothing is trained, built or studied.
     const arica = mission('m9_guerra_pacifico');
-    expect(arica.allowedUnits).toEqual(expect.arrayContaining([UnitKind.RIFLEMAN, UnitKind.SNIPER]));
-    for (const kind of [BuildingKind.STABLE, BuildingKind.FACTORY, BuildingKind.INSTITUTE]) {
-      expect(arica.allowedBuildings, `m9 ${kind}`).not.toContain(kind);
-    }
-    expect(arica.allowedTechs, 'm9 rifle drill').toContain('rifle_drill');
-    expect(arica.allowedTechs, 'm9 bow').not.toContain('bow_and_bolas');
-    for (const tech of ['shock_cavalry', 'siege_engines', 'siege_mortars']) {
-      expect(arica.allowedTechs, `m9 ${tech}`).not.toContain(tech);
-    }
+    expect([arica.allowedUnits, arica.allowedBuildings, arica.allowedTechs]).toEqual([[], [], []]);
   });
 
   it('every objective and trigger entityTag is declared by a start, mark or wave tag', () => {

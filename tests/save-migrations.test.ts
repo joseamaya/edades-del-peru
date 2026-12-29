@@ -230,6 +230,13 @@ describe('save migrations', () => {
     const controlV63 = snapshot(63);
     controlV63.settings = { missionId: 'skirmish' } as never;
     expect(migrateSave(controlV63).status).toBe('migrated');
+    // La Defensa de Arica was rewritten in five acts on its own plaza.
+    const oldPlaza = snapshot(64);
+    oldPlaza.settings = { missionId: 'm9_guerra_pacifico' } as never;
+    expect(migrateSave(oldPlaza).status).toBe('too-old');
+    const plazaControl = snapshot(64);
+    plazaControl.settings = { missionId: 'skirmish' } as never;
+    expect(migrateSave(plazaControl).status).toBe('migrated');
     // La Independencia was rebuilt into four acts, with the review camp and the bivouac raised by work turns.
     const oldM8V23 = snapshot(23);
     oldM8V23.settings = { missionId: 'm8_independencia' } as never;

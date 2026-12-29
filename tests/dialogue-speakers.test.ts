@@ -86,6 +86,16 @@ describe('dialogue speakers', () => {
       'Juan Gastó',
       'Vicente Samaniego',
       'Manuel Tafur',
+      // La Defensa de Arica: its narrator, the council, and officers of both sides the sources name who have no portrait.
+      'Defensa de Arica',
+      'Consejo de jefes',
+      'José Joaquín Inclán',
+      'Juan Guillermo More',
+      'Juan Pablo Ayllón',
+      'Juan de la Cruz Salvo',
+      'Justo Arias y Aragüez',
+      'Roque Sáenz Peña',
+      'Teodoro Elmore',
       // La quebrada: its narrator, groups with no names, and officers the sources name who have no portrait.
       'Ejército del Sur',
       'Heridos',

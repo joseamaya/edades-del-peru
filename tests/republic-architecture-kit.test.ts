@@ -1,6 +1,7 @@
 import { mirafloresWorksBlockers } from '../src/model/defs/mirafloresWorks';
 import { describe, it, expect } from 'vitest';
 import { realFelipeWorksBlockers } from '../src/model/defs/realFelipeWorks';
+import { ARICA_PLACES } from '../src/model/defs/aricaPlaza';
 import { aricaWorksBlockers } from '../src/model/defs/aricaWorks';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -166,16 +167,15 @@ describe('runtime surfaces', () => {
 });
 
 describe('republican layouts', () => {
-  it('blocks the battery and warehouse but leaves the apron and pier walkable', () => {
-    // The terrace's battery and warehouse, and the port town: customs house, church, two rows, three houses.
+  it('blocks the houses of Arica but leaves the street, the church door and the pier walkable', () => {
     const arica = aricaCityBlockers();
-    expect(arica).toHaveLength(9);
-    // The street from the landing up to the terrace stays open, and so does the landing itself.
-    expect(blockersCover(arica, 60, 153), 'the port street').toBe(false);
-    expect(blockersCover(arica, 40, 153), 'the landing').toBe(false);
-    expect(blockersCover(arica, 58, 132), 'San Marcos').toBe(true);
+    expect(arica.length).toBe(ARICA_CITY_LAYOUT.length - 1);
+    const { casa, pueblo } = ARICA_PLACES;
+    expect(blockersCover(arica, casa.x, casa.z), "before Bolognesi's house").toBe(false);
+    expect(blockersCover(arica, pueblo.x + 6, 162), 'the street').toBe(false);
+    expect(blockersCover(arica, 98, 145), 'San Marcos').toBe(true);
     const walkable = ARICA_CITY_LAYOUT.filter((p) => !REPUBLIC_KIT_FOOTPRINTS[p.asset]).map((p) => p.asset);
-    expect(walkable).toEqual(['apron', 'pier']);
+    expect(walkable).toEqual(['pier']);
   });
 
   it('closes the pentagonal Real Felipe curtains and keeps the sally gates open', () => {
@@ -222,7 +222,7 @@ describe('republican layouts', () => {
   });
 
   it('is the collision each site uses', () => {
-    // Arica adds the garrison's parapets, which stand by phase.
+    // Arica adds the works of the plaza, which fall by phase.
     expect(AUTHORED_SITES.arica_site.blockers).toEqual([...aricaCityBlockers(), ...aricaWorksBlockers()]);
     // The Real Felipe adds Salom's siege batteries, which stand by phase.
     expect(AUTHORED_SITES.real_felipe_site.blockers).toEqual([

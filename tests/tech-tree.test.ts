@@ -101,11 +101,7 @@ describe('tech tree', () => {
     expect(tarapaca.techs).toEqual([]);
 
     const arica = techTreeData(match('m9_guerra_pacifico'))[0]!;
-    expect(arica.techs.map((tech) => tech.id)).toEqual(
-      expect.arrayContaining(['rifle_drill', 'hunters', 'republica_puerto']),
-    );
-    expect(arica.techs.map((tech) => tech.id)).not.toContain('bow_and_bolas');
-    expect(arica.techs.map((tech) => tech.id)).not.toContain('siege_engines');
+    expect([arica.buildings, arica.units, arica.techs]).toEqual([[], [], []]);
   });
 
   it('has one column per era and unique ids inside each column', () => {

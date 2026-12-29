@@ -26,6 +26,8 @@ describe('campaign authored geography', () => {
         layout!.canal ? 'canal' : null,
         layout!.decor ? 'decor' : null,
         MISSIONS.find((m) => m.id === id)?.markers?.some((k) => k.kind === 'brook') ? 'brook' : null,
+        // A plaza by the sea, with ships that come and go (Arica).
+        MISSIONS.find((m) => m.id === id)?.markers?.some((k) => k.kind === 'steamer') ? 'sea' : null,
         // An authored site owns its own heightfield, river and fords (Chavín).
         site?.heightField?.river ? 'site-river' : null,
         // ...or the mission's own heightfield does (the civil war's Cotabamba).

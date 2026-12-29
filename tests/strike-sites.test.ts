@@ -4,11 +4,14 @@ import { MISSIONS } from '../src/campaign/defs/campaign';
 const mission = (id: string) => MISSIONS.find((m) => m.id === id)!;
 
 describe('prepared strikes', () => {
-  it('arms the Arica minefield when the enemy steps on it', () => {
-    const mines = mission('m9_guerra_pacifico').triggers.filter((tr) => tr.id.startsWith('t_mina_'));
-    expect(mines.length).toBeGreaterThanOrEqual(3);
-    for (const mine of mines) expect(mine.condition.type).toBe('enemy_in_area');
-    expect(mines[0].effects.some((fx) => fx.type === 'strike' && fx.damage === 60)).toBe(true);
+  it('sets off two of the Arica mines, which hurt and do not stop a column', () => {
+    const mines = mission('m9_guerra_pacifico').triggers.filter((tr) => /^t_mina_\d$/.test(tr.id));
+    expect(mines).toHaveLength(2);
+    for (const mine of mines) {
+      expect(mine.condition.type).toBe('enemy_in_area');
+      expect(mine.repeat).toBeUndefined();
+      expect(mine.effects.some((fx) => fx.type === 'strike' && fx.damage < 30)).toBe(true);
+    }
   });
 
   it('drops the Breña galgas on the pass', () => {

@@ -50,9 +50,10 @@ import type { BuildingKind, CombatStance, Order, OrderTarget, UnitKind } from '.
  * 105: La Junta del Cusco in five acts on its own valley, with its two decisions;
  * 106: Los reductos in five acts on its own plain, with cartridges that run out;
  * 107: La quebrada in five acts on its own valley, with its two decisions;
- * 108: El brujo de los Andes in five acts on its own valley, with its two decisions).
+ * 108: El brujo de los Andes in five acts on its own valley, with its two decisions;
+ * 109: La Defensa de Arica in five acts on its own plaza, with guns aimed by hand).
  */
-export const REPLAY_VERSION = 108;
+export const REPLAY_VERSION = 109;
 
 /** Stable localStorage key (see AGENTS: keep storage keys stable). */
 const STORAGE_KEY = 'peru-replay';
