@@ -360,6 +360,8 @@ export class RuntimeController {
       this.game.resourceNodes.set(node.id, node);
       this.game.registerResourceObstacle(node.id, ns.x, ns.z, ns.kind);
     }
+    // A game saved before the map left these nodes out still carries them.
+    this.game.dropLeftOutNodes();
 
     for (const bs of data.buildings) {
       const b = new Building(bs.kind, bs.owner, bs.era, bs.scale);

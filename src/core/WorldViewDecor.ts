@@ -2238,6 +2238,7 @@ export class WorldViewDecor {
       this.game.registerResourceObstacle(node.id, x, z, kind);
       placed++;
     }
+    this.game.dropLeftOutNodes();
     // hunting and fishing (counts from the profile)
     const huntCount = Math.max(0, Math.round(this.game.mapProfile.resources.hunt));
     for (let i = 0; i < huntCount; i++) {

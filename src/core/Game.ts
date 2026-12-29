@@ -4,6 +4,7 @@ import type { CaralReedBed, ReedSpecies } from '../model/defs/caralValley';
 import type { ModelSpec } from '../model/defs/units';
 import * as THREE from 'three';
 import { CARAL_KIT_BLOCKERS } from '../model/defs/caralCity';
+import { wariTerraceBeds } from '../model/defs/wariChancaCity';
 import { bus } from './EventBus';
 import { createRenderer, createPostFX, keepSkinningCurrent } from '../rendering/Renderer';
 import { PostFX } from '../rendering/PostFX';
@@ -148,6 +149,7 @@ import {
   insideSiteBlocker,
   isLatePeriod,
   type AuthoredSiteDef,
+  type SiteBlocker,
 } from '../model/defs/sites';
 import { detectSoftwareRenderer, gpuRendererName, suggestedQuality } from '../util/gpu';
 import { ERA_DEFS } from '../model/defs/eras';
@@ -199,6 +201,14 @@ import type { SaveData, HarvestLedgerRow } from '../game/saveTypes';
 let autoStart = true;
 /** Metres a scattered resource keeps from an authored Caral building's footprint. */
 const SCATTER_BLOCKER_MARGIN = 2.5;
+const WARI_TERRACE_BEDS = wariTerraceBeds();
+
+function nearBlocker(blockers: readonly SiteBlocker[], x: number, z: number): boolean {
+  return blockers.some(
+    (b) =>
+      Math.abs(x - b.x) <= b.w / 2 + SCATTER_BLOCKER_MARGIN && Math.abs(z - b.z) <= b.d / 2 + SCATTER_BLOCKER_MARGIN,
+  );
+}
 /** Metres from the middle of an opening dwelling to a wall of the authored site: half the house and a lane. */
 const DWELLING_SITE_LANE = 3.2;
 /** How far (m) a unit buried by a monument that just turned solid looks for open ground (the Mayor is ~43 m). */
@@ -1065,7 +1075,7 @@ export class Game {
   /** Keep cover off buildings, resources, fields, roads, water and authored keep-outs. */
   private isGroundCoverExcluded(x: number, z: number): boolean {
     if (this.terrain.isWater(x, z) || this.terrain.getCanal(x, z) > 0.1) return true;
-    if (this.isReserved(x, z, false)) return true;
+    if (this.isReserved(x, z, false) || this.inPlantedTerrace(x, z)) return true;
     for (const approach of this.caralValleyPlan?.approaches ?? []) {
       if (distanceToPath(x, z, approach.points) <= approach.width / 2 + 0.6) return true;
     }
@@ -1244,15 +1254,7 @@ export class Game {
     }
     // Caral's kit houses, huacas, middens and hamlets stand outside the keepout: no tree, rock or field
     // grows inside one (or so close that its crown leans on the wall).
-    if (this.siteDef?.id === 'caral_site') {
-      for (const b of CARAL_KIT_BLOCKERS) {
-        if (
-          Math.abs(x - b.x) <= b.w / 2 + SCATTER_BLOCKER_MARGIN &&
-          Math.abs(z - b.z) <= b.d / 2 + SCATTER_BLOCKER_MARGIN
-        )
-          return true;
-      }
-    }
+    if (this.siteDef?.id === 'caral_site' && nearBlocker(CARAL_KIT_BLOCKERS, x, z)) return true;
     // The urban fabric sits outside the site's keepout; scatter keeps a yard off its houses.
     if (this.canalSite) {
       const length = this.missionLayout?.canal?.length ?? 24;
@@ -1330,6 +1332,29 @@ export class Game {
     const handle = { x, z, radius };
     this.obstacleHandles.set(id, handle);
     this.pathfinder.addObstacle(handle);
+  }
+
+  /**
+   * Nodes the map rolls and then leaves out: mines where the mission has none, and what fell in Wari's planted
+   * andenes, which are walkable and so no blockers. Dropped after the scatter: the rest keeps its place.
+   */
+  leavesOut(node: ResourceNode): boolean {
+    if (node.kind === 'mine' && this.mapProfile.resources.noMines) return true;
+    return this.inPlantedTerrace(node.pos.x, node.pos.z);
+  }
+
+  inPlantedTerrace(x: number, z: number): boolean {
+    return this.siteDef?.id === 'wari_site' && nearBlocker(WARI_TERRACE_BEDS, x, z);
+  }
+
+  dropLeftOutNodes(): void {
+    for (const [id, node] of this.resourceNodes) {
+      if (!this.leavesOut(node)) continue;
+      const handle = this.obstacleHandles.get(id);
+      if (handle) this.pathfinder.removeObstacle(handle);
+      this.obstacleHandles.delete(id);
+      this.resourceNodes.delete(id);
+    }
   }
 
   /** Scale of a player's seat and dwellings, which spreads the opening base to match. */
@@ -2753,7 +2778,7 @@ export class Game {
     trees?: typeof this.trees,
     variants?: typeof this.mapProfile.vegetation.variants,
   ): void {
-    if (!this.headless) {
+    if (!this.headless && !this.leavesOut(node)) {
       attachResource(this.scene, node, mapType, {
         treeMgr: trees,
         treeVariants: node.kind === 'tree' ? (this.riverbankTrees(node.pos.x, node.pos.z) ?? variants) : variants,

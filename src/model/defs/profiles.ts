@@ -72,6 +72,8 @@ export interface ResourceProfile {
   /** Relative weight of each gatherable node (tree/mine/well/berry). */
   tree: number;
   mine: number;
+  /** Leave the scattered mines out after placing them: everything else stays where the map had it. */
+  noMines?: boolean;
   well: number;
   berry: number;
   /** Absolute counts of animals and fishing spots. */

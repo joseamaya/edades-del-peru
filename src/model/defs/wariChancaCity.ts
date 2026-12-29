@@ -1,5 +1,6 @@
 import { layoutBlockers, type ArchFootprint, type ArchPlacement } from './architectureKit';
 import { chancaPoint, yahuarPoint } from './chancaSite';
+import type { SiteBlocker } from './sites';
 import { SINGLE_PHASE, type SitePhasePlan } from './sitePhases';
 import type { HeritageBuildingId } from './heritage';
 import { YAHUAR_CARMENCA_LAYOUT } from './yahuarCusco';
@@ -250,6 +251,13 @@ const CONCHOPATA_TERRACES: readonly ArchPlacement[] = [
   { asset: 'terrace', x: 58, z: 252, rotY: 0, scale: [1.5, 1, 1.1] },
   { asset: 'terrace', x: 70, z: 254, rotY: 0, scale: [1.4, 1, 1] },
 ];
+/** The andenes of the Wari map as rectangles: they stay walkable, but no tree, rock or node grows in their beds. */
+export function wariTerraceBeds(): SiteBlocker[] {
+  return layoutBlockers(
+    WARI_CITY_LAYOUT.filter((p) => p.asset === 'terrace'),
+    { terrace: { minX: -6.15, maxX: 6.15, minZ: -3.15, maxZ: 3.15 } },
+  );
+}
 const WARI_CONCHOPATA_LAYOUT: readonly ArchPlacement[] = [
   { asset: 'd_enclosure', ...WARI_CONCHOPATA_TEMPLE_D, rotY: Math.PI, scale: [0.72, 1, 0.72] },
   { asset: 'plaza', ...WARI_CONCHOPATA_PLAZA, rotY: 0, scale: [0.38, 1, 0.32], lift: 0.02 },
