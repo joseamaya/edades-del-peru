@@ -1741,6 +1741,14 @@ test('the cave is explored with fog on and the intro is what frames it', async (
 });
 
 test('the title of an intro never covers its campaign map', async ({ page }) => {
+  // Hold the film on the map: each beat advances on its own timer (6 s or more), and on a slow renderer the map left
+  // the page before the last size was measured.
+  await page.addInitScript(() => {
+    const setTimer = window.setTimeout.bind(window);
+    const held = (handler: TimerHandler, delay?: number, ...args: unknown[]): number =>
+      (delay ?? 0) >= 5_000 ? 0 : setTimer(handler, delay, ...args);
+    window.setTimeout = held as typeof window.setTimeout;
+  });
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto('/?mission=m6b_guerra_civil&play=1');
   await page.locator('.ed-cine .next').click({ timeout: 60_000 });
