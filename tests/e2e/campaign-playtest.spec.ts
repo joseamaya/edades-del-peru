@@ -2964,6 +2964,12 @@ for (const choice of ['a2_llevados', 'a2_libres'] as const) {
       // The lull: a barracks at Paramonga and new men in the place of the fallen.
       const entrance = point('a1_entrada');
       let barracks: any = null;
+      // The barracks goes on filling the ranks through the war, as a player's would.
+      const reinforce = () => {
+        if (!barracks || barracks.dead || !barracks.constructionComplete || barracks.productionQueue.length >= 2)
+          return;
+        g.trainUnit(barracks.id, army().length % 3 ? 'soldier' : 'inca_slinger');
+      };
       const recruit = () => {
         if (!barracks)
           for (const [dx, dz] of [
@@ -2984,8 +2990,7 @@ for (const choice of ['a2_llevados', 'a2_libres'] as const) {
             workers.map((u) => u.id),
             barracks.id,
           );
-        if (barracks.productionQueue.length < 2)
-          g.trainUnit(barracks.id, army().length % 3 ? 'soldier' : 'inca_slinger');
+        reinforce();
       };
       runUntil('a1_filas', 150, recruit);
 
@@ -3015,6 +3020,7 @@ for (const choice of ['a2_llevados', 'a2_libres'] as const) {
       for (const id of ['a3_vispera', 'a3_frente', 'a3_flanco', 'a3_vuelta1', 'a3_vuelta2', 'a3_vuelta3'])
         runUntil(id, 200, () => {
           hold(santa)();
+          reinforce();
           if (bot.state('a3_rancho') !== 'completed') feed();
         });
       const fed = bot.state('a3_rancho');
