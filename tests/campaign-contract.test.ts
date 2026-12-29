@@ -170,7 +170,8 @@ describe('campaign mission contract', () => {
     }
     expect(unreachable).toEqual([]);
     expect(offenders).toEqual([]);
-  });
+    // Builds every mission: 4 s inside the full suite, over the default 5 s on a loaded machine.
+  }, 30_000);
 
   it('keeps every timed objective tied to something the player does', () => {
     // A `wait`/`survive` with no enemy on the map finishes on its own: it is a beat, not a goal.

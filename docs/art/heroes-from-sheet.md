@@ -163,7 +163,7 @@ Work files go to `review/hero_sheet/<hero_id>/` (gitignored), or `HERO_WORK`.
 
 - Silhouette IoU at stage C: front ≥ 0.9, side and back ≥ 0.85.
 - GLB ≤ 0.8 MB (Túpac: 0.61 MB, 7.2k triangles, one 1024² JPEG); `yarn dist:check` passes: the
-  per-hero cap is 1.5 MB and all rigged characters share 10 MB (ADR 0013).
+  per-hero cap is 1.5 MB and all rigged characters share 14 MB (ADRs 0013 and 0017).
 - `npx vitest run tests/model-assets.test.ts` passes.
 - In-game captures of the mission: close-up from five angles, the walk cycle and the RTS framing, no
   console errors.
@@ -218,24 +218,39 @@ Ayar Cachi (2026-12-29) is the first hero built to be filmed from two metres. Th
 the base body is cut to 4,000 triangles **and torn** (the sculpt's relax pass opened its UV seams: slits at the
 neck, shoulders, waist and ankles), the tunic is painted on a tapered torso with a separate skirt, and the angle
 unwrap cut the face into about 80 islands some 200 px across. Copy `heroes/ayar_cachi.json`; everything below is opt-in,
-and a config without it still builds byte for byte what it built before (checked with Ayar Uchu).
+and a config without it still builds byte for byte what it built before (checked with the earlier configs of Ayar
+Uchu and Mama Huaco). Ayar Manco, Ayar Uchu, Ayar Auca, Mama Ocllo and Mama Huaco followed the same day.
 
-- `base`: `hero_base_m_hi.glb` with `"weld": true` (`yarn models:hero-base-m-hi`). There is no female one yet.
+- `base`: `hero_base_m_hi.glb` with `"weld": true` (`yarn models:hero-base-m-hi`). For a heroine,
+  `hero_base_f_hi.glb` (`yarn models:hero-base-f-hi`).
 - `proportions.head_shift_y`: moves the head forward on the neck to match the profile.
+- `fit.face`: registers the face with the front panel by landmarks: `rows` are [mesh row, sheet row] pairs (hairline,
+  eyes, nose, mouth, chin), `depth` the same in columns of the side panel, `wide` its width. Read them off an overlay
+  of the mesh on the sheet; a few pixels off give double brows and an ear on the cheek. `fit.profile_crown` draws in a
+  forehead that comes out through the headband.
 - `fit.profile_rows`: fits the face's profile to the side panel. `fit.arm_side_by_skin`: tells the arm from the
   cloth in profile by colour.
 - Garments (`closeup.py`), in sheet pixels: `tunic` (one piece from the neck to the hem, with real armholes; give the
   cloth's edges also where an arm hides them), `mane` (a shell of loose hair, open at the face) and `headband`.
-  `hide_body_rows` must start below the armhole, or its opening shows an empty body.
+  `hide_body_rows` must start below the armhole, or its opening shows an empty body. `hide_arm_rows` drops the tops of
+  the arms under a shawl, which came out through it when an arm rose.
+- More garments: `sash` (a belt), `shawl` (neck and hem as [degrees, row] curves round the body), `pin` and `braid`.
+  `mane` takes `open_degrees` (open behind the ears), `gathered` (combed up, for a `bun`), `clear_neck` and `closed` (no
+  hole at the crown). `headband` with `even` keeps its section and folds its top edge onto the hair. Look at the
+  preview from above (`preview_top.png`): the game's camera sees the crown.
 - `uv.roll_parts`: the face, the neck and each limb unroll as one island.
 - `bake.materials` and `piece_material`: a piece only takes sheet pixels of its own material, so skin does not land on
   cloth. `loose_hair`: hair drawn over the jaw stays off the skin. `fill: "space"`: unseen skin takes the nearest
   seen skin on the figure.
 - `bake.cloth`: the garment's picture round the body (`cloth.py`). `side_rows` is a clean band near the hem that
-  continues the pattern up the sides; `period` keeps a repeating pattern in step (not tried yet: Cachi's is plain
-  stripes); `weave` adds the thread from the close-up panel (pick a crop of one colour).
+  continues the pattern up the sides; `period` keeps a repeating pattern in step; `weave` adds the thread from the close-up panel (pick a crop of one colour).
+- `bake.cloth.<piece>.pattern`: weaves the pattern afresh round the body, because checks and zigzags projected from the
+  panels do not meet at the sides. `kind` is `check`, `zigzag`, `stripes` or `plain`; its colours are averages of sheet
+  boxes and `border` repeats half a motif read along a line of the sheet (`scale` when that line is on the close-up).
+- `bake.close.match` and `bake.close.wrap`: soften the edge between the close-up and the panels and match their tone.
 - `bake.ship_size`: 2048 for these heroes.
 
-Cost: 26,664 triangles and 1.06 MB against 7,787 and 0.59. The frame time of the mission's opening did not change
-(p50 24.0-23.0 ms against 24.3-24.2). Bringing the other five Tambotoco heroes here adds about 2.4 MB, over the
-10 MB cap for rigged characters.
+Cost: 25,700 to 37,100 triangles and 1.02 to 1.21 MB each, against 7,200 to 9,500 and 0.61. Rigged characters went from
+8.5 to 11.1 MB, under the 14 MB cap of ADR 0017. With the five
+siblings the mission's opening draws 522,129 triangles against 461,581, in the same 217 calls, and its frame time does
+not change on the integrated GPU (p50 23.2-23.2 ms against 23.0-23.3).

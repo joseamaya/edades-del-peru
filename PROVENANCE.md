@@ -1728,9 +1728,12 @@ docs/art/character-visual-pilot.md §19"`. No Blender
     (OpenAI's terms assign the output to the user), prompted from `docs/historia/atuendos.md` (Killke:
     plain uncu, no imperial metal) and Ayar Manco's entry in `commanders.ts` (checkers, band, loose hair). It
     is **not in the repo**. The baked colour atlas (1024² JPEG inside the GLB) is derived from it.
-  - SHA-256: `6cc3229a84a682392f353cffac4a4a157e63f27873f8af21f28870a6d66f39bb` (612,392 bytes).
-  - Contents: 1 skinned mesh (`GEO-AyarManco_Body`, 8,117 triangles), 1 double-sided material, 6 clips.
-    Silhouette IoU against the sheet: front 0.90, side 0.92, back 0.87.
+  - **Rebuilt for close-ups on 2026-12-29** from the same sheet over `art-src/heroes/hero_base_m_hi.glb` (the same
+    CC0 body at full detail, welded), with a one-piece uncu, a mane and a woven band (`closeup.py`) in place of the
+    skirt and the hair curtain, and a 2048² atlas.
+  - SHA-256: `49d1c03e069e5d268257d467b86995a58b02628393b79f778e8f2bcfc83591fa` (1,119,284 bytes).
+  - Contents: 1 skinned mesh (`GEO-AyarManco_Body`, 27,246 triangles), 1 double-sided material, 6 clips.
+    Silhouette IoU against the sheet: front 0.91, side 0.93, back 0.87.
     The right hand's fingers are rolled closed in the rest mesh (`stance.fist`) round his staff.
   - **Review**: Ayar Manco is a mythic figure (`abstraction`): the face is a representation and the Killke
     dress a presentation reconstruction. His staff is the runtime hero prop, not part of the sheet.
@@ -1748,12 +1751,16 @@ docs/art/character-visual-pilot.md §19"`. No Blender
     ChatGPT (OpenAI's terms assign the output to the user) from the prompts in
     `docs/art/hero-sheet-prompts.md`. They are **not in the repo**. Each baked colour atlas (1024² JPEG inside
     the GLB) is derived from its sheet.
-  - `mama_huaco_hero.glb`: SHA-256 `902e8796dfd7387b962692e5f5c822ac30cfe22d2ba31a554f4b5e41542a03e5`
-    (615,592 bytes); 1 skinned mesh (`GEO-MamaHuaco_Body`, 9,115 triangles), 6 clips. Silhouette IoU: front
-    0.92, side 0.93, back 0.86.
-  - `mama_ocllo_hero.glb`: SHA-256 `dc436c19362f535f466134fbaec222e96bbc5457389eae4355bf64ae74503b73`
-    (619,312 bytes); 1 skinned mesh (`GEO-MamaOcllo_Body`, 9,526 triangles), 6 clips. Silhouette IoU: front
-    0.93, side 0.92, back 0.88.
+  - `mama_huaco_hero.glb`: SHA-256 `8a57b6c8c9801d435b0dbe3c2f615a431823d4e7207593b8d53bad009acca63c`
+    (1,203,956 bytes); 1 skinned mesh (`GEO-MamaHuaco_Body`, 33,620 triangles), 6 clips, 2048² JPEG. Rebuilt for
+    close-ups on 2026-12-29 over `art-src/heroes/hero_base_f_hi.glb` with a one-piece
+    anacu, a woven chumpi, a lliclla with its border, a tupu, a headband and a top knot
+    (`closeup.py`), from the same sheet. Silhouette IoU: front 0.91, side 0.90, back 0.84.
+  - `mama_ocllo_hero.glb`: SHA-256 `9a43001f00e92871d78bea6d68ee8c880cee24be077049946b677a1a3a133851`
+    (1,213,896 bytes); 1 skinned mesh (`GEO-MamaOcllo_Body`, 37,142 triangles), 6 clips, 2048² JPEG. Rebuilt for
+    close-ups on 2026-12-29 over `art-src/heroes/hero_base_f_hi.glb` with a one-piece
+    anacu, a woven chumpi, a lliclla with its border, a tupu, a headband and two braids
+    (`closeup.py`), from the same sheet. Silhouette IoU: front 0.91, side 0.88, back 0.86.
   - **Review**: both are mythic figures (`abstraction`): the faces are representations. The Killke women's
     dress is not documented piece by piece (`docs/historia/atuendos.md`); anacu, lliclla, chumpi and a copper
     tupu are a presentation reconstruction. The sling and the digging stick are the runtime hero props.
@@ -1773,12 +1780,16 @@ models:ayar-cachi`, `models:ayar-uchu`, `models:ayar-auca`) over `art-src/heroes
     close-ups on 2026-12-29 over `art-src/heroes/hero_base_m_hi.glb` (the same CC0 body at full detail, welded;
     `yarn models:hero-base-m-hi`) with a one-piece uncu, a mane and a woven band (`closeup.py`), from the same
     sheet. Silhouette IoU: front 0.93, side 0.95, back 0.90.
-  - `ayar_uchu_hero.glb`: SHA-256 `451335697d6871c9983ccc25b590e577f03e50d4307f61c275f673cffed0bc24`
-    (609,672 bytes); 1 skinned mesh (`GEO-AyarUchu_Body`, 7,555 triangles), 6 clips. Silhouette IoU: front
-    0.91, side 0.91, back 0.87.
-  - `ayar_auca_hero.glb`: SHA-256 `93136dba56cad21cf4dc9d79386a646ddd50d0851b480194ded9a48fa95a8e64`
-    (602,428 bytes); 1 skinned mesh (`GEO-AyarAuca_Body`, 7,184 triangles), 6 clips. Silhouette IoU: front
-    0.90, side 0.91, back 0.89.
+  - `ayar_uchu_hero.glb`: SHA-256 `666941725f735211f6d1d789748afe300ee7d8e87188439fc54c34d26e8c3ae0`
+    (1,024,680 bytes); 1 skinned mesh (`GEO-AyarUchu_Body`, 26,418 triangles), 6 clips, 2048² JPEG. Rebuilt for
+    close-ups on 2026-12-29 over `art-src/heroes/hero_base_m_hi.glb` with a one-piece uncu,
+    a mane and a headband
+    (`closeup.py`), from the same sheet. Silhouette IoU: front 0.90, side 0.93, back 0.86.
+  - `ayar_auca_hero.glb`: SHA-256 `2d569c91b993ab2e1dea8fe111bdfee03f2186666a3fee3b044c8efde475d92f`
+    (1,223,948 bytes); 1 skinned mesh (`GEO-AyarAuca_Body`, 25,676 triangles), 6 clips, 2048² JPEG. Rebuilt for
+    close-ups on 2026-12-29 over `art-src/heroes/hero_base_m_hi.glb` with a one-piece uncu,
+    gathered hair, a top knot and a headband
+    (`closeup.py`), from the same sheet. Silhouette IoU: front 0.90, side 0.92, back 0.88.
   - **Review**: the three are mythic figures (`abstraction`): the faces are representations and the Killke
     dress a presentation reconstruction (plain uncu, woven band, no imperial metal). Colours, patterns and
     hair follow `commanders.ts`; the feathers of Uchu's and Auca's entries are left out of the models. The
@@ -1792,6 +1803,11 @@ models:ayar-cachi`, `models:ayar-uchu`, `models:ayar-auca`) over `art-src/heroes
   `630fc763a65cb781be2a12b5c82e2b008790d006a148cc87f72181f18204ce2f`) is built by `yarn models:hero-base-f`
   from the same CC0 Quaternius sources as `human_base.glb` (`Superhero_Female`, `Hair_Long`, UAL1/UAL2
   clips): female body, hair, eyes and brows only, the six hero clips, proportion-baked and meshopt-encoded.
+  `hero_base_f_hi.glb` (SHA-256
+  `4fb9c5c9a1f0027a4c479a440ae825c23a6f177571290c7a1851022016f1c741`) is the same female body without the simplification
+  (`yarn models:hero-base-f-hi`), for heroines built for close-ups.
+  In the heroes built for close-ups the cloth's pattern is woven afresh from motifs read on their own sheet, so on the
+  sides an arm hides it continues by repetition: nothing is added that the sheet does not show.
 - **`tupac_amaru_hero.glb` (Túpac Amaru II, m7)**: male-only hero built in Blender over the same CC0
   Quaternius body, hair cap, 65-bone skeleton and six clips as `manco_capac_hero.glb` (its source GLB is the
   starting point; the attire meshes are dropped). Everything else is **project-authored** by

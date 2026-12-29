@@ -279,8 +279,8 @@ describe('rigged model assets', () => {
         'human_base',
       );
       const file = fileURLToPath(new URL(`../src/assets/models/${asset}.glb`, import.meta.url));
-      // Ayar Cachi is built for close-ups: the full body and a 2048 px atlas (heroes-from-sheet.md, section 8).
-      expect(fs.statSync(file).size).toBeLessThan(tag === 'ayar_cachi' ? 1_500_000 : 800_000);
+      // Built for close-ups: the full body and a 2048 px atlas (heroes-from-sheet.md, section 8).
+      expect(fs.statSync(file).size).toBeLessThan(1_500_000);
       expect(modelAssetIdsForMatch(HistoricalPeriod.LATE_INTERMEDIATE, [CivId.INCA_KILLKE], 'm_tambotoco')).toContain(
         asset,
       );
@@ -290,7 +290,7 @@ describe('rigged model assets', () => {
 
   it('preloads the Tambotoco hero for Killke matches', () => {
     const file = fileURLToPath(new URL('../src/assets/models/manco_capac_hero.glb', import.meta.url));
-    expect(fs.statSync(file).size).toBeLessThan(1_600_000);
+    expect(fs.statSync(file).size).toBeLessThan(1_500_000);
     expect(modelAssetIdsForMatch(HistoricalPeriod.LATE_INTERMEDIATE, [CivId.INCA_KILLKE])).toContain(
       'manco_capac_hero',
     );

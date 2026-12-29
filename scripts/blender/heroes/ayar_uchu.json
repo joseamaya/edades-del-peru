@@ -5,10 +5,11 @@
   "mesh_name": "GEO-AyarUchu_Body",
   "material_name": "MAT-AyarUchu",
   "base": {
-    "glb": "art-src/heroes/hero_base_m.glb",
+    "glb": "art-src/heroes/hero_base_m_hi.glb",
     "body": "Body_m",
     "hair": "Hair_m",
-    "drop_prefixes": ["attire_", "Icosphere"]
+    "drop_prefixes": ["attire_", "Icosphere"],
+    "weld": true
   },
   "sheet": {
     "size": [1536, 1024],
@@ -51,7 +52,8 @@
     "hand_scale": 0.7,
     "arm_z_old": 1.418,
     "arm_y": 0.052,
-    "trapezius_drop": 0.8
+    "trapezius_drop": 0.8,
+    "head_shift_y": -0.05
   },
   "stance": {
     "arm_down": 77.0,
@@ -71,44 +73,113 @@
     "allowed_rows": {
       "torso.front": [143, 365],
       "torso.side": [191, 365],
-      "arm_l.front": [211, 481],
-      "arm_r.front": [211, 481],
-      "arm_l.side": [249, 462],
-      "arm_r.side": [249, 462],
+      "arm_l.front": [317, 455],
+      "arm_r.front": [317, 455],
+      "arm_l.side": [249, 440],
+      "arm_r.side": [249, 440],
       "leg_l.front": [665, 868],
       "leg_r.front": [665, 868],
       "leg_l.side": [665, 868],
       "leg_r.side": [665, 868]
     },
-    "leg_scale": 1.0
+    "leg_scale": 1.0,
+    "arm_side_by_skin": true,
+    "profile_rows": [84, 153],
+    "face": {
+      "rows": [
+        [47.8, 44],
+        [90, 92.6],
+        [111.5, 117],
+        [119.5, 130],
+        [141.5, 154]
+      ],
+      "depth": [
+        [509, 503],
+        [555, 535.5],
+        [608, 606]
+      ]
+    },
+    "profile_crown": 47
   },
-  "hair_cap_flatten": 0.012,
   "garments": [
     {
-      "type": "coat_skirt",
+      "type": "tunic",
       "name": "uncu",
-      "rows": [350, 612],
-      "segments": 40,
-      "front_gap": [0.0, 0.0, 1.0],
-      "side_trim_px": 0,
-      "thigh_share": 0.42,
-      "top_blend_px": 80
+      "neck": 51,
+      "neck_rows": [178, 195, 180],
+      "hem_row": 614,
+      "front": [
+        [197, 100, 305],
+        [214, 102, 303],
+        [228, 105, 300],
+        [256, 110, 296],
+        [284, 112, 294],
+        [312, 113, 293],
+        [340, 113, 294],
+        [380, 110, 297],
+        [420, 106, 300],
+        [460, 103, 303],
+        [500, 99, 307],
+        [540, 95, 310],
+        [580, 92, 314],
+        [614, 90, 316]
+      ],
+      "side": [
+        [194, 482, 560],
+        [214, 465, 574],
+        [228, 461, 580],
+        [256, 456, 590],
+        [284, 455, 595],
+        [312, 456, 597],
+        [340, 458, 599],
+        [380, 457, 601],
+        [420, 455, 602],
+        [460, 454, 603],
+        [500, 453, 605],
+        [540, 451, 606],
+        [614, 450, 608]
+      ],
+      "armhole": [312, 25],
+      "neck_round": true,
+      "thigh_share": 0.75
     },
     {
-      "type": "hair_curtain",
-      "z": [1.82, 1.5],
-      "rings": 12,
-      "segments": 22,
-      "half_width": [
-        [1.5, 0.138],
-        [1.62, 0.142],
-        [1.72, 0.128],
-        [1.82, 0.105]
-      ]
+      "type": "mane",
+      "name": "melena",
+      "rings": [
+        [34, 3, 538, 546, 0],
+        [37, 22, 520, 568, 0],
+        [43, 33, 506, 580, 0],
+        [52, 41, 497, 588, 0],
+        [60, 44, 495, 588, 0],
+        [69, 44, 495, 588, 0],
+        [73, 45, 494, 584, 28],
+        [88, 47, 492, 575, 35],
+        [100, 52, 489, 562, 36],
+        [120, 59, 480, 548, 37],
+        [140, 63, 472, 546, 33],
+        [160, 67, 464, 545, 30],
+        [178, 60, 467, 538, 30]
+      ],
+      "rows": 38,
+      "clear_neck": true,
+      "closed": true
+    },
+    {
+      "type": "headband",
+      "name": "vincha",
+      "rows_front": [54, 75],
+      "rows_side": [61, 84],
+      "rows_back": [70, 91],
+      "half": 47,
+      "back": 491,
+      "front": 597,
+      "even": true
     }
   ],
   "uv": {
-    "head_density": 2.4
+    "head_density": 3.2,
+    "roll_parts": true
   },
   "bake": {
     "size": 2048,
@@ -128,14 +199,66 @@
         [1345.8, 285]
       ],
       "crop": [1040, 105, 1530, 600],
-      "gain": 8.0
+      "gain": 8.0,
+      "wrap": 0.045,
+      "match": true
     },
-    "part_view_gain": {
-      "arm": {
-        "side": 0.0,
-        "side_l": 0.0
+    "part_view_gain": {},
+    "ship_size": 2048,
+    "materials": {
+      "skin": {
+        "sat": [0.33, 0.75],
+        "min": 112,
+        "grey": 0.14,
+        "hue": [0.2, 0.6]
+      },
+      "hair": {
+        "max": 72,
+        "red": 26
+      },
+      "band": {
+        "max": 175,
+        "cool": true
+      },
+      "cloth_rows": [174, 634]
+    },
+    "piece_material": {
+      "body": "skin",
+      "melena": "hair",
+      "vincha": "band"
+    },
+    "cloth": {
+      "uncu": {
+        "weave": {
+          "crop": [1155, 598, 1240, 680],
+          "strength": 0.6,
+          "px_per_m": 1215
+        },
+        "pattern": {
+          "kind": "check",
+          "width": 42,
+          "at_row": 250,
+          "rows": [186, 226, 264, 304, 349, 391, 434, 477, 520, 565, 608],
+          "pair": ["cream", "blue"],
+          "first": 1,
+          "centred": true,
+          "colors": {
+            "cream": [190, 232, 223, 258],
+            "blue": [190, 270, 223, 298]
+          },
+          "trim": [
+            ["hem", 3, "blue"],
+            ["arm", 3, "blue"],
+            ["neck", 4, "blue"]
+          ]
+        }
       }
+    },
+    "fill": "space",
+    "loose_hair": {
+      "row": 100,
+      "x": 0.05
     }
   },
-  "hide_body_rows": [405, 590]
+  "hide_body_rows": [338, 616]
 }

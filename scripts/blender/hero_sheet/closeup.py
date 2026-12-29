@@ -1,4 +1,5 @@
-"""Garment builders for heroes seen in close-up: a one-piece sleeveless tunic, a head of loose hair and a woven band.
+"""Garment builders for heroes seen in close-up: a one-piece sleeveless tunic, a head of loose hair and a woven band;
+for the women also a belt, a pinned shawl, its pin and braids.
 
 Each one is a regular grid (rows down the piece, columns round it) in the posed sheet space. The grid gives the
 piece an unwrap of its own (`uv.py`) and, for cloth, a continuous texture round the body (`cloth.py`).
@@ -90,7 +91,7 @@ def settle(grid, body, normals, clearance, cuts, rounds=6):
 
 
 def tunic(ctx, neck, front, side, hem_row, neck_rows, armhole, chest_dip=34, quarter=19, step=9, clearance=0.011,
-          thigh_share=0.5, waist_rows=(400, 470), squareness=0.72, hem_wave=0.004):
+          thigh_share=0.5, waist_rows=(400, 470), squareness=0.72, hem_wave=0.004, neck_round=False):
     """A sleeveless uncu in one piece from the neck to the hem, with a cut at each side the arm comes out of.
 
     `front` is [[row, left, right], ...] and `side` [[row, back, front], ...]: the cloth's edges in those panels,
@@ -118,6 +119,8 @@ def tunic(ctx, neck, front, side, hem_row, neck_rows, armhole, chest_dip=34, qua
     s, c = np.sin(phi), -np.cos(phi)
     side_row, front_row, back_row = neck_rows
     across = np.abs(s) ** 1.5
+    if neck_round:  # a scooped neckline instead of a slit that opens in a V
+        across = 1 - np.abs(c) ** 0.8
     neck_line = side_row * across + np.where(c < 0, front_row, back_row) * (1 - across)
     # the neckline sits on the body: its depth is the neck's own at that height
     ring = []
@@ -188,11 +191,16 @@ def tunic(ctx, neck, front, side, hem_row, neck_rows, armhole, chest_dip=34, qua
     return verts, (n_rows, segments, True, cuts), upper * (1 - k) + lower * k
 
 
-def mane(ctx, rings, segments=64, rows=34, locks=13, relief=0.05, jag_px=12, clearance=0.006, power=0.86, seed=3):
+def mane(ctx, rings, segments=64, rows=34, locks=13, relief=0.05, jag_px=12, clearance=0.006, power=0.86, seed=3,
+         open_degrees=None, gathered=False, clear_neck=False, closed=False):
     """Loose hair as one shell with volume: closed over the crown, open at the face, hanging in locks.
 
     `rings` is [[row, half_width, back, front, opening], ...]: the hair's half width in the front panel, its back and
     front edges in the side panel and the half width of the face opening (0 while the ring is closed).
+    `open_degrees` [[row, degrees], ...] opens it wider than the face, behind the ears; `gathered` hair is combed up:
+    it stays on the head and its locks are only a fine relief. `clear_neck` keeps hanging hair off the neck and the shoulders.
+    `closed` gathers the first ring until its hole is half a millimetre wide: it showed the skin from above. Not to
+    one point: triangles without area have no normal and the crown went dark.
     """
     co, normals, bi = ctx['co'], ctx['normals'], ctx['bi']
     fc, sc = cameras()['front'], cameras()['side']
@@ -208,6 +216,8 @@ def mane(ctx, rings, segments=64, rows=34, locks=13, relief=0.05, jag_px=12, cle
     for i, row in enumerate(row_at):
         hw = half[i] / fc.s
         start = np.arcsin(min(0.97, opening[i] / max(half[i], 1e-6))) if opening[i] else 0.0
+        if open_degrees:
+            start = np.radians(table(open_degrees, row)[0])
         phi = start + u * (TAU - 2 * start)
         s, c = np.sin(phi), -np.cos(phi)
         y0, y1 = -(face[i] - sc.cx) / sc.s, -(back[i] - sc.cx) / sc.s
@@ -220,13 +230,22 @@ def mane(ctx, rings, segments=64, rows=34, locks=13, relief=0.05, jag_px=12, cle
         grid.append(np.stack([x, y, np.broadcast_to(z, x.shape)], 1))
     head = ctx['head']
     verts = push_out(np.array(grid).reshape(-1, 3), co[head], normals[head], clearance, limit=0.025)
+    if clear_neck:
+        rest = ctx['core'] & ~head & (co[:, 2] > row_z(fc, last + 60))
+        low = np.flatnonzero(verts[:, 2] < row_z(fc, last - 45))
+        close = cKDTree(co[rest]).query(verts[low])[0] < 0.04
+        verts[low[close]] = push_out(verts[low[close]], co[rest], normals[rest], clearance, limit=0.02)
+    if closed:
+        top = verts[:segments].mean(0)
+        verts[:segments] = top + (verts[:segments] - top) * [0.04, 0.04, 0]
+    ctx['hair'] = verts.copy()
     # the ends turn in: hair with body, not a sheet
     ends = verts[-segments:].copy()
     middle = ends[:, :2].mean(0)
     ends[:, :2] = middle + (ends[:, :2] - middle) * 0.86
     verts = np.concatenate([verts, ends + [0, 0, 0.012]])
     w = np.zeros((len(verts), ctx['nb']), np.float32)
-    loose = smoothstep((row_z(fc, 128) - verts[:, 2]) / 0.13)
+    loose = smoothstep((row_z(fc, 128) - verts[:, 2]) / 0.13) * (not gathered)
     w[:, bi['Head']] = 1 - 0.55 * loose
     w[:, bi['neck_01']] = 0.35 * loose
     w[:, bi['spine_03']] = 0.2 * loose
@@ -237,7 +256,7 @@ def row_z(cam, row):
     return (cam.by - row) / cam.s
 
 
-def headband(ctx, rows_front, rows_side, rows_back, half, back, front, segments=56, power=0.92, thickness=0.007):
+def headband(ctx, rows_front, rows_side, rows_back, half, back, front, segments=56, power=0.92, thickness=0.007, even=False):
     """A woven band round the head: a closed strip with a rounded section, lower at the nape than at the brow."""
     fc, sc = cameras()['front'], cameras()['side']
     phi = np.arange(segments) / segments * TAU
@@ -254,23 +273,202 @@ def headband(ctx, rows_front, rows_side, rows_back, half, back, front, segments=
         y = (y0 + y1) / 2 + ((y1 - y0) / 2 + grow) * np.sign(c) * np.abs(c) ** power
         grid.append(np.stack([x, y, (fc.by - (top + (bottom - top) * down)) / fc.s], 1))
     verts = np.array(grid).reshape(-1, 3)
-    verts = push_out(verts, ctx['co'][head], ctx['normals'][head], 0.004, limit=0.02)
+    pushed = push_out(verts, ctx['co'][head], ctx['normals'][head], 0.004, limit=0.02)
+    if even:  # each column moves as one and like its neighbours, so the band keeps its section and its edges
+        move = (pushed - verts).reshape(len(section), segments, 3)
+        move = np.take_along_axis(move, np.linalg.norm(move, axis=2).argmax(0)[None, :, None], 0)[0]
+        move[:, 2] = 0
+        for _ in range(4):
+            move = (move * 2 + np.roll(move, 1, 0) + np.roll(move, -1, 0)) / 4
+        pushed = verts + np.tile(move * 1.15, (len(section), 1))
+        if 'hair' in ctx:  # its top edge turns in to the hair, or the gap between them shows from above
+            hair, middle = ctx['hair'], np.array([0, (y0 + y1) / 2])
+            level = hair[np.abs(hair[:, 2] - pushed[:segments, 2].mean()) < 0.025]
+            place = cKDTree(np.arctan2(*(level[:, :2] - middle).T)[:, None])
+            out = pushed[:segments, :2] - middle
+            reach = np.linalg.norm(out, axis=1)
+            near = place.query(np.arctan2(*out.T)[:, None], k=3)[1]
+            lie = np.linalg.norm(level[near, :2] - middle, axis=2).mean(1) - 0.004
+            pushed[:segments, :2] = middle + out * np.clip(lie / reach, 0.6, 1)[:, None]
+    verts = pushed
     w = np.zeros((len(verts), ctx['nb']), np.float32)
     w[:, ctx['bi']['Head']] = 1
     return verts, (len(section), segments, True), w
 
 
-BUILDERS = {'tunic': tunic, 'mane': mane, 'headband': headband}
+def dressed(ctx):
+    """The body and whatever cloth is already on it: (positions, normals, weights) a further layer lies on."""
+    layers = [(ctx['co'], ctx['normals'], ctx['w'])] + ctx['cloth']
+    return [np.concatenate([layer[k] for layer in layers]) for k in range(3)]
+
+
+def sash(ctx, rows, front, side, segments=72, squareness=0.72, thickness=0.006):
+    """A wide woven belt over the dress; `front` and `side` are its edges on the first and last of `rows`."""
+    fc, sc = cameras()['front'], cameras()['side']
+    phi = np.arange(segments) / segments * TAU
+    s, c = np.sin(phi), -np.cos(phi)
+    grid = []
+    for down, out in ((0.0, -1.2), (0.01, 0.4), (0.12, 1.0), (0.4, 1.0), (0.6, 1.0), (0.88, 1.0), (0.99, 0.4), (1.0, -1.2)):
+        left, right = (a + (b - a) * down for a, b in zip(*front))
+        back, face = (a + (b - a) * down for a, b in zip(*side))
+        x0, x1 = (left - fc.cx) / fc.s, (right - fc.cx) / fc.s
+        y0, y1 = -(face - sc.cx) / sc.s, -(back - sc.cx) / sc.s
+        grow = thickness * out
+        x = (x0 + x1) / 2 + ((x1 - x0) / 2 + grow) * np.sign(s) * np.abs(s) ** squareness
+        y = (y0 + y1) / 2 + ((y1 - y0) / 2 + grow) * np.sign(c) * np.abs(c) ** squareness
+        grid.append(np.stack([x, y, np.full(segments, row_z(fc, rows[0] + (rows[1] - rows[0]) * down))], 1))
+    grid = np.array(grid)
+    under, normals, weights = ctx['cloth'][0]
+    ring = push_out(grid[1:-1].reshape(-1, 3), under, normals, 0.007, limit=0.02).reshape(-1, segments, 3)
+    out = (ring - grid[1:-1]).max(0, keepdims=True) * 0.5 + (ring - grid[1:-1]).min(0, keepdims=True) * 0.5
+    grid = grid + out  # the belt keeps its section: a column moves as one
+    verts = grid.reshape(-1, 3)
+    dist, near = cKDTree(under).query(verts, k=12)
+    share = 1 / np.maximum(dist, 0.01) ** 2
+    w = (weights[near] * share[..., None]).sum(1)
+    return verts, (len(grid), segments, True), w / w.sum(1, keepdims=True)
+
+
+def surface_y(points, co, front, reach=0.018):
+    """Depth of the foremost (or rearmost) surface at each point's x and z; nan where there is none."""
+    found = cKDTree(co[:, [0, 2]]).query_ball_point(points[:, [0, 2]], reach)
+    pick = np.min if front else np.max
+    middle = co[:, 1].mean()
+    out = np.full(len(points), np.nan)
+    for i, near in enumerate(found):
+        y = co[near, 1]
+        y = y[y < middle] if front else y[y > middle]
+        if len(y):
+            out[i] = pick(y)
+    return out
+
+
+def shawl(ctx, neck, hem, front, side, segments=88, rows=26, squareness=0.8, clearance=0.014, arm_share=0.9):
+    """A lliclla pinned at the breast: one ring from the collar to the hem, over the shoulders and upper arms.
+
+    `neck` is [[degrees from the front, row, distance from the middle, column in the side panel], ...], `hem` is
+    [[degrees, row], ...]; `front` and `side` are the cloth's edges, as in `tunic`.
+    """
+    fc, sc = cameras()['front'], cameras()['side']
+    phi = np.arange(segments) / segments * TAU
+    s, c = np.sin(phi), -np.cos(phi)
+    degrees = np.degrees(np.minimum(phi, TAU - phi))
+    (top, off, col), low = table(neck, degrees), table(hem, degrees)[0]
+    collar = np.stack([np.sign(s) * off / fc.s, -(col - sc.cx) / sc.s], 1)
+    grid = []
+    for t in np.linspace(0, 1, rows):
+        r = top + (low - top) * t
+        left, right = table(front, r)
+        back, face = table(side, r)
+        x0, x1 = (left - fc.cx) / fc.s, (right - fc.cx) / fc.s
+        y0, y1 = -(face - sc.cx) / sc.s, -(back - sc.cx) / sc.s
+        x = (x0 + x1) / 2 + (x1 - x0) / 2 * np.sign(s) * np.abs(s) ** squareness
+        y = (y0 + y1) / 2 + (y1 - y0) / 2 * np.sign(c) * np.abs(c) ** squareness
+        out = np.sin(np.pi / 2 * min(1.0, t / 0.45))  # from the collar out to the shoulders, then down
+        flat = collar + (np.stack([x, y], 1) - collar) * out
+        grid.append(np.column_stack([flat, row_z(fc, r)]))
+    grid = np.array(grid)
+    rise = grid[..., 2].copy()
+    co, normals, weights = dressed(ctx)
+    bi = ctx['bi']
+    lower = [i for n, i in bi.items() if n.startswith(('lowerarm', 'hand', 'thumb', 'index', 'middle', 'ring', 'pinky', 'Head'))]
+    arms = [i for n, i in bi.items() if n.startswith('upperarm')]
+    under = np.flatnonzero((weights[:, lower].sum(1) < 0.3) & (co[:, 2] > row_z(fc, low.max() + 40)))
+    held = smoothstep((100 - degrees) / 75)  # at the breast the cloth keeps its height: the pin holds it
+    for _ in range(4):
+        grid = settle(grid, co[under], normals[under], clearance, (), rounds=3)
+        grid[..., 2] += (rise - grid[..., 2]) * held
+    verts = push_out(grid.reshape(-1, 3), co[under], normals[under], clearance * 0.8, limit=0.02, passes=2)
+    hold = np.tile(held, rows)
+    verts[:, 2] += (rise.reshape(-1) - verts[:, 2]) * hold
+    lie = surface_y(verts, co[under], front=True) - clearance * 0.7
+    verts[:, 1] += np.where(np.isnan(lie), 0, lie - verts[:, 1]) * hold
+    for _ in range(4):
+        y = verts[:, 1].reshape(rows, segments)
+        even = (y * 2 + np.roll(y, 1, 1) + np.roll(y, -1, 1)) / 4
+        even[1:-1] = (even[1:-1] * 2 + even[:-2] + even[2:]) / 4
+        verts[:, 1] += (even.reshape(-1) - verts[:, 1]) * hold
+        lie = surface_y(verts, co[under], front=True) - clearance * 0.7
+        verts[:, 1] += np.where(np.isnan(lie), 0, np.minimum(lie - verts[:, 1], 0)) * (hold > 0.05)
+    verts = push_out(verts, co[under], normals[under], clearance * 0.5, limit=0.01, passes=2)
+    ends = verts[-segments:].copy()  # the hem turns in, as on the tunic
+    middle = ends[:, :2].mean(0)
+    ends[:, :2] = middle + (ends[:, :2] - middle) * 0.975
+    verts = np.concatenate([verts, ends + [0, 0, 0.006]])
+    dist, near = cKDTree(co[under]).query(verts, k=28)
+    share = 1 / np.maximum(dist, 0.03) ** 2
+    w = (weights[under][near] * share[..., None]).sum(1)
+    w[:, lower] = 0
+    held = w[:, arms].sum(1) * (1 - arm_share)  # cloth slides over a raised arm: part of it stays with the trunk
+    w[:, arms] *= arm_share
+    w[:, bi['spine_03']] += held
+    return verts, (rows + 1, segments, True), w / w.sum(1, keepdims=True)
+
+
+def pin(ctx, center, radius, segments=28, depth=0.012):
+    """The round head of the pin that holds the shawl; `center` is [column, row] in the front panel."""
+    fc = cameras()['front']
+    x, z = (center[0] - fc.cx) / fc.s, row_z(fc, center[1])
+    co = ctx['cloth'][-1][0]
+    near = np.hypot(co[:, 0] - x, co[:, 2] - z) < radius / fc.s * 1.3
+    y = co[near][:, 1].min()
+    phi = np.arange(segments) / segments * TAU
+    grid = [np.stack([x + np.sin(phi) * radius / fc.s * r, np.full(segments, y - depth * d), z + np.cos(phi) * radius / fc.s * r], 1)
+            for r, d in ((0.03, 0.75), (0.18, 0.7), (0.22, 0.45), (0.75, 0.55), (0.9, 0.75), (1.0, 0.5), (1.0, -0.6))]
+    w = np.zeros((len(grid) * segments, ctx['nb']), np.float32)
+    w[:, ctx['bi']['spine_03']] = 1
+    return np.array(grid).reshape(-1, 3), (len(grid), segments, True), w
+
+
+def braid(ctx, path, knots=11, segments=14, rows=66):
+    """One braid hanging from the nape: `path` is [[row, offset from the middle, column in the side panel, radius], ...];
+    a negative offset is his right. Its three strands show as lumps that alternate from side to side."""
+    fc, sc = cameras()['front'], cameras()['side']
+    row = np.linspace(path[0][0], path[-1][0], rows)
+    off, col, radius = table(path, row)
+    phi = np.arange(segments) / segments * TAU
+    middle = np.stack([off / fc.s, -(col - sc.cx) / sc.s, row_z(fc, row)], 1)
+    if ctx['cloth']:  # it hangs over the shawl, not through it
+        back = surface_y(middle, ctx['cloth'][-1][0], front=False)
+        over = np.maximum(0, np.nan_to_num(back + radius / fc.s * 0.8 - middle[:, 1]))
+        for _ in range(25):  # it curves out from the nape
+            over[1:-1] = np.maximum(over[1:-1], (over[:-2] + over[2:]) / 2 * 0.985)
+        middle[:, 1] += over
+    grid = []
+    for i, t in enumerate(np.linspace(0, 1, rows)):
+        beat = np.abs(np.sin(np.pi * (t * knots + 0.5 * smoothstep(0.5 + np.cos(phi) * 1.2) + 0.12 * np.abs(np.sin(phi)))))
+        r = radius[i] / fc.s * (0.8 + 0.3 * beat)
+        grid.append(np.stack([middle[i, 0] + r * np.cos(phi), middle[i, 1] + r * 0.85 * np.sin(phi),
+                              np.full(segments, middle[i, 2])], 1))
+    bi = ctx['bi']
+    w = np.zeros((rows * segments, ctx['nb']), np.float32)
+    down = np.repeat(smoothstep((row - row[0]) / 45), segments)
+    w[:, bi['Head']] = (1 - down) * 0.8
+    w[:, bi['neck_01']] = (1 - down) * 0.2
+    w[:, bi['spine_03']] = down
+    return np.array(grid).reshape(-1, 3), (rows, segments, True), w
+
+
+BUILDERS = {'tunic': tunic, 'mane': mane, 'headband': headband, 'sash': sash, 'shawl': shawl, 'pin': pin, 'braid': braid}
+CLOTH = ('tunic', 'sash', 'shawl')
 
 
 def build(spec, ctx):
     """(name, verts, faces, weights, corner params, grid shape) for one config `garments` entry."""
     args = {k: v for k, v in spec.items() if k not in ('type', 'name')}
     verts, (rows, cols, closed, *cut), w = BUILDERS[spec['type']](ctx, **args)
+    faces = ring_faces(rows, cols, closed, *cut)
+    if spec['type'] in CLOTH:
+        tris = np.concatenate([faces[:, [0, 1, 2]], faces[:, [0, 2, 3]]])
+        normals = vertex_normals(verts, tris)
+        middle = verts[:, :2].mean(0)
+        if (normals[:, :2] * (verts[:, :2] - middle)).sum() < 0:
+            normals = -normals
+        ctx['cloth'].append((verts, normals, w))
     return (
         spec.get('name', spec['type']),
         verts.astype(np.float32),
-        ring_faces(rows, cols, closed, *cut),
+        faces,
         w.astype(np.float32),
         grid_params(rows, cols, closed, *cut),
         (rows, cols),

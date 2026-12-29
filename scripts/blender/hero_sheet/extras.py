@@ -231,14 +231,15 @@ def cape(co, masks, body_w, rows=(190, 330), segments=36, clearance=0.014, neigh
     return verts, grid_faces(len(rows), segments, closed=True), weights.astype(np.float32)
 
 
-def bun(bone_index, n_bones, center_row=55, radius_px=28, back_px=40, rings=7, segments=12):
-    """A ball of hair that follows the head: centre on the body axis at `center_row`, `back_px` behind it."""
+def bun(bone_index, n_bones, center_row=55, radius_px=28, back_px=40, rings=7, segments=12, closed=False):
+    """A ball of hair that follows the head: centre on the body axis at `center_row`, `back_px` behind it. `closed`
+    leaves its two ends all but shut."""
     fc = cameras()['front']
     r = radius_px / fc.s
     centre = np.array([0.0, back_px / fc.s, row_to_z(fc, center_row)])
     verts = []
     for i in range(rings):
-        lat = np.pi * (0.06 + 0.88 * i / (rings - 1))  # small open caps instead of poles: quads only
+        lat = np.pi * (0.006 + 0.988 * i / (rings - 1) if closed else 0.06 + 0.88 * i / (rings - 1))  # small open caps instead of poles: quads only
         for j in range(segments):
             lon = 2 * np.pi * j / segments
             verts.append(centre + r * np.array([np.sin(lat) * np.cos(lon), np.sin(lat) * np.sin(lon), np.cos(lat)]))
