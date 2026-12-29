@@ -141,7 +141,8 @@
         [632, 445, 623]
       ],
       "armhole": [320, 25],
-      "neck_round": true
+      "neck_round": true,
+      "thigh_share": 0.8
     },
     {
       "type": "mane",
@@ -300,5 +301,5 @@
       "x": 0.05
     }
   },
-  "hide_body_rows": [346, 626]
+  "hide_body_rows": [346, 634]
 }

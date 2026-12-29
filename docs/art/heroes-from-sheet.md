@@ -233,7 +233,8 @@ Uchu and Mama Huaco). Ayar Manco, Ayar Uchu, Ayar Auca, Mama Ocllo and Mama Huac
 - Garments (`closeup.py`), in sheet pixels: `tunic` (one piece from the neck to the hem, with real armholes; give the
   cloth's edges also where an arm hides them), `mane` (a shell of loose hair, open at the face) and `headband`.
   `hide_body_rows` must start below the armhole, or its opening shows an empty body. `hide_arm_rows` drops the tops of
-  the arms under a shawl, which came out through it when an arm rose.
+  the arms under a shawl, which came out through it when an arm rose. End `hide_body_rows` two rows below the hem and
+  set the tunic's `thigh_share` to 0.75-0.8: with less, the thigh comes through the cloth at every step.
 - More garments: `sash` (a belt), `shawl` (neck and hem as [degrees, row] curves round the body), `pin` and `braid`.
   `mane` takes `open_degrees` (open behind the ears), `gathered` (combed up, for a `bun`), `clear_neck` and `closed` (no
   hole at the crown). `headband` with `even` keeps its section and folds its top edge onto the hair. Look at the

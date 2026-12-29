@@ -1731,8 +1731,8 @@ docs/art/character-visual-pilot.md §19"`. No Blender
   - **Rebuilt for close-ups on 2026-12-29** from the same sheet over `art-src/heroes/hero_base_m_hi.glb` (the same
     CC0 body at full detail, welded), with a one-piece uncu, a mane and a woven band (`closeup.py`) in place of the
     skirt and the hair curtain, and a 2048² atlas.
-  - SHA-256: `49d1c03e069e5d268257d467b86995a58b02628393b79f778e8f2bcfc83591fa` (1,119,284 bytes).
-  - Contents: 1 skinned mesh (`GEO-AyarManco_Body`, 27,246 triangles), 1 double-sided material, 6 clips.
+  - SHA-256: `8e7c601611f98eaa1f69da5f4f2ca965d3bdc468cf22fb371f93778f2ac96b4e` (1,120,156 bytes).
+  - Contents: 1 skinned mesh (`GEO-AyarManco_Body`, 27,208 triangles), 1 double-sided material, 6 clips.
     Silhouette IoU against the sheet: front 0.91, side 0.93, back 0.87.
     The right hand's fingers are rolled closed in the rest mesh (`stance.fist`) round his staff.
   - **Review**: Ayar Manco is a mythic figure (`abstraction`): the face is a representation and the Killke
@@ -1751,13 +1751,13 @@ docs/art/character-visual-pilot.md §19"`. No Blender
     ChatGPT (OpenAI's terms assign the output to the user) from the prompts in
     `docs/art/hero-sheet-prompts.md`. They are **not in the repo**. Each baked colour atlas (1024² JPEG inside
     the GLB) is derived from its sheet.
-  - `mama_huaco_hero.glb`: SHA-256 `8a57b6c8c9801d435b0dbe3c2f615a431823d4e7207593b8d53bad009acca63c`
-    (1,203,956 bytes); 1 skinned mesh (`GEO-MamaHuaco_Body`, 33,620 triangles), 6 clips, 2048² JPEG. Rebuilt for
+  - `mama_huaco_hero.glb`: SHA-256 `6627f258477e6fbde42ed8eaae29839ecb1069cee2ea8cd366969f5f6346cd7b`
+    (1,213,264 bytes); 1 skinned mesh (`GEO-MamaHuaco_Body`, 33,424 triangles), 6 clips, 2048² JPEG. Rebuilt for
     close-ups on 2026-12-29 over `art-src/heroes/hero_base_f_hi.glb` with a one-piece
     anacu, a woven chumpi, a lliclla with its border, a tupu, a headband and a top knot
     (`closeup.py`), from the same sheet. Silhouette IoU: front 0.91, side 0.90, back 0.84.
-  - `mama_ocllo_hero.glb`: SHA-256 `9a43001f00e92871d78bea6d68ee8c880cee24be077049946b677a1a3a133851`
-    (1,213,896 bytes); 1 skinned mesh (`GEO-MamaOcllo_Body`, 37,142 triangles), 6 clips, 2048² JPEG. Rebuilt for
+  - `mama_ocllo_hero.glb`: SHA-256 `ef260d2ff1355d6b033bddd43362a09f9ac4eca90acd47a1ca10aaed750a94ac`
+    (1,211,964 bytes); 1 skinned mesh (`GEO-MamaOcllo_Body`, 36,958 triangles), 6 clips, 2048² JPEG. Rebuilt for
     close-ups on 2026-12-29 over `art-src/heroes/hero_base_f_hi.glb` with a one-piece
     anacu, a woven chumpi, a lliclla with its border, a tupu, a headband and two braids
     (`closeup.py`), from the same sheet. Silhouette IoU: front 0.91, side 0.88, back 0.86.
@@ -1775,8 +1775,8 @@ models:ayar-cachi`, `models:ayar-uchu`, `models:ayar-auca`) over `art-src/heroes
     account (OpenAI's terms assign the output to the user) from the prompts in
     `docs/art/hero-sheet-prompts.md`. They are **not in the repo**. Each baked colour atlas (1024² JPEG inside
     the GLB) is derived from its sheet.
-  - `ayar_cachi_hero.glb`: SHA-256 `683fa8323b5986b387ad029844f830a8e81fb813d4aae3e99781e447e7076a3f`
-    (1,065,288 bytes); 1 skinned mesh (`GEO-AyarCachi_Body`, 26,664 triangles), 6 clips, 2048² JPEG. Rebuilt for
+  - `ayar_cachi_hero.glb`: SHA-256 `bdf4b1f3da34fb28c20233af0dcdf5f08357ba33ec9a4ba4cccd9aa4004a84f9`
+    (1,072,748 bytes); 1 skinned mesh (`GEO-AyarCachi_Body`, 26,544 triangles), 6 clips, 2048² JPEG. Rebuilt for
     close-ups on 2026-12-29 over `art-src/heroes/hero_base_m_hi.glb` (the same CC0 body at full detail, welded;
     `yarn models:hero-base-m-hi`) with a one-piece uncu, a mane and a woven band (`closeup.py`), from the same
     sheet. Silhouette IoU: front 0.93, side 0.95, back 0.90.
@@ -1785,8 +1785,8 @@ models:ayar-cachi`, `models:ayar-uchu`, `models:ayar-auca`) over `art-src/heroes
     close-ups on 2026-12-29 over `art-src/heroes/hero_base_m_hi.glb` with a one-piece uncu,
     a mane and a headband
     (`closeup.py`), from the same sheet. Silhouette IoU: front 0.90, side 0.93, back 0.86.
-  - `ayar_auca_hero.glb`: SHA-256 `2d569c91b993ab2e1dea8fe111bdfee03f2186666a3fee3b044c8efde475d92f`
-    (1,223,948 bytes); 1 skinned mesh (`GEO-AyarAuca_Body`, 25,676 triangles), 6 clips, 2048² JPEG. Rebuilt for
+  - `ayar_auca_hero.glb`: SHA-256 `286465f58f5eca43b5f0aae6417c90076f13bba30925b73dae569a40a21bf816`
+    (1,206,928 bytes); 1 skinned mesh (`GEO-AyarAuca_Body`, 25,652 triangles), 6 clips, 2048² JPEG. Rebuilt for
     close-ups on 2026-12-29 over `art-src/heroes/hero_base_m_hi.glb` with a one-piece uncu,
     gathered hair, a top knot and a headband
     (`closeup.py`), from the same sheet. Silhouette IoU: front 0.90, side 0.92, back 0.88.

@@ -114,7 +114,8 @@
         [560, 461, 633],
         [632, 455, 637]
       ],
-      "armhole": [325, 25]
+      "armhole": [325, 25],
+      "thigh_share": 0.8
     },
     {
       "type": "mane",
@@ -205,5 +206,5 @@
     },
     "ship_size": 2048
   },
-  "hide_body_rows": [352, 596]
+  "hide_body_rows": [352, 634]
 }
