@@ -50,12 +50,9 @@ import {
 import { ARICA_EAST_WORKS, ARICA_MORRO_WORKS, ARICA_PHASE_PLAN, aricaWorksBlockers } from './aricaWorks';
 import { TARAPACA_CONVOY, TARAPACA_PHASE_PLAN, TARAPACA_RANCHO, tarapacaWorksBlockers } from './tarapacaWorks';
 import { BRENA_ACOPIO, BRENA_GALGAS, BRENA_PHASE_PLAN, brenaWorksBlockers } from './brenaWorks';
-import {
-  MIRAFLORES_AMBULANCIA,
-  MIRAFLORES_PHASE_PLAN,
-  MIRAFLORES_TRINCHERA,
-  mirafloresWorksBlockers,
-} from './mirafloresWorks';
+import { MIRAFLORES_PHASE_PLAN, mirafloresWorksBlockers } from './mirafloresWorks';
+import { MIRAFLORES_HEIGHTFIELD } from './mirafloresHeightmap';
+import { MIRAFLORES_REDOUBTS, MIRAFLORES_SIZE, MIRAFLORES_VILLAGE } from './mirafloresValley';
 import { AYACUCHO_PHASE_PLAN, QUINUA_VIVAC, RANCAS_CAMP, RANCAS_VIVERES, ayacuchoWorksBlockers } from './ayacuchoWorks';
 import { TUPAC_CHURCH, TUPAC_PHASE_PLAN, TUPAC_VIVERES, tupacWorksBlockers } from './tupacWorks';
 import { REBELLION, TUPAC_COMBAPATA, TUPAC_CUSCO, TUPAC_PILPINTO, TUPAC_SANGARARA, TUPAC_SIZE } from './tupacValley';
@@ -1829,42 +1826,29 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       water: { deep: '#0f2a2e', shallow: '#2a5652', sheen: 0.15, foam: 0.12, fog: 0.3, refraction: 0.2 },
     },
   },
-  // Miraflores (1881) draws the Republican village kit; the redoubts are the player's forts at the
-  // objective nodes. The Lima Plaza Mayor proxy is deliberately absent: it belongs to Lima.
+  // Los reductos (1881): the village, Barranco and the line of redoubts on their own 320 m map.
   miraflores_site: {
     id: 'miraflores_site',
-    label: 'Lima y la línea de Miraflores',
+    label: 'La línea de Miraflores',
     modelName: 'colonial_site',
     hideModel: true,
-    // The 1881 village the redoubts defended: the Republican kit, not the Lima Plaza Mayor.
     style: 'republic',
     scale: 0.65,
-    origin: { ...LIMA_SITE_ORIGIN },
-    anchor: { ...LIMA_SITE_ORIGIN },
+    origin: { ...MIRAFLORES_VILLAGE },
+    anchor: { ...MIRAFLORES_VILLAGE },
     cameraHeight: 56,
     framing: 'site-biased',
-    heightField: {
-      size: LIMA_HEIGHTMAP_SIZE,
-      worldSize: LIMA_HEIGHTMAP_WORLD_SIZE,
-      heights: LIMA_HEIGHTMAP,
-      ground: { size: LIMA_GROUND_SIZE, weights: LIMA_GROUND },
-      river: { path: LIMA_RIVER_PATH, halfWidth: LIMA_RIVER_HALF_WIDTH },
-    },
+    heightField: MIRAFLORES_HEIGHTFIELD,
     pathCellSize: 1,
-    // The defenders' works by act: the trench in the truce (Act II), the field ambulance (Act IV).
+    // Redoubt 2 is closed during the truce (Act II).
     phases: MIRAFLORES_PHASE_PLAN,
-    heritageProxies: [
-      { id: 'miraflores_trinchera', ...MIRAFLORES_TRINCHERA, w: 30, d: 6, h: 2 },
-      { id: 'miraflores_ambulancia', ...MIRAFLORES_AMBULANCIA, w: 18, d: 16, h: 2 },
-    ],
-    heritageSince: { miraflores_trinchera: 'trinchera_obras', miraflores_ambulancia: 'ambulancia_obras' },
+    heritageProxies: [{ id: 'miraflores_reducto', ...MIRAFLORES_REDOUBTS[1], w: 22, d: 18, h: 2 }],
     blockers: [...mirafloresCityBlockers(), ...citySkirtBlockers('miraflores_site'), ...mirafloresWorksBlockers()],
     simulationCollision: true,
     blockerPadding: 0.5,
     buildKeepout: [
-      { x: LIMA_SITE_ORIGIN.x / 256, z: LIMA_SITE_ORIGIN.z / 256, rx: 0.1, rz: 0.11 },
-      { x: MIRAFLORES_TRINCHERA.x / 256, z: MIRAFLORES_TRINCHERA.z / 256, rx: 0.07, rz: 0.03 },
-      { x: MIRAFLORES_AMBULANCIA.x / 256, z: (MIRAFLORES_AMBULANCIA.z - 4) / 256, rx: 0.05, rz: 0.05 },
+      { x: MIRAFLORES_VILLAGE.x / MIRAFLORES_SIZE, z: MIRAFLORES_VILLAGE.z / MIRAFLORES_SIZE, rx: 0.1, rz: 0.08 },
+      { x: 0.5, z: MIRAFLORES_REDOUBTS[1].z / MIRAFLORES_SIZE, rx: 0.5, rz: 0.05 },
     ],
     wallCollision: { meshPatterns: [/colonial/i], maxStartYAboveBase: 1.2 },
     walkableCorridor: { width: 8 },
@@ -1872,12 +1856,11 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       ...DEFAULT_SITE_TERRAIN,
       flatNormals: true,
       suppressSnow: true,
-      // The Rímac valley: irrigated plots and the river banks stay green, the rest is the pale desert of the
-      // coast (the painted ground read as turf); a lighter grade than the central coast's, warm sand.
-      dryGround: { amount: 0.85, sand: 0.9, dirt: 0.3 },
-      grade: { saturation: 0.9, balance: [1.02, 1, 1.2] },
+      // Midsummer on the desert coast: watered plots among fallow ones, dust on the line, a grey beach.
+      dryGround: { amount: 0.18, sand: 0.4, dirt: 0.15 },
+      grade: { saturation: 1.05, balance: [1.03, 1.02, 0.94] },
       moisture: { valleyHeight: 6.2, valleyRange: 3.2, bankStart: 0.12, bankRange: 0.1 },
-      water: { deep: '#0f2a2e', shallow: '#2a5652', sheen: 0.15, foam: 0.12, fog: 0.3, refraction: 0.2 },
+      water: { deep: '#16343c', shallow: '#3b6765', sheen: 0.2, foam: 0.2, fog: 0.3, refraction: 0.2 },
     },
   },
   // Vilcabamba (1572): the Chanca hillfort GLB is kept as a registry fallback but not loaded; the

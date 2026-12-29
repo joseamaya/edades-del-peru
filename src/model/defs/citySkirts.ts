@@ -93,12 +93,14 @@ export const CITY_SKIRTS = {
   miraflores_site: {
     kit: 'republic',
     placements: [
-      { asset: 'adobe_row', x: 90, z: 91, rotY: 0, scale: ONE },
-      { asset: 'adobe_row', x: 90, z: 103, rotY: Math.PI, scale: ONE },
-      { asset: 'adobe_row', x: 58.4, z: 91, rotY: 0, scale: ONE },
-      { asset: 'adobe_row', x: 58.4, z: 103, rotY: Math.PI, scale: ONE },
-      { asset: 'adobe_row', x: 108.8, z: 86.8, rotY: Math.PI / 2, scale: ONE },
-      { asset: 'adobe_row', x: 120.8, z: 86.8, rotY: -Math.PI / 2, scale: ONE },
+      { asset: 'adobe_row', x: 98, z: 41, rotY: 0, scale: ONE },
+      { asset: 'adobe_row', x: 98, z: 53, rotY: Math.PI, scale: ONE },
+      { asset: 'adobe_row', x: 66.4, z: 41, rotY: 0, scale: ONE },
+      { asset: 'adobe_row', x: 66.4, z: 53, rotY: Math.PI, scale: ONE },
+      { asset: 'adobe_row', x: 161.2, z: 65, rotY: 0, scale: ONE },
+      { asset: 'adobe_row', x: 161.2, z: 77, rotY: Math.PI, scale: ONE },
+      { asset: 'adobe_row', x: 192.8, z: 65, rotY: 0, scale: ONE },
+      { asset: 'adobe_row', x: 192.8, z: 77, rotY: Math.PI, scale: ONE },
     ],
   },
   tarapaca_site: {
