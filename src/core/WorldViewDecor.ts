@@ -2,6 +2,7 @@ import type { Game } from './Game';
 import type { MissionDecor } from '../campaign/types';
 import * as THREE from 'three';
 import { isNaturalLook, sceneHaze } from '../rendering/naturalLook';
+import { applyGeneratedPbr } from '../rendering/Biomes';
 import type { TerrainData } from '../sim/TerrainData';
 import { CulturalLandscape } from '../rendering/CulturalLandscape';
 import { SacredCity } from '../rendering/SacredCity';
@@ -2014,6 +2015,9 @@ export class WorldViewDecor {
       lining === 'stone'
         ? textured(MaterialTex.stone(), 1.6, 0xd4d0c6, 0.92)
         : textured(MaterialTex.dirt(), 1, earthColor.clone().multiplyScalar(0.8));
+    // Rough-faced stone without joints: the slabs and the lining's blocks are cut in the geometry.
+    if (lining === 'stone' && isNaturalLook())
+      for (const material of [stone, wall]) applyGeneratedPbr(material, 'plaster_hand', { tint: '#9c9484' });
     const banks = new THREE.Mesh(geometry.banks, [earth, wall]);
     banks.name = `canal_bank${suffix}`;
     banks.castShadow = true;

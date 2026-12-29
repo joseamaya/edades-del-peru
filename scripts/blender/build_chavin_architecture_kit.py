@@ -454,7 +454,7 @@ def house(mats, lod):
     """A fieldstone dwelling with a thatch gable roof and a door on its front: 5.2 by 4.2."""
     kit = new_kit(lod, 261)
     w, d, h = 5.2, 4.2, 2.1
-    ak.wall(kit, w, d, h, 0.42, front=((0.0, 0.9, 1.5, 0.0),), wall_key='fieldstone', hole_key='dark')
+    ak.wall(kit, w, d, h, 0.42, front=((w / 2, 0.9, 1.5, 0.0),), wall_key='fieldstone', hole_key='dark')
     ak.gable_roof(kit, w, d, h, 1.7, 'thatch', overhang=0.45, end_overhang=0.3)
     # Gable ends under the thatch.
     for side in (-1, 1):
@@ -470,7 +470,7 @@ def house_long(mats, lod):
     """A longer fieldstone house, two rooms under one roof: 8.4 by 4.2."""
     kit = new_kit(lod, 262)
     w, d, h = 8.4, 4.2, 2.1
-    ak.wall(kit, w, d, h, 0.42, front=((-2.0, 0.9, 1.5, 0.0), (2.0, 0.9, 1.5, 0.0)), wall_key='fieldstone',
+    ak.wall(kit, w, d, h, 0.42, front=((w / 2 - 2.0, 0.9, 1.5, 0.0), (w / 2 + 2.0, 0.9, 1.5, 0.0)), wall_key='fieldstone',
             hole_key='dark')
     kit.box(0.0, 0.0, 0.0, 0.36, d - 0.6, h, 'fieldstone')
     ak.gable_roof(kit, w, d, h, 1.7, 'thatch', overhang=0.45, end_overhang=0.3)
