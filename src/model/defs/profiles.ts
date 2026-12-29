@@ -40,6 +40,16 @@ export type GroundCoverSpecies = 'grass' | 'ichu' | 'fern' | 'pebble' | 'gravel'
 /** Regional Blender vegetation pack; the mission chooses one explicitly. */
 export type VegetationPack = 'caral' | 'andes';
 
+/** How a valley's low wild plants grow (`vegetation.wild`). */
+export interface WildCover {
+  /** Share of straw-dry tufts, 0 (a watered valley) .. 1 (the dry season's hillside). */
+  dry: number;
+  /** Scrub also stands on dry ground, not only on the valley's moist grass. */
+  dryScrub?: boolean;
+  /** Only the chilca: the pájaro bobo is a plant of the coastal rivers. */
+  highland?: boolean;
+}
+
 /** Documented fruit shrub that replaces the generic berry bush on authored scenarios. */
 export type BerryShrubId = 'pacae';
 
@@ -142,6 +152,10 @@ export interface HistoricalMapProfile {
      * contact shadow. Absent: the procedural tufts and bushes.
      */
     coverStyle?: 'caral';
+    /** Wild plants in patches, thick by the water and thin on dry ground; absent: an even scatter. */
+    wild?: WildCover;
+    /** Trees within `reach` metres of open water draw their species from this mix. The look only, same wood. */
+    riverbank?: { reach: number; variants: Partial<Record<TreeVariant, number>> };
   };
   /** Regional Blender vegetation pack; omitted derives it from `region`. */
   vegetationKit?: VegetationPack;

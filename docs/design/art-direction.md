@@ -250,6 +250,12 @@ the engine. Do not rebuild the whole site as one GLB.
   sources. `naturalCloth.ts` makes the shared garments cloth: folds from the sash and to the hem, their shade in the
   vertex colours, one weave texture for all, no draw call added. Under this light a cream above `#c6b592` burns to
   white. A patterned garment has no far level of detail, so keep patterns to a role or a single stripe.
+- **Water, wild plants and crops (same missions):** sources in `docs/historia/paisaje-preinca.md`. Rivers carry silt
+  and no colour ends on a line (`naturalWater` in `Water.ts`); keep them darker and cooler than their banks, since
+  water has to read as an obstacle. `vegetation.wild` gathers tufts and scrub in patches and thickens the banks;
+  between patches the ground stays open. `vegetation.riverbank` changes the species of trees by the water, never
+  their number or wood. `preincaCrops.ts` holds each people's field: a crop must be told apart by its shape at the
+  game camera, not by its colour.
 - **Shadows:** PCF; 2048 high, 1024 medium/low; radius ~2; the frustum follows the view. Limit shadow casters
   to the silhouette. The terrain **receives** directional shadows: the custom `ShaderMaterial` declares
   `lights: true` and samples `directionalShadowMap[0]` with the same PCF settings (B11, E1). The late

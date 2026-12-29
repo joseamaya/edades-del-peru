@@ -521,7 +521,16 @@ export const m2Chavin: MissionDef = {
     // Quechua region of Conchucos (~3150 m), with a marked dry season (Pulgar Vidal 1987): molle and riverside
     // willows, no pacay (a lower-valley tree).
     climate: { aridity: 0.2, moisture: 0.55, temperature: 0.3 },
-    vegetation: { density: 0.7, variants: { molle: 0.65, sauce: 0.35, pacay: 0, broad: 0, needle: 0 } },
+    vegetation: {
+      density: 0.7,
+      variants: { molle: 0.65, sauce: 0.35, pacay: 0, broad: 0, needle: 0 },
+      coverStyle: 'caral',
+      // Scrub on the riverbanks: wood was plentiful at the site, its species are not identified (Sayre 2023).
+      wild: { dry: 0.3, highland: true },
+      groundCoverWeights: { shrub: 0.3, pebble: 0.2, gravel: 0.15 },
+      groundCover: 0.75,
+      riverbank: { reach: 22, variants: { sauce: 0.8, molle: 0.2 } },
+    },
     // No silver mines: the small silver stock is the fair's abstraction of long-distance goods, not an offering.
     // No food shrubs: no wild fruit is documented for the Mosna valley at 3150 m, and the generic red-berry bush is
     // not a real plant. Food comes from the chacras and the hunt.

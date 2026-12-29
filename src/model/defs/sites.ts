@@ -781,8 +781,8 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       // art-direction §4: sea #3f5f5c -> #24413f, darkened for the high coastal sun; the Pacific off Áspero
       // reads blue-green over its shallow shelf, with the surf breaking white on the beach.
       water: {
-        deep: '#123646',
-        shallow: '#3f7c78',
+        deep: '#1b3a44',
+        shallow: '#557f76',
         sheen: 0.08,
         foam: 0.5,
         fog: 0.3,
@@ -790,7 +790,7 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
         surf: 1,
         seaDetail: 1,
         // The Supe: a shallow, silty river over cobbles, olive-grey rather than the sea's blue-green.
-        river: { ...CARAL_RIVER, deep: '#34514a', shallow: '#7a8a6e', speed: 1.1 },
+        river: { ...CARAL_RIVER, deep: '#39504a', shallow: '#80886d', speed: 1.1 },
       },
     },
     life: {
@@ -887,8 +887,8 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       valleyHaze: true,
       // The Mosna and the Wacheqsa: clear, cold Andean rivers, green-grey over their cobbles, running fast.
       water: {
-        deep: '#204a4a',
-        shallow: '#4f7d72',
+        deep: '#34453f',
+        shallow: '#6b7c69',
         sheen: 0.12,
         foam: 0.12,
         fog: 0.25,
@@ -899,8 +899,8 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
             CHAVIN_WACHEQSA_PATH.map(([x, z]): [number, number] => [x * CHAVIN_STRETCH, z * CHAVIN_STRETCH]),
           ],
           halfWidth: chavinLength(CHAVIN_RIVER_HALF_WIDTH),
-          deep: '#24453f',
-          shallow: '#6f8a78',
+          deep: '#36483f',
+          shallow: '#7d8872',
           speed: 1.4,
         },
       },
@@ -1000,15 +1000,15 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       // The Pacific as off Áspero (smooth swell, wind ripples, whitecaps broken into flecks, surf on the
       // beach), and the Moche as a flowing river: a silty, brown-olive channel off the Andes.
       water: {
-        deep: '#123646',
-        shallow: '#3f7c78',
+        deep: '#1b3a44',
+        shallow: '#557f76',
         sheen: 0.08,
         foam: 0.5,
         fog: 0.3,
         refraction: 0.2,
         surf: 1,
         seaDetail: 1,
-        river: { ...MOCHE_RIVER, deep: '#3d4a3e', shallow: '#8a8364', speed: 1.0 },
+        river: { ...MOCHE_RIVER, deep: '#434e42', shallow: '#8c8666', speed: 1.0 },
       },
     },
     hideNodePatterns: [/Moche_LOD[01]_(Terrain|Apron)/],
