@@ -1733,3 +1733,66 @@ test('the cave is explored with fog on and the intro is what frames it', async (
   // ?intro=0 skips the cave hold: the skipped intro must not leave the player parked at the cave.
   expect(out.camera.z).toBeGreaterThan(out.baseZ - 25);
 });
+
+test('the title of an intro never covers its campaign map', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto('/?mission=m6b_guerra_civil&play=1');
+  await page.locator('.ed-cine .next').click({ timeout: 60_000 });
+  const map = page.locator('.ed-cine-map.on .ed-cine-map-sheet');
+  await expect(map).toBeVisible();
+  for (const size of [
+    { width: 1280, height: 720 },
+    { width: 1920, height: 1080 },
+    { width: 1024, height: 600 },
+    { width: 375, height: 812 },
+  ]) {
+    await page.setViewportSize(size);
+    // The sheet grows during the whole beat: jump to its last frame, the widest one.
+    const boxes = await map.evaluate(async (el) => {
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      for (const animation of el.getAnimations()) animation.finish();
+      const rect = (selector: string): DOMRect => document.querySelector(selector)!.getBoundingClientRect();
+      return {
+        top: el.getBoundingClientRect().top,
+        bottom: el.getBoundingClientRect().bottom,
+        width: el.getBoundingClientRect().width,
+        bar: rect('.ed-cine-bar.top').bottom,
+        title: rect('.ed-cine-sub').top,
+        head: rect('.ed-cine-head').bottom,
+      };
+    });
+    expect(boxes.bottom, `map over the title at ${size.width}`).toBeLessThanOrEqual(boxes.title);
+    expect(boxes.top, `map under the top bar at ${size.width}`).toBeGreaterThanOrEqual(boxes.bar);
+    expect(boxes.width).toBeGreaterThan(200);
+    if (size.width < 720) expect(boxes.top, 'map under the heading').toBeGreaterThanOrEqual(boxes.head);
+  }
+});
+
+test('the objectives panel keeps the act in play and drops the «o» of a closed road', async ({ page }) => {
+  await page.goto('/?mission=m5_yahuar_pampa');
+  await page.waitForFunction(() => (window as any).game?.mission !== undefined, null, { timeout: 60_000 });
+  const read = await page.evaluate(() => {
+    const g = (window as any).game;
+    g.loop.stop();
+    document.querySelectorAll('.ed-overlay').forEach((el) => el.remove());
+    const defs = g.mission.def.objectives as { id: string; title: string }[];
+    const set = (state: (o: { id: string; title: string }) => string) => {
+      for (const o of defs) {
+        g.mission.objState.set(o.id, state(o));
+      }
+      g.hud.refreshObjectives();
+      return {
+        act: document.querySelector('#ed-objectives h4 .act')!.textContent,
+        tracker: document.querySelector('#ed-obj-tracker')!.textContent,
+      };
+    };
+    return {
+      night: set((o) => (o.id === 'a1_noche' || o.id === 'obj_cusi' ? 'activo' : 'completed')),
+      // Between acts: only «keep him alive» and an optional Act I visit are open.
+      between: set((o) => (o.id === 'obj_cusi' || o.id === 'a1_inticancha' ? 'activo' : 'completed')),
+    };
+  });
+  expect(read.night.tracker).toContain('Aprovecha la noche');
+  expect(read.night.tracker).not.toContain('o Aprovecha la noche');
+  expect(read.between.act).toBe('Acto V');
+});

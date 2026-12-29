@@ -468,7 +468,7 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
       {
         id: 'acopio',
-        text: 'Inticancha se levanta desde el depósito comunal: junta 150 de maíz y 160 de madera. Los recursos se acumulan solos en el depósito; no hace falta entregarlos a mano en ningún edificio.',
+        text: 'Inticancha se levanta desde el depósito comunal: junta 150 de maíz y 120 de madera. Los recursos se acumulan solos en el depósito; no hace falta entregarlos a mano en ningún edificio.',
         gateObjective: 'a5_traza',
         check: { type: 'objectiveCompleted', objectiveId: 'a5_acopio' },
       },
