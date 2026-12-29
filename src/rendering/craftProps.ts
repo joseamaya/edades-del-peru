@@ -3,19 +3,20 @@ import { mergeColoredGeometry } from './rigAttire';
 import type { WorkClipName } from './workClips';
 
 /** A craft done sitting, one for each pre-Inca people (sources in `docs/historia/oficios-preincas.md`). */
-export type CraftId = 'net' | 'bone' | 'loom';
+export type CraftId = 'net' | 'bone' | 'loom' | 'pot';
 
 export const CRAFT_CLIP: Readonly<Record<CraftId, WorkClipName>> = {
   net: 'Net_Loop',
   bone: 'Bone_Loop',
   loom: 'Loom_Loop',
+  pot: 'Pot_Loop',
 };
 
 /**
  * What each people makes at the workshop: cotton nets at Caral, bone and shell at Chavín (La Banda), cloth on the
  * backstrap loom among the Moche, pottery among the Wari (Conchopata).
  */
-const CRAFT_OF: Readonly<Record<string, CraftId>> = { caral: 'net', chavin: 'bone', moche: 'loom' };
+const CRAFT_OF: Readonly<Record<string, CraftId>> = { caral: 'net', chavin: 'bone', moche: 'loom', wari: 'pot' };
 
 export function craftOf(variant: string | null | undefined): CraftId | null {
   return CRAFT_OF[variant?.split('_')[0] ?? ''] ?? null;
@@ -31,6 +32,8 @@ const WOOD = new THREE.Color('#6b4a2f');
 const STONE = new THREE.Color('#8d877c');
 const BONE = new THREE.Color('#e4dcc6');
 const SHELL = new THREE.Color('#c98a6a');
+const CLAY = new THREE.Color('#a3623f');
+const WET_CLAY = new THREE.Color('#7f4a30');
 const ADOBE = new THREE.Color('#b08a62');
 const STRIPE = new THREE.Color('#7a4a2c');
 
@@ -123,10 +126,48 @@ function loomPieces(): Piece[] {
   return pieces;
 }
 
+function potPieces(): Piece[] {
+  const jar = (points: [number, number][]): THREE.LatheGeometry =>
+    new THREE.LatheGeometry(
+      points.map(([x, y]) => new THREE.Vector2(x, y)),
+      14,
+    );
+  return [
+    [
+      jar([
+        [0.001, 0],
+        [0.09, 0.01],
+        [0.18, 0.12],
+        [0.19, 0.22],
+        [0.12, 0.33],
+        [0.09, 0.36],
+        [0.12, 0.42],
+        [0.1, 0.42],
+        [0.07, 0.36],
+      ]).translate(0, 0.03, 0.5),
+      WET_CLAY,
+    ],
+    // The dish it turns on, a finished bowl, and the clay.
+    [new THREE.CylinderGeometry(0.15, 0.1, 0.05, 12).translate(0, 0.025, 0.5), CLAY],
+    [
+      jar([
+        [0.001, 0],
+        [0.07, 0.005],
+        [0.13, 0.12],
+        [0.115, 0.12],
+        [0.06, 0.03],
+      ]).translate(0.42, 0, 0.44),
+      CLAY,
+    ],
+    [new THREE.SphereGeometry(0.12, 8, 5, 0, Math.PI * 2, 0, Math.PI / 2).translate(-0.42, 0, 0.42), WET_CLAY],
+  ];
+}
+
 const PIECES: Readonly<Record<CraftId, () => Piece[]>> = {
   net: netPieces,
   bone: bonePieces,
   loom: loomPieces,
+  pot: potPieces,
 };
 
 const geometries = new Map<CraftId, THREE.BufferGeometry>();
