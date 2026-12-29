@@ -2788,6 +2788,7 @@ export class Game {
         pacaeMgr: this.pacae ?? undefined,
         reedMgrs: this.reeds,
         quarryStyle: this.mapProfile.quarryStyle,
+        deposits: this.mapProfile.deposits,
       });
     }
   }

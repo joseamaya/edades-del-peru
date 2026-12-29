@@ -56,6 +56,14 @@ export type BerryShrubId = 'pacae';
 /** Blender kit used for the stone nodes of an authored scenario. */
 export type QuarryStyle = 'granodiorite';
 
+/** What the stone and mineral nodes are in a mission's valley, under natural light; omitted keeps the generic ones. */
+export interface DepositLook {
+  /** The stone slot is clay, dug from a bank. */
+  well?: 'clay';
+  /** The mineral is weathered ore at the surface. */
+  mine?: 'ore';
+}
+
 /**
  * Circular pathfinding footprint of each kit outcrop, in game metres. Granodiorite LOD0 measures
  * 6.49 × 4.92 m and is scaled 0.6-0.8, so its largest half-diagonal is 3.25 m. Adding the 0.71 m
@@ -165,6 +173,7 @@ export interface HistoricalMapProfile {
   berryShrub?: BerryShrubId;
   /** A Blender kit outcrop for stone nodes; omitted keeps the procedural quarry. */
   quarryStyle?: QuarryStyle;
+  deposits?: DepositLook;
   resources: ResourceProfile;
   atmosphere: {
     /** Aerial-perspective density fed to the terrain/water shaders (~1e-3; 0 = crystal clear). */
@@ -201,6 +210,7 @@ export interface MapOverrides {
   vegetation?: Partial<HistoricalMapProfile['vegetation']>;
   berryShrub?: BerryShrubId;
   quarryStyle?: QuarryStyle;
+  deposits?: DepositLook;
   resources?: Partial<HistoricalMapProfile['resources']>;
   /** Regional Blender vegetation pack for this mission. */
   vegetationKit?: HistoricalMapProfile['vegetationKit'];
@@ -232,6 +242,7 @@ export function applyMapOverrides(
     vegetationKit: overrides.vegetationKit ?? profile.vegetationKit,
     berryShrub: overrides.berryShrub ?? profile.berryShrub,
     quarryStyle: overrides.quarryStyle ?? profile.quarryStyle,
+    deposits: overrides.deposits ?? profile.deposits,
     resources: { ...profile.resources, ...overrides.resources },
     culturalLandscape:
       overrides.culturalLandscape === null ? undefined : (overrides.culturalLandscape ?? profile.culturalLandscape),

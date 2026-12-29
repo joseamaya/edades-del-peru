@@ -31,6 +31,8 @@
   un abanico irrigado con canales, campos y bancos de arcilla; la terraza plana de las Huacas; el Cerro
   Blanco detrás de la Huaca de la Luna; la quebrada seca y la ruta de la sierra al sureste. La misión corre
   en 320 m: el transecto de 256 m se estira ×1.25 y el sitio, el río y el canal se recomponen con él.
+- **Yacimientos en el mapa**: la arcilla es un banco excavado, y el mineral, un afloramiento oxidado con algo de verde
+  de cobre. Su lugar y su aspecto son una abstracción del juego; no se dibujan galerías ni entibados.
 - **En el juego**: base en el suroeste del valle, sitio autorado de las Huacas del Sol y de la Luna y red de
   acequias operable con trazado desde la toma del río hasta los campos (canal principal y dos acequias
   secundarias con compuerta propia, que comparten un caudal finito). Cuatro actos:
