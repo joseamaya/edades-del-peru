@@ -70,23 +70,26 @@ export class ProjectileView {
     return this.projectile.dead;
   }
 
-  sync(dt: number): void {
+  /** `inSight` tells whether the player sees a point: a shot is drawn only while it crosses seen ground. */
+  sync(dt: number, inSight: (at: { x: number; z: number }) => boolean = () => true): void {
     const p = this.projectile;
+    const seen = inSight(p.pos);
+    this.mesh.visible = seen;
     this.mesh.position.copy(p.pos);
     if (p.kind === 'arrow') this.mesh.quaternion.setFromUnitVectors(ARROW_UP, p.dir);
     if (this.light) {
       this.light.position.copy(p.pos);
-      this.light.intensity = 2.5 + cosmeticRandom() * 1.5;
+      this.light.intensity = seen ? 2.5 + cosmeticRandom() * 1.5 : 0;
     }
     if (p.dead) {
-      if (p.impact && !this.impactEmitted) {
+      if (p.impact && !this.impactEmitted && seen) {
         this.impactEmitted = true;
         emitImpact(this.scene, p.pos, p.kind, p.area > 0);
       }
       this.dispose();
       return;
     }
-    if (p.kind === 'tracer' || p.kind === 'bullet') {
+    if (seen && (p.kind === 'tracer' || p.kind === 'bullet')) {
       this.trailTimer -= dt;
       if (this.trailTimer <= 0) {
         this.trailTimer = 0.02;
