@@ -23,7 +23,7 @@ import type { MatchStatsSave } from './matchStats';
  * Bump on a breaking snapshot change and add its upgrade step in `saveMigrations.ts`; adding optional
  * fields is fine without a bump.
  */
-export const SAVE_VERSION = 61;
+export const SAVE_VERSION = 62;
 
 export type { ResourceKind };
 
@@ -169,6 +169,8 @@ export interface MissionSave {
   waveBodies?: WaveBodySave[];
   /** The living city (`MissionDef.city`); absent in missions without one. */
   city?: CitySave;
+  /** The cartridge pouches on the field (`MissionDef.ammunition`); absent in missions that count none. */
+  ammunition?: { laid: boolean; pouches: [number, number][] };
 }
 
 /** A mission's living city: its families' mood, the goods in store and the workshops' pieces in hand. */

@@ -5103,14 +5103,17 @@ export class HUD {
     const seconds = first ? (now - first.at) / 1000 : 0;
     // Resources unavailable in the match (e.g. Stone without a Quarry or quarry nodes, Silver in Caral).
     const stoneOff = !this.game.canBuildKind(BuildingKind.REFINERY) && !this.resourceOnMap('well');
-    const silverOff = !this.resourceOnMap('mine') && Math.floor(p.resources.silver) === 0;
+    const counted = this.game.missionDef?.ammunition?.resource;
+    const silverOff = counted !== 'silver' && !this.resourceOnMap('mine') && Math.floor(p.resources.silver) === 0;
     for (const k of RESOURCE_KEYS) {
       const el = this.resEls[k];
       const val = Math.floor(p.resources[k]);
       const span = el.querySelector('.res-val')!;
       const text = formatNumber(val);
       if (span.textContent !== text) span.textContent = text;
-      const unavailable = (k === 'stone' && stoneOff) || (k === 'silver' && silverOff);
+      // A battle fought with counted cartridges has no other store: the rest is not a shortage either.
+      const idle = !!counted && k !== counted && val === 0;
+      const unavailable = idle || (k === 'stone' && stoneOff) || (k === 'silver' && silverOff);
       el.classList.toggle('res-unavailable', unavailable);
       // A resource the map does not have is dimmed, never red: zero silver in Caral is not a shortage.
       el.classList.toggle('res-low', !unavailable && val < 30);
@@ -5141,9 +5144,10 @@ export class HUD {
       this.popEl.title = popTip;
       this.popEl.setAttribute('aria-label', popTip);
     }
-    const ratio = cap > 0 ? used / cap : 0;
+    // Nothing is trained in such a battle either, so a full army is not a warning.
+    const ratio = cap > 0 && !counted ? used / cap : 0;
     this.popEl.classList.toggle('near', ratio >= 0.85 && used < cap);
-    this.popEl.classList.toggle('full', used >= cap);
+    this.popEl.classList.toggle('full', !counted && used >= cap);
     const period = getPeriod(this.game.settings.period);
     const hasNote = !!this.game.mission?.def.periodNote;
     const eraKey = `${period.name}|${hasNote ? '' : period.dates}|${p.era}`;
