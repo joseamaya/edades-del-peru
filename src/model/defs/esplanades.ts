@@ -271,6 +271,134 @@ export const ESPLANADES: Partial<Record<AuthoredSiteId, Esplanade>> = {
       },
     ],
   },
+  // The plain between the two huacas: the lanes of the urban sector and the sand the wind leaves on the open ground.
+  moche_site: {
+    tracks: [
+      {
+        points: [
+          [167, 121],
+          [167, 163],
+        ],
+        width: 3.5,
+        strength: 0.8,
+      },
+      {
+        points: [
+          [152, 136],
+          [184, 136],
+          [197, 128],
+        ],
+        width: 3.5,
+        strength: 0.8,
+      },
+      {
+        points: [
+          [151, 151],
+          [188, 151],
+        ],
+        width: 3.5,
+        strength: 0.8,
+      },
+      {
+        points: [
+          [231, 147],
+          [232, 180],
+        ],
+        width: 3.5,
+        strength: 0.8,
+      },
+      {
+        points: [
+          [217, 162],
+          [262, 162],
+        ],
+        width: 3.5,
+        strength: 0.8,
+      },
+      {
+        points: [
+          [186, 151],
+          [202, 154],
+          [217, 161],
+        ],
+        width: 3.5,
+        strength: 0.7,
+      },
+      {
+        points: [
+          [208, 129],
+          [216, 138],
+          [221, 142],
+        ],
+        width: 3.5,
+        strength: 0.7,
+      },
+      {
+        points: [
+          [205, 102],
+          [205, 81],
+        ],
+        width: 3.5,
+        strength: 0.75,
+      },
+      {
+        points: [
+          [184, 96],
+          [194, 99],
+          [204, 103],
+        ],
+        width: 4,
+        strength: 0.7,
+      },
+    ],
+    stony: [],
+    pale: [
+      {
+        points: [
+          [142, 112],
+          [146, 164],
+        ],
+        width: 20,
+      },
+      {
+        points: [
+          [188, 164],
+          [208, 182],
+        ],
+        width: 24,
+      },
+      {
+        points: [
+          [240, 134],
+          [264, 138],
+        ],
+        width: 14,
+      },
+      {
+        points: [
+          [184, 112],
+          [188, 128],
+        ],
+        width: 12,
+        strength: 0.7,
+      },
+      {
+        points: [
+          [186, 66],
+          [230, 70],
+        ],
+        width: 18,
+      },
+      {
+        points: [
+          [204, 140],
+          [206, 148],
+        ],
+        width: 14,
+        strength: 0.7,
+      },
+    ],
+  },
 };
 
 const flat = ({ points }: GroundReach) => points.map(([x, z]) => ({ x, z }));
