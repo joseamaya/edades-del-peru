@@ -109,7 +109,7 @@ import {
   type HotkeyAction,
 } from '../core/hotkeys';
 import { DialogueQueue } from './dialogueQueue';
-import { ACT_TITLE, splitGoalTitle } from './objectiveTitle';
+import { ACT_TITLE, latestAct, objectiveTitles, splitGoalTitle } from './objectiveTitle';
 import {
   BANNER_GOALS,
   bannerSeconds,
@@ -119,8 +119,6 @@ import {
   type Banner,
   type BannerNotice,
 } from './objectiveBanner';
-
-const ACT_ORDER = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'].map((n) => `Acto ${n}`);
 
 /** A stable named action, a preferred generic slot, or no hotkey at all. */
 type HotkeyBinding = HotkeyAction | { slot: number } | null;
@@ -1733,7 +1731,7 @@ export class HUD {
     const named = (def: ObjectiveDef): boolean =>
       def.countdown === 'always' || (def.countdown ? !working : !open.length);
     const items = all.filter(({ def, state }) => def.kind !== 'wait' || (state === 'activo' && named(def)));
-    const titles = this.objectiveTitles(items.map(({ def }) => def));
+    const titles = objectiveTitles(items.map(({ def, state }) => ({ ...def, state })));
     const rows = items.map((item, i) => ({
       def: item.def,
       state: item.state,
@@ -1839,15 +1837,9 @@ export class HUD {
       list.length
         ? `<details class="obj-more" data-more="${key}"${(moreOpen.get(key) ?? key === 'bonus') ? ' open' : ''}><summary>${label} · ${list.length}</summary>${list.map(rowHtml).join('')}</details>`
         : '';
-    // The heading names the current act: the latest one among the main goals (an earlier act's bonus goal
-    // may still be open), or among the bonus goals when no main goal is left.
-    const actOf = (list: typeof current): string | undefined =>
-      list
-        .map((row) => ACT_TITLE.exec(row.def.title)?.[1])
-        .filter((act): act is string => act !== undefined)
-        // The latest act, not the last row: an Act I visit still open is listed after Act II's rain.
-        .reduce<string | undefined>((a, b) => (a && ACT_ORDER.indexOf(a) > ACT_ORDER.indexOf(b) ? a : b), undefined);
-    const act = actOf(main) ?? actOf(bonus);
+    // The heading names the current act: the latest one among the main goals (an earlier act's bonus goal may
+    // still be open). Between acts no main goal names one: the act just played stands, not that old bonus goal's.
+    const act = latestAct(main.map((row) => row.def.title)) ?? latestAct(rows.map((row) => row.def.title));
     (this.objPanelEl.querySelector('h4 .act') as HTMLElement).textContent = act ?? '';
     // The tracker keeps the goal in hand and every running clock: a deadline must be read while playing.
     const tracked = [...new Set([focusRow, ...shown.filter(ticking)])].filter(
@@ -2057,20 +2049,6 @@ export class HUD {
   private clockText(seconds: number): string {
     const s = Math.max(0, Math.ceil(seconds));
     return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-  }
-
-  /** Titles with a leading "o" for alternatives and a suffix for bonus objectives. */
-  private objectiveTitles(objs: { title: string; group?: string; optional?: boolean }[]): string[] {
-    const seen = new Set<string>();
-    return objs.map((o) => {
-      let title = o.title;
-      if (o.group) {
-        if (seen.has(o.group)) title = title.replace(/^(Acto [IVXL]+ · )?/, `$1${t('hud.objectives.alternative')}`);
-        seen.add(o.group);
-      }
-      if (o.optional) title += t('hud.objectives.optionalSuffix');
-      return title;
-    });
   }
 
   private buildEraBanner(): void {
@@ -4613,7 +4591,7 @@ export class HUD {
           })
         : t('hud.menu.briefing.mission');
     // The objective titles carry the "alternative" prefix; the optional ones get a tag instead of a suffix.
-    const titles = this.objectiveTitles(briefingObjectives.map((o) => ({ ...o, optional: false })));
+    const titles = objectiveTitles(briefingObjectives.map((o) => ({ ...o, optional: false })));
     renderBriefing(ov, {
       kicker,
       title: mis.title,
