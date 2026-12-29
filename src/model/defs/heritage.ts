@@ -68,8 +68,7 @@ export type HeritageBuildingId =
   | 'callao_bateria_avanzada'
   | 'tarapaca_rancho'
   | 'tarapaca_convoy'
-  | 'miraflores_trinchera'
-  | 'miraflores_ambulancia'
+  | 'miraflores_reducto'
   | 'brena_galgas'
   | 'brena_acopio'
   | 'arica_fuertes'
@@ -831,26 +830,16 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     citation: 'Cáceres, Memorias; Sater 2007; Basadre',
     sources: ['docs/historia/campanas/tarapaca.md'],
   },
-  miraflores_trinchera: {
-    id: 'miraflores_trinchera',
-    name: 'Trinchera de fajina',
+  miraflores_reducto: {
+    id: 'miraflores_reducto',
+    name: 'Reducto 2',
     sector: 'República',
-    role: 'La obra entre los reductos 1 y 2, en el sector de Cáceres junto al mar',
+    role: 'El reducto del Batallón 4 de la Reserva, junto a los rieles de Chorrillos',
     summary:
-      'La línea de Miraflores era una cadena de reductos de tierra y fajina levantada antes de la batalla de San Juan. En la pausa del 14 y la tregua del 15 de enero de 1881 los reservistas limeños y las tropas de Cáceres la guarnecieron de nuevo. La trinchera que el juego levanta entre dos reductos es una reconstrucción inferida.',
-    confidence: 'reductos de tierra y fajina y tregua documentados; la trinchera es inferida',
-    citation: 'Basadre, t. VIII; Sater 2007; Cáceres, Memorias',
-    sources: ['docs/historia/campanas/miraflores.md'],
-  },
-  miraflores_ambulancia: {
-    id: 'miraflores_ambulancia',
-    name: 'Ambulancia de campaña',
-    sector: 'República',
-    role: 'Los heridos de la línea, en el camino de vuelta a Lima',
-    summary:
-      'Al caer la tarde del 15 de enero de 1881 la línea cedió y el ejército se dispersó. Cáceres, herido en el sector derecho, fue llevado de vuelta a Lima, donde se ocultó antes de salir a la sierra. La ambulancia donde lo curaron y ocultaron estaba en San Pedro, en Lima (Memorias); esta, en el camino, con sus carpas y sus víveres, es una reconstrucción inferida.',
-    confidence: 'herida y retirada de Cáceres documentadas; la ambulancia es inferida',
-    citation: 'Cáceres, Memorias; Basadre, t. VIII; Sater 2007',
+      'Lo guarnecía el Batallón 4 de la Reserva, mandado por Ramón Ribeyro: vecinos de Lima, entre 300 y 400 hombres. Ribeyro escribió que la obra estaba sin terminar el día de la batalla. Era de tierra, abierta por detrás, con un foso delante. Entre los combatientes de la línea hubo también niños y muchachos; de tres se conserva el nombre: Agustín Salas, Alejandro Tirado Báscones y Manuel Bonilla, de 13 años. El trazado del reducto en el juego es una reconstrucción, y que se cierre durante la tregua es una licencia.',
+    confidence:
+      'batallón, jefe y obra incompleta documentados; trazado y cierre inferidos; los tres nombres, de una sola fuente',
+    citation: 'R. Ribeyro, 1916; CEHMP; Basadre',
     sources: ['docs/historia/campanas/miraflores.md'],
   },
   brena_galgas: {

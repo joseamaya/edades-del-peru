@@ -37,7 +37,7 @@ const CASES: CaseSpec[] = [
   { id: 'm6b_guerra_civil', size: 321, hasRiver: true, keepsWater: true, groves: true, bare: true },
   { id: 'm_cusco_1536', size: 161, hasRiver: false, keepsWater: false, groves: true, bare: true },
   { id: 'm_lima_1821', size: 161, hasRiver: true, keepsWater: true, groves: true, bare: true },
-  { id: 'm_miraflores', size: 129, hasRiver: true, keepsWater: true, groves: true, bare: true },
+  { id: 'm_miraflores', size: 161, hasRiver: false, keepsWater: true, groves: true, bare: true },
   { id: 'm_real_felipe', size: 129, hasRiver: false, keepsWater: true, groves: false, bare: true },
   { id: 'm_tarapaca', size: 257, hasRiver: false, keepsWater: false, groves: false, bare: true },
   { id: 'm_vilcabamba', size: 321, hasRiver: true, keepsWater: true, groves: true, bare: true },

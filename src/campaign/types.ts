@@ -955,6 +955,30 @@ export interface MissionLookout {
 }
 
 /**
+ * Cartridges as something that runs out: every shot of the player's `kinds` spends `resource`, and with none
+ * left they fight with the bayonet (`Ammunition`). Every span runs from one goal's completion to another's.
+ */
+export interface MissionAmmunition {
+  resource: keyof Resources;
+  kinds: readonly UnitKind[];
+  /** Cartridges one shot on screen stands for; 1 by default. */
+  perShot?: number;
+  /** Crates opened for one stretch of the line: whoever stands by them shoots without touching the common stock. */
+  crates?: readonly { pos: MissionPoint; radius: number; from: string; until: string }[];
+  /** What the player's fallen leave for whoever passes by, `laid` ones included; `goal` (a `deliver`) counts them. */
+  pouches?: { rounds: number; from: string; until: string; goal: string; laid?: readonly MissionPoint[] };
+}
+
+/** Ground behind a wall, in world metres: a shot from beyond it does only `share` of its harm to the player's men. */
+export interface MissionShelter {
+  x0: number;
+  x1: number;
+  z0: number;
+  z1: number;
+  share: number;
+}
+
+/**
  * Something the script leaves on the ground (`MissionMarkers`), in world metres: it appears when `from` completes (from
  * the opening without it) and goes when `until` does. A staff flies from the hand that throws it; good soil swallows it (`sinks`).
  */
@@ -982,6 +1006,19 @@ export type MissionMarker = { from?: string; until?: string } & (
     }
   /** A covered way: its trodden floor and a row of gabions on the side of the enemy at `facing`. */
   | { kind: 'sap'; a: { x: number; z: number }; b: { x: number; z: number }; facing: { x: number; z: number } }
+  /** Steam warships of 1881 at anchor, seen through the fog of war. */
+  | { kind: 'warships'; at: readonly { x: number; z: number; yaw: number }[] }
+  /** A railway, on trestles where the ground falls away. */
+  | { kind: 'rails'; path: readonly { x: number; z: number }[] }
+  | { kind: 'olives'; at: readonly { x: number; z: number }[] }
+  /** The same trees cut down and left lying with their boughs. */
+  | { kind: 'felled'; at: readonly { x: number; z: number }[] }
+  /** Fields sown in rows `yaw` to the map, trodden or not: scenery that stops no one. */
+  | { kind: 'sown'; plots: readonly { x: number; z: number; w: number; d: number; yaw: number }[] }
+  /** Stacked cartridge boxes. */
+  | { kind: 'crates'; at: readonly { x: number; z: number }[] }
+  /** The flag of 1881 on its pole; `tag` puts it in the hands of that man, wherever he goes. */
+  | { kind: 'flag'; nation: 'peru' | 'chile'; at: { x: number; z: number }; tag?: string }
 );
 
 export interface MissionUnitTraining {
@@ -1065,6 +1102,9 @@ export interface MissionDef {
   fires?: MissionFire[];
   covers?: MissionCover[];
   lookouts?: MissionLookout[];
+  ammunition?: MissionAmmunition;
+  /** Ground the player's men hold behind walls. */
+  shelters?: readonly MissionShelter[];
   /** Thrown staffs, planted landmarks, a rainbow: what the script leaves on the ground. */
   markers?: MissionMarker[];
   /** Characters no one may kill, by tag: a lord on his litter, a captain history takes prisoner. */
@@ -1219,7 +1259,7 @@ export interface MissionDef {
   /** Player-facing building labels for this scenario (e.g. Caral's «Depósito comunal»). */
   buildingNames?: Partial<Record<BuildingKind, string>>;
   /**
-   * Mission-scoped building visuals. The redoubt line of Miraflores is earth-and-fascine fieldwork,
+   * Mission-scoped building visuals. Arica’s forts are earth-and-sandbag fieldwork,
    * not the generic stone fortress, so its FORTRESS resolves to `redoubt_1881`.
    */
   buildingModels?: Partial<Record<BuildingKind, ModelSpec>>;

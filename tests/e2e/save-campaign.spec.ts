@@ -1440,7 +1440,7 @@ test('saves and loads Arica while the Morro line goes up', async ({ page }) => {
   expect(after).toEqual(before);
 });
 
-test('saves and loads Miraflores while the trench goes up', async ({ page }) => {
+test('saves and loads Miraflores while the men strip the fallen', async ({ page }) => {
   await page.goto('/?mission=m_miraflores&seed=777&fog=0&low=1&intro=0');
   await startMission(page);
   const before = await page.evaluate(() => {
@@ -1448,24 +1448,25 @@ test('saves and loads Miraflores while the trench goes up', async ({ page }) => 
     g.loop.stop();
     if (g.getPaused()) g.togglePause();
     const m = g.mission;
-    // Open the trench's work turn through its prerequisites; the triggers fire on the next updates.
-    for (const id of ['a1_reductos', 'a2_fajina']) m.objState.set(id, 'completed');
-    g.setSitePhase('trinchera_obras');
+    // Act IV: the boxes were no use, and the pouches of the fallen lie on the field.
+    for (const id of ['a4_cajas', 'a1_olivar']) m.objState.set(id, 'completed');
+    m.objState.set('a4_cananas', 'activo');
+    g.setSitePhase('reducto');
     for (let i = 0; i < 180; i++) {
       if (g.hud.isMissionCardOpen()) document.querySelector<HTMLElement>('.ed-mission-card')?.click();
       g.update(1 / 60, i / 60);
     }
     g.saveMatch();
     return {
-      wood: g.players[0].resources.wood,
+      cartridges: g.players[0].resources.silver,
       phase: g.sitePhase,
-      trinchera: m.getObjectiveState('a2_trinchera'),
-      hold: m.getObjectiveProgress('a2_trinchera'),
-      linea: m.getObjectiveState('a3_linea'),
+      pouches: m.ammunition.pouches.map((p: { x: number; z: number }) => [p.x, p.z]),
+      cananas: m.getObjectiveProgress('a4_cananas'),
+      olivar: m.getObjectiveState('a1_olivar'),
     };
   });
-  expect(before.trinchera).toBe('activo');
-  expect(before.phase).toBe('trinchera_obras');
+  expect(before.pouches.length).toBeGreaterThan(5);
+  expect(before.phase).toBe('reducto');
 
   await page.goto('/?load=1');
   await page.waitForFunction(
@@ -1481,11 +1482,11 @@ test('saves and loads Miraflores while the trench goes up', async ({ page }) => 
     g.loop.stop();
     const m = g.mission;
     return {
-      wood: g.players[0].resources.wood,
+      cartridges: g.players[0].resources.silver,
       phase: g.sitePhase,
-      trinchera: m.getObjectiveState('a2_trinchera'),
-      hold: m.getObjectiveProgress('a2_trinchera'),
-      linea: m.getObjectiveState('a3_linea'),
+      pouches: m.ammunition.pouches.map((p: { x: number; z: number }) => [p.x, p.z]),
+      cananas: m.getObjectiveProgress('a4_cananas'),
+      olivar: m.getObjectiveState('a1_olivar'),
     };
   });
   expect(after).toEqual(before);

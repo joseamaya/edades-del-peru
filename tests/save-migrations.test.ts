@@ -209,6 +209,13 @@ describe('save migrations', () => {
     const controlV60 = snapshot(60);
     controlV60.settings = { missionId: 'skirmish' } as never;
     expect(migrateSave(controlV60).status).toBe('migrated');
+    // Los reductos was rewritten in five acts on its own plain.
+    const oldRedoubts = snapshot(61);
+    oldRedoubts.settings = { missionId: 'm_miraflores' } as never;
+    expect(migrateSave(oldRedoubts).status).toBe('too-old');
+    const controlV61 = snapshot(61);
+    controlV61.settings = { missionId: 'skirmish' } as never;
+    expect(migrateSave(controlV61).status).toBe('migrated');
     // La Independencia was rebuilt into four acts, with the review camp and the bivouac raised by work turns.
     const oldM8V23 = snapshot(23);
     oldM8V23.settings = { missionId: 'm8_independencia' } as never;

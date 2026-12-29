@@ -410,6 +410,12 @@ const STEPS: Record<number, Step> = {
     if (settings?.missionId === 'm_junta_cusco') return null;
     return { ...save, version: 61 };
   },
+  // v61 → v62 rewrites Los reductos in five acts on its own 320 m plain: an old save's goals no longer exist.
+  61: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm_miraflores') return null;
+    return { ...save, version: 62 };
+  },
 };
 
 export type MigrationResult =

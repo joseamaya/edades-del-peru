@@ -49,10 +49,10 @@ const MISSIONS = [
     id: 'm_miraflores',
     added: NEW_GENERATION,
     object: 'colonial_site',
-    phase: 'ciudad',
-    at: { x: 100, z: 150 },
+    phase: 'reducto',
+    at: { x: 142, z: 168 },
     height: 42,
-    note: 'kit colonial de fondo; la línea de reductos es procedural',
+    note: 'reductos y tapias del sitio; olivar, vía y escuadra son marcadores de la misión',
   },
   {
     id: 'm_real_felipe',

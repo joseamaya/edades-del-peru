@@ -154,11 +154,11 @@ export class StartBaseBuilder {
       caralOpening: this.game.siteDef?.environs?.opening === 'caral',
       setpieceLower: this.game.setpiecePlan?.lower,
       noBerry: this.game.mapProfile.resources.berry === 0,
-      noMine: this.game.mapProfile.resources.mine === 0,
+      noMine: this.game.mapProfile.resources.mine === 0 || this.game.mapProfile.resources.noMines === true,
       noWell: this.game.mapProfile.resources.well === 0,
       groveClear: seat > 1 ? SEAT_GROVE_CLEAR : undefined,
       groveBlocked: (nx, nz) => this.game.nearSiteWall(nx, nz, GROVE_SITE_MARGIN),
-      isReserved: (nx, nz) => this.game.isReserved(nx, nz, false),
+      isReserved: (nx, nz) => this.game.isReserved(nx, nz, false) || this.game.inPlantedTerrace(nx, nz),
       isWalkable: (nx, nz) => this.game.pathfinder.isWalkable(nx, nz),
       existing: () => this.game.resourceNodes.values(),
       add: (kind, amount, nx, nz) => {

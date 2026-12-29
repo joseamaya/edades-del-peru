@@ -941,33 +941,32 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
     ],
   },
-  // Building a line of redoubts, and a reserve held in a control group.
+  // Men found and posted, cartridges that run out, a wall that shelters, and a retreat.
   m_miraflores: {
     advisor: { name: 'Andrés A. Cáceres', portrait: 'caceres' },
     steps: [
       {
-        id: 'reductos',
-        text: 'Una línea defensiva se construye por tramos: con obreros seleccionados, levanta un reducto en cada punto marcado. El minimapa señala el siguiente que falta.',
-        highlight: buildCard(BuildingKind.FORTRESS),
-        check: { type: 'objectiveCompleted', objectiveId: 'a1_reductos' },
+        id: 'dispersos',
+        text: 'Los que vuelven de San Juan esperan en los círculos: acércate con unos pocos hombres y se pondrán a tus órdenes. Llévalos después a las tapias, detrás del muro.',
+        check: { type: 'objectiveCompleted', objectiveId: 'a1_quebrada' },
       },
       {
-        id: 'fajina',
-        text: 'La fajina es madera: los obreros la cortan en las arboledas y la guardan en el centro. Con el círculo de la trinchera activo, abre su ficha en el mapa y entrega la madera; luego mantén obreros en la obra mientras se cierra. Comen mientras trabajan.',
-        gateObjective: 'a2_fajina',
-        check: { type: 'objectiveCompleted', objectiveId: 'a2_trinchera' },
+        id: 'cartuchos',
+        text: 'Arriba, los cartuchos: cada descarga los gasta y aquí no se fabrican. Junto a las cajas de cartuchos buenos no se gastan. Sin cartuchos, los hombres solo pelean a la bayoneta.',
+        gateObjective: 'a2_al_mar',
+        check: { type: 'objectiveCompleted', objectiveId: 'a2_reparto' },
       },
       {
-        id: 'reserva',
-        text: 'Muchos defensores son reservistas: guarda a los veteranos en un grupo (Ctrl + 2) y llévalos al tramo que ceda, en vez de mover toda la línea.',
+        id: 'tapias',
+        text: 'Detrás de las tapias y los reductos tu gente recibe la mitad del daño: deja que se acerquen. Sal solo cuando toque cargar, y vuelve enseguida.',
         gateObjective: 'a3_linea',
-        check: { type: 'objectiveCompleted', objectiveId: 'a3_linea' },
+        check: { type: 'objectiveCompleted', objectiveId: 'a3_contra1' },
       },
       {
-        id: 'ambulancia',
-        text: 'Cuando la línea cede, la ambulancia del camino de Lima necesita víveres y manos: entrega la comida desde su ficha, mantén obreros allí y lleva después a Cáceres, lejos de la caballería, hasta el camino de Lima.',
-        gateObjective: 'a4_viveres',
-        check: { type: 'objectiveCompleted', objectiveId: 'a4_retirada' },
+        id: 'cananas',
+        text: 'Las cajas que llegan no sirven. Las cananas de los caídos tienen un aro claro: pasa por encima con cualquier hombre y sus cartuchos se suman a la reserva.',
+        gateObjective: 'a4_cananas',
+        check: { type: 'objectiveCompleted', objectiveId: 'a4_aguantar' },
       },
     ],
   },

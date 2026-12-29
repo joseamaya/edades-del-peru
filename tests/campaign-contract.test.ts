@@ -67,7 +67,13 @@ function producerKinds(kind: UnitKind): BuildingKind[] {
  * A hold anchored on the player's own start completes while the player does nothing. The only exception
  * is a position the mission deliberately defends and that an authored column attacks (Tarapacá's village).
  */
-const DEFENDED_START_HOLDS = new Set(['m_tarapaca:a1_pueblo']);
+const DEFENDED_START_HOLDS = new Set([
+  'm_tarapaca:a1_pueblo',
+  // Cáceres' post is on the line itself: the battle and the rearguard are fought where the match opens.
+  'm_miraflores:a3_linea',
+  'm_miraflores:a4_aguantar',
+  'm_miraflores:a5_cubrir',
+]);
 
 describe('campaign mission contract', () => {
   it('does not let a wave appear on the point it must reach', () => {
@@ -341,14 +347,14 @@ describe('campaign mission contract', () => {
     }
   });
 
-  it('keeps the Miraflores opening on the camp and the Cusco retreat north-west', () => {
+  it('keeps the Miraflores opening on the line in front of the post and the Cusco retreat north-west', () => {
     const miraflores = MISSIONS.find((m) => m.id === 'm_miraflores')!;
     const camp = miraflores.layout!.base!;
     const opening = miraflores.layout!.opening!;
     expect(
-      Math.hypot((opening.x - camp.x) * 256, (opening.z - camp.z) * 256),
-      'the Miraflores opening stopped framing the camp',
-    ).toBeLessThan(10);
+      Math.hypot((opening.x - camp.x) * miraflores.map.size, (opening.z - camp.z) * miraflores.map.size),
+      'the Miraflores opening stopped framing the line',
+    ).toBeLessThan(25);
 
     const cusco = MISSIONS.find((m) => m.id === 'm_cusco_1536')!;
     const city = cusco.layout!.labels!.find((l) => l.text === 'Cusco')!;
