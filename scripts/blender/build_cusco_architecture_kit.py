@@ -558,6 +558,16 @@ def apse_points(segs):
             for i in range(segs + 1)]
 
 
+def cori_core(p0, p1, top, batter):
+    """The wall's core behind its coursed face: the stones lean inwards as they rise, so a core as wide as the
+    wall stood out in front of the upper courses as a dark band. Returns its axis and thickness."""
+    length = math.dist(p0, p1)
+    nx, ny = (p1[1] - p0[1]) / length, -(p1[0] - p0[0]) / length
+    inset = batter * top + 0.03
+    back = (CORI_THICK + inset) / 2
+    return ((p0[0] - nx * back, p0[1] - ny * back), (p1[0] - nx * back, p1[1] - ny * back), CORI_THICK - inset)
+
+
 def cori_enclosure(kit, heights, coursed=True):
     """The outer walls. `heights` gives the front, right, back and left wall tops (the works phase leaves them
     at different courses); the front keeps its gateway open and the back opens into the curved wall."""
@@ -587,10 +597,12 @@ def cori_enclosure(kit, heights, coursed=True):
             b = (q0[0] + dx * s1, q0[1] + dy * s1)
             part = s1 - s0
             local = [(uc - s0, bw, tw, h) for uc, bw, tw, h in doors if s0 < uc < s1]
-            kit.slab(a, b, CORI_THICK, door_outline(part, top, local), 'joint')
+            pa = (p0[0] + dx * s0, p0[1] + dy * s0)
+            pb = (p0[0] + dx * s1, p0[1] + dy * s1)
+            # Worked stone too: the court sees the inner face.
+            ca, cb, thick = cori_core(pa, pb, top, 0.025)
+            kit.slab(ca, cb, thick, door_outline(part, top, local), 'ashlar')
             if coursed:
-                pa = (p0[0] + dx * s0, p0[1] + dy * s0)
-                pb = (p0[0] + dx * s1, p0[1] + dy * s1)
                 gaps = [trapezoid_gap(uc, bw, tw, h) for uc, bw, tw, h in local]
                 kit.coursed_face(pa, pb, 0.0, top, 'ashlar', course=0.55, width=(1.4, 2.2), bulge=0.035,
                                  batter=0.025, gaps=gaps)
@@ -601,8 +613,15 @@ def cori_enclosure(kit, heights, coursed=True):
     if top > 0:
         for j in range(segs):
             p0, p1 = apse[j], apse[j + 1]
-            kit.slab((p0[0], p0[1] - 0.0), (p1[0], p1[1]), CORI_THICK,
-                     [(0, 0), (math.dist(p0, p1), 0), (math.dist(p0, p1), top), (0, top)], 'joint')
+            ca, cb, thick = cori_core(p0, p1, top, 0.03)
+            kit.slab(ca, cb, thick, [(0, 0), (math.dist(p0, p1), 0), (math.dist(p0, p1), top), (0, top)], 'ashlar')
+            # The coping, as on the straight walls: a run of flat stones over the course.
+            mid = ((ca[0] + cb[0]) / 2, (ca[1] + cb[1]) / 2)
+            run = math.dist(p0, p1)
+            tx, ty = (p1[0] - p0[0]) / run, (p1[1] - p0[1]) / run
+            half, across = run / 2 + 0.05, thick / 2 + 0.04
+            kit.prism([(mid[0] + sx * tx * half + sy * ty * across, mid[1] + sx * ty * half - sy * tx * across)
+                       for sx, sy in ((-1, 1), (1, 1), (1, -1), (-1, -1))], top, top + 0.14, 'ashlar')
             if coursed:
                 # The outer face of the bulge runs right to left seen from outside, i.e. counter-clockwise.
                 kit.coursed_face(p0, p1, 0.0, top, 'ashlar', course=0.46, width=(0.8, 1.2), bulge=0.03,
