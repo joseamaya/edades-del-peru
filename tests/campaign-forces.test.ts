@@ -18,7 +18,6 @@ const SCRIPTED_ENEMY = [
   'm_cusco_1536',
   'm_vilcabamba',
   'm_real_felipe',
-  'm_brena',
   'm_lima_1821',
   'm8_independencia',
 ] as const;
@@ -213,12 +212,16 @@ describe('campaign force contract', () => {
   }, 30_000); // 62 s of simulation over three missions (~2.2 s locally); the default 5 s is too tight on CI.
 
   it('keeps the Concepción assault infantry-only', () => {
-    // The howitzer's 56 m, area shells one-shot the 60 s infantry hold; the battery is out of the assault
-    // and stays a player asset (Arica precedent).
+    // Cáceres's two mountain guns stay with him in the south, and fire when he says so.
     const brena = MISSIONS.find((m) => m.id === 'm_brena')!;
-    const waves = brena.triggers.flatMap((t) => t.effects).filter((e) => e.type === 'wave');
-    const artillery = waves.flatMap((w) => w.units).filter((u) => u.kind === UnitKind.ARTILLERY);
-    expect(artillery).toHaveLength(0);
+    const guns = (list: typeof brena.triggers) =>
+      list
+        .flatMap((t) => t.effects)
+        .flatMap((e) => (e.type === 'wave' ? e.units : []))
+        .filter((u) => u.kind === UnitKind.ARTILLERY);
+    expect(guns(brena.triggers.filter((t) => t.id === 't_acto4'))).toHaveLength(0);
+    expect(guns(brena.triggers).map((u) => u.tag)).toEqual(['piezas', 'piezas']);
+    expect(brena.bystanders).toContainEqual({ tag: 'piezas' });
   });
 
   it('ends a mission whose army is gone and nothing can train another', () => {

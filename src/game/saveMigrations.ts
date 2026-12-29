@@ -422,6 +422,12 @@ const STEPS: Record<number, Step> = {
     if (settings?.missionId === 'm_tarapaca') return null;
     return { ...save, version: 63 };
   },
+  // v63 → v64 rewrites El brujo de los Andes in five acts on its own 320 m valley: an old save's goals no longer exist.
+  63: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm_brena') return null;
+    return { ...save, version: 64 };
+  },
 };
 
 export type MigrationResult =

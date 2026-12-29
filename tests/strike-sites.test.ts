@@ -13,7 +13,7 @@ describe('prepared strikes', () => {
 
   it('drops the Breña galgas on the pass', () => {
     const galgas = mission('m_brena').triggers.find((tr) => tr.id === 't_galgas')!;
-    expect(galgas.condition.type).toBe('enemy_in_area');
-    expect(galgas.effects.some((fx) => fx.type === 'strike' && fx.damage === 60)).toBe(true);
+    expect(galgas.condition).toMatchObject({ type: 'objective', objectiveId: 'a1_ahora' });
+    expect(galgas.effects.some((fx) => fx.type === 'strike' && fx.damage === 110)).toBe(true);
   });
 });

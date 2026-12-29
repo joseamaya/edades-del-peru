@@ -970,33 +970,38 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
     ],
   },
-  // A network of communities, and an ambush staged with stances.
+  // An ambush prepared by hand, and then a campaign fought from the heights.
   m_brena: {
     advisor: { name: 'Andrés A. Cáceres', portrait: 'caceres' },
     steps: [
       {
-        id: 'comunidades',
-        text: 'En la Breña la fuerza son las comunidades: levanta una vivienda en cada comunidad alzada (Sicaya, Chupaca, Comas) para sumarla a la red. Dan apoyo, comida y terreno.',
-        highlight: buildCard(BuildingKind.HOUSE),
-        check: { type: 'objectiveCompleted', objectiveId: 'a1_comunidades' },
-      },
-      {
-        id: 'galgas',
-        text: 'Las galgas son piedra: los obreros la sacan de las canteras y la guardan en el centro. Con el círculo de las galgas activo, abre su ficha en el mapa y entrega la piedra; luego mantén obreros en la ladera mientras las amontonan. Comen mientras trabajan.',
-        gateObjective: 'a2_piedra',
-        check: { type: 'objectiveCompleted', objectiveId: 'a2_obra' },
+        id: 'piedras',
+        text: 'Reparte a los comuneros entre los círculos dorados: cuatro al saliente, tres a la pirca pasado el puente. Trabajan solos mientras estén dentro.',
+        check: { type: 'objectiveCompleted', objectiveId: 'a1_trinchera' },
       },
       {
         id: 'emboscada',
-        text: 'Una emboscada espera: pon a tus tropas en postura «Pasivo» dentro del paso para que no salgan a perseguir antes de tiempo, y cámbiala a «Agresivo» cuando la columna chilena entre.',
-        gateObjective: 'a2_galgas',
-        check: { type: 'objectiveCompleted', objectiveId: 'a2_galgas' },
+        text: 'Quien está en un escondite no se ve ni dispara. Cuando la columna pase bajo el saliente, da la orden con el botón del panel de objetivos: solo hay una carga de piedras.',
+        gateObjective: 'a1_ocultos',
+        check: { type: 'objectiveCompleted', objectiveId: 'a1_ahora' },
       },
       {
-        id: 'acopio',
-        text: 'Tras Concepción, las comunidades abastecen a las montoneras: entrega la comida en el acopio desde su ficha, mantén obreros allí para armar las cargas y luego sal a hostigar la columna que se retira hacia La Oroya.',
-        gateObjective: 'a4_viveres',
-        check: { type: 'objectiveCompleted', objectiveId: 'a4_oroya' },
+        id: 'valle',
+        text: 'No llegarás a todo: reparte a tu gente antes de que crucen el río. Basta un hombre para avisar a un pueblo, y tres comuneros para el puente o el grano. En Chupaca no se gana: se aguanta y se sale.',
+        gateObjective: 'a2_llegan',
+        check: { type: 'objectiveCompleted', objectiveId: 'a2_alturas' },
+      },
+      {
+        id: 'canonazo',
+        text: 'Lleva a los de Tafur por las alturas antes de dar la señal: si el cañonazo los encuentra rodeados, la sorpresa hace medio trabajo. Los cartuchos no se fabrican; recoge los que dejan.',
+        gateObjective: 'a3_fuego',
+        check: { type: 'objectiveCompleted', objectiveId: 'a3_pucara' },
+      },
+      {
+        id: 'niebla',
+        text: 'Elige por dónde apretar a Tarma con los botones del panel. No hay que destruir a la división: basta con que se vaya. Los enfermos van en camillas y nadie los toca.',
+        gateObjective: 'a5_tarmatambo',
+        check: { type: 'objectiveGroupCompleted', group: 'tarma' },
       },
     ],
   },

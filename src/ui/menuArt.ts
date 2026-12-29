@@ -59,5 +59,5 @@ export const MISSION_ART: Partial<Record<string, string>> = {
   m9_guerra_pacifico: publicAsset('media/generated/campaigns/republica/m9_guerra_pacifico/intro.webp'),
   m_tarapaca: publicAsset('media/tarapaca/cine-quebrada.webp'),
   m_miraflores: publicAsset('media/miraflores/cine-linea.webp'),
-  m_brena: publicAsset('media/brena/cine-mantaro.webp'),
+  m_brena: publicAsset('media/brena/cine-valle.webp'),
 };
