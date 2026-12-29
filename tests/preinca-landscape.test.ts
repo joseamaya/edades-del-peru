@@ -67,8 +67,8 @@ describe('wild cover', () => {
     }
   });
 
-  it('is only for the four pre-Inca missions', () => {
-    for (const id of ['m1_caral', 'm2_chavin', 'm3_moche_recuay', 'm4_wari'])
+  it('is for the four pre-Inca missions and the northern war on the same coast', () => {
+    for (const id of ['m1_caral', 'm2_chavin', 'm3_moche_recuay', 'm4_wari', 'm6_chimu_inca'])
       expect(getMission(id)?.mapOverrides?.vegetation?.wild, id).toBeDefined();
     for (const id of ['m5_yahuar_pampa', 'm_tambotoco', 'm7_tupac_amaru'])
       expect(getMission(id)?.mapOverrides?.vegetation?.wild, id).toBeUndefined();

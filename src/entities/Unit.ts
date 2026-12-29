@@ -30,6 +30,7 @@ import { Order, OrderKind, OrderTarget, GatherAnchor } from '../core/types';
 import { angleDelta, angleTo, distance2D, clamp, facingRotation, lerp } from '../util/math';
 import { tradeIncomeForDistance } from '../game/market';
 import { commanderById } from '../model/defs/commanders';
+import { HEARTENED_ATTACK } from '../model/defs/heroCalls';
 import { withHeroMight } from '../model/defs/heroMight';
 import { unitGenderFor, type PersonGender } from '../model/defs/people';
 import type { UnitSave } from '../game/saveTypes';
@@ -400,6 +401,10 @@ export class Unit {
   gatherMultiplier = 1;
   attackMultiplier = 1;
   armorMultiplier = 1;
+  /** Seconds left of the heart a commander's call gave (`callMen`). */
+  heartened = 0;
+  /** Seconds until this commander can call again. */
+  callCooldown = 0;
 
   /** Rigged presentation lives in UnitView. */
 
@@ -1176,6 +1181,8 @@ export class Unit {
     this.attackCooldown = Math.max(0, this.attackCooldown - dt);
     this.retaliationTimer = Math.max(0, this.retaliationTimer - dt);
     this.hitReact = Math.max(0, this.hitReact - dt);
+    this.heartened = Math.max(0, this.heartened - dt);
+    this.callCooldown = Math.max(0, this.callCooldown - dt);
     this.repathTimer -= dt;
 
     const order = this.orderQueue[0];
@@ -1860,9 +1867,14 @@ export class Unit {
     return [];
   }
 
+  /** Damage of one blow or shot, before the target's armour. */
+  private blow(): number {
+    return this.stats.attack * this.attackMultiplier * (this.heartened > 0 ? HEARTENED_ATTACK : 1);
+  }
+
   private attackTarget(target: any, time: number): void {
     if (this.attackCooldown <= 0) {
-      let dmg = this.stats.attack * this.attackMultiplier;
+      let dmg = this.blow();
       // A rider at the end of a gallop strikes with the horse's weight, once; then the melee is a melee.
       if (this.chargeRun >= CHARGE_RUN) dmg *= CHARGE_BLOW;
       this.chargeRun = 0;
@@ -1890,7 +1902,7 @@ export class Unit {
       from,
       target: to,
       speed,
-      damage: this.stats.attack * this.attackMultiplier,
+      damage: this.blow(),
       kind: pKind,
       owner: this.owner,
       shooterId: this.id,
@@ -2822,6 +2834,8 @@ export class Unit {
       moveSpeedLimit: this.moveSpeedLimit,
       chargeRun: this.chargeRun,
       routed: this.routed,
+      heartened: this.heartened || undefined,
+      callCooldown: this.callCooldown || undefined,
       buildEfficiency: this.buildEfficiency,
       gatherMultiplier: this.gatherMultiplier,
       attackMultiplier: this.attackMultiplier,
@@ -2857,6 +2871,8 @@ export class Unit {
         : null;
     this.chargeRun = s.chargeRun ?? 0;
     this.routed = s.routed ?? false;
+    this.heartened = s.heartened ?? 0;
+    this.callCooldown = s.callCooldown ?? 0;
     this.buildEfficiency = s.buildEfficiency;
     this.gatherMultiplier = s.gatherMultiplier;
     this.attackMultiplier = s.attackMultiplier;

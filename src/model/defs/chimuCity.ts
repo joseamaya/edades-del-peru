@@ -107,7 +107,7 @@ const QUARTERS: readonly ArchPlacement[] = [
   house('compound', 214, 57, FACE_WEST),
 ];
 /** A village in each valley of the way. */
-const VILLAGES: readonly ArchPlacement[] = [
+export const CHIMU_VILLAGES: readonly ArchPlacement[] = [
   // The Santa, on both banks.
   house('compound', 172, 155),
   house('workshop', 186, 153),
@@ -128,7 +128,7 @@ export const CHIMU_CITY_LAYOUT: readonly ArchPlacement[] = [
   ...neighbour(WEST_X, 1),
   ...neighbour(EAST_X, -1),
   ...QUARTERS,
-  ...VILLAGES,
+  ...CHIMU_VILLAGES,
   { asset: 'fortaleza', ...CHIMU_FORTRESS, rotY: 0, scale: ONE, since: 'fortaleza' },
 ];
 

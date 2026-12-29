@@ -149,6 +149,31 @@ function fourCorneredHat(skull: Skull): Pieces {
   return pieces;
 }
 
+/**
+ * The coast's allies of the Inca: a thick cotton roll wound twice round the head, one end hanging behind the ear.
+ * Cieza (LXI-LXII, LXX) says each valley was known by its headdress, not what it looked like: this one is the game's.
+ */
+export function woundHeadcloth(skull: Skull, color: number, edge: number): Pieces {
+  const cloth = new THREE.Color(color);
+  const y = skull.brow + (skull.crown - skull.brow) * 0.42;
+  return [
+    [ring(skull, skull.radius * 1.16, 0.04, y), cloth],
+    [ring(skull, skull.radius * 1.08, 0.036, y + 0.05).rotateZ(0.06), cloth.clone().multiplyScalar(1.12)],
+    [
+      new THREE.BoxGeometry(0.055, 0.19, 0.014)
+        .rotateX(0.12)
+        .translate(skull.radius * 0.75, y - 0.1, skull.centreZ - skull.radius * 1.12),
+      cloth.clone().multiplyScalar(0.9),
+    ],
+    [
+      new THREE.BoxGeometry(0.057, 0.03, 0.017)
+        .rotateX(0.12)
+        .translate(skull.radius * 0.75, y - 0.185, skull.centreZ - skull.radius * 1.13),
+      new THREE.Color(edge),
+    ],
+  ];
+}
+
 /** The look's headwear in head-local space; null keeps the woven band. */
 export function headwearPieces(skull: Skull, look: DressLook): Pieces | null {
   if (look.head === 'headcloth') return headcloth(skull, look);

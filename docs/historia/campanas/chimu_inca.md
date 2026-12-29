@@ -66,9 +66,16 @@ aliados se van y el Santa resiste con menos gente; entregarlos: siguen todos y e
 dos columnas que vuelven sobre Paramonga (Garcilaso habla de varios combates por la entrada, no de su forma); el
 ataque por el flanco y que las vueltas del Santa sean tres; las pausas contadas entre
 combate y combate; que el refuerzo llegue en el peor momento; la tropa formada para
-recibir al señor; que el jugador abra la acequia.
+recibir al señor; que el jugador abra la acequia; el toque de pututu de Túpac Yupanqui (los
+suyos que estén a 22 metros pegan un 25 % más fuerte durante 14 segundos, y puede repetirlo a
+los 75). La trompeta de caracola es andina y antigua, pero ninguna fuente leída dice que el
+príncipe llamara así a su gente en esta guerra.
 
-**Inferido**: la ropa de los yungas aliados (algodón crudo con ocre), el dibujo de la litera y de su respaldo, y
+**Inferido**: el color ocre de los yungas aliados y la forma de su tocado (un rollo de tela con
+una punta colgando). Cieza sí cuenta que en la costa vestían camisas de algodón y mantas largas
+(cap. LXI) y que cada valle se distinguía por su tocado (caps. LXII y LXX). También es inferencia
+lo que crece en las chacras (maíz, algodón, frijol y zapallo, por los restos del valle de Moche en
+`paisaje-preinca.md`, de otra época) y el matorral de las orillas, y el dibujo de la litera y de su respaldo, y
 las medidas de la fortaleza. Cieza sí cuenta que los señores de estos valles iban en andas.
 
 **Retirado en diciembre de 2026**: el corte del canal como mecánica (queda solo en la ficha de las acequias, como
