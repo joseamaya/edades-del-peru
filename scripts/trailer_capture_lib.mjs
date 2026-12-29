@@ -159,8 +159,14 @@ export async function stageShot(page, shot, { vertical }) {
           g.scene.getObjectByName('mission-rings')?.traverse((o) => (o.visible = false));
           return;
         }
+        for (const u of g.units.values()) if (u.view?.healthBar) u.view.healthBar.visible = false;
+        const isMarker = (o) => !!o && (o.name?.startsWith('mission-marker') || isMarker(o.parent));
         g.scene.traverse((o) => {
           const name = o.name ?? '';
+          // `markers: true`: the shot is about what the mission leaves on the field (a thrown staff, a rainbow).
+          if (shot.markers && isMarker(o)) return;
+          // The rite's ring on the ground is a signal for the player, like the selection rings.
+          if (o.geometry?.type === 'RingGeometry') o.visible = false;
           if (/ring|selection|marker/i.test(name)) o.visible = false;
           else if (hideFauna && /fauna|wildlife|herd|llama|vicu|deer/i.test(name)) o.visible = false;
         });
@@ -172,7 +178,10 @@ export async function stageShot(page, shot, { vertical }) {
       };
       const phases = shot.phases ?? [];
       if (phases.length) g.setSitePhase(phases[0][1]);
+      // `builds: [[0.2, "cancha_q"]]`: single builds of the site, raised at that share of the shot.
+      const builds = [...(shot.builds ?? [])];
       window.__phase = (k) => {
+        while (builds.length && k >= builds[0][0]) g.addSiteBuild(builds.shift()[1]);
         let current = null;
         for (const [at, phase] of phases) if (k >= at) current = phase;
         if (current && current !== window.__lastPhase) {
@@ -439,6 +448,9 @@ export async function stageShot(page, shot, { vertical }) {
           g.camera.setYaw(0);
           g.camera.moveTo(x, z, true);
           g.camera.setHeight(shot.rts.height[0] + (shot.rts.height[1] - shot.rts.height[0]) * e);
+          // The game glides to a new height: arrive before the first frame instead of opening on a zoom.
+          if (!window.__arrived) for (let i = 0; i < 90; i++) g.camera.update(1 / 30, window.__t);
+          window.__arrived = true;
           g.camera.update(1 / 30, window.__t);
           return;
         }
@@ -448,11 +460,14 @@ export async function stageShot(page, shot, { vertical }) {
           const p = (window.__p ??= { x: h.pos.x, z: h.pos.z });
           p.x += (h.pos.x - p.x) * 0.12;
           p.z += (h.pos.z - p.z) * 0.12;
-          const a = ((26 + 64 * e) * Math.PI) / 180;
+          const a =
+            (((shot.follow.arc?.[0] ?? 26) + ((shot.follow.arc?.[1] ?? 90) - (shot.follow.arc?.[0] ?? 26)) * e) *
+              Math.PI) /
+            180;
           const ox = dx * Math.cos(a) - dz * Math.sin(a);
           const oz = dx * Math.sin(a) + dz * Math.cos(a);
-          const dist = (5.2 + 2.4 * e) * (vertical ? 1.3 : 1);
-          const lead = vertical ? 0.8 : 3.5;
+          const dist = (5.2 + 2.4 * e) * (vertical ? 1.3 : (shot.follow.dist ?? 1));
+          const lead = vertical ? 0.8 : (shot.follow.lead ?? 3.5);
           const px = p.x + ox * dist;
           const pz = p.z + oz * dist;
           const tx = p.x + dx * lead * e;
@@ -484,6 +499,15 @@ export async function stageShot(page, shot, { vertical }) {
           c.fov = vertical ? (shot.v?.fov ?? Math.min(74, fov * 1.5)) : fov;
           c.position.set(ex, ground(ex, ez) + ey, ez);
           c.lookAt(lx, ground(lx, lz) + ly, lz);
+        }
+        // `shake: { at, seconds, size }`: the tremor the game gives its own camera, which a film lens does not use.
+        if (shot.shake) {
+          const t = window.__film - shot.shake.at;
+          if (t > 0 && t < shot.shake.seconds) {
+            const size = shot.shake.size * (1 - t / shot.shake.seconds) ** 2;
+            c.position.y += size * Math.sin(t * 47);
+            c.position.x += size * 0.7 * Math.sin(t * 61 + 1);
+          }
         }
         c.updateProjectionMatrix();
         c.updateMatrixWorld();
@@ -543,19 +567,20 @@ export async function filmShot(page, shot, dir, warnings = []) {
     const k = shot.frames === 1 ? 1 : i / (shot.frames - 1);
     const file = path.join(folder, `${String(i).padStart(5, '0')}.jpg`);
     const result = await page.evaluate(
-      ({ k, hud, check }) => {
+      ({ k, i, steps, hud, check }) => {
         const g = window.game;
         window.__phase(k);
         window.__build(k);
-        window.__step(2);
+        window.__step(steps);
         window.__hide();
+        window.__film = (i * steps) / 60;
         window.__cam(k);
         g.runtime.frameShadows();
         g.runtime.render();
         const problems = check && window.__camCheck ? window.__camCheck() : [];
         return { problems, b64: hud ? null : g.renderer.domElement.toDataURL('image/jpeg', 0.97) };
       },
-      { k, hud: !!shot.hud, check: checked.has(i) },
+      { k, i, steps: shot.steps ?? 2, hud: !!shot.hud, check: checked.has(i) },
     );
     const b64 = result.b64;
     for (const problem of result.problems) {

@@ -726,7 +726,8 @@ export const COMMANDERS: Record<PortraitId, CommanderDef> = {
     civ: CivId.INCA_KILLKE,
     hero: true,
     accent: '#c98a3a',
-    weapon: 'maul',
+    // Sarmiento (ch. XII): with his sling he brought down hills and opened ravines.
+    weapon: 'sling',
     headdress: 'band',
     hair: 'loose',
     pattern: 'stripes',

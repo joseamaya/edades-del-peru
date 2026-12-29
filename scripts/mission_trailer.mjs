@@ -37,7 +37,10 @@ const warnings = [];
 /** A plan shot resolved against the staging table: the name is the frame folder, `frames` the output count. */
 function resolveShot(mission, shot) {
   const staged = shot.preset ? presetShot(shot.preset, shot) : shot;
-  return { ...staged, name: shot.name, mission, frames: preview || Math.round((shot.seconds + 0.4) * PLAN.fps) };
+  const full = Math.round((shot.seconds + 0.4) * PLAN.fps);
+  const frames = preview || full;
+  // A preview spreads its few frames over the whole shot, so a beat in the middle of it is seen too.
+  return { ...staged, name: shot.name, mission, frames, steps: Math.max(2, Math.round((full * 2) / frames)) };
 }
 
 /**
@@ -45,6 +48,8 @@ function resolveShot(mission, shot) {
  * grounds, the canal gate opens, the drought event starts, then the simulation runs `settle` seconds.
  * `cast`, `party`, `memoryAt` and `routAt` stage a legend: named characters on their marks and the mission's own
  * effects at a second of the shot (Tambotoco).
+ * `completeAt`, `effectsAt` and `ordersAt` play the mission itself: goals are met (its markers follow them), its
+ * triggers' own effects run, so the men who appear are the script's, and a body on the field gets an order.
  */
 async function applySetup(page, setup) {
   await page.evaluate((setup) => {
@@ -132,6 +137,45 @@ async function applySetup(page, setup) {
         },
       ]);
     }
+    // `completeAt: [{ at, objective }]`: the goal is met, and what the mission shows for it (a thrown staff, a
+    // rainbow) follows. `at: -1` leaves it done before the first frame.
+    for (const spec of setup.completeAt ?? [])
+      beats.push([spec.at, () => g.mission.objState.set(spec.objective, 'completed')]);
+    // `effectsAt: [{ at, trigger, types }]`: the effects of those types of one of the mission's own triggers.
+    for (const spec of setup.effectsAt ?? []) {
+      const trigger = g.mission.def.triggers.find((t) => t.id === spec.trigger);
+      const effects = trigger?.effects.filter((e) => spec.types.includes(e.type)) ?? [];
+      if (!effects.length) throw new Error(`effectsAt: ${spec.trigger} has no ${spec.types.join(', ')}`);
+      beats.push([spec.at, () => effects.forEach((e) => g.mission.applyEffect(e))]);
+    }
+    // `ordersAt: [{ at, owner, near, radius, to, order, from }]`: whoever stands near a point gets an order; `from`
+    // first moves the body, ranks and all.
+    for (const spec of setup.ordersAt ?? []) {
+      beats.push([
+        spec.at,
+        () => {
+          for (const u of [...g.units.values()]) {
+            if (u.owner !== spec.owner || u.dead || (u.kind === 'worker' && !spec.workers)) continue;
+            const [dx, dz] = [u.pos.x - spec.near[0], u.pos.z - spec.near[1]];
+            if (Math.hypot(dx, dz) > spec.radius) continue;
+            if (spec.from) {
+              u.pos.x = spec.from[0] + dx;
+              u.pos.z = spec.from[1] + dz;
+              u.pos.y = g.terrain.getHeight(u.pos.x, u.pos.z);
+            }
+            u.clearOrders?.();
+            if (spec.to)
+              order(u, { kind: spec.order ?? 'attack_move', target: { x: spec.to[0] + dx, z: spec.to[1] + dz } });
+          }
+        },
+      ]);
+    }
+    beats.sort((a, b) => a[0] - b[0]);
+    for (const beat of beats) {
+      if (beat[0] >= 0) continue;
+      beat.done = true;
+      beat[1]();
+    }
     if (beats.length) {
       const step = window.__step;
       const from = window.__t;
@@ -147,6 +191,7 @@ async function applySetup(page, setup) {
         }
       };
     }
+    // `settle` runs before the beats' clock would: a shot that needs both counts its beats from there.
     if (setup.settle) window.__step(Math.round(setup.settle * 60));
   }, setup);
 }
@@ -193,6 +238,11 @@ async function main() {
         }
         // `setup`: staging the shared lib does not cover (episode beats): fishing, the canal gate, the drought.
         if (shot.setup) await applySetup(page, shot.setup);
+        // The ground draws its detail around the camera on a step of the match: one step there before filming.
+        await page.evaluate(() => {
+          window.__cam(0);
+          window.__step(1);
+        });
         await armCameraCheck(page);
         written += await filmShot(page, shot, path.join(dir, mission), warnings);
         await context.close();

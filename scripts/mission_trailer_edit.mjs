@@ -171,6 +171,17 @@ function wrapAt(str, size, maxWidth, ratio = 0.62) {
   return lines;
 }
 
+/** `wrapAt` with the words shared out: no line of a punch is left with a single word. */
+function wrapEven(str, size, maxWidth, ratio) {
+  const lines = wrapAt(str, size, maxWidth, ratio);
+  for (let width = maxWidth * 0.95; width > maxWidth * 0.4; width *= 0.95) {
+    const tighter = wrapAt(str, size, width, ratio);
+    if (tighter.length > lines.length) break;
+    lines.splice(0, lines.length, ...tighter);
+  }
+  return lines;
+}
+
 /**
  * A showcase shot names its goal (`caption`) and the act it belongs to. The first shot of an act carries
  * the act card; every captioned shot gets its line at the foot of the frame.
@@ -200,7 +211,8 @@ function captions(vertical) {
     // wrapped by words when it needs more than one, with room between the lines.
     for (const entry of seg.texts ?? []) {
       const size = entry.size ?? 40;
-      const lines = wrapAt(entry.str, size, width * 0.9, entry.font === 'display' ? 0.58 : 0.62);
+      const wrap = entry.pop ? wrapEven : wrapAt;
+      const lines = wrap(entry.str, size, width * 0.9, entry.font === 'display' ? 0.58 : 0.62);
       lines.forEach((line, n) =>
         out.push(
           text(line, {
