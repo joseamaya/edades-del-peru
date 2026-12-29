@@ -171,8 +171,8 @@ const CHANCA_VOLLEY = { kind: 'volley' as const, seconds: 8, standoff: 18 };
 /** The Inticancha's works: the crew eats from the depot while it lays the stored stone and wood. */
 const YAHUAR_WORK_TURN_TIME = 25;
 const YAHUAR_CREW_FOOD = 1.5;
-/** The materials the work turn consumes, in the depot before the works start. */
-const YAHUAR_WORKS_STOCK = { stone: 200, wood: 50, food: 100 } as const;
+/** The materials the work turn consumes, in the depot before the works start: more stone was a minute of nothing. */
+const YAHUAR_WORKS_STOCK = { stone: 160, wood: 50, food: 100 } as const;
 
 /** What Act I may leave unfinished: the assault closes it, so no stale goal stays on the panel. */
 const ACT_I_PREPARATIONS = [

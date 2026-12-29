@@ -201,6 +201,8 @@ export const es = {
   'hud.tutorial.done': 'Has visto todas las pistas. ¡Buena suerte, estratega!',
   'hud.tutorial.skipped': 'Pistas omitidas. Los objetivos siguen a mano con {key}.',
   'hud.tutorial.skip': 'Omitir pistas',
+  'hud.tutorial.fold': 'Plegar',
+  'hud.tutorial.unfold': 'Ver pista',
   'hud.help.closeAria': 'Cerrar ayuda',
   'hud.help.closeTitle': 'Cerrar (?)',
   'hud.help.openTitle': 'Mostrar atajos (?)',

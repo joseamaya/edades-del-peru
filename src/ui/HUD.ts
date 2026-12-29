@@ -836,6 +836,10 @@ const CSS = /* css */ `${CITY_PANEL_CSS}${FAREWELL_CSS}
   /* «Omitir» sits in the header, beside the advisor: no extra row under the text. */
   #ed-tutorial .tut-actions { flex: 0 0 auto; align-self: flex-start; }
   #ed-tutorial .tut-actions:empty { display: none; }
+  #ed-tutorial .tut-actions { display: flex; flex-direction: column; align-items: stretch; gap: 4px; }
+  /* Read: the header stays, with the button that opens the hint again. */
+  #ed-tutorial.folded { padding: 7px 14px; }
+  #ed-tutorial.folded :is(.tut-step, .tut-pips, .tut-label, .tut-skip) { display: none; }
   #ed-tutorial .tut-actions .ed-ghostbtn { padding: 3px 8px; font-size: 10.5px; border-color: rgba(232,195,106,.3); color: #cdbf9c; background: transparent; }
 
   /* Dialogue: bottom centre, above the command bar, clear of the minimap and the right-hand column. */
@@ -1025,6 +1029,8 @@ export class HUD {
   /** Last time each unit/reason alert was shown, to avoid notification spam. */
   private alertLastAt = new Map<string, number>();
   private tutorialEl!: HTMLElement;
+  private tutorialFoldEl!: HTMLButtonElement;
+  private tutorialPinned = false;
   private tutorialStepEl!: HTMLElement;
   private tutorialCountEl!: HTMLElement;
   /** Selector the tutorial asks to pulse; re-applied after every command-panel rebuild. */
@@ -1655,6 +1661,8 @@ export class HUD {
 
   /** Show/update the tutorial panel. `onSkip` adds the skip button. */
   showTutorialStep(text: string, index: number, total: number, onSkip?: () => void, advisor?: TutorialAdvisor): void {
+    // The same hint back after a scene stays as the player left it; a new one opens.
+    const folded = this.tutorialStepEl.textContent === text && this.tutorialEl.classList.contains('folded');
     this.tutorialStepEl.textContent = text;
     this.tutorialCountEl.textContent = t('hud.tutorial.step', { current: index + 1, total });
     // The advisor who speaks the steps: a commander's portrait, or the sun medallion for a voice.
@@ -1671,15 +1679,37 @@ export class HUD {
     ).join('');
     const actions = this.tutorialEl.querySelector('.tut-actions') as HTMLElement;
     actions.innerHTML = '';
+    this.tutorialFoldEl = document.createElement('button');
+    this.tutorialFoldEl.className = 'ed-ghostbtn tut-fold';
+    this.tutorialFoldEl.style.margin = '0';
+    this.tutorialFoldEl.addEventListener('click', () => {
+      // Opened by hand, it waits for the player to close it.
+      this.tutorialPinned = this.tutorialEl.classList.contains('folded');
+      this.setTutorialFolded(!this.tutorialPinned);
+    });
+    actions.appendChild(this.tutorialFoldEl);
+    this.tutorialPinned = false;
+    this.setTutorialFolded(folded);
     if (onSkip) {
       const skip = document.createElement('button');
-      skip.className = 'ed-ghostbtn';
+      skip.className = 'ed-ghostbtn tut-skip';
       skip.style.margin = '0';
       skip.textContent = t('hud.tutorial.skip');
       skip.addEventListener('click', onSkip);
       actions.appendChild(skip);
     }
     this.tutorialEl.classList.add('show');
+  }
+
+  /** The hint has been read: fold it, unless the player opened it by hand. */
+  foldTutorial(): void {
+    if (!this.tutorialPinned) this.setTutorialFolded(true);
+  }
+
+  private setTutorialFolded(folded: boolean): void {
+    this.tutorialEl.classList.toggle('folded', folded);
+    this.tutorialFoldEl.textContent = t(folded ? 'hud.tutorial.unfold' : 'hud.tutorial.fold');
+    this.tutorialFoldEl.setAttribute('aria-expanded', String(!folded));
   }
 
   hideTutorial(): void {

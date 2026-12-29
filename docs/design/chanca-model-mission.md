@@ -51,7 +51,7 @@ the mission).
   on the enemy side. The House of the Sun is built in peace.
 
 The two work turns consume food and the stored stone and wood; the crew must stand inside the objective's radius and
-the depot must stand, or the work stalls. `a5_acopio` is a stockpile gather (200 stone, 50 wood, 100 food) and each turn
+the depot must stand, or the work stalls. `a5_acopio` is a stockpile gather (160 stone, 50 wood, 100 food) and each turn
 takes its materials from the store as the timer runs.
 
 ## Map

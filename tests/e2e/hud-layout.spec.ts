@@ -769,3 +769,27 @@ for (const [width, height] of [
     expect(gaps.beside, 'the hint is not covered').toBeGreaterThanOrEqual(0);
   });
 }
+
+test('a hint that has been read folds, and opens and closes by hand', async ({ page }) => {
+  await page.goto('/?mission=m6_chimu_inca&seed=777&fog=1&low=1&noloop=1&intro=0&goals=0');
+  await page.getByRole('button', { name: /COMENZAR MISIÓN/ }).click({ timeout: 30_000 });
+  await page.waitForFunction(() => (window as unknown as { game?: any }).game?.hud);
+  await page.evaluate(() => {
+    const g = (window as unknown as { game: any }).game;
+    g.loop.stop();
+    g.hud.showTutorialStep('Forma tu línea.', 0, 4, () => {});
+    g.hud.foldTutorial();
+  });
+  const step = page.locator('#ed-tutorial .tut-step');
+  await expect(step).toBeHidden();
+  await page.getByRole('button', { name: 'Ver pista' }).click();
+  await expect(step).toBeVisible();
+  // Opened by hand, the clock does not close it; a click does.
+  await page.evaluate(() => (window as unknown as { game: any }).game.hud.foldTutorial());
+  await expect(step).toBeVisible();
+  await page.getByRole('button', { name: 'Plegar' }).click();
+  await expect(step).toBeHidden();
+  // The next hint opens.
+  await page.evaluate(() => (window as unknown as { game: any }).game.hud.showTutorialStep('Cruza el vado.', 1, 4));
+  await expect(step).toBeVisible();
+});
