@@ -1071,7 +1071,7 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
   },
   chanca_site: {
     id: 'chanca_site',
-    label: 'Pucará chanca de Yahuar Pampa',
+    label: 'Campamento chanca de Yahuar Pampa',
     modelName: 'chanca_site',
     hideModel: true,
     style: 'wari',
@@ -1099,14 +1099,14 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       {
         id: 'chanca_pucara',
         ...CHANCA_CITY_ANCHOR,
-        w: 22,
-        d: 24,
-        h: 8,
+        w: 14,
+        d: 16,
+        h: 4,
       },
       { id: 'cusco_inticancha', ...YAHUAR_INTICANCHA, w: 26, d: 28, h: 5 },
       { id: 'yahuar_carmenca', ...YAHUAR_CARMENCA, w: 14, d: 14, h: 2 },
     ],
-    // The kit compositions (the pucará and the pircas; the town and the House of the Sun) derive the blockers.
+    // The kit compositions (the camp and the pircas; the town and the House of the Sun) derive the blockers.
     blockers: [...chancaCityBlockers(), ...yahuarCuscoBlockers(), ...citySkirtBlockers('chanca_site')],
     simulationCollision: true,
     blockerPadding: chancaLength(0.5),

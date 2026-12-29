@@ -86,7 +86,7 @@ function andenWeight(x: number, z: number): number {
   return Math.max(sacsay, carmenca);
 }
 
-/** Areas the relief leaves as they are: the Chanca pucará and its hamlet, the plaza and the Inticancha. */
+/** Areas the relief leaves as they are: the Chanca camp, the plaza and the Inticancha. */
 const SHIELDS: readonly Pad[] = [
   // The pucará, its hamlet and the approach from the camp.
   { minX: 30, maxX: 140, minZ: 50, maxZ: 130, margin: 16 },

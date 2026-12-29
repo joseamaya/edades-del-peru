@@ -110,7 +110,7 @@ and new records change.
 | [`design/mission-trailers.md`](./design/mission-trailers.md) | The per-mission trailers: plan, capture, music, cut and calibration | Living |
 | [`design/republic-sites.md`](./design/republic-sites.md) | The shared Republican kit: Arica, Real Felipe and Tarapacá pieces, compositions and collision | Living |
 | [`design/moche-chimu-sites.md`](./design/moche-chimu-sites.md) | The shared Moche kit: Huacas de Moche and Chan Chan pieces, compositions and collision | Living |
-| [`design/wari-chanca-sites.md`](./design/wari-chanca-sites.md) | The shared Wari kit: Wari complex and Chanca pucará pieces, compositions and collision | Living |
+| [`design/wari-chanca-sites.md`](./design/wari-chanca-sites.md) | The shared Wari kit: Wari complex and Chanca camp pieces, compositions and collision | Living |
 | [`design/cultural-landscape.md`](./design/cultural-landscape.md) | Cultural-landscape layer: data model, rendering and integration | Living |
 | [`design/menu-ux.md`](./design/menu-ux.md) | Onboarding, campaign flow and menu behaviour | Living |
 | [`design/i18n.md`](./design/i18n.md) | Language split, keys and translation rules | Living |

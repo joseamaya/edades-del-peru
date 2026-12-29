@@ -8,7 +8,7 @@ import {
 import { siteComposition } from './siteComposition';
 
 /**
- * The Chanca pucará was authored for the former 160 m map. The shared field is sampled on 256 m;
+ * The Chanca site was authored for the former 160 m map. The shared field is sampled on 256 m;
  * Yahuar Pampa stretches it (and every point authored there) onto its 320 m pilot map, while
  * Vilcabamba keeps the 256 m frame.
  */

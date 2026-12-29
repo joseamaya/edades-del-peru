@@ -356,7 +356,7 @@ export class Game {
   independenceCity: ArchitectureCity | null = null;
   /** The north-coast kit city (Huacas de Moche or Chan Chan). */
   mocheCity: ArchitectureCity | null = null;
-  /** The highland kit city (the Wari complex or the Chanca pucará). */
+  /** The highland kit city (the Wari complex or the Chanca camp). */
   wariCity: ArchitectureCity | null = null;
   /** The Killke kit town of Tambotoco (shrine platform, hamlets and Inticancha); null elsewhere. */
   tambotocoCity: ArchitectureCity | null = null;
@@ -1428,6 +1428,15 @@ export class Game {
     });
   }
 
+  /** The mission's building visuals, with the rival's own over them on its side. */
+  private buildingModelsOf(player: number): BuildContext['buildingModels'] {
+    // The opening bases are placed before the mission starts, so read the def.
+    const def = this.missionDef;
+    if (player === 0 || !def?.enemyBuildings) return this.mission?.def.buildingModels;
+    const own = Object.entries(def.enemyBuildings).map(([kind, look]) => [kind, look.model]);
+    return { ...def.buildingModels, ...Object.fromEntries(own) };
+  }
+
   makeBuildContext(player: number): BuildContext {
     const p = this.players[player];
     const civ = getCiv(p.civ);
@@ -1439,7 +1448,7 @@ export class Game {
       caralSetpiece: !!this.setpiecePlan || !!this.missionLayout?.site,
       caralLate: this.caralLate,
       missionId: this.mission?.def.id ?? this.settings.missionId,
-      buildingModels: this.mission?.def.buildingModels,
+      buildingModels: this.buildingModelsOf(player),
     };
   }
 
@@ -3633,8 +3642,9 @@ export class Game {
   }
 
   /** Player-facing building name, honouring the mission's period-specific override. */
-  buildingName(kind: BuildingKind): string {
-    return this.missionDef?.buildingNames?.[kind] ?? BUILDING_INFO[kind].name;
+  buildingName(kind: BuildingKind, owner = 0): string {
+    const theirs = owner === 0 ? undefined : this.missionDef?.enemyBuildings?.[kind];
+    return theirs?.name ?? this.missionDef?.buildingNames?.[kind] ?? BUILDING_INFO[kind].name;
   }
 
   /** Player-facing building icon, honouring the mission's period-specific override. */

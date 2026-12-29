@@ -7,7 +7,7 @@ import { KILLKE_KIT_FOOTPRINTS } from './tambotocoCity';
 /**
  * Yahuar Pampa's Cusco (`m5_yahuar_pampa`): the Killke town Cusi Yupanqui defends, the pircas raised at the
  * Carmenca approach before the Chanca assault, and the House of the Sun that Pachacútec rebuilds after the
- * victory (Sarmiento, chs. XXX–XXXI). The Chanca pucará stays on the heights north-west (`wariChancaCity.ts`).
+ * victory (Sarmiento, chs. XXX–XXXI). The Chanca camp stays on the heights north-west (`wariChancaCity.ts`).
  *
  * The phases follow the mission's acts:
  * - `killke`: the town and its old Inticancha, the Killke shrine Tambotoco ends on.
@@ -225,7 +225,7 @@ export const YAHUAR_CUSCO_LAYOUT: readonly ArchPlacement[] = [
 ];
 
 /**
- * The Carmenca works in the highland kit (drawn with the Chanca pucará): a heap of fieldstone marks the spot until
+ * The Carmenca works in the highland kit (drawn with the Chanca camp): a heap of fieldstone marks the spot until
  * the pircas stand. The pircas themselves are the player's: the workers raise them segment by segment (Act I).
  */
 export const YAHUAR_CARMENCA_LAYOUT: readonly ArchPlacement[] = [

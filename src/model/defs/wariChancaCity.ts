@@ -8,11 +8,11 @@ import { WARI_STRETCH } from './wariSite';
 
 /**
  * The highland sites, assembled from the shared Wari architecture kit
- * (`scripts/blender/build_wari_architecture_kit.py`): the Wari capital (`m4_wari`), the Chanca pucará of
+ * (`scripts/blender/build_wari_architecture_kit.py`): the Wari capital (`m4_wari`), the Chanca camp of
  * Yahuar Pampa (`m5_yahuar_pampa`) and the Vilcabamba refuge.
  *
  * The capital follows the documented sectors of Huari (Isbell, Brewster-Wray and Spickard 1991; Isbell and
- * McEwan 1991), compressed for the game; the pucará is a representative massing. One placement list and one
+ * McEwan 1991), compressed for the game; the camp's plan is the game's. One placement list and one
  * blocker list per site keep what is drawn and what blocks in sync.
  */
 /**
@@ -28,7 +28,7 @@ export const WARI_PHASE_PLAN: SitePhasePlan = {
 };
 /**
  * The default for a highland site without its own plan. The Vilcabamba refuge draws no phased piece: its phases
- * are the court's works (`vilcabambaWorks.ts`); the Chanca pucará follows Yahuar Pampa's plan.
+ * are the court's works (`vilcabambaWorks.ts`); the Chanca camp follows Yahuar Pampa's plan.
  */
 export const HIGHLAND_PHASE_PLAN: SitePhasePlan = SINGLE_PHASE;
 
@@ -81,7 +81,7 @@ export const WARI_BAUL = { x: 278.4, z: 268.8 };
 export const WARI_BAUL_ENCLAVE = { x: 270, z: 258 };
 export const WARI_BAUL_TIAHUANACO = { x: 292, z: 280 };
 
-/** The Chanca pucará, on Yahuar Pampa's 320 m map. */
+/** The Chanca camp, on Yahuar Pampa's 320 m map. */
 export const CHANCA_CITY_ANCHOR = yahuarPoint(chancaPoint({ x: 112.4, z: 60.8 }));
 
 /**
@@ -106,7 +106,7 @@ export const WARI_KIT_FOOTPRINTS: Partial<Record<string, ArchFootprint>> = {
   great_wall: { minX: -5, maxX: 5, minZ: -0.85, maxZ: 0.85 },
   stone_yard: { minX: -3.9, maxX: 3.5, minZ: -2.4, maxZ: 2.5 },
   // The Chanca march camp: a tent, a llama pen, a hearth and the image on its litter.
-  camp_tent: { minX: -2.4, maxX: 2.4, minZ: -2.5, maxZ: 2.5 },
+  camp_tent: { minX: -2, maxX: 2, minZ: -2.4, maxZ: 2.4 },
   corral: { minX: -4.4, maxX: 4.4, minZ: -3.2, maxZ: 3.2 },
   campfire: { minX: -0.9, maxX: 0.9, minZ: -0.9, maxZ: 0.9 },
   idol: { minX: -1.3, maxX: 1.3, minZ: -0.6, maxZ: 0.6 },
@@ -390,50 +390,59 @@ export const WARI_CREWS = {
 } as const;
 
 /**
- * Chanca: the terraced enclosure, the thick walls on three sides and the two southern segments that leave
- * the gate, the round towers at the corners and the altar on the terrace. The camp is a marching army's:
- * the pucará's two gates (south for the pampa, east toward Cusco), tents, a corral and fires round it, and
- * the image of Uscovilca at its altar. Numbers and plan are a game abstraction.
+ * The hearths the Chanca host camps round, from the captains' tent, with the tents of each. They leave the road from
+ * Cusco (east), the one to Andahuaylas (west) and the way out to the pampa (south) open.
+ */
+const CHANCA_MESSES = [
+  { dx: -18, dz: -13, tents: 4 },
+  { dx: 14, dz: -18, tents: 4 },
+  { dx: 23, dz: -2, tents: 2 },
+  { dx: 11, dz: 20, tents: 4 },
+  { dx: -15, dz: 18, tents: 5 },
+] as const;
+/** From a hearth to its tents, and between one tent and the next round it. */
+const TENT_REACH = 7.4;
+const TENT_STEP = 0.86;
+
+/** Tents round a hearth, their doors to the fire, on the side away from the captains. */
+function mess({ dx, dz, tents }: (typeof CHANCA_MESSES)[number], index: number): ArchPlacement[] {
+  const c = at(CHANCA_CITY_ANCHOR, dx, dz);
+  const away = Math.atan2(dx, dz);
+  const placed: ArchPlacement[] = [{ asset: 'campfire', ...c, rotY: index, scale: ONE }];
+  for (let k = 0; k < tents; k++) {
+    // Pitched by hand: no two stand quite alike.
+    const uneven = (((index * 3 + k * 5) % 7) - 3) / 3;
+    const angle = away + (k - (tents - 1) / 2) * TENT_STEP;
+    const reach = TENT_REACH + uneven * 0.6;
+    placed.push({
+      asset: 'camp_tent',
+      x: c.x + Math.sin(angle) * reach,
+      z: c.z + Math.cos(angle) * reach,
+      rotY: angle + Math.PI + uneven * 0.16,
+      scale: ONE,
+    });
+  }
+  return placed;
+}
+
+/**
+ * The Chanca host's camp: tents and no walls. Cieza (ch. XLV) has the Chancas pitch their tents before Cusco, at
+ * Carmenca, and the game pitches them at Ichupampa, where Sarmiento has the host halt. The seat of the base is the
+ * captains' tent (`enemyBuildings`); round it stand the soldiers' messes, the llama pen and the image of Uscovilca on
+ * its litter, until the host carries it to the city. Numbers and plan are the game's.
  */
 export const CHANCA_CITY_LAYOUT: readonly ArchPlacement[] = [
-  // The muster ground inside the southern gate.
-  { asset: 'plaza', ...at(CHANCA_CITY_ANCHOR, 0, 5.5), rotY: 0, scale: [0.4, 1, 0.16], lift: 0.02 },
-  // The image of the Chanca founder on its altar, east of the Inca's seat, until the host carries it to the city.
-  { asset: 'altar', ...at(CHANCA_CITY_ANCHOR, 4.5, -3.6), rotY: 0, scale: [0.7, 1, 0.7] },
-  { asset: 'idol', ...at(CHANCA_CITY_ANCHOR, 4.5, -3.6), rotY: Math.PI, scale: ONE, lift: 1.0, until: 'defences' },
-  // The pucará: the north and west walls closed, the east and south gates left open.
-  { asset: 'pukara_wall', ...at(CHANCA_CITY_ANCHOR, 0, -9), rotY: 0, scale: [1.6, 1, 1] },
-  { asset: 'pukara_wall', ...at(CHANCA_CITY_ANCHOR, -9, 0), rotY: Math.PI / 2, scale: [1.4, 1, 1] },
-  { asset: 'pukara_wall', ...at(CHANCA_CITY_ANCHOR, 9, -5), rotY: -Math.PI / 2, scale: [0.55, 1, 1] },
-  { asset: 'pukara_wall', ...at(CHANCA_CITY_ANCHOR, 9, 5), rotY: -Math.PI / 2, scale: [0.55, 1, 1] },
-  { asset: 'pukara_wall', ...at(CHANCA_CITY_ANCHOR, -7, 9), rotY: 0, scale: [0.7, 1, 1] },
-  { asset: 'pukara_wall', ...at(CHANCA_CITY_ANCHOR, 7, 9), rotY: 0, scale: [0.7, 1, 1] },
-  { asset: 'tower', ...at(CHANCA_CITY_ANCHOR, -10.8, -10.8), rotY: 0, scale: ONE },
-  { asset: 'tower', ...at(CHANCA_CITY_ANCHOR, 10.8, -10.8), rotY: 0, scale: ONE },
-  { asset: 'tower', ...at(CHANCA_CITY_ANCHOR, -10.8, 10.8), rotY: 0, scale: ONE },
-  { asset: 'tower', ...at(CHANCA_CITY_ANCHOR, 10.8, 10.8), rotY: 0, scale: ONE },
-  // The camp round the walls: tents, a llama corral and its fires.
-  { asset: 'camp_tent', ...at(CHANCA_CITY_ANCHOR, -18, 8), rotY: 0.3, scale: ONE },
-  { asset: 'camp_tent', ...at(CHANCA_CITY_ANCHOR, -22, 18), rotY: -0.2, scale: ONE },
-  { asset: 'camp_tent', ...at(CHANCA_CITY_ANCHOR, 20, 9), rotY: 0.5, scale: ONE },
-  { asset: 'camp_tent', ...at(CHANCA_CITY_ANCHOR, 20, 20), rotY: -0.4, scale: ONE },
-  { asset: 'corral', ...at(CHANCA_CITY_ANCHOR, -20, -8), rotY: 0, scale: ONE },
-  { asset: 'campfire', ...at(CHANCA_CITY_ANCHOR, 17, -8), rotY: 0, scale: ONE },
-  { asset: 'campfire', ...at(CHANCA_CITY_ANCHOR, -16, 17), rotY: 0, scale: ONE },
+  { asset: 'idol', ...at(CHANCA_CITY_ANCHOR, -6.5, 3), rotY: 0, scale: ONE, until: 'defences' },
+  ...CHANCA_MESSES.flatMap(mess),
+  { asset: 'corral', ...at(CHANCA_CITY_ANCHOR, -2, -23), rotY: 0, scale: ONE },
 ];
-
-/** The two gates of the Chanca pucará, just outside their walls: the east one faces Cusco. */
-export const CHANCA_CAMP_GATES = {
-  east: { x: CHANCA_CITY_ANCHOR.x + 11, z: CHANCA_CITY_ANCHOR.z },
-  south: { x: CHANCA_CITY_ANCHOR.x, z: CHANCA_CITY_ANCHOR.z + 11 },
-} as const;
 
 /** Every solid piece blocks; the plaza floor stays walkable and the lifted altar rides the terrace. */
 export function wariCityBlockers() {
   return layoutBlockers(WARI_CITY_LAYOUT, WARI_KIT_FOOTPRINTS);
 }
 
-/** The pucará and the Carmenca works of Yahuar Pampa (`yahuarCusco.ts`), drawn by the same highland kit. */
+/** The camp and the Carmenca works of Yahuar Pampa (`yahuarCusco.ts`), drawn by the same highland kit. */
 export const YAHUAR_HIGHLAND_LAYOUT: readonly ArchPlacement[] = [...CHANCA_CITY_LAYOUT, ...YAHUAR_CARMENCA_LAYOUT];
 
 export function chancaCityBlockers() {

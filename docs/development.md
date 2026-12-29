@@ -728,7 +728,7 @@ models:hero-sheet <hero_id>` runs `scripts/blender/hero_sheet/build.sh` with the
   (continuous ground, art-direction §4.2). This changes the blockers and the headless pathing, so
   `REPLAY_VERSION` is 53; guarded by `tests/killke-architecture-kit.test.ts`,
   `tests/tambotoco-layout.test.ts` and `tests/e2e/fow-zones.spec.ts`.
-- **Wari/Chanca kit** (2026-11-25): the Wari complex and the Chanca pucará draw from `wariChancaCity.ts`
+- **Wari/Chanca kit** (2026-11-25): the Wari complex and the Chanca camp draw from `wariChancaCity.ts`
   (9 pieces, 8 materials) built by `build_wari_architecture_kit.py` on `scripts/blender/arch_kit.py`; both
   sites set `simulationCollision` and the old site GLBs stay in the registry, no longer drawn. The dry
   quebrada no longer cuts the Wari site pad (the field is regenerated and its identity hash updated), so the

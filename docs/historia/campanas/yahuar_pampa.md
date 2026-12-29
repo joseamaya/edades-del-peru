@@ -102,6 +102,8 @@
 | Los despojos ante Viracocha y el choque con la gente de Urco                         | Documentado; riña o emboscada según la versión, y el lugar varía                                    | Sarmiento cap. XXVIII                                |
 | La borla se le entrega ante la casa del Sol, tras la guerra                          | Simplificado: el juego reúne en un momento lo que las crónicas alargan                              | Sarmiento caps. XXIX–XXXI                            |
 | El parlamento con Asto Huaraca                                                       | Documentado por Cieza, no por Sarmiento; que dé una noche más y acerque el campamento, del juego    | Cieza cap. XLV                                       |
+| El campamento chanca, de tiendas y sin muros                                         | Tiendas documentadas por Cieza, en Carmenca; ponerlas en Ichupampa, del juego                       | Cieza cap. XLV; Sarmiento caps. XXVI–XXVIII          |
+| Tiendas de tela clara, la de los capitanes mayor                                     | Por comparación con las tiendas blancas de Atahualpa (1532); forma, número y orden, del juego       | Pizarro, «La trampa de Cajamarca»                    |
 | Estacas de palma en las laderas                                                      | Documentadas por Cieza; su lugar al oeste y el daño, del juego                                      | Cieza cap. XLV                                       |
 | La visión en Susurpuquio                                                             | Tradición; el lugar de la fuente y los 4 guerreros que se quedan, del juego                         | Sarmiento cap. XXVII                                 |
 | Mensajeros a los pueblos vecinos                                                     | Documentado; que vengan más si Carmenca resiste, del juego                                          | Betanzos cap. VII                                    |
@@ -122,6 +124,8 @@
 
 - Sarmiento de Gamboa, P. _Historia de los Incas_ (1572), caps. XXVI–XXXI, XXXVIII. Trad. Markham, 1907:
   https://www.gutenberg.org/ebooks/20218
+- _La trampa de Cajamarca_ (el campamento de Atahualpa, «tiendas de tela blanca»), IFEA:
+  https://books.openedition.org/ifea/935
 - Cieza de León, P. _El señorío de los Incas_, caps. XLIV–XLV. Trad. Markham, 1883:
   https://www.gutenberg.org/ebooks/48785
 - Betanzos, J. (1551). _Suma y narración de los incas_. Resumen en
