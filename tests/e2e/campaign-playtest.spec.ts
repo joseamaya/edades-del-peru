@@ -3110,7 +3110,8 @@ for (const choice of ['a2_llevados', 'a2_libres'] as const) {
 test('plays La Junta del Cusco in five acts through the HUD: the coup, the columns, La Apacheta, the rivers, Umachiri', async ({
   page,
 }) => {
-  test.setTimeout(300_000);
+  // A hundred men from Act IV on: 4.8 min on a desktop under load.
+  test.setTimeout(480_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await installCampaignBot(page);
