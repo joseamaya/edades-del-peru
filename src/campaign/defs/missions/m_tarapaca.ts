@@ -137,6 +137,19 @@ const BROW_GUNS = [
 const BY_THE_WATER = { x: 172, z: 170 } as const;
 const AT_SAN_LORENZO = { x: 140, z: 222 } as const;
 
+/** The quebrada from Pachica to San Lorenzo and the pampa over the village: x, z and radius of each stretch. */
+const KNOWN_GROUND = [
+  [P.pachica.x, P.pachica.z, 34],
+  [P.quillahuasa.x, P.quillahuasa.z, 44],
+  [P.norte.x, P.norte.z, 40],
+  [150, 82, 40],
+  [V.x, V.z, 48],
+  [PAMPA.x, PAMPA.z, 44],
+  [P.visagra.x, P.visagra.z, 40],
+  [P.visagraPie.x + 8, P.visagraPie.z + 6, 40],
+  [P.sanLorenzo.x, P.sanLorenzo.z, 40],
+] as const;
+
 export const mTarapaca: MissionDef = {
   id: 'm_tarapaca',
   commanders: ['buendia', 'caceres', 'bolognesi'],
@@ -617,8 +630,8 @@ export const mTarapaca: MissionDef = {
         post(at(PAMPA, 2, -4), [{ kind: CHILE_INFANTE, count: 7, tag: 'santa_cruz' }], 5),
         post(at(PAMPA, 0, 8), [{ kind: CHILE_INFANTE, count: 7, tag: 'santa_cruz' }], 5),
         ...TARAPACA_GUNS.slice(0, 2).map((g) => post(at(g), [{ kind: ARTILLERY, count: 1, tag: 'krupp' }], 1)),
-        { type: 'explore', pos: at(PAMPA), radius: 26 },
-        { type: 'explore', pos: at(P.visagra), radius: 20 },
+        // Five days camped here: the army knows the ground, not who stands on it.
+        ...KNOWN_GROUND.map(([x, z, radius]): TriggerEffect => ({ type: 'explore', pos: { dx: x, dz: z }, radius })),
       ],
     },
     {

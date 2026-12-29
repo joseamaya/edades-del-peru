@@ -55,4 +55,11 @@ describe('La quebrada in five acts', () => {
     expect(m.fates).toMatchObject({ caceres: 'wounded', bolognesi: 'wounded', ugarte: 'wounded' });
     expect(goal('a5_agua').optional).toBe(true);
   });
+
+  it('shows from the start the ground of both ways up, not the enemy on it', () => {
+    const known = trigger('t_niebla').effects.filter((e) => e.type === 'explore');
+    const sees = (p: { dx: number; dz: number }) =>
+      known.some((e) => e.type === 'explore' && Math.hypot(e.pos.dx - p.dx, e.pos.dz - p.dz) < e.radius);
+    for (const id of ['a1_norte', 'a1_alturas', 'a3_salir', 'a4_tapon']) expect(sees(goal(id).pos!), id).toBe(true);
+  });
 });
