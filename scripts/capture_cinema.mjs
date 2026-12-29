@@ -22,9 +22,9 @@ import { CINEMA_SHOTS } from './cinema-shots/index.mjs';
  * `builds` and `stones` raise a site's own works and memory stones,
  * `posts` raises pircas on those objectives' nodes and `march` keeps the troops walking for that many ticks.
  *
- * Usage: node scripts/capture_cinema.mjs [--mission=ID] [--only=SHOT_ID] [--out=DIR] [--gpu]
+ * Usage: node scripts/capture_cinema.mjs [--mission=ID] [--only=SHOT_ID,SHOT_ID] [--out=DIR] [--gpu]
  */
-const only = cliArg('only', '');
+const only = cliArg('only', '').split(',').filter(Boolean);
 /** Byte target per still (the test allows 160 KB) and the lowest WebP quality used to reach it. */
 const TARGET_BYTES = 80 * 1024;
 const MIN_QUALITY = 45;
@@ -43,7 +43,7 @@ try {
     const out = path.join(path.resolve(cliArg('out', path.join('public', 'media'))), entry.dir);
     fs.mkdirSync(out, { recursive: true });
     for (const shot of entry.shots) {
-      if (only && shot.id !== only) continue;
+      if (only.length && !only.includes(shot.id)) continue;
       const page = await (await browser.newContext({ viewport: { width: 1920, height: 1080 } })).newPage();
       await page.goto(`${base}/?mission=${entry.mission}&intro=0&fog=0&seed=777&noloop=1`, {
         waitUntil: 'networkidle',
@@ -61,7 +61,7 @@ try {
       await page.waitForTimeout(2500);
       if (entry.mission === 'm_tambotoco') await waitForHighlandKits(page);
       await page.evaluate(
-        ({ shot }) => {
+        async ({ shot }) => {
           const g = window.game;
           document.querySelector('.ed-mission-card')?.remove();
           const ui = document.getElementById('ui-root');
@@ -177,6 +177,8 @@ try {
               false,
             );
           }
+          // The dress of a unit nobody had yet fielded loads on demand: without a pause it is a bare placeholder.
+          await new Promise((done) => setTimeout(done, 2500));
           // A short step turns the troops toward their front, then they halt.
           tick(shot.march ?? 6);
           if (!shot.march) for (const u of g.units.values()) if (u.orderQueue) u.orderQueue.length = 0;

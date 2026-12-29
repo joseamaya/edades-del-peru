@@ -91,9 +91,9 @@ const MISSIONS = [
     added: NEW_GENERATION,
     object: 'independence_site',
     phase: null,
-    at: { x: 180, z: 95 },
+    at: { x: 172, z: 134 },
     height: 40,
-    note: 'kit de Independencia reutilizado; el pueblo de Concepción es procedural',
+    note: 'Concepción con el kit de Independencia; los techos los pone MissionMarkers',
   },
 ];
 

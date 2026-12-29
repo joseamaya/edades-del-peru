@@ -20,7 +20,7 @@ const footer = cliArg(
 );
 const ROWS = [
   { file: 'm8', caption: 'Ayacucho · 1824' },
-  { file: 'brena', caption: 'Breña · 1882–1883' },
+  { file: 'brena', caption: 'Breña · 1882' },
 ];
 const TILE = { width: 760, height: 428 };
 const PAD = 14;

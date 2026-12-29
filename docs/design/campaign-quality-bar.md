@@ -392,12 +392,9 @@ The 2026-11-18 pass completed the 1879–1883 land arc:
 - **`m_miraflores`** was rewritten in five acts on its own 320 m plain (2026-12-29): the men who come back, the truce, two
   counter-attacks, the cartridges running out and the road to Lima. Played whole by a headless bot in the four
   combinations of its two decisions (`tests/miraflores-played.test.ts`). Open: human playtest.
-- **`m_brena`** draws its own sierra-central camp from the Independence kit (community houses, hacienda,
-  tents, corral and earth bank) at the camp east of Huamachuco. It builds the community network, ambushes a
-  column and withdraws from Huamachuco with Cáceres alive. Real-command test: `tests/e2e/brena.spec.ts`.
-  Performance: `bench_scene.mjs` opening (late view not measured) **~618–660k tris / 433–435 calls**
-  (SwiftShader, four runs on 2026-11-26; the vegetation kit varies), under the 740k/900 first-pass cap but
-  over art-direction §7's 600k/200 target. Open: human no-cheat playtest.
+- **`m_brena`** was rewritten in five acts on its own 320 m valley (2026-12-29): the galgas of Sierralumi, the villages that
+  burn, Marcavalle, Concepción until nightfall and the fog of Tarma. Played whole by a headless bot in the four
+  combinations of its two decisions (`tests/brena-played.test.ts`). Open: human playtest.
 
 All three have dossier, design document, tutorial, educational entry, own in-engine captures, epilogue and
 the generic completable path; they pass the scale and HUD layout guards. Human no-cheat playtests remain

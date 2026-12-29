@@ -676,7 +676,7 @@ models:hero-sheet <hero_id>` runs `scripts/blender/hero_sheet/build.sh` with the
   parapets and outcrops; the mission-scoped procedural landmarks are retired. This changes pathing and
   placement, so `REPLAY_VERSION` is 46; guarded by `tests/republic-architecture-kit.test.ts`,
   `tests/tarapaca-played.test.ts` and the three mission specs.
-- **Independence kit** (2026-11-25): the Ayacucho chapel/camp and Breña's sierra camp draw from
+- **Independence kit** (2026-11-25): the Ayacucho chapel/camp and Breña's towns draw from
   `independenceCity.ts` (8 pieces, 8 materials) and set `simulationCollision`; the borrowed
   `independence_chapel` GLB is a fallback. The m8 camp **must keep its east-west lane open** because the
   Junín–Ayacucho march and the 10.7 m walkable corridor cross the site; the blockers come from the layout,
