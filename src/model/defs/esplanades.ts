@@ -154,6 +154,123 @@ export const ESPLANADES: Partial<Record<AuthoredSiteId, Esplanade>> = {
       },
     ],
   },
+  // The temple terrace is turf: ways between the temple, its two plazas and the houses, and grass dried by the sun.
+  chavin_site: {
+    tracks: [
+      {
+        points: [
+          [182, 146],
+          [190, 150],
+          [194, 158],
+        ],
+        width: 3.5,
+        strength: 0.75,
+      },
+      {
+        points: [
+          [166, 141],
+          [158, 146],
+          [166, 158],
+          [174, 164],
+        ],
+        width: 3,
+        strength: 0.7,
+      },
+      {
+        points: [
+          [182, 136],
+          [194, 133],
+          [204, 141],
+          [208, 153],
+        ],
+        width: 3,
+        strength: 0.65,
+      },
+      {
+        points: [
+          [202, 162],
+          [206, 174],
+          [206, 184],
+        ],
+        width: 3,
+        strength: 0.65,
+      },
+      {
+        points: [
+          [162, 114],
+          [176, 115],
+          [189, 117],
+          [199, 122],
+        ],
+        width: 3,
+        strength: 0.65,
+      },
+      {
+        points: [
+          [176, 115],
+          [178, 124],
+          [176, 131],
+        ],
+        width: 3,
+        strength: 0.65,
+      },
+      {
+        points: [
+          [147, 115],
+          [160, 115],
+        ],
+        width: 2.8,
+        strength: 0.6,
+      },
+      {
+        points: [
+          [122, 143],
+          [134, 141],
+          [147, 141],
+        ],
+        width: 3,
+        strength: 0.6,
+      },
+    ],
+    stony: [],
+    pale: [
+      {
+        points: [
+          [218, 130],
+          [226, 160],
+        ],
+        width: 26,
+      },
+      {
+        points: [
+          [152, 96],
+          [192, 98],
+        ],
+        width: 20,
+      },
+      {
+        points: [
+          [186, 120],
+          [188, 128],
+        ],
+        width: 16,
+      },
+      {
+        points: [
+          [182, 196],
+          [216, 200],
+        ],
+        width: 22,
+      },
+      {
+        points: [
+          [132, 112],
+          [134, 130],
+        ],
+        width: 18,
+      },
+    ],
+  },
 };
 
 const flat = ({ points }: GroundReach) => points.map(([x, z]) => ({ x, z }));
