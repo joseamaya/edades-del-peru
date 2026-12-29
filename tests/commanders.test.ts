@@ -92,7 +92,9 @@ describe('campaign commanders', () => {
       expect(commander.bulk ?? 1, id).toBeGreaterThanOrEqual(1);
       expect(commander.bulk ?? 1, id).toBeLessThanOrEqual(1.2);
     }
-    expect(weapons.size).toBeGreaterThanOrEqual(4);
+    expect(weapons.size).toBeGreaterThanOrEqual(3);
+    // Sarmiento (ch. XII): Ayar Cachi brought down hills with his sling.
+    expect(commanderById('ayar_cachi')!.weapon).toBe('sling');
     expect(headdresses.size).toBeGreaterThanOrEqual(3);
     expect(patterns.size).toBeGreaterThanOrEqual(3);
     expect(hairs.size).toBeGreaterThanOrEqual(3);
