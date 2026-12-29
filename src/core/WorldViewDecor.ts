@@ -1241,6 +1241,7 @@ export class WorldViewDecor {
           new SiteCrew(this.game.scene, heightAt, PUEBLO_NUEVO_CREW.route, PUEBLO_NUEVO_CREW.stations, {
             countForPhase: (phase) => PUEBLO_NUEVO_PEOPLE[phase] ?? 6,
             workersFor: (target) => Math.min(2, target),
+            craft: 'net',
             carry: false,
             speed: 0.85,
             dwell: [3, 9],
