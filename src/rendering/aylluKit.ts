@@ -1081,7 +1081,7 @@ export function caveHill(
   };
   const base = getHeight(x, z);
   [...HILL_BODY, ...HILL_FRONT].forEach((c, i) => {
-    const g = cragGeometry(c, i < HILL_BODY.length ? 18 : 12, i + 1);
+    const g = cragGeometry(c, i < HILL_BODY.length ? 10 : 7, i + 1);
     const q = at(c.along, c.out);
     g.rotateY(yaw + c.turn);
     g.translate(q.x, (c.lift > 2 ? base : Math.min(base, getHeight(q.x, q.z))) + c.lift, q.z);
@@ -1105,7 +1105,7 @@ export function caveHill(
     ];
     if (lz > 0 && HILL_WINDOWS.some((window) => Math.abs(window.along - lx) < window.w / 2 + 0.8)) continue;
     const r = 0.3 + ((i * 7) % 5) * 0.16;
-    const g = cragGeometry({ along: 0, out: 0, rx: r * 1.25, ry: r * 0.85, rz: r, lift: 0, turn: 0 }, 2, i + 11);
+    const g = cragGeometry({ along: 0, out: 0, rx: r * 1.25, ry: r * 0.85, rz: r, lift: 0, turn: 0 }, 1, i + 11);
     const q = at(lx, lz);
     g.rotateY(i * 1.3);
     g.translate(q.x, getHeight(q.x, q.z) + r * 0.25, q.z);

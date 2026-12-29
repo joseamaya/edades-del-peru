@@ -64,7 +64,7 @@ export class MemoryStones {
     if (name) {
       name.el.dataset.memory = id;
       name.x = x;
-      name.y = stone.position.y + (form === 'boulder' ? 0.9 : 2.6);
+      name.y = stone.position.y + (form === 'boulder' ? 2.2 : 2.6);
       name.z = z;
       name.visible = true;
     }
