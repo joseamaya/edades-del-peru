@@ -46,9 +46,9 @@ describe('Yahuar Pampa Cusco', () => {
           standsIn(p.since, p.until, phase, YAHUAR_PHASE_PLAN),
       );
     // The old Inticancha stands until the dismantling is done; nothing of the new works appears before it.
-    expect(at('shrine', 'killke', YAHUAR_KILLKE_LAYOUT)).toBe(true);
-    expect(at('shrine', 'defences', YAHUAR_KILLKE_LAYOUT)).toBe(true);
-    expect(at('shrine', 'desmonte', YAHUAR_KILLKE_LAYOUT)).toBe(false);
+    expect(at('sun_house', 'killke', YAHUAR_KILLKE_LAYOUT)).toBe(true);
+    expect(at('sun_house', 'defences', YAHUAR_KILLKE_LAYOUT)).toBe(true);
+    expect(at('sun_house', 'desmonte', YAHUAR_KILLKE_LAYOUT)).toBe(false);
     expect(at('coricancha_plan', 'desmonte')).toBe(true);
     expect(at('coricancha_plan', 'muros')).toBe(false);
     expect(at('stone_yard', 'acopio')).toBe(true);
@@ -108,7 +108,7 @@ describe('Yahuar Pampa Cusco', () => {
 
   it('rings the pampa with the Killke town: kanchas with open gateways, clear of the base, the waves and the works', () => {
     expect(YAHUAR_KANCHAS.length).toBeGreaterThanOrEqual(7);
-    const town = YAHUAR_KILLKE_LAYOUT.filter((p) => p.asset !== 'shrine' && !p.until);
+    const town = YAHUAR_KILLKE_LAYOUT.filter((p) => p.asset !== 'sun_house' && !p.until);
     expect(town.filter((p) => p.asset === 'kancha_wall').length).toBeGreaterThanOrEqual(YAHUAR_KANCHAS.length * 10);
     expect(town.filter((p) => p.asset === 'house' || p.asset === 'house_earth').length).toBeGreaterThanOrEqual(
       YAHUAR_KANCHAS.length * 3,

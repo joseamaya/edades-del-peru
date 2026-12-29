@@ -45,7 +45,7 @@
   (recintos cercados con varias casas alrededor de un patio) en torno a la plaza (Huacaypata), con la
   Inticancha y las casas de los incas anteriores. La ciudad de piedra labrada vino después, con la
   reconstrucción de Pachacútec. Por eso el juego dibuja kanchas de pirca y barro con casas de techo de ichu
-  (kit killke): nueve alrededor de la plaza, la Inticancha cercada y qollqas en la ladera.
+  (kit killke): nueve alrededor de la plaza, la Inticancha cercada con su Casa del Sol, la misma pieza que en Tambotoco (forma supuesta), y qollqas en la ladera.
 - **La plaza**: la Huacaypata era el espacio abierto del pueblo, de reunión y de rito; las chacras quedaban
   fuera, en el fondo del valle y en los andenes. La gran plaza doble (Haukaypata y Kusipata, a ambos lados del
   Saphy) con su suelo de arena traída de la costa y su ushnu es obra de la reconstrucción de Pachacútec (Polo
