@@ -721,6 +721,18 @@ re-encoded as Vorbis 112 kbps, 44.1 kHz stereo. Licence: <https://creativecommon
 - **Review**: no human art-review gate applies to in-engine captures; no new model, texture or manifest
   entry is added.
 
+### Los reductos intro, chapter and epilogue images (in-engine recreations)
+
+- **Location**: `public/media/miraflores/intro-{tregua,carga,cartuchos,camino,epilogo}.webp` and
+  `cine-{lima,linea}.webp` (1920x1080 WebP, 2026-12-29).
+- **Source**: captured from the game itself on the mission's 320 m plain by
+  `node scripts/capture_cinema.mjs --mission=m_miraflores [--only=ID] --gpu`.
+- **Runtime**: `cine-lima` and `cine-linea` open the mission, and `cine-linea` is its menu card; `intro-tregua`,
+  `intro-carga`, `intro-cartuchos` and `intro-camino` are the cards of Acts II to V; the epilogue uses `intro-epilogo`.
+- **Content**: project-owned game renders (authored terrain, the Republican kit and the procedural ships, railway,
+  olive trees and flags of `src/rendering/warScenery.ts`). Recreations, never historical photographs.
+- **Review**: no human art-review gate applies to in-engine captures.
+
 ### La Junta del Cusco intro, chapter and epilogue images (in-engine recreations)
 
 - **Location**: `public/media/junta/intro-{columnas,apacheta,rios,umachiri,epilogo}.webp` and `cine-{cusco,golpe}.webp`
@@ -873,25 +885,20 @@ re-encoded as Vorbis 112 kbps, 44.1 kHz stereo. Licence: <https://creativecommon
 - **Review**: no human art-review gate applies to in-engine captures; the kit manifests record the
   documented/assumed split, and the captures are not presented as photographs.
 
-### Tarapacá, Miraflores and La Breña intro/epilogue images (in-engine recreations)
+### Tarapacá and La Breña intro/epilogue images (in-engine recreations)
 
-- **Location**: `public/media/{tarapaca,miraflores,brena}/intro-*.webp` (960×540, WebP q58, 15–60 KB each, world labels
+- **Location**: `public/media/{tarapaca,brena}/intro-*.webp` (960×540, WebP q58, 15–60 KB each, world labels
   hidden). The cards were 640×360 WebP q28 until #680: the chapter card already names the place, and the half-size
   cards read soft next to the rest of the set (+0.47 MB of `dist/`, ADR 0009).
 - **Source**: captured from the game itself by `scripts/capture_republica_arc.mjs` on the Republic
-  missions: the Tarapacá quebrada, the Miraflores redoubt line, the Mantaro valley and the Huamachuco
+  missions: the Tarapacá quebrada, the Mantaro valley and the Huamachuco
   heights. Rendered without the HUD at 1600×900 and resized with `sharp`. Regenerate with
   `node scripts/capture_republica_arc.mjs --mission=ID --only=ID` after art changes.
-- **Runtime**: `m_tarapaca` uses `intro-{quebrada,alturas,rancho,convoy,epilogo}` (2026-12-07: `intro-rancho` and `intro-convoy` show the army's rancho and the retreat's convoy, inferred abstractions, at the site phases their act cards open on; `intro-retirada` was retired); `m_miraflores` uses
-  `intro-{linea,trinchera,reductos,retirada,epilogo}` (2026-12-08: `intro-linea`, `intro-trinchera` and the
-  recaptured `intro-retirada` show the redoubt line in the truce, the fascine trench going up and the field
-  ambulance on the road to Lima, inferred abstractions, at the site phases their act cards open on, with the
-  three redoubts staged at the mission's nodes; `intro-reductos` was recaptured with the earthwork redoubts); `m_brena` uses
+- **Runtime**: `m_tarapaca` uses `intro-{quebrada,alturas,rancho,convoy,epilogo}` (2026-12-07: `intro-rancho` and `intro-convoy` show the army's rancho and the retreat's convoy, inferred abstractions, at the site phases their act cards open on; `intro-retirada` was retired); `m_brena` uses
   `intro-{mantaro,galgas,huamachuco,acopio,epilogo}` (2026-12-08: the recaptured `intro-galgas` and the new
   `intro-acopio` show the galgas going up above the pass and the communities' depot south of Concepción,
   inferred abstractions, at the site phases their act cards open on).
-- **Content**: project-owned game renders (the reused Arica desert terrace, the Lima colonial kit at the
-  `ciudad` phase and the Ayacucho chapel/camp, plus procedural units and camps). The sites are labelled
+- **Content**: project-owned game renders (the reused Arica desert terrace, the Ayacucho chapel/camp, plus procedural units and camps). The sites are labelled
   abstractions where the repo has no surveyed heightfield (Tarapacá, La Breña); they are recreations of
   the game's own scenes, never historical photographs.
 - **Review**: no human art-review gate applies to in-engine captures; the reused `arica_site`,

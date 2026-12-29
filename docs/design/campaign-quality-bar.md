@@ -391,11 +391,9 @@ The 2026-11-18 pass completed the 1879–1883 land arc:
   artillery, recovers the heights with infantry, receives captured guns and withdraws to Arica. Real-command
   test: `tests/e2e/tarapaca.spec.ts`. The site was accepted as an abstraction on 2026-11-23 (Miguel Amaya)
   and is drawn by the kit since 2026-11-25; open: human no-cheat playtest.
-- **`m_miraflores`** adds `miraflores_site` (the Lima colonial kit at the `ciudad` phase). It builds three redoubts, holds the line with
-  reservists and withdraws Cáceres to the sierra. Real-command test: `tests/e2e/miraflores.spec.ts`.
-  Performance: `bench_scene.mjs` opening (late view not measured) **~642–669k tris / 365–366 calls**
-  (SwiftShader, four runs on 2026-11-26; the vegetation kit varies), under the 890k/610 first-pass cap but
-  over art-direction §7's 600k/200 target, as Lima and the Junta. Open: human no-cheat playtest.
+- **`m_miraflores`** was rewritten in five acts on its own 320 m plain (2026-12-29): the men who come back, the truce, two
+  counter-attacks, the cartridges running out and the road to Lima. Played whole by a headless bot in the four
+  combinations of its two decisions (`tests/miraflores-played.test.ts`). Open: human playtest.
 - **`m_brena`** draws its own sierra-central camp from the Independence kit (community houses, hacienda,
   tents, corral and earth bank) at the camp east of Huamachuco. It builds the community network, ambushes a
   column and withdraws from Huamachuco with Cáceres alive. Real-command test: `tests/e2e/brena.spec.ts`.

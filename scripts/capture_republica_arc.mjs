@@ -57,44 +57,6 @@ const SHOTS = [
     id: 'epilogo',
     cinematic: { center: [96, 168], eye: [26, 18, -34], look: [0, 3, 0], fov: 50, time: 0.24 },
   },
-  // Los reductos, Act I: the truce, the village and the redoubt line beyond it (`linea`).
-  {
-    mission: 'm_miraflores',
-    dir: 'miraflores',
-    id: 'linea',
-    phase: 'linea',
-    cinematic: { center: [112, 194], eye: [6, 24, -44], look: [0, 2, 0], fov: 50, time: 0.45 },
-  },
-  // Act II: the fascine trench going up between redoubts 1 and 2, in Cáceres' sector (`trinchera_obras`).
-  {
-    mission: 'm_miraflores',
-    dir: 'miraflores',
-    id: 'trinchera',
-    phase: 'trinchera_obras',
-    cinematic: { center: [92, 192], eye: [-18, 12, -20], look: [0, 2, 0], fov: 50, time: 0.5 },
-  },
-  {
-    mission: 'm_miraflores',
-    dir: 'miraflores',
-    id: 'reductos',
-    at: [112, 190],
-    height: 40,
-    time: 0.55,
-  },
-  {
-    mission: 'm_miraflores',
-    dir: 'miraflores',
-    id: 'retirada',
-    // Act IV: the field ambulance being set up on the road to Lima as the line gives way (`ambulancia_obras`).
-    phase: 'ambulancia_obras',
-    cinematic: { center: [110, 160], eye: [18, 12, 24], look: [0, 2, 0], fov: 50, time: 0.32 },
-  },
-  {
-    mission: 'm_miraflores',
-    dir: 'miraflores',
-    id: 'epilogo',
-    cinematic: { center: [90, 150], eye: [28, 18, -34], look: [0, 3, 0], fov: 50, time: 0.26 },
-  },
   {
     mission: 'm_brena',
     dir: 'brena',
@@ -166,12 +128,6 @@ try {
         if (labels) labels.style.display = 'none';
         if (g.getPaused()) g.togglePause();
         g.applyQualityPreset('high');
-        if (shot.mission === 'm_miraflores') {
-          // The overhead card stages them 20 m apart, so the three read as one line inside its frame; the
-          // phased act cards use the mission's own nodes, which leave the trench between redoubts 1 and 2 clear.
-          const xs = shot.phase ? [72, 112, 152] : [92, 112, 132];
-          for (const x of xs) g.spawnScriptedBuilding('fortress', 0, x, 190);
-        }
         g.trees.kitLod0Radius = 60;
         g.sky.setTimeOfDay(shot.time ?? 0.5);
         let t = 1;
