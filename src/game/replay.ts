@@ -46,9 +46,10 @@ import type { BuildingKind, CombatStance, Order, OrderTarget, UnitKind } from '.
  * 101: the quake at Chavín, the crisis at Caral and the shared store at Wari;
  * 102: Los hijos de Tambotoco in five acts, with its two decisions and heroes who are beaten and mend;
  * 103: Yahuar Pampa in five acts, with its two decisions and people who only look on;
- * 104: La Gran Rebelión in five acts on its own valley, with an army that eats).
+ * 104: La Gran Rebelión in five acts on its own valley, with an army that eats;
+ * 105: La Junta del Cusco in five acts on its own valley, with its two decisions).
  */
-export const REPLAY_VERSION = 104;
+export const REPLAY_VERSION = 105;
 
 /** Stable localStorage key (see AGENTS: keep storage keys stable). */
 const STORAGE_KEY = 'peru-replay';

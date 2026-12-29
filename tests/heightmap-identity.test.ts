@@ -33,7 +33,8 @@ const EXPECTED: Record<string, string> = {
   // Mirrored east-west so Cusco and Sangarará lie north-west of Tinta (historical-fidelity pass).
   // Mirrored north-south so Ayacucho lies south-east of Junín (historical-fidelity pass).
   independence: '1ec3c83cccbced4eb472a914d71b205ab5d25bb1c62d30e573a65cee90feed06',
-  junta: 'af3bfeab230456b3516c21bf18ef046ac830a909651737e64f971a2abde9a03b',
+  // Rebuilt natively on 320 m: the Cusco, La Apacheta, the pass and one river with its three fords and its marsh.
+  junta: 'eb0284c5fa72cf593c686907180aac581b3a7e19744c8c7d9bb2c153de1b5a7b',
   lima: 'beeb821b5c170a3a3526d2b81817d7a8ed1751365b3a99b7909a206473d26e74',
   // Relief and erosion on Cerro Blanco and the foothills, a gently sloping beach on a curving shore; the
   // terraces, the river with its ford, the quebrada and the Recuay camp keep their heights.

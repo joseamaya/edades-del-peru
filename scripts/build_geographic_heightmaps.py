@@ -341,14 +341,76 @@ def tupac(x: float, z: float) -> float:
     return max(0.3, h)
 
 
-def paint_puna(h: Height, x: float, z: float) -> tuple[float, float, float, float]:
+# La Junta del Cusco on its own 320 m map (src/model/defs/juntaValley.ts holds the same places).
+JUNTA_CUSCO = (92.0, 62.0)
+# One river: the Umachiri coming south and the Llalli going west.
+JUNTA_RIVER = (
+    (260.0, 0.0), (257.0, 60.0), (254.0, 110.0), (253.0, 150.0), (250.0, 184.0), (243.0, 208.0), (231.0, 226.0),
+    (213.0, 239.0), (190.0, 246.0), (166.0, 251.0), (150.0, 264.0), (142.0, 290.0), (138.0, 320.0),
+)  # fmt: skip
+# Where it can be waded: (x, z, half length along the river).
+JUNTA_BARS = ((190.0, 246.0, 11.0), (251.0, 176.0, 9.0), (254.0, 126.0, 9.0))
+# Flattened grounds: (x, z, full radius, outer radius, height). The barracks, the Junta's house, the foundry, Chinchero,
+# La Apacheta, the gap, the line of Umachiri, the heights behind it, the knoll, the crags and the headwaters.
+JUNTA_FLATS = (
+    (92.0, 118.0, 20.0, 32.0, 6.0),
+    (46.0, 128.0, 18.0, 30.0, 6.0),
+    (76.0, 154.0, 14.0, 24.0, 5.8),
+    (20.0, 70.0, 11.0, 20.0, 6.8),
+    (72.0, 240.0, 30.0, 46.0, 6.2),
+    (130.0, 204.0, 9.0, 18.0, 6.6),
+    (190.0, 226.0, 12.0, 24.0, 4.2),
+    (176.0, 188.0, 11.0, 25.0, 8.6),
+    (224.0, 210.0, 7.0, 17.0, 6.6),
+    (194.0, 288.0, 18.0, 30.0, 4.6),
+    (234.0, 126.0, 10.0, 20.0, 4.6),
+)
+# The marshes on the far bank, where the column bogs down.
+JUNTA_MARSH = (266.0, 234.0)
+
+
+def junta(x: float, z: float) -> float:
+    h = 4.8 + 0.6 * noise(x * 0.8, z * 0.8, 3.1)
+    # The basin of the Cusco stands a little higher than the plain of the south-east.
+    h += 1.0 * (1.0 - smooth(150.0, 196.0, x)) * (1.0 - smooth(150.0, 190.0, z))
+    # The cordillera between Arequipa's side and the plain, open only at the gap.
+    spine = 126.0 + 7.0 * math.sin(z * 0.045)
+    gap = 1.0 - smooth(9.0, 26.0, abs(z - 204.0))
+    ridge = (1.0 - smooth(6.0, 27.0, abs(x - spine))) * smooth(160.0, 182.0, z) * (1.0 - gap)
+    h += ridge * (10.0 + 2.0 * math.sin(z * 0.13))
+    for fx, fz, inner, outer, level in JUNTA_FLATS:
+        m = 1.0 - smooth(inner, outer, math.hypot(x - fx, z - fz))
+        h = h * (1.0 - m) + level * m
+    marsh = 1.0 - smooth(12.0, 24.0, math.hypot((x - JUNTA_MARSH[0]) * 1.1, z - JUNTA_MARSH[1]))
+    h = h * (1.0 - marsh) + (2.95 + 0.9 * noise(x * 2.6, z * 2.6, 0.7)) * marsh
+    # The mountains that close the map: over the Cusco, to the east, and west of the road to Arequipa.
+    h += smooth(18.0, 0.0, z) * (7.0 + 1.6 * math.sin(x * 0.08)) * (1.0 - smooth(226.0, 244.0, x))
+    h += smooth(296.0, 320.0, x) * (11.0 + 2.4 * math.sin(z * 0.09))
+    h += smooth(24.0, 2.0, x) * (7.0 + 1.4 * math.sin(z * 0.07)) * smooth(156.0, 186.0, z)
+    h += smooth(18.0, 2.0, x) * 5.0 * (1.0 - smooth(28.0, 48.0, z))
+    m = 1.0 - smooth(34.0, 58.0, math.hypot(max(0.0, abs(x - JUNTA_CUSCO[0]) - 30.0), z - JUNTA_CUSCO[1]))
+    h = h * (1.0 - m) + 6.0 * m
+    bar = max(1.0 - smooth(half - 3.0, half + 4.0, math.hypot(x - bx, z - bz)) for bx, bz, half in JUNTA_BARS)
+    mask = 1.0 - smooth(3.0, 8.0 + bar, path_distance(x, z, JUNTA_RIVER))
+    # The bars stay under water, a metre deep in the March flood: they are waded, never walked dry.
+    h = h * (1.0 - mask) + min(h, 0.7 + 0.95 * bar) * mask
+    return max(0.3, h)
+
+
+def paint_puna(
+    h: Height,
+    x: float,
+    z: float,
+    flats: tuple[tuple[float, float, float, float, float], ...] = TUPAC_FLATS,
+    cusco: tuple[float, float] = TUPAC_CUSCO,
+) -> tuple[float, float, float, float]:
     """High grassland between two rivers: ichu on the flats, rock on the slopes, trodden earth in the towns."""
     elevation = h(x, z)
     slope = slope_at(h, x, z)
     rock = max(smooth(0.26, 0.5, slope), 0.55 * smooth(9.4, 12.0, elevation))
     bank = 1.0 - smooth(WATER + 0.3, WATER + 1.9, elevation)
-    trodden = max(1.0 - smooth(0.35 * outer, outer, math.hypot(x - fx, z - fz)) for fx, fz, _, outer, _ in TUPAC_FLATS)
-    city = 1.0 - smooth(20.0, 44.0, math.hypot(max(0.0, abs(x - TUPAC_CUSCO[0]) - 30.0), z - TUPAC_CUSCO[1]))
+    trodden = max(1.0 - smooth(0.35 * outer, outer, math.hypot(x - fx, z - fz)) for fx, fz, _, outer, _ in flats)
+    city = 1.0 - smooth(20.0, 44.0, math.hypot(max(0.0, abs(x - cusco[0]) - 30.0), z - cusco[1]))
     earth = max(0.75 * trodden, 0.9 * city)
     free = 1.0 - rock
     sand = free * 0.8 * bank
@@ -539,6 +601,18 @@ FIELDS = (
         inline_river=tuple(reversed(VILCANOTA)),
         inline_half_width=5.0,
         fords=TUPAC_FORDS,
+    ),
+    Field(
+        'junta',
+        161,
+        junta,
+        lambda h, x, z: paint_puna(h, x, z, JUNTA_FLATS, JUNTA_CUSCO),
+        'heightmapCodec',
+        (),
+        world=320.0,
+        inline_river=JUNTA_RIVER,
+        inline_half_width=5.0,
+        fords=tuple((z, half) for _, z, half in JUNTA_BARS),
     ),
     Field(
         'miraflores',

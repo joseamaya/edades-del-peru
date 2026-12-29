@@ -43,6 +43,7 @@ import {
   mirafloresCityBlockers,
   tarapacaCityBlockers,
 } from '../src/model/defs/republicCity';
+import { juntaWorksBlockers } from '../src/model/defs/juntaWorks';
 import { TUPAC_CUSCO } from '../src/model/defs/tupacValley';
 import { AUTHORED_SITES, LIMA_SITE_ORIGIN } from '../src/model/defs/sites';
 
@@ -148,8 +149,12 @@ export const PLANS: readonly SitePlan[] = [
     baseBlockers: [
       ...colonialCityBlockers(CUSCO_COLONIAL.center, 'ciudad'),
       ...colonialHouseBlockers(CUSCO_COLONIAL, 'ciudad'),
+      ...juntaWorksBlockers(),
     ],
-    target: 5,
+    cityBlockers: colonialCityBlockers(CUSCO_COLONIAL.center, 'ciudad'),
+    target: 3,
+    // The hills close the other three sides: the quarter grows eastward, street behind street.
+    contiguity: 53,
   },
   {
     id: 'lima_site',

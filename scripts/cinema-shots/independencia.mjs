@@ -1,41 +1,102 @@
 /** Cinema intro stills for La Independencia. See scripts/capture_cinema.mjs for the shot format. */
 export const INDEPENDENCIA_SHOTS = [
   {
+    // The 320 m valley of `src/model/defs/juntaValley.ts`. The act cards and the epilogue are `intro-*`.
     mission: 'm_junta_cusco',
     dir: 'junta',
     shots: [
       {
         id: 'cine-cusco',
-        // Morning over the colonial Cusco: the plaza and the cabildo, the valley opening south-east behind.
-        center: [72, 58],
-        eye: [-48, 46, -40],
-        look: [10, 0, 8],
+        // The Cusco by night, from the hill behind the barracks.
+        center: [92, 62],
+        eye: [-44, 34, 58],
+        look: [2, 0, 4],
         fov: 46,
-        time: 0.3,
+        time: 0.24,
+        triggers: ['t_noche'],
+        seconds: 6,
         stage: [],
       },
       {
-        id: 'cine-apacheta',
-        // The Junta's column on the Apacheta pass as the royalist vanguard climbs from the south-east.
-        center: [140, 168],
-        eye: [-20, 16, -22],
-        look: [14, 0, 14],
-        fov: 40,
-        time: 0.42,
+        id: 'cine-golpe',
+        // Act I: the guard of the barracks, before the arcade.
+        center: [92, 114],
+        eye: [15, 7, 17],
+        look: [-2, 1, -3],
+        fov: 46,
+        time: 0.25,
+        triggers: ['t_noche'],
+        seconds: 6,
+        stage: [{ kind: 'soldier', owner: 0, from: [100, 118], to: [104, 122], count: 6, rows: 2, face: [92, 114] }],
+      },
+      {
+        id: 'intro-columnas',
+        // Act II: the foundry at work.
+        center: [76, 154],
+        eye: [15, 8, 17],
+        look: [-1, 1, -2],
+        fov: 46,
+        time: 0.52,
+        phase: 'fundicion',
+        day: true,
+        stage: [{ kind: 'artillery', owner: 0, from: [80, 162], to: [86, 160], count: 2, rows: 1, face: [96, 168] }],
+      },
+      {
+        id: 'intro-apacheta',
+        // Act III: the Junta's men over the militia that has come out to the plain.
+        center: [72, 226],
+        eye: [-15, 9, -17],
+        look: [2, 0, 6],
+        fov: 46,
+        time: 0.52,
+        day: true,
         stage: [
-          {
-            kind: 'patriota_montonera',
-            owner: 0,
-            from: [134, 168],
-            to: [146, 160],
-            count: 8,
-            rows: 2,
-            face: [168, 192],
-          },
-          { kind: 'soldier', owner: 0, from: [132, 174], to: [142, 166], count: 8, rows: 2, face: [168, 192] },
-          { kind: 'soldier', owner: 1, from: [150, 184], to: [160, 176], count: 7, rows: 2, face: [138, 168] },
-          { kind: 'realista_dragon', owner: 1, from: [160, 186], to: [164, 182], count: 2, rows: 1, face: [138, 168] },
+          { kind: 'soldier', owner: 0, from: [80, 220], to: [64, 220], count: 16, rows: 2, face: [72, 250] },
+          { kind: 'musketeer', owner: 0, from: [76, 224], to: [68, 224], count: 5, rows: 1, face: [72, 250] },
+          { kind: 'soldier', owner: 1, from: [62, 250], to: [82, 250], count: 14, rows: 2, face: [72, 222] },
         ],
+      },
+      {
+        id: 'intro-rios',
+        // Act IV: the two armies in sight, the river between them.
+        center: [232, 212],
+        eye: [-20, 10, -12],
+        look: [10, 0, 7],
+        fov: 48,
+        time: 0.36,
+        flood: true,
+        day: true,
+        stage: [
+          { kind: 'soldier', owner: 0, from: [228, 200], to: [220, 214], count: 12, rows: 2, face: [240, 196] },
+          { kind: 'artillery', owner: 0, from: [226, 214], to: [222, 218], count: 2, rows: 1, face: [262, 234] },
+          { kind: 'soldier', owner: 1, from: [258, 228], to: [270, 222], count: 12, rows: 2, face: [272, 190] },
+        ],
+      },
+      {
+        id: 'intro-umachiri',
+        // Act V: the line on the bank and the king's infantry in the Llalli.
+        center: [190, 234],
+        eye: [-19, 8, -13],
+        look: [3, 0, 6],
+        fov: 48,
+        time: 0.3,
+        flood: true,
+        day: true,
+        stage: [
+          { kind: 'soldier', owner: 0, from: [202, 228], to: [180, 228], count: 18, rows: 2, face: [190, 260] },
+          { kind: 'musketeer', owner: 0, from: [198, 232], to: [186, 232], count: 5, rows: 1, face: [190, 260] },
+          { kind: 'soldier', owner: 1, from: [183, 250], to: [198, 250], count: 14, rows: 2, face: [190, 228] },
+        ],
+      },
+      {
+        id: 'intro-epilogo',
+        // Those who got away, on the road to Sicuani as the light goes.
+        center: [176, 190],
+        eye: [13, 7, 19],
+        look: [-2, 1, -8],
+        fov: 46,
+        time: 0.76,
+        stage: [{ kind: 'soldier', owner: 0, from: [172, 198], to: [180, 186], count: 11, rows: 2, face: [182, 150] }],
       },
     ],
   },

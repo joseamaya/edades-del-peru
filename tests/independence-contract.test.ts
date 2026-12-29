@@ -16,15 +16,16 @@ describe('independence campaign contract', () => {
     expect(wave.units.reduce((sum, unit) => sum + unit.count, 0)).toBeGreaterThanOrEqual(10);
   });
 
-  it('gives the Junta a cabildo card and a fuller Umachiri column', () => {
+  it('gives the Junta a cabildo card and a full crossing of the Llalli', () => {
     const junta = mission('m_junta_cusco');
     const cabildo = junta.objectives.find((o) => o.id === 'a1_cabildo')!;
     expect(cabildo.kind).toBe('inspect');
     expect(cabildo.heritageIds).toEqual(['cusco_cabildo_1814']);
-    const umachiri = junta.triggers.find((tr) => tr.id === 't_acto4')!;
-    const wave = umachiri.effects.find((fx) => fx.type === 'wave');
-    if (wave?.type !== 'wave') throw new Error('missing Umachiri wave');
-    expect(wave.units.reduce((sum, unit) => sum + unit.count, 0)).toBeGreaterThanOrEqual(10);
+    for (const id of ['t_flancos', 't_cubrir']) {
+      const wave = junta.triggers.find((tr) => tr.id === id)!.effects.find((fx) => fx.type === 'wave');
+      if (wave?.type !== 'wave') throw new Error('missing crossing');
+      expect(wave.units.reduce((sum, unit) => sum + unit.count, 0)).toBeGreaterThanOrEqual(10);
+    }
   });
 
   it('pays the Cusco and Vilcabamba optional goals', () => {

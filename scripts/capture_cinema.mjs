@@ -16,6 +16,7 @@ import { CINEMA_SHOTS } from './cinema-shots/index.mjs';
  * buildings (`{ kind, owner, at: [x, z] }`, e.g. the redoubts a mission asks the player to build). `stage` lists troops to place before the shot: `kind`, `owner`, a row from `from` to `to`
  * (world coordinates) with `count` units in `rows`, then a short march toward `face` so they turn to it.
  *
+ * `day: true` drops the night a mission opens with, `flood: true` raises the river to its wet-season level.
  * A row with `hold: true` stands where it is put, facing `face`: named people (`tag`) already on the map are moved
  * there. `triggers` + `seconds` play a moment of the mission first, `done` marks objectives (what they build shows),
  * `builds` and `stones` raise a site's own works and memory stones,
@@ -89,6 +90,13 @@ try {
               t += 0.05;
             }
           }
+          // `day` drops the night a mission has opened with; `flood` brings the river up.
+          if (shot.day)
+            for (const event of ['nightfall', 'dawn', 'daylight']) {
+              delete g.environment[event];
+              delete g.environmentTargets[event];
+            }
+          if (shot.flood) g.startEnvironmentalEvent('wet_season', true);
           // The scripted waves must not walk into the shot.
           g.mission.ended = true;
           // A site that grows by phases (Chavín, Caral) can be shown at a later stage than the opening.

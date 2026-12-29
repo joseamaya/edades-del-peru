@@ -429,24 +429,26 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
   },
   m_junta_cusco: {
     briefing:
-      'Cusco, 1814. El cabildo constitucional del Cusco y la Real Audiencia chocan; los hermanos Angulo forman una junta y ' +
-      'Pumacahua la dirige militarmente. La rebelión se extiende al altiplano y termina en Umachiri (1815).',
+      'Cusco, 1814. El cabildo constitucional y la Real Audiencia llevan meses enfrentados. Los hermanos Angulo, presos ' +
+      'por conspirar, salen del cuartel la madrugada del 3 de agosto y forman una junta. La rebelión llega a La Paz y ' +
+      'Arequipa, y termina en Umachiri (1815).',
     context:
-      'La revolución del Cusco de 1814 nació del conflicto entre el cabildo del Cusco, elegido según la Constitución de ' +
-      'Cádiz, y la Real Audiencia. La Junta, presidida por José Angulo y con Mateo García Pumacahua como jefe militar, envió ' +
-      'tres expediciones: a Huamanga, a Puno y La Paz, y a Arequipa. Pumacahua venció en La Apacheta (9–10 de ' +
-      'noviembre de 1814; las fuentes discrepan), donde cayeron prisioneros Picoaga y el intendente Moscoso, y ' +
-      'ocupó Arequipa. La división de Juan Ramírez Orozco, veterana del Alto Perú, alcanzó a los rebeldes en ' +
-      'Umachiri (11 de marzo de 1815): su infantería cruzó el río Llalli bajo el fuego de la artillería rebelde y ' +
-      'rompió la línea con una carga. La historiografía debate si el movimiento fue separatista o autonomista ' +
-      'dentro de la monarquía; sus líderes fueron ejecutados y Mariano Melgar, fusilado.',
+      'La revolución del Cusco de 1814 nació del conflicto entre el cabildo, elegido según la Constitución de ' +
+      'Cádiz, y la Real Audiencia. El golpe fue incruento: la guarnición se sumó y el presidente Martín de Concha y el ' +
+      'regente Manuel Pardo fueron depuestos. La Junta, con José Angulo de capitán general y Mateo García Pumacahua, envió ' +
+      'tres expediciones: a Huamanga, a Puno y La Paz, y a Arequipa. Las dos primeras fueron vencidas. La de Arequipa ganó ' +
+      'en La Apacheta (9 o 10 de noviembre de 1814; las fuentes discrepan) y tomó presos a Picoaga y al intendente Moscoso, ' +
+      'fusilados meses después. En marzo de 1815 el ejército de Juan Ramírez marchó varios días a la vista del rebelde, ' +
+      'con los ríos crecidos en medio, y el día 11 cruzó el Llalli con el agua al pecho y rompió la línea de Umachiri. ' +
+      'Los rebeldes se rehicieron en los cerros y contraatacaron hasta la noche. La historiografía debate si buscaban la ' +
+      'independencia o la autonomía dentro de la monarquía.',
     didYouKnow:
-      'Pumacahua había combatido contra Túpac Amaru II en 1780–1781; en 1814 encabezó la mayor rebelión del sur andino desde entonces.',
+      'Pumacahua había combatido contra Túpac Amaru II en 1780–1781. Y muchos de los veteranos realistas que vencieron en ' +
+      'Umachiri eran también cusqueños.',
     epilogue:
-      'Umachiri fue una derrota. La división de Ramírez dispersó a la Junta; Pumacahua fue ejecutado en Sicuani y ' +
-      'los hermanos Angulo y Béjar en el Cusco, y Melgar fue fusilado. La campaña permite resistir el tiempo ' +
-      'suficiente para retirar a los líderes, pero no cambia el desenlace documentado: el virreinato recuperó el Cusco. ' +
-      'La rebelión dejó una memoria que la independencia de 1821 recogería.',
+      'Umachiri fue una derrota: murieron más de mil rebeldes. Mariano Melgar fue fusilado al día siguiente; Pumacahua fue ' +
+      'ejecutado en Sicuani el 17 o 18 de marzo, y los hermanos Angulo y Béjar, en el Cusco, el 29 de mayo de 1815. ' +
+      'Salvar a parte de la gente no cambia ese desenlace. Cuántos escaparon no se sabe: ese recuento es del juego.',
     sources: [
       {
         text: 'Wikipedia: Rebelión del Cuzco de 1814',

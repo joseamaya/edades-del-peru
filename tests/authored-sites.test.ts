@@ -219,19 +219,19 @@ describe('authored campaign sites', () => {
     expect(mission.layout?.site?.id).toBe('tambotoco_site');
   });
 
-  it('keeps La Junta del Cusco on its own 256 m transect and the colonial cabildo', () => {
+  it('keeps La Junta del Cusco on its own 320 m transect and the colonial cabildo', () => {
     const site = getAuthoredSite('cusco_junta_site')!;
     expect(site.scale).toBe(0.65);
-    expect(site.anchor).toEqual({ x: 72, z: 58 });
-    expect(site.heightField?.worldSize).toBe(256);
-    expect(site.heightField?.size).toBe(257);
+    expect(site.anchor).toEqual({ x: 92, z: 62 });
+    expect(site.heightField?.worldSize).toBe(320);
+    expect(site.heightField?.size).toBe(161);
     expect(site.heightField?.ground?.size).toBe(128);
-    expect(site.heightField?.river?.halfWidth).toBe(4.5);
+    expect(site.heightField?.river?.halfWidth).toBe(5);
     expect(site.heritageProxies.map((p) => p.id)).toEqual([
       'colonial_church',
       'cusco_cabildo_1814',
-      'junta_viveres',
-      'junta_bateria',
+      'junta_cuartel',
+      'junta_fundicion',
     ]);
     expect(site.walkableCorridor?.width).toBe(8);
     expect(site.style).toBe('colonial');

@@ -34,31 +34,6 @@ const SHOTS = [
     phase: 'campo',
     cinematic: { center: [66, 98], eye: [22, 12, 20], look: [-2, 1, -4], fov: 50, time: 0.35 },
   },
-  // La Junta, Act I: the expedition ramada west of the city, the porters at the loads and the Junta's camp
-  // behind (the opening `ciudad` phase).
-  {
-    mission: 'm_junta_cusco',
-    dir: 'junta',
-    id: 'viveres',
-    phase: 'ciudad',
-    cinematic: { center: [60, 108], eye: [9, 9, 13], look: [-1, 2, -3], fov: 48, time: 0.42 },
-  },
-  // Act III: Melgar's battery going up on the west bank of the Llalli (`bateria_obras`), the ford beyond.
-  {
-    mission: 'm_junta_cusco',
-    dir: 'junta',
-    id: 'bateria',
-    phase: 'bateria_obras',
-    cinematic: { center: [174, 208], eye: [-15, 10, 9], look: [4, 3, -1], fov: 50, time: 0.36 },
-  },
-  // Act IV: the finished battery facing the ford at dawn (`bateria`), the altiplano beyond the river.
-  {
-    mission: 'm_junta_cusco',
-    dir: 'junta',
-    id: 'umachiri',
-    phase: 'bateria',
-    cinematic: { center: [176, 208], eye: [-20, 12, -12], look: [8, 3, 2], fov: 52, time: 0.27 },
-  },
 ];
 
 const { base, close } = await withViteServer();

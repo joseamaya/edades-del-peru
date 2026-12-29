@@ -28,12 +28,12 @@ export const CITY_SKIRTS = {
   cusco_junta_site: {
     kit: 'colonial',
     placements: [
-      { asset: 'casona_row', x: 142.8, z: 88.2, rotY: 0, scale: ONE },
-      { asset: 'casona_row', x: 142.8, z: 102.4, rotY: Math.PI, scale: ONE },
-      { asset: 'casona_row', x: 152.4, z: 58, rotY: Math.PI / 2, scale: ONE },
-      { asset: 'casona_row', x: 166.6, z: 58, rotY: -Math.PI / 2, scale: ONE },
-      { asset: 'casona_row', x: 180.8, z: 58, rotY: Math.PI / 2, scale: ONE },
-      { asset: 'casona_row', x: 195, z: 58, rotY: -Math.PI / 2, scale: ONE },
+      { asset: 'casona_row', x: 172.4, z: 62, rotY: Math.PI / 2, scale: ONE },
+      { asset: 'casona_row', x: 186.6, z: 62, rotY: -Math.PI / 2, scale: ONE },
+      { asset: 'casona_row', x: 200.8, z: 62, rotY: Math.PI / 2, scale: ONE },
+      { asset: 'casona_row', x: 215, z: 62, rotY: -Math.PI / 2, scale: ONE },
+      { asset: 'casona_row', x: 200.8, z: 97.4, rotY: Math.PI / 2, scale: ONE },
+      { asset: 'casona_row', x: 215, z: 97.4, rotY: -Math.PI / 2, scale: ONE },
     ],
   },
   lima_site: {

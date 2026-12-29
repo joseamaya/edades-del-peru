@@ -38,7 +38,8 @@ import {
   CUSCO_1536_QOLLQAS,
   cusco1536WorksBlockers,
 } from './cusco1536Works';
-import { JUNTA_BATERIA, JUNTA_PHASE_PLAN, JUNTA_VIVERES, juntaWorksBlockers } from './juntaWorks';
+import { JUNTA_PHASE_PLAN, juntaWorksBlockers } from './juntaWorks';
+import { JUNTA_CUARTEL, JUNTA_FUNDICION, JUNTA_PLACES, JUNTA_SIZE } from './juntaValley';
 import { LIMA_1821_PHASES, LIMA_1821_SITIO, lima1821WorksBlockers } from './lima1821Works';
 import {
   REAL_FELIPE_BATTERY_A,
@@ -160,15 +161,7 @@ import {
 import { aricaLength } from './aricaSite';
 import { cuscoIncaLength, cuscoIncaPoint } from './cuscoIncaSite';
 import { independenceLength } from './independenceSite';
-import {
-  JUNTA_GROUND,
-  JUNTA_GROUND_SIZE,
-  JUNTA_HEIGHTMAP,
-  JUNTA_HEIGHTMAP_SIZE,
-  JUNTA_HEIGHTMAP_WORLD_SIZE,
-  JUNTA_RIVER_HALF_WIDTH,
-  JUNTA_RIVER_PATH,
-} from './juntaHeightmap';
+import { JUNTA_HEIGHTFIELD } from './juntaHeightmap';
 import {
   TAMBOTOCO_GROUND,
   TAMBOTOCO_GROUND_SIZE,
@@ -709,6 +702,7 @@ const TARAPACA_BUILD_KEEPOUT: readonly SiteKeepoutRect[] = [
  * (Cusco lies north-west of Tinta), so the authored x 134.8 becomes 192 - 134.8.
  */
 
+const juntaNorm = (p: { x: number; z: number }) => ({ x: p.x / JUNTA_SIZE, z: p.z / JUNTA_SIZE });
 const tupacNorm = (p: { x: number; z: number }) => ({ x: p.x / TUPAC_SIZE, z: p.z / TUPAC_SIZE });
 
 export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
@@ -1676,8 +1670,7 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       },
     },
   },
-  // 1814 Cusco reuses the colonial plaza model on a new 256 m Cusco–Umachiri transect
-  // (scripts/build_junta_heightmap.py). The temple is the Junta's cabildo card.
+  // La Junta del Cusco (1814–1815): the colonial city, La Apacheta and the plain of Umachiri on their own map.
   cusco_junta_site: {
     id: 'cusco_junta_site',
     label: 'Cusco y el camino de Umachiri',
@@ -1689,15 +1682,7 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     anchor: { ...CUSCO_COLONIAL.center },
     cameraHeight: 56,
     framing: 'site-biased',
-    heightField: {
-      size: JUNTA_HEIGHTMAP_SIZE,
-      worldSize: JUNTA_HEIGHTMAP_WORLD_SIZE,
-      heights: JUNTA_HEIGHTMAP,
-      ground: { size: JUNTA_GROUND_SIZE, weights: JUNTA_GROUND },
-      river: { path: JUNTA_RIVER_PATH, halfWidth: JUNTA_RIVER_HALF_WIDTH },
-      // The crossing at Umachiri keeps the Lalli walkable on the campaign route.
-      fords: [{ z: 200, halfWidth: 12 }],
-    },
+    heightField: JUNTA_HEIGHTFIELD,
     pathCellSize: 1,
     heritageProxies: [
       { id: 'colonial_church', x: CUSCO_COLONIAL.center.x, z: CUSCO_COLONIAL.center.z, w: 25, d: 13.5, h: 15 },
@@ -1710,13 +1695,11 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
         d: 9,
         h: 8,
       },
-      { id: 'junta_viveres', ...JUNTA_VIVERES, w: 6.6, d: 5.6, h: 2.5 },
-      // The battery runs north-south on the west bank of the Llalli, facing the ford.
-      { id: 'junta_bateria', x: JUNTA_BATERIA.x + 0.5, z: JUNTA_BATERIA.z, w: 4, d: 23, h: 1.6 },
+      { id: 'junta_cuartel', x: JUNTA_CUARTEL.x, z: JUNTA_CUARTEL.z + 12, w: 26, d: 6.4, h: 4 },
+      { id: 'junta_fundicion', x: JUNTA_FUNDICION.x, z: JUNTA_FUNDICION.z - 7, w: 10.6, d: 6.6, h: 4.5 },
     ],
-    // The city stands from the start; the Junta's works follow the acts (`juntaWorks.ts`).
+    // The city stands from the start; the foundry follows Act II (`juntaWorks.ts`).
     phases: JUNTA_PHASE_PLAN,
-    heritageSince: { junta_bateria: 'bateria_obras' },
     blockers: [
       ...colonialCityBlockers(CUSCO_COLONIAL.center, 'ciudad'),
       ...colonialHouseBlockers(CUSCO_COLONIAL, 'ciudad'),
@@ -1725,11 +1708,11 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     ],
     simulationCollision: true,
     blockerPadding: 0.5,
-    // The city, the expedition ramada and the Umachiri battery.
     buildKeepout: [
-      { x: 72 / 256, z: 58 / 256, rx: 0.1, rz: 0.11 },
-      { x: JUNTA_VIVERES.x / 256, z: JUNTA_VIVERES.z / 256, rx: 0.02, rz: 0.022 },
-      { x: JUNTA_BATERIA.x / 256, z: JUNTA_BATERIA.z / 256, rx: 0.025, rz: 0.055 },
+      { ...juntaNorm(CUSCO_COLONIAL.center), rx: 0.18, rz: 0.1 },
+      { ...juntaNorm(JUNTA_CUARTEL), rx: 0.065, rz: 0.06 },
+      { ...juntaNorm(JUNTA_FUNDICION), rx: 0.045, rz: 0.045 },
+      { ...juntaNorm(JUNTA_PLACES.chinchero), rx: 0.04, rz: 0.04 },
     ],
     wallCollision: {
       meshPatterns: [/colonial/i],

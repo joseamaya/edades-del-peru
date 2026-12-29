@@ -265,10 +265,11 @@ export const BRIEFING_MAPS: Record<string, BriefingMap> = {
     site: { label: 'Cusco', ...CUSCO, side: 'player' },
     places: [
       { label: 'Huamanga', lat: -13.16, lon: -74.22, side: 'player' },
+      { label: 'La Paz', lat: -16.5, lon: -68.15, side: 'player' },
       { label: 'La Apacheta', lat: -16.3, lon: -71.45, side: 'player' },
       { label: 'Umachiri', lat: -14.85, lon: -70.75, side: 'enemy' },
     ],
-    // The Junta's columns to Huamanga and Arequipa (1814).
+    // The Junta's three columns (1814).
     routes: [
       {
         side: 'player',
@@ -277,6 +278,15 @@ export const BRIEFING_MAPS: Record<string, BriefingMap> = {
           [-13.63, -72.9],
           [-13.4, -73.7],
           [-13.2, -74.15],
+        ],
+      },
+      {
+        side: 'player',
+        points: [
+          [-13.52, -71.98],
+          [-14.5, -70.9],
+          [-15.7, -70.1],
+          [-16.45, -68.3],
         ],
       },
       {

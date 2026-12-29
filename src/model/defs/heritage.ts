@@ -59,8 +59,8 @@ export type HeritageBuildingId =
   | 'tupac_viveres'
   | 'tupac_obraje'
   | 'tupac_muro'
-  | 'junta_viveres'
-  | 'junta_bateria'
+  | 'junta_cuartel'
+  | 'junta_fundicion'
   | 'lima_bateria_callao'
   | 'rancas_viveres'
   | 'quinua_vivac'
@@ -732,26 +732,26 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     citation: 'Relación histórica de los sucesos de la rebelión, en De Angelis 1836',
     sources: ['docs/historia/campanas/tupac_amaru.md'],
   },
-  junta_viveres: {
-    id: 'junta_viveres',
-    name: 'Avituallamiento de las expediciones',
+  junta_cuartel: {
+    id: 'junta_cuartel',
+    name: 'Cuartel del Cusco',
     sector: 'Independencia',
-    role: 'Los víveres con que salen las columnas de la Junta',
+    role: 'Donde estaban presos los que harían la Junta',
     summary:
-      'En agosto de 1814 la Junta del Cusco organizó tres expediciones: a Huamanga, a Puno y La Paz, y a Arequipa. Miles de hombres de las comunidades marcharon con ellas, y su abastecimiento dependía de lo que el Cusco y los pueblos del camino pudieran reunir. Esta ramada con sus fardos es una abstracción del acopio.',
-    confidence: 'expediciones documentadas; la ramada es una abstracción',
-    citation: "O'Phelan 2014, La independencia en los Andes; Dossier de la Junta del Cusco",
+      'En la noche del 2 al 3 de agosto de 1814 los hermanos Angulo, José Gabriel Béjar y Manuel Hurtado de Mendoza, presos por conspirar, salieron con ayuda de la propia guarnición y tomaron la ciudad sin derramar sangre. Una fuente los sitúa en el cuartel y otra en la capilla de San Ignacio, en la plaza. La planta de este cuartel y su sitio al sur de la ciudad son del juego.',
+    confidence: 'golpe incruento documentado; lugar exacto en discusión; planta inferida',
+    citation: 'Rebelión del Cuzco de 1814; Dossier de la Junta del Cusco',
     sources: ['docs/historia/campanas/junta_cusco.md'],
   },
-  junta_bateria: {
-    id: 'junta_bateria',
-    name: 'Batería del Llalli',
+  junta_fundicion: {
+    id: 'junta_fundicion',
+    name: 'Fundición de cañones',
     sector: 'Independencia',
-    role: 'La artillería de la Junta frente al vado de Umachiri',
+    role: 'Los cañones «vivorones» de la Junta',
     summary:
-      'En Umachiri, el 11 de marzo de 1815, Mariano Melgar dirigió la artillería rebelde contra la infantería de Ramírez, que cruzó el río Llalli bajo el fuego y cargó. Las fuentes hablan de unos cuarenta cañones; el trazado de esta batería de tierra en dos tramos es una reconstrucción inferida.',
-    confidence: 'artillería y cruce del río documentados; el trazado de la batería es inferido',
-    citation: "O'Phelan 2014; Batalla de Umachiri; Dossier de la Junta del Cusco",
+      'El ejército de la Junta llevó a Umachiri entre 37 y 40 cañones. Los partes realistas cuentan que se fundieron en el Cusco bajo la dirección de un inglés llamado George, y los llaman «vivorones». Es una sola fuente, y contraria a la Junta. El taller, su lugar y sus hornos son una reconstrucción del juego.',
+    confidence: 'cañones documentados; su fundición, por una sola fuente; el taller es una abstracción',
+    citation: 'Batalla de Umachiri (parte de Ramírez y diario de Alarcón); Dossier de la Junta del Cusco',
     sources: ['docs/historia/campanas/junta_cusco.md'],
   },
   lima_bateria_callao: {
