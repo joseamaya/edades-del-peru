@@ -50,7 +50,9 @@ import {
 import { ARICA_EAST_WORKS, ARICA_MORRO_WORKS, ARICA_PHASE_PLAN, aricaWorksBlockers } from './aricaWorks';
 import { TARAPACA_HEIGHTFIELD } from './tarapacaHeightmap';
 import { TARAPACA_PLACES, TARAPACA_SIZE } from './tarapacaValley';
-import { BRENA_ACOPIO, BRENA_GALGAS, BRENA_PHASE_PLAN, brenaWorksBlockers } from './brenaWorks';
+import { BRENA_PHASE_PLAN, brenaWorksBlockers } from './brenaWorks';
+import { BRENA_HANGING_BRIDGE, BRENA_PLACES, BRENA_SIZE } from './brenaValley';
+import { MANTARO_HEIGHTFIELD } from './mantaroHeightmap';
 import { MIRAFLORES_PHASE_PLAN, mirafloresWorksBlockers } from './mirafloresWorks';
 import { MIRAFLORES_HEIGHTFIELD } from './mirafloresHeightmap';
 import { MIRAFLORES_REDOUBTS, MIRAFLORES_SIZE, MIRAFLORES_VILLAGE } from './mirafloresValley';
@@ -1480,39 +1482,32 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     walkableCorridor: { width: aricaLength(8) },
     terrain: { ...DEFAULT_SITE_TERRAIN, palette: 'atacama', flatNormals: true, suppressSnow: true },
   },
-  // La Breña (1882–1883) draws its sierra camp from the Independence kit on the same Ayacucho heightfield.
+  // La Breña (1882) draws the towns of the Mantaro with the Independence kit, on the mission's own 320 m map.
   brena_site: {
     id: 'brena_site',
-    label: 'Sierra central y campamento de la Breña',
+    label: 'Valle del Mantaro',
     modelName: 'independence_site',
     hideModel: true,
     style: 'independence',
     scale: independenceLength(0.65),
     origin: BRENA_CITY_ANCHOR,
     anchor: BRENA_CITY_ANCHOR,
-    cameraHeight: independenceLength(54),
+    cameraHeight: 56,
     framing: 'site-biased',
-    heightField: {
-      size: INDEPENDENCE_HEIGHTMAP_SIZE,
-      worldSize: INDEPENDENCE_HEIGHTMAP_WORLD_SIZE,
-      heights: INDEPENDENCE_HEIGHTMAP,
-      ground: { size: INDEPENDENCE_GROUND_SIZE, weights: INDEPENDENCE_GROUND },
-    },
+    heightField: MANTARO_HEIGHTFIELD,
     pathCellSize: 1,
-    // The resistance's works by act: the galgas above the pass (Act II), the communities' depot (Act IV).
     phases: BRENA_PHASE_PLAN,
     heritageProxies: [
-      { id: 'brena_galgas', ...BRENA_GALGAS, w: 14, d: 8, h: 2 },
-      { id: 'brena_acopio', ...BRENA_ACOPIO, w: 22, d: 12, h: 2 },
+      { id: 'brena_galgas', ...BRENA_PLACES.galgas, w: 11, d: 11, h: 2 },
+      { id: 'brena_puente', ...BRENA_HANGING_BRIDGE.a, w: 8, d: 8, h: 3 },
+      { id: 'brena_concepcion', x: BRENA_CITY_ANCHOR.x, z: BRENA_CITY_ANCHOR.z - 15, w: 11, d: 7, h: 9 },
     ],
-    heritageSince: { brena_galgas: 'galgas_obras', brena_acopio: 'acopio_obras' },
     blockers: [...brenaCityBlockers(), ...brenaWorksBlockers()],
     simulationCollision: true,
-    blockerPadding: independenceLength(0.5),
-    // The mission overrides this with its Concepción keepout (0.6); this default covers the camp.
-    buildKeepout: [{ x: 0.702, z: 0.37, rx: 0.065, rz: 0.065 }],
-    wallCollision: { meshPatterns: [], maxStartYAboveBase: independenceLength(1.2) },
-    walkableCorridor: { width: independenceLength(8) },
+    blockerPadding: 0.5,
+    buildKeepout: [{ x: BRENA_CITY_ANCHOR.x / BRENA_SIZE, z: BRENA_CITY_ANCHOR.z / BRENA_SIZE, rx: 0.07, rz: 0.07 }],
+    wallCollision: { meshPatterns: [], maxStartYAboveBase: 1.2 },
+    walkableCorridor: { width: 8 },
     terrain: { ...DEFAULT_SITE_TERRAIN, flatNormals: true, suppressSnow: true },
   },
   cusco_inca_site: {

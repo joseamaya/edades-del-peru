@@ -70,7 +70,8 @@ export type HeritageBuildingId =
   | 'tarapaca_san_lorenzo'
   | 'miraflores_reducto'
   | 'brena_galgas'
-  | 'brena_acopio'
+  | 'brena_puente'
+  | 'brena_concepcion'
   | 'arica_fuertes'
   | 'arica_morro';
 
@@ -846,24 +847,36 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
   },
   brena_galgas: {
     id: 'brena_galgas',
-    name: 'Galgas del paso',
+    name: 'Galgas de Sierralumi',
     sector: 'República',
-    role: 'Las piedras amontonadas sobre el paso para la emboscada',
+    role: 'Las piedras amontonadas sobre el camino estrecho de Comas',
     summary:
-      'En la campaña de la Breña (1881–1883) las montoneras y las comunidades del Mantaro emboscaron a las columnas chilenas en los pasos de la sierra, a menudo haciendo rodar galgas, grandes piedras, desde las laderas. La más recordada fue la de Sierralumi (2 de marzo de 1882), obra de los comuneros de Comas. Las galgas y las emboscadas están documentadas; este parapeto y su lugar sobre el paso son una reconstrucción inferida.',
-    confidence: 'galgas y emboscadas documentadas; el parapeto es inferido',
-    citation: 'Cáceres, Memorias; Manrique 1981; Mallon 1983',
+      'El 2 de marzo de 1882 los comuneros de Comas esperaron aquí a un piquete de Carabineros de Yungay que volvía de la hacienda Runatullo con ganado requisado. Unos cincuenta hombres soltaron galgas desde lo alto; otros cerraban el puente tras una doble trinchera de piedra. Las cifras discrepan: el parte chileno admite tres muertos y los relatos de Comas llegan a treinta y cinco. También se discute cuánto mandó Ambrosio Salazar, que escribió la versión más conocida.',
+    confidence: 'emboscada, galgas y trinchera documentadas; cifras y mando, discutidos; el parapeto es inferido',
+    citation: 'Parte de Ambrosio Salazar, 1882; Manrique 1981; Mallon 1983',
     sources: ['docs/historia/campanas/brena.md'],
   },
-  brena_acopio: {
-    id: 'brena_acopio',
-    name: 'Acopio de las comunidades',
+  brena_puente: {
+    id: 'brena_puente',
+    name: 'Puente colgante de Sicaya',
     sector: 'República',
-    role: 'Los víveres de las comunidades para las montoneras',
+    role: 'El paso entre Sicaya y el cuartel chileno de Huancayo',
     summary:
-      'El ejército de Cáceres en la sierra central vivía del apoyo de las comunidades campesinas, que le daban víveres, bestias y combatientes. En julio de 1882 los chilenos evacuaron el valle del Mantaro, hostigados por las montoneras. Este depósito al sur de Concepción es una reconstrucción inferida.',
-    confidence: 'apoyo de las comunidades y evacuación documentados; el depósito es inferido',
-    citation: 'Cáceres, Memorias; Manrique 1981; Mallon 1983',
+      'El 18 de abril de 1882, cuando la división chilena iba a pasar a la margen derecha del Mantaro para castigar a los pueblos alzados, la gente de Sicaya cortó su puente colgante. La caballería cruzó el río de todos modos y al día siguiente cayó sobre Chupaca. La forma del puente en el mapa es inferida.',
+    confidence: 'corte del puente y paso del río documentados; su forma, inferida',
+    citation: 'Milón Duarte, Exposición; Manrique 1981',
+    sources: ['docs/historia/campanas/brena.md'],
+  },
+  brena_concepcion: {
+    id: 'brena_concepcion',
+    name: 'Iglesia y cuartel de Concepción',
+    sector: 'República',
+    role: 'La plaza donde murió la 4.ª compañía del Chacabuco',
+    summary:
+      'El 9 y el 10 de julio de 1882 la compañía de Ignacio Carrera Pinto, 77 hombres, resistió toda la noche en el cuartel, junto a la iglesia, hasta el último. Con ellos murieron dos mujeres y un recién nacido. Al día siguiente la división de Del Canto fusiló a vecinos y quemó el pueblo. En Chile es una fecha fundacional; en el Perú, una victoria de los pueblos del valle.',
+    confidence:
+      'combate, muertes e incendio documentados; horas y número de atacantes, discutidos; el trazado es inferido',
+    citation: 'Parte de Ambrosio Salazar, 10 de julio de 1882; Del Canto, Memorias; Machuca',
     sources: ['docs/historia/campanas/brena.md'],
   },
   arica_fuertes: {

@@ -321,3 +321,122 @@ export function brookGeometry(path: readonly Point[], width: number, ground: Gro
   }
   return brook;
 }
+
+/** Cables between two pairs of posts, a floor of boughs that sags between them and its hand ropes. */
+export function hangingBridgeGeometry(a: Point, b: Point, ground: Ground): THREE.BufferGeometry {
+  const m = new Model();
+  const length = Math.hypot(b.x - a.x, b.z - a.z);
+  const yaw = Math.atan2(b.x - a.x, b.z - a.z);
+  const [ux, uz] = [Math.sin(yaw), Math.cos(yaw)];
+  const [ya, yb] = [ground(a.x, a.z) + 0.5, ground(b.x, b.z) + 0.5];
+  const HALF = 0.75;
+  const point = (t: number, side: number, up: number): THREE.Vector3 =>
+    new THREE.Vector3(
+      a.x + ux * length * t + uz * side * HALF,
+      ya + (yb - ya) * t - 1.3 * 4 * t * (1 - t) + up,
+      a.z + uz * length * t - ux * side * HALF,
+    );
+  for (const [p, y] of [
+    [a, ya],
+    [b, yb],
+  ] as const) {
+    m.box(3.4, 1.8, 2.2, 0x857d70, p.x, y - 0.9, p.z, yaw);
+    for (const side of [-1, 1]) {
+      const [x, z] = [p.x + uz * side * 1.0, p.z - ux * side * 1.0];
+      m.add(bar(new THREE.Vector3(x, y - 0.6, z), new THREE.Vector3(x, y + 1.9, z), 0.14, 0.11, 6), 0x5c4530);
+    }
+  }
+  const STEPS = 14;
+  for (let i = 0; i < STEPS; i++) {
+    const [t, u] = [i / STEPS, (i + 1) / STEPS];
+    for (const side of [-1, 1]) {
+      m.add(bar(point(t, side, 0), point(u, side, 0), 0.07), 0xa58d5c);
+      m.add(bar(point(t, side, 1.1), point(u, side, 1.1), 0.05), 0xa58d5c);
+      m.add(bar(point(t, side, 0), point(t, side, 1.1), 0.03), 0x9a8152);
+    }
+  }
+  const slats = Math.round(length / 0.55);
+  for (let i = 0; i <= slats; i++) {
+    const p = point(i / slats, 0, 0.06);
+    m.box(1.7, 0.08, 0.4, i % 3 ? 0x7d6442 : 0x6a5236, p.x, p.y, p.z, yaw + Math.sin(i * 2.1) * 0.05);
+  }
+  return m.finish();
+}
+
+/** Field stones heaped breast high, without mortar. */
+export function pircaGeometry(a: Point, b: Point, ground: Ground): THREE.BufferGeometry {
+  const m = new Model();
+  const STONE = [0x8b8478, 0x7a7468, 0x968d7c, 0x6e695f] as const;
+  walk([a, b], 0.62).forEach((p, i) => {
+    for (let row = 0; row < 3; row++) {
+      const r = 0.42 - row * 0.06;
+      const wobble = Math.sin(i * 1.7 + row * 2.3);
+      m.add(
+        new THREE.DodecahedronGeometry(r, 0)
+          .scale(1.15, 0.85, 1)
+          .rotateY(i * 1.3 + row)
+          .translate(p.x + wobble * 0.12, ground(p.x, p.z) + 0.25 + row * 0.42, p.z + Math.cos(i * 2.9 + row) * 0.12),
+        STONE[(i + row) % STONE.length]!,
+      );
+    }
+  });
+  return m.finish();
+}
+
+/** Height that clears the parapet of the kit's flat adobe house, and how far a roof stands out over its walls. */
+const HOUSE_TOP = 3.65;
+const EAVES = 0.5;
+
+/** A gable roof on each house, its ridge along the house, in courses of tile or combed straw. */
+export function roofsGeometry(
+  houses: readonly { x: number; z: number; w: number; d: number; yaw: number }[],
+  tile: boolean,
+  ground: Ground,
+): THREE.BufferGeometry {
+  const m = new Model();
+  const TONES = tile ? [0x86543f, 0x784a38, 0x916047] : [0xa08a5a, 0x8f7a4e, 0xac9666];
+  houses.forEach((h, n) => {
+    const rise = h.d * (tile ? 0.34 : 0.46);
+    const base = ground(h.x, h.z) + HOUSE_TOP - 0.25;
+    const place = (g: THREE.BufferGeometry): THREE.BufferGeometry => g.rotateY(h.yaw).translate(h.x, base, h.z);
+    const half = h.d / 2 + EAVES;
+    const slope = Math.atan2(rise, h.d / 2);
+    const run = half / Math.cos(slope);
+    const ROWS = 5;
+    for (const side of [-1, 1])
+      for (let i = 0; i < ROWS; i++) {
+        // Each course lies on the one below it.
+        const along = ((i + 0.5) / ROWS) * run;
+        const course = new THREE.BoxGeometry(h.w + EAVES * 2, tile ? 0.12 : 0.24, run / ROWS + 0.1)
+          .rotateX(side * (slope + 0.05))
+          .translate(0, rise - Math.sin(slope) * along + 0.1, side * Math.cos(slope) * along);
+        m.add(place(course), TONES[(i + n) % TONES.length]!);
+      }
+    m.add(
+      place(new THREE.BoxGeometry(h.w + EAVES * 2, 0.24, 0.42).translate(0, rise + 0.16, 0)),
+      tile ? 0x6c4232 : 0x7a673f,
+    );
+    // The adobe gables under it.
+    const gable = new THREE.Shape([
+      new THREE.Vector2(-h.d / 2, 0),
+      new THREE.Vector2(h.d / 2, 0),
+      new THREE.Vector2(0, rise),
+    ]);
+    const wall = new THREE.ExtrudeGeometry(gable, { depth: h.w - 0.1, bevelEnabled: false })
+      .translate(0, 0, -(h.w - 0.1) / 2)
+      .rotateY(Math.PI / 2);
+    m.add(place(wall), 0xa98a5e);
+  });
+  return m.finish();
+}
+
+/** Two poles, a blanket and the man under it, along z. */
+export function stretcherGeometry(): THREE.BufferGeometry {
+  const m = new Model();
+  for (const side of [-1, 1]) m.box(0.07, 0.07, 2.6, 0x6b5033, side * 0.32, 0.82, 0);
+  return m
+    .box(0.62, 0.06, 1.85, 0x9a8a6b, 0, 0.8, 0)
+    .box(0.46, 0.24, 1.3, 0x5b5148, 0, 0.93, 0.14)
+    .add(new THREE.SphereGeometry(0.15, 8, 6).translate(0, 0.98, -0.72), 0xa6795a)
+    .finish();
+}

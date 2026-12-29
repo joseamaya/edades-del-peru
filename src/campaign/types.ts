@@ -1026,6 +1026,14 @@ export type MissionMarker = { from?: string; until?: string } & (
   | { kind: 'sown'; plots: readonly { x: number; z: number; w: number; d: number; yaw: number }[] }
   /** Stacked cartridge boxes. */
   | { kind: 'crates'; at: readonly { x: number; z: number }[] }
+  /** A hanging bridge of cables and boughs from bank to bank. Drawn, never walked: the river is crossed at its fords. */
+  | { kind: 'hanging_bridge'; a: { x: number; z: number }; b: { x: number; z: number } }
+  /** Pitched roofs over the flat adobe houses of a kit: straw, or clay tile in the larger towns. */
+  | { kind: 'roofs'; tile: boolean; houses: readonly { x: number; z: number; w: number; d: number; yaw: number }[] }
+  /** A breast-high heap of field stones from `a` to `b`. It stops no one. */
+  | { kind: 'pirca'; a: { x: number; z: number }; b: { x: number; z: number } }
+  /** A sick man on a stretcher between two bearers, wherever they go; it is gone with either of them. */
+  | { kind: 'stretcher'; front: string; back: string }
   /** The flag of 1881 on its pole; `tag` puts it in the hands of that man, wherever he goes. */
   | { kind: 'flag'; nation: 'peru' | 'chile'; at: { x: number; z: number }; tag?: string }
 );

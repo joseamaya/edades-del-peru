@@ -1418,6 +1418,7 @@ export class RuntimeController {
     this.game.memoryStones?.update(t);
     this.game.missionMarkers?.update(d, (id) => this.game.mission?.getObjectiveState(id), {
       bearer: (tag) => [...this.game.units.values()].find((u) => u.tag === tag && !u.dead)?.pos,
+      seen: (at) => !this.game.settings.fogOfWar || this.game.fow.isVisible(at.x, at.z),
       pouches: this.game.mission?.ammunition?.pouches,
     });
     this.applyLod();

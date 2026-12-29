@@ -362,6 +362,9 @@ const REBELDE_MISSION_ID = 'm7_tupac_amaru';
  * civilian rebel outfit, not the patriot coat and the 1820 cockade.
  */
 const JUNTA_MISSION_ID = 'm_junta_cusco';
+/** 1882: the comuneros of the Mantaro, and those of them who carry an old rifle or a carbine taken in Sierralumi. */
+const BRENA_MISSION_ID = 'm_brena';
+const BRENA_VILLAGE_RIFLES = new Set(['comunero', 'salazar', 'samaniego']);
 
 /** Andean rig choice shared by the pre-Hispanic path and the post-1532 Inca override. */
 function andeanRigChoice(culture: AndeanCulture, kind: UnitKind, unitGender: PersonGender): RigModelChoice | null {
@@ -506,7 +509,7 @@ export function unitModelAsset(
   const andeanCulture = andeanCultureForEra(civ, era);
   if (kind === UnitKind.CARAVAN) {
     // A herd out at pasture carries nothing.
-    if (tag === 'ganado') return { asset: 'llama' };
+    if (tag === 'ganado' || tag === 'reses') return { asset: 'llama' };
     return { asset: 'llama', variant: 'caravan' };
   }
   if ((kind === UnitKind.HUSSAR || kind === UnitKind.CAVALRY) && (era === Era.VICEROYALTY || era === Era.REPUBLIC)) {
@@ -535,6 +538,14 @@ export function unitModelAsset(
   if (civ === CivId.PATRIOTAS && missionId === JUNTA_MISSION_ID) {
     const role = postColonialFieldRole(kind);
     if (role) {
+      const suffix = unitGender === 'female' ? 'f' : 'm';
+      return { asset: HUMAN_BASE_ASSET_ID, variant: `rebelde_${role}_${suffix}` as RebeldeRigVariant };
+    }
+  }
+  // The Breña: the villages fight in their own homespun; only Cáceres's and Gastó's soldiers are in uniform.
+  if (civ === CivId.REPUBLIC && missionId === BRENA_MISSION_ID) {
+    const role = postColonialFieldRole(kind);
+    if (role && (role !== 'ranged' || BRENA_VILLAGE_RIFLES.has(tag))) {
       const suffix = unitGender === 'female' ? 'f' : 'm';
       return { asset: HUMAN_BASE_ASSET_ID, variant: `rebelde_${role}_${suffix}` as RebeldeRigVariant };
     }
