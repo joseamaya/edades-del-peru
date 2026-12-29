@@ -535,6 +535,8 @@ export const m5YahuarPampa: MissionDef = {
   },
   mapOverrides: {
     culturalLandscape: null,
+    // No mines: the silver slot is prestige goods, which nobody digs up.
+    resources: { noMines: true },
     // The Cusco pampa is high puna: the andes kit replaces the generic broadleaf/conifer mix with molle,
     // riverbank willow and an ichu ground cover. Density stays low so the battle line reads.
     vegetationKit: 'andes',
@@ -545,12 +547,17 @@ export const m5YahuarPampa: MissionDef = {
       variants: { molle: 0.6, sauce: 0.4, broad: 0, needle: 0 },
     },
   },
-  atmosphere: { fogDensity: 0.0012, sunWarmth: 0.94, skyTint: '#c9cdd2' },
+  atmosphere: {
+    fogDensity: 0.0012,
+    sunWarmth: 0.94,
+    skyTint: '#c9cdd2',
+    naturalLight: { bounce: '#8a8468', ground: { trodden: '#8f7752', tilled: '#6c5a3d' } },
+  },
   timeOfDay: 'morning',
   startingEra: Era.TAHUANTINSUYO,
   // The stone in store covers the line of pircas; the gate, the wings and, years later, the House of the Sun are
   // quarried by hand.
-  startingResources: { food: 500, wood: 350, silver: 150, stone: 50 },
+  startingResources: { food: 500, wood: 350, silver: 300, stone: 50 },
   start: {
     enemyOpeningUnits: false,
     // The pucarás stand on the plaza's rim, over the western approaches the columns come by, and the
@@ -599,7 +606,6 @@ export const m5YahuarPampa: MissionDef = {
     BuildingKind.FARM,
     BuildingKind.MILL,
     BuildingKind.SAWMILL,
-    BuildingKind.SMELTER,
     BuildingKind.REFINERY,
     BuildingKind.BARRACKS,
     BuildingKind.ARSENAL,
@@ -620,9 +626,16 @@ export const m5YahuarPampa: MissionDef = {
   // «Plaza Mayor».
   resourceNames: { silver: 'Bienes de prestigio' },
   resourceIcons: { silver: '🧶' },
+  // The goods come with the war chest: what the workshops and the seat's works may ask for. Building costs ask for none.
+  buildingCosts: {
+    [BuildingKind.REFINERY]: { wood: 60 },
+    [BuildingKind.BARRACKS]: { wood: 120 },
+    [BuildingKind.ARSENAL]: { wood: 100 },
+    [BuildingKind.INSTITUTE]: { wood: 100 },
+    [BuildingKind.FORTRESS]: { wood: 200, stone: 80 },
+  },
   buildingNames: {
     [BuildingKind.CENTER]: 'Sede del Inca',
-    [BuildingKind.SMELTER]: 'Taller de metal',
     [BuildingKind.WALL]: 'Pirca',
     [BuildingKind.GATE]: 'Puerta de pirca',
     [BuildingKind.FORTRESS]: 'Pucará',
