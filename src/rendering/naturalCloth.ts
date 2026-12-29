@@ -10,7 +10,7 @@ import { dequantize } from './mergeStatic';
 /** Mean of the weave below: the colour a garment's dye is multiplied by. */
 export const NATURAL_WEAVE = 0xd6d2ca;
 
-export type ClothPart = 'tunic' | 'lower';
+export type ClothPart = 'tunic' | 'lower' | 'sash';
 
 /** A woven or painted design over the garment's ground; `x`, `f` are the width (-1..1) and the height (0..1). */
 export type ClothPattern = 'wari_stripe' | 'wari_tapestry' | 'chavin_chest' | 'moche_border';
@@ -77,6 +77,7 @@ function foldAt(
     };
   }
   const wave = Math.sin(theta * 11 + 1.3 * Math.sin(theta * 3));
+  if (part === 'sash') return { ridge: 0.5 + 0.5 * wave, strength: 0.5, shade: 0.9 };
   const hem = 1 - smooth(0.02, 0.07, f);
   return {
     ridge: 0.5 + 0.5 * wave,
@@ -121,8 +122,8 @@ function blendSkin(a: readonly number[], b: readonly number[], t: number): { bon
   return { bones: top.map(([bone]) => bone), weights: top.map(([, w]) => w / total) };
 }
 
-/** Split the triangles of an unindexed garment along the plane `x = at`. */
-function cutAcross(source: THREE.BufferGeometry, at: number): THREE.BufferGeometry {
+/** Split the triangles of an unindexed garment along the plane `x = at`, or `y = at` with axis 1. */
+function cutAcross(source: THREE.BufferGeometry, at: number, axis: 0 | 1 = 0): THREE.BufferGeometry {
   const attributes = Object.entries(source.attributes) as [string, THREE.BufferAttribute][];
   const read = (i: number): number[][] =>
     attributes.map(([, a]) => Array.from({ length: a.itemSize }, (_, c) => a.getComponent(i, c)));
@@ -130,8 +131,8 @@ function cutAcross(source: THREE.BufferGeometry, at: number): THREE.BufferGeomet
   const [xyz, bones, weights] = [slot('position'), slot('skinIndex'), slot('skinWeight')];
   const between = (a: number[][], b: number[][]): number[][] => {
     // From the same end on both sides of an edge, so that its two triangles meet.
-    if (a[xyz]![0]! > b[xyz]![0]!) return between(b, a);
-    const t = (at - a[xyz]![0]!) / (b[xyz]![0]! - a[xyz]![0]!);
+    if (a[xyz]![axis]! > b[xyz]![axis]!) return between(b, a);
+    const t = (at - a[xyz]![axis]!) / (b[xyz]![axis]! - a[xyz]![axis]!);
     const out = a.map((values, n) => values.map((v, c) => v + (b[n]![c]! - v) * t));
     if (bones >= 0 && weights >= 0) {
       const skin = blendSkin([...a[bones]!, ...a[weights]!], [...b[bones]!, ...b[weights]!], t);
@@ -147,7 +148,7 @@ function cutAcross(source: THREE.BufferGeometry, at: number): THREE.BufferGeomet
   const count = source.getAttribute('position').count;
   for (let i = 0; i + 2 < count; i += 3) {
     const v = [read(i), read(i + 1), read(i + 2)];
-    const side = v.map((corner) => corner[xyz]![0]! > at);
+    const side = v.map((corner) => corner[xyz]![axis]! > at);
     const lone = side.findIndex((s, k) => s !== side[(k + 1) % 3] && s !== side[(k + 2) % 3]);
     if (lone < 0) {
       emit(...v);
@@ -184,6 +185,20 @@ function clothGeometry(
   const point = new THREE.Vector3();
   const normal = new THREE.Vector3();
   const position = geometry.getAttribute('position');
+  if (part === 'tunic') {
+    // The men's tunic was cut from the body with a loose scrap at each elbow, a pale dot on the bare arm: fold it away.
+    const reach = Array.from({ length: position.count }, (_, i) =>
+      Math.abs(across(point.fromBufferAttribute(position, i))),
+    );
+    if (reach.some((x) => x > 0.9) && !reach.some((x) => x > 0.7 && x < 0.9)) {
+      for (const side of [-1, 1]) {
+        // Onto one of its own corners: anywhere else, the forearm's bones would carry it off.
+        const scrap = reach.flatMap((x, i) => (x > 0.9 && (position.getX(i) - midX) * side > 0 ? [i] : []));
+        const [x, y, z] = [position.getX(scrap[0]!), position.getY(scrap[0]!), position.getZ(scrap[0]!)];
+        for (const i of scrap) position.setXYZ(i, x, y, z);
+      }
+    }
+  }
   const normals = geometry.getAttribute('normal');
   const shades = new Float32Array(position.count * 3);
   for (let i = 0; i < position.count; i++) {
@@ -200,6 +215,16 @@ function clothGeometry(
   }
   weldedNormals(geometry);
   geometry.setAttribute('color', new THREE.BufferAttribute(shades, 3));
+  if (!geometry.getAttribute('uv')) {
+    // The shared sash was flat colour: lay the weave round it.
+    const uv = new Float32Array(position.count * 2);
+    for (let i = 0; i < position.count; i++) {
+      point.fromBufferAttribute(position, i);
+      uv[i * 2] = 0.5 + across(point) * 0.5;
+      uv[i * 2 + 1] = up(point) * 0.12;
+    }
+    geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  }
   if (!pattern) return geometry;
 
   // Unshared vertices: each triangle takes one colour of the design, so its edges stay hard, under the folds' shade.
@@ -225,6 +250,46 @@ function clothGeometry(
     }
   }
   return geometry;
+}
+
+/** How far down the wrap the loincloth's band reaches, and half the width of its front panel (1 = half the wrap's). */
+const LOINCLOTH_BAND = 0.62;
+const PANEL = 0.36;
+
+/** Men of the north coast: the shared wrap cut down to a band round the hips and a panel hanging in front. */
+export function loinclothFrom(mesh: THREE.Mesh): void {
+  const key = `${mesh.geometry.uuid}|loincloth`;
+  let geometry = garments.get(key);
+  if (!geometry) {
+    const whole = dequantize(mesh.geometry);
+    let cut = whole.index ? whole.toNonIndexed() : whole;
+    if (cut !== whole) whole.dispose();
+    cut.computeBoundingBox();
+    const { min, max } = cut.boundingBox!;
+    const band = min.y + (max.y - min.y) * LOINCLOTH_BAND;
+    const [middle, half, depth] = [(min.x + max.x) / 2, (max.x - min.x) / 2, (min.z + max.z) / 2];
+    cut = cutAcross(cut, band, 1);
+    for (const side of [-1, 1]) cut = cutAcross(cut, middle + side * half * PANEL);
+    const position = cut.getAttribute('position');
+    const kept: number[] = [];
+    for (let i = 0; i + 2 < position.count; i += 3) {
+      const mean = (get: (n: number) => number): number => (get(i) + get(i + 1) + get(i + 2)) / 3;
+      const x = mean((n) => position.getX(n));
+      const panel = Math.abs(x - middle) < half * PANEL && mean((n) => position.getZ(n)) - depth > 0;
+      if (mean((n) => position.getY(n)) > band || panel) kept.push(i, i + 1, i + 2);
+    }
+    geometry = new THREE.BufferGeometry();
+    for (const [name, a] of Object.entries(cut.attributes) as [string, THREE.BufferAttribute][]) {
+      const data = new Float32Array(kept.length * a.itemSize);
+      kept.forEach((from, to) => {
+        for (let c = 0; c < a.itemSize; c++) data[to * a.itemSize + c] = a.getComponent(from, c);
+      });
+      geometry.setAttribute(name, new THREE.BufferAttribute(data, a.itemSize));
+    }
+    cut.dispose();
+    garments.set(key, geometry);
+  }
+  mesh.geometry = geometry;
 }
 
 /** For the session, like the asset it is made from. */

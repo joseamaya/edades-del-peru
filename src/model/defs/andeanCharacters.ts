@@ -31,8 +31,10 @@ export const ANDEAN_CULTURES = [
 /**
  * `villager` is never a unit: the townspeople, pilgrims and onlookers of the presentation crews (`SiteCrew`), in
  * undyed cloth under a manta of the culture's colours, so no one takes them for the player's workers.
+ * `elite` and `noble` are soldiers of a higher rank, only in the missions that dress the Inca age by rank
+ * (`incaDress.ts`).
  */
-export const ANDEAN_ROLES = ['worker', 'scout', 'soldier', 'ranged', 'amauta', 'villager'] as const;
+export const ANDEAN_ROLES = ['worker', 'scout', 'soldier', 'ranged', 'amauta', 'villager', 'elite', 'noble'] as const;
 export type AndeanCulture = (typeof ANDEAN_CULTURES)[number];
 export type AndeanRole = (typeof ANDEAN_ROLES)[number];
 export type AndeanRigVariant = `${AndeanCulture}_${AndeanRole}_${'f' | 'm'}`;

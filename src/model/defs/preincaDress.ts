@@ -16,7 +16,16 @@ export type Headwear =
   /** Chavín: the band with an ornament on the forehead. */
   | 'forehead'
   /** Wari high-ranking men's hat with a point at each corner. */
-  | 'corners';
+  | 'corners'
+  /** Inca: a large helmet of wood lined with cotton, down to the eyes. */
+  | 'wood_helmet'
+  /** Hair out of the way: the commander's own headdress goes on top. */
+  | 'cropped'
+  /** Loose hair and nothing on it. */
+  | 'bare';
+
+/** Outfits painted on one picture that all the garments share (`paintedCloth.ts`). */
+export type PaintedDesign = 'inca_checks' | 'inca_quilt' | 'inca_tocapu' | 'chimu_band' | 'chimu_guard' | 'chimu_lord';
 
 export interface DressLook {
   tunic: number;
@@ -28,6 +37,11 @@ export interface DressLook {
   /** The headcloth's own colour. */
   cloth?: number;
   pattern?: 'wari_stripe' | 'wari_tapestry' | 'chavin_chest' | 'moche_border';
+  painted?: PaintedDesign;
+  /** A loincloth with a panel in front instead of the wrap (men). */
+  loincloth?: boolean;
+  /** Keeps the culture's metal ear spools; without it a figure dressed by rank wears none. */
+  metalEars?: boolean;
   mantle?: { color: number; length: number };
   /** Ear ornaments that are not metal. */
   ears?: number;
@@ -35,20 +49,26 @@ export interface DressLook {
   necklace?: readonly [number, number];
 }
 
-type Looks = readonly DressLook[];
-type RoleDress = Looks | { m: Looks; f: Looks };
+export type Looks = readonly DressLook[];
+export type RoleDress = Looks | { m: Looks; f: Looks };
 
 const BONE = 0xded2b8;
-const UNDYED = { cream: 0xc6b592, sand: 0xae9670, tan: 0x937a56, brown: 0x745b42, grey: 0x8d7a5b } as const;
+export const UNDYED = { cream: 0xc6b592, sand: 0xae9670, tan: 0x937a56, brown: 0x745b42, grey: 0x8d7a5b } as const;
 
-const plain = (tunic: number, lower: number, sash: number, band: number, more: Partial<DressLook> = {}): DressLook => ({
+export const plain = (
+  tunic: number,
+  lower: number,
+  sash: number,
+  band: number,
+  more: Partial<DressLook> = {},
+): DressLook => ({
   tunic,
   lower,
   sash,
   band,
   ...more,
 });
-const dress = (color: number, sash: number, band: number, more: Partial<DressLook> = {}): DressLook =>
+export const dress = (color: number, sash: number, band: number, more: Partial<DressLook> = {}): DressLook =>
   plain(color, color, sash, band, more);
 
 /** Townspeople of any of the four: undyed cloth under a mantle in the culture's colour. */

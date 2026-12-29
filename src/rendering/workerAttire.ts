@@ -14,13 +14,29 @@ import {
   mergePieces,
 } from './rigAttire';
 import { consolidateRig } from './modelConsolidation';
-import { OUTLINE_BINS, bodySection, ellipticalShell, sectionReach, type BodySection } from './bodySection';
+import {
+  OUTLINE_BINS,
+  bodySection,
+  ellipticalShell,
+  sectionReach,
+  type BodySection,
+  type ShellRow,
+} from './bodySection';
 import { createWorkerLoad, workerLoadFor, type WorkerLoadHandle, type WorkerLoadLook } from './workerLoads';
 import { paintBodyUnderGarments, type BodyPaintHandle } from './bodyPaint';
 import { applyGarmentPattern } from './garmentPatterns';
-import { NATURAL_WEAVE, applyNaturalCloth, fillSash, type ClothPart, type ClothPattern } from './naturalCloth';
+import {
+  NATURAL_WEAVE,
+  applyNaturalCloth,
+  fillSash,
+  loinclothFrom,
+  type ClothPart,
+  type ClothPattern,
+} from './naturalCloth';
+import { applyPaintedCloth, designGround } from './paintedCloth';
 import { isNaturalLook } from './naturalLook';
 import { coversHair, earDiscs, headwearPieces, woundHeadcloth, necklacePieces } from './preincaHeadwear';
+import { incaLooks } from '../model/defs/incaDress';
 import { preincaLooks, type DressLook } from '../model/defs/preincaDress';
 import {
   ANDEAN_SPECS,
@@ -200,7 +216,7 @@ function capProfile(brow: number, crown: number, radius: number): [number, numbe
  * The lathe cap and its rim, fitted to the head: shared by the quilted cotton cap and the conical helmet,
  * which differ only in how high they rise and what they add above the crown.
  */
-function fittedCap(
+export function fittedCap(
   fit: HeadFit,
   crown: number,
   radius: number,
@@ -332,6 +348,7 @@ const WORKER_DYNAMIC_PARTS = [
   'attire_maul',
   'attire_carry',
   'attire_net',
+  'attire_noble_mantle',
 ] as const;
 
 /**
@@ -422,11 +439,15 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
     (variant.includes('_worker_') ? 'worker' : variant.includes('_scout_') || priest ? 'scout' : 'ranged');
   const worker = !chasqui && !scout && !priest && (!andean || role === 'worker');
   const villager = andean && role === 'villager';
+  const fighter = role === 'soldier' || role === 'elite' || role === 'noble';
   const male = variant.endsWith('_m');
   // Under natural light every one of these figures wears folded cloth, and the four pre-Inca peoples dress by rank.
   const natural = isNaturalLook() && (andean || finishedCaralLook);
   const people: AndeanCulture | null = finishedCaralLook ? 'caral' : andeanCulture;
-  const looks = natural && people ? preincaLooks(people, priest ? 'priest' : role, male) : null;
+  const rankLooks = natural && people ? incaLooks(people, role, male) : null;
+  // The Inca age dressed by rank: every piece the culture's general outfit adds is left to the look.
+  const ranked = rankLooks !== null;
+  const looks = rankLooks ?? (natural && people ? preincaLooks(people, priest ? 'priest' : role, male) : null);
   let look: DressLook | null = null;
   let lookKey = '';
   if (looks) {
@@ -467,7 +488,7 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
   // as the skirt's or wrap's waistband: the tunic hem tucks under it, and without it the open top of the
   // skirt showed. A soldier with a culture belt keeps that belt instead.
   const sashName = male ? 'attire_sash_m' : 'attire_sash';
-  const sash = !chasqui && !(andean && role === 'soldier' && spec?.belt);
+  const sash = !chasqui && !(andean && fighter && spec?.belt && !ranked);
   show('attire_sash', !male && sash);
   show('attire_sash_m', male && sash);
   show('attire_belt_chasqui', chasqui);
@@ -477,7 +498,9 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
   const dye = (name: string, part: ClothPart, color: number, pattern?: ClothPattern): void => {
     tintGarment(name, 0xffffff);
     const mesh = root.getObjectByName(name) as THREE.Mesh | null;
-    if (mesh) applyNaturalCloth(mesh, part, color, pattern);
+    if (!mesh) return;
+    applyNaturalCloth(mesh, part, color, pattern);
+    if (look?.painted) applyPaintedCloth(mesh, part, look.painted, male ? 'm' : 'f');
   };
 
   if (chasqui) {
@@ -485,10 +508,16 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
   }
   if (look) {
     dye(tunicName, 'tunic', look.tunic, look.pattern);
+    if (look.loincloth && male) {
+      const wrap = root.getObjectByName(lowerName) as THREE.Mesh | null;
+      if (wrap) loinclothFrom(wrap);
+    }
     dye(lowerName, 'lower', look.lower);
     tintGarment(sashName, look.sash);
     const sashMesh = root.getObjectByName(sashName) as THREE.Mesh | null;
     if (sashMesh) fillSash(sashMesh);
+    // In the tunic's own cloth: the garment runs on through the waist, and the figure keeps to one texture.
+    if (ranked) dye(sashName, 'sash', look.sash);
   } else if (natural && palette) {
     dye(tunicName, 'tunic', naturalDye(palette.primary));
     dye(lowerName, 'lower', naturalDye(palette.secondary));
@@ -552,7 +581,7 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
   // The Inca slinger keeps the band: his spare sling is wound round it (below), and the quilted cap is the
   // infantry's.
   const incaArmy = andeanCulture === 'inca' || andeanCulture === 'inca_cusco';
-  const helmeted = (spec?.helmet === true && role === 'soldier') || (incaArmy && role === 'soldier');
+  const helmeted = !ranked && fighter && (spec?.helmet === true || incaArmy);
   if (head) {
     // Band + face paint in one vertex-coloured mesh: the old two-to-four head attachments were
     // separate draws on every Andean unit. The band is fitted to the skull instead of the bone: the old
@@ -617,7 +646,7 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
         new THREE.Color(bandColor).multiplyScalar(0.8),
       ]);
     }
-    if (spec?.facePaint && (role === 'soldier' || role === 'ranged')) {
+    if (spec?.facePaint && (fighter || role === 'ranged')) {
       for (const side of [-1, 1]) {
         pieces.push([
           new THREE.BoxGeometry(0.026, 0.012, 0.006).translate(side * 0.034, 0.035, 0.1),
@@ -631,7 +660,7 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
       (details.material as THREE.MeshStandardMaterial).vertexColors = true;
       (details.material as THREE.MeshStandardMaterial).side = THREE.DoubleSide;
       details.name = 'attire_headband';
-      details.userData.facePaint = !!(spec?.facePaint && (role === 'soldier' || role === 'ranged'));
+      details.userData.facePaint = !!(spec?.facePaint && (fighter || role === 'ranged'));
       head.add(details);
       enableShadows(details);
     }
@@ -639,6 +668,28 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
 
   const spine = bonePosition('spine_03');
   const hand = bonePosition('hand_r');
+
+  /**
+   * The rows of a mantle lying on the wide Inca-age tunic, sleeves included: measured on the torso alone it came out
+   * from under the cloth. It rests on the shoulders and falls straight from the arms.
+   */
+  const drapedRows = (length: number): ShellRow[] | null => {
+    const tunic = ranked && spine ? (root.getObjectByName(tunicName) as THREE.SkinnedMesh | null) : null;
+    if (!tunic || !spine) return null;
+    const top = (male ? 1.56 : 1.49) - spine.y;
+    const at = (drop: number): BodySection | null =>
+      bodySection(root, [tunicName], null, spine, top - drop, 0.02, undefined, `drape${drop}`);
+    const sections = [0.015, 0.06, 0.11, 0.19].map(at);
+    const [neck, slope, shoulder, arm] = sections;
+    if (!neck || !slope || !shoulder || !arm) return null;
+    return [
+      { y: top + 0.012, section: growSection(neck, -0.01), gap: Math.PI * 0.3 },
+      { y: top - 0.04, section: growSection(slope, 0.015), gap: Math.PI * 0.42 },
+      { y: top - 0.1, section: growSection(shoulder, 0.022), gap: Math.PI * 0.55 },
+      { y: top - 0.19, section: growSection(arm, 0.024), gap: Math.PI * 0.7 },
+      { y: top - 0.19 - length, section: growSection(arm, 0.035), gap: Math.PI * 0.8 },
+    ];
+  };
 
   /**
    * A mantle over the shoulders, tied at the chest and open in front: a tight ring at the base of the neck,
@@ -671,7 +722,7 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
     if (neckRing && chest) {
       // The front edges run back from the knot at the chest to behind the arms at the hem, and the hem
       // hangs lower at the back. The shoulder rows clear the deltoids, which the torso filter leaves out.
-      const rows = [
+      const rows = drapedRows(length) ?? [
         { y: neckY, section: growSection(neckRing, 0.012), gap: Math.PI * 0.35 },
         { y: shoulderY + 0.03, section: growSection(chest, 0.06, 0.03), gap: Math.PI * 0.5 },
         { y: shoulderY - 0.05, section: growSection(chest, 0.09, 0.04), gap: Math.PI * 0.7 },
@@ -716,7 +767,9 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
   };
 
   if (look) {
-    if (look.mantle) addMantle(look.mantle.color, look.mantle.length, 0.1, 'attire_mantle');
+    // A lord's mantle takes the commander's colour afterwards, so it stays a piece of its own.
+    const name = role === 'noble' ? 'attire_noble_mantle' : 'attire_mantle';
+    if (look.mantle) addMantle(look.mantle.color, look.mantle.length, 0.1, name);
   } else if (scout || priest)
     addMantle(priest ? CARAL_PRIEST_MANTLE : 0xcfc0a2, priest ? 0.5 : 0.3, priest ? 0.105 : 0.1, 'attire_mantle');
 
@@ -918,8 +971,8 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
     attach('hand_r', net, hand.clone().addScaledVector(toBody, 0.03));
   }
 
-  if (spec && palette && role !== 'worker' && role !== 'scout' && role !== 'amauta' && role !== 'villager') {
-    const soldier = role === 'soldier';
+  if (spec && palette && (fighter || role === 'ranged')) {
+    const soldier = fighter;
     const addMesh = (geometry: THREE.BufferGeometry, material: THREE.Material, name: string): THREE.Mesh => {
       const mesh = new THREE.Mesh(trackGeometry(geometry), material);
       mesh.name = name;
@@ -933,7 +986,7 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
     const boneL = bonePosition('hand_l');
     const pelvis = bonePosition('pelvis');
     const headBone = bonePosition('Head');
-    if (spec.shoulderSash && spine) {
+    if (spec.shoulderSash && !ranked && spine) {
       const sashMat = makeMaterial(palette.secondary, 0.95);
       // Over the tunic, shoulder to hip: at 0.12 the draped cloth covered all but a corner of it. The Inca
       // army keeps it under the red V of the yoke, which is its chest mark.
@@ -1016,14 +1069,14 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
       const backflap = addMesh(trapezoidPlate(0.26, 0.38, 0.4, 0.035), backflapMat, 'attire_andean_backflap');
       attach('spine_03', backflap, new THREE.Vector3(spine.x, spine.y - 0.1, spine.z - 0.18));
     }
-    if (spec.ear && headBone && metalMat) {
+    if (spec.ear && (!ranked || look?.metalEars) && headBone && metalMat) {
       const spoolGeometry = earSpoolGeometry();
       if (spoolGeometry) {
         const ears = addMesh(spoolGeometry, metalMat, 'attire_andean_ear');
         attach('Head', ears, headBone);
       }
     }
-    if (soldier && pelvis && spec.belt) {
+    if (soldier && pelvis && spec.belt && !ranked) {
       const beltMat = makeMaterial(look ? look.sash : palette.accent, 0.9);
       // A sash around the waist of the tunic, measured on the shared body: the narrowest band is 0.25 above
       // the pelvis, ~0.18 (male) / 0.15 (female) half-wide, 0.13 half-deep and 3.5 cm forward of the spine.
@@ -1033,7 +1086,8 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
       const belt = addMesh(beltGeometry, beltMat, 'attire_andean_belt');
       attach('spine_02', belt, new THREE.Vector3(pelvis.x, pelvis.y + 0.24, pelvis.z + 0.035));
     }
-    if (soldier && boneL && spec.shield) {
+    // Xerez: the Inca slingers carried a rodela of narrow boards too.
+    if ((soldier || (ranked && incaArmy)) && boneL && spec.shield) {
       // Wooden disc and stone umbo in one vertex-coloured mesh: still reads as two materials, one draw.
       const shieldGeometry = mergeColoredGeometry([
         [rodela(), new THREE.Color(0x7a4a2a)],
@@ -1103,11 +1157,11 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
         const bagGeometry = mergeColoredGeometry([
           [
             new THREE.SphereGeometry(0.075, 10, 7).scale(0.9, 1.05, 0.62),
-            new THREE.Color(palette.secondary).multiplyScalar(0.85),
+            ranked ? new THREE.Color(0x6f5841) : new THREE.Color(palette.secondary).multiplyScalar(0.85),
           ],
           [
             new THREE.CylinderGeometry(0.069, 0.069, 0.035, 10, 1, true).scale(0.9, 1, 0.62),
-            new THREE.Color(palette.accent),
+            new THREE.Color(ranked ? 0xa98a55 : palette.accent),
           ],
           [new THREE.SphereGeometry(0.03, 6, 4).translate(-0.02, 0.07, 0), stoneColor],
           [
@@ -1125,14 +1179,14 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
 
   // Inca field infantry: a quilted cotton helmet, the red V yoke and usuta sandals. The dossier
   // documents the uncu, padded protection, rodela and porra; the exact pattern is an abstraction.
-  if (incaArmy && palette && (role === 'soldier' || role === 'ranged')) {
+  if (incaArmy && palette && (fighter || role === 'ranged')) {
     const headBone = bonePosition('Head');
     const spineBone = bonePosition('spine_03');
     const cream = new THREE.Color(0xe0d2b4);
     // The quilted cotton cap covers the skull from the brow to the crown, so the hair goes under it. Only the
     // infantry wears it: the slinger keeps his hair and the band with the sling wound round it.
-    if (role === 'soldier') show(male ? 'Hair_m' : 'Hair_f', false);
-    if (headBone && role === 'soldier') {
+    if (helmeted) show(male ? 'Hair_m' : 'Hair_f', false);
+    if (headBone && helmeted) {
       const fit = headFit(male);
       // An ellipsoidal cap on the measured skull, not a hemisphere on the bone: the old 0.145 dome with
       // three hoops sat on the crown like a bowl and left the hair showing under its rim.
@@ -1153,7 +1207,8 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
         attach('Head', mesh, headBone);
       }
     }
-    if (spineBone) {
+    // Dressed by rank, the yoke is woven in the cloth of those who wear one.
+    if (spineBone && !ranked) {
       const red = new THREE.Color(palette.secondary);
       const yoke = mergeColoredGeometry([
         [new THREE.BoxGeometry(0.075, 0.32, 0.012).rotateZ(0.38).translate(-0.06, 0, 0.16), red],
@@ -1175,10 +1230,21 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
       const footPos = bonePosition(foot);
       if (!footPos) continue;
       const leatherColor = new THREE.Color(0x2a1e16);
-      const sandal = mergeColoredGeometry([
-        [new THREE.BoxGeometry(0.11, 0.025, 0.24).translate(0, -0.02, 0.04), leatherColor],
-        [new THREE.BoxGeometry(0.12, 0.018, 0.035).translate(0, 0.035, -0.02), leatherColor],
-      ]);
+      // The foot bone is the ankle: the sole goes down to the ground under it.
+      const drop = root.position.y - footPos.y;
+      const usuta: [THREE.BufferGeometry, THREE.Color][] = [
+        [new THREE.BoxGeometry(0.11, 0.02, 0.27).translate(0, drop + 0.01, 0.07), leatherColor],
+        [new THREE.BoxGeometry(0.112, 0.06, 0.018).translate(0, drop + 0.045, 0.12), leatherColor],
+        [new THREE.BoxGeometry(0.112, 0.018, 0.12).translate(0, drop + 0.08, -0.005), leatherColor],
+      ];
+      const sandal = mergeColoredGeometry(
+        ranked
+          ? usuta
+          : [
+              [new THREE.BoxGeometry(0.11, 0.025, 0.24).translate(0, -0.02, 0.04), leatherColor],
+              [new THREE.BoxGeometry(0.12, 0.018, 0.035).translate(0, 0.035, -0.02), leatherColor],
+            ],
+      );
       if (!sandal) continue;
       const mat = makeMaterial(0xffffff, 0.92);
       mat.vertexColors = true;
@@ -1224,8 +1290,14 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
     };
     const tunicBox = posedBox(tunic);
     const lowerBox = posedBox(lower);
-    const tunicTint = (tunic.material as THREE.MeshStandardMaterial).color.clone();
-    const skirtTint = (lower.material as THREE.MeshStandardMaterial).color.clone();
+    const mean = new THREE.Color(NATURAL_WEAVE);
+    const painted = (part: ClothPart): THREE.Color | null => {
+      if (!look?.painted) return null;
+      const ground = new THREE.Color(designGround(look.painted, part));
+      return ground.setRGB(ground.r / mean.r, ground.g / mean.g, ground.b / mean.b);
+    };
+    const tunicTint = painted('tunic') ?? (tunic.material as THREE.MeshStandardMaterial).color.clone();
+    const skirtTint = painted('lower') ?? (lower.material as THREE.MeshStandardMaterial).color.clone();
     garmentTints = { tunic: tunicTint, skirt: skirtTint };
     /**
      * The skirt's lowest vertex is not a flat hem: it dips at the sides and rises at the front. Sampling it
