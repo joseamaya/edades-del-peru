@@ -66,7 +66,6 @@ for (const mis of COMPLETABLE_MISSIONS) {
         }
       };
       const words = new Set<string>();
-      const together = new Set<string>();
       const dt = 1 / 60;
       // The longest `survive`/`defend` timer is 600 s; the Chimú war's marches and waits add up to more than 660.
       const maxSteps = Math.ceil(960 / dt);
@@ -220,9 +219,9 @@ for (const mis of COMPLETABLE_MISSIONS) {
                   (k: any) =>
                     k.kind === 'reach' && k.clearEnemies && !k.entityTag && m.getObjectiveState(k.id) === 'activo',
                 );
-                if (open.length > 1) for (const k of open) together.add(k.id);
                 if (open[0] !== o) break;
-                if (together.has(o.id)) clearRing(o, tp);
+                // Men put back on the spot at every step never get to fight: the harness clears the ring for them.
+                clearRing(o, tp);
               }
               for (const u of g.units.values()) {
                 if (u.owner === 0 && !u.dead && (o.entityTag ? u.tag === o.entityTag : !protectedTags.has(u.tag))) {
