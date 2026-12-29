@@ -57,7 +57,7 @@ def smooth(values, valid, width=9):
     return np.convolve(np.pad(filled, width // 2, mode='edge'), kernel, mode='valid')
 
 
-def fit_view(view, cam, co, tris, part_w, sheet_mask):
+def fit_view(view, cam, co, tris, part_w, sheet_mask, arm_mask=None):
     xy, depth = cam.project(co)
     tri_part = {}
     for part, w in part_w.items():
@@ -77,7 +77,9 @@ def fit_view(view, cam, co, tris, part_w, sheet_mask):
             for r in range(*allowed):
                 if np.isnan(lo[r]):
                     continue
-                cands = [run for run in runs_of(sheet_mask[r]) if run[1] > lo[r] and run[0] < hi[r]]
+                ref = arm_mask if arm_mask is not None and part.startswith('arm') else sheet_mask
+                cands = [run for run in runs_of(ref[r]) if run[1] - run[0] > 6] if ref is arm_mask else runs_of(ref[r])
+                cands = [run for run in cands if run[1] > lo[r] and run[0] < hi[r]]
                 if len(cands) != 1:
                     continue
                 a, b = cands[0]
@@ -115,7 +117,31 @@ def fit_view(view, cam, co, tris, part_w, sheet_mask):
     return maps, xy
 
 
-def apply_fit(co, tris, W, bone_names, masks):
+def fit_profile(co, tris, W, bone_names, masks, rows):
+    """Bring the face's profile to the sheet's, row by row: the nose, the lips and the chin move, the cheeks hardly."""
+    cam = cameras()['side']
+    head = W[:, list(bone_names).index('Head')]
+    xy, depth = cam.project(co)
+    zb, _ = rasterize(xy, depth, tris[head[tris].mean(1) > 0.5], SHEET_W, SHEET_H)
+    _, hi = span_rows(np.isfinite(zb))
+    _, ref = span_rows(masks['side'])
+    span = np.arange(SHEET_H)
+    valid = (span >= rows[0]) & (span < rows[1]) & ~np.isnan(hi) & ~np.isnan(ref)
+    # the profile's steps (nose to lip, lip to chin) belong to the middle of the face; off it only their trend is
+    # followed, or each step runs across the cheek as a crease
+    delta = np.nan_to_num(ref - hi)
+    fade = np.exp(-np.maximum(np.maximum(rows[0] - span, span - rows[1] + 1), 0) / 6.0)
+    sharp, trend = smooth(delta, valid, 9) * fade, smooth(smooth(delta, valid, 31), valid | True, 15) * fade
+    middle = np.exp(-((co[:, 0] / 0.016) ** 2))
+    r = np.clip(np.round(xy[:, 1]).astype(int), 0, SHEET_H - 1)
+    ear = cam.cx - cam.s * co[head > 0.9][:, 1].mean()
+    reach = np.clip((xy[:, 0] - ear) / np.maximum(np.nan_to_num(hi, nan=ear + 60)[r] - ear, 20), 0, 1)
+    out = co.copy()
+    out[:, 1] -= head * (sharp[r] * middle + trend[r] * (1 - middle)) * reach**3 / cam.s
+    return out
+
+
+def apply_fit(co, tris, W, bone_names, masks, arm_mask=None):
     cams = cameras()
     part_w = part_weights(W, bone_names)
     out = co.copy().astype(np.float64)
@@ -124,7 +150,7 @@ def apply_fit(co, tris, W, bone_names, masks):
     front_ratio = {}
     for view, axis in (('front', 0), ('side', 1)):
         cam = cams[view]
-        maps, xy = fit_view(view, cam, co, tris, part_w, masks[view])
+        maps, xy = fit_view(view, cam, co, tris, part_w, masks[view], arm_mask if view == 'side' else None)
         sign = 1.0 if view == 'front' else -1.0  # side: image right = -Y
         for part, m in maps.items():
             w = part_w[part]
@@ -147,4 +173,7 @@ def apply_fit(co, tris, W, bone_names, masks):
                 front_ratio[part] = full
             report[(part, view)] = m['n']
     out += disp
+    profile = CFG['fit'].get('profile_rows')
+    if profile:
+        out = fit_profile(out, tris, W, bone_names, masks, profile)
     return out.astype(np.float32), report

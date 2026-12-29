@@ -211,3 +211,31 @@ Pizarro and Pumacahua ride as cavalry in their missions: a hero rig replaces the
 rider support (the hero seated on `mounted_rig`) before a bespoke model can ship. Female figures (Micaela Bastidas, the Mama) use `hero_base_f.glb` (section 6). Uniformed officers
 (Salom, Miller, Cáceres, Bolognesi) wear the shared uniforms today; a hero model for them is worth it only
 where the uniform differs from their troops'.
+
+## 8. Heroes for close-ups
+
+Ayar Cachi (2026-12-29) is the first hero built to be filmed from two metres. Three things spoiled the others there:
+the base body is cut to 4,000 triangles **and torn** (the sculpt's relax pass opened its UV seams: slits at the
+neck, shoulders, waist and ankles), the tunic is painted on a tapered torso with a separate skirt, and the angle
+unwrap cut the face into about 80 islands some 200 px across. Copy `heroes/ayar_cachi.json`; everything below is opt-in,
+and a config without it still builds byte for byte what it built before (checked with Ayar Uchu).
+
+- `base`: `hero_base_m_hi.glb` with `"weld": true` (`yarn models:hero-base-m-hi`). There is no female one yet.
+- `proportions.head_shift_y`: moves the head forward on the neck to match the profile.
+- `fit.profile_rows`: fits the face's profile to the side panel. `fit.arm_side_by_skin`: tells the arm from the
+  cloth in profile by colour.
+- Garments (`closeup.py`), in sheet pixels: `tunic` (one piece from the neck to the hem, with real armholes; give the
+  cloth's edges also where an arm hides them), `mane` (a shell of loose hair, open at the face) and `headband`.
+  `hide_body_rows` must start below the armhole, or its opening shows an empty body.
+- `uv.roll_parts`: the face, the neck and each limb unroll as one island.
+- `bake.materials` and `piece_material`: a piece only takes sheet pixels of its own material, so skin does not land on
+  cloth. `loose_hair`: hair drawn over the jaw stays off the skin. `fill: "space"`: unseen skin takes the nearest
+  seen skin on the figure.
+- `bake.cloth`: the garment's picture round the body (`cloth.py`). `side_rows` is a clean band near the hem that
+  continues the pattern up the sides; `period` keeps a repeating pattern in step (not tried yet: Cachi's is plain
+  stripes); `weave` adds the thread from the close-up panel (pick a crop of one colour).
+- `bake.ship_size`: 2048 for these heroes.
+
+Cost: 26,664 triangles and 1.06 MB against 7,787 and 0.59. The frame time of the mission's opening did not change
+(p50 24.0-23.0 ms against 24.3-24.2). Bringing the other five Tambotoco heroes here adds about 2.4 MB, over the
+10 MB cap for rigged characters.

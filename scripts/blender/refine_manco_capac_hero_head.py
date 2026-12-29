@@ -195,8 +195,11 @@ def main():
     for obj in list(bpy.data.objects):
         if obj.type == 'MESH' and (obj.name.startswith('Eyes') or obj.name.startswith('Eyebrows')):
             bpy.data.objects.remove(obj, do_unlink=True)
-    refine_head(body)
-    paint_face(body)
+    # A sheet hero seen in close-up takes the face from its sheet: the nose and brow drawn large for the RTS camera
+    # cast a shadow like a moustache there.
+    if '--plain-face' not in ARGS:
+        refine_head(body)
+        paint_face(body)
 
     height = max(v.co.z for v in body.data.vertices) - min(v.co.z for v in body.data.vertices)
     head = head_vertices(body)
