@@ -1140,6 +1140,7 @@ export class WorldViewDecor {
           (x, z) => this.game.terrain.getHeight(x, z),
           site.y ?? 0,
           def.phases ?? { phases: ['cave'], initial: 'cave' },
+          this.game.terrain.trodden,
         );
         ayllu.setPhase(this.game.sitePhase);
         // The site is fogged like every other cultural layer: the cave stays explored by the opening
@@ -2206,6 +2207,7 @@ export class WorldViewDecor {
       const z = rng.range(20, s.mapSize - 20);
       if (this.game.terrain.isWater(x, z) || this.game.isReserved(x, z)) continue;
       const node = new ResourceNode('hunt', x, z, rng.range(120, 180));
+      if (this.game.isCleared(x, z)) continue;
       node.pos.y = this.game.terrain.getHeight(x, z);
       this.game.attachResourceNode(node, mapType, undefined, variants);
       this.game.resourceNodes.set(node.id, node);
@@ -2402,6 +2404,7 @@ export class WorldViewDecor {
       fauna = [...fauna, ...AYLLU_HERD];
       placements = [...placements, ...this.planAylluStones()];
     }
+    placements = placements.filter((p) => !this.game.isCleared(p.x, p.z));
     this.game.props.place(placements, heightAt);
     this.game.wildlife.spawn(fauna, heightAt);
     if (!this.game.headless) void attachFaunaKit(this.game.wildlife);

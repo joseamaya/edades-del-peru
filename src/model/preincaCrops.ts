@@ -21,6 +21,8 @@ export const PREINCA_FIELD: Partial<Record<CivId, readonly CropId[]>> = {
   [CivId.CHAVIN]: ['potato', 'quinoa', 'potato', 'quinoa', 'potato'],
   [CivId.MOCHE]: ['maize', 'bean', 'maize', 'cotton', 'maize', 'squash'],
   [CivId.WARI]: ['maize', 'maize'],
+  [CivId.INCA_KILLKE]: ['maize', 'bean', 'maize', 'maize', 'bean', 'maize'],
+  [CivId.INCA]: ['maize', 'bean', 'maize', 'maize', 'bean', 'maize'],
 };
 
 /** Plants of maize at the end of Chavín's last quinoa ridge: it is rare in the excavated remains. */

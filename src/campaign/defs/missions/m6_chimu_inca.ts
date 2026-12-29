@@ -236,6 +236,8 @@ export const m6ChimuInca: MissionDef = {
         ellipse(CHIMU_DRY_LAND),
         ellipse({ ...CHIMU_FORTRESS, rx: 19, rz: 16 }),
       ],
+      // The prince's camp: no tree over his houses. The first bushes and the stones stand from 9.5 m out.
+      cleared: [ellipse({ ...CHIMU_CAMP, rx: 9, rz: 9 })],
       buildKeepout: [
         { x: 138 / CHIMU_MAP_SIZE, z: 36 / CHIMU_MAP_SIZE, rx: 86 / CHIMU_MAP_SIZE, rz: 38 / CHIMU_MAP_SIZE },
         ellipse(CHIMU_DRY_LAND),
@@ -278,6 +280,8 @@ export const m6ChimuInca: MissionDef = {
   },
   mapOverrides: {
     culturalLandscape: null,
+    // No mines: the silver slot is prestige goods, which nobody digs up.
+    resources: { noMines: true },
     // The desert stays bare between valleys: the green is the riverside scrub and the willows by the water, as in
     // the Moche mission on this same coast (`docs/historia/paisaje-preinca.md`).
     vegetation: {
@@ -290,11 +294,19 @@ export const m6ChimuInca: MissionDef = {
       riverbank: { reach: 24, variants: { sauce: 0.75, algarrobo: 0.25 } },
     },
   },
-  atmosphere: { fogDensity: 0.0014, sunWarmth: 1.04, skyTint: '#e2d8c6' },
+  atmosphere: {
+    fogDensity: 0.0014,
+    sunWarmth: 1.04,
+    skyTint: '#e2d8c6',
+    naturalLight: {
+      bounce: '#a89070',
+      ground: { trodden: '#a68868', tilled: '#806d57', pale: '#b8986c', adobe: 0.72 },
+    },
+  },
   timeOfDay: 'morning',
   startingEra: Era.TAHUANTINSUYO,
   // The army carries its food; the workers who follow it feed it again at the Santa.
-  startingResources: { food: 900, wood: 500, silver: 120, stone: 120 },
+  startingResources: { food: 900, wood: 500, silver: 300, stone: 120 },
   start: {
     enemyOpeningUnits: false,
     // Thirty-six fighters for Garcilaso's thirty thousand.
@@ -334,7 +346,6 @@ export const m6ChimuInca: MissionDef = {
     BuildingKind.FARM,
     BuildingKind.MILL,
     BuildingKind.SAWMILL,
-    BuildingKind.SMELTER,
     BuildingKind.REFINERY,
     BuildingKind.BARRACKS,
     BuildingKind.ARSENAL,
@@ -348,6 +359,14 @@ export const m6ChimuInca: MissionDef = {
   // The silver slot is prestige goods (metalwork and cloth), never coin; the sawmill is the valley's firewood.
   resourceNames: { silver: 'Bienes de prestigio' },
   resourceIcons: { silver: '🧶' },
+  // The goods come with the war chest: what the workshops and the seat's works may ask for. Building costs ask for none.
+  buildingCosts: {
+    [BuildingKind.REFINERY]: { wood: 60 },
+    [BuildingKind.BARRACKS]: { wood: 120 },
+    [BuildingKind.ARSENAL]: { wood: 100 },
+    [BuildingKind.INSTITUTE]: { wood: 100 },
+    [BuildingKind.FORTRESS]: { wood: 200, stone: 80 },
+  },
   buildingNames: {
     [BuildingKind.CENTER]: 'Campamento del príncipe',
     [BuildingKind.FORTRESS]: 'Pucará',

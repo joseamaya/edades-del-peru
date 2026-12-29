@@ -260,12 +260,22 @@ export const ARCH_SURFACES: Record<
   'MAT-Arch_IncaAshlar': { set: 'plaster_detail', normal: 0.8, keepColor: true },
   'MAT-Arch_IncaMegalith': { set: 'plaster_detail', normal: 0.9, keepColor: true },
   'MAT-Arch_IncaJoint': { set: 'plaster_detail', normal: 0.5, keepColor: true },
-  'MAT-Arch_IncaAdobe': { set: 'plaster_detail', normal: 0.7, keepColor: true },
-  'MAT-Arch_IncaThatch': { set: 'roof_thatch', tint: 0xd9bf86, normal: 0.9 },
+  'MAT-Arch_IncaAdobe': {
+    set: 'plaster_detail',
+    normal: 0.7,
+    keepColor: true,
+    natural: { set: 'plaster_hand', saturation: 0.72, worn: { under: 0x9c7c56, amount: 0.25 } },
+  },
+  'MAT-Arch_IncaThatch': {
+    set: 'roof_thatch',
+    tint: 0xd9bf86,
+    normal: 0.9,
+    natural: { tint: 0xdcd6c8, saturation: 0.78 },
+  },
   'MAT-Arch_IncaEarth': { set: 'plaster_detail', normal: 0.9, keepColor: true },
   // The Haukaypata sand faces the sky: at Cusco's low sun the documented tan read as grey-blue ground, so it
   // is lifted like the colonial paving.
-  'MAT-Arch_IncaSand': { set: 'plaster_detail', normal: 0.4, keepColor: true, lift: 1.25 },
+  'MAT-Arch_IncaSand': { set: 'plaster_detail', normal: 0.4, keepColor: true, lift: 1.25, natural: { lift: 0.88 } },
   // Colonial: lime plaster and adobe keep their documented paint. The photographed tile is a saturated
   // red (#b24541); a warm multiply cannot raise its green enough, so the runtime also rotates the hue 12°
   // towards orange, then pulls it halfway to luma. The roofs read as fired terracotta instead of pink
@@ -379,11 +389,34 @@ export const ARCH_SURFACES: Record<
   // Killke (Tambotoco): the same warm highland fieldstone and straw thatch as the procedural ayllu kit
   // it replaces, so the domestic vocabulary survives the move to modelled pieces. The stone and the cut
   // thresholds are lifted out of the dark photographed sets; plaster, earth and openings keep their paint.
-  'MAT-Arch_KillkeStone': { set: 'wall_fieldstone', tint: 0xd9c9ae, normal: 0.85, lift: 1.45 },
-  'MAT-Arch_KillkeCutstone': { set: 'wall_cutstone', tint: 0xe8dbca, normal: 0.75, lift: 1.15 },
-  'MAT-Arch_KillkePlaster': { set: 'plaster_detail', normal: 0.6, keepColor: true },
+  'MAT-Arch_KillkeStone': {
+    set: 'wall_fieldstone',
+    tint: 0xd9c9ae,
+    normal: 0.85,
+    lift: 1.45,
+    natural: { set: 'wall_pirca', tint: 0xf4e4cc, normal: 0.9, lift: 1.55 },
+  },
+  // No Killke wall is dressed ashlar: the thresholds and the shrine's courses are laid fieldstone too.
+  'MAT-Arch_KillkeCutstone': {
+    set: 'wall_cutstone',
+    tint: 0xe8dbca,
+    normal: 0.75,
+    lift: 1.15,
+    natural: { set: 'wall_drystone', tint: 0xf2e4cf, normal: 0.8, lift: 1.45 },
+  },
+  'MAT-Arch_KillkePlaster': {
+    set: 'plaster_detail',
+    normal: 0.6,
+    keepColor: true,
+    natural: { set: 'plaster_hand', worn: { under: 0x957650, amount: 0.3 } },
+  },
   'MAT-Arch_KillkeEarth': { set: 'plaster_detail', normal: 0.9, keepColor: true },
-  'MAT-Arch_KillkeThatch': { set: 'roof_thatch', tint: 0xd9bf86, normal: 0.9 },
+  'MAT-Arch_KillkeThatch': {
+    set: 'roof_thatch',
+    tint: 0xd9bf86,
+    normal: 0.9,
+    natural: { tint: 0xdcd6c8, saturation: 0.78 },
+  },
   'MAT-Arch_KillkeWood': { set: 'wood', tint: 0x7a5c46, normal: 0.7 },
   'MAT-Arch_KillkeDark': { set: 'plaster_detail', normal: 0.6, keepColor: true },
 };
@@ -456,13 +489,30 @@ function plantEarth(material: THREE.MeshStandardMaterial): void {
 }
 
 /** Packed-earth floors wide enough for the mirrored tile to show as a pattern. */
-const EARTH_FLOORS = new Set(['MAT-Arch_Earth', 'MAT-Arch_ChavinEarth', 'MAT-Arch_MocheEarth', 'MAT-Arch_WariEarth']);
+const EARTH_FLOORS = new Set([
+  'MAT-Arch_Earth',
+  'MAT-Arch_ChavinEarth',
+  'MAT-Arch_MocheEarth',
+  'MAT-Arch_WariEarth',
+  'MAT-Arch_KillkeEarth',
+  'MAT-Arch_IncaEarth',
+  'MAT-Arch_IncaSand',
+]);
+
+/** The coast kit's earth walls and floors, which a mission may mute (`NaturalGround.adobe`). */
+const EARTH_WALLS = new Set([
+  'MAT-Arch_MocheAdobe',
+  'MAT-Arch_MocheAdobeDark',
+  'MAT-Arch_MochePlaster',
+  'MAT-Arch_MocheOchre',
+  'MAT-Arch_MocheEarth',
+]);
 
 /**
  * Natural light: a second, turned and wider reading of the same photo takes over in soft patches, so neither the
  * mirrored tile nor its blemishes line up across a plaza. The floor's colour stays its own.
  */
-function breakTiles(material: THREE.MeshStandardMaterial): void {
+export function breakTiles(material: THREE.MeshStandardMaterial): void {
   const previousHook = material.onBeforeCompile;
   material.onBeforeCompile = (shader, renderer) => {
     previousHook.call(material, shader, renderer);
@@ -528,8 +578,9 @@ export function applyArchSurface(material: THREE.MeshStandardMaterial, name: str
     material.roughnessMap = set.roughness;
     material.roughness = 1;
   }
-  if (surface.saturation !== undefined || surface.hue !== undefined) {
-    applyArchTone(material, surface.saturation ?? 1, surface.hue ?? 0);
+  const saturation = surface.saturation ?? (EARTH_WALLS.has(name) ? naturalGround()?.adobe : undefined);
+  if (saturation !== undefined || surface.hue !== undefined) {
+    applyArchTone(material, saturation ?? 1, surface.hue ?? 0);
   }
   if (natural?.worn) wearPaint(material, natural.worn);
   if (isNaturalLook() && EARTH_FLOORS.has(name)) breakTiles(material);

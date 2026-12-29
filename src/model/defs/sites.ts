@@ -1142,7 +1142,7 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       // Yahuar's paint is mostly grass (Tambotoco's is ichu and earth): the valley grade's olive push turned it
       // acid yellow-green, so the site takes a quieter grade (measured live). No valley haze either: the town
       // stands on the valley floor and read through a veil.
-      grade: { saturation: 0.92, balance: [0.98, 1.0, 0.9] },
+      grade: { saturation: 0.8, balance: [1.0, 0.98, 0.98] },
       flatNormals: false,
       suppressSnow: true,
     },
@@ -1639,7 +1639,7 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       rockTint: [0.84, 1.0, 0.96],
       // The pampa is mostly grass, like Yahuar Pampa's: the valley grade's olive push turns it acid
       // yellow-green, so it takes the same quieter grade (measured live).
-      grade: { saturation: 0.92, balance: [0.98, 1.0, 0.9] },
+      grade: { saturation: 0.8, balance: [1.0, 0.98, 0.98] },
       flatNormals: false,
       suppressSnow: true,
       // The Cotabamba: a cold Andean river, green-grey over its cobbles, running fast round Huanacu-pampa.
@@ -1974,6 +1974,7 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       shading: { cavity: 1, rockSlope: 1, wetBank: 1, meadow: 1, broadTone: 1 },
       // The rock meshes take the layered-rock photo, a red sandstone: less red reads as the hills' grey stone.
       rockTint: [0.84, 1.0, 0.96],
+      grade: { saturation: 0.9, balance: [0.98, 1.0, 0.9] },
       flatNormals: false,
       suppressSnow: true,
       valleyHaze: true,

@@ -180,6 +180,11 @@ export interface MissionSite {
   keepout?: MissionSiteKeepout[];
   /** Rectangles where player construction is forbidden (the archaeological site). */
   buildKeepout?: MissionSiteKeepout[];
+  /**
+   * Rectangles emptied after the scatter: resources and loose cover the map rolled there are taken out, and all
+   * the rest keeps its place. A `keepout` added to a finished map would roll every node again.
+   */
+  cleared?: readonly MissionSiteKeepout[];
   /** Ground above the tree line (normalized half-extents): no tree grows, whatever its paint; the ichu stays. */
   treeless?: readonly { x: number; z: number; rx: number; rz: number }[];
   /** Rectangles inside the build keepout where the player may still raise houses (residential sectors). */

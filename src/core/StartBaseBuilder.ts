@@ -67,7 +67,11 @@ export class StartBaseBuilder {
     const openingUnits = this.game.openingUnitsFor(player);
     // Nearby resources to start. A pure battle (Tarapacá) has neither a base nor an opening crew, so it
     // also skips the opening resource ring.
-    if (hasBase || openingUnits) this.spawnStartResources(player, x, z);
+    if (hasBase || openingUnits) {
+      this.spawnStartResources(player, x, z);
+      // Taken out once made, not skipped: every later unit keeps its number, and with it its place in the army.
+      this.game.dropLeftOutNodes();
+    }
     // After the opening nodes: the valley groves keep clear of every existing resource.
     if (player === 0 && this.game.siteDef?.environs?.valley === 'caral') this.game.world.addCaralValley(x, z);
     if (openingUnits) {

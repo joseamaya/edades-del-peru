@@ -113,7 +113,12 @@ function play(plan: Plan) {
     if (state('a4_paso') === 'activo') {
       once('vuelven', hide);
       const lead = by('quizquiz')!;
-      if (plan.calls && distance2D(lead.pos.x, lead.pos.z, QUIPAIPAN_FLANK_SOUTH.x, QUIPAIPAN_FLANK_SOUTH.z) < 14)
+      // His own post in the ranks is 15 m from the flank's middle: standing at it counts as hidden.
+      const posted = lead.orderQueue.length === 0;
+      if (
+        plan.calls &&
+        (posted || distance2D(lead.pos.x, lead.pos.z, QUIPAIPAN_FLANK_SOUTH.x, QUIPAIPAN_FLANK_SOUTH.z) < 14)
+      )
         once('litera ya', () => m.signal('a4_listos'));
       return;
     }

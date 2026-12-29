@@ -76,6 +76,9 @@
 - **Lo que el juego no muestra**: las cabezas en lanzas y los cuerpos expuestos de los vencidos, que las crónicas
   cuentan.
 
+- **Bienes de prestigio** (abstracción de juego): nadie los extrae, así que el mapa no tiene minas. La reserva
+  inicial viene con la campaña y levantar edificios no los gasta; los piden las mejoras.
+
 ## Certeza
 
 | Afirmación                                                                           | Certeza                                                                                             | Base                                                 |
