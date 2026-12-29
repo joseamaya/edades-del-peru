@@ -224,7 +224,8 @@ const BUDGETS = {
   // with 64k-178k / 13-18 kit (the grove LOD mix varies; the camp dressing adds the republican sets).
   // Four acts (2026-12-08, `--gpu`, the `linea` phase, no works standing yet): 582,256 / 419 with 79,868 / 21 kit
   // (18 objects; software 543,476 / 408 with 69,808 / 13), so the kit call cap rises to 22.
-  m_miraflores: { sceneTriangles: 890_000, sceneDrawCalls: 610, kitTriangles: 210_000, kitDrawCalls: 22 },
+  // 2026-12-29 (`--gpu`), five acts on its own plain: 454,571 / 211, kit 10,740 / 10.
+  m_miraflores: { sceneTriangles: 560_000, sceneDrawCalls: 300, kitTriangles: 60_000, kitDrawCalls: 16 },
   // Callao 1824 on the bay field: the Real Felipe and the royalist garrison. Measured 725,170-728,950 / 679-683
   // with 37,680-39,972 / 18. The patriot and royalist camps measure 32,916 / 21; the 23-call cap leaves two.
   // 2026-12-28 (`--gpu`), five acts: the relief battalions, the sap and the boats; measured 828,620 / 776, kit 33 calls
@@ -246,7 +247,8 @@ const BUDGETS = {
   // Miraflores: 924,717 / 502-503, kit 50,480 / 16.
   // 2026-12-07 (`--gpu`, period battles rollout): the doubled garrison stands in this view; measured 712,402 / 613.
   // ~5 draws per added rig (no instancing); re-recorded ~7 % over.
-  m_miraflores_late: { sceneTriangles: 975_000, sceneDrawCalls: 655, kitTriangles: 210_000, kitDrawCalls: 20 },
+  // 2026-12-29 (`--gpu`), five acts: 607,238 / 433, kit 6,064 / 10.
+  m_miraflores_late: { sceneTriangles: 700_000, sceneDrawCalls: 500, kitTriangles: 60_000, kitDrawCalls: 16 },
   // Real Felipe: 942,257-942,297 / 624-626, kit 25,656 / 22; the kit call cap leaves two.
   // 2026-12-07 (`--gpu`, period battles rollout): the doubled garrison stands in this view; measured 678,629 / 727.
   // ~5 draws per added rig (no instancing); re-recorded ~7 % over.
@@ -351,7 +353,8 @@ const BUDGETS = {
   // m9_guerra_pacifico: 537,440 / 510, 57 rigs.
   m9_guerra_pacifico_battle: { sceneTriangles: 580_000, sceneDrawCalls: 555, kitTriangles: 43_000, kitDrawCalls: 15 },
   // m_miraflores: 732,571 / 634, 70 rigs.
-  m_miraflores_battle: { sceneTriangles: 785_000, sceneDrawCalls: 685, kitTriangles: 104_000, kitDrawCalls: 24 },
+  // 2026-12-29 (`--gpu`), five acts: 486,942 / 259, kit 10,740 / 10; the camera sees part of the line.
+  m_miraflores_battle: { sceneTriangles: 785_000, sceneDrawCalls: 560, kitTriangles: 60_000, kitDrawCalls: 16 },
   // m_brena: 708,937 / 505 at the ambush, galgas standing (2026-12-08); the works add kit draw calls.
   m_brena_battle: { sceneTriangles: 775_000, sceneDrawCalls: 645, kitTriangles: 96_000, kitDrawCalls: 22 },
   // The surrender of Chan Chan: measured ~765k / 516; over the 600k target. The Chimú household dressing
@@ -426,7 +429,7 @@ const BATTLE_STAGES = {
   m_real_felipe: { triggers: ['t_salidas_oleadas'], seconds: 15 },
   m_tarapaca: { triggers: ['t_pueblo'], seconds: 15 },
   m9_guerra_pacifico: { triggers: ['t_acto4'], seconds: 15 },
-  m_miraflores: { triggers: ['t_trinchera'], seconds: 15 },
+  m_miraflores: { triggers: ['t_fuego', 't_contra1', 't_rechazo1'], seconds: 15 },
   m_brena: { triggers: ['t_galgas_listas'], seconds: 15 },
 };
 
