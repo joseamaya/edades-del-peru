@@ -749,39 +749,39 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
     ],
   },
-  // The Independence campaign’s opener: orders, the Junta’s heritage card, training, supplying the columns by
-  // delivery and guarding a work turn.
+  // The Independence campaign’s opener: a named man who does the talking, two parties at once, the foundry's
+  // delivery and work turn, and a guard left behind.
   m_junta_cusco: {
     advisor: { name: 'Mateo Pumacahua', portrait: 'pumacahua' },
     steps: [
       {
-        id: 'select',
-        text: 'Selecciona la infantería de la Junta: haz clic en un soldado o arrastra un recuadro. Clic derecho en el suelo para moverla; sobre un enemigo, para atacar.',
-        check: { type: 'selectUnit', unitKind: UnitKind.SOLDIER },
+        id: 'presos',
+        text: 'Selecciona a tus hombres: arrastra un recuadro sobre ellos. Con clic derecho en la puerta norte del cuartel entrarán. Esta noche nadie pelea.',
+        check: { type: 'objectiveCompleted', objectiveId: 'a1_presos' },
       },
       {
-        id: 'cabildo',
-        text: 'El Cabildo tiene ficha: lleva una unidad junto a él, haz clic sobre el edificio y pulsa el botón de su ficha para reunir la Junta.',
-        highlight: `[data-tutorial="${tutorialTarget.heritage('start')}"]`,
-        check: { type: 'objectiveCompleted', objectiveId: 'a1_cabildo' },
-      },
-      {
-        id: 'cuartel',
-        text: 'Con obreros seleccionados, levanta un cuartel desde la barra inferior. Después selecciónalo y pulsa una unidad para instruir milicias.',
+        id: 'guardias',
+        text: 'A las guardias las convence José Angulo: llévalo a él solo junto a cada una y espera unos segundos. Rodea las hogueras de las rondas; la calle del este se alcanza por el norte.',
         gateObjective: 'a1_cuartel',
-        check: { type: 'build', buildingKind: BuildingKind.BARRACKS, baseline: 'barracks' },
+        check: { type: 'objectiveCompleted', objectiveId: 'a1_caja' },
       },
       {
-        id: 'viveres',
-        text: 'Una expedición come antes de marchar: recoge comida con los obreros, llévalos a la ramada y usa «Entregar materiales» en su ficha. Después déjalos allí para que armen las cargas.',
-        gateObjective: 'a1_viveres',
-        check: { type: 'objectiveCompleted', objectiveId: 'a1_expedicion' },
+        id: 'grupos',
+        text: 'Dos casas a la vez: parte tu gente en dos. Selecciona a unos cuantos y mándalos a la del presidente; después, a otros, a la del regente. Con cuatro basta en cada una.',
+        gateObjective: 'a1_presidente',
+        check: { type: 'objectiveCompleted', objectiveId: 'a1_regente' },
       },
       {
-        id: 'bateria',
-        text: 'Una batería se cava: lleva piedra a la orilla del Llalli y entrégala en su ficha. Mientras los obreros alzan el parapeto, deja tropa junto a ellos en postura «Agresivo» para que salga a protegerlos.',
-        gateObjective: 'a3_piedra',
-        check: { type: 'objectiveCompleted', objectiveId: 'a3_bateria' },
+        id: 'fundicion',
+        text: 'La fundición come leña: corta madera con los obreros, acércalos y usa «Entregar materiales» en su ficha. Después déjalos allí para que levanten los hornos.',
+        gateObjective: 'a2_lena',
+        check: { type: 'objectiveCompleted', objectiveId: 'a2_fundir' },
+      },
+      {
+        id: 'vados',
+        text: 'Un vado se cierra estando en él y echando a quien lo cruce. Deja una guardia pequeña en el Llalli y adelántate con los demás: Ramírez va por la otra orilla.',
+        gateObjective: 'a4_guardia',
+        check: { type: 'objectiveCompleted', objectiveId: 'a4_umachiri' },
       },
     ],
   },

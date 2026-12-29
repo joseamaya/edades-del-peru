@@ -404,6 +404,12 @@ const STEPS: Record<number, Step> = {
     if (settings?.missionId === 'm7_tupac_amaru') return null;
     return { ...save, version: 60 };
   },
+  // v60 → v61 rewrites La Junta del Cusco in five acts on its own 320 m valley: an old save's goals no longer exist.
+  60: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm_junta_cusco') return null;
+    return { ...save, version: 61 };
+  },
 };
 
 export type MigrationResult =

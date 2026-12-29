@@ -202,6 +202,13 @@ describe('save migrations', () => {
     const controlV58 = snapshot(58);
     controlV58.settings = { missionId: 'skirmish' } as never;
     expect(migrateSave(controlV58).status).toBe('migrated');
+    // La Junta del Cusco was rewritten in five acts on its own valley.
+    const oldJuntaV60 = snapshot(60);
+    oldJuntaV60.settings = { missionId: 'm_junta_cusco' } as never;
+    expect(migrateSave(oldJuntaV60).status).toBe('too-old');
+    const controlV60 = snapshot(60);
+    controlV60.settings = { missionId: 'skirmish' } as never;
+    expect(migrateSave(controlV60).status).toBe('migrated');
     // La Independencia was rebuilt into four acts, with the review camp and the bivouac raised by work turns.
     const oldM8V23 = snapshot(23);
     oldM8V23.settings = { missionId: 'm8_independencia' } as never;
