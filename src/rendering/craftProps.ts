@@ -3,17 +3,18 @@ import { mergeColoredGeometry } from './rigAttire';
 import type { WorkClipName } from './workClips';
 
 /** A craft done sitting, one for each pre-Inca people (sources in `docs/historia/oficios-preincas.md`). */
-export type CraftId = 'net';
+export type CraftId = 'net' | 'bone';
 
 export const CRAFT_CLIP: Readonly<Record<CraftId, WorkClipName>> = {
   net: 'Net_Loop',
+  bone: 'Bone_Loop',
 };
 
 /**
  * What each people makes at the workshop: cotton nets at Caral, bone and shell at Chavín (La Banda), cloth on the
  * backstrap loom among the Moche, pottery among the Wari (Conchopata).
  */
-const CRAFT_OF: Readonly<Record<string, CraftId>> = { caral: 'net' };
+const CRAFT_OF: Readonly<Record<string, CraftId>> = { caral: 'net', chavin: 'bone' };
 
 export function craftOf(variant: string | null | undefined): CraftId | null {
   return CRAFT_OF[variant?.split('_')[0] ?? ''] ?? null;
@@ -25,6 +26,9 @@ const COTTON = new THREE.Color('#d9cdb0');
 /** Netting in a heap, darker for its own shade. */
 const HEAPED = new THREE.Color('#a8987a');
 const CORD = new THREE.Color('#b8a27a');
+const STONE = new THREE.Color('#8d877c');
+const BONE = new THREE.Color('#e4dcc6');
+const SHELL = new THREE.Color('#c98a6a');
 
 /** A thin straight piece between two points. */
 function rod(from: THREE.Vector3Tuple, to: THREE.Vector3Tuple, radius: number, color: THREE.Color): Piece {
@@ -61,8 +65,22 @@ function netPieces(): Piece[] {
   return pieces;
 }
 
+function bonePieces(): Piece[] {
+  return [
+    // The abrading slab, and what waits its turn and what is done beside it.
+    [new THREE.BoxGeometry(0.34, 0.1, 0.46).translate(0, 0.05, 0.56), STONE],
+    [new THREE.BoxGeometry(0.05, 0.03, 0.18).translate(0, 0.15, 0.56), BONE],
+    rod([-0.34, 0.03, 0.42], [-0.3, 0.03, 0.66], 0.018, BONE),
+    rod([-0.42, 0.03, 0.46], [-0.4, 0.03, 0.7], 0.015, BONE),
+    rod([-0.36, 0.06, 0.5], [-0.44, 0.05, 0.62], 0.014, BONE),
+    [new THREE.SphereGeometry(0.06, 7, 5).scale(1, 0.6, 1.3).translate(0.34, 0.03, 0.5), SHELL],
+    [new THREE.SphereGeometry(0.05, 7, 5).scale(1.2, 0.6, 1).translate(0.4, 0.03, 0.66), SHELL],
+  ];
+}
+
 const PIECES: Readonly<Record<CraftId, () => Piece[]>> = {
   net: netPieces,
+  bone: bonePieces,
 };
 
 const geometries = new Map<CraftId, THREE.BufferGeometry>();

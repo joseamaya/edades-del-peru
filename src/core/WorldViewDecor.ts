@@ -1257,6 +1257,7 @@ export class WorldViewDecor {
               asset: HUMAN_BASE_ASSET_ID,
               variant: index % 2 === 0 ? 'caral_worker_f' : 'caral_worker_m',
             }),
+            craft: 'bone',
             carry: false,
             speed: 0.5,
             dwell: [10, 20],
