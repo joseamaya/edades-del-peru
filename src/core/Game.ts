@@ -10,7 +10,9 @@ import { createRenderer, createPostFX, keepSkinningCurrent } from '../rendering/
 import { PostFX } from '../rendering/PostFX';
 import { SHADOW_MAP_SIZE } from '../rendering/shadowFrame';
 import { naturalFootpath, setNaturalLook } from '../rendering/naturalLook';
-import { boxStroke, doorstep, pathStroke, yardStrokes } from '../rendering/TroddenGround';
+import { boxStroke, doorstep, esplanadeStrokes, pathStroke, yardStrokes } from '../rendering/TroddenGround';
+import { ESPLANADES, planLooseStones } from '../model/defs/esplanades';
+import type { GroundCoverPlacement } from '../model/defs/groundCover';
 import { Sky } from '../rendering/Sky';
 import type { ArchitectureCity, CaralCity } from '../rendering/architectureKit';
 import { isKnownPhase, phaseWithin, standsAt, SINGLE_PHASE } from '../model/defs/sitePhases';
@@ -1066,16 +1068,36 @@ export class Game {
       this.settings.mapSeed,
       { isExcluded: (x, z) => this.isGroundCoverExcluded(x, z) },
       this.fowUniforms,
+      this.layEsplanade(),
     );
     this.scene.add(this.groundCover.group);
     this.groundCover.setEnabled(!this.softwareFallback);
     this.groundCover.setLowDetail(this.softwareFallback || this.settings.quality === 'low');
   }
 
+  /** Natural light: the stony and pale stretches round the monuments; returns the loose stones on them. */
+  private layEsplanade(): GroundCoverPlacement[] {
+    const { trodden } = this.terrain;
+    const plan = this.siteDef && ESPLANADES[this.siteDef.id];
+    if (!trodden || !plan) return [];
+    trodden.set('esplanade', esplanadeStrokes(plan));
+    // The monuments' own ground is reserved to building, not to pebbles.
+    return planLooseStones(
+      plan.stony,
+      this.settings.mapSeed,
+      (x, z) => this.isGroundTaken(x, z) || trodden.at(x, z).trodden > 0.6,
+    );
+  }
+
   /** Keep cover off buildings, resources, fields, roads, water and authored keep-outs. */
   private isGroundCoverExcluded(x: number, z: number): boolean {
+    return this.isReserved(x, z, false) || this.isGroundTaken(x, z);
+  }
+
+  /** Water, plantings, roads, buildings and resources: ground something already covers. */
+  private isGroundTaken(x: number, z: number): boolean {
     if (this.terrain.isWater(x, z) || this.terrain.getCanal(x, z) > 0.1) return true;
-    if (this.isReserved(x, z, false) || this.inPlantedTerrace(x, z)) return true;
+    if (this.inPlantedTerrace(x, z)) return true;
     for (const approach of this.caralValleyPlan?.approaches ?? []) {
       if (distanceToPath(x, z, approach.points) <= approach.width / 2 + 0.6) return true;
     }

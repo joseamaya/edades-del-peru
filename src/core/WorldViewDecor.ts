@@ -14,7 +14,8 @@ import { loadSceneryModel } from '../rendering/sceneryModels';
 import { loadSiteModel } from '../rendering/siteModels';
 import { mergeStaticByMaterial } from '../rendering/mergeStatic';
 import { ArchitectureCity, CaralCity, type StandingPiece } from '../rendering/architectureKit';
-import { pieceStrokes } from '../rendering/TroddenGround';
+import { boxStroke, pieceStrokes, trackStrokes } from '../rendering/TroddenGround';
+import { ESPLANADES } from '../model/defs/esplanades';
 import type { ArchitectureKitId, ArchPlacement } from '../model/defs/architectureKit';
 import { AylluSite } from '../rendering/AylluSite';
 import { KILLKE_KIT, TAMBOTOCO_KIT_LAYOUT, TAMBOTOCO_PHASE_PLAN } from '../model/defs/tambotocoCity';
@@ -1961,16 +1962,21 @@ export class WorldViewDecor {
   private wearCityGround(name: string, pieces: readonly StandingPiece[]): void {
     const { trodden } = this.game.terrain;
     if (!trodden) return;
-    trodden.set(
-      name,
-      pieces.flatMap(({ asset, box, matrix, yaw }) => {
-        const centre = box.getCenter(new THREE.Vector3()).applyMatrix4(matrix);
-        const scale = new THREE.Vector3().setFromMatrixScale(matrix);
-        const half = box.getSize(new THREE.Vector3()).multiply(scale).multiplyScalar(0.5);
-        return pieceStrokes(asset, centre, half, yaw);
-      }),
+    const standing = pieces.map(({ asset, box, matrix, yaw }) => {
+      const at = box.getCenter(new THREE.Vector3()).applyMatrix4(matrix);
+      const scale = new THREE.Vector3().setFromMatrixScale(matrix);
+      const half = box.getSize(new THREE.Vector3()).multiply(scale).multiplyScalar(0.5);
+      return { asset, at, half, yaw };
+    });
+    const plan = this.game.siteDef && ESPLANADES[this.game.siteDef.id];
+    trodden.set(name, [
+      ...standing.flatMap(({ asset, at, half, yaw }) => pieceStrokes(asset, at, half, yaw)),
+      ...(plan ? trackStrokes(plan, standing) : []),
+    ]);
+    const floors = standing.map(({ at, half, yaw }) => boxStroke('trodden', at, half, yaw, 1, 1));
+    this.game.groundCover?.excludeWhere(
+      (x, z) => trodden.at(x, z).trodden > 0.6 || floors.some((floor) => floor.distance(x, z) <= 0),
     );
-    this.game.groundCover?.excludeWhere((x, z) => trodden.at(x, z).trodden > 0.6);
   }
 
   /** Bed, water, berms, sluice and intake foam of one acequia, each with its own materials. */

@@ -178,6 +178,8 @@ export class GroundCover {
     seed: number,
     query: Pick<GroundCoverQuery, 'isExcluded'>,
     private readonly fow: FowUniforms,
+    /** Loose stones laid by the site's own plan, over the scatter. */
+    loose: readonly GroundCoverPlacement[] = [],
   ) {
     this.group.name = 'ground-cover';
     this.instanceBudget = GROUND_COVER_INSTANCE_BUDGET;
@@ -206,7 +208,7 @@ export class GroundCover {
       isBeach: (x, z) => terrain.isBeach(x, z),
       getSplatWeights: (x, z) => terrain.getSplatWeights(x, z),
       isExcluded: (x, z) => query.isExcluded(x, z),
-    });
+    }).concat(loose);
 
     const chunks = new Set<string>();
     const counts = Object.fromEntries(GROUND_COVER_SPECIES.map((id) => [id, 0])) as Record<GroundCoverSpecies, number>;

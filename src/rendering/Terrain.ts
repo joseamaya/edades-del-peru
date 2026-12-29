@@ -537,6 +537,8 @@ export class Terrain {
       troddenMap: { value: this.trodden?.texture ?? null },
       troddenColor: { value: new THREE.Color(earths?.trodden) },
       tilledColor: { value: new THREE.Color(earths?.tilled) },
+      stonyColor: { value: new THREE.Color(earths?.stony ?? earths?.trodden) },
+      paleColor: { value: new THREE.Color(earths?.pale ?? earths?.trodden) },
       flatNormals: { value: style?.flatNormals ? 1 : 0 },
       cavityStrength: { value: style?.shading?.cavity ?? 0 },
       rockSlope: { value: style?.shading?.rockSlope ?? 0 },
@@ -621,6 +623,8 @@ export class Terrain {
         uniform sampler2D troddenMap;
         uniform vec3 troddenColor;
         uniform vec3 tilledColor;
+        uniform vec3 stonyColor;
+        uniform vec3 paleColor;
         #endif
         uniform float flatNormals;
         uniform float cavityStrength;
@@ -869,7 +873,22 @@ ${FOW_DIM_GLSL}
           #ifdef NATURAL_GROUND
           // Trodden and tilled earth keep the grain of the ground below, in the valley's own earth colour: the
           // mission's tint is for its turf and would turn bare soil green.
-          vec2 worked = texture2D(troddenMap, splatUv).rg;
+          vec4 worked = texture2D(troddenMap, splatUv);
+          // Open ground: stones and pale drifts lie in patches a few metres wide, never as one even coat.
+          if (worked.b + worked.a > 0.01) {
+            float shade = dot(ground, vec3(0.333));
+            float broken = fbm(worldXZ * 0.11 + 13.0);
+            float stony = worked.b * smoothstep(0.3, 0.62, broken + (detail2 - 0.5) * 0.3);
+            float pale = worked.a * smoothstep(0.25, 0.85, 1.0 - broken + (detail2 - 0.5) * 0.5);
+            col = mix(col, paleColor * clamp(0.5 + 1.9 * shade, 0.6, 1.3), pale * 0.6);
+            // Two turned scales: one alone repeats in rows on a wide stretch.
+            vec2 turned = mat2(0.8, 0.6, -0.6, 0.8) * worldXZ;
+            vec3 chips = mix(
+              texture(groundAlbedo, vec3(worldXZ * 0.21, 6.0)).rgb,
+              texture(groundAlbedo, vec3(turned * 0.127, 6.0)).rgb,
+              smoothstep(0.35, 0.65, detail));
+            col = mix(col, stonyColor * clamp(0.1 + 3.2 * dot(chips, vec3(0.333)), 0.4, 1.6), stony * 0.9);
+          }
           if (worked.r + worked.g > 0.01) {
             float grain = clamp(0.72 + 1.5 * dot(ground, vec3(0.333)), 0.72, 1.25);
             float patchy = (detail - 0.5) * 0.35;

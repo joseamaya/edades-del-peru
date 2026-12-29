@@ -1,0 +1,192 @@
+import { RNG } from '../../util/rng';
+import { distanceToPath } from '../../util/math';
+import type { GroundCoverPlacement } from './groundCover';
+import type { AuthoredSiteId } from './sites';
+
+/** A polyline on the map (m) and the breadth of ground it takes. */
+export interface GroundReach {
+  points: readonly (readonly [number, number])[];
+  width: number;
+  /** 0..1, how plainly it shows (default 0.8). */
+  strength?: number;
+}
+
+/**
+ * The open ground round a site's monuments, under natural light. Only drawing: nothing here blocks or is gathered.
+ * No published description of these outdoor grounds was found, so all of it is inferred from what people, wind and
+ * drought leave (docs/historia/campanas, each mission's licences).
+ */
+export interface Esplanade {
+  /** Where people walk between two pieces of the city; a track shows once both its ends stand. */
+  tracks: readonly GroundReach[];
+  /** Bare ground strewn with small stones. */
+  stony: readonly GroundReach[];
+  /** Blown sand on the coast, sun-dried grass in the sierra. */
+  pale: readonly GroundReach[];
+}
+
+export const ESPLANADES: Partial<Record<AuthoredSiteId, Esplanade>> = {
+  // The dry terrace: the axis between the two great circular plazas through the fair, and ways to the lesser buildings.
+  caral_site: {
+    tracks: [
+      {
+        points: [
+          [205, 80],
+          [204, 104],
+          [206, 130],
+          [205, 168],
+        ],
+        width: 8,
+        strength: 0.7,
+      },
+      {
+        points: [
+          [196, 176],
+          [182, 186],
+          [171, 189],
+        ],
+        width: 4,
+        strength: 0.7,
+      },
+      {
+        points: [
+          [170, 188],
+          [156, 184],
+        ],
+        width: 3.5,
+        strength: 0.7,
+      },
+      {
+        points: [
+          [214, 78],
+          [230, 76],
+          [243, 73],
+        ],
+        width: 3.5,
+        strength: 0.65,
+      },
+      {
+        points: [
+          [216, 186],
+          [236, 190],
+          [252, 191],
+        ],
+        width: 3.5,
+        strength: 0.65,
+      },
+      {
+        points: [
+          [197, 78],
+          [182, 100],
+          [168, 150],
+          [168, 174],
+        ],
+        width: 4,
+        strength: 0.55,
+      },
+    ],
+    stony: [
+      {
+        points: [
+          [236, 100],
+          [244, 140],
+        ],
+        width: 30,
+      },
+      {
+        points: [
+          [172, 108],
+          [182, 136],
+        ],
+        width: 24,
+      },
+      {
+        points: [
+          [228, 152],
+          [222, 170],
+        ],
+        width: 20,
+        strength: 0.7,
+      },
+      {
+        points: [
+          [170, 52],
+          [166, 84],
+        ],
+        width: 24,
+      },
+      {
+        points: [
+          [246, 30],
+          [252, 56],
+        ],
+        width: 22,
+      },
+    ],
+    pale: [
+      {
+        points: [
+          [190, 92],
+          [178, 84],
+        ],
+        width: 18,
+      },
+      {
+        points: [
+          [224, 116],
+          [222, 142],
+        ],
+        width: 18,
+      },
+      {
+        points: [
+          [186, 152],
+          [190, 166],
+        ],
+        width: 16,
+      },
+      {
+        points: [
+          [236, 58],
+          [232, 84],
+        ],
+        width: 16,
+      },
+    ],
+  },
+};
+
+const flat = ({ points }: GroundReach) => points.map(([x, z]) => ({ x, z }));
+
+/** Small stones per square metre at the heart of a stony stretch. */
+const STONES_PER_M2 = 0.14;
+
+/** The loose stones of the stony stretches: denser at their heart, none of them big enough to pass for a quarry. */
+export function planLooseStones(
+  stony: readonly GroundReach[],
+  seed: number,
+  blocked: (x: number, z: number) => boolean,
+): GroundCoverPlacement[] {
+  const rng = new RNG((seed * 2654435761 + 0x51f15e) >>> 0);
+  const out: GroundCoverPlacement[] = [];
+  for (const reach of stony) {
+    const path = flat(reach);
+    const half = reach.width * 0.6;
+    const xs = path.map((p) => p.x);
+    const zs = path.map((p) => p.z);
+    const [minX, maxX] = [Math.min(...xs) - half, Math.max(...xs) + half];
+    const [minZ, maxZ] = [Math.min(...zs) - half, Math.max(...zs) + half];
+    const tries = Math.round((maxX - minX) * (maxZ - minZ) * STONES_PER_M2 * (reach.strength ?? 0.8));
+    for (let i = 0; i < tries; i++) {
+      const x = rng.range(minX, maxX);
+      const z = rng.range(minZ, maxZ);
+      const big = rng.float() < 0.35;
+      const keep = rng.float();
+      const rotY = rng.range(0, Math.PI * 2);
+      const scale = big ? rng.range(0.7, 1.7) : rng.range(0.9, 2);
+      if (keep > 1 - distanceToPath(x, z, path) / half || blocked(x, z)) continue;
+      out.push({ species: big ? 'pebble' : 'gravel', x, z, rotY, scale });
+    }
+  }
+  return out;
+}
