@@ -13,13 +13,13 @@ test(
     await page.goto(CINEMA_URL);
     const cinema = page.locator('.ed-cine');
     await expect(cinema).toBeVisible({ timeout: 30_000 });
-    await expect(cinema.locator('.ed-cine-title')).toHaveText('La quebrada');
+    await expect(cinema.locator('.ed-cine-title')).toHaveText('Un hilo de agua');
     await page.waitForTimeout(1600);
     await page.screenshot({ path: 'review/cinema-still.png' });
 
     // One advance per key: a focused button must not also fire its own click.
     await page.keyboard.press('Enter');
-    await expect(cinema.locator('.ed-cine-title')).toHaveText('Tres columnas');
+    await expect(cinema.locator('.ed-cine-title')).toHaveText('Tres columnas y una niebla');
     const map = page.locator('.cine-map-svg');
     await expect(map).toHaveCount(1);
     // The map draws the mission's three columns (named for their commanders) and the dashed Pachica
@@ -28,7 +28,7 @@ test(
     await expect(map.getByText('Ramírez')).toBeVisible();
     await expect(map.getByText('Santa Cruz')).toBeVisible();
     await expect(map.getByText('Arteaga')).toBeVisible();
-    await expect(map.getByText('Refuerzos')).toBeVisible();
+    await expect(map.getByText('Dávila y Herrera')).toBeVisible();
     await page.waitForTimeout(9200);
     await page.screenshot({ path: 'review/cinema-map.png' });
 

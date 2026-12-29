@@ -118,9 +118,9 @@ describe('period tactics: play', { timeout: 60_000 }, () => {
   });
 
   it('sends a wing round the flank while the front pins the objective', () => {
-    const g = boot('m_tarapaca');
+    const g = boot('m_brena');
     clearPlayer(g);
-    const wave = fire(g, 't_pueblo');
+    const wave = fire(g, 't_galgas_listas');
     const save = g.mission!.battleGroups.toSave();
     expect(save).toHaveLength(1);
     const wing = save[0].members.filter((m) => m.wing);
@@ -139,7 +139,8 @@ describe('period tactics: play', { timeout: 60_000 }, () => {
     expect(until(g, front[0].id, ['fire', null], 120)).not.toBe('march');
     // While the front fires from its halt line, the wing stands well out to the side of the objective.
     expect(until(g, front[0].id, [null], 60)).toBeNull();
-    expect(Math.abs(mean(wing, side))).toBeGreaterThan(Math.abs(mean(front, side)) + 10);
+    // The pass of the Breña lets it open less than flat ground would.
+    expect(Math.abs(mean(wing, side))).toBeGreaterThan(Math.abs(mean(front, side)) + 5);
   });
 
   it('trots the squadron to its launch line, then gallops in and hands it over', () => {
@@ -240,8 +241,8 @@ describe('period tactics: play', { timeout: 60_000 }, () => {
   });
 
   it('keeps the wing and the riders through save and load', () => {
-    const g = boot('m_tarapaca');
-    fire(g, 't_pueblo');
+    const g = boot('m_brena');
+    fire(g, 't_galgas_listas');
     const save = g.mission!.toSave();
     const members = save.battleGroups![0].members;
     expect(members.some((m) => m.wing)).toBe(true);

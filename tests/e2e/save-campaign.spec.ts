@@ -1337,7 +1337,7 @@ test('saves and loads the Real Felipe siege', async ({ page }) => {
   expect(after).toEqual(before);
 });
 
-test('saves and loads Tarapacá while the rancho goes up', async ({ page }) => {
+test('saves and loads Tarapacá by night, with the wounded still out', async ({ page }) => {
   await page.goto('/?mission=m_tarapaca&seed=777&fog=0&low=1&intro=0');
   await startMission(page);
   const before = await page.evaluate(() => {
@@ -1345,24 +1345,24 @@ test('saves and loads Tarapacá while the rancho goes up', async ({ page }) => {
     g.loop.stop();
     if (g.getPaused()) g.togglePause();
     const m = g.mission;
-    // Open the rancho's work turn through its prerequisites; the triggers fire on the next updates.
-    for (const id of ['a1_pueblo', 'a2_alturas', 'a3_viveres']) m.objState.set(id, 'completed');
-    g.setSitePhase('rancho_obras');
+    // The night opens with the afternoon's last goal; the trigger fires on the next updates.
+    m.objState.set('a4_fondo', 'completed');
     for (let i = 0; i < 180; i++) {
       if (g.hud.isMissionCardOpen()) document.querySelector<HTMLElement>('.ed-mission-card')?.click();
       g.update(1 / 60, i / 60);
     }
     g.saveMatch();
     return {
-      food: g.players[0].resources.food,
-      phase: g.sitePhase,
-      rancho: m.getObjectiveState('a3_rancho'),
-      hold: m.getObjectiveProgress('a3_rancho'),
-      farms: [...g.buildings.values()].filter((b: any) => b.isFarm).map((b: any) => Math.round(b.foodAmount)),
+      silver: Math.round(g.players[0].resources.silver),
+      night: g.isNight,
+      medianoche: m.getObjectiveState('a5_medianoche'),
+      wounded: [...g.units.values()].filter((u: any) => u.tag?.startsWith('heridos_') && u.bystander).length,
+      prisoners: [...g.units.values()].filter((u: any) => u.tag === 'entregados' && u.bystander).length,
     };
   });
-  expect(before.rancho).toBe('activo');
-  expect(before.phase).toBe('rancho_obras');
+  expect(before.medianoche).toBe('activo');
+  expect(before.wounded).toBe(16);
+  expect(before.prisoners).toBe(6);
 
   await page.goto('/?load=1');
   await page.waitForFunction(
@@ -1378,11 +1378,11 @@ test('saves and loads Tarapacá while the rancho goes up', async ({ page }) => {
     g.loop.stop();
     const m = g.mission;
     return {
-      food: g.players[0].resources.food,
-      phase: g.sitePhase,
-      rancho: m.getObjectiveState('a3_rancho'),
-      hold: m.getObjectiveProgress('a3_rancho'),
-      farms: [...g.buildings.values()].filter((b: any) => b.isFarm).map((b: any) => Math.round(b.foodAmount)),
+      silver: Math.round(g.players[0].resources.silver),
+      night: g.isNight,
+      medianoche: m.getObjectiveState('a5_medianoche'),
+      wounded: [...g.units.values()].filter((u: any) => u.tag?.startsWith('heridos_') && u.bystander).length,
+      prisoners: [...g.units.values()].filter((u: any) => u.tag === 'entregados' && u.bystander).length,
     };
   });
   expect(after).toEqual(before);

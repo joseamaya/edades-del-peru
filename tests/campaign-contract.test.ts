@@ -68,7 +68,7 @@ function producerKinds(kind: UnitKind): BuildingKind[] {
  * is a position the mission deliberately defends and that an authored column attacks (Tarapacá's village).
  */
 const DEFENDED_START_HOLDS = new Set([
-  'm_tarapaca:a1_pueblo',
+  'm_tarapaca:a2_pueblo',
   // Cáceres' post is on the line itself: the battle and the rearguard are fought where the match opens.
   'm_miraflores:a3_linea',
   'm_miraflores:a4_aguantar',

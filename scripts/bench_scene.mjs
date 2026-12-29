@@ -232,7 +232,8 @@ const BUDGETS = {
   // (main already drew 33).
   m_real_felipe: { sceneTriangles: 885_000, sceneDrawCalls: 830, kitTriangles: 60_000, kitDrawCalls: 36 },
   // Tarapacá 1879 in the inland quebrada: measured 569,480-569,816 / 502-505 with 2,160 / 2 kit.
-  m_tarapaca: { sceneTriangles: 620_000, sceneDrawCalls: 550, kitTriangles: 10_000, kitDrawCalls: 4 },
+  // 2026-12-29 (`--gpu`), five acts on its own 320 m valley, with trees along the water: 393,334 / 322, kit 9,064 / 18.
+  m_tarapaca: { sceneTriangles: 470_000, sceneDrawCalls: 380, kitTriangles: 14_000, kitDrawCalls: 20 },
   // Vilcabamba 1572 in the cloud-forest valley (amazon region, no GLB tree kit). The wet Urubamba and
   // the visual-only canopy bands cost structure but no new asset: measured 680,044 / 499 with 644 trees
   // (244 gatherable + 400 decorative). The Inca household dressing (#679) adds four LOD draws: kit
@@ -258,7 +259,8 @@ const BUDGETS = {
   // Tarapacá: 648,623 / 357, kit 720 / 2.
   // 2026-12-07 (`--gpu`, period battles rollout): the doubled garrison stands in this view; measured 413,568 / 456.
   // ~5 draws per added rig (no instancing); re-recorded ~7 % over.
-  m_tarapaca_late: { sceneTriangles: 685_000, sceneDrawCalls: 490, kitTriangles: 10_000, kitDrawCalls: 4 },
+  // 2026-12-29 (`--gpu`), five acts: 525,615 / 503, kit 8,960 / 18.
+  m_tarapaca_late: { sceneTriangles: 600_000, sceneDrawCalls: 545, kitTriangles: 14_000, kitDrawCalls: 20 },
   // Vilcabamba: 777,082 / 364; the base dressing is off-frame at the refuge, so the kit reads 0 / 0. Four acts
   // (2026-12-06), the `fardos` phase with the galgas, the cargo and the court's porters: 532,341 / 399 (main
   // 512,919 / 360); the call cap moved from 400 to 440. The x-ray silhouettes of units behind tree crowns
@@ -349,7 +351,8 @@ const BUDGETS = {
   // 2026-12-28 (`--gpu`), five acts: 857,180 / 776, kit 24,480 / 33.
   m_real_felipe_battle: { sceneTriangles: 915_000, sceneDrawCalls: 830, kitTriangles: 29_000, kitDrawCalls: 36 },
   // m_tarapaca: 339,944 / 286, 55 rigs.
-  m_tarapaca_battle: { sceneTriangles: 365_000, sceneDrawCalls: 310, kitTriangles: 2_500, kitDrawCalls: 4 },
+  // 2026-12-29 (`--gpu`), the two fronts of Act II: 323,142 / 227, kit 6,864 / 14.
+  m_tarapaca_battle: { sceneTriangles: 365_000, sceneDrawCalls: 310, kitTriangles: 12_000, kitDrawCalls: 16 },
   // m9_guerra_pacifico: 537,440 / 510, 57 rigs.
   m9_guerra_pacifico_battle: { sceneTriangles: 580_000, sceneDrawCalls: 555, kitTriangles: 43_000, kitDrawCalls: 15 },
   // m_miraflores: 732,571 / 634, 70 rigs.
@@ -427,7 +430,7 @@ const BATTLE_STAGES = {
   m_lima_1821: { triggers: ['t_acto4'], seconds: 15 },
   m8_independencia: { triggers: ['t_wave_1'], seconds: 15 },
   m_real_felipe: { triggers: ['t_salidas_oleadas'], seconds: 15 },
-  m_tarapaca: { triggers: ['t_pueblo'], seconds: 15 },
+  m_tarapaca: { triggers: ['t_acto2', 't_ramirez_sigue', 't_arteaga_sigue'], seconds: 15 },
   m9_guerra_pacifico: { triggers: ['t_acto4'], seconds: 15 },
   m_miraflores: { triggers: ['t_fuego', 't_contra1', 't_rechazo1'], seconds: 15 },
   m_brena: { triggers: ['t_galgas_listas'], seconds: 15 },
