@@ -144,7 +144,7 @@
       "armhole": [320, 20],
       "waist_rows": [418, 500],
       "hem_wave": 0.006,
-      "thigh_share": 0.6
+      "thigh_share": 0.8
     },
     {
       "type": "sash",
@@ -418,6 +418,6 @@
       }
     }
   },
-  "hide_body_rows": [350, 740],
+  "hide_body_rows": [350, 774],
   "hide_arm_rows": [190, 282]
 }
