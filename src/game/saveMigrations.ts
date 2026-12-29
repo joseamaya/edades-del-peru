@@ -428,6 +428,12 @@ const STEPS: Record<number, Step> = {
     if (settings?.missionId === 'm_brena') return null;
     return { ...save, version: 64 };
   },
+  // v64 → v65 rewrites La Defensa de Arica in five acts on its own 320 m plaza: an old save's goals no longer exist.
+  64: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm9_guerra_pacifico') return null;
+    return { ...save, version: 65 };
+  },
 };
 
 export type MigrationResult =

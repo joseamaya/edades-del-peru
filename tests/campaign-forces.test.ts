@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { setAutoStart } from '../src/core/Game';
 import { BuildingKind, UnitKind } from '../src/core/types';
 import { MISSIONS } from '../src/campaign/defs/campaign';
+import { ARICA_PLACES } from '../src/model/defs/aricaPlaza';
 import { headlessMission } from './headless';
 
 /**
@@ -324,63 +325,35 @@ describe('campaign force contract', () => {
 
   it('keeps a documented scripted defence without an enemy economy', () => {
     const m9 = MISSIONS.find((m) => m.id === 'm9_guerra_pacifico')!;
-    // Its dossier says the enemy runs no economy; the pressure is the authored bombardment and assault.
-    expect(m9.enemy.economy).toBe(false);
-    expect(m9.enemy.attacks).toBe(false);
-    // The Chilean camp is a staging area, not a town, and the garrison holds instead of chasing.
-    expect(m9.start?.enemyBase).toBe(false);
-    const units = m9.start?.units ?? [];
-    expect(units.filter((u) => u.kind !== UnitKind.WORKER).every((u) => u.stance === 'defensivo')).toBe(true);
-    const waves = m9.triggers.filter((t) => t.effects.some((e) => e.type === 'wave'));
-    const sizes = waves.flatMap((t) =>
-      t.effects.filter((e) => e.type === 'wave').map((e) => e.units.reduce((sum, u) => sum + u.count, 0)),
-    );
-    // The reserve (first in the trigger list), the bombardment's column and the two columns of the assault.
-    expect(sizes).toEqual([12, 12, 12, 8]);
+    expect([m9.enemy.economy, m9.enemy.attacks, m9.start?.enemyBase]).toEqual([false, false, false]);
+    // The seventh division holds its forts instead of chasing.
+    const seventh = (m9.start?.units ?? []).filter((u) => u.tag !== 'bolognesi');
+    expect(seventh.every((u) => u.stance === 'defensivo')).toBe(true);
+    expect(seventh.reduce((sum, u) => sum + (u.count ?? 1), 0)).toBe(25);
+    // Each regiment comes in once, by either way of the night: sixteen on the Ciudadela and fifteen on the Este.
+    for (const id of ['t_acto3_a2_norte', 't_acto3_a2_medio']) {
+      const columns = m9.triggers
+        .find((t) => t.id === id)!
+        .effects.flatMap((e) => (e.type === 'wave' && e.owner !== 0 ? [e.units.reduce((n, u) => n + u.count, 0)] : []));
+      expect(columns).toEqual([16, 15]);
+    }
   });
 
-  it('pins Arica’s lines to the ground and sends its waves at them', () => {
+  it('sends Arica’s columns from the land side, at a fort or at the Morro', () => {
     const m9 = MISSIONS.find((m) => m.id === 'm9_guerra_pacifico')!;
-    const game = headlessMission(m9.id);
-    try {
-      const holds = m9.objectives.filter((o) => o.kind === 'hold' && o.pos);
-      expect(holds.map((o) => o.id)).toEqual(['a1_minas', 'a1_fuertes', 'a2_bombardeo', 'a3_parapeto', 'a4_asalto']);
-      // The two lines the garrison holds; the work turns stand behind their parapets.
-      const lines = holds.filter((o) => o.id === 'a2_bombardeo' || o.id === 'a4_asalto');
-      const before = lines.map((o) => game.resolveMissionPoint(o.pos!));
-      // The Lautaro's column goes for the beach forts, here the protected port fort.
-      const fort = [...game.buildings.values()].find((b) => b.owner === 0 && b.kind === BuildingKind.FORTRESS)!;
-      const defended = [...before, { x: fort.pos.x, z: fort.pos.z }];
-      // The bombardment can raze the town; a line anchored on the centre would move with the rubble.
-      for (const b of [...game.buildings.values()]) if (b.owner === 0) game.buildings.delete(b.id);
-      lines.forEach((o, i) => expect(game.resolveMissionPoint(o.pos!)).toEqual(before[i]));
-
-      const waves = m9.triggers.flatMap((t) => t.effects).filter((e) => e.type === 'wave');
-      // The bombardment's column, the two of the assault and the reserve that follows them up the Morro.
-      expect(waves.length).toBe(4);
-      for (const wave of waves) {
-        // Each column attacks a defended line, not the town behind it.
-        const target = game.resolveMissionPoint((wave.target ?? wave.pos)!);
-        const nearest = Math.min(...defended.map((p) => Math.hypot(p.x - target.x, p.z - target.z)));
-        expect(nearest, 'a wave aims at the town instead of a defended line or the port fort').toBeLessThan(6);
-        // It enters on the landward side, clear of the ground it attacks (the contract only guarantees the
-        // radius; a column could still appear inside the town and march out). The main assault came from
-        // the east (Azapa), a smaller column down the coast from the north; none from the sea or the Morro.
-        const entry = game.resolveMissionPoint((wave.spawn ?? wave.pos)!);
-        const toLine = Math.min(...before.map((p) => Math.hypot(p.x - entry.x, p.z - entry.z)));
-        expect(toLine, 'a wave spawns inside the defended ground').toBeGreaterThan(20);
-        const port = game.playerCenter(0);
-        expect(
-          entry.x > port.x + 20 || entry.z < port.z - 20,
-          'a wave enters from the sea or the Morro side instead of the east or the north',
-        ).toBe(true);
-        // A 56 m gun against 13 m weapons removes the garrison before it can fight; the bombardment is told.
-        expect(wave.units.map((u) => u.kind)).not.toContain(UnitKind.ARTILLERY);
-      }
-    } finally {
-      game.destroy();
-      setAutoStart(true);
+    const { ciudadela, este, cerroGordo, morro, sendero, subida, wateree } = ARICA_PLACES;
+    const aims = [ciudadela, este, cerroGordo, morro, sendero, subida, wateree];
+    let columns = 0;
+    for (const effect of m9.triggers.flatMap((t) => t.effects)) {
+      if (effect.type !== 'wave' || effect.owner === 0 || !effect.target) continue;
+      columns++;
+      const target = effect.target as { dx: number; dz: number };
+      const entry = effect.spawn as { dx: number; dz: number };
+      expect(Math.min(...aims.map((p) => Math.hypot(p.x - target.dx, p.z - target.dz)))).toBeLessThan(15);
+      // Never out of the sea, nor from behind the summit.
+      expect(entry.dx).toBeGreaterThan(125);
     }
+    expect(columns).toBeGreaterThan(8);
   });
 
   it('lets a scripted battle disable both seats and skip the opening resource ring', () => {

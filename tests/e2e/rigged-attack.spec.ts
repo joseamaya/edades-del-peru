@@ -79,10 +79,8 @@ test('rigged firearm soldiers play the firearm clip and line infantry the stock 
     const c = g.findLandNear(base.x + 18, base.z + 18, 24);
     const target = g.spawnScriptedBuilding('house', 1, c.x + 1.4, c.z);
     // A tagged field commander dresses a sabre and overrides the attack clip on purpose.
-    const find = (kind: string) =>
-      [...g.units.values()].find((u: any) => u.owner === 0 && !u.dead && u.kind === kind && !u.tag);
-    const rifleman = find('rifleman');
-    const soldier = find('soldier');
+    const rifleman = g.spawnScriptedUnit('rifleman', 0, c.x - 4, c.z);
+    const soldier = g.spawnScriptedUnit('soldier', 0, c.x - 4, c.z + 3);
     if (!rifleman || !soldier) throw new Error('missing rifleman/soldier');
 
     const attack = (unit: any) => {

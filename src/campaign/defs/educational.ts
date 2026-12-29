@@ -743,36 +743,49 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
   },
   m9_guerra_pacifico: {
     briefing:
-      'Arica, 5 al 7 de junio de 1880. Tras Angamos, la Guerra del Pacífico continúa en tierra. La guarnición ' +
-      'peruana, al mando de Francisco Bolognesi, defiende el puerto y el Morro del asalto chileno; la plaza cae el día 7.',
+      'Arica, 5 al 7 de junio de 1880. Rota la alianza en Tacna, la plaza queda sin socorro por tierra ni por mar. ' +
+      'Francisco Bolognesi rechaza la rendición, aguanta el bombardeo y cae el día 7 en la cumbre del Morro.',
     context:
-      'En la Guerra del Pacífico (1879–1883), nacida de la disputa por el salitre de Antofagasta y de la ' +
-      'alianza defensiva peruano-boliviana de 1873, el Perú y Bolivia se enfrentaron a Chile. Al mando del monitor Huáscar, el contralmirante Miguel Grau contuvo con audaces correrías a una escuadra ' +
-      'superior hasta caer en Angamos (8 de octubre de 1879). La derrota aliada en Tacna (26 de mayo de 1880) dejó ' +
-      'Arica aislada. En Arica, el parlamentario Juan de la Cruz Salvo exigió la rendición el 5 de junio de 1880; ' +
-      'Bolognesi y sus jefes la rechazaron. El ingeniero Teodoro Elmore había minado los accesos antes de caer ' +
-      'prisionero el 2 de junio. Tras los bombardeos del 5 y el 6 de junio, el asalto chileno del 7 —ordenado ' +
-      'por Baquedano, planeado y dirigido por Pedro Lagos— entró desde el este: tomó la Ciudadela y el fuerte Este y ' +
-      'terminó en la cumbre del Morro, al sur de la ciudad. Bolognesi murió en la defensa y su tripulación hundió ' +
-      'el monitor Manco Cápac para que no lo capturaran.',
+      'En la Guerra del Pacífico (1879–1883), nacida de la disputa por el salitre de Antofagasta y de la alianza ' +
+      'defensiva peruano-boliviana de 1873, el Perú y Bolivia se enfrentaron a Chile. La derrota de Miguel Grau en ' +
+      'Angamos (8 de octubre de 1879) entregó el mar, y la del Alto de la Alianza (26 de mayo de 1880) dejó sola a Arica. ' +
+      'El 2 de junio cayó preso Teodoro Elmore, el ingeniero que había minado los accesos. El 5, el mayor Juan de la Cruz ' +
+      'Salvo pidió la plaza y Bolognesi consultó a sus jefes antes de responder. El 6 bombardearon el ejército y la ' +
+      'escuadra: un tiro del Morro entró en el Cochrane y le causó una treintena de bajas, y la Covadonga recibió dos. ' +
+      'Esa tarde el Lautaro asomó por la playa del norte y Bolognesi mandó allí a la Octava División. El asalto llegó de ' +
+      'noche por el lado contrario: hacia las cinco y media del 7, el 3.º y el 4.º de Línea, dirigidos por Pedro Lagos, ' +
+      'cayeron sobre la Ciudadela y el fuerte Este. Voló el polvorín de la Ciudadela, sin que las fuentes acuerden quién ' +
+      'le prendió fuego. La Octava cruzó la ciudad a la carrera; solo una parte llegó arriba. La mina grande del Morro no ' +
+      'estalló, los artilleros inutilizaron sus cañones y la tripulación del Manco Cápac echó a pique el monitor.\n' +
+      'En el juego hay decenas de soldados por miles, el Morro mide 18 metros en vez de unos 130 y los tres días caben en ' +
+      'una partida. El reparto de la Séptima División, la puntería de los cañones, la opción de traer media división la ' +
+      'noche antes, el sitio de las minas y los cartuchos contados del final son decisiones del juego. También los ' +
+      'diálogos, menos la respuesta de Bolognesi.',
     didYouKnow:
-      'La frase «hasta quemar el último cartucho» la recoge Vicuña Mackenna (1881); el ingeniero Teodoro Elmore ' +
-      'minó los accesos a la plaza; el 7 de junio casi ninguna mina detuvo el asalto, y las del Morro no ' +
-      'estallaron cuando se intentó volarlas.',
+      'Nadie sabe con certeza cómo murió Bolognesi. El parte peruano lo da por muerto en la defensa; el chileno Nicanor ' +
+      'Molinare escribió que ya estaba herido y rendido cuando lo remataron. Tampoco hay prueba firme del salto a caballo ' +
+      'de Alfonso Ugarte, que es tradición. La respuesta del «último cartucho» la recoge Vicuña Mackenna en 1881.',
     epilogue:
-      'La plaza cayó el 7 de junio de 1880. Bolognesi murió en el asalto, junto a Juan Guillermo More y Alfonso ' +
-      'Ugarte, y la tripulación del Manco Cápac lo hundió para que no lo capturaran. Murió cerca de la mitad de ' +
-      'la guarnición. Tras las voladuras de los fuertes, parte de la tropa asaltante no dio cuartel: las fuentes ' +
-      'chilenas lo atribuyen a la ira por las minas y las peruanas lo recuerdan como el repase de los heridos. ' +
-      'La defensa quedó como símbolo de la resistencia peruana; la guerra continuó hasta 1883.',
+      'La plaza cayó el 7 de junio de 1880, antes de las ocho de la mañana. Murieron Bolognesi, More, Ugarte, Inclán, ' +
+      'Zavala y Arias, y con ellos cerca de la mitad de la guarnición. Tras la voladura de los fuertes se mató a hombres ' +
+      'heridos o rendidos: lo cuentan los peruanos y lo admiten relatos chilenos, que lo atribuyen a la ira por las minas. ' +
+      'Roque Sáenz Peña, argentino y voluntario, quedó herido y prisionero. La guerra siguió hasta 1883.',
     sources: [
+      {
+        text: 'De la Torre, M. C. (1880). Parte oficial de la batalla de Arica (extractos en Correo).',
+        url: 'https://diariocorreo.pe/miscelanea/batalla-de-arica-el-parte-militar-de-manuel-c-de-la-torre-tras-la-gesta-heroica-peruana-593128/',
+      },
+      {
+        text: 'El Peruano: los telegramas de Bolognesi desde Arica',
+        url: 'https://elperuano.pe/noticia/96989-conozca-el-contenido-de-los-telegramas-que-envio-francisco-bolognesi-desde-arica',
+      },
+      {
+        text: 'Molinare, N. (1911). Asalto y toma de Arica (versión chilena).',
+        url: 'https://www.laguerradelpacifico.cl/Biblioteca/Asalto%20y%20Toma%20de%20Arica%20de%20Nicanor%20Molinare.pdf',
+      },
       { text: 'Sater, W. (2007). Andean Tragedy: Fighting the War of the Pacific, 1879–1884.' },
       { text: 'Vicuña Mackenna, B. (1881). Historia de la campaña de Tacna y Arica.' },
-      {
-        text: 'Wikipedia: Batalla de Arica',
-        url: 'https://es.wikipedia.org/wiki/Batalla_de_Arica',
-      },
-      { text: 'Marina de Guerra del Perú: Combate de Angamos', url: 'https://marina.mil.pe/info/combate-de-angamos/' },
+      { text: 'Wikipedia: Batalla de Arica', url: 'https://es.wikipedia.org/wiki/Batalla_de_Arica' },
     ],
   },
 };

@@ -1,8 +1,10 @@
-import { ARICA_HEIGHTMAP_WORLD_SIZE } from './aricaHeightmap';
 import { siteComposition } from './siteComposition';
 
-/** The Arica site was authored for the former 192 m map; the model mission samples it on 256 m. */
-const composition = siteComposition(ARICA_HEIGHTMAP_WORLD_SIZE);
+/**
+ * The frame of the former Arica terrace, authored on 192 m and sampled on 256 m. The Callao of `m_real_felipe` still
+ * stands on it; La Defensa de Arica has its own map (`aricaPlaza.ts`).
+ */
+const composition = siteComposition(256);
 
 export const ARICA_MAP_SIZE = composition.mapSize;
 export const ARICA_SOURCE_SIZE = composition.sourceSize;

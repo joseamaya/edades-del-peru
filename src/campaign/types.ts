@@ -507,7 +507,7 @@ export interface ObjectiveDef {
   time?: number;
   /** For a `hold`: leaving the ground stops its clock instead of starting it over (a day of battle). */
   keepsTime?: boolean;
-  /** For a `signal`: what its button says, and one line on what giving it means. */
+  /** For a `signal`: what its button says, and one line on what giving it means. With `pos`, its ring is drawn. */
   call?: { label: string; hint?: string };
   /**
    * For a `wait`: show its clock in the tracker (the eve of an attack). Other waits are only named. `always` keeps it
@@ -764,6 +764,8 @@ export type TriggerEffect =
       entityTag?: string;
       /** Men taken by surprise, not a blast: no flash and no smoke. */
       quiet?: boolean;
+      /** Something blows up at `pos`, whoever stands there: a magazine, a gun, a shell in a ship's side. */
+      blast?: boolean;
       /** A shot that falls short: it bursts on the ground at `pos` and hurts no one, whatever `damage` says. */
       miss?: boolean;
     }
@@ -1016,6 +1018,13 @@ export type MissionMarker = { from?: string; until?: string } & (
   | { kind: 'sap'; a: { x: number; z: number }; b: { x: number; z: number }; facing: { x: number; z: number } }
   /** Steam warships of 1881 at anchor, seen through the fog of war. */
   | { kind: 'warships'; at: readonly { x: number; z: number; yaw: number }[] }
+  /** A ship of the squadron that steams from `path` point to point in `seconds`, and lies there; `burns`: once
+   *  that goal completes, smoke pours from her. */
+  | { kind: 'steamer'; path: readonly { x: number; z: number }[]; seconds: number; burns?: string }
+  /** The low turret ship of Arica at her moorings; once `sinks` completes she goes down in front of everyone. */
+  | { kind: 'monitor'; at: { x: number; z: number }; yaw: number; sinks: string }
+  /** The hull of a wooden steamer the sea left on dry land. */
+  | { kind: 'hulk'; at: { x: number; z: number }; yaw: number }
   /** A railway, on trestles where the ground falls away. */
   | { kind: 'rails'; path: readonly { x: number; z: number }[] }
   /** A trickle of water over the ground, narrow enough to step over. */
@@ -1277,8 +1286,7 @@ export interface MissionDef {
   /** Player-facing building labels for this scenario (e.g. Caral's «Depósito comunal»). */
   buildingNames?: Partial<Record<BuildingKind, string>>;
   /**
-   * Mission-scoped building visuals. Arica’s forts are earth-and-sandbag fieldwork,
-   * not the generic stone fortress, so its FORTRESS resolves to `redoubt_1881`.
+   * Mission-scoped building visuals: Yahuar Pampa's walls are pircas, Moche's exchange its own market court.
    */
   buildingModels?: Partial<Record<BuildingKind, ModelSpec>>;
   /** What stands for the rival's buildings, and its name: a host in the field lives in tents (Yahuar Pampa). */

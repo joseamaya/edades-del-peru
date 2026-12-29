@@ -357,8 +357,8 @@ const BUDGETS = {
   // m_tarapaca: 339,944 / 286, 55 rigs.
   // 2026-12-29 (`--gpu`), the two fronts of Act II: 323,142 / 227, kit 6,864 / 14.
   m_tarapaca_battle: { sceneTriangles: 365_000, sceneDrawCalls: 310, kitTriangles: 12_000, kitDrawCalls: 16 },
-  // m9_guerra_pacifico: 537,440 / 510, 57 rigs.
-  m9_guerra_pacifico_battle: { sceneTriangles: 580_000, sceneDrawCalls: 555, kitTriangles: 43_000, kitDrawCalls: 15 },
+  // 2026-12-29 (`--gpu`), five acts, the assault on both forts: 263,448 / 138, kit 1,440 / 2.
+  m9_guerra_pacifico_battle: { sceneTriangles: 300_000, sceneDrawCalls: 170, kitTriangles: 4_000, kitDrawCalls: 4 },
   // m_miraflores: 732,571 / 634, 70 rigs.
   // 2026-12-29 (`--gpu`), five acts: 486,942 / 259, kit 10,740 / 10; the camera sees part of the line.
   m_miraflores_battle: { sceneTriangles: 785_000, sceneDrawCalls: 560, kitTriangles: 60_000, kitDrawCalls: 16 },
@@ -389,24 +389,10 @@ const BUDGETS = {
   m8_independencia_late: { sceneTriangles: 920_000, sceneDrawCalls: 1_325, kitTriangles: 3_000, kitDrawCalls: 8 },
   // Act V with the wall of Combapata standing (2026-12-28): 422,116 / 240 with 46,776 / 6 kit.
   m7_tupac_amaru_late: { sceneTriangles: 450_000, sceneDrawCalls: 260, kitTriangles: 50_000, kitDrawCalls: 8 },
-  // Arica opening on the 256 m terrace: the fort, the cuartel and the garrison. Measured ~535k / 600;
-  // first-pass cap with ~6 % headroom (the call count is over art-direction §7's 200 target, as Lima and the
-  // Junta). Only the republican seat has a base here (the Chilean side is a scripted force), so the camp adds
-  // at most three material draws; the frame measures 10,172 / 5 and the 6-call cap leaves one.
-  // 2026-12-07: the south coast now plants huarango instead of the generic broad crown: 36,380 / 13
-  // (software), scene 365,419 / 302.
-  // Four acts (2026-12-07), the eastern parapets going up: 426,144 / 375 with 35,616 / 13 kit (software);
-  // `--gpu` measures the same 11 kit objects at 42,500 / 13 (scene 467,424 / 379), so the kit cap rises to 46k.
-  m9_guerra_pacifico: { sceneTriangles: 570_000, sceneDrawCalls: 640, kitTriangles: 46_000, kitDrawCalls: 15 },
-  // The assault crowd at the battery: measured ~813k / 782; the fall is the heaviest view. The camp measures
-  // 8,640 / 2 late (one material culled in the fall view); the 4-call cap leaves two.
-  m9_guerra_pacifico_late: {
-    sceneTriangles: 860_000,
-    sceneDrawCalls: 1_160,
-    // 2026-12-07: with the huarango the fall view measures 19,292 / 6 (software).
-    kitTriangles: 24_000,
-    kitDrawCalls: 8,
-  },
+  // Arica on its own 320 m plaza, five acts (2026-12-29, `--gpu`): opening 274,950 / 157, kit 1,440 / 2 (nothing grows there).
+  m9_guerra_pacifico: { sceneTriangles: 310_000, sceneDrawCalls: 190, kitTriangles: 4_000, kitDrawCalls: 4 },
+  // The crowd staged in the town: 320,810 / 237.
+  m9_guerra_pacifico_late: { sceneTriangles: 360_000, sceneDrawCalls: 280, kitTriangles: 4_000, kitDrawCalls: 4 },
 };
 /**
  * `--stage=battle`: the battle at its peak, from the mission's own authored waves fired through
@@ -436,7 +422,7 @@ const BATTLE_STAGES = {
   m8_independencia: { triggers: ['t_wave_1'], seconds: 15 },
   m_real_felipe: { triggers: ['t_salidas_oleadas'], seconds: 15 },
   m_tarapaca: { triggers: ['t_acto2', 't_ramirez_sigue', 't_arteaga_sigue'], seconds: 15 },
-  m9_guerra_pacifico: { triggers: ['t_acto4'], seconds: 15 },
+  m9_guerra_pacifico: { triggers: ['t_acto3_a2_norte'], seconds: 15 },
   m_miraflores: { triggers: ['t_fuego', 't_contra1', 't_rechazo1'], seconds: 15 },
   m_brena: { triggers: ['t_acto3'], seconds: 15 },
 };
@@ -725,7 +711,7 @@ try {
             g.spawnScriptedUnit(kind, 1, site.x + 10 + (i % 5) * 5, site.z - 8 + Math.floor(i / 5) * 4);
           }
         } else if (mission === 'm9_guerra_pacifico') {
-          // The documented Act III assault at the battery: the garrison and the Chilean infantry.
+          // The garrison and the Chilean infantry in the town.
           for (let i = 0; i < 12; i++) {
             const kind = i % 3 === 0 ? 'republica_defensor' : 'rifleman';
             g.spawnScriptedUnit(kind, 0, site.x - 14 + (i % 4) * 5, site.z + 10 + Math.floor(i / 4) * 4);

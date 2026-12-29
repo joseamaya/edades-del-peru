@@ -92,12 +92,7 @@ import {
   MIRAFLORES_REPUBLIC_WORKS_LAYOUT,
 } from '../model/defs/mirafloresWorks';
 import { BRENA_CUSCO_WORKS_LAYOUT } from '../model/defs/brenaWorks';
-import {
-  ARICA_CREWS,
-  ARICA_CUSCO_WORKS_LAYOUT,
-  ARICA_INDEPENDENCE_WORKS_LAYOUT,
-  ARICA_REPUBLIC_WORKS_LAYOUT,
-} from '../model/defs/aricaWorks';
+import { ARICA_WORKS_LAYOUT } from '../model/defs/aricaWorks';
 import { MOCHE_CREWS, MOCHE_CITY_LAYOUT, MOCHE_PHASE_PLAN } from '../model/defs/mocheCity';
 import { CHIMU_CITY_LAYOUT, CHIMU_CREWS, CHIMU_PHASE_PLAN } from '../model/defs/chimuCity';
 import { HIGHLAND_PHASE_PLAN, WARI_CREWS, WARI_LAYOUTS, WARI_PHASE_PLAN } from '../model/defs/wariChancaCity';
@@ -612,7 +607,7 @@ export class WorldViewDecor {
       // The Real Felipe also draws Salom's siege batteries by phase: the works going up (Cusco kit), the gun
       // platforms (Republican kit) and the earthworks either side (Independence kit).
       const siege = def.id === 'real_felipe_site' && def.phases;
-      // Arica draws the garrison's parapets by phase the same way: the eastern forts and the Morro.
+      // Arica draws its forts and batteries, and what is left of them, by phase.
       const arica = def.id === 'arica_site' && def.phases;
       // Miraflores draws its line of redoubts and walls, and the front of redoubt 2 by phase.
       const miraflores = def.id === 'miraflores_site' && def.phases;
@@ -621,7 +616,7 @@ export class WorldViewDecor {
           ...layout,
           ...skirtFor(def.id),
           ...(siege ? REAL_FELIPE_REPUBLIC_WORKS_LAYOUT : []),
-          ...(arica ? ARICA_REPUBLIC_WORKS_LAYOUT : []),
+          ...(arica ? ARICA_WORKS_LAYOUT : []),
           ...(miraflores ? MIRAFLORES_REPUBLIC_WORKS_LAYOUT : []),
         ];
         spawnKitCity('republic_city', 'republic', places, def.phases ?? REPUBLIC_PHASE_PLAN, (city) => {
@@ -656,44 +651,6 @@ export class WorldViewDecor {
             }),
             crew(REAL_FELIPE_CREWS.watch, {
               label: { title: 'Artilleros de Salom', detalle: 'Vigilan las baterías' },
-              workersFor: () => 0,
-              carry: false,
-              speed: 0.8,
-              dwell: [4, 9] as [number, number],
-              dwellClip: 'idle' as const,
-              visibleDistance: 120,
-            }),
-          ]);
-        }
-      }
-      if (arica && def.phases) {
-        spawnKitCity('cusco_city', 'cusco', ARICA_CUSCO_WORKS_LAYOUT, def.phases, (city) => {
-          this.game.cuscoCity = city;
-        });
-        spawnKitCity('independence_city', 'independence', ARICA_INDEPENDENCE_WORKS_LAYOUT, def.phases, (city) => {
-          this.game.independenceCity = city;
-        });
-        if (!this.game.headless) {
-          const heightAt = (x: number, z: number) => this.game.terrain.getHeight(x, z);
-          // The garrison's soldiers raise the parapets and keep watch behind them.
-          const soldier = (): CrewCast => ({ asset: HUMAN_BASE_ASSET_ID, variant: 'republica_soldier_m' });
-          const crew = (spec: (typeof ARICA_CREWS)[keyof typeof ARICA_CREWS], options = {}) =>
-            new SiteCrew(this.game.scene, heightAt, spec.route, spec.stations, {
-              countForPhase: (phase) => spec.phases[phase] ?? 0,
-              cast: soldier,
-              ...options,
-            });
-          this.spawnSiteCrews(current, [
-            crew(ARICA_CREWS.diggersEast, {
-              label: { title: 'Soldados de la guarnición', detalle: 'Levantan los parapetos de los fuertes' },
-              laneWidth: WORK_LANES,
-            }),
-            crew(ARICA_CREWS.diggersMorro, {
-              label: { title: 'Soldados de la guarnición', detalle: 'Levantan los parapetos del Morro' },
-              laneWidth: WORK_LANES,
-            }),
-            crew(ARICA_CREWS.watch, {
-              label: { title: 'Centinelas de la guarnición', detalle: 'Vigilan los fuertes' },
               workersFor: () => 0,
               carry: false,
               speed: 0.8,

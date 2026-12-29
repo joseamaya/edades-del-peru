@@ -215,7 +215,8 @@ keep no grade. An authored site may override its palette's grade (`SiteTerrainSt
 The grade cannot turn turf into desert: the authored ground of Chan Chan, Lima and Miraflores was painted
 mostly grass, and the shared dirt texture is a dark loam that reads green from the RTS camera. Those sites
 set `dryGround`, which moves most of the painted grass (and, where asked, part of the loam) to sand,
-except on the low banks near the water and in scattered irrigated plots. Arica dries its paint the same way.
+except on the low banks near the water and in scattered irrigated plots. Arica and Tarapacá
+take the `atacama` palette instead, which has no turf to dry.
 
 **Ambient props and fauna** add life on top of the trees, also data-driven and
 visual-only: `src/model/defs/props.ts` scatters cacti, totora, rock clusters and

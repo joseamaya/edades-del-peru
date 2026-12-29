@@ -21,6 +21,7 @@ import {
 } from './types';
 import type { HeritageBuildingId } from '../model/defs/heritage';
 import { BuildingKind, OrderKind, Resources, UnitKind } from '../core/types';
+import { bus } from '../core/EventBus';
 import { angleTo, distance2D } from '../util/math';
 import { t } from '../i18n';
 import { commanderFor } from '../model/defs/commanders';
@@ -173,7 +174,12 @@ export class Mission {
     if (o.workAt) return [];
     if (
       o.pos &&
-      (o.kind === 'reach' || o.kind === 'hold' || o.kind === 'build' || o.kind === 'gather' || o.kind === 'supply')
+      (o.kind === 'reach' ||
+        o.kind === 'hold' ||
+        o.kind === 'build' ||
+        o.kind === 'gather' ||
+        o.kind === 'supply' ||
+        o.kind === 'signal')
     ) {
       const p = this.resolvePoint(o.pos);
       const progress =
@@ -661,11 +667,13 @@ export class Mission {
 
   /** A shot that bursts on the ground and reaches no one. */
   private fallShort(p: { x: number; z: number }): void {
-    const at = { x: p.x, y: this.game.terrain.getHeight(p.x, p.z) + 0.3, z: p.z };
+    const wet = this.surfaceAt(p) > this.game.terrain.getHeight(p.x, p.z);
+    const at = { x: p.x, y: this.surfaceAt(p) + 0.3, z: p.z };
+    // Over the sea it throws up a column of water.
     this.game.particles?.emit({
       ...at,
-      count: 14,
-      color: 0x7d6a50,
+      count: wet ? 26 : 14,
+      color: wet ? 0xd9e4e6 : 0x7d6a50,
       kind: 'dust',
       speed: 3.2,
       life: 1.1,
@@ -673,6 +681,30 @@ export class Mission {
       spread: 1.4,
     });
     this.game.particles?.emit({ ...at, count: 5, color: 0x6a6258, kind: 'smoke', speed: 1.2, life: 1.8, size: 1.5 });
+  }
+
+  /** A shell in a ship's side, a magazine: fire and a column of smoke whether anyone stands there or not. */
+  private blowUp(p: { x: number; z: number }): void {
+    const at = { x: p.x, y: this.surfaceAt(p) + 1.4, z: p.z };
+    const particles = this.game.particles;
+    particles?.emit({
+      ...at,
+      count: 26,
+      color: 0xffaa55,
+      kind: 'explosion',
+      speed: 6,
+      life: 0.6,
+      size: 3.2,
+      spread: 3,
+    });
+    particles?.emit({ ...at, count: 16, color: 0x7d6a50, kind: 'dust', speed: 5, life: 1.6, size: 2.4, spread: 3 });
+    particles?.emit({ ...at, count: 14, color: 0x55504a, kind: 'smoke', speed: 2, life: 4.5, size: 3.4, grow: 2.2 });
+    if (!this.game.headless) bus.emit('fx:explosion', p);
+  }
+
+  /** The ground there, or the water over it. */
+  private surfaceAt(p: { x: number; z: number }): number {
+    return Math.max(this.game.terrain.getHeight(p.x, p.z), this.game.terrain.waterLevel ?? -Infinity);
   }
 
   private burnTimer = 0;
@@ -1582,6 +1614,7 @@ export class Mission {
           this.fallShort(p);
           break;
         }
+        if (fx.blast) this.blowUp(p);
         const owner = fx.owner ?? 1;
         for (const unit of this.game.units.values()) {
           if (unit.owner !== owner || unit.dead) continue;

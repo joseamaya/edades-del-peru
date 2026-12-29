@@ -53,9 +53,10 @@ describe('ground and foliage variety', () => {
     expect(dried[0]).toBeLessThan(painted[0]! * 0.55);
     expect(dried[0]).toBeGreaterThan(0.05);
     expect(dried[2]).toBeGreaterThan(painted[2]! + 0.2);
-    // The other desert-coast sites dry their turf too; the authored Caral keeps its own paint.
-    for (const id of ['miraflores_site', 'arica_site'] as const) {
-      expect(AUTHORED_SITES[id].terrain.dryGround, id).toBeDefined();
+    expect(AUTHORED_SITES.miraflores_site.terrain.dryGround).toBeDefined();
+    // Arica and Tarapacá take the Atacama's own palette, which has no turf to dry.
+    for (const id of ['arica_site', 'tarapaca_site'] as const) {
+      expect(AUTHORED_SITES[id].terrain.palette, id).toBe('atacama');
     }
     // Caral, Moche and Chan Chan paint their own desert, plots and banks: no blanket drying.
     for (const id of ['caral_site', 'moche_site', 'chimu_site'] as const) {

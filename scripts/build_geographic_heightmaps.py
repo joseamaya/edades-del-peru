@@ -676,6 +676,84 @@ def mantaro(x: float, z: float) -> float:
     return max(0.6, h * (1.0 - channel) + bed * channel)
 
 
+# La Defensa de Arica: the places of src/model/defs/aricaPlaza.ts. Pads are (x, z, height, flat radius).
+ARICA_PADS = (
+    (72.0, 220.0, 18.0, 17.0), (150.0, 222.0, 16.0, 11.0), (212.0, 232.0, 13.6, 13.0), (214.0, 180.0, 10.6, 12.0),
+    (84.0, 156.0, 4.6, 24.0), (58.0, 100.0, 3.9, 9.0), (56.0, 66.0, 3.9, 8.0), (54.0, 34.0, 3.9, 8.0), (82.0, 72.0, 4.3, 10.0),
+)
+ARICA_AZAPA = ((320.0, 112.0), (270.0, 104.0), (220.0, 112.0), (170.0, 120.0), (120.0, 116.0), (40.0, 122.0))
+# The path from the town to the top of the Morro, with its heights.
+ARICA_PATH = ((128.0, 184.0, 5.0), (108.0, 196.0, 11.0), (92.0, 208.0, 17.4), (84.0, 214.0, 18.0))
+
+
+def arica_coast(z: float) -> float:
+    """The beach of the bay, and the headland that juts out south of it."""
+    head = math.exp(-(((z - 216.0) / 26.0) ** 2))
+    return 45.0 + 2.2 * math.sin(z * 0.045) - 4.0 * head + 12.0 * smooth(244.0, 300.0, z)
+
+
+def arica_back(x: float) -> float:
+    """Height of the long back of the Morro along its spine: headland, hollow, Cerro Gordo, the eastern forts."""
+    knots = ((40.0, 18.0), (92.0, 17.6), (114.0, 11.0), (132.0, 13.5), (150.0, 16.0), (180.0, 12.6), (212.0, 13.6), (250.0, 9.6), (290.0, 14.0), (320.0, 15.0))
+    if x <= knots[0][0]:
+        return knots[0][1]
+    for (x0, h0), (x1, h1) in zip(knots, knots[1:]):
+        if x <= x1:
+            return h0 + (h1 - h0) * smooth(x0, x1, x)
+    return knots[-1][1]
+
+
+def arica(x: float, z: float) -> float:
+    """The bay, the plain, the dry valley of Azapa and the Morro, sheer to the sea and long to the east."""
+    foot = arica_coast(z)
+    plain = 4.3 + 0.16 * noise(x, z, 0.4) + 2.4 * smooth(150.0, 300.0, x)
+    # The heights over the north side of Azapa.
+    plain += 7.0 * smooth(232.0, 292.0, x) * smooth(120.0, 150.0, z)
+    plain += 6.0 * smooth(262.0, 316.0, x) * smooth(92.0, 60.0, z)
+    plain -= 1.1 * (1.0 - smooth(4.0, 12.0, path_distance(x, z, ARICA_AZAPA))) * smooth(56.0, 90.0, x)
+    # The back: steep on the side of the town, long and even on the south.
+    spine = 220.0 + 6.0 * math.sin((x - 60.0) * 0.022)
+    side = z - spine
+    steep = 1.0 - smooth(120.0, 200.0, x)
+    reach = 24.0 + 16.0 * (1.0 - steep) if side < 0 else 58.0
+    flat = 14.0 if side < 0 else 20.0
+    ridge = 1.0 - smooth(flat, flat + reach, abs(side))
+    back = arica_back(x) + 0.3 * noise(x, z, 1.9)
+    h = plain + max(0.0, back - plain) * ridge
+    # South of it the ground stays high, a bare pampa.
+    h = max(h, plain + 2.6 * smooth(236.0, 280.0, z))
+    # The knoll of the Ciudadela, below the back.
+    h = max(h, plain + (10.6 - plain) * (1.0 - smooth(13.0, 34.0, math.hypot(x - 214.0, z - 180.0))))
+    # The path the garrison used, cut in the slope.
+    for a, b in zip(ARICA_PATH, ARICA_PATH[1:]):
+        dx, dz = b[0] - a[0], b[1] - a[1]
+        t = max(0.0, min(1.0, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz)))
+        d = math.hypot(x - a[0] - dx * t, z - a[1] - dz * t)
+        m = 1.0 - smooth(3.0, 8.0, d)
+        h = h * (1.0 - m) + (a[2] + (b[2] - a[2]) * t) * m
+    for px, pz, y, r in ARICA_PADS:
+        m = 1.0 - smooth(r, r + 9.0, math.hypot(x - px, z - pz))
+        h = h * (1.0 - m) + y * m
+    beach = 0.4 + 3.0 * smooth(foot - 15.0, foot + 2.0, x)
+    cliff = smooth(180.0, 200.0, z) * (1.0 - smooth(250.0, 285.0, z))
+    rise = smooth(foot, foot + 12.0 - 6.0 * cliff, x)
+    return max(0.3, beach * (1.0 - rise) + h * rise)
+
+
+def paint_arica(h: Height, x: float, z: float) -> tuple[float, float, float, float]:
+    """Desert: sand on the plain, bare rock on the flanks of the Morro, trodden earth in town and round the works."""
+    slope = slope_at(h, x, z)
+    rock = smooth(0.26, 0.5, slope)
+    worn = max(1.0 - smooth(r * 0.8, r + 12.0, math.hypot(x - px, z - pz)) for px, pz, _, r in ARICA_PADS)
+    farms = (1.0 - smooth(9.0, 24.0, path_distance(x, z, ARICA_AZAPA))) * smooth(236.0, 262.0, x)
+    high = smooth(8.0, 13.0, h(x, z))
+    open_ground = 1.0 - rock
+    grass = open_ground * 0.55 * farms
+    dirt = open_ground * (0.65 * worn + 0.4 * high * (1.0 - worn) + 0.3 * farms + 0.1 * mottle(x, z))
+    sand = open_ground * max(0.1, 1.0 - 0.6 * worn - 0.4 * high - 0.7 * farms)
+    return normalize((grass, dirt, sand, rock + 0.15 * high))
+
+
 @dataclass(frozen=True)
 class Field:
     name: str
@@ -734,6 +812,7 @@ FIELDS = (
         inline_half_width=5.0,
         fords=tuple((z, half) for _, z, half in JUNTA_BARS),
     ),
+    Field('arica', 321, arica, paint_arica, 'heightmapCodec', (), world=320.0),
     Field('miraflores', 161, miraflores, paint_miraflores, 'heightmapCodec', (), world=320.0),
     Field(
         'callao',

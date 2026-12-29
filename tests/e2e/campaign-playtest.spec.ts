@@ -7,6 +7,7 @@ import { tupacBot } from '../tupac-amaru-bot';
 import { juntaBot } from '../junta-cusco-bot';
 import { mirafloresBot } from '../miraflores-bot';
 import { tarapacaBot } from '../tarapaca-bot';
+import { aricaBot } from '../arica-bot';
 import { brenaBot } from '../brena-bot';
 import type { HeritageBuildingId } from '../../src/model/defs/heritage';
 import { installHeritageClick, type HeritageClickWindow } from './heritage';
@@ -2195,14 +2196,16 @@ test('plays m6b in five acts through the HUD: the road, Huanacu-pampa, the night
   expect(errors).toEqual([]);
 });
 
-test('plays La Defensa de Arica in four acts: the summons and the forts, the bombardment, the Morro, the assault', async ({
+test('plays La Defensa de Arica in five acts through the HUD: the answer, the bombardment, the forts, the race, the last cartridge', async ({
   page,
 }) => {
-  test.setTimeout(300_000);
+  test.setTimeout(480_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await installCampaignBot(page);
   await installHeritageClick(page);
+  // Both answers of both choices are played headless in arica-played.test.ts with this same player.
+  await page.addInitScript({ content: `window.__aricaBot = ${aricaBot.toString()};` });
   await page.goto('/?mission=m9_guerra_pacifico&seed=777&fog=0&low=1&noloop=1&intro=0');
   await page.waitForFunction(() => (window as unknown as { game?: any }).game?.mission !== undefined, null, {
     timeout: 30_000,
@@ -2213,164 +2216,42 @@ test('plays La Defensa de Arica in four acts: the summons and the forts, the bom
 
   const out = await page.evaluate(() => {
     const g = (window as unknown as { game: any }).game;
-    const bot = (window as unknown as CampaignBotWindow).__campaignBot;
+    const run = (window as unknown as CampaignBotWindow).__campaignBot;
     g.loop.stop();
     if (g.getPaused()) g.togglePause();
-    const m = g.mission;
-    const fort = [...g.buildings.values()].find((b: any) => b.owner === 0 && b.tag === 'puerto') as any;
-    const bolognesi = [...g.units.values()].find((u: any) => u.owner === 0 && u.tag === 'bolognesi') as any;
-    const workers = [...g.units.values()].filter((u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead) as any[];
-    if (!fort || !bolognesi || workers.length < 3) return { setup: false, workers: workers.length };
-    const ids = (list: any[]) => list.filter((u) => u && !u.dead).map((u) => u.id);
-    const res = () => g.players[0].resources;
-    // Bolognesi must survive the bombardment: a real player keeps the colonel by the fort.
-    const army = () =>
-      [...g.units.values()]
-        .filter((u: any) => u.owner === 0 && !u.dead && u.kind !== 'worker' && u !== bolognesi)
-        .map((u: any) => u.id);
-    const point = (id: string) => m.getObjectiveAnchor(id) as { x: number; z: number };
-    const attackMove = (unitIds: number[], target: { x: number; z: number }) => {
-      if (unitIds.length)
-        g.executeCommand({ kind: 'order', unitIds, order: { kind: 'attack_move', target }, clear: true }, false);
+    const pressed: string[] = [];
+    const press = (id: string) => {
+      const button = document.querySelector<HTMLElement>(`#ed-signals [data-signal="${id}"]`);
+      if (!button) return;
+      pressed.push(id);
+      button.click();
     };
-    const marks: Record<string, number> = {};
-    const runUntil = (objectiveId: string, cap: number, each?: () => void, step = 2) => {
-      let waited = 0;
-      while (bot.state(objectiveId) !== 'completed' && waited < cap && !bot.ended()) {
-        each?.();
-        bot.run(step);
-        waited += step;
-      }
-      marks[objectiveId] = Math.round(bot.time());
-      return bot.state(objectiveId);
-    };
-    const mine = (resource: string, near: { x: number; z: number }, crew = workers) => {
-      for (const u of crew) {
-        if (!bot.free(u, resource)) continue;
-        const node = ([...g.resourceNodes.values()] as any[])
-          .filter((n) => !n.dead && !n.depleted && n.resource === resource)
-          .sort(
-            (a, b) => Math.hypot(a.pos.x - near.x, a.pos.z - near.z) - Math.hypot(b.pos.x - near.x, b.pos.z - near.z),
-          )[0];
-        if (node)
-          g.executeCommand(
-            { kind: 'order', unitIds: [u.id], order: { kind: 'gather', entityId: node.id }, clear: true },
-            false,
-          );
-      }
-    };
-    const stockUp = (resource: string, amount: number, cap: number, near: { x: number; z: number }) => {
-      let wait = 0;
-      while (res()[resource] < amount && wait < cap && !bot.ended()) {
-        mine(resource, near);
-        bot.run(3);
-        wait += 3;
-      }
-      return { wait, have: Math.round(res()[resource]) };
-    };
-    const phases: Record<string, string> = { start: g.sitePhase };
-    const camp = { x: fort.pos.x, z: fort.pos.z };
-    bot.move([bolognesi.id], camp.x - 4, camp.z - 4);
-
-    // Act I: Arica refuses the summons, the sappers check Elmore's mines, then the stone goes to the eastern
-    // forts and the crew raises their parapets.
-    const parlamento = runUntil('a1_parlamento', 60);
-    const mines = point('a1_minas');
-    const minas = runUntil('a1_minas', 120, () => bot.move(ids(workers), mines.x, mines.z), 3);
-    const rearA = point('a1_piedra');
-    const bombardeoBefore = bot.state('a2_bombardeo');
-    const stoneI = stockUp('stone', 420, 540, camp);
-    bot.move(ids(workers), rearA.x, rearA.z);
-    let loadsI = 0;
-    const piedraI = runUntil('a1_piedra', 180, () => {
-      if (bot.deliver('arica_fuertes')) loadsI++;
-    });
-    const fuertes = runUntil('a1_fuertes', 120, () => bot.move(ids(workers), rearA.x, rearA.z), 3);
-    phases.fuertes = g.sitePhase;
-
-    // Act II: the garrison holds the eastern line under the bombardment; the workers quarry behind it.
-    const east = point('a2_bombardeo');
-    const bombardeo = runUntil(
-      'a2_bombardeo',
-      240,
-      () => {
-        attackMove(army(), east);
-        mine('stone', camp);
-      },
-      4,
-    );
-
-    // Act III: the last stone goes up to the Morro and the crew raises the summit's line.
-    phases.morro_obras = g.sitePhase;
-    const rearB = point('a3_piedra');
-    const summit = point('a4_asalto');
-    attackMove(army(), summit);
-    const stoneIII = stockUp('stone', 420, 540, camp);
-    const foodIII = stockUp('food', 300, 200, camp);
-    bot.move(ids(workers), rearB.x, rearB.z);
-    let loadsIII = 0;
-    const piedraIII = runUntil('a3_piedra', 180, () => {
-      if (bot.deliver('arica_morro')) loadsIII++;
-    });
-    const parapeto = runUntil('a3_parapeto', 150, () => bot.move(ids(workers), rearB.x, rearB.z), 3);
-    phases.morro = g.sitePhase;
-    bot.move(ids(workers), camp.x, camp.z);
-
-    // Act IV: the garrison climbs to the summit and holds it until the final assault.
-    const asalto = runUntil('a4_asalto', 300, () => attackMove(army(), summit), 4);
-    bot.run(3);
+    const player = (window as any).__aricaBot(g, { sea: true, half: false }, press);
+    const phases = new Set<string>();
+    for (let t = 0; t < 1500 && !run.ended(); t += 2) {
+      player.think();
+      run.run(2);
+      phases.add(g.sitePhase);
+    }
     return {
-      setup: true,
-      parlamento,
-      minas,
-      bombardeoBefore,
-      stoneI,
-      piedraI,
-      loadsI,
-      fuertes,
-      bombardeo,
-      stoneIII,
-      foodIII,
-      piedraIII,
-      loadsIII,
-      parapeto,
-      asalto,
-      phases,
-      marks,
-      bolognesiAlive: !bolognesi.dead,
-      minutes: Math.round(bot.time() / 6) / 10,
+      won: run.won(),
+      minutes: Math.round(run.time() / 6) / 10,
+      pressed,
+      phases: [...phases],
       mapSize: g.settings.mapSize,
-      site: g.siteDef?.id,
-      objectives: Object.fromEntries(m.def.objectives.map((o: any) => [o.id, m.getObjectiveState(o.id)])),
-      ended: m.ended as boolean,
-      won: m.won as boolean | null,
+      states: Object.fromEntries(g.mission.def.objectives.map((o: any) => [o.id, player.state(o.id)])),
     };
   });
   const why = JSON.stringify(out);
-  test.info().annotations.push({ type: 'arica-bot', description: why });
-  expect(out.setup, why).toBe(true);
-  expect(out.phases?.start, 'the defence opens with the eastern parapets being raised').toBe('fuertes_obras');
-  expect(out.parlamento, why).toBe('completed');
-  expect(out.minas, why).toBe('completed');
-  expect(out.bombardeoBefore, 'the bombardment waits for the eastern parapets').toBe('pendiente');
-  expect(out.piedraI, why).toBe('completed');
-  expect(out.fuertes, why).toBe('completed');
-  expect(out.phases?.fuertes, 'the eastern parapets stand after the work turn').toBe('fuertes');
-  expect(out.bombardeo, why).toBe('completed');
-  expect(out.phases?.morro_obras, 'the Morro works start with Act III').toBe('morro_obras');
-  expect(out.piedraIII, why).toBe('completed');
-  expect(out.parapeto, why).toBe('completed');
-  expect(out.phases?.morro, 'the Morro line stands after the work turn').toBe('morro');
-  expect(out.asalto, why).toBe('completed');
-  expect(out.objectives?.a2_bolognesi, why).toBe('completed');
-  expect(out.objectives?.obj_puerto, why).not.toBe('failed');
-  // Pacing lock, like the other four-act missions.
-  expect(out.minutes, why).toBeGreaterThanOrEqual(9);
-  expect(out.minutes, why).toBeLessThanOrEqual(20);
-  expect(out.mapSize, 'the model mission runs on 256 m').toBe(256);
-  expect(out.site).toBe('arica_site');
-  expect(out.ended, why).toBe(true);
   expect(out.won, why).toBe(true);
+  expect(out.pressed, why).toEqual(['a1_respuesta', 'a2_mar_1', 'a2_mar_2', 'a2_mar_3', 'a2_norte', 'a5_mina']);
+  expect(out.phases, why).toEqual(['plaza', 'brechas', 'ciudadela', 'norte']);
+  for (const n of [1, 2, 3]) expect(out.states[`a2_impacto_${n}`], why).toBe('completed');
+  expect(out.states.a5_cumbre, why).toBe('completed');
+  expect(out.mapSize, 'the plaza stands on its own 320 m map').toBe(320);
+  // Pacing lock: the player here never hesitates.
+  expect(out.minutes, why).toBeGreaterThanOrEqual(6);
+  expect(out.minutes, why).toBeLessThanOrEqual(13);
   expect(errors).toEqual([]);
 });
 

@@ -1388,7 +1388,7 @@ test('saves and loads Tarapacá by night, with the wounded still out', async ({ 
   expect(after).toEqual(before);
 });
 
-test('saves and loads Arica while the Morro line goes up', async ({ page }) => {
+test('saves and loads Arica in the middle of the bombardment', async ({ page }) => {
   await page.goto('/?mission=m9_guerra_pacifico&seed=777&fog=0&low=1&intro=0');
   await startMission(page);
   const before = await page.evaluate(() => {
@@ -1396,25 +1396,22 @@ test('saves and loads Arica while the Morro line goes up', async ({ page }) => {
     g.loop.stop();
     if (g.getPaused()) g.togglePause();
     const m = g.mission;
-    // Open the Morro's work turn through its prerequisites; the triggers fire on the next updates.
-    for (const id of ['a1_parlamento', 'a1_minas', 'a1_piedra', 'a1_fuertes', 'a2_bombardeo', 'a3_piedra'])
+    for (const id of ['a1_salvo', 'a1_consejo', 'a1_respuesta', 'a1_ciudadela', 'a1_este', 'a1_cerro'])
       m.objState.set(id, 'completed');
-    g.setSitePhase('morro_obras');
-    for (let i = 0; i < 180; i++) {
+    for (let i = 0; i < 600; i++) {
       if (g.hud.isMissionCardOpen()) document.querySelector<HTMLElement>('.ed-mission-card')?.click();
       g.update(1 / 60, i / 60);
     }
     g.saveMatch();
     return {
-      stone: g.players[0].resources.stone,
       phase: g.sitePhase,
-      parapeto: m.getObjectiveState('a3_parapeto'),
-      hold: m.getObjectiveProgress('a3_parapeto'),
-      asalto: m.getObjectiveState('a4_asalto'),
+      salvo: m.getObjectiveState('a2_mar_1'),
+      clock: m.getObjectiveProgress('a2_canoneo'),
+      gunners: [...g.units.values()].filter((u: any) => u.tag === 'artilleros' && u.bystander).length,
+      batteries: [...g.units.values()].filter((u: any) => u.tag?.startsWith('krupp_')).length,
     };
   });
-  expect(before.parapeto).toBe('activo');
-  expect(before.phase).toBe('morro_obras');
+  expect(before).toMatchObject({ phase: 'plaza', salvo: 'activo', gunners: 7, batteries: 6 });
 
   await page.goto('/?load=1');
   await page.waitForFunction(
@@ -1430,11 +1427,11 @@ test('saves and loads Arica while the Morro line goes up', async ({ page }) => {
     g.loop.stop();
     const m = g.mission;
     return {
-      stone: g.players[0].resources.stone,
       phase: g.sitePhase,
-      parapeto: m.getObjectiveState('a3_parapeto'),
-      hold: m.getObjectiveProgress('a3_parapeto'),
-      asalto: m.getObjectiveState('a4_asalto'),
+      salvo: m.getObjectiveState('a2_mar_1'),
+      clock: m.getObjectiveProgress('a2_canoneo'),
+      gunners: [...g.units.values()].filter((u: any) => u.tag === 'artilleros' && u.bystander).length,
+      batteries: [...g.units.values()].filter((u: any) => u.tag?.startsWith('krupp_')).length,
     };
   });
   expect(after).toEqual(before);

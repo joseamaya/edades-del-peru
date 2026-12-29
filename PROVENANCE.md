@@ -749,22 +749,13 @@ re-encoded as Vorbis 112 kbps, 44.1 kHz stereo. Licence: <https://creativecommon
 
 ### Arica intro and epilogue images (in-engine recreations)
 
-- **Location**: `public/media/arica/intro-{parlamento,bombardeo,morro,asalto,epilogo}.webp` (960x540, WebP q58).
-- **Source**: captured from the game itself by `scripts/capture_arica_intro.mjs` on the 256 m Arica
-  transect: the port terrace and cuartel, the battery with the Pacific behind it, the assault view and a
-  low cinematic epilogue over the battery. Rendered without the HUD at 1600x900 and resized with `sharp`.
-  Regenerate with `node scripts/capture_arica_intro.mjs` (one with `--only=ID`) after art changes.
-- **Runtime**: the briefing and the campaign path's mission list use the approved Blender render
-  `media/generated/campaigns/republica/m9_guerra_pacifico/intro.webp`; the intro beats are cinema stills
-  (`cine-*`, below); the four act cards use `intro-{parlamento,bombardeo,morro,asalto}` (2026-12-07, captured
-  at the site phases their cards open on: the eastern parapets going up and standing, the Morro's last line
-  going up and standing, inferred abstractions); the victory epilogue uses `intro-epilogo`.
-- **Content**: project-owned game renders (authored Arica heightfield, the low-poly `arica_site` battery,
-  the procedural port terrace and the units). They are recreations of the game's own scenes: never
-  historical photographs, and not Blender renders (so not in `src/art/manifest.json`). The Morro is
-  outside the playable range and is not depicted as a surveyed feature.
-- **Review**: no human art-review gate applies to in-engine captures; the `arica_site` GLB keeps its own
-  review status (#343). The authored `m9_arica-intro` render is approved.
+- **Location**: `public/media/arica/intro-{bombardeo,morro,asalto,cumbre,epilogo}.webp` (1920x1080, WebP).
+- **Source**: captured from the game itself by `scripts/capture_cinema.mjs` (shots in `scripts/cinema-shots/republica.mjs`) on
+  the 320 m plaza of 1880 (2026-12-29). Regenerate with `node scripts/capture_cinema.mjs --mission=m9_guerra_pacifico
+  [--only=ID,ID] [--gpu]`.
+- **Runtime**: the four act cards and the victory epilogue; the intro beats and the campaign path use `cine-*`, below.
+- **Content**: project-owned game renders: recreations of the game's own scenes, never historical photographs.
+- **Review**: no human art-review gate applies to in-engine captures.
 
 ### Cusco (Túpac Amaru) intro and epilogue images (in-engine recreations)
 

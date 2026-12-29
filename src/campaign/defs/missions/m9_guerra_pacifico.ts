@@ -1,613 +1,1212 @@
-import { Era, CivId, HistoricalPeriod, UnitKind, BuildingKind } from '../../../core/types';
-import type { MissionDef } from '../../types';
-import { ARICA_MAP_SIZE, aricaLength, aricaPoint } from '../../../model/defs/aricaSite';
-import { ARICA_EAST_REAR, ARICA_MORRO_REAR } from '../../../model/defs/aricaWorks';
+import { Era, CivId, HistoricalPeriod, UnitKind } from '../../../core/types';
+import { ARICA_HEIGHTFIELD } from '../../../model/defs/aricaHeightmap';
+import {
+  ARICA_COURSE,
+  ARICA_GUN_REACH,
+  ARICA_IN_REACH,
+  ARICA_MONITOR,
+  ARICA_PLACES,
+  ARICA_PLAZA_SIZE,
+  ARICA_RAILWAY,
+} from '../../../model/defs/aricaPlaza';
+import {
+  ARICA_FORT_HALF,
+  ARICA_MORRO_GUNS,
+  ARICA_MORRO_MAST,
+  ARICA_NORTH_BATTERIES,
+} from '../../../model/defs/aricaWorks';
+import type { MissionDef, MissionMarker, MissionPoint, ObjectiveDef, TriggerDef, TriggerEffect } from '../../types';
 
-// The authored Arica heightfield: the 192 m composition (sea to the west, the port terrace, the battery
-// site, the eastern hills toward Azapa and the Morro headland south of the town) sampled 4/3 larger on the
-// 256 m map.
-const ARICA_BASE_SOURCE = { x: 73, z: 115 } as const;
-const ARICA_BASE_WORLD = aricaPoint(ARICA_BASE_SOURCE);
-/** A point authored in the former 192 m site frame, as an absolute mission point. */
-const aricaWorldPoint = (x: number, z: number) => {
-  const p = aricaPoint({ x, z });
-  return { dx: p.x, dz: p.z };
-};
-const ARICA_BASE_ANCHOR = {
-  x: ARICA_BASE_WORLD.x / ARICA_MAP_SIZE,
-  z: ARICA_BASE_WORLD.z / ARICA_MAP_SIZE,
+// La Defensa de Arica in five acts, 5–7 June 1880. Documented: Salvo's embassy and the council; the bombardment of the
+// 6th, one hit on the Cochrane and two on the Covadonga, the Lautaro's feint by the north and Ugarte sent there;
+// Elmore back that night with a second offer; the 3rd and the 4th of the Line on the eastern forts in the dark, the
+// powder of the Ciudadela, the 8th Division at a run through the town, the northern batteries blown by their gunners,
+// the great mine that failed and the Manco Cápac sunk by her crew.
+// The game's own: who mans each fort, the guns aimed by the player, bringing half a division over the night before,
+// where the mines lay, the men saved from the forts, the counted cartridges of the last act and every number of men
+// (docs/historia/campanas/guerra_del_pacifico.md). How Bolognesi and Ugarte died is told, never staged.
+type Place = { readonly x: number; readonly z: number };
+type Troops = { kind: UnitKind; count: number; tag?: string }[];
+const at = (p: Place, dx = 0, dz = 0): MissionPoint => ({ dx: p.x + dx, dz: p.z + dz });
+const spot = (p: Place, dx = 0, dz = 0): Place => ({ x: p.x + dx, z: p.z + dz });
+const norm = (p: Place) => ({ x: p.x / ARICA_PLAZA_SIZE, z: p.z / ARICA_PLAZA_SIZE });
+const P = ARICA_PLACES;
+
+const BOLOGNESI = 'Francisco Bolognesi';
+const UGARTE = 'Alfonso Ugarte';
+const MORE = 'Juan Guillermo More';
+const INCLAN = 'José Joaquín Inclán';
+const SAENZ = 'Roque Sáenz Peña';
+const SALVO = 'Juan de la Cruz Salvo';
+const ELMORE = 'Teodoro Elmore';
+
+const { ARTILLERY, CAVALRY, CHILE_INFANTE, REPUBLICA_DEFENSOR, RIFLEMAN, SOLDIER } = UnitKind;
+
+const say = (speaker: string, text: string, duration = 7): TriggerEffect => ({
+  type: 'dialogue',
+  speaker,
+  text,
+  duration,
+});
+const tell = (text: string, duration = 7): TriggerEffect => ({ type: 'dialogue', text, duration });
+const open = (objectiveId: string): TriggerEffect => ({
+  type: 'objective',
+  objectiveId,
+  state: 'activate',
+  announce: true,
+});
+/** A clock the player is not told about. */
+const beat = (objectiveId: string): TriggerEffect => ({ type: 'objective', objectiveId, state: 'activate' });
+const close = (objectiveId: string, state: 'complete' | 'fail' = 'complete'): TriggerEffect => ({
+  type: 'objective',
+  objectiveId,
+  state,
+});
+const walk = (owner: 0 | 1, entityTag: string, pos: MissionPoint): TriggerEffect => ({
+  type: 'withdraw',
+  owner,
+  entityTag,
+  pos,
+});
+const gone = (owner: 0 | 1, ...tags: string[]): TriggerEffect[] =>
+  tags.map((entityTag) => ({ type: 'withdraw', owner, entityTag, pos: at(P.pueblo), disband: true }));
+const done = (objectiveId: string): TriggerDef['condition'] => ({ type: 'objective', objectiveId, state: 'completed' });
+const opened = (objectiveId: string): TriggerDef['condition'] => ({
+  type: 'objective',
+  objectiveId,
+  state: 'activate',
+});
+const join = (place: MissionPoint, units: Troops, radius = 4): TriggerEffect => ({
+  type: 'wave',
+  owner: 0,
+  units,
+  pos: place,
+  radius,
+  quiet: true,
+});
+/** Chileans who stand at a place. */
+const post = (place: MissionPoint, units: Troops, radius = 4): TriggerEffect => ({
+  type: 'wave',
+  owner: 1,
+  units,
+  pos: place,
+  objective: 'position',
+  radius,
+  quiet: true,
+});
+/** Chileans who come and keep coming. */
+const column = (spawn: MissionPoint, target: MissionPoint, units: Troops): TriggerEffect => ({
+  type: 'wave',
+  owner: 1,
+  units,
+  pos: target,
+  spawn,
+  target,
+  formation: 'line',
+  press: true,
+  quiet: true,
+});
+/** A shell among the player's men. */
+const shell = (p: Place, dx: number, dz: number, damage: number): TriggerEffect => ({
+  type: 'strike',
+  owner: 0,
+  pos: at(p, dx, dz),
+  radius: 3.6,
+  damage,
+  blast: true,
+});
+const blast = (p: Place, dx = 0, dz = 0): TriggerEffect => ({
+  type: 'strike',
+  pos: at(p, dx, dz),
+  radius: 0,
+  damage: 0,
+  blast: true,
+});
+const splash = (p: Place, dx = 0, dz = 0): TriggerEffect => ({
+  type: 'strike',
+  pos: at(p, dx, dz),
+  radius: 0,
+  damage: 0,
+  miss: true,
+});
+const look = (p: Place, zoom = 54): TriggerEffect => ({ type: 'camera', pos: at(p), reveal: 34, zoom, seconds: 2.5 });
+
+const stand = (id: string, pos: MissionPoint, radius: number, minUnits: number, time: number, title: string) =>
+  ({
+    id,
+    kind: 'hold',
+    pos,
+    radius,
+    time,
+    minUnits,
+    fighters: true,
+    keepsTime: true,
+    hidden: true,
+    title,
+  }) satisfies ObjectiveDef;
+const wait = (id: string, time: number, title: string): ObjectiveDef => ({
+  id,
+  kind: 'wait',
+  time,
+  hidden: true,
+  optional: true,
+  title,
+});
+
+/** Something that has happened, for what follows from it: completed by the script, never shown. */
+const mark = (id: string): ObjectiveDef => wait(id, 0, 'Arica');
+
+/** Both forts, by the order in which the assault reaches them. */
+const FORTS = [
+  { id: 'ciudadela', name: 'la Ciudadela', place: P.ciudadela, men: 6 },
+  { id: 'este', name: 'el fuerte Este', place: P.este, men: 6 },
+] as const;
+
+/** Each time a ship steams in, the gunners of the Morro have one salvo: at her, or at a battery over Azapa. */
+const ROUNDS = [
+  { n: 1, ship: 'Covadonga', to: 'a la Covadonga', battery: 'krupp_1' },
+  { n: 2, ship: 'Cochrane', to: 'al Cochrane', battery: 'krupp_2' },
+  { n: 3, ship: 'Covadonga', to: 'a la Covadonga', battery: 'krupp_3' },
+] as const;
+const BATTERIES = {
+  krupp_1: spot(P.baterias, -8, 20),
+  krupp_2: spot(P.baterias, 6, 34),
+  krupp_3: spot(P.baterias, 0, 4),
 } as const;
-// Elmore's mines on the eastern approach, in front of the eastern forts.
-const ARICA_MINES_WORLD = { dx: aricaLength(124), dz: aricaLength(110) } as const;
-// The Chilean army came down from Chacalluta and the Azapa valley: its camp is east of the town.
-const ARICA_CAMP_ANCHOR = { x: 0.84, z: 0.58 } as const;
-// The battery terrace (`arica_site`), shared by the layout and the cinema map.
-const ARICA_SITE_ANCHOR = { x: 0.702, z: 0.38 } as const;
-// The Morro summit: the plateau `scripts/build_arica_heightmap.py` raises south of the port, on the sea.
-const ARICA_MORRO_SOURCE = { x: 44, z: 160 } as const;
-const ARICA_MORRO_WORLD_POINT = aricaPoint(ARICA_MORRO_SOURCE);
-const ARICA_MORRO_ANCHOR = {
-  x: ARICA_MORRO_WORLD_POINT.x / ARICA_MAP_SIZE,
-  z: ARICA_MORRO_WORLD_POINT.z / ARICA_MAP_SIZE,
-} as const;
-/** An anchor (0..1) as a world point on the cinema map. */
-const aricaMapPoint = (a: { x: number; z: number }) => ({ x: a.x * ARICA_MAP_SIZE, z: a.z * ARICA_MAP_SIZE });
-const ARICA_SITE_WORLD = aricaMapPoint(ARICA_SITE_ANCHOR);
-const ARICA_MORRO_WORLD = aricaMapPoint(ARICA_MORRO_ANCHOR);
-const ARICA_CAMP_WORLD = aricaMapPoint(ARICA_CAMP_ANCHOR);
-// The two lines the mission defends: the eastern forts (the Ciudadela and the fuerte Este, on the high
-// ground east of the town) and the last line on the Morro summit, where Bolognesi and More fell. Authored
-// world points: anchored on `ref: 'player'` they followed the centre building, and the bombardment that
-// razed it silently moved both objectives mid-act. Each line sits outside the other's hold radius.
-const ARICA_EAST_LINE = aricaWorldPoint(104, 112);
-const ARICA_LAST_LINE = aricaWorldPoint(ARICA_MORRO_SOURCE.x, ARICA_MORRO_SOURCE.z);
-// Entry points: the main assault comes from the east (Azapa) onto the eastern forts and on to the Morro; a
-// smaller column (the Lautaro) comes down the coast from the north, where it attacked the beach forts.
-const ARICA_APPROACH_EAST = aricaWorldPoint(146, 118);
-const ARICA_APPROACH_NORTH = aricaWorldPoint(40, 48);
-const ARICA_COAST_BEND = aricaWorldPoint(40, 116);
-// The Lautaro attacked the beach forts north of the town, not the Morro: its column goes for the port fort.
-const ARICA_PORT_FORT = {
-  dx: ARICA_BASE_WORLD.x - aricaLength(10),
-  dz: ARICA_BASE_WORLD.z - aricaLength(6),
-} as const;
-/** Behind each line's parapet: the stone is delivered here and the crew works. */
-const EAST_REAR = { dx: ARICA_EAST_REAR.x, dz: ARICA_EAST_REAR.z } as const;
-const MORRO_REAR = { dx: ARICA_MORRO_REAR.x, dz: ARICA_MORRO_REAR.z } as const;
-/** A work turn: the crew eats while it digs. */
-const WORK_TURN = { consume: { resource: 'food', perSecond: 1.5 } } as const;
+const SHELLED = [
+  { tag: 'krupp_1', at: P.ciudadela, falls: [spot(P.ciudadela, -3, -2), spot(P.ciudadela, 4, 3)] },
+  { tag: 'krupp_2', at: P.este, falls: [spot(P.este, 3, -3), spot(P.este, -4, 2)] },
+  { tag: 'krupp_3', at: P.cerroGordo, falls: [spot(P.cerroGordo, 2, 4), spot(P.cerroGordo, -4, -3)] },
+] as const;
+
+/** Fewer than these, the five chiefs among them, cannot close ranks on the summit. */
+const HELD = 7;
+/** Back to Cerro Gordo, where half a division may be waiting already. */
+const RETREATS = [
+  { id: 'a3_repliega', unless: 'a2_medio', men: 10 },
+  { id: 'a3_repliega_media', unless: 'a2_norte', men: 16 },
+] as const;
+/** Mines on the slopes before the forts. Most of them never went off. */
+const MINES = [spot(P.ciudadela, 24, 4), spot(P.este, 24, 2)] as const;
+const WHOLE_PLAZA = { dx: ARICA_PLAZA_SIZE / 2, dz: ARICA_PLAZA_SIZE / 2 } as const;
+const steamer = (n: number, from: string, until?: string): MissionMarker => ({
+  kind: 'steamer',
+  ...ARICA_COURSE,
+  from,
+  until,
+  burns: `a2_impacto_${n}`,
+});
 
 export const m9GuerraPacifico: MissionDef = {
   id: 'm9_guerra_pacifico',
   commanders: ['bolognesi'],
   title: 'La Defensa de Arica',
-  subtitle: 'Arica · 1880',
+  subtitle: 'Arica · junio de 1880',
   history:
-    'Tras el combate de Angamos (8 de octubre de 1879), la Guerra del Pacífico continúa en tierra. La derrota aliada en Tacna (26 de mayo de 1880) deja a Arica aislada; el 7 de junio el ejército chileno asalta la plaza: la guarnición de Francisco Bolognesi defiende el puerto hasta la caída.\n' +
-    'Rechaza el parlamento, ceba las minas que sembró Elmore y sostén la cumbre del Morro hasta el asalto final. La historia termina con la caída; el epílogo la cuenta.',
+    'Tras la derrota aliada en el Alto de la Alianza, el 26 de mayo de 1880, Arica queda sola: el mar bloqueado, el ferrocarril cortado y ningún ejército que venga en su ayuda. Francisco Bolognesi manda unos 1.700 hombres, casi todos guardias nacionales recién levantados.\n' +
+    'Del 5 al 7 de junio recibes al parlamentario, aguantas el bombardeo y peleas de los fuertes del este a la cumbre del Morro. La misión termina con la caída de la plaza, como terminó.',
   victory:
-    'La defensa de Arica cumple su deber: el asalto se cobra la plaza y Bolognesi y sus defensores quedan como símbolo de la resistencia peruana. La historia documentada sigue su curso.',
+    'Arica cae la mañana del 7 de junio, en poco menos de dos horas. Mueren Bolognesi, More, Ugarte, Inclán, Zavala y Arias con centenares de los suyos. Los partes peruanos y chilenos no cuentan igual las últimas muertes, y hasta relatos chilenos admiten que se mató a hombres rendidos. Roque Sáenz Peña, herido y prisionero, será treinta años después presidente de la Argentina. El Perú guarda la respuesta que dio Bolognesi a Salvo.',
   defeat:
-    'La defensa de Arica se quiebra antes del asalto final. La plaza cae sin que la guarnición llegue a sostener la cumbre del Morro.',
+    'La guarnición se deshace antes de tiempo. La plaza cae sin que nadie llegue a cerrar filas en la cumbre del Morro.',
   outcome: 'resistencia',
   period: HistoricalPeriod.REPUBLIC,
   periodNote: 'La misión se sitúa entre el 5 y el 7 de junio de 1880',
-  narrator: 'Defensores de Arica',
+  narrator: 'Defensa de Arica',
   playerCiv: CivId.REPUBLIC,
   enemyCiv: CivId.CHILE,
-  playerName: 'Defensores de Arica',
+  playerName: 'Guarnición de Arica',
   enemyName: 'Ejército de Chile',
-  map: { seed: 1879, type: 'coast', size: ARICA_MAP_SIZE },
+  map: { seed: 1880, type: 'coast', size: ARICA_PLAZA_SIZE },
   region: 'south_coast',
   layout: {
     labels: [
-      { text: 'Arica', x: ARICA_BASE_ANCHOR.x, z: ARICA_BASE_ANCHOR.z, kind: 'settlement' },
-      // The Morro is the coastal headland south of the town, raised as a plateau in the heightfield.
-      { text: 'Morro de Arica', x: ARICA_MORRO_ANCHOR.x, z: ARICA_MORRO_ANCHOR.z, kind: 'region' },
-      { text: 'Posiciones chilenas (Azapa)', x: ARICA_CAMP_ANCHOR.x, z: ARICA_CAMP_ANCHOR.z, kind: 'region' },
+      { text: 'Arica', ...norm(P.pueblo), kind: 'settlement' },
+      { text: 'Morro de Arica', ...norm(P.morro), kind: 'region' },
+      { text: 'Cerro Gordo', ...norm(P.cerroGordo), kind: 'region' },
+      { text: 'Fuerte Este', ...norm(P.este), kind: 'region' },
+      { text: 'Ciudadela', ...norm(P.ciudadela), kind: 'region' },
+      { text: 'San José', ...norm(P.sanJose), kind: 'region' },
+      { text: 'Dos de Mayo', ...norm(P.dosDeMayo), kind: 'region' },
+      { text: 'Santa Rosa', ...norm(P.santaRosa), kind: 'region' },
+      { text: 'Chinchorro', ...norm(P.chinchorro), kind: 'region' },
+      { text: 'Valle de Azapa', ...norm({ x: 250, z: 106 }), kind: 'region' },
+      { text: 'Baterías chilenas', ...norm(P.baterias), kind: 'region' },
     ],
-    base: ARICA_BASE_ANCHOR,
-    enemyBase: ARICA_CAMP_ANCHOR,
-    terrain: {
-      // The port terrace above the Pacific; the Morro is a symbolic 9 m plateau in the authored heightfield
-      // (the real bluff is ~130 m), south of the town with a ramp from the east.
-      flats: [
-        { name: 'Terraza portuaria de Arica', x: ARICA_BASE_ANCHOR.x, z: ARICA_BASE_ANCHOR.z, rx: 0.15, rz: 0.12 },
-      ],
-    },
+    base: norm(P.casa),
+    opening: norm(spot(P.casa, 4, 6)),
+    enemyBase: norm(P.buin),
+    discoveries: [{ heritageId: 'arica_battery' }, { heritageId: 'arica_fuertes' }, { heritageId: 'arica_morro' }],
     site: {
       id: 'arica_site',
-      y: 4,
-      focus: ARICA_SITE_ANCHOR,
-      keepout: [{ x: ARICA_SITE_ANCHOR.x, z: ARICA_SITE_ANCHOR.z, rx: 0.09, rz: 0.08 }],
-      buildKeepout: [{ x: ARICA_SITE_ANCHOR.x, z: ARICA_SITE_ANCHOR.z, rx: 0.08, rz: 0.07 }],
+      y: 4.6,
+      heightField: ARICA_HEIGHTFIELD,
+      focus: norm(P.pueblo),
+      keepout: [
+        { ...norm(P.pueblo), rx: 0.16, rz: 0.12 },
+        ...[P.morro, P.cerroGordo, P.este, P.ciudadela].map((p) => ({ ...norm(p), rx: 0.07, rz: 0.07 })),
+        ...ARICA_NORTH_BATTERIES.map((p) => ({ ...norm(p), rx: 0.05, rz: 0.05 })),
+      ],
+      buildKeepout: [{ ...norm(P.pueblo), rx: 0.12, rz: 0.1 }],
     },
-  },
-  mapOverrides: { culturalLandscape: null, groundTint: '#e6cfa4' },
-  atmosphere: { fogDensity: 0.0012, sunWarmth: 1.08, skyTint: '#e6e2d6' },
-  timeOfDay: 'morning',
-  startingEra: Era.REPUBLIC,
-  // 256 m / (2.4 m/s × 0.75) ≈ 2:22, the model-mission crossing band.
-  unitSpeedScale: 0.75,
-  // The parapets of both lines are quarried: the two stone deliveries outweigh the starting stock.
-  startingResources: { food: 1500, wood: 800, silver: 1500, stone: 150 },
-  start: {
-    // The Chilean camp is the staging area of the authored waves, not a settlement: no centre, houses or
-    // crew for the enemy seat (the AI keeps its combat micro and defence).
-    enemyBase: false,
-    buildings: [{ kind: BuildingKind.FORTRESS, dx: -aricaLength(10), dz: -aricaLength(6), tag: 'puerto' }],
-    units: [
-      // Five hands: with three the Morro's parapet alone took the bot 7.7 min of quarrying with no combat.
-      { kind: UnitKind.WORKER, dx: aricaLength(4), dz: aricaLength(6), count: 5 },
-      {
-        kind: UnitKind.RIFLEMAN,
-        dx: aricaLength(6),
-        dz: aricaLength(2),
-        count: 1,
-        tag: 'bolognesi',
-        stance: 'defensivo',
-      },
-      // A garrison holds the line: `defensivo` sends it back to the ground it was ordered to hold, not to
-      // wherever a pursuit ends.
-      { kind: UnitKind.RIFLEMAN, dx: aricaLength(4), dz: aricaLength(8), count: 8, stance: 'defensivo' },
-      { kind: UnitKind.REPUBLICA_DEFENSOR, dx: aricaLength(2), dz: aricaLength(6), count: 4, stance: 'defensivo' },
-      { kind: UnitKind.SOLDIER, dx: aricaLength(8), dz: 0, count: 8, stance: 'defensivo' },
+    roads: [
+      { from: at(P.casa, 6, 10), to: at(P.subida), width: 3 },
+      { from: at(P.subida), to: at(P.sendero), width: 2 },
+      { from: at(P.casa, 10, -12), to: at(P.chinchorro), width: 3 },
+      { from: at(P.chinchorro), to: at(P.chacalluta, -60, 0), width: 3 },
+      { from: at(P.subida), to: { dx: 176, dz: 190 }, width: 3 },
+      { from: { dx: 176, dz: 190 }, to: at(P.ciudadela, -12, 0), width: 3 },
+      { from: { dx: 176, dz: 190 }, to: at(P.este, -13, 0), width: 2 },
+      { from: at(P.este, -13, 0), to: at(P.cerroGordo, -6, 0), width: 2 },
+      { from: at(P.cerroGordo, -6, 0), to: at(P.hondonada), width: 2 },
+      { from: at(P.hondonada), to: at(P.morro, 14, 0), width: 2 },
     ],
   },
-  enemy: { active: true, difficulty: 'normal', aggression: 0.35, economy: false, attacks: false },
+  mapOverrides: {
+    climate: { aridity: 1, moisture: 0.12, temperature: 0.8 },
+    vegetation: {
+      density: 0,
+      variants: { broad: 0, molle: 1 },
+      groundCover: 0,
+      groundCoverWeights: { grass: 0, ichu: 0, fern: 0, pebble: 1.6, gravel: 1.2 },
+    },
+    resources: { tree: 0, mine: 0, well: 0, berry: 0, hunt: 0, fishing: 0, scatter: 0 },
+    culturalLandscape: null,
+    groundTint: '#d8c29c',
+  },
+  atmosphere: { fogDensity: 0.0011, sunWarmth: 1.02, skyTint: '#dcdcd4' },
+  timeOfDay: 'morning',
+  startingEra: Era.REPUBLIC,
+  unitSpeedScale: 0.75,
+  startingResources: { food: 0, wood: 0, silver: 400, stone: 0 },
+  start: {
+    playerBase: false,
+    enemyBase: false,
+    enemyOpeningUnits: false,
+    openingUnits: false,
+    units: [
+      { kind: RIFLEMAN, dx: -14, dz: 0, count: 1, tag: 'bolognesi' },
+      { kind: RIFLEMAN, dx: 78, dz: 50, count: 1, tag: 'inclan', stance: 'defensivo' },
+      { kind: RIFLEMAN, dx: 80, dz: 46, count: 8, tag: 'granaderos', stance: 'defensivo' },
+      { kind: RIFLEMAN, dx: 72, dz: 52, count: 10, tag: 'artesanos', stance: 'defensivo' },
+      { kind: RIFLEMAN, dx: 64, dz: 56, count: 6, tag: 'cazadores', stance: 'defensivo' },
+    ],
+  },
+  enemy: { active: true, difficulty: 'normal', aggression: 0.8, economy: false, attacks: false, scripted: true },
   tutorial: true,
   modelMission: true,
-  // Played as a letterboxed film: two in-engine stills and a campaign map drawn from this terrain. The map
-  // uses the mission's own geometry (Elmore's mines, the columns' entry points and the two lines they
-  // attack), so what the player sees here is what the mission will throw at them. It does not tell the fall
-  // of the plaza: the act cards and the epilogue do.
   introStyle: 'cinema',
   intro: [
     {
       kicker: 'Arica · 5 de junio de 1880',
-      title: 'El parlamento',
-      text: 'Tras la derrota aliada en Tacna, Arica queda aislada. El 5 de junio, el parlamentario Juan de la Cruz Salvo exige la rendición de la plaza; Bolognesi consulta a sus jefes —Inclán, Ugarte, More— y, según la tradición, responde que defenderán Arica hasta quemar el último cartucho.',
+      title: 'Una plaza sola',
+      text: 'El ejército aliado ha sido vencido junto a Tacna. Arica no tiene ya quién la socorra: la escuadra chilena cierra el puerto y las tropas de Baquedano ocupan el valle. Dentro quedan unos 1.700 hombres, casi todos vecinos con uniforme desde hace un año.',
       seconds: 17,
       source: 'docs/historia/campanas/guerra_del_pacifico.md',
       image: 'media/arica/cine-puerto.webp',
       motion: 'push',
     },
     {
-      kicker: 'Arica · 5 y 6 de junio de 1880',
-      title: 'El bombardeo',
-      text: 'Las minas de Elmore guardan los accesos; él mismo cayó prisionero el 2 de junio. La artillería chilena y la escuadra bombardean la plaza, y las columnas chilenas caerán desde el este sobre los fuertes y seguirán hacia el Morro.',
-      seconds: 14,
+      kicker: 'La defensa',
+      title: 'Del mar a los fuertes',
+      text: 'Las baterías del norte guardan la playa y las del Morro, el puerto. Por tierra, una cadena de fuertes de sacos de arena cierra el este: la Ciudadela, el Este y Cerro Gordo. Bolognesi tiene que repartir a su gente en más de tres kilómetros sin saber por dónde vendrán.',
+      seconds: 18,
       source: 'docs/historia/campanas/guerra_del_pacifico.md',
       map: {
-        // The theatre from the northern beach to the Morro and the Chilean camp in the east.
-        view: { x: 24, z: 44, size: 196 },
+        view: { x: 0, z: 0, size: 320 },
         marks: [
-          { x: ARICA_BASE_WORLD.x, z: ARICA_BASE_WORLD.z + 8, label: 'Arica', side: 'place' },
-          { x: ARICA_SITE_WORLD.x, z: ARICA_SITE_WORLD.z + 8, label: 'Batería', side: 'place' },
-          { x: ARICA_MORRO_WORLD.x + 4, z: ARICA_MORRO_WORLD.z + 8, label: 'Morro de Arica', side: 'place' },
-          {
-            x: ARICA_MINES_WORLD.dx + 6,
-            z: ARICA_MINES_WORLD.dz + 6,
-            label: 'Minas de Elmore',
-            side: 'place',
-            delay: 1.6,
-          },
-          { x: ARICA_BASE_WORLD.x - 6, z: ARICA_BASE_WORLD.z - 8, label: 'Perú', side: 'player', delay: 0.6 },
-          { x: ARICA_CAMP_WORLD.x, z: ARICA_CAMP_WORLD.z, label: 'Chile', side: 'enemy', delay: 0.9 },
+          { x: P.pueblo.x + 6, z: P.pueblo.z - 6, label: 'Arica', side: 'place' },
+          { x: P.morro.x, z: P.morro.z + 8, label: 'El Morro', side: 'player' },
+          { x: P.cerroGordo.x, z: P.cerroGordo.z + 8, label: 'Cerro Gordo', side: 'player' },
+          { x: P.este.x, z: P.este.z + 8, label: 'Fuerte Este', side: 'player' },
+          { x: P.ciudadela.x, z: P.ciudadela.z - 8, label: 'Ciudadela', side: 'player' },
+          { x: P.dosDeMayo.x + 8, z: P.dosDeMayo.z, label: 'Baterías del norte', side: 'player' },
+          { x: P.baterias.x, z: P.baterias.z, label: 'Ejército chileno', side: 'enemy', delay: 1.2 },
         ],
         routes: [
           {
-            // The sappers' road to the mines: the mark at its end names it, a second label would crowd it.
-            side: 'player',
-            dashed: true,
-            points: [
-              { x: ARICA_BASE_WORLD.x, z: ARICA_BASE_WORLD.z },
-              { x: ARICA_MINES_WORLD.dx, z: ARICA_MINES_WORLD.dz },
-            ],
-            delay: 1,
-          },
-          {
             side: 'enemy',
-            label: 'Asalto principal',
-            points: [
-              { x: ARICA_APPROACH_EAST.dx, z: ARICA_APPROACH_EAST.dz },
-              { x: ARICA_EAST_LINE.dx, z: ARICA_EAST_LINE.dz },
-              { x: ARICA_LAST_LINE.dx, z: ARICA_LAST_LINE.dz },
-            ],
+            label: '¿Por la playa?',
+            dashed: true,
+            points: [P.chacalluta, P.wateree, P.santaRosa].map(({ x, z }) => ({ x, z })),
             delay: 3,
           },
           {
             side: 'enemy',
-            label: 'Lautaro',
-            points: [
-              { x: ARICA_APPROACH_NORTH.dx, z: ARICA_APPROACH_NORTH.dz },
-              { x: ARICA_COAST_BEND.dx, z: ARICA_COAST_BEND.dz },
-              { x: ARICA_PORT_FORT.dx, z: ARICA_PORT_FORT.dz },
-            ],
-            delay: 5,
+            label: '¿Por Azapa?',
+            dashed: true,
+            points: [P.tercero, P.ciudadela].map(({ x, z }) => ({ x, z })),
+            delay: 5.4,
           },
         ],
       },
     },
     {
       kicker: 'Tu mando',
-      title: 'Sostén la plaza',
-      text: 'Bolognesi manda la guarnición a pie. Ceba las minas, aguanta el bombardeo en los fuertes del Este y sostén la cumbre del Morro cuando llegue el asalto: la defensa depende de que la línea no se rompa.',
-      seconds: 13,
+      title: 'Lo que cuesta cada muro',
+      text: 'No habrá refuerzos ni se levantan más tropas. Reparte la Séptima División, dirige los cañones del Morro y decide cuándo un fuerte ya no se puede sostener: cada hombre que repliegues peleará a tu lado en la cumbre.',
+      seconds: 15,
       source: 'docs/historia/campanas/guerra_del_pacifico.md',
       image: 'media/arica/cine-linea.webp',
       motion: 'pan-left',
     },
   ],
   epilogueImage: 'media/arica/intro-epilogo.webp',
-  allowedUnits: [UnitKind.WORKER, UnitKind.SOLDIER, UnitKind.RIFLEMAN, UnitKind.REPUBLICA_DEFENSOR, UnitKind.SNIPER],
-  // The port and fort keep an infantry garrison: no cavalry stable, artillery workshop or academy.
-  allowedBuildings: [
-    BuildingKind.CENTER,
-    BuildingKind.HOUSE,
-    BuildingKind.BARRACKS,
-    BuildingKind.ARSENAL,
-    BuildingKind.FORTRESS,
-    BuildingKind.TOWER,
-  ],
-  allowedTechs: ['rifle_drill', 'hunters', 'republica_puerto'],
-  buildingNames: {
-    [BuildingKind.CENTER]: 'Comandancia',
-    [BuildingKind.FORTRESS]: 'Fortín',
-    [BuildingKind.BARRACKS]: 'Cuartel',
-    [BuildingKind.TOWER]: 'Garita',
+  allowedUnits: [],
+  allowedBuildings: [],
+  allowedTechs: [],
+  unitNames: {
+    [RIFLEMAN]: 'Fusilero',
+    [REPUBLICA_DEFENSOR]: 'Artillero del Morro',
+    [CHILE_INFANTE]: 'Infante chileno',
+    [SOLDIER]: 'Infante de asalto',
+    [ARTILLERY]: 'Batería Krupp',
+    [CAVALRY]: 'Parlamentario',
   },
-  // Arica's forts were earth and sandbags, like the Miraflores redoubts: not a stone castle.
-  buildingModels: { [BuildingKind.FORTRESS]: { type: 'redoubt_1881', scale: 1.06 } },
-  resourceNames: { stone: 'Sacos y piedra' },
-  unitNames: { [UnitKind.REPUBLICA_DEFENSOR]: 'Defensor de Arica' },
   unitDescriptions: {
-    [UnitKind.RIFLEMAN]:
-      'Infantería de la guarnición de Arica, con fusil de retrocarga; en su mayoría guardia nacional recién levantada.',
+    [RIFLEMAN]:
+      'Infantería de la guarnición, con fusil de retrocarga; casi todos guardias nacionales de Tacna, Arica y Tarapacá.',
+    [REPUBLICA_DEFENSOR]:
+      'Sirviente de las piezas del Morro. Cuando el enemigo corona la cumbre, pelea al pie del cañón.',
   },
+  resourceNames: { silver: 'Cartuchos' },
+  resourceIcons: { silver: '🧨' },
+  commanderRoles: { bolognesi: 'Perú · jefe de la plaza de Arica' },
+  tagNames: {
+    inclan: INCLAN,
+    granaderos: 'Granadero de Tacna',
+    artesanos: 'Artesano de Tacna',
+    cazadores: 'Cazador de Piérola',
+    jefes: 'Jefe de la plaza',
+    salvo: SALVO,
+    elmore: ELMORE,
+    ugarte_dia: UGARTE,
+    ugarte: UGARTE,
+    saenz: SAENZ,
+    more: MORE,
+    octava_dia: 'Soldado de la 8.ª División',
+    octava: 'Soldado de la 8.ª División',
+    media_octava: 'Soldado de la 8.ª División',
+    artilleros: 'Artillero del Morro',
+    lautaro: 'Infante del Lautaro',
+    tercero: 'Infante del 3.º de Línea',
+    cuarto: 'Infante del 4.º de Línea',
+    buin: 'Infante del Buin',
+    ...Object.fromEntries(ROUNDS.map((r) => [r.battery, 'Batería Krupp'])),
+  },
+  // How each of them died is told by the epilogue: the reports of the two sides do not agree.
+  fates: {
+    bolognesi: 'wounded',
+    inclan: 'wounded',
+    ugarte_dia: 'wounded',
+    ugarte: 'wounded',
+    saenz: 'wounded',
+    more: 'wounded',
+  },
+  bystanders: [
+    { tag: 'jefes' },
+    { tag: 'salvo' },
+    { tag: 'elmore' },
+    ...ROUNDS.map((r) => ({ tag: r.battery })),
+    // Asleep in the north until the call comes.
+    { tag: 'octava', until: 'a4_llamada' },
+    { tag: 'ugarte', until: 'a4_llamada' },
+    { tag: 'saenz', until: 'a4_llamada' },
+    { tag: 'artilleros', until: 'a4_subida' },
+    { tag: 'more', until: 'a4_subida' },
+  ],
+  // Boxes enough in every fort; on the summit, what each man brought up in his pouches.
+  ammunition: {
+    resource: 'silver',
+    kinds: [RIFLEMAN],
+    perShot: 5,
+    crates: [{ pos: WHOLE_PLAZA, radius: 400, from: 'a0_plaza', until: 'a5_reune' }],
+  },
+  shelters: [
+    ...[P.ciudadela, P.este].map((p) => ({
+      x0: p.x - ARICA_FORT_HALF,
+      x1: p.x + ARICA_FORT_HALF,
+      z0: p.z - ARICA_FORT_HALF,
+      z1: p.z + ARICA_FORT_HALF,
+      share: 0.5,
+    })),
+    { x0: P.cerroGordo.x - 8, x1: P.cerroGordo.x + 10, z0: P.cerroGordo.z - 13, z1: P.cerroGordo.z + 13, share: 0.6 },
+    { x0: 78, x1: 96, z0: 212, z1: 246, share: 0.6 },
+  ],
+  lookouts: [
+    // By day a garrison sees its own plaza from the heights; on the night of the assault, only the ground before the forts.
+    { pos: { dx: 110, dz: 140 }, radius: 150, from: 400, opens: 'a0_plaza', closes: 'a2_noche' },
+    { pos: { dx: 110, dz: 140 }, radius: 150, from: 400, opens: 'a3_alba', closes: 'a5_cumbre' },
+    { pos: { dx: 216, dz: 206 }, radius: 74, from: 400, opens: 'a2_noche', closes: 'a3_alba' },
+    // From the height the batteries over Azapa are seen, and the beach as far as the wreck.
+    { pos: at(P.baterias, 0, 18), radius: 26, from: 130, opens: 'a1_cerro', closes: 'a2_canoneo' },
+    { pos: at(P.wateree, 10, 6), radius: 26, from: 90, opens: 'a2_aviso', closes: 'a2_noche' },
+  ],
+  fires: [
+    { objectiveId: 'a3_polvorin', pos: at(P.ciudadela), count: 5, height: 0.4, until: 'a5_reune' },
+    ...ARICA_NORTH_BATTERIES.map((p) => ({ objectiveId: 'a4_vuelan', pos: at(p), count: 3, height: 0.4 })),
+    { objectiveId: 'a5_canones', pos: at(ARICA_MORRO_GUNS), count: 2, height: 1 },
+  ],
+  markers: [
+    { kind: 'rails', path: ARICA_RAILWAY },
+    { kind: 'hulk', at: P.wateree, yaw: 0.5 },
+    { kind: 'monitor', at: ARICA_MONITOR, yaw: ARICA_MONITOR.yaw, sinks: 'a5_manco' },
+    { kind: 'warships', at: [{ x: 4, z: 60, yaw: 0.2 }] },
+    // The ship that comes in: the Covadonga, the Cochrane, and the Covadonga again.
+    { kind: 'warships', at: [{ ...ARICA_COURSE.path[0], yaw: 0.05 }], until: 'a2_abren_1' },
+    steamer(1, 'a2_abren_1', 'a2_abren_2'),
+    steamer(2, 'a2_abren_2', 'a2_abren_3'),
+    steamer(3, 'a2_abren_3'),
+    { kind: 'flag', nation: 'peru', at: spot(P.ciudadela, -4, -4), until: 'a3_polvorin' },
+    { kind: 'flag', nation: 'peru', at: spot(P.este, -4, 4), until: 'a3_alba' },
+    { kind: 'flag', nation: 'chile', at: spot(P.este, -4, 4), from: 'a3_alba' },
+    { kind: 'flag', nation: 'peru', at: ARICA_MORRO_MAST, until: 'a5_cumbre' },
+    // Their fires went on burning in the camp while the regiments were already on the march.
+    {
+      kind: 'camp',
+      at: [spot(P.baterias, -4, 16), spot(P.baterias, 10, 26), spot(P.baterias, -10, 34), spot(P.baterias, 12, 6)],
+      from: 'a2_canoneo',
+      until: 'a3_polvorin',
+    },
+  ],
   objectives: [
+    ...['a0_plaza', 'a2_aviso', 'a2_noche', 'a3_polvorin'].map(mark),
+    ...ROUNDS.flatMap((r) => [
+      mark(`a2_abren_${r.n}`),
+      mark(`a2_agua_${r.n}`),
+      mark(`a2_impacto_${r.n}`),
+      mark(`a2_calla_${r.battery}`),
+    ]),
+    // --- Act I: the answer ---
     {
-      id: 'obj_puerto',
-      kind: 'protect',
-      entityTag: 'puerto',
-      title: 'Sostén el fuerte y el puerto: aguanta hasta el asalto final',
+      ...stand(
+        'a1_salvo',
+        at(P.casa, 6, -10),
+        8,
+        1,
+        2,
+        'Acto I · Recibe al parlamentario: lleva a Bolognesi a la puerta de su casa',
+      ),
+      hidden: false,
+      fighters: false,
+      leadTag: 'bolognesi',
     },
+    wait('a1_consejo', 13, 'Acto I · Bolognesi consulta a sus jefes'),
     {
-      id: 'a1_parlamento',
+      id: 'a1_respuesta',
+      kind: 'signal',
+      hidden: true,
+      title: 'Acto I · Da la respuesta de la plaza',
+      call: { label: 'Arica no se rinde', hint: 'Los jefes han hablado. Salvo espera de pie.' },
+    },
+    ...FORTS.map((f) =>
+      stand(
+        `a1_${f.id}`,
+        at(f.place),
+        11,
+        f.men,
+        2,
+        `Acto I · Guarnece ${f.name}: ${f.men} hombres de la 7.ª División`,
+      ),
+    ),
+    stand('a1_cerro', at(P.cerroGordo), 12, 4, 2, 'Acto I · Guarnece Cerro Gordo: 4 hombres. Los demás, donde quieras'),
+    // --- Act II: the bombardment ---
+    {
+      id: 'a2_canoneo',
       kind: 'wait',
-      time: 15,
-      title: 'Acto I · Escucha el parlamento: Arica no se rinde',
-    },
-    {
-      id: 'a1_minas',
-      kind: 'hold',
-      pos: ARICA_MINES_WORLD,
-      radius: aricaLength(7),
-      time: 20,
-      minUnits: 2,
-      unitKind: UnitKind.WORKER,
-      consume: { resource: 'food', perSecond: 1 },
+      time: ROUNDS.length * ARICA_COURSE.seconds + 2,
+      countdown: 'always',
       hidden: true,
-      title: 'Acto I · Revisa y ceba las minas que sembró Elmore',
+      title: 'Acto II · El bombardeo cesará hacia las cuatro',
     },
+    ...ROUNDS.flatMap((r): ObjectiveDef[] => [
+      {
+        id: `a2_mar_${r.n}`,
+        kind: 'signal',
+        pos: at(ARICA_GUN_REACH),
+        radius: ARICA_GUN_REACH.radius,
+        hidden: true,
+        optional: true,
+        deadline: ARICA_COURSE.seconds - 2,
+        title: `Acto II · Fuego ${r.to}: cuando cruce el círculo del mar`,
+        reward: 'Los artilleros que no caigan pelearán en la cumbre: 3 hombres más',
+        call: { label: `¡Fuego ${r.to}!`, hint: 'Una salva por pasada. Espera a que cruce el círculo del mar.' },
+      },
+      {
+        id: `a2_tierra_${r.n}`,
+        kind: 'signal',
+        hidden: true,
+        optional: true,
+        deadline: ARICA_COURSE.seconds - 2,
+        title: 'Acto II · O bate una batería de Azapa: no falla',
+        reward: 'Una batería menos sobre los fuertes',
+        call: {
+          label: 'Fuego a las baterías',
+          hint: `Calla la que bate ${placeName(r.battery)}. El barco se irá ileso.`,
+        },
+      },
+      wait(`a2_a_tiro_${r.n}`, ARICA_IN_REACH.from, 'Acto II · El barco se acerca'),
+      wait(`a2_se_va_${r.n}`, ARICA_IN_REACH.to, 'Acto II · El barco se aleja'),
+      wait(`a2_pasa_${r.n}`, ARICA_COURSE.seconds, 'Acto II · El barco da la vuelta'),
+    ]),
     {
-      id: 'a1_piedra',
-      kind: 'deliver',
-      resource: 'stone',
-      count: 300,
-      step: 50,
-      heritageId: 'arica_fuertes',
-      pos: EAST_REAR,
-      radius: aricaLength(9),
+      ...stand(
+        'a2_chinchorro',
+        at(P.chinchorro),
+        16,
+        8,
+        3,
+        'Acto II · Lleva a Ugarte y la 8.ª División al Chinchorro: asoman por la playa',
+      ),
+    },
+    wait('a2_elmore', 13, 'Acto II · Elmore habla con Bolognesi'),
+    {
+      id: 'a2_norte',
+      kind: 'signal',
+      group: 'octava',
       hidden: true,
-      requires: 'a1_minas',
-      title: 'Acto I · Lleva 300 de sacos y piedra: son para los parapetos de los fuertes del Este',
+      title: 'Acto II · Deja a la 8.ª División en el norte',
+      call: {
+        label: 'Que siga en el norte',
+        hint: 'Es lo que hizo Bolognesi. Hoy han venido por la playa. Mañana, si hace falta, tendrán que correr.',
+      },
     },
     {
-      id: 'a1_fuertes',
-      kind: 'hold',
-      pos: EAST_REAR,
-      radius: aricaLength(8),
-      unitKind: UnitKind.WORKER,
-      time: 35,
-      ...WORK_TURN,
-      afterPhase: 'fuertes',
+      id: 'a2_medio',
+      kind: 'signal',
+      group: 'octava',
       hidden: true,
-      requires: 'a1_piedra',
-      title: 'Acto I · Levanta los parapetos: mantén obreros en la obra',
+      title: 'Acto II · Trae media división a Cerro Gordo',
+      call: {
+        label: 'Media división, al este',
+        hint: 'Fía del aviso de Elmore: 8 hombres en Cerro Gordo esta noche. Mañana correrán menos hacia el Morro.',
+      },
     },
+    // --- Act III: half past five ---
     {
-      id: 'bonus_bateria',
-      kind: 'inspect',
-      heritageIds: ['arica_battery'],
-      inspectRadius: aricaLength(16),
-      pos: { ref: 'site', dx: 0, dz: 0 },
-      radius: aricaLength(18),
+      id: 'a3_alba',
+      kind: 'wait',
+      time: 95,
+      countdown: 'always',
+      hidden: true,
+      title: 'Acto III · Los fuertes no aguantarán más',
+    },
+    ...FORTS.map((f, i): ObjectiveDef => ({
+      ...stand(`a3_${f.id}`, at(f.place), 11, 3, i ? 25 : 35, `Acto III · Aguanta en ${f.name} mientras puedas`),
       optional: true,
-      title: 'Acto I · Reconoce la batería de la terraza',
-      reward: 'Solo historia: cómo se defendía el Morro',
+      reward: i
+        ? 'Los de Cerro Gordo se preparan: la primera columna llegará con la mitad de la fuerza'
+        : 'El fuego se oye en el norte: la 8.ª División saldrá antes',
+    })),
+    ...RETREATS.map((r): ObjectiveDef => ({
+      ...stand(
+        r.id,
+        at(P.cerroGordo),
+        14,
+        r.men,
+        2,
+        `Acto III · Repliega a los de los fuertes: ${r.men} hombres en Cerro Gordo`,
+      ),
+      optional: true,
+      reward: 'Los que salgan vivos del este pelearán en el Morro',
+    })),
+    wait('a3_sacos', 15, 'Acto III · Rajan los sacos con los corvos'),
+    wait('a3_mecha', 6, 'Acto III · Alguien ha llegado al polvorín'),
+    // --- Act IV: the race ---
+    wait('a4_llamada', 14, 'Acto IV · La orden corre hacia el norte'),
+    {
+      ...stand('a4_subida', at(P.sendero, -4, 4), 13, 5, 1, 'Acto IV · Sube al Morro con Ugarte y 5 hombres más'),
+      leadTag: 'ugarte',
     },
     {
-      id: 'a2_bombardeo',
-      kind: 'hold',
-      // On the eastern forts, not on the start position: anchored on the spawn the act completed after
-      // 60 s with the player doing nothing.
-      pos: ARICA_EAST_LINE,
-      radius: aricaLength(10),
-      time: 60,
-      minUnits: 3,
+      ...stand('a4_cerro', at(P.cerroGordo), 14, 3, 40, 'Acto IV · Aguanta en Cerro Gordo mientras cruzan la ciudad'),
+      optional: true,
+      reward: 'Nadie les cortará la subida',
+    },
+    wait('a4_corte', 58, 'Acto IV · El 4.º de Línea rodea por la ladera'),
+    wait('a4_vuelan', 24, 'Acto IV · Los del norte se quedan solos'),
+    // --- Act V: the last cartridge ---
+    {
+      id: 'a5_reune',
+      kind: 'wait',
+      time: 28,
+      countdown: 'always',
       hidden: true,
-      requires: 'a1_fuertes',
-      title: 'Acto II · Sostén los fuertes del Este durante el bombardeo',
+      title: 'Acto V · Todos al Morro: ya vienen por el lomo',
     },
     {
-      id: 'a2_bolognesi',
-      kind: 'protect',
-      entityTag: 'bolognesi',
-      hidden: true,
-      title: 'Acto II · Mantén con vida a Bolognesi durante el bombardeo',
+      ...stand('a5_cumbre', at(P.morro, 4, 2), 27, HELD, 95, 'Acto V · Cierra filas en la explanada del Morro'),
+      countdown: 'always',
     },
     {
-      id: 'a3_piedra',
-      kind: 'deliver',
-      resource: 'stone',
-      // One short night: half the load of the eastern forts.
-      count: 150,
-      step: 50,
-      heritageId: 'arica_morro',
-      pos: MORRO_REAR,
-      radius: aricaLength(9),
-      hidden: true,
-      requires: 'a2_bombardeo',
-      title: 'Acto III · Lleva 150 de sacos y piedra al parapeto del Morro',
+      ...stand(
+        'a5_canones',
+        at(ARICA_MORRO_GUNS, 8, 0),
+        9,
+        3,
+        10,
+        'Acto V · Inutiliza los cañones: 3 hombres junto a las piezas',
+      ),
+      optional: true,
+      reward: 'Que nadie los vuelva contra el puerto',
     },
+    wait('a5_ultimo', 45, 'Acto V · Se acaban las cartucheras'),
     {
-      id: 'a3_parapeto',
-      kind: 'hold',
-      pos: MORRO_REAR,
-      radius: aricaLength(8),
-      unitKind: UnitKind.WORKER,
-      time: 35,
-      ...WORK_TURN,
-      afterPhase: 'morro',
+      id: 'a5_mina',
+      kind: 'signal',
+      optional: true,
       hidden: true,
-      requires: 'a3_piedra',
-      title: 'Acto III · Levanta la última línea en la cumbre: mantén obreros en la obra',
+      title: 'Acto V · Vuela la mina grande del Morro',
+      reward: 'Si prende, nadie más subirá por el lomo',
+      call: { label: 'Volad la mina', hint: 'Los hilos llegan hasta la explanada. Es lo último que queda por hacer.' },
     },
-    {
-      id: 'a4_asalto',
-      kind: 'hold',
-      // The last line is the Morro summit: a position to climb and keep, not the ground the player stands on.
-      pos: ARICA_LAST_LINE,
-      radius: aricaLength(12),
-      time: 120,
-      minUnits: 4,
-      hidden: true,
-      requires: 'a3_parapeto',
-      title: 'Acto IV · Sostén la cumbre del Morro hasta el asalto final',
-    },
+    wait('a5_manco', 60, 'Acto V · Lagomarsino abre las válvulas del Manco Cápac'),
   ],
   triggers: [
-    // The reserve (the Buin) followed the 3.º and 4.º up the Morro: the garrison was outnumbered two to one,
-    // and the summit's own mines did not fire when the defenders tried to blow them.
+    // --- Act I ---
     {
-      id: 't_reserva',
-      condition: { type: 'enemy_in_area', pos: ARICA_LAST_LINE, radius: aricaLength(11) },
+      id: 't_plaza',
+      condition: { type: 'time', seconds: 0.3 },
       effects: [
-        {
-          type: 'dialogue',
-          duration: 8,
-          text: 'El enemigo corona la cumbre. Se intenta volar las minas del Morro y no estallan; detrás sube la reserva chilena.',
-        },
-        {
-          type: 'wave',
-          owner: 1,
-          units: [
-            { kind: UnitKind.CHILE_INFANTE, count: 8 },
-            { kind: UnitKind.SOLDIER, count: 4 },
-          ],
-          formation: 'open',
-          tactic: { kind: 'volley', seconds: 15, standoff: 14 },
-          spawn: ARICA_APPROACH_EAST,
-          pos: ARICA_LAST_LINE,
-          radius: aricaLength(7),
-          target: ARICA_LAST_LINE,
-        },
-      ],
-    },
-    // Elmore's minefield is a real trap: each charge fires once when a Chilean unit steps on it.
-    {
-      id: 't_mina_1',
-      condition: { type: 'enemy_in_area', pos: { dx: ARICA_MINES_WORLD.dx - 8, dz: ARICA_MINES_WORLD.dz }, radius: 14 },
-      effects: [
-        { type: 'strike', pos: { dx: ARICA_MINES_WORLD.dx - 8, dz: ARICA_MINES_WORLD.dz }, radius: 14, damage: 60 },
-        { type: 'dialogue', text: 'Estalla una mina en el acceso del este; la columna chilena se rehace y sigue.' },
+        // The garrison has been here for months: the ground is known, not who walks on it.
+        { type: 'explore', pos: WHOLE_PLAZA, radius: ARICA_PLAZA_SIZE },
+        close('a0_plaza'),
+        join(at(P.casa, 0, 8), [{ kind: RIFLEMAN, count: 4, tag: 'jefes' }], 3),
+        post(at({ x: 128, z: 156 }), [{ kind: CAVALRY, count: 1, tag: 'salvo' }], 1),
+        walk(1, 'salvo', at(P.casa, 9, -13)),
       ],
     },
     {
-      id: 't_mina_2',
-      condition: { type: 'enemy_in_area', pos: { dx: ARICA_MINES_WORLD.dx + 8, dz: ARICA_MINES_WORLD.dz }, radius: 14 },
+      id: 't_salvo',
+      condition: { type: 'time', seconds: 3 },
       effects: [
-        { type: 'strike', pos: { dx: ARICA_MINES_WORLD.dx + 8, dz: ARICA_MINES_WORLD.dz }, radius: 14, damage: 60 },
-        { type: 'dialogue', text: 'Otra carga revienta en el arenal; muchas no llegan a estallar.' },
+        tell(
+          'Un oficial chileno llega con bandera blanca: el mayor Juan de la Cruz Salvo trae un recado de Baquedano.',
+          7,
+        ),
       ],
     },
     {
-      id: 't_mina_3',
-      condition: { type: 'enemy_in_area', pos: { dx: ARICA_MINES_WORLD.dx, dz: ARICA_MINES_WORLD.dz - 8 }, radius: 14 },
+      id: 't_oferta',
+      condition: done('a1_salvo'),
       effects: [
-        { type: 'strike', pos: { dx: ARICA_MINES_WORLD.dx, dz: ARICA_MINES_WORLD.dz - 8 }, radius: 14, damage: 60 },
+        say(
+          SALVO,
+          '—Señor: la plaza está rodeada y nadie vendrá a socorrerla. Mi general quiere evitar una matanza inútil.',
+          7,
+        ),
+        say(BOLOGNESI, '—Tengo deberes sagrados que cumplir. Pero no hablaré solo por mí: que pasen mis jefes.', 6),
+        beat('a1_consejo'),
       ],
     },
     {
-      id: 't_intro',
-      condition: { type: 'time', seconds: 6 },
+      id: 't_consejo',
+      condition: done('a1_consejo'),
       effects: [
-        {
-          type: 'dialogue',
-          speaker: 'bolognesi',
-          duration: 8,
-          text: '—El mayor Salvo exige la rendición de la plaza. Arica no se rinde: mis jefes y yo la defenderemos hasta el final.',
-        },
+        say('Consejo de jefes', '—Inclán, Ugarte, More, Zavala, Varela… Uno por uno contestan lo mismo.', 6),
+        open('a1_respuesta'),
       ],
     },
     {
-      id: 't_parlamento',
-      condition: { type: 'objective', objectiveId: 'a1_parlamento', state: 'completed' },
+      id: 't_respuesta',
+      condition: done('a1_respuesta'),
       effects: [
-        {
-          type: 'dialogue',
-          speaker: 'bolognesi',
-          duration: 7,
-          text: '—Elmore ha caído prisionero; que los zapadores revisen los hilos de las minas. Cada hombre a su puesto: los fuertes y el Morro son la plaza.',
-        },
-        { type: 'objective', objectiveId: 'a1_minas', state: 'activate', announce: true },
+        say(BOLOGNESI, '—Dígale a su general que pelearemos hasta quemar el último cartucho.', 8),
+        walk(1, 'salvo', at({ x: 190, z: 146 })),
+        walk(0, 'jefes', at(P.subida, -14, -4)),
+        say(INCLAN, '—La Séptima División está formada ahí arriba, mi coronel. ¿Cuántos a cada fuerte?', 7),
+        look({ x: 184, z: 210 }, 62),
+        ...FORTS.map((f) => open(`a1_${f.id}`)),
+        open('a1_cerro'),
       ],
     },
+    // The field guns felt for the range that same morning.
     {
-      id: 't_minas',
-      condition: { type: 'objective', objectiveId: 'a1_minas', state: 'completed' },
-      effects: [
-        {
-          type: 'dialogue',
-          speaker: 'bolognesi',
-          duration: 7,
-          text: '—Las minas están cebadas. Ahora los sacos y la piedra a los fuertes del Este: que los parapetos aguanten el cañoneo.',
-        },
-        { type: 'objective', objectiveId: 'a1_piedra', state: 'activate', announce: true },
-        { type: 'camera', pos: EAST_REAR, seconds: 2.5 },
-      ],
+      id: 't_tanteo',
+      condition: opened('a1_cerro'),
+      repeat: true,
+      cooldown: 8,
+      maxFires: 5,
+      unlessAny: ['a1_cerro'],
+      effects: [splash(P.ciudadela, 16, 9), splash(P.este, 18, -6)],
     },
-    {
-      id: 't_fuertes',
-      condition: { type: 'objective', objectiveId: 'a1_piedra', state: 'completed' },
-      effects: [{ type: 'objective', objectiveId: 'a1_fuertes', state: 'activate', announce: true }],
-    },
+    // --- Act II ---
     {
       id: 't_acto2',
-      condition: { type: 'objective', objectiveId: 'a1_fuertes', state: 'completed' },
+      condition: done('a1_cerro'),
+      requiresAll: ['a1_ciudadela', 'a1_este'],
       effects: [
-        { type: 'site_phase', phase: 'fuertes' },
+        ...gone(1, 'salvo'),
+        ...gone(0, 'jefes'),
         {
           type: 'act',
           kicker: 'Acto II · 6 de junio de 1880',
           title: 'El bombardeo',
           image: 'media/arica/intro-bombardeo.webp',
-          text: 'La artillería chilena y la escuadra bombardean la plaza; el Manco Cápac responde. La infantería enemiga se concentra para el asalto.',
+          text: 'A mediodía rompen el fuego las baterías de tierra y la escuadra. En el Morro, More manda ocho o nueve piezas viejas y ciento sesenta hombres.',
         },
-        {
-          type: 'dialogue',
-          speaker: 'bolognesi',
-          duration: 7,
-          text: '—Aguanten el cañoneo. Si los fuertes del Este ceden, el enemigo tendrá el camino abierto al Morro.',
-        },
-        { type: 'objective', objectiveId: 'a2_bombardeo', state: 'activate', announce: true },
-        { type: 'objective', objectiveId: 'a2_bolognesi', state: 'activate' },
-        {
-          type: 'wave',
-          owner: 1,
-          units: [
-            { kind: UnitKind.SOLDIER, count: 8 },
-            { kind: UnitKind.RIFLEMAN, count: 4 },
-          ],
-          formation: 'open',
-          tactic: { kind: 'volley', seconds: 15, standoff: 14 },
-          // The bombardment batters the line the garrison holds, not the town behind it.
-          spawn: ARICA_APPROACH_EAST,
-          pos: ARICA_EAST_LINE,
-          radius: aricaLength(6),
-          target: ARICA_EAST_LINE,
-        },
-        {
-          type: 'reinforce',
-          owner: 0,
-          units: [{ kind: UnitKind.REPUBLICA_DEFENSOR, count: 4 }],
-          formation: 'open',
-          pos: { dx: ARICA_BASE_WORLD.x + aricaLength(6), dz: ARICA_BASE_WORLD.z + aricaLength(6) },
-          radius: aricaLength(4),
-        },
+        ...ROUNDS.map((r) => post(at(BATTERIES[r.battery]), [{ kind: ARTILLERY, count: 2, tag: r.battery }], 5)),
+        join(at(ARICA_MORRO_GUNS, 9, 0), [{ kind: RIFLEMAN, count: 1, tag: 'more' }], 1),
+        join(at(ARICA_MORRO_GUNS, 8, 0), [{ kind: REPUBLICA_DEFENSOR, count: 7, tag: 'artilleros' }], 4),
+        join(at(P.casa, 14, 14), [{ kind: RIFLEMAN, count: 1, tag: 'ugarte_dia' }], 1),
+        join(at(P.casa, 14, 16), [{ kind: RIFLEMAN, count: 16, tag: 'octava_dia' }], 5),
+        look(P.morro, 60),
+        say(
+          MORE,
+          '—Solo hay para una salva por pasada. O al barco que entra, o a las baterías que castigan a los fuertes. Ordene.',
+          9,
+        ),
+        beat('a2_canoneo'),
+        close('a2_abren_1'),
+      ],
+    },
+    ...ROUNDS.flatMap((r): TriggerDef[] => [
+      {
+        id: `t_ronda_${r.n}`,
+        condition: done(`a2_abren_${r.n}`),
+        effects: [
+          beat(`a2_a_tiro_${r.n}`),
+          beat(`a2_se_va_${r.n}`),
+          beat(`a2_pasa_${r.n}`),
+          open(`a2_mar_${r.n}`),
+          open(`a2_tierra_${r.n}`),
+        ],
+      },
+      {
+        id: `t_andanada_${r.n}`,
+        condition: done(`a2_a_tiro_${r.n}`),
+        effects: [
+          // She fires as she turns.
+          blast(ARICA_MORRO_GUNS, 4, -16),
+          splash(ARICA_MONITOR, 7, 4),
+          splash(P.sanJose, -10, 3),
+        ],
+      },
+      // Too soon and too late fall in the water; what is hit once is not hit again.
+      {
+        id: `t_corto_${r.n}`,
+        condition: done(`a2_mar_${r.n}`),
+        unlessAny: [`a2_a_tiro_${r.n}`, `a2_impacto_${r.n}`],
+        effects: [
+          close(`a2_agua_${r.n}`),
+          close(`a2_tierra_${r.n}`, 'fail'),
+          splash(ARICA_GUN_REACH, 0, -6),
+          splash(ARICA_GUN_REACH, 3, 2),
+          say(MORE, '—¡Corta! Al agua. No estaba a tiro.', 5),
+        ],
+      },
+      {
+        id: `t_largo_${r.n}`,
+        condition: done(`a2_mar_${r.n}`),
+        requiresAll: [`a2_se_va_${r.n}`],
+        unlessAny: [`a2_impacto_${r.n}`, `a2_agua_${r.n}`],
+        effects: [
+          close(`a2_agua_${r.n}`),
+          close(`a2_tierra_${r.n}`, 'fail'),
+          splash(ARICA_GUN_REACH, 0, 6),
+          say(MORE, '—¡Tarde! Ya se iba.', 4),
+        ],
+      },
+      {
+        id: `t_blanco_${r.n}`,
+        condition: done(`a2_mar_${r.n}`),
+        requiresAll: [`a2_a_tiro_${r.n}`],
+        unlessAny: [`a2_agua_${r.n}`, `a2_se_va_${r.n}`],
+        effects: [
+          close(`a2_impacto_${r.n}`),
+          close(`a2_tierra_${r.n}`, 'fail'),
+          blast(ARICA_GUN_REACH, 0, -2),
+          blast(ARICA_GUN_REACH, 1, 4),
+          say(
+            MORE,
+            r.ship === 'Cochrane'
+              ? '—¡En el Cochrane! ¡Dentro de la batería! ¡Arde! ¡Se retira!'
+              : '—¡Tocada la Covadonga! ¡Hace agua!',
+            6,
+          ),
+        ],
+      },
+      {
+        id: `t_tierra_${r.n}`,
+        condition: done(`a2_tierra_${r.n}`),
+        unlessAny: [`a2_mar_${r.n}`],
+        effects: [
+          close(`a2_mar_${r.n}`, 'fail'),
+          close(`a2_calla_${r.battery}`),
+          blast(BATTERIES[r.battery]),
+          blast(BATTERIES[r.battery], 3, 2),
+          walk(1, r.battery, at(BATTERIES[r.battery], 16, -10)),
+          say(MORE, '—Esa batería engancha y se va. Los fuertes respirarán.', 5),
+        ],
+      },
+    ]),
+    { id: 't_otra_2', condition: done('a2_pasa_1'), effects: [close('a2_abren_2')] },
+    { id: 't_otra_3', condition: done('a2_pasa_2'), effects: [close('a2_abren_3')] },
+    ...SHELLED.map((s, i): TriggerDef => ({
+      id: `t_granadas_${i + 1}`,
+      condition: opened('a2_canoneo'),
+      repeat: true,
+      cooldown: 11 + i * 2,
+      maxFires: 11,
+      unlessAny: [`a2_calla_${s.tag}`, 'a2_canoneo'],
+      effects: [
+        ...s.falls.map((p) => shell(p, 0, 0, 11)),
+        { type: 'strike', pos: at(BATTERIES[s.tag], -4, 0), radius: 0, damage: 0, miss: true },
+      ],
+    })),
+    {
+      id: 't_lautaro',
+      condition: done('a2_abren_2'),
+      effects: [
+        close('a2_aviso'),
+        column(at(P.chacalluta), at(P.wateree, 6, 4), [{ kind: CHILE_INFANTE, count: 12, tag: 'lautaro' }]),
+        say('Juan Pablo Ayllón', '—¡Infantería por la playa! ¡Vienen de Chacalluta hacia el casco del Wateree!', 6),
+        say(BOLOGNESI, '—Ugarte: al Chinchorro con la Octava. Que vean que hay quien los espere.', 6),
+        open('a2_chinchorro'),
       ],
     },
     {
-      id: 't_acto3',
-      condition: { type: 'objective', objectiveId: 'a2_bombardeo', state: 'completed' },
+      id: 't_chinchorro',
+      condition: done('a2_chinchorro'),
       effects: [
-        { type: 'site_phase', phase: 'morro_obras' },
+        walk(1, 'lautaro', at(P.chacalluta)),
+        say(UGARTE, '—Dan media vuelta sin pelear. Han venido a mirar… o a que miremos nosotros.', 7),
+      ],
+    },
+    {
+      id: 't_tarde',
+      condition: done('a2_canoneo'),
+      requiresAll: ['a2_chinchorro'],
+      effects: [
+        ...gone(1, 'lautaro', ...ROUNDS.map((r) => r.battery)),
+        { type: 'environment', event: 'nightfall' },
+        beat('a2_elmore'),
+        post(at({ x: 128, z: 156 }), [{ kind: CAVALRY, count: 1, tag: 'elmore' }], 1),
+        walk(1, 'elmore', at(P.casa, 3, -7)),
+        ...gone(0, 'bolognesi'),
+        join(at(P.casa, 0, 0), [{ kind: RIFLEMAN, count: 1, tag: 'bolognesi' }], 1),
+        look(P.casa, 46),
+        tell(
+          'A las cuatro callan los cañones. Ya de noche vuelve Teodoro Elmore, el ingeniero de las minas, preso desde el día 2: lo envía Baquedano con otra oferta.',
+          9,
+        ),
+      ],
+    },
+    {
+      id: 't_elmore',
+      condition: done('a2_elmore'),
+      effects: [
+        say(BOLOGNESI, '—La respuesta es la misma. Vaya usted y dígala.', 6),
+        say(
+          ELMORE,
+          '—Tengo palabra de volver, y vuelvo. Pero refuercen el Este y la Ciudadela, coronel. Por ahí será.',
+          8,
+        ),
+        open('a2_norte'),
+        open('a2_medio'),
+      ],
+    },
+    // --- Act III ---
+    ...(['a2_norte', 'a2_medio'] as const).map((way): TriggerDef => ({
+      id: `t_acto3_${way}`,
+      condition: done(way),
+      unlessAny: [way === 'a2_norte' ? 'a2_medio' : 'a2_norte'],
+      effects: [
+        close(way === 'a2_norte' ? 'a2_medio' : 'a2_norte', 'fail'),
+        close('a2_noche'),
+        ...gone(1, 'elmore', 'lautaro'),
+        ...gone(0, 'bolognesi', 'octava_dia', 'ugarte_dia'),
+        { type: 'rest' },
         {
           type: 'act',
-          kicker: 'Acto III · Noche del 6 de junio',
-          title: 'El Morro',
+          kicker: 'Acto III · 7 de junio, cinco y media de la mañana',
+          title: 'A oscuras',
           pause: true,
           image: 'media/arica/intro-morro.webp',
-          text: 'El bombardeo cesa por la tarde. Elmore, prisionero, trae una segunda propuesta de rendición, y Bolognesi no la acepta. De noche, Lagos mueve su infantería hacia el este sin que la plaza lo advierta. La última línea será la cumbre del Morro: lleva sacos y piedra a su parapeto y levántalo antes de que amanezca.',
+          text: 'Las hogueras del campamento chileno han ardido hasta medianoche, pero no había nadie junto a ellas. El 3.º y el 4.º de Línea han pasado la noche tendidos a un kilómetro de los fuertes, sin fumar y sin hablar. Contra la Ciudadela y el Este viene el triple de gente de la que hay dentro.',
         },
-        // The night of 6 June: Lagos moved east in the dark, behind lit camp fires.
-        { type: 'environment', event: 'nightfall' },
-        { type: 'objective', objectiveId: 'a2_bolognesi', state: 'complete' },
-        { type: 'objective', objectiveId: 'a3_piedra', state: 'activate', announce: true },
-        { type: 'camera', pos: MORRO_REAR, seconds: 2.5 },
+        join(at(P.morro, 6, 2), [{ kind: RIFLEMAN, count: 1, tag: 'bolognesi' }], 1),
+        join(
+          at(P.chinchorro),
+          [
+            { kind: RIFLEMAN, count: 1, tag: 'ugarte' },
+            { kind: RIFLEMAN, count: 1, tag: 'saenz' },
+            { kind: RIFLEMAN, count: way === 'a2_norte' ? 18 : 10, tag: 'octava' },
+          ],
+          6,
+        ),
+        ...(way === 'a2_medio'
+          ? [join(at(P.cerroGordo, -4, 0), [{ kind: RIFLEMAN, count: 8, tag: 'media_octava' }], 4)]
+          : []),
+        column(at(P.tercero), at(P.ciudadela), [
+          { kind: CHILE_INFANTE, count: 9, tag: 'tercero' },
+          { kind: SOLDIER, count: 7, tag: 'tercero' },
+        ]),
+        column(at(P.cuarto), at(P.este), [
+          { kind: CHILE_INFANTE, count: 8, tag: 'cuarto' },
+          { kind: SOLDIER, count: 7, tag: 'cuarto' },
+        ]),
+        look({ x: 218, z: 206 }, 64),
+        say(INCLAN, '—¡A las armas! ¡Los tenemos encima! ¡Fuego!', 5),
+        beat('a3_alba'),
+        beat('a3_sacos'),
+        ...FORTS.map((f) => open(`a3_${f.id}`)),
+      ],
+    })),
+    ...MINES.map((m, i): TriggerDef => ({
+      id: `t_mina_${i + 1}`,
+      condition: { type: 'enemy_in_area', pos: at(m), radius: 5 },
+      requiresAll: ['a2_noche'],
+      effects: [
+        { type: 'strike', pos: at(m), radius: 5, damage: 24, blast: true },
+        ...(i ? [] : [tell('Revienta una mina; las demás no. La columna no se detiene.', 5)]),
+      ],
+    })),
+    {
+      id: 't_sacos',
+      condition: done('a3_sacos'),
+      effects: [
+        { type: 'site_phase', phase: 'brechas' },
+        say(INCLAN, '—¡Rajan los sacos con los corvos! ¡Se nos viene el muro abajo! El que pueda, a Cerro Gordo.', 7),
       ],
     },
     {
-      id: 't_parapeto',
-      condition: { type: 'objective', objectiveId: 'a3_piedra', state: 'completed' },
+      id: 't_dentro',
+      condition: { type: 'enemy_in_area', pos: at(P.ciudadela), radius: 6 },
+      requiresAll: ['a3_sacos'],
+      unlessAny: ['a3_alba'],
       effects: [
+        beat('a3_mecha'),
+        say('Justo Arias y Aragüez', '—¡No me rindo! ¡Viva el Perú!', 4),
         {
           type: 'dialogue',
-          speaker: 'bolognesi',
-          duration: 7,
-          text: '—Los sacos y la piedra están en la cumbre. Que los obreros levanten el parapeto; al alba no habrá tiempo.',
+          speaker: INCLAN,
+          text: '—¡Fuera de la Ciudadela! ¡El polvorín!',
+          duration: 5,
+          urgent: true,
         },
-        { type: 'objective', objectiveId: 'a3_parapeto', state: 'activate', announce: true },
       ],
     },
+    {
+      id: 't_polvorin',
+      condition: done('a3_mecha'),
+      effects: [
+        close('a3_polvorin'),
+        { type: 'site_phase', phase: 'ciudadela' },
+        { type: 'environment', event: 'dawn' },
+        { type: 'strike', owner: 0, pos: at(P.ciudadela), radius: 9, damage: 70, blast: true },
+        { type: 'strike', owner: 1, pos: at(P.ciudadela), radius: 9, damage: 70 },
+        blast(P.ciudadela, 4, -3),
+        blast(P.ciudadela, -4, 4),
+        tell('El polvorín de la Ciudadela vuela con los de dentro y los de fuera. Amanece.', 6),
+      ],
+    },
+    ...RETREATS.flatMap((r): TriggerDef[] => [
+      { id: `t_abre_${r.id}`, condition: done('a3_sacos'), unlessAny: [r.unless], effects: [open(r.id)] },
+      // Everyone who could leave has left.
+      {
+        id: `t_hecho_${r.id}`,
+        condition: done(r.id),
+        requiresAll: ['a3_polvorin'],
+        effects: [close('a3_alba')],
+      },
+    ]),
+    // --- Act IV ---
     {
       id: 't_acto4',
-      condition: { type: 'objective', objectiveId: 'a3_parapeto', state: 'completed' },
+      condition: done('a3_alba'),
       effects: [
-        { type: 'site_phase', phase: 'morro' },
+        ...FORTS.map((f) => close(`a3_${f.id}`, 'fail')),
+        ...RETREATS.map((r) => close(r.id, 'fail')),
+        // The fort is gone by now, whoever put the match to it.
+        { type: 'site_phase', phase: 'ciudadela' },
+        { type: 'environment', event: 'dawn' },
         {
           type: 'act',
-          kicker: 'Acto IV · 7 de junio de 1880',
-          title: 'El asalto',
+          kicker: 'Acto IV · Seis de la mañana',
+          title: 'La carrera',
           image: 'media/arica/intro-asalto.webp',
-          text: 'Antes del alba, la infantería de Pedro Lagos asalta la Ciudadela y el fuerte Este y sigue hacia el Morro. Bolognesi se repliega a la cumbre, donde More manda las baterías.',
+          text: 'El norte no era. La Octava División tiene que cruzar la ciudad y subir al Morro antes que el enemigo. Cerro Gordo es lo único que hay en medio.',
         },
-        // The assault opened before first light and ended in daylight.
-        { type: 'environment', event: 'dawn' },
-        { type: 'objective', objectiveId: 'a4_asalto', state: 'activate', announce: true },
+        open('a4_cerro'),
+        beat('a4_llamada'),
+        column(at(P.este, -6, -4), at(P.cerroGordo, 4, 0), [{ kind: CHILE_INFANTE, count: 5, tag: 'cuarto' }]),
+        post(at({ x: 154, z: 194 }), [{ kind: CHILE_INFANTE, count: 4, tag: 'tercero' }], 5),
+      ],
+    },
+    {
+      id: 't_primera',
+      condition: done('a3_alba'),
+      unlessAny: ['a3_este'],
+      effects: [column(at(P.este, -6, 4), at(P.cerroGordo, 4, 4), [{ kind: CHILE_INFANTE, count: 5, tag: 'cuarto' }])],
+    },
+    { id: 't_antes', condition: done('a3_ciudadela'), requiresAll: ['a3_alba'], effects: [close('a4_llamada')] },
+    {
+      id: 't_oleada',
+      condition: opened('a4_cerro'),
+      repeat: true,
+      cooldown: 15,
+      maxFires: 3,
+      effects: [
+        column(at(P.este, 2, -2), at(P.cerroGordo, 4, 0), [
+          { kind: CHILE_INFANTE, count: 3, tag: 'cuarto' },
+          { kind: SOLDIER, count: 3, tag: 'cuarto' },
+        ]),
+      ],
+    },
+    {
+      id: 't_llamada',
+      condition: done('a4_llamada'),
+      effects: [
+        look(P.chinchorro),
+        say(UGARTE, '—¡Al Morro! ¡Zavala, el Tarapacá! ¡Sáenz Peña, el Iquique! ¡A la carrera, por la ciudad!', 7),
+        open('a4_subida'),
+        beat('a4_corte'),
+        beat('a4_vuelan'),
+      ],
+    },
+    {
+      id: 't_vuelan',
+      condition: done('a4_vuelan'),
+      effects: [
+        { type: 'site_phase', phase: 'norte' },
+        ...ARICA_NORTH_BATTERIES.flatMap((p) => [blast(p), blast(p, -3, 5)]),
+        say('Juan Pablo Ayllón', '—Sin infantería no se sostienen. Clavad las piezas y dad fuego. Que no las usen.', 7),
+      ],
+    },
+    {
+      id: 't_cerro',
+      condition: done('a4_cerro'),
+      effects: [say(INCLAN, '—¡Mirad la cuesta! ¡Van subiendo! ¡Ahora nosotros, al Morro!', 5)],
+    },
+    {
+      id: 't_corte',
+      condition: done('a4_corte'),
+      unlessAny: ['a4_cerro', 'a4_subida'],
+      effects: [
+        close('a4_cerro', 'fail'),
+        column(at({ x: 158, z: 196 }), at(P.subida, 2, 4), [{ kind: CHILE_INFANTE, count: 7, tag: 'tercero' }]),
+        tell('Cerro Gordo ha cedido y tiradores chilenos bajan por la ladera a cortar la subida.', 6),
+      ],
+    },
+    // --- Act V ---
+    {
+      id: 't_acto5',
+      condition: done('a4_subida'),
+      effects: [
+        close('a4_cerro', 'fail'),
+        close('a4_vuelan'),
+        {
+          type: 'act',
+          kicker: 'Acto V · Poco antes de las siete',
+          title: 'El último cartucho',
+          image: 'media/arica/intro-cumbre.webp',
+          text: 'Los que quedan de tres divisiones se juntan en la explanada. Detrás está el acantilado; abajo, el Manco Cápac. No hay más sitio adonde ir.',
+        },
+        say(SAENZ, '—Medio batallón ha llegado conmigo. Zavala quedó en la cuesta.', 6),
+        look(P.morro, 60),
+        { type: 'environment', event: 'daylight' },
+        beat('a5_reune'),
+        beat('a5_manco'),
+        open('a5_canones'),
+      ],
+    },
+    // The gunners the ships did not reach.
+    ...ROUNDS.map((r): TriggerDef => ({
+      id: `t_artilleros_${r.n}`,
+      condition: done('a4_subida'),
+      requiresAll: [`a2_impacto_${r.n}`],
+      effects: [join(at(P.morro, -4, r.n * 4 - 8), [{ kind: REPUBLICA_DEFENSOR, count: 3 }], 3)],
+    })),
+    {
+      id: 't_lomo',
+      condition: opened('a5_cumbre'),
+      repeat: true,
+      cooldown: 20,
+      maxFires: 4,
+      effects: [
+        column(at(P.cerroGordo, -4, 0), at(P.morro, 14, 4), [
+          { kind: CHILE_INFANTE, count: 3, tag: 'cuarto' },
+          { kind: SOLDIER, count: 2, tag: 'cuarto' },
+        ]),
+      ],
+    },
+    {
+      id: 't_cuesta',
+      condition: opened('a5_cumbre'),
+      repeat: true,
+      cooldown: 24,
+      maxFires: 4,
+      effects: [column(at(P.subida, 8, 0), at(P.sendero), [{ kind: CHILE_INFANTE, count: 3, tag: 'tercero' }])],
+    },
+    {
+      id: 't_reune',
+      condition: done('a5_reune'),
+      effects: [
+        open('a5_cumbre'),
+        beat('a5_ultimo'),
         {
           type: 'dialogue',
-          speaker: 'bolognesi',
-          duration: 8,
-          text: '—Al Morro. Sostengan la cumbre: que nadie diga que Arica cayó sin pelear.',
+          speaker: BOLOGNESI,
+          text: '—No hay más cajas. Lo que cada uno lleve encima. ¡Apuntad!',
+          duration: 6,
+          urgent: true,
         },
+      ],
+    },
+    {
+      id: 't_canones',
+      condition: done('a5_canones'),
+      effects: [
+        blast(ARICA_MORRO_GUNS, 0, -4),
+        blast(ARICA_MORRO_GUNS, 0, 5),
+        say(MORE, '—Doble carga y arena en la boca. Este ya no tira más, ni para ellos.', 6),
+      ],
+    },
+    {
+      id: 't_ultimo',
+      condition: done('a5_ultimo'),
+      effects: [
+        open('a5_mina'),
+        column(at(P.cerroGordo, -2, 4), at(P.morro, 12, 6), [{ kind: CHILE_INFANTE, count: 5, tag: 'buin' }]),
+        say(MORE, '—El Buin sube por el lomo. Queda la mina grande, coronel.', 6),
+      ],
+    },
+    {
+      id: 't_mina_grande',
+      condition: done('a5_mina'),
+      effects: [say(MORE, '—¡Nada! ¡No prende! Han cortado los hilos, o la pólvora está muerta.', 6)],
+    },
+    {
+      id: 't_manco',
+      condition: done('a5_manco'),
+      effects: [
+        splash(ARICA_MONITOR, 0, 5),
+        tell('En la bahía, Lagomarsino echa a pique el Manco Cápac para que no lo tomen.', 6),
+      ],
+    },
+    {
+      id: 't_vacios',
+      condition: { type: 'stock_below', resource: 'silver', amount: 5 },
+      requiresAll: ['a5_reune'],
+      effects: [say(BOLOGNESI, '—Ese era el último. A la bayoneta.', 5)],
+    },
+    {
+      id: 't_deshecha',
+      condition: { type: 'army_below', count: HELD },
+      requiresAll: ['a4_subida'],
+      unlessAny: ['a5_cumbre'],
+      effects: [
         {
-          type: 'wave',
-          owner: 1,
-          units: [
-            { kind: UnitKind.SOLDIER, count: 8 },
-            { kind: UnitKind.RIFLEMAN, count: 2 },
-            { kind: UnitKind.CHILE_INFANTE, count: 2 },
-          ],
-          formation: 'open',
-          tactic: { kind: 'flank', seconds: 25, standoff: 18, share: 0.35, reach: 26 },
-          spawn: ARICA_APPROACH_EAST,
-          pos: ARICA_LAST_LINE,
-          radius: aricaLength(7),
-          target: ARICA_LAST_LINE,
-        },
-        {
-          type: 'wave',
-          owner: 1,
-          units: [
-            { kind: UnitKind.SOLDIER, count: 6 },
-            { kind: UnitKind.RIFLEMAN, count: 2 },
-          ],
-          formation: 'open',
-          tactic: { kind: 'volley', seconds: 15, standoff: 14 },
-          spawn: ARICA_APPROACH_NORTH,
-          pos: ARICA_PORT_FORT,
-          radius: aricaLength(6),
-          target: ARICA_PORT_FORT,
-        },
-        {
-          type: 'dialogue',
-          duration: 8,
-          text: 'La división de Ugarte llega a la carrera desde los fuertes del norte: los batallones Tarapacá e Iquique suben al Morro.',
-        },
-        {
-          type: 'reinforce',
-          owner: 0,
-          units: [
-            { kind: UnitKind.RIFLEMAN, count: 4 },
-            { kind: UnitKind.REPUBLICA_DEFENSOR, count: 4 },
-          ],
-          formation: 'open',
-          pos: { dx: ARICA_BASE_WORLD.x - aricaLength(6), dz: ARICA_BASE_WORLD.z + aricaLength(4) },
-          radius: aricaLength(4),
+          type: 'defeat',
+          text: 'La explanada se queda sin defensores antes de que nadie cierre filas. Repliega a más gente del este y no la gastes en la cuesta.',
         },
       ],
     },
   ],
 };
+
+/** What each Chilean battery fires on, for its button. */
+function placeName(battery: (typeof ROUNDS)[number]['battery']): string {
+  return { krupp_1: 'la Ciudadela', krupp_2: 'el fuerte Este', krupp_3: 'Cerro Gordo' }[battery];
+}

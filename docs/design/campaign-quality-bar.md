@@ -371,24 +371,18 @@ geometry gate (`tests/e2e/hud-layout.spec.ts`).
 | Tests       | Met: data, completability and real-command playtest.                                                                          | Met: data, acts, failure path and real-command playtest.                                                                      |
 | Docs        | Met: README, dossier, campaign experiences and this table.                                                                    | Met: dossier, site note, campaign experiences and this table.                                                                 |
 
-### m9 model-mission status (2026-11-14)
+m9 has since been rewritten: see the arc below and [`arica-model-mission.md`](./arica-model-mission.md).
 
-| Gate        | Status              | Evidence                                                                                                                                                                                           |
-| ----------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Opening     | Met                 | Three-beat in-engine intro (`capture_arica_intro.mjs`), `MISSION_ART` and an epilogue capture; PROVENANCE records the captures.                                                                    |
-| Art         | Met                 | Approved authored battery intro (`m9_guerra_pacifico-intro`); the Republican kit draws the terrace and battery, and the `arica_site` GLB remains the fallback.                                     |
-| Performance | Met                 | `bench_scene.mjs`: opening ~535k tris / 600 calls, late ~813k / 782, under the recorded first-pass caps; `yarn bench:check` green. The call count is over §11's 200 target, as Lima and the Junta. |
-| Scale       | Met                 | 256 m map, 128² painted ground over 256 m, `unitSpeedScale: 0.75` → worker crossing ≈2:22; `tests/campaign-scale.test.ts`.                                                                         |
-| Pacing      | Pending (exception) | The real-command bot reaches the ending in ~4 min of simulated time; a human 20–30 min path is still unmeasured. The 30–40 target is documented as an exception in `arica-model-mission.md`.       |
-| Site        | Met (exception)     | No construction phases: the port and fort are in use, not a monument the player builds; recorded here and in `arica-site.md`.                                                                      |
-
-## La República arc (m_tarapaca, m_miraflores and m_brena)
+## La República arc (m_tarapaca, m9_guerra_pacifico, m_miraflores and m_brena)
 
 The 2026-11-18 pass completed the 1879–1883 land arc:
 
 - **`m_tarapaca`** was rewritten in five acts on its own 320 m valley (2026-12-29): the climb through the fog, two fronts,
   the Granaderos, the Chileans by the water and the night march. Played whole by a headless bot in the four combinations
   of its two decisions (`tests/tarapaca-played.test.ts`). Open: human playtest.
+- **`m9_guerra_pacifico`** was rewritten in five acts on its own 320 m plaza (2026-12-29): the answer, the bombardment with guns
+  aimed by hand, two forts that cannot be held, the race to the Morro and the last cartridge. Played whole by a headless bot in
+  the four combinations of its two decisions (`tests/arica-played.test.ts`). Open: human playtest.
 - **`m_miraflores`** was rewritten in five acts on its own 320 m plain (2026-12-29): the men who come back, the truce, two
   counter-attacks, the cartridges running out and the road to Lima. Played whole by a headless bot in the four
   combinations of its two decisions (`tests/miraflores-played.test.ts`). Open: human playtest.
@@ -396,9 +390,9 @@ The 2026-11-18 pass completed the 1879–1883 land arc:
   burn, Marcavalle, Concepción until nightfall and the fog of Tarma. Played whole by a headless bot in the four
   combinations of its two decisions (`tests/brena-played.test.ts`). Open: human playtest.
 
-All three have dossier, design document, tutorial, educational entry, own in-engine captures, epilogue and
+All four have dossier, design document, tutorial, educational entry, own in-engine captures, epilogue and
 the generic completable path; they pass the scale and HUD layout guards. Human no-cheat playtests remain
-pending; Tarapacá's site is drawn by the Republican kit, Breña's by the Independence kit, and the reused
+pending; Tarapacá's and Arica's sites are drawn by the Republican kit, Breña's by the Independence kit, and the reused
 Lima colonial kit of Miraflores was approved on 2026-11-23 like the rest of the campaign.
 
 ## La Junta del Cusco playable status (m_junta_cusco)

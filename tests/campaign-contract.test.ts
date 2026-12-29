@@ -84,6 +84,8 @@ describe('campaign mission contract', () => {
       const game = headlessMission(mission.id);
       try {
         for (const wave of list) {
+          // The player's own men join where they are: they have nothing to reach.
+          if (wave.owner === 0) continue;
           // A post stands where it is put: it has nothing to reach.
           if (wave.objective === 'position' && !wave.target && (!wave.spawn || samePoint(wave.spawn, wave.pos)))
             continue;

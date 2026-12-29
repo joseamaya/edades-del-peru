@@ -19,50 +19,80 @@
   (**7 de junio de 1880**; muerte de **Francisco Bolognesi**); ocupación de Lima (1881).
 - **Desenlace documentado**: Chile obtiene el dominio del mar y, tras la guerra, la región de Tarapacá y la
   provincia de Arica se incorporan a Chile. En el Perú, Grau y Bolognesi se convierten en héroes nacionales.
-- **Mapa**: `costa` con litoral y puerto.
-- **En el juego**: la misión representa la **defensa terrestre de Arica (7 de junio de 1880)**, no un combate
-  naval. La campaña marítima de Grau y Angamos queda como contexto histórico; el juego no simula el Huáscar ni
-  la escuadra. La misión se juega en cuatro actos: el **rechazo al parlamento de Salvo** (5 de junio) y la
-  revisión de las minas que **Teodoro Elmore** había sembrado antes de caer prisionero (2 de junio); el
-  **bombardeo** de tierra y mar (5 y 6 de junio), sosteniendo los **fuertes del Este**; y el **asalto final**
-  del 7 de junio, que entra desde el este y termina en la **cumbre del Morro de Arica**, al sur de la ciudad,
-  donde cayeron Bolognesi y More. La guarnición incluye **defensores de Arica** y el asalto chileno (ordenado
-  por Baquedano, planeado y dirigido por Pedro Lagos). No hay establo, taller de artillería ni academia: las baterías
-  pertenecen al fuerte y la defensa es de **infantería de línea**. El mapa fija la terraza portuaria, la
-  batería, el campamento chileno al este (valle de Azapa) y el **Morro** como meseta transitable al sur del
-  puerto, con rampa por el este. La victoria es táctica: cumplir la defensa y sostener la cumbre del Morro,
-  no cambiar el desenlace. El epílogo cuenta la caída, la muerte de Bolognesi y la inutilización del
-  _Manco Cápac_.
+- **Mapa**: `coast`, relieve propio de 320 m (`arica` en `scripts/build_geographic_heightmaps.py`).
+- **En el juego**: la misión representa la **defensa terrestre de Arica (5–7 de junio de 1880)**, no un combate naval; Grau y
+  Angamos quedan como contexto. Se juega en cinco actos y termina, siempre, con la caída de la plaza.
+
+## La defensa, 2–7 de junio de 1880
+
+- **Fuerzas peruanas** (unos 1.650–1.850 hombres). 7.ª División, Inclán: Artesanos de Tacna N.º 29 (Varela), Granaderos de Tacna
+  N.º 31 (Justo Arias y Aragüez, en la Ciudadela) y Cazadores de Piérola (Francisco Cornejo). 8.ª División, Ugarte: Tarapacá N.º 23
+  (Ramón Zavala) e Iquique N.º 33 (Roque Sáenz Peña). Morro: More, unos 160 artilleros y ocho o nueve cañones. Baterías del norte
+  (San José, Santa Rosa, Dos de Mayo): Juan Pablo Ayllón. Monitor _Manco Cápac_: José Sánchez Lagomarsino.
+- **Fuerzas chilenas** (unos 4.500–5.500 en el asalto y la reserva). Baquedano; Pedro Lagos dirige. 3.º de Línea contra la
+  Ciudadela, 4.º contra el Este, Buin en reserva, Lautaro por la playa del norte. Escuadra: _Cochrane_, _Magallanes_, _Covadonga_, _Loa_.
+- **2 de junio**: Elmore y Ureta, presos tras estallar minas en el Lluta.
+- **5 de junio**: embajada de Salvo, consulta a los jefes, respuesta; cañoneo por la mañana.
+- **6 de junio**: bombardeo de tierra y mar desde el mediodía hasta las cuatro. El Morro mete una granada en el _Cochrane_ (27 heridos y
+  7–9 muertos según la fuente) y la _Covadonga_ recibe dos impactos. El Lautaro avanza hasta el casco del _Wateree_ y se vuelve;
+  Bolognesi manda a Ugarte al norte. De noche, Elmore trae la segunda oferta. El 3.º y el 4.º se tienden a un kilómetro.
+- **7 de junio**: hacia las 5:30, asalto a oscuras. El Este cae en unos diez minutos; vuela el polvorín de la Ciudadela; los que
+  quedan se repliegan a Cerro Gordo. La 8.ª cruza la ciudad; Zavala muere en la subida y Sáenz Peña llega con medio Iquique.
+  Los fuertes del norte son volados por su gente. La mina grande no estalla, los cañones se inutilizan y el _Manco Cápac_ se hunde.
+
+## Donde las fuentes no coinciden
+
+| Asunto                          | Versiones                                                                                                                                          | En el juego                                                          |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| Muerte de Bolognesi             | Parte de La Torre: muerto en la defensa. Molinare (chileno, hostil): herido y rendido, muerto después de un culatazo.                              | No se escenifica; la ficha da las dos versiones.                     |
+| Muerte de Ugarte                | Salto a caballo con la bandera: tradición. Un oficial chileno dijo ver su cuerpo en el Morro.                                                      | No se escenifica; la ficha dice que el salto es tradición.           |
+| Quién voló la Ciudadela         | Cadenas o Maldonado, según el relato.                                                                                                              | «Alguien ha llegado al polvorín», sin nombre.                        |
+| Muerte de rendidos              | La cuentan los peruanos; la admiten relatos chilenos, que la atribuyen a la ira por las minas.                                                      | Una frase en el epílogo; nunca un objetivo.                          |
+| Duración                        | 55 minutos (Molinare); más de una hora solo en el Morro (parte peruano).                                                                            | «Poco menos de dos horas» para todo el asalto.                       |
+| Centro eléctrico en el hospital | Solo versión chilena.                                                                                                                              | No aparece.                                                          |
+
+## Licencias acordadas (2026-12-29)
+
+1. **Escala.** Decenas de soldados por miles; el Morro mide 18 m, no 130; tres kilómetros caben en trescientos metros.
+2. **El reparto** de la 7.ª División entre la Ciudadela, el Este y Cerro Gordo lo decide quien juega.
+3. **Los cañones se dirigen a mano**: una salva por pasada, y el impacto en el _Cochrane_ depende del momento.
+4. **Traer media división** la noche del 6 no ocurrió: ayuda y no salva la plaza.
+5. **Las minas**: estallan dos, con poco efecto, en sitios elegidos para el juego.
+6. **El repliegue** cuenta: los que salen vivos del este pelean en el Morro.
+7. **Los cartuchos** solo se agotan en el último acto.
+8. **Tiempo comprimido y diálogos inventados**; solo la respuesta de Bolognesi sigue a las fuentes.
 
 ## Tabla de certeza
 
-| Elemento                                                                                        | Estado      | Fuente / nota                                                                                                                                                                                                                       |
-| ----------------------------------------------------------------------------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Guerra del Pacífico (1879–1883)                                                                 | Documentado | Bibliografía general; Sater (2007); Basadre.                                                                                                                                                                                        |
-| Combates de Iquique y Angamos (1879)                                                            | Documentado | Partes navales; Marina de Guerra del Perú.                                                                                                                                                                                          |
-| Asalto y caída de Arica (7 jun 1880)                                                            | Documentado | Parte de Lagos; Vicuña Mackenna (1881); Sater (2007).                                                                                                                                                                               |
-| Bolognesi al mando de la guarnición                                                             | Documentado | Vicuña Mackenna; Sater.                                                                                                                                                                                                             |
-| Parlamento de Juan de la Cruz Salvo y rechazo peruano (5 jun 1880)                              | Documentado | Vicuña Mackenna; el texto exacto de la respuesta se cita por esta fuente.                                                                                                                                                           |
-| «Hasta quemar el último cartucho»                                                               | Atribuido   | La frase la recoge Vicuña Mackenna (1881); no es un parte oficial.                                                                                                                                                                  |
-| Minas de Teodoro Elmore en los accesos                                                          | Documentado | Vicuña Mackenna; Sater. Sembradas antes de la llegada chilena; Elmore fue capturado el 2 de junio, cuando estallaron dos minas al paso de la caballería chilena. En el Morro, las minas no estallaron cuando se intentó detonarlas. |
-| Bombardeos del 5 y el 6 de junio                                                                | Documentado | Artillería de tierra el 5; tierra y escuadra (_Cochrane_, _Covadonga_, _Magallanes_, _Loa_) el 6. El asalto del 7 empezó a oscuras hacia las 5:30.                                                                                  |
-| Asalto desde el este y caída del Morro                                                          | Documentado | El 3.º de Línea tomó la Ciudadela y el 4.º el fuerte Este antes de correr al Morro; el Lautaro atacó los fuertes de la playa al norte. Wikipedia: Batalla de Arica.                                                                 |
-| Morro de Arica como meseta de 9 m                                                               | Abstracción | El promontorio real mide unos 130 m; el mapa conserva su posición (al sur del puerto, sobre el mar) con un relieve simbólico.                                                                                                       |
-| Baterías y defensa de Juan Guillermo More                                                       | Documentado | Partes y bibliografía.                                                                                                                                                                                                              |
-| Cifras de tropas                                                                                | Aproximado  | Perú ≈ 1858 hombres y el _Manco Cápac_; Chile ≈ 5300–6500 (Sater; Ekdahl; Dellepiane). No se muestran como dato duro.                                                                                                               |
-| Inutilización del _Manco Cápac_                                                                 | Documentado | Para evitar su captura; la misión la menciona, no la simula.                                                                                                                                                                        |
-| Salto de Alfonso Ugarte desde el Morro                                                          | Tradición   | Sin confirmación documental sólida; no se escenifica.                                                                                                                                                                               |
-| Planta del cuartel, fuerte y batería                                                            | Inferido    | Abstracción tipológica del sitio jugable; no es un levantamiento.                                                                                                                                                                   |
-| Oleadas del asalto                                                                              | Abstracción | Representan el asalto documentado, no una orden de batalla literal.                                                                                                                                                                 |
-| Minas que estallan bajo las columnas del asalto                                                 | Abstracción | El 7 de junio casi ninguna mina detuvo el asalto; lo documentado son las voladuras dentro de la Ciudadela y el fuerte Este, y las del Morro no estallaron.                                                                          |
-| Oleada de infantería por el este durante el bombardeo del 6                                     | Abstracción | Representa el cañoneo; ese día la demostración de infantería la hizo el Lautaro por el norte.                                                                                                                                       |
-| Parapetos de los fuertes del Este y última línea del Morro (misión en cuatro actos, 2026-12-07) | Inferido    | La Ciudadela, el fuerte Este y las baterías del Morro están documentados; la planta de los parapetos, la piedra entregada y los turnos de obra de la guarnición son una abstracción jugable (`src/model/defs/aricaWorks.ts`).       |
+| Elemento                                                               | Estado                   | Fuente / nota                                                                                                                       |
+| ---------------------------------------------------------------------- | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Guerra del Pacífico; Iquique y Angamos (1879)                          | Documentado              | Sater (2007); Basadre; Marina de Guerra del Perú.                                                                                   |
+| Embajada de Salvo, consulta a los jefes y rechazo                      | Documentado              | Vicuña Mackenna; Molinare.                                                                                                          |
+| «Hasta quemar el último cartucho»                                      | Atribuido                | La recoge Vicuña Mackenna (1881); no es un parte oficial.                                                                           |
+| Bombardeo del 6 e impactos en el _Cochrane_ y la _Covadonga_           | Documentado              | Cifras de bajas, discutidas. Número de pasadas y orden de los barcos, inventados.                                                    |
+| Avance del Lautaro por el norte y envío de la 8.ª                      | Documentado              | La Torre; Molinare.                                                                                                                 |
+| Segunda embajada, por Elmore                                           | Documentado              | Su consejo («el Este y la Ciudadela») lo da un solo testigo, por vía de Molinare.                                                   |
+| Asalto del 3.º y del 4.º, sacos rajados, voladura de la Ciudadela      | Documentado              | La Torre; Molinare; Sater.                                                                                                          |
+| Repliegue a Cerro Gordo y carrera de la 8.ª                            | Documentado              | La Torre; Molinare. Duración, comprimida.                                                                                           |
+| Tiradores que cortan la subida si cae Cerro Gordo                      | Abstracción              | Consecuencia jugable.                                                                                                               |
+| Voladura de las baterías del norte, mina fallida, cañones inutilizados | Documentado              | Partes de los dos bandos.                                                                                                           |
+| Hundimiento del _Manco Cápac_                                          | Documentado              | Hacia las 7:30–8:00, por su tripulación.                                                                                            |
+| Forma de los fuertes y trincheras                                      | Descritos, no levantados | Molinare describe muros de sacos y fosos; medidas, puertas y trazado de casas son inferidos (`aricaWorks.ts`, `republicCity.ts`).   |
+| Casco del _Wateree_ en la playa                                        | Documentado              | Varado por el maremoto de 1868; situación aproximada.                                                                               |
+| Fuertes de La Lisera y torpedera _Alianza_                             | Documentado, no aparecen | Quedan fuera del mapa.                                                                                                              |
+| Uniformes por batallón; More de paisano                                | No reproducido           | Todos llevan el uniforme común del juego.                                                                                           |
+| Cifras de tropas                                                       | Aproximado               | Las fuentes difieren; no se muestran como dato duro.                                                                                |
 
 ## Fuentes
 
 - Marina de Guerra del Perú: [Combate de Angamos](https://marina.mil.pe/info/combate-de-angamos/).
 - Armada de Chile: [Batalla Naval de Angamos](https://www.armada.cl/).
 - BBC Mundo (2022). _Batalla de Angamos: por qué Perú conmemora todos los años una derrota_.
+- De la Torre, M. C. (1880). Parte oficial, en [Correo](https://diariocorreo.pe/miscelanea/batalla-de-arica-el-parte-militar-de-manuel-c-de-la-torre-tras-la-gesta-heroica-peruana-593128/) (extractos; el parte completo no se ha consultado).
+- El Peruano: [telegramas de Bolognesi](https://elperuano.pe/noticia/96989-conozca-el-contenido-de-los-telegramas-que-envio-francisco-bolognesi-desde-arica).
+- Molinare, N. [_Asalto y toma de Arica_](https://www.laguerradelpacifico.cl/Biblioteca/Asalto%20y%20Toma%20de%20Arica%20de%20Nicanor%20Molinare.pdf). Versión chilena, hostil a la defensa; se usa para datos.
+- El Mostrador (2026): [mitos y verdades del asalto](https://www.elmostrador.cl/noticias/pais/2026/06/09/mitos-y-verdades-sobre-el-asalto-y-toma-del-morro-de-arica-desde-la-optica-chilena/).
+- Revista de Marina (1981), [sobre el _Manco Cápac_](https://revistamarina.cl/revistas/1981/3/awilsonb.pdf).
 - Sater, W. (2007). _Andean Tragedy: Fighting the War of the Pacific, 1879–1884_.
 - Vicuña Mackenna, B. (1881). _Historia de la campaña de Tacna y Arica_.
 - Wikipedia: [Batalla de Arica](https://es.wikipedia.org/wiki/Batalla_de_Arica).

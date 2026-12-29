@@ -400,9 +400,8 @@ Definition of Done and the building audit see
 - **Campaign geography and closure**: m2–m9 declare an authored `layout` (a fixed `base` plus at least one
   named `terrain.river`/`terrain.flats`, a named `canal`, or a `decor` landmark). m1 uses
   `layout.site` for the exact Caral site plus its own heightfield and keep-out; m6 keeps the Chan Chan
-  canal/compound and m9 the Arica port terrace/Chilean naval station as visual-only decor. m9 plays the
-  documented fall of Arica in three acts (summons, bombardment, assault) on a 256 m painted transect with
-  an in-engine intro and bench scenes. m7 plays Sangarará, the failed Cusco siege and the retreat on its own
+  canal/compound and m9 plays the documented fall of Arica in five acts on its own 320 m plaza
+  (`docs/design/arica-model-mission.md`). m7 plays Sangarará, the failed Cusco siege and the retreat on its own
   256 m painted transect with an in-engine intro and bench scenes. Every mission now has an educational `epilogue` shown on victory;
   `tests/campaign-layout.test.ts` and the campaign E2E guard the layout data and the victory overlay. A mission
   whose documented ending is a retreat or a resistance sets `MissionDef.outcome`, which switches the result
@@ -508,7 +507,7 @@ decline`) share the generic `standsAt` rule. `{ type: 'environment', event: 'dro
   goal is still `pendiente` behind `requires`/`hidden`: killing the commander before his act opens fails it
   in the same tick (`Mission.failPendingProtect`) and the defeat card names the objective. A `hold` anchored
   on the player's own start finishes with no input, so the anchor sits on the position that must be taken
-  (Arica's cuartel and last line, Túpac Amaru's stores); a timed `wait`/`survive` in a mission with no enemy
+  (Túpac Amaru's stores); a timed `wait`/`survive` in a mission with no enemy
   is a beat, not a goal. `tests/campaign-contract.test.ts` enforces the anchor rule, the walkable radius and
   the wave entry point, and runs the Túpac Amaru hold without orders.
 - **Dialogue speakers**: `splitSpeaker` (`src/campaign/dialogueLine.ts`) only treats a `Nombre:` prefix as a

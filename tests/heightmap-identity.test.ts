@@ -16,8 +16,8 @@ import { YAHUAR_HEIGHTMAP } from '../src/model/defs/yahuarHeightmap';
 
 /** SHA-256 of the Float32Array bytes at the migration commit; pins the lossless decode. */
 const EXPECTED: Record<string, string> = {
-  // Regenerated with the Morro de Arica plateau (historical-fidelity pass).
-  arica: '4505c702fb6056e71cd45eda69a9fc74ac4f919f5f2df99f7ffc74272896fdb6',
+  // The plaza of June 1880 on 320 m: the Morro sheer to the sea, its long back, the two forts and the Azapa.
+  arica: '1a1e5d17657f2ec5cbd1c5e2dfe06043ae9d211e216a0d28385d2b22db3cfd8c',
   // Fractal relief and droplet erosion on the foothills and lomas (scripts/terrain_lib.py); the city
   // terrace, the fords, the beach and the quarries keep their authored shape. The Supe's channel breathes
   // in width and its low water snakes between alternate cobble bars.
