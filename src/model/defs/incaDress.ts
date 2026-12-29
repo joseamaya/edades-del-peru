@@ -1,5 +1,5 @@
 import type { AndeanCulture } from './andeanCharacters';
-import { UNDYED, dress, type DressLook, type DressRole, type Looks, type RoleDress } from './preincaDress';
+import { UNDYED, dress, plain, type DressLook, type DressRole, type Looks, type RoleDress } from './preincaDress';
 
 /**
  * Who wears what in Yahuar Pampa, La Guerra del Norte and La Guerra Civil (`docs/historia/atuendos.md` §2ter has the
@@ -55,9 +55,35 @@ const inca = (mantle?: number): Partial<Record<DressRole, RoleDress>> => {
   };
 };
 
+const COTTON = [0xc6b998, 0xa98b64, 0xb7a27c] as const;
+const SHORT = { loincloth: true, head: 'headcloth' } as const;
+/** Men of the north coast: a short wide shirt over the loincloth and a cloth round the head. */
+const shirt = (color: number, cloth: number, more: Partial<DressLook> = {}): DressLook =>
+  plain(color, 0xc6b998, color, 0x7a5a3c, { ...SHORT, cloth, ...more });
+/** Women: one long, wide tunic, loose from the shoulders. */
+const capuz = (color: number): DressLook => dress(color, color, 0x5e4431, { head: 'bare' });
+
+const CHIMU_MEN: Looks = [shirt(COTTON[0], 0xa98b64), shirt(COTTON[1], 0xc6b998), shirt(COTTON[2], 0x8a6a48)];
+const CHIMU_WOMEN: Looks = [capuz(0xc6b998), capuz(0x9a7a56), capuz(0xb39a72)];
+
 export const INCA_DRESS: Partial<Record<AndeanCulture, Partial<Record<DressRole, RoleDress>>>> = {
   inca: inca(),
   inca_cusco: inca(CUSCO_BLUE),
+  chimu: {
+    worker: { m: CHIMU_MEN, f: CHIMU_WOMEN },
+    scout: { m: CHIMU_MEN, f: CHIMU_WOMEN },
+    villager: {
+      m: CHIMU_MEN.map((look) => ({ ...look, mantle: { color: 0x8a6a48, length: 0.3 } })),
+      f: CHIMU_WOMEN,
+    },
+    amauta: { m: [shirt(COTTON[0], COTTON[0], { mantle: { color: 0x7f3a2e, length: 0.4 } })], f: [capuz(COTTON[0])] },
+    soldier: [shirt(0xa98b64, 0x46565f, { painted: 'chimu_band', band: 0xc6b998 })],
+    ranged: [shirt(0xa98b64, 0xc6b998, { painted: 'chimu_band', band: 0x46565f })],
+    elite: [shirt(0xc6b998, 0x7f3a2e, { painted: 'chimu_guard', band: 0xc6b998, metalEars: true })],
+    noble: [
+      shirt(0x7f3a2e, 0x7f3a2e, { painted: 'chimu_lord', head: 'cropped', mantle: { color: 0x5a4636, length: 0.46 } }),
+    ],
+  },
 };
 
 /** The looks of a figure of these missions, or null when they do not dress it. */
