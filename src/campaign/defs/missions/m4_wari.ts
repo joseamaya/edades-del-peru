@@ -567,7 +567,9 @@ export const m4Wari: MissionDef = {
     },
     // No food shrubs: the dossier documents no wild fruit for the valley, and the generic red-berry bush is not a
     // real plant. Food comes from the andenes, the chacras and the hunt.
-    resources: { tree: 0.55, mine: 0.7, well: 0.5, hunt: 0.35, berry: 0 },
+    // No mines: the silver slot is prestige goods, which nobody digs up. The centres send them and the market
+    // changes food, wood or stone for them. The weight stays so that the trees and the stone keep their places.
+    resources: { tree: 0.55, mine: 0.7, noMines: true, well: 0.5, hunt: 0.35, berry: 0 },
     culturalLandscape: null,
     // Pale ochre earth, near Caral's: the darker #a89873 read the noon basin dim and muddy at the game camera
     // (luminance 69, Caral's 98); a linear grade can barely lift that once it reaches the screen's sRGB.
@@ -629,7 +631,7 @@ export const m4Wari: MissionDef = {
   // The depot takes everything the works and the caravan supply need; the provincial centres keep the rest.
   buildingDropTypes: {
     [BuildingKind.MILL]: ['food', 'wood', 'stone'],
-    [BuildingKind.MARKET]: ['food', 'wood', 'silver'],
+    [BuildingKind.MARKET]: ['food', 'wood'],
     [BuildingKind.SAWMILL]: ['food'],
     [BuildingKind.SMELTER]: ['wood', 'food'],
     [BuildingKind.INSTITUTE]: ['wood'],

@@ -18,6 +18,8 @@
   dominante y sauce de ribera, sin pacay (Pulgar Vidal 1987). La base del jugador es **Conchopata**, al
   suroeste de la capital; Cerro Baúl se sitúa al sureste. El mapa **comprime** el territorio: Conchopata
   está a unos 10 km de Wari y Cerro Baúl a unos 575 km en línea recta, y el juego lo declara en el briefing y las etiquetas.
+- **Recursos**: el mapa no tiene minas. La casilla de la plata son **bienes de prestigio** (tapiz, cerámica fina,
+  concha): llegan con las caravanas de los centros o se cambian en el mercado por comida, madera o piedra.
 - **Desenlace documentado**: ambos estados colapsan hacia el 1000–1100 d.C., dando paso al Intermedio Tardío.
 - **Nota**: **no hay una guerra única documentada** Wari–Tiahuanaco; el emparejamiento es de coetaneidad.
 - **En el juego**: el sitio autorado reúne la capital wari, el conjunto productivo y ceremonial de Conchopata y el enclave de Cerro Baúl con un sector tiahuanaco, sobre un mapa de 320 m. La misión es un constructor de ciudades en cuatro actos: I Conchopata (andenes, canal, viviendas, alfareros); II la capital (Moraduchayuq por fases, recinto administrativo, barrio, tejedores, cervecería, ofrenda); III la red (centro de la capital, dos centros provinciales, vínculos y sequía); IV Cerro Baúl (centro, cervecería, contacto con el sector tiahuanaco, sequía y banquete final). No hay ejército ni unidades de guerra, coherente con la ausencia de guerra documentada: lo que mantiene unida la red son los bienes de los talleres.

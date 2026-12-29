@@ -229,8 +229,11 @@ export function buildCanalGeometry(
   /** Points of the trace where people walk over the channel: on slabs where it is lined with stone, else on logs. */
   crossings: readonly { x: number; z: number }[] = [],
   lining: CanalLining = 'earth',
-  /** Close the last section with a rounded berm where the channel ends on dry ground, instead of a sawn cut. */
-  closeEnd = false,
+  /**
+   * Natural look: the last section closes with a rounded berm where the channel ends on dry ground, instead of a
+   * sawn cut, and a stone channel is roofed with single slabs.
+   */
+  natural = false,
 ): CanalMeshGeometry | null {
   if (path.length < 2) return null;
   const trace = smoothCanalTrace(path);
@@ -267,11 +270,14 @@ export function buildCanalGeometry(
     const slab = (d: number) => (s: Section) => heightAt(s.x + s.nx * d, s.z + s.nz * d) + SLAB_LIFT;
     // Under a crossing there is no roof: the earth shows between its slabs.
     const roof = secs.map((s) => ({ ...s, covered: covered(s.x, s.z) }));
-    walls.push(strip(roof, wall, 0, slab(wall), slab(0), wall, 1.2, true));
-    walls.push(strip(roof, 0, -wall, slab(0), slab(-wall), wall, 1.2, true));
+    if (natural && lining === 'stone') walls.push(...roofSlabs(roof, wall, heightAt));
+    else {
+      walls.push(strip(roof, wall, 0, slab(wall), slab(0), wall, 1.2, true));
+      walls.push(strip(roof, 0, -wall, slab(0), slab(-wall), wall, 1.2, true));
+    }
   }
   const last = secs[secs.length - 1]!;
-  const pool = closeEnd && !last.covered && heightAt(last.x, last.z) > waterLevel + 0.15;
+  const pool = natural && !last.covered && heightAt(last.x, last.z) > waterLevel + 0.15;
   if (pool) {
     const rim = (r: number, lift: number) => ({ r, y: () => last.base + lift });
     const outside = {
@@ -460,6 +466,34 @@ function crossingSlabs(s: Section, reach: number, heightAt: (x: number, z: numbe
     const block = stoneBlock(reach * 2 + 0.5 + uneven * 0.5, 0.18, each - 0.12);
     return placeBlock(block, s, yaw, uneven * 0.3, along, y, uneven * 0.05);
   });
+}
+
+/**
+ * The roof of a covered stretch as stones: one slab across the channel after another, no two alike in width, reach
+ * or level, with the earth showing in the joints.
+ */
+function roofSlabs(
+  roof: readonly Section[],
+  reach: number,
+  heightAt: (x: number, z: number) => number,
+): THREE.BufferGeometry[] {
+  const slabs: THREE.BufferGeometry[] = [];
+  for (let i = 0; i < roof.length - 1; i++) {
+    const a = roof[i]!;
+    const b = roof[i + 1]!;
+    if (!a.covered && !b.covered) continue;
+    const roll = Math.abs(Math.sin((i + 1) * 91.7) * 43758.5453);
+    const uneven = (roll % 1) - 0.5;
+    const s = { ...a, x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 };
+    const at = (d: number) => heightAt(s.x + s.nx * d, s.z + s.nz * d);
+    const wide = Math.hypot(b.x - a.x, b.z - a.z);
+    const thick = 0.24;
+    const top = Math.max(at(0), at(reach), at(-reach)) + SLAB_LIFT + uneven * 0.03;
+    const block = stoneBlock(reach * 1.7 + uneven * 0.5, thick, wide * (0.9 + uneven * 0.08));
+    const placed = placeBlock(block, s, Math.atan2(-s.nz, s.nx), uneven * 0.2, 0, top - thick / 2, uneven * 0.06);
+    slabs.push(placed);
+  }
+  return slabs;
 }
 
 /** Logs laid side by side from bank to bank, uneven at the ends, and the trodden earth over their middle. */

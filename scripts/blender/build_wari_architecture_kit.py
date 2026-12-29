@@ -235,8 +235,10 @@ def d_enclosure(mats, lod):
     arc_wall(kit, radius, thick + 0.06, height - 0.6, 0.6, 0.0, math.pi, segments, 'plaster_red')
     # The straight wall with the single doorway.
     door, door_h = 1.8, 2.5
+    # It stops under the red band, like the curved wall: two tops at one height would flicker against each other.
+    body = height - 0.6
     outline = [(0, 0), (radius - door / 2, 0), (radius - door / 2, door_h), (radius + door / 2, door_h),
-               (radius + door / 2, 0), (2 * radius, 0), (2 * radius, height), (0, height)]
+               (radius + door / 2, 0), (2 * radius, 0), (2 * radius, body), (0, body)]
     kit.slab((radius + thick / 2, 0.0), (-radius - thick / 2, 0.0), thick, outline, 'plaster_white')
     kit.box(0.0, 0.0, 0.0, 2 * radius + thick + 0.3, thick + 0.3, 0.7, 'stone')
     kit.box(0.0, 0.0, height - 0.6, 2 * radius + thick + 0.06, thick + 0.06, 0.6, 'plaster_red')

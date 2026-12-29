@@ -509,6 +509,7 @@ export const m3MocheRecuay: MissionDef = {
     berryShrub: 'pacae',
     // The adobes come from clay banks (the stone slot, `well` nodes), not from stone quarries: plenty of
     // scattered clay and only a few silver mines, which the workshops need but the huacas never do.
+    deposits: { well: 'clay', mine: 'ore' },
     resources: { tree: 0.45, mine: 0.25, well: 0.9, hunt: 0.25, scatter: 0.55 },
     culturalLandscape: null,
     // A light sand tint: the desert plain stays pale and the irrigated plots keep their green.
@@ -518,7 +519,7 @@ export const m3MocheRecuay: MissionDef = {
     fogDensity: 0.0014,
     sunWarmth: 1.05,
     skyTint: '#e2d8c6',
-    naturalLight: { bounce: '#a89070', ground: { trodden: '#a68868', tilled: '#79593c' } },
+    naturalLight: { bounce: '#a89070', ground: { trodden: '#a68868', tilled: '#806d57' } },
   },
   timeOfDay: 'dusk',
   // Mid-afternoon sun from the west (~40°), not the preset dusk (~11°): at 0.28 the flat pampa took a fifth of

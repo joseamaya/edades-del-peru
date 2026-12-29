@@ -6,8 +6,10 @@ import { MaterialTex } from './Textures';
 import { applyGeneratedPbr } from './Biomes';
 import { TreeInstances, type TreeVariant } from './TreeInstances';
 import { HuntHerd } from './HuntHerd';
+import { clayBank, oreOutcrop } from './groundDeposits';
+import { isNaturalLook } from './naturalLook';
 import type { ResourceNode } from '../entities/ResourceNode';
-import { WATER_LEVEL, type BerryShrubId, type QuarryStyle } from '../model/defs/profiles';
+import { WATER_LEVEL, type BerryShrubId, type DepositLook, type QuarryStyle } from '../model/defs/profiles';
 import { huntSpeciesFor, type HuntSpecies } from '../model/defs/wildlife';
 import type { MapType } from '../core/types';
 import type { PropKitInstances } from './PropKitInstances';
@@ -106,6 +108,7 @@ export interface ResourceLook {
   berryShrub?: BerryShrubId;
   quarryMgr?: PropKitInstances;
   quarryStyle?: QuarryStyle;
+  deposits?: DepositLook;
   pacaeMgr?: PropKitInstances;
   /** Caral's cane brakes and reed beds, one instancer per plant. */
   reedMgrs?: Partial<Record<ReedSpecies, PropKitInstances>>;
@@ -131,6 +134,7 @@ export class ResourceNodeView {
   private readonly berryShrub?: BerryShrubId;
   private readonly quarryMgr?: PropKitInstances;
   private readonly quarryStyle?: QuarryStyle;
+  private readonly deposits?: DepositLook;
   private readonly pacaeMgr?: PropKitInstances;
   private readonly reedMgr?: PropKitInstances;
   private reedRegistered = false;
@@ -156,6 +160,7 @@ export class ResourceNodeView {
     this.berryShrub = look.berryShrub;
     this.quarryMgr = look.quarryMgr;
     this.quarryStyle = look.quarryStyle;
+    this.deposits = isNaturalLook() ? look.deposits : undefined;
     this.pacaeMgr = look.pacaeMgr;
     this.reedMgr = node.reed ? look.reedMgrs?.[node.reed] : undefined;
     this.buildModel();
@@ -169,10 +174,14 @@ export class ResourceNodeView {
         else this.buildTree(rng);
         break;
       case 'mine':
-        this.buildMine(rng);
+        if (this.deposits?.mine) this.buildDeposit(oreOutcrop(rng));
+        else this.buildMine(rng);
         break;
       case 'well':
-        if (this.quarryMgr && this.quarryStyle) this.buildQuarryKit(rng);
+        if (this.deposits?.well) {
+          this.buildDeposit(clayBank(rng));
+          this.view.scale.setScalar(this.node.scale);
+        } else if (this.quarryMgr && this.quarryStyle) this.buildQuarryKit(rng);
         else {
           this.buildQuarry(rng);
           this.view.scale.setScalar(this.node.scale);
@@ -438,6 +447,16 @@ export class ResourceNodeView {
         this.view.visible,
       ) ?? false
     );
+  }
+
+  /** A clay bank or an ore outcrop: one mesh, its earths in the vertex colours over a plain grain. */
+  private buildDeposit(geometry: THREE.BufferGeometry): void {
+    const material = mat('ground-deposit', { roughness: 1, metalness: 0 });
+    if (!material.vertexColors) {
+      applyGeneratedPbr(material, 'plaster_detail', { normalScale: 1 });
+      material.vertexColors = true;
+    }
+    this.add(new THREE.Mesh(geometry, material));
   }
 
   private buildQuarry(rng: RNG, parent: THREE.Object3D = this.view): void {
