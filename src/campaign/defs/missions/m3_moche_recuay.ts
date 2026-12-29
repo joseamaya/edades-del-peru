@@ -519,7 +519,7 @@ export const m3MocheRecuay: MissionDef = {
     fogDensity: 0.0014,
     sunWarmth: 1.05,
     skyTint: '#e2d8c6',
-    naturalLight: { bounce: '#a89070', ground: { trodden: '#a68868', tilled: '#806d57' } },
+    naturalLight: { bounce: '#a89070', ground: { trodden: '#a68868', tilled: '#806d57', pale: '#b8986c' } },
   },
   timeOfDay: 'dusk',
   // Mid-afternoon sun from the west (~40°), not the preset dusk (~11°): at 0.28 the flat pampa took a fifth of

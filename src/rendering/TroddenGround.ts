@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { clamp, distanceToSegment, smoothstep } from '../util/math';
 import { fbm2 } from '../util/noise';
+import type { Esplanade, GroundReach } from '../model/defs/esplanades';
 
 /** Texels per side: about 0.3 m each on the 320 m maps, finer than the material splat. */
 export const TRODDEN_SIZE = 1024;
@@ -17,10 +18,13 @@ interface Bounds {
   maxZ: number;
 }
 
+/** Earth packed by feet, soil turned for planting, ground strewn with stones, blown sand or sun-dried grass. */
+const CHANNELS = ['trodden', 'tilled', 'stony', 'pale'] as const;
+export type GroundMark = (typeof CHANNELS)[number];
+
 /** One mark on the ground: full at `distance` 0, gone at `reach` metres, with a ragged edge. */
 export interface GroundStroke {
-  /** Earth packed by feet, or soil turned for planting. */
-  kind: 'trodden' | 'tilled';
+  kind: GroundMark;
   bounds: Bounds;
   distance(x: number, z: number): number;
   reach: number;
@@ -72,14 +76,19 @@ export function discStroke(at: GroundPoint, radius: number, reach: number, stren
 }
 
 /** A track `width` metres wide along a polyline. */
-export function pathStroke(points: readonly GroundPoint[], width: number, strength: number): GroundStroke {
+export function pathStroke(
+  points: readonly GroundPoint[],
+  width: number,
+  strength: number,
+  kind: GroundMark = 'trodden',
+): GroundStroke {
   const core = width * 0.12;
   const reach = width * 0.6;
   const pad = core + reach * (1 + RAGGED);
   const xs = points.map((p) => p.x);
   const zs = points.map((p) => p.z);
   return {
-    kind: 'trodden',
+    kind,
     bounds: {
       minX: Math.min(...xs) - pad,
       maxX: Math.max(...xs) + pad,
@@ -135,9 +144,37 @@ export function pieceStrokes(
   return yardStrokes(at, half, yaw);
 }
 
+const reachStroke = ({ points, width, strength = 0.8 }: GroundReach, kind: GroundMark): GroundStroke =>
+  pathStroke(
+    points.map(([x, z]) => ({ x, z })),
+    width,
+    strength,
+    kind,
+  );
+
+/** The stony and pale stretches of a site's open ground. */
+export function esplanadeStrokes({ stony, pale }: Esplanade): GroundStroke[] {
+  return [...stony.map((r) => reachStroke(r, 'stony')), ...pale.map((r) => reachStroke(r, 'pale'))];
+}
+
+/** How far a track may end from the piece it leads to. */
+const TRACK_END = 9;
+
+/** The tracks whose two ends stand: nobody has worn a way to a temple that is not there yet. */
+export function trackStrokes(
+  { tracks }: Esplanade,
+  standing: readonly { at: GroundPoint; half: { x: number; z: number }; yaw: number }[],
+): GroundStroke[] {
+  const boxes = standing.map(({ at, half, yaw }) => boxStroke('trodden', at, half, yaw, 1, 1));
+  const reached = ([x, z]: readonly [number, number]) => boxes.some((b) => b.distance(x, z) <= TRACK_END);
+  return tracks
+    .filter(({ points }) => reached(points[0]!) && reached(points.at(-1)!))
+    .map((r) => reachStroke(r, 'trodden'));
+}
+
 /**
  * What people do to the ground, over the painted materials: earth packed at the doors and on the paths, soil
- * turned round the fields. Two channels (trodden, tilled) the terrain shader reads; purely visual. Each owner's
+ * turned round the fields, stones and sand on the open ground. One channel each, which the terrain shader reads; purely visual. Each owner's
  * marks are kept, so a building that goes takes only its own.
  */
 export class TroddenGround {
@@ -153,8 +190,8 @@ export class TroddenGround {
     readonly size = TRODDEN_SIZE,
   ) {
     this.cell = mapSize / size;
-    this.data = new Uint8Array(size * size * 2);
-    this.texture = new THREE.DataTexture(this.data, size, size, THREE.RGFormat);
+    this.data = new Uint8Array(size * size * CHANNELS.length);
+    this.texture = new THREE.DataTexture(this.data, size, size, THREE.RGBAFormat);
     this.texture.minFilter = this.texture.magFilter = THREE.LinearFilter;
     this.texture.unpackAlignment = 1;
     this.texture.needsUpdate = true;
@@ -168,7 +205,7 @@ export class TroddenGround {
     else this.marks.delete(owner);
     if (before.length) {
       // What was under the old marks comes back: wipe their ground and lay everybody's again there.
-      for (const { bounds } of before) this.each(bounds, (i) => this.data.fill(0, i, i + 2));
+      for (const { bounds } of before) this.each(bounds, (i) => this.data.fill(0, i, i + CHANNELS.length));
       for (const [other, marks] of this.marks)
         if (other !== owner)
           for (const mark of marks) for (const { bounds } of before) this.lay(mark, clip(mark.bounds, bounds));
@@ -182,7 +219,7 @@ export class TroddenGround {
     const col = Math.floor(x / this.cell);
     const row = Math.floor(z / this.cell);
     if (col < 0 || row < 0 || col >= this.size || row >= this.size) return { trodden: 0, tilled: 0 };
-    const i = (row * this.size + col) * 2;
+    const i = (row * this.size + col) * CHANNELS.length;
     return { trodden: this.data[i]! / 255, tilled: this.data[i + 1]! / 255 };
   }
 
@@ -193,7 +230,7 @@ export class TroddenGround {
 
   private lay(stroke: GroundStroke, bounds: Bounds): void {
     const grain = stroke.grain ?? 0.42;
-    const channel = stroke.kind === 'trodden' ? 0 : 1;
+    const channel = CHANNELS.indexOf(stroke.kind);
     this.each(bounds, (i, x, z) => {
       const d = stroke.distance(x, z);
       if (d >= stroke.reach * (1 + RAGGED)) return;
@@ -210,7 +247,8 @@ export class TroddenGround {
     const z0 = Math.max(0, Math.floor(minZ / cell));
     const z1 = Math.min(size - 1, Math.ceil(maxZ / cell));
     for (let row = z0; row <= z1; row++)
-      for (let col = x0; col <= x1; col++) visit((row * size + col) * 2, (col + 0.5) * cell, (row + 0.5) * cell);
+      for (let col = x0; col <= x1; col++)
+        visit((row * size + col) * CHANNELS.length, (col + 0.5) * cell, (row + 0.5) * cell);
   }
 }
 

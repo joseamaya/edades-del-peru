@@ -415,7 +415,7 @@ export const m2Chavin: MissionDef = {
     fogDensity: 0.0014,
     skyTint: '#c8d6d0',
     sunWarmth: 0.9,
-    naturalLight: { bounce: '#8a8468', ground: { trodden: '#94784f', tilled: '#6c5a3d' } },
+    naturalLight: { bounce: '#8a8468', ground: { trodden: '#94784f', tilled: '#6c5a3d', pale: '#857a42' } },
   },
   layout: {
     scenery: CHAVIN_SCENERY,

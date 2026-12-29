@@ -97,10 +97,13 @@ export interface ResourceProfile {
  */
 export type GroundPbrSlot = 'grass' | 'dirt' | 'sand' | 'rock' | 'snow';
 
-/** A mission's own earths, as display colours: packed by feet, and turned for planting (natural light). */
+/** A mission's own earths, as display colours (natural light): packed by feet, turned for planting. */
 export interface NaturalGround {
   trodden: string;
   tilled: string;
+  /** Bare ground strewn with stones, and blown sand or sun-dried grass (`esplanades.ts`). */
+  stony?: string;
+  pale?: string;
   /** Generated set of the walls the people here laid; mud-set fieldstone when left out. */
   masonry?: 'wall_caral' | 'wall_pirca';
 }

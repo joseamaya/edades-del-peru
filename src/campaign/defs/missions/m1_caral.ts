@@ -449,7 +449,10 @@ export const m1Caral: MissionDef = {
     fogDensity: 0.0015,
     sunWarmth: 0.9,
     skyTint: '#cdd3d2',
-    naturalLight: { bounce: '#a08a6c', ground: { trodden: '#b2976b', tilled: '#806a4a', masonry: 'wall_caral' } },
+    naturalLight: {
+      bounce: '#a08a6c',
+      ground: { trodden: '#b2976b', tilled: '#806a4a', stony: '#8a7556', pale: '#cbb084', masonry: 'wall_caral' },
+    },
   },
   layout: {
     // Geography of the west-to-east transect (docs/historia/campanas/caral.md, mapas.md):
