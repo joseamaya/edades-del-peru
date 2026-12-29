@@ -164,6 +164,8 @@ const ANDEAN_CLIP_OVERRIDES: Record<AndeanRole, Partial<Record<RigClipState, str
   ranged: { ...ANDEAN_NON_WORKER_CLIPS, attack: 'OverhandThrow' },
   amauta: { ...ANDEAN_NON_WORKER_CLIPS, attack: null },
   villager: { ...ANDEAN_NON_WORKER_CLIPS, attack: null },
+  elite: { ...ANDEAN_NON_WORKER_CLIPS, attack: 'Sword_Regular_A' },
+  noble: { ...ANDEAN_NON_WORKER_CLIPS, attack: 'Sword_Regular_A' },
 };
 
 const FIELD_ROLE_CLIPS = {
@@ -428,7 +430,46 @@ const MISSION_TAG_CULTURE: Readonly<Record<string, Readonly<Record<string, Andea
   },
 };
 
+/** Missions that dress the Inca age by rank (`incaDress.ts`). */
+const RANKED_DRESS_MISSIONS: ReadonlySet<string> = new Set(['m5_yahuar_pampa', 'm6_chimu_inca', 'm6b_guerra_civil']);
+/** Lords and captains by name, in fine cloth. */
+const NOBLE_TAGS: ReadonlySet<string> = new Set([
+  'cusi_yupanqui',
+  'apu_mayta',
+  'vicaquirao',
+  'inca_viracocha',
+  'inca_urco',
+  'chanan_curi_coca',
+  'tupac_yupanqui',
+  'minchancaman',
+  'quizquiz',
+  'chalcuchimac',
+  'huascar',
+]);
+const RANKED_KINDS: ReadonlySet<UnitKind> = new Set([UnitKind.INCA_WARRIOR, UnitKind.CHIMU_FIXI]);
+
+/** The same figure in the dress of its rank, where the mission has one. */
+function byRank(choice: RigModelChoice | null, kind: UnitKind, tag: string, missionId: string): RigModelChoice | null {
+  const match = /^(inca|inca_cusco|chimu)_[a-z]+_([fm])$/.exec(choice?.variant ?? '');
+  if (!choice || !match || !RANKED_DRESS_MISSIONS.has(missionId)) return choice;
+  const rank = NOBLE_TAGS.has(tag) ? 'noble' : RANKED_KINDS.has(kind) ? 'elite' : null;
+  return rank ? { ...choice, variant: `${match[1]}_${rank}_${match[2]}` as RigVariant } : choice;
+}
+
 export function unitModelAsset(
+  kind: UnitKind,
+  era: Era,
+  civ: CivId,
+  id = 0,
+  gender?: PersonGender,
+  tag = '',
+  missionId = '',
+  rival = false,
+): RigModelChoice | null {
+  return byRank(baseModelAsset(kind, era, civ, id, gender, tag, missionId, rival), kind, tag, missionId);
+}
+
+function baseModelAsset(
   kind: UnitKind,
   era: Era,
   civ: CivId,

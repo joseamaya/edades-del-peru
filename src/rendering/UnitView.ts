@@ -29,6 +29,8 @@ import {
   type RigAttireTools,
 } from './rigAttire';
 import { limitShadowCasters } from './shadowCasters';
+import { nobleHeadPieces } from './nobleDress';
+import { isNaturalLook } from './naturalLook';
 import { HEAD_FIT, andeanSlingPieces, earSpoolGeometry, incaNobleHeadPieces } from './workerAttire';
 import { dyeHeroCloth, heroClothTone, heroPatternTexture } from './heroCloth';
 import { heroGarmentPieces } from './heroGarments';
@@ -49,6 +51,8 @@ const CARRY_COLORS: Record<keyof Resources, number> = {
  * Peoples whose soldiers draw as one piece (`onePiece.ts`): the Inca campaign, the largest armies on foot. Its
  * heroes and commanders keep separate pieces, which their own dress swaps and dyes.
  */
+/** Lords in the cloth of their rank (`incaDress.ts`): the hero's dyed garments would hide it. */
+const NOBLE = /^(inca|inca_cusco|chimu)_noble_/;
 const ONE_PIECE = /^(inca|chanca|chimu)_(?!.*_hero$)/;
 
 /** Most of the time a figure spent out of view that is replayed when it returns: enough to end any crossfade. */
@@ -119,13 +123,20 @@ export class UnitView {
   private ensureHeroIdentity(): void {
     if (this.identityDressed) return;
     const commander = commanderById(this.unit.tag);
-    if (!hasFieldMarker(commander)) return;
+    const noble = isNaturalLook() && NOBLE.test(this.rig?.variantId ?? '');
+    if (!hasFieldMarker(commander) && !(commander && noble)) return;
     this.identityDressed = true;
     if (this.rig && this.joined) {
       // The pieces did not follow the level of detail while they were joined.
       this.rig.setOnePiece(false);
       setRigFar(this.rig.root, false);
       this.far = false;
+    }
+    if (noble) {
+      if (commander.hero) this.view.group.scale.multiplyScalar(1.16 * (commander.bulk ?? 1));
+      this.dressNoble(commander);
+      limitShadowCasters(this.rig!.root);
+      return;
     }
     this.view.group.scale.multiplyScalar(commander.hero ? 1.16 * (commander.bulk ?? 1) : 1.12);
     if (!commander.hero) {
@@ -508,6 +519,45 @@ export class UnitView {
       tools.attach(`foot_${side}`, mesh, foot);
     }
     this.attachHeroProp(tools, commander, { accent, dark, stone, wood }, accessoryMaterial);
+  }
+
+  /** A lord already in the cloth of his rank: his headdress and ear spools, and a mantle in the hero's own colour. */
+  private dressNoble(commander: CommanderDef): void {
+    const root = this.rig?.root;
+    if (!root) return;
+    const female = this.unit.gender === 'female';
+    const chimu = this.rig?.variantId?.startsWith('chimu') ?? false;
+    const tools = createRigAttireTools(root);
+    this.heroAttire = tools;
+    tools.show('attire_andean_shield', false);
+    for (const name of HERO_WEAPON_PARTS) tools.show(name, commander.weapon !== 'none');
+    const material = (): THREE.MeshStandardMaterial => {
+      const made = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, side: THREE.DoubleSide });
+      tools.ownedMaterials.push(made);
+      return made;
+    };
+    const head = tools.bone('Head');
+    const headGeometry = mergeColoredGeometry(nobleHeadPieces(commander, chimu) ?? []);
+    if (head && headGeometry) {
+      const mesh = new THREE.Mesh(tools.track(headGeometry), material());
+      mesh.name = 'attire_hero_head';
+      head.add(mesh);
+    }
+    const headPosition = tools.bonePosition('Head');
+    const spools = !female && headPosition ? earSpoolGeometry() : null;
+    if (spools && headPosition) {
+      const gold = new THREE.MeshStandardMaterial({ color: 0xb8924a, roughness: 0.45, metalness: 0.4 });
+      tools.ownedMaterials.push(gold);
+      const mesh = new THREE.Mesh(tools.track(spools), gold);
+      mesh.name = 'attire_hero_ears';
+      tools.attach('Head', mesh, headPosition.clone());
+    }
+    // The mantle is the figure's own, fitted to its back; one without a colour of his own keeps his side's.
+    if (commander.accent) {
+      const hsl = { h: 0, s: 0, l: 0 };
+      heroClothTone(new THREE.Color(commander.accent)).getHSL(hsl);
+      tools.tint('attire_noble_mantle', new THREE.Color().setHSL(hsl.h, hsl.s * 0.7, hsl.l * 0.66).getHex());
+    }
   }
 
   /** The prop of a hero whose garments come from a reference sheet: its staff, sling or tool, nothing else. */

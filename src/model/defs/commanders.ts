@@ -118,6 +118,11 @@ export interface CommanderDef {
   garment?: HeroGarment;
   /** Gold ear spools: the orejones, the Inca nobility named for them by the Spanish chroniclers. */
   ears?: boolean;
+  /**
+   * What hangs from an Inca lord's braid where the mission dresses by rank: the red `fringe` is the reigning Inca's,
+   * the yellow-and-red `tassel` that of the men of royal blood (Garcilaso, I, 22-23).
+   */
+  insignia?: 'fringe' | 'tassel';
   /** Multiplier on the hero's build (Cachi is broader, the Mamas slightly lighter). */
   bulk?: number;
   /** Presentation-only portrait silhouette cues; not a claim of a documented uniform. */
@@ -135,6 +140,7 @@ export const COMMANDERS: Record<PortraitId, CommanderDef> = {
   cusi_yupanqui: {
     gender: 'male',
     id: 'cusi_yupanqui',
+    insignia: 'tassel',
     name: 'Cusi Yupanqui',
     role: 'Inca · Cusco',
     civ: CivId.INCA,
@@ -152,6 +158,7 @@ export const COMMANDERS: Record<PortraitId, CommanderDef> = {
   tupac_yupanqui: {
     gender: 'male',
     id: 'tupac_yupanqui',
+    insignia: 'tassel',
     name: 'Túpac Yupanqui',
     role: 'Inca · auqui',
     civ: CivId.INCA,
@@ -260,6 +267,7 @@ export const COMMANDERS: Record<PortraitId, CommanderDef> = {
   apu_mayta: {
     gender: 'male',
     id: 'apu_mayta',
+    insignia: 'tassel',
     name: 'Apu Mayta',
     role: 'Cusco · capitán',
     civ: CivId.INCA,
@@ -276,6 +284,7 @@ export const COMMANDERS: Record<PortraitId, CommanderDef> = {
   vicaquirao: {
     gender: 'male',
     id: 'vicaquirao',
+    insignia: 'tassel',
     name: 'Vicaquirao',
     role: 'Cusco · capitán',
     civ: CivId.INCA,
@@ -292,6 +301,7 @@ export const COMMANDERS: Record<PortraitId, CommanderDef> = {
   inca_viracocha: {
     gender: 'male',
     id: 'inca_viracocha',
+    insignia: 'fringe',
     name: 'Viracocha Inca',
     role: 'Sapa Inca · deja el Cusco',
     civ: CivId.INCA,
@@ -309,6 +319,7 @@ export const COMMANDERS: Record<PortraitId, CommanderDef> = {
   inca_urco: {
     gender: 'male',
     id: 'inca_urco',
+    insignia: 'tassel',
     name: 'Inca Urco',
     role: 'Heredero de Viracocha',
     civ: CivId.INCA,
@@ -529,6 +540,7 @@ export const COMMANDERS: Record<PortraitId, CommanderDef> = {
   huascar: {
     gender: 'male',
     id: 'huascar',
+    insignia: 'fringe',
     name: 'Huáscar',
     role: 'Inca · Cusco',
     civ: CivId.INCA,

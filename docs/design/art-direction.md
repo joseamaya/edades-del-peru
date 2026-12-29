@@ -251,6 +251,11 @@ the engine. Do not rebuild the whole site as one GLB.
   sources. `naturalCloth.ts` makes the shared garments cloth: folds from the sash and to the hem, their shade in the
   vertex colours, one weave texture for all, no draw call added. Under this light a cream above `#c6b592` burns to
   white. A patterned garment has no far level of detail, so keep patterns to a role or a single stripe.
+- **Dress by rank in the Inca missions:** `incaDress.ts` does the same for Inca and Chimú (`atuendos.md` §2ter).
+  `elite` and `noble` are rig roles that only those missions use, so the checkerboard tells the warrior from the levy.
+  `paintedCloth.ts` paints a whole outfit on one picture that tunic, sash and lower garment read at their own height:
+  add a design there instead of a per-triangle pattern when it needs squares or bands. A lord wears the cloth of his
+  rank and keeps the commander's colour in the mantle.
 - **Water, wild plants and crops (same missions):** sources in `docs/historia/paisaje-preinca.md`. Rivers carry silt
   and no colour ends on a line (`naturalWater` in `Water.ts`); keep them darker and cooler than their banks, since
   water has to read as an obstacle. `vegetation.wild` gathers tufts and scrub in patches and thickens the banks;

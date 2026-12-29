@@ -174,18 +174,31 @@ export function woundHeadcloth(skull: Skull, color: number, edge: number): Piece
   ];
 }
 
+/** Inca: a bowl of wood down to the eyes over a thick lining of cotton (Xerez). Its outline is the game's. */
+function woodHelmet(skull: Skull): Pieces {
+  const wood = new THREE.Color(0x6e4c30);
+  const y = skull.brow + (skull.crown - skull.brow) * 0.14;
+  return [
+    [wrap(skull, skull.radius * 1.24, skull.crown + 0.045, 0.1), wood],
+    [ring(skull, skull.radius * 1.24, 0.014, y), wood.clone().multiplyScalar(0.72)],
+    [ring(skull, skull.radius * 1.13, 0.02, y - 0.018), new THREE.Color(0xc6b998)],
+  ];
+}
+
 /** The look's headwear in head-local space; null keeps the woven band. */
 export function headwearPieces(skull: Skull, look: DressLook): Pieces | null {
   if (look.head === 'headcloth') return headcloth(skull, look);
   if (look.head === 'fibre') return fibreHeaddress(skull);
   if (look.head === 'forehead') return foreheadBand(skull, look);
   if (look.head === 'corners') return fourCorneredHat(skull);
+  if (look.head === 'wood_helmet') return woodHelmet(skull);
+  if (look.head === 'cropped' || look.head === 'bare') return [];
   return null;
 }
 
 /** Whether the hair is out of sight under the headwear. */
 export function coversHair(look: DressLook): boolean {
-  return look.head === 'headcloth';
+  return look.head === 'headcloth' || look.head === 'wood_helmet' || look.head === 'cropped';
 }
 
 /** Two discs at the ears, bone or shell: no metal is claimed for these. */
