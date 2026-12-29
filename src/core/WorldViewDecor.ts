@@ -1332,6 +1332,7 @@ export class WorldViewDecor {
             width: QUIPAIPAN_BRIDGE_WIDTH,
             span: 19,
             deck: 3.12,
+            rough: true,
           });
           bridge.position.y = -landmark.position.y;
           applyFowToObject(bridge, this.game.fowUniforms);

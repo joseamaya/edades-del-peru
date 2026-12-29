@@ -59,40 +59,43 @@ trae: el **viento** y el **presagio de los dos sebos**. La nota histórica del j
 
 ## Certeza
 
-| Afirmación                                                                                    | Certeza                                  | Base                                     |
-| --------------------------------------------------------------------------------------------- | ---------------------------------------- | ---------------------------------------- |
-| La guerra civil entre Huáscar y Atahualpa tras la muerte de Huayna Cápac                      | Documentado                              | Crónicas y tradición inca                |
-| Fechas de la muerte de Huayna Cápac y del inicio de la guerra                                 | Inciertas (c. 1525–1531)                 | Hemming 1970; Rowe 2006                  |
-| La derrota del ejército de Huáscar (1532)                                                     | Documentado                              | Sarmiento caps. LXIV–LXV; crónicas       |
-| La captura de Huáscar por Chalcuchímac en la quebrada de Cotabambas                           | Documentado por las crónicas             | Sarmiento cap. LXV                       |
-| El incendio del pajonal y la retirada del primer día                                          | Documentado por las crónicas             | Sarmiento cap. LXIV                      |
-| Tomay Rima muerto por Arampa Yupanqui; Tupac Atao capturado al reconocer la quebrada          | Documentado por las crónicas             | Sarmiento caps. LXIV–LXV                 |
-| El engaño de la litera y los ahogados en el puente de Cotabamba                               | Documentado por las crónicas             | Sarmiento cap. LXV                       |
-| Los ayllus del Cusco reconocen a Atahualpa en Quiuipay                                        | Documentado por las crónicas             | Sarmiento caps. LXVI–LXVII               |
-| Quipaipan como campamento junto al Cusco y nombre usual de la batalla final                   | Documentado / convención historiográfica | Sarmiento cap. LXV; Hemming 1970         |
-| Atahualpa en Huamachuco/Cajamarca durante la campaña                                          | Documentado                              | Sarmiento cap. LXV                       |
-| La captura de Atahualpa en Cajamarca (1532)                                                   | Documentado                              | Crónicas españolas                       |
-| Las cifras de ejércitos                                                                       | Tradicional, no verificable              | Crónicas                                 |
-| Depósitos (qollqas) en filas junto a los caminos reales para abastecer a los ejércitos        | Documentado                              | LeVine 1992; D'Altroy 2015               |
-| La fila concreta de cuatro qollqas en una terraza                                             | Inferido (representativo)                | Este dossier                             |
-| Las casas de Quiuipay como cuartel de los vencedores con Huáscar prisionero                   | Documentado                              | Sarmiento cap. LXV                       |
-| La planta de las casas (kanchas con muro, galpón y casa del prisionero)                       | Inferido                                 | Este dossier; lenguaje de la kancha inca |
-| La distancia entre Curahuasi, Cotabambas, Huanacu-pampa y Quiuipay                            | Abstracción del mapa                     | Este dossier                             |
-| La reagrupación nocturna de los dispersados por el fuego                                      | Abstracción jugable                      | Este dossier                             |
-| El viento fuerte del fuego y el presagio de los dos sebos                                     | Documentado por una sola crónica         | Santa Cruz Pachacuti                     |
-| El llanto oído desde Yauina, los ayllus sentados entre gente armada, el perdón y los castigos | Documentado por las crónicas             | Sarmiento caps. LXV–LXVI                 |
-| Elegir entre socorrer a Tomay Rima o formar, y los ocho hombres que se salvan                 | **Invención del juego**                  | Este dossier                             |
-| Elegir entre mandar espías o dormir (Sarmiento no lo plantea como dilema)                     | **Invención del juego**                  | Este dossier                             |
-| Los fugitivos que avisan a Huáscar si se ataca pronto                                         | **Invención del juego**                  | Este dossier                             |
-| Elegir el momento de la cortina, y la retaguardia del puente si cae pronto                    | **Invención del juego**                  | Este dossier                             |
-| Frases de los generales, salvo la de Huáscar sobre los collas y el aviso de Tupac Atao        | Escritas para el juego                   | Este dossier                             |
-| Perder si la litera vuelve a cruzar el vado                                                   | Regla del juego                          | Este dossier                             |
-| El número de soldados y la duración de los relojes                                            | Abstracción jugable                      | Este dossier                             |
+| Afirmación                                                                                    | Certeza                                                                                                               | Base                                     |
+| --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| La guerra civil entre Huáscar y Atahualpa tras la muerte de Huayna Cápac                      | Documentado                                                                                                           | Crónicas y tradición inca                |
+| Fechas de la muerte de Huayna Cápac y del inicio de la guerra                                 | Inciertas (c. 1525–1531)                                                                                              | Hemming 1970; Rowe 2006                  |
+| La derrota del ejército de Huáscar (1532)                                                     | Documentado                                                                                                           | Sarmiento caps. LXIV–LXV; crónicas       |
+| La captura de Huáscar por Chalcuchímac en la quebrada de Cotabambas                           | Documentado por las crónicas                                                                                          | Sarmiento cap. LXV                       |
+| El incendio del pajonal y la retirada del primer día                                          | Documentado por las crónicas                                                                                          | Sarmiento cap. LXIV                      |
+| Tomay Rima muerto por Arampa Yupanqui; Tupac Atao capturado al reconocer la quebrada          | Documentado por las crónicas                                                                                          | Sarmiento caps. LXIV–LXV                 |
+| El engaño de la litera y los ahogados en el puente de Cotabamba                               | Documentado por las crónicas                                                                                          | Sarmiento cap. LXV                       |
+| Los ayllus del Cusco reconocen a Atahualpa en Quiuipay                                        | Documentado por las crónicas                                                                                          | Sarmiento caps. LXVI–LXVII               |
+| Quipaipan como campamento junto al Cusco y nombre usual de la batalla final                   | Documentado / convención historiográfica                                                                              | Sarmiento cap. LXV; Hemming 1970         |
+| Atahualpa en Huamachuco/Cajamarca durante la campaña                                          | Documentado                                                                                                           | Sarmiento cap. LXV                       |
+| La captura de Atahualpa en Cajamarca (1532)                                                   | Documentado                                                                                                           | Crónicas españolas                       |
+| Las cifras de ejércitos                                                                       | Tradicional, no verificable                                                                                           | Crónicas                                 |
+| Depósitos (qollqas) en filas junto a los caminos reales para abastecer a los ejércitos        | Documentado                                                                                                           | LeVine 1992; D'Altroy 2015               |
+| La fila concreta de cuatro qollqas en una terraza                                             | Inferido (representativo)                                                                                             | Este dossier                             |
+| Las casas de Quiuipay como cuartel de los vencedores con Huáscar prisionero                   | Documentado                                                                                                           | Sarmiento cap. LXV                       |
+| La planta de las casas (kanchas con muro, galpón y casa del prisionero)                       | Inferido                                                                                                              | Este dossier; lenguaje de la kancha inca |
+| El puente de Cotabamba, de troncos atados, con tierra y paja y estribos de piedra             | Angosto según Sarmiento; de qué estaba hecho, **invención del juego**: es la forma común del puente de troncos andino | Sarmiento cap. LXV; «Inca road system»   |
+| La distancia entre Curahuasi, Cotabambas, Huanacu-pampa y Quiuipay                            | Abstracción del mapa                                                                                                  | Este dossier                             |
+| La reagrupación nocturna de los dispersados por el fuego                                      | Abstracción jugable                                                                                                   | Este dossier                             |
+| El viento fuerte del fuego y el presagio de los dos sebos                                     | Documentado por una sola crónica                                                                                      | Santa Cruz Pachacuti                     |
+| El llanto oído desde Yauina, los ayllus sentados entre gente armada, el perdón y los castigos | Documentado por las crónicas                                                                                          | Sarmiento caps. LXV–LXVI                 |
+| Elegir entre socorrer a Tomay Rima o formar, y los ocho hombres que se salvan                 | **Invención del juego**                                                                                               | Este dossier                             |
+| Elegir entre mandar espías o dormir (Sarmiento no lo plantea como dilema)                     | **Invención del juego**                                                                                               | Este dossier                             |
+| Los fugitivos que avisan a Huáscar si se ataca pronto                                         | **Invención del juego**                                                                                               | Este dossier                             |
+| Elegir el momento de la cortina, y la retaguardia del puente si cae pronto                    | **Invención del juego**                                                                                               | Este dossier                             |
+| Frases de los generales, salvo la de Huáscar sobre los collas y el aviso de Tupac Atao        | Escritas para el juego                                                                                                | Este dossier                             |
+| Perder si la litera vuelve a cruzar el vado                                                   | Regla del juego                                                                                                       | Este dossier                             |
+| El número de soldados y la duración de los relojes                                            | Abstracción jugable                                                                                                   | Este dossier                             |
 
 ## Fuentes
 
 - Sarmiento de Gamboa, P. _Historia de los Incas_ (1572), caps. LXIII–LXVIII. Trad. Markham, 1907:
   https://www.gutenberg.org/ebooks/20218
+- Wikipedia: [Inca road system](https://en.wikipedia.org/wiki/Inca_road_system) (los puentes de troncos: atados, con tierra y
+  fibra vegetal, sobre estribos de piedra).
 - Santa Cruz Pachacuti Yamqui, J. de. _Relación_ (c. 1613), en _Narratives of the Rites and Laws of the Yncas_,
   trad. Markham, 1873, pp. 115–118: https://www.gutenberg.org/ebooks/79927
 - Hemming, J. (1970). _The Conquest of the Incas_. Macmillan, cap. 1.
