@@ -7,7 +7,8 @@ import { MISSIONS } from '../../src/campaign/defs/campaign';
  * `mark` tag that resolves to no live entity. `Mission.start` tags existing
  * buildings by `mark`, so after boot the tags must exist for the mission to be
  * playable. A tag carried by a unit the mission's own triggers bring in later
- * (a column that marches in on the clock) counts as resolved.
+ * (a column that marches in on the clock) or put on the player's own men (those who
+ * desert when the food runs out) counts as resolved.
  */
 for (const mis of MISSIONS) {
   test(`campaign ${mis.id} boots with its objective tags resolved`, async ({ page }) => {
@@ -25,7 +26,10 @@ for (const mis of MISSIONS) {
       for (const u of g.units.values()) if (u.tag && !u.dead) tagged.add(u.tag);
       for (const b of g.buildings.values()) if (b.tag && !b.dead) tagged.add(b.tag);
       for (const t of def.triggers)
-        for (const e of t.effects) if (e.type === 'wave') for (const u of e.units) if (u.tag) tagged.add(u.tag);
+        for (const e of t.effects) {
+          if (e.type === 'wave') for (const u of e.units) if (u.tag) tagged.add(u.tag);
+          if (e.type === 'desert') tagged.add(e.as);
+        }
       const missing: string[] = [];
       for (const o of def.objectives)
         if (o.entityTag && !tagged.has(o.entityTag)) missing.push(`${o.id}:${o.entityTag}`);
