@@ -77,7 +77,7 @@ describe('authored campaign sites', () => {
     const ridge = sampleAuthoredGround(site.heightField!, 12 * YAHUAR_STRETCH, 20 * YAHUAR_STRETCH)!;
     expect(ridge[3], 'the Andean ridges are painted rock').toBeGreaterThan(0.35);
     expect(site.heritageProxies.map((p) => p.id)).toEqual(['chanca_pucara', 'cusco_inticancha', 'yahuar_carmenca']);
-    expect(site.heritageProxies[0]?.w).toBeCloseTo(22, 3);
+    expect(site.heritageProxies[0]?.w).toBeCloseTo(14, 3);
     expect(site.walkableCorridor?.width).toBeCloseTo(12.8, 3);
     const mission = MISSIONS.find((m) => m.id === 'm5_yahuar_pampa')!;
     expect(mission.layout?.site?.id).toBe('chanca_site');

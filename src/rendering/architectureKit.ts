@@ -196,6 +196,8 @@ export const ARCH_SURFACES: Record<
     tint?: number;
     normal: number;
     keepColor?: boolean;
+    /** In place of the set's roughness map: still water. */
+    roughness?: number;
     lift?: number;
     saturation?: number;
     /** Hue rotation in degrees around the grey axis, before the saturation mix. */
@@ -354,7 +356,8 @@ export const ARCH_SURFACES: Record<
     natural: { set: 'plaster_hand', tint: 0xcf9d3c, worn: { under: 0xc9a878, amount: 0.3 } },
   },
   'MAT-Arch_MocheCane': { set: 'plaster_detail', normal: 0.7, keepColor: true },
-  // Highlands (Wari and the Chanca pucará): the field and cut stone are lifted out of the dark photographed
+  'MAT-Arch_MocheWater': { set: 'plaster_detail', normal: 0.12, keepColor: true, roughness: 0.18 },
+  // Highlands (Wari and the Chanca camp): the field and cut stone are lifted out of the dark photographed
   // dry-stone tile; the plaster, earth, thatch and openings keep their paint under the detail sets.
   'MAT-Arch_WariStone': {
     set: 'wall_fieldstone',
@@ -386,6 +389,8 @@ export const ARCH_SURFACES: Record<
   'MAT-Arch_WariThatch': { set: 'roof_thatch', tint: 0xd9bf86, normal: 0.9, natural: { tint: 0xdccfb8 } },
   'MAT-Arch_WariWood': { set: 'wood', tint: 0x7a5c46, normal: 0.7 },
   'MAT-Arch_WariDark': { set: 'plaster_detail', normal: 0.6, keepColor: true },
+  // The Chanca host's tents: undyed cloth, with only a faint weave.
+  'MAT-Arch_WariCloth': { set: 'plaster_detail', normal: 0.25, keepColor: true },
   // Killke (Tambotoco): the same warm highland fieldstone and straw thatch as the procedural ayllu kit
   // it replaces, so the domestic vocabulary survives the move to modelled pieces. The stone and the cut
   // thresholds are lifted out of the dark photographed sets; plaster, earth and openings keep their paint.
@@ -574,7 +579,9 @@ export function applyArchSurface(material: THREE.MeshStandardMaterial, name: str
     material.normalMap = set.normal;
     material.normalScale = new THREE.Vector2(surface.normal, surface.normal);
   }
-  if (set.roughness) {
+  if (surface.roughness !== undefined) {
+    material.roughness = surface.roughness;
+  } else if (set.roughness) {
     material.roughnessMap = set.roughness;
     material.roughness = 1;
   }

@@ -88,21 +88,24 @@ tradición sin confirmar), el centro administrativo inca, y el nombre «fixi» p
 
 ## Certeza
 
-| Afirmación                                                       | Certeza                                                          | Base                                                       |
-| ---------------------------------------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------- |
-| La campaña inca contra Chimor                                    | Documentado por las crónicas                                     | Cieza cap. LVIII; Sarmiento caps. XXXVIII, XLIV; Garcilaso |
-| El avance de sur a norte por Paramonga, Huarmey y el Santa       | Una de tres versiones (Garcilaso)                                | Garcilaso, lib. VI, caps. XXXII–XXXIII                     |
-| Los dos señores yungas aliados y su enemistad con Chimu          | Relato de Garcilaso                                              | Garcilaso, lib. VI, cap. XXXII                             |
-| Una batalla que los incas casi pierden en el valle de Chimu      | Relato de Cieza                                                  | Cieza cap. LVIII                                           |
-| La rendición, el perdón, las acequias y la fortaleza-trofeo      | Relato de Garcilaso; Cieza coincide en el perdón y la fortaleza  | Garcilaso VI.33; Cieza cap. LVIII                          |
-| Minchancaman llevado al Cusco                                    | Otra versión, contraria al perdón de Garcilaso                   | Rowe 1948, sobre la Historia anónima de Trujillo           |
-| El traslado de orfebres chimúes al Cusco                         | Documentado                                                      | Cieza cap. LVIII                                           |
-| El corte del canal                                               | Tradición tardía, no confirmada en Garcilaso, Cieza ni Sarmiento | es.wikipedia sin cita; Moseley y Day 1982                  |
-| El canal abastecía de agua potable a la ciudad                   | Incorrecto: la ciudad bebía de pozos; los canales regaban        | Moseley y Day 1982; Ortloff et al. 1982                    |
-| La autoría inca y la función de Paramonga                        | En debate                                                        | Garcilaso VI.33; Cieza; arqueología                        |
-| Querrotumi y la revuelta de 1475                                 | Tradición, fuente tardía                                         | Calancha 1638                                              |
-| Fecha c. 1460–1470                                               | Cronología tradicional                                           | Rowe 1948; Ogburn 2012                                     |
-| Las distancias, las cifras de tropa y el trazado de las acequias | Abstracción jugable                                              | Este dossier y `docs/design/chimu-model-mission.md`        |
+| Afirmación                                                                                                             | Certeza                                                                   | Base                                                                   |
+| ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| La campaña inca contra Chimor                                                                                          | Documentado por las crónicas                                              | Cieza cap. LVIII; Sarmiento caps. XXXVIII, XLIV; Garcilaso             |
+| El avance de sur a norte por Paramonga, Huarmey y el Santa                                                             | Una de tres versiones (Garcilaso)                                         | Garcilaso, lib. VI, caps. XXXII–XXXIII                                 |
+| Los dos señores yungas aliados y su enemistad con Chimu                                                                | Relato de Garcilaso                                                       | Garcilaso, lib. VI, cap. XXXII                                         |
+| Una batalla que los incas casi pierden en el valle de Chimu                                                            | Relato de Cieza                                                           | Cieza cap. LVIII                                                       |
+| La rendición, el perdón, las acequias y la fortaleza-trofeo                                                            | Relato de Garcilaso; Cieza coincide en el perdón y la fortaleza           | Garcilaso VI.33; Cieza cap. LVIII                                      |
+| Minchancaman llevado al Cusco                                                                                          | Otra versión, contraria al perdón de Garcilaso                            | Rowe 1948, sobre la Historia anónima de Trujillo                       |
+| El traslado de orfebres chimúes al Cusco                                                                               | Documentado                                                               | Cieza cap. LVIII                                                       |
+| El corte del canal                                                                                                     | Tradición tardía, no confirmada en Garcilaso, Cieza ni Sarmiento          | es.wikipedia sin cita; Moseley y Day 1982                              |
+| El canal abastecía de agua potable a la ciudad                                                                         | Incorrecto: la ciudad bebía de pozos; los canales regaban                 | Moseley y Day 1982; Ortloff et al. 1982                                |
+| La autoría inca y la función de Paramonga                                                                              | En debate                                                                 | Garcilaso VI.33; Cieza; arqueología                                    |
+| Querrotumi y la revuelta de 1475                                                                                       | Tradición, fuente tardía                                                  | Calancha 1638                                                          |
+| Fecha c. 1460–1470                                                                                                     | Cronología tradicional                                                    | Rowe 1948; Ogburn 2012                                                 |
+| Las ciudadelas: una puerta al norte, plaza con rampa, audiencias y depósitos, estanque y plataforma funeraria al fondo | Documentado; el juego levanta tres, muy reducidas                         | Museo Chileno de Arte Precolombino; Palacio Rivero; Moseley y Day 1982 |
+| Audiencias en U, de piso alto y techo a dos aguas                                                                      | Documentado (unos 4 m²); más grandes en el juego, y orientadas a un patio | CyArk                                                                  |
+| Techos de caña y barro en las audiencias; techo de cada depósito                                                       | Abstracción: las fuentes dan la forma, no el material                     | Este dossier                                                           |
+| Las distancias, las cifras de tropa y el trazado de las acequias                                                       | Abstracción jugable                                                       | Este dossier y `docs/design/chimu-model-mission.md`                    |
 
 ## Fuentes
 
@@ -118,5 +121,10 @@ tradición sin confirmar), el centro administrativo inca, y el nombre «fixi» p
 - Moseley, M. E. y Day, K. C. (eds.) (1982). _Chan Chan: Andean Desert City_. Univ. of New Mexico Press.
 - Ortloff, C., Moseley, M. y Feldman, R. (1982). «Hydraulic Engineering Aspects of the Chimu Chicama-Moche
   Intervalley Canal». _American Antiquity_ 47(3): 572–595. https://doi.org/10.2307/280236
+- Museo Chileno de Arte Precolombino, «Las ciudadelas prohibidas»:
+  https://precolombino.cl/wp/en/exposiciones/exposiciones-temporales/chimu-laberintos-de-un-traje-sagrado-2005/el-reino-chimor/las-ciudadelas-prohibidas/
+- CyArk, «The Royal Ritual Rooms of Palacio Tschudi»:
+  https://artsandculture.google.com/story/the-royal-ritual-rooms-of-palacio-tschudi-cyark/_gVB829mlseQMQ
+- Misión italiana en Chan Chan, Palacio Rivero: https://www.missioneitalianachanchan.com/en/palacio-rivero-2/
 - UNESCO: [Chan Chan Archaeological Zone](https://whc.unesco.org/en/list/366/).
 - Wikipedia: [Guerra chimú-inca](https://es.wikipedia.org/wiki/Guerra_chim%C3%BA-inca), [Cultura chimú](https://es.wikipedia.org/wiki/Cultura_chim%C3%BA).

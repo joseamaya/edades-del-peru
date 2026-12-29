@@ -21,6 +21,7 @@ import { scaleUv } from '../util/uv';
 import { MaterialTex } from '../rendering/Textures';
 import { getGeneratedMaterial } from '../rendering/Biomes';
 import { CHAVIN_MAIZE, CROP_STEP, PREINCA_FIELD, cropParts, type CropId } from './preincaCrops';
+import { CAMP_TENT, CHIEFS_TENT, tentCloth, tentDoor, tentFlap, type TentSize } from './campTent';
 import { MASONRY_LIFT, isNaturalLook, thatchTone, wallSet } from '../rendering/naturalLook';
 
 /** Procedural texture types available for materials. */
@@ -360,6 +361,18 @@ class Builder {
       return g;
     });
     const mesh = new THREE.Mesh(geo, m);
+    mesh.userData.color = partColor(color, o);
+    mesh.position.set(o.x ?? 0, o.y ?? 0, o.z ?? 0);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    mesh.name = 'part';
+    this.group.add(mesh);
+    return mesh;
+  }
+
+  /** A piece with its own geometry, shared under `key`. */
+  shape(key: string, make: () => THREE.BufferGeometry, color: string, o: PartOpts = {}): THREE.Mesh {
+    const mesh = new THREE.Mesh(cachedGeo(key, make), mat(o));
     mesh.userData.color = partColor(color, o);
     mesh.position.set(o.x ?? 0, o.y ?? 0, o.z ?? 0);
     mesh.castShadow = true;
@@ -1387,6 +1400,12 @@ function buildStructure(type: string, ctx: BuildContext): THREE.Group {
     case 'pirca':
       buildPirca(b);
       break;
+    case 'camp_tent':
+      buildCampTent(b, CAMP_TENT);
+      return b.finish();
+    case 'chiefs_tent':
+      buildCampTent(b, CHIEFS_TENT);
+      return b.finish();
 
     case 'market_steam':
       buildMarket(b, 2.6, 'wood');
@@ -1475,6 +1494,43 @@ function buildPirca(b: Builder): void {
     [0.5, 0.55, 0.05, 0.35],
   ];
   for (const [x, w, z, ry] of caps) b.box(w, 0.18, 0.5, dark, { x, y: 1.15, z, ry, tex: 'fieldstone' });
+}
+
+/**
+ * A tent of a host on the march (Yahuar Pampa's Chanca camp, which Cieza gives tents): light cloth on two poles, the
+ * stays and their pegs. No banner or emblem: no source gives the camp one.
+ */
+function buildCampTent(b: Builder, size: TentSize): void {
+  const { half, ridge } = size;
+  const key = `tent-${half.w}`;
+  const cloth = '#c4b594';
+  const pole = '#6b4a33';
+  const cord = '#b08f52';
+  b.shape(`${key}-cloth`, () => tentCloth(size), cloth, { roughness: 0.95, metalness: 0 });
+  b.shape(`${key}-flap`, () => tentFlap(size), cloth, { roughness: 0.95, metalness: 0 });
+  b.shape(`${key}-door`, () => tentDoor(size), '#241b15', { roughness: 0.95, metalness: 0 });
+  for (const end of [-1, 1]) {
+    const z = end * (half.d + 0.06);
+    b.box(0.1, ridge + 0.25, 0.1, pole, { y: (ridge + 0.25) / 2, z, sharp: true });
+    // The stays lean out from the pole's head to a peg on each side.
+    const reach = half.w * 0.55;
+    const length = Math.hypot(reach, ridge);
+    for (const side of [-1, 1]) {
+      b.box(0.04, length, 0.04, cord, {
+        x: (side * reach) / 2,
+        y: ridge / 2 + 0.05,
+        z: z + end * 0.25,
+        rz: side * Math.atan2(reach, ridge),
+        sharp: true,
+      });
+      b.box(0.08, 0.22, 0.08, pole, { x: side * reach, y: 0.11, z: z + end * 0.25, sharp: true });
+    }
+  }
+  for (const side of [-1, 1]) {
+    for (const u of [-0.5, 0, 0.5]) {
+      b.box(0.08, 0.2, 0.08, pole, { x: side * (half.w + 0.25), y: 0.1, z: u * half.d, sharp: true });
+    }
+  }
 }
 
 function buildGate(b: Builder, style: FortStyle): void {

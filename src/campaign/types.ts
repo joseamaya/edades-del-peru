@@ -1272,6 +1272,8 @@ export interface MissionDef {
    * not the generic stone fortress, so its FORTRESS resolves to `redoubt_1881`.
    */
   buildingModels?: Partial<Record<BuildingKind, ModelSpec>>;
+  /** What stands for the rival's buildings, and its name: a host in the field lives in tents (Yahuar Pampa). */
+  enemyBuildings?: Partial<Record<BuildingKind, { model: ModelSpec; name: string }>>;
   /** Player-facing unit labels for this scenario (e.g. Tarapacá's Republican unique). */
   unitNames?: Partial<Record<UnitKind, string>>;
   /**

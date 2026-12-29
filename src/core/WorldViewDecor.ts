@@ -939,7 +939,7 @@ export class WorldViewDecor {
       }
     }
     if (def.style === 'wari') {
-      // The Wari complex and the Chanca pucará share the highland kit; the composition is chosen by id,
+      // The Wari complex and the Chanca camp share the highland kit; the composition is chosen by id,
       // and the same layout owns its blockers.
       const layout = WARI_LAYOUTS[def.id as keyof typeof WARI_LAYOUTS];
       if (layout) {
@@ -951,7 +951,7 @@ export class WorldViewDecor {
       }
       if (def.id === 'chanca_site') {
         // Yahuar Pampa's Cusco: the Killke town round the old Inticancha (Killke kit) and Pachacútec's House
-        // of the Sun (Cusco kit), both following the mission's phases with the pucará.
+        // of the Sun (Cusco kit), both following the mission's phases with the camp.
         spawnKitCity('cusco_killke_city', KILLKE_KIT, YAHUAR_KILLKE_LAYOUT, YAHUAR_PHASE_PLAN, (city) => {
           this.game.tambotocoCity = city;
         });
@@ -1332,6 +1332,7 @@ export class WorldViewDecor {
             width: QUIPAIPAN_BRIDGE_WIDTH,
             span: 19,
             deck: 3.12,
+            rough: true,
           });
           bridge.position.y = -landmark.position.y;
           applyFowToObject(bridge, this.game.fowUniforms);

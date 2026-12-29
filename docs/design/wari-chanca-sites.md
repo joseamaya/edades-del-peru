@@ -1,9 +1,9 @@
-# Wari kit: Wari capital and Chanca pucará
+# Wari kit: Wari capital and Chanca camp
 
 The highland missions draw their architecture from a shared Blender kit: the Wari capital (`m4_wari`), the
-Chanca pucará of Yahuar Pampa (`m5_yahuar_pampa`) and the Vilcabamba refuge (`m_vilcabamba`, which uses the
+Chanca camp of Yahuar Pampa (`m5_yahuar_pampa`) and the Vilcabamba refuge (`m_vilcabamba`, which uses the
 kit's domestic pieces). The capital follows the documented sectors of Huari, compressed for the game; the
-pucará and the refuge are representative massings. All are project-owned reconstructions, **not surveys and
+camp and the refuge are representative massings. All are project-owned reconstructions, **not surveys and
 not historical photographs**.
 
 ## Sources
@@ -40,16 +40,16 @@ ground under its footprint and sinks it 0.08 m. `scripts/build_wari_heightmap.py
 at the site edge: it used to cut 0.9 m out of the complex's southern half, so the plaza bench sat ~0.8 m
 below the temple.
 
-| Site                                             | Pad (world metres; Wari on its 320 m map) |
-| ------------------------------------------------ | ----------------------------------------- |
-| Capital wari (`wariHeightmap.ts`)                | 5.0 m (x 130–230, z 97–193 flat)           |
-| Conchopata                                       | 4.6 m (x 45–110, z 190–260 flat)           |
-| Cerro Baúl                                       | 8.6 m mesa (x 260–307, z 243–302)          |
-| Pucará chanca (`chancaHeightmap.ts`, Yahuar 320 m) | 5.0 m (camp on its flat terrace at x≈95, z≈122) |
-| Refugio de Vilcabamba (`vilcabambaHeightmap.ts`) | 5.0 m (x 168–196, z 85–109 flat)           |
+| Site                                             | Pad (world metres; Wari on its 320 m map)       |
+| ------------------------------------------------ | ----------------------------------------------- |
+| Capital wari (`wariHeightmap.ts`)                | 5.0 m (x 130–230, z 97–193 flat)                |
+| Conchopata                                       | 4.6 m (x 45–110, z 190–260 flat)                |
+| Cerro Baúl                                       | 8.6 m mesa (x 260–307, z 243–302)               |
+| Chanca camp (`chancaHeightmap.ts`, Yahuar 320 m) | 5.0 m (camp on its flat terrace at x≈95, z≈122) |
+| Refugio de Vilcabamba (`vilcabambaHeightmap.ts`) | 5.0 m (x 168–196, z 85–109 flat)                |
 
 The capital pad was widened for its plan (west to the great enclosure, north to the temple's houses), so
-every piece seats within 0.1 m; the pucará sits on its own 5.0 m terrace. The Conchopata shelf and the Baúl
+every piece seats within 0.1 m; the camp sits on its own 5.0 m terrace. The Conchopata shelf and the Baúl
 mesa get their own pads in the 320 m Wari field.
 
 ## Materials
@@ -67,6 +67,7 @@ PBR detail sets are mapped by `ARCH_SURFACES`.
 | `MAT-Arch_WariThatch`       | `roof_thatch`                        | House and tower roofs                   |
 | `MAT-Arch_WariWood`         | `wood`                               | Door lintels                            |
 | `MAT-Arch_WariDark`         | `plaster_detail`, kept colour        | Doors, niches                           |
+| `MAT-Arch_WariCloth`        | `plaster_detail`, faint, kept colour | The Chanca host's tents                 |
 
 LOD0 ≤ 5k and LOD1 ≤ 1.5k triangles per piece; the temples and Cheqo Wasi use the monument budget
 (≤ 8k / 2.4k), the house row and the Moraduchayuq compound the block budget (≤ 12k / 3.6k).
@@ -90,9 +91,9 @@ LOD0 ≤ 5k and LOD1 ≤ 1.5k triangles per piece; the temples and Cheqo Wasi us
 | `tower`            | Round stone tower with a thatch cone                                                                                             | 3.7 × 3.7 m     |
 | `mural`            | Red and cream facade panel, painted on both faces                                                                                | 10.2 × 0.7 m    |
 | `terrace`          | Andén: stone-faced terrace carrying packed earth                                                                                 | walkable step   |
-| `altar`            | Small stepped stone altar                                                                                                       | 3.2 × 2.4 m     |
-| `camp_tent`        | Soldier's field tent: poles, ridge, hide panels, fieldstone windbreak                                                            | 4.6 × 4.8 m     |
-| `corral`           | Llama pen: low fieldstone walls with a gate, a trough and wool bundles                                                          | 8.4 × 6 m       |
+| `altar`            | Small stepped stone altar                                                                                                        | 3.2 × 2.4 m     |
+| `camp_tent`        | Soldier's field tent: light cloth sagging between two poles, stays and pegs; `campTent.ts` draws the same tent as a building     | 4.0 × 4.8 m     |
+| `corral`           | Llama pen: low fieldstone walls with a gate, a trough and wool bundles                                                           | 8.4 × 6 m       |
 | `campfire`         | Hearth: stone ring, crossed logs, tripod and pot                                                                                 | 1.7 × 1.6 m     |
 | `idol`             | The image of Uscovilca: wrapped cloth bundle on a litter, painted face, feather fan                                              | 2.4 × 1 m       |
 
@@ -109,7 +110,7 @@ LOD0 ≤ 5k and LOD1 ≤ 1.5k triangles per piece; the temples and Cheqo Wasi us
   its mesa beside the documented Tiahuanaco monumental complex. Presentation-only crews (`WARI_CREWS`):
   masons during the works, townspeople and mourners, a procession of officiants, llama caravans, potters and
   farmers at Conchopata and the southern road's caravans.
-- **Chanca (`m5_yahuar_pampa`).** A marching army's camp at the height: the pucará enclosure with a 7 m south gate and a 4.5 m east gate, four round towers at the corners, the muster ground, the altar with the image of Uscovilca, and round the walls tents, a llama corral and hearths. The centre building stands inside the enclosure, so Act III is an assault. The Carmenca line is the player's own pircas (Act I): the layout only marks the works with a fieldstone heap that goes once they stand. Cusco itself (Killke town, House of the Sun) is drawn by the Killke and Cusco kits (`src/model/defs/yahuarCusco.ts`, see `chanca-model-mission.md`).
+- **Chanca (`m5_yahuar_pampa`).** A marching army's camp, with no walls: five messes of tents round their hearths, a llama pen and the image of Uscovilca on its litter. The base's own buildings are tents too (`MissionDef.enemyBuildings`): the centre is the captains' tent. The guard stands on the open ground behind it. The Carmenca line is the player's own pircas (Act I): the layout only marks the works with a fieldstone heap that goes once they stand. Cusco itself (Killke town, House of the Sun) is drawn by the Killke and Cusco kits (`src/model/defs/yahuarCusco.ts`, see `chanca-model-mission.md`).
 - **Vilcabamba (`m_vilcabamba`).** The refuge uses only the kit's domestic pieces: three thatch longhouses, a
   small plaza, the Huayna Pucará tower and a stone perimeter wall with a **wide south gate** (the refuge is
   never a sealed box). It is a late-Inca settlement, so the temple, galleries and niches stay out of it; the
@@ -117,8 +118,8 @@ LOD0 ≤ 5k and LOD1 ≤ 1.5k triangles per piece; the temples and Cheqo Wasi us
   site's phases (`huayna` → `galgas` → `carga` → `fardos`) belong to the court's works, Inca pieces of the Cusco kit
   drawn beside it (`src/model/defs/vilcabambaWorks.ts`, `vilcabamba-model-mission.md`).
 
-The pucará walls and towers form one trace: their corners close to a joint, and the gate is the only passage
-through the south side. The terrace is a walkable step, not an obstacle.
+The refuge's walls and tower form one trace: their corners close to a joint, and the gate is the only passage
+through the south side. The Chanca camp has no trace: it is open ground between tents. The terrace is a walkable step, not an obstacle.
 
 ## Attested elements and abstractions
 
@@ -131,7 +132,7 @@ through the south side. The terrace is a walkable step, not an obstacle.
 | Great walled enclosures                              | Documented (walls over 10 m)                                                              | 7 m walls, readable from the RTS camera.                                                             |
 | Walled plaza and galleries                           | Documented Wari ceremonial architecture                                                   | Plaza, the enclosure's gallery and the patio galleries.                                              |
 | Red/cream facade painting                            | Documented Wari practice                                                                  | Abstract registers on the temple and panels.                                                         |
-| Chanca pucará walls and gate                         | Documented highland defensive practice (the tower typology is an RTS abstraction)         | Thick merloned walls, four round towers, one gate.                                                   |
+| Chanca camp of tents                                 | Tents and halt documented (Cieza XLV; Sarmiento XXVI–XXVIII); cloth by analogy with 1532  | Tents round hearths, llama pen, image of Uscovilca; no walls or towers.                              |
 | Vilcabamba refuge                                    | Documented Espíritu Pampa occupation; its plan and the Huayna Pucará location are debated | Domestic longhouses, plaza, perimeter wall with a south gate and a tower.                            |
 | Exact plans, tier and tower counts                   | Not reproduced                                                                            | Marked `inferred` in the manifests; never a survey.                                                  |
 
@@ -177,7 +178,7 @@ node scripts/sites_sheet.mjs --before=review/vilca-before --after=review/vilca-a
 
 ## Tests
 
-- `tests/wari-architecture-kit.test.ts` — §4.2 budgets, ≤ 4 materials per piece, the eight kit materials,
-  both layouts against the pieces, the blocker sets, the pucará trace joints and the site collision/proxies.
+- `tests/wari-architecture-kit.test.ts` — §4.2 budgets, ≤ 4 materials per piece, the nine kit materials,
+  both layouts against the pieces, the blocker sets, the refuge's trace joints and the site collision/proxies.
 - `tests/heightmap-identity.test.ts` — the regenerated Wari field.
 - `tests/e2e/wari-campaign.spec.ts`, the m4/m5 playtests and `campaign-completable`.

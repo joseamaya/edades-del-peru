@@ -489,12 +489,12 @@ export const m5YahuarPampa: MissionDef = {
       { from: { ref: 'player', dx: 0, dz: 0 }, to: CARMENCA, width: 4 },
       {
         from: CARMENCA,
-        to: { dx: CHANCA_CAMP_WORLD.x + 11, dz: CHANCA_CAMP_WORLD.z },
+        to: { dx: CHANCA_CAMP_WORLD.x + 9, dz: CHANCA_CAMP_WORLD.z },
         width: 3.5,
         stonePath: true,
       },
       {
-        from: { dx: CHANCA_CAMP_WORLD.x - 12, dz: CHANCA_CAMP_WORLD.z },
+        from: { dx: CHANCA_CAMP_WORLD.x - 9, dz: CHANCA_CAMP_WORLD.z },
         to: YAHUAR_ANDAHUAYLAS,
         width: 3.5,
         stonePath: true,
@@ -622,6 +622,11 @@ export const m5YahuarPampa: MissionDef = {
   openPlaza: true,
   // A low fieldstone parapet, not the generic crenellated wall.
   buildingModels: { [BuildingKind.WALL]: { type: 'pirca' }, [BuildingKind.FARM]: { type: 'anden' } },
+  // The host is on the march: Cieza gives it tents, never houses or walls.
+  enemyBuildings: {
+    [BuildingKind.CENTER]: { model: { type: 'chiefs_tent' }, name: 'Tienda de los capitanes' },
+    [BuildingKind.HOUSE]: { model: { type: 'camp_tent' }, name: 'Tienda' },
+  },
   // The silver slot is prestige goods (cumbi cloth and metal), never coin; the seat on the Huacaypata is no colonial
   // «Plaza Mayor».
   resourceNames: { silver: 'Bienes de prestigio' },
@@ -1199,7 +1204,7 @@ export const m5YahuarPampa: MissionDef = {
       optional: true,
       hidden: true,
       requires: 'a5_borla',
-      title: 'Acto V · Recorre la casa del Sol y el viejo pucará chanca',
+      title: 'Acto V · Recorre la casa del Sol y el viejo campamento chanca',
       reward: 'Solo historia: qué cambió con Pachacútec',
     },
     {
@@ -1244,7 +1249,9 @@ export const m5YahuarPampa: MissionDef = {
             { kind: UnitKind.SOLDIER, count: 4 },
             { kind: UnitKind.MUSKETEER, count: 3 },
           ],
-          pos: { dx: CHANCA_CITY.x * YAHUAR_MAP_SIZE, dz: CHANCA_CITY.z * YAHUAR_MAP_SIZE },
+          // On the open ground behind the captains' tent, never inside it. Before it, on the Cusco side, the guard
+          // joins the battle of Ichupampa and tips it.
+          pos: { dx: CHANCA_CAMP_WORLD.x - 9, dz: CHANCA_CAMP_WORLD.z - 9 },
           radius: chancaLength(4),
           objective: 'position',
           formation: 'host',

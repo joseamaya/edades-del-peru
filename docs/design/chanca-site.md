@@ -1,4 +1,4 @@
-# Pucará chanca de Yahuar Pampa (mission 5)
+# Chanca camp of Yahuar Pampa (mission 5)
 
 Scene design for `m5_yahuar_pampa`. The playable site is a project-owned,
 low-poly reconstruction of a Chanca fortified height and camp near Cusco. It is
@@ -30,22 +30,22 @@ an abstraction of documented highland defensive practice, **not** a survey and
   `scripts/build_chanca_heightmap.py` and stretched onto the 320 m map; Cusco's relief is sculpted over it
   in `src/model/defs/yahuarRelief.ts`. The Cusco base, the Chanca terrace and the approach pampa are flat
   at 5 m; the surrounding highland ridges frame the site.
-- A 1 m pathfinding grid connects the base to the fortress; the pucará walls and towers are the blockers.
-  The camp has **two gates**: south (7 m, to the pampa) and east (4.5 m, toward Cusco). Construction is
-  forbidden over the site footprint.
+- A 1 m pathfinding grid connects the base to the fortress; tents, hearths and the llama pen are the
+  blockers. The camp is **open**: no walls, towers or gates since 2026-12-29. Construction is forbidden over the
+  site footprint.
 
 ## Attested elements and abstractions
 
-| Element                          | Source status                                                          | In game                                                                                    |
-| -------------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| Chanca fortified height / pucará | Defensive practice documented                                          | Walled enclosure, four corner towers and the shrine of Uscovilca: a legible abstraction.    |
-| Chanca camp                      | Campaign context                                                       | Pucará with two gates, tents, a llama corral and hearths round it; no exact plan claimed.    |
-| Cusco pampa and approach         | Documented setting                                                     | Authored highland terrain, roads and the flat approach corridor.                            |
-| Cusco defenses                   | Scenario abstraction                                                   | Four starting pucarás around the player centre keep the siege playable.                     |
-| Carmenca pircas                  | Abstraction of documented approach defences (Cieza, _Señorío_ ch. XLV) | Six posts across the approach plus a gate, raised by the player in Act I.                   |
-| House of the Sun                 | Documented rebuild (Sarmiento chs. XXX–XXXI); plan inferred            | Kancha with a curved wall and three halls, raised in phases from the depot in Act IV.       |
-| Exact fortress plan              | Not preserved                                                          | Marked plausible; not presented as a survey.                                                |
-| Ichupampa's distance             | Five leagues (~25 km) in Sarmiento                                      | Compressed to ≈130 m of map; stated in the briefing, dossier and intro.                     |
+| Element                  | Source status                                                          | In game                                                                               |
+| ------------------------ | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Chanca camp              | Halt at Ichupampa (Sarmiento XXVI–XXVIII), tents (Cieza XLV); no walls | Tents round hearths, a llama pen, the image of Uscovilca; the plan is the game's.     |
+| Tents of light cloth     | Analogy with Atahualpa's white tents (1532); form not recorded         | `camp_tent` and the buildings' `chiefs_tent` / `camp_tent` models.                    |
+| Cusco pampa and approach | Documented setting                                                     | Authored highland terrain, roads and the flat approach corridor.                      |
+| Cusco defenses           | Scenario abstraction                                                   | Four starting pucarás around the player centre keep the siege playable.               |
+| Carmenca pircas          | Abstraction of documented approach defences (Cieza, _Señorío_ ch. XLV) | Six posts across the approach plus a gate, raised by the player in Act I.             |
+| House of the Sun         | Documented rebuild (Sarmiento chs. XXX–XXXI); plan inferred            | Kancha with a curved wall and three halls, raised in phases from the depot in Act IV. |
+| Exact camp plan          | Not preserved                                                          | Marked plausible; not presented as a survey.                                          |
+| Ichupampa's distance     | Five leagues (~25 km) in Sarmiento                                     | Compressed to ≈130 m of map; stated in the briefing, dossier and intro.               |
 
 ## Implementation
 

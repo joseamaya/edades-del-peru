@@ -40,12 +40,13 @@ const SIDE = 19.2;
 export const CHIMU_CIUDADELAS = [94, 138, 182] as const;
 const [WEST_X, CENTRE_X, EAST_X] = CHIMU_CIUDADELAS;
 
-/** The central ciudadela's audience platform: the lord's seat. */
+/** The central ciudadela's audiencias: the lord's seat. */
 export const CHIMU_CITY_ANCHOR = { x: CENTRE_X, z: 35 } as const;
-/** The walkable plaza point south of the platform; the site anchor and camera frame read from it. */
+/** The walkable point between the burial platform and the pool; the site anchor and camera frame read from it. */
 export const CHIMU_SITE_ANCHOR = { x: CENTRE_X, z: CHIMU_CITY_ANCHOR.z + 10 } as const;
 export const CHIMU_CIUDADELA_GATE = { x: CENTRE_X, z: NORTH_Z } as const;
 
+/** The walls of a ciudadela, its doorway in the north one. */
 function perimeter(cx: number): ArchPlacement[] {
   const wall = (x: number, z: number, rotY: number): ArchPlacement => ({
     asset: 'ciudadela_wall',
@@ -63,31 +64,34 @@ function perimeter(cx: number): ArchPlacement[] {
       wall(cx - SIDE, NORTH_Z + k * WALL_STEP, FACE_WEST),
       wall(cx + SIDE, NORTH_Z + k * WALL_STEP, FACE_EAST),
     ]),
-    { asset: 'depositos', x: cx - 11, z: NORTH_Z + 6, rotY: 0, scale: ONE },
-    { asset: 'depositos', x: cx + 11, z: NORTH_Z + 6, rotY: 0, scale: ONE },
   ];
 }
 
-const a = CHIMU_CITY_ANCHOR;
-/** The lord's ciudadela: the terraced platform with the audiencia on its summit, among niched walls. */
-const CENTRE: readonly ArchPlacement[] = [
-  { asset: 'plaza', x: a.x, z: a.z, rotY: 0, scale: [0.8, 1, 0.85], lift: 0.02 },
-  { asset: 'platform', x: a.x, z: a.z - 1, rotY: 0, scale: ONE },
-  { asset: 'audiencia', x: a.x, z: a.z - 1, rotY: 0, scale: ONE, lift: 4.32 },
-  { asset: 'niche_wall', x: a.x - 13, z: a.z, rotY: HALF_PI, scale: ONE },
-  { asset: 'niche_wall', x: a.x + 13, z: a.z, rotY: -HALF_PI, scale: ONE },
-  { asset: 'niche_wall', x: a.x - 8, z: a.z + 12, rotY: Math.PI, scale: ONE },
-  { asset: 'niche_wall', x: a.x + 8, z: a.z + 12, rotY: Math.PI, scale: ONE },
-];
-
-/** A neighbouring ciudadela: a plaza inside the doorway, audiencias round it and the burial platform behind. */
-function neighbour(cx: number, side: 1 | -1): ArchPlacement[] {
+/**
+ * The inside of a ciudadela, in the three sectors of the excavated plans, from the doorway in: the open plaza with its
+ * low bench and ramp; the U-shaped audiencias among the storerooms; and, at the back, the burial platform with its
+ * side ramp and the sunken pool. There is no pyramid or temple in it. The two
+ * audiencias face each other over a small court, so their open side shows: which way they looked is the game's. `side` mirrors the back sector.
+ */
+function sectors(cx: number, side: 1 | -1): ArchPlacement[] {
+  const put = (asset: string, dx: number, z: number, rotY: number): ArchPlacement => ({
+    asset,
+    x: cx + dx,
+    z,
+    rotY,
+    scale: ONE,
+  });
   return [
-    { asset: 'plaza', x: cx, z: 32, rotY: 0, scale: [0.6, 1, 0.5], lift: 0.02 },
-    { asset: 'audiencia', x: cx - side * 12, z: 33.5, rotY: side * HALF_PI, scale: ONE },
-    { asset: 'depositos', x: cx + side * 11, z: 33.5, rotY: 0, scale: ONE },
-    { asset: 'platform', x: cx + side * 6, z: 44.5, rotY: FACE_NORTH, scale: [1, 0.8, 0.75] },
-    { asset: 'niche_wall', x: cx - side * 9, z: 46, rotY: Math.PI, scale: ONE },
+    { asset: 'plaza', x: cx, z: 24, rotY: 0, scale: [1.12, 1, 0.56], lift: 0.02 },
+    put('podium', 0, 30.7, FACE_NORTH),
+    put('niche_wall', -12.6, 30.8, FACE_NORTH),
+    put('niche_wall', 12.6, 30.8, FACE_NORTH),
+    put('audiencia', -6, 37.88, FACE_EAST),
+    put('audiencia', 6, 37.88, FACE_WEST),
+    put('depositos', -14, 37.4, FACE_EAST),
+    put('depositos', 14, 37.4, FACE_WEST),
+    put('burial_platform', -side * 10.2, 47, FACE_NORTH),
+    put('huachaque', side * 10, 47, 0),
   ];
 }
 
@@ -123,10 +127,10 @@ export const CHIMU_VILLAGES: readonly ArchPlacement[] = [
 ];
 
 export const CHIMU_CITY_LAYOUT: readonly ArchPlacement[] = [
-  ...CENTRE,
   ...CHIMU_CIUDADELAS.flatMap(perimeter),
-  ...neighbour(WEST_X, 1),
-  ...neighbour(EAST_X, -1),
+  ...sectors(CENTRE_X, 1),
+  ...sectors(WEST_X, -1),
+  ...sectors(EAST_X, 1),
   ...QUARTERS,
   ...CHIMU_VILLAGES,
   { asset: 'fortaleza', ...CHIMU_FORTRESS, rotY: 0, scale: ONE, since: 'fortaleza' },

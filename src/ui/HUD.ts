@@ -2877,7 +2877,7 @@ export class HUD {
     } else if (building && building.owner !== 0) {
       this.setDesc(
         '🏰',
-        this.game.buildingName(building.kind),
+        this.game.buildingName(building.kind, building.owner),
         t('hud.heritage.enemyBase', { hp: Math.ceil(building.hp), maxHp: Math.ceil(building.maxHp) }),
       );
       this.clearGrid();

@@ -25,6 +25,7 @@ import {
   vilcabambaRefugeBlockers,
   wariCityBlockers,
 } from '../src/model/defs/wariChancaCity';
+import { MISSIONS } from '../src/campaign/defs/campaign';
 import { AUTHORED_SITES } from '../src/model/defs/sites';
 import { citySkirtBlockers } from '../src/model/defs/cityFabric';
 import { blockersCover } from './site-blockers';
@@ -120,14 +121,14 @@ describe('wari architecture kit', () => {
     }
   });
 
-  it('uses eight materials across the kit', () => {
+  it('uses nine materials across the kit', () => {
     const kit = new Set<string>();
     for (const manifest of manifests.values()) {
       for (const lod of ['LOD0', 'LOD1'] as const) {
         for (const material of manifest.lods[lod].materials) kit.add(material);
       }
     }
-    expect(kit.size).toBe(8);
+    expect(kit.size).toBe(9);
     for (const material of [
       'MAT-Arch_WariStone',
       'MAT-Arch_WariCutstone',
@@ -137,6 +138,7 @@ describe('wari architecture kit', () => {
       'MAT-Arch_WariThatch',
       'MAT-Arch_WariWood',
       'MAT-Arch_WariDark',
+      'MAT-Arch_WariCloth',
     ]) {
       expect(kit, material).toContain(material);
     }
@@ -200,7 +202,7 @@ describe('highland layouts', () => {
     expect(blockersCover(at('patio_groups'), WARI_STONE_YARD.x, WARI_STONE_YARD.z)).toBe(false);
   });
 
-  it('runs the Moraduchayuq rebuild with the acts; the pucará follows Yahuar Pampa and Vilcabamba the court works', () => {
+  it('runs the Moraduchayuq rebuild with the acts; the Chanca camp follows Yahuar Pampa and Vilcabamba the court works', () => {
     expect(WARI_PHASE_PLAN.phases).toEqual(['capital', 'patio_works', 'patio_groups', 'in_use', 'frontier', 'late']);
     expect(AUTHORED_SITES.wari_site.phases).toBe(WARI_PHASE_PLAN);
     expect(AUTHORED_SITES.chanca_site.phases).toBe(YAHUAR_PHASE_PLAN);
@@ -215,37 +217,44 @@ describe('highland layouts', () => {
     }
   });
 
-  it('blocks the pucará walls and towers but keeps both gates open', () => {
-    // The camp's solid pieces (walls, towers, altar, image, tents, corral, fires), then Carmenca's works.
-    // The image is carried to the pampa on a litter: it blocks nothing there.
+  it('camps the Chancas in tents, with no walls and the roads open', () => {
+    const used = new Set(CHANCA_CITY_LAYOUT.map((p) => p.asset));
+    expect([...used].sort()).toEqual(['camp_tent', 'campfire', 'corral', 'idol']);
+    // Cieza gives the host tents and Sarmiento a halt; no source gives it a wall.
+    const tents = CHANCA_CITY_LAYOUT.filter((p) => p.asset === 'camp_tent');
+    expect(tents.length).toBeGreaterThanOrEqual(16);
+    for (const [i, t] of tents.entries()) {
+      for (const other of tents.slice(i + 1)) {
+        expect(Math.hypot(t.x - other.x, t.z - other.z), 'room to walk between two tents').toBeGreaterThan(5.6);
+      }
+    }
     const blockers = chancaCityBlockers();
     const a = CHANCA_CITY_ANCHOR;
-    expect(blockers).toHaveLength(20);
-    expect(blockersCover(blockers, a.x, a.z - 9), 'north wall').toBe(true);
-    expect(blockersCover(blockers, a.x - 9, a.z), 'west wall').toBe(true);
-    expect(blockersCover(blockers, a.x, a.z + 6), 'muster ground').toBe(false);
-    // The east gate faces Cusco; the south gate opens on the pampa.
-    expect(blockersCover(blockers, a.x + 10, a.z), 'east gate').toBe(false);
-    expect(blockersCover(blockers, a.x, a.z + 10), 'south gate').toBe(false);
-    const east = blockers.filter((b) => b.x > a.x + 7 && b.w < 3 && b.d > 4).sort((l, r) => l.z - r.z);
-    const south = blockers.filter((b) => b.z > a.z + 7 && b.d < 3 && b.w > 6).sort((l, r) => l.x - r.x);
-    expect(east).toHaveLength(2);
-    expect(south).toHaveLength(2);
-    expect(east[1]!.z - east[1]!.d / 2 - (east[0]!.z + east[0]!.d / 2), 'east gate width').toBeGreaterThanOrEqual(3);
-    expect(south[1]!.x - south[1]!.w / 2 - (south[0]!.x + south[0]!.w / 2), 'south gate width').toBeGreaterThanOrEqual(
-      4,
-    );
-    expect(blockersCover(blockers, a.x - 6, a.z + 9), 'south wall').toBe(true);
-    expect(blockersCover(blockers, a.x - 10.8, a.z - 10.8), 'north-west tower').toBe(true);
+    // The road to Cusco, the road to Andahuaylas, the way to the pampa and the guard's ground behind the tent.
+    for (const [dx, dz] of [
+      [12, 2],
+      [18, 7],
+      [-12, 2],
+      [-20, 5],
+      [0, 12],
+      [0, 26],
+      [-9, -9],
+    ] as const) {
+      expect(blockersCover(blockers, a.x + dx, a.z + dz), `${dx}, ${dz}`).toBe(false);
+    }
+    // The rival's own buildings are tents too.
+    const m5 = MISSIONS.find((m) => m.id === 'm5_yahuar_pampa')!;
+    expect(m5.enemyBuildings?.center?.model.type).toBe('chiefs_tent');
+    expect(m5.enemyBuildings?.house?.model.type).toBe('camp_tent');
   });
 
-  it('leaves ≥2 m between buildings; the pucará walls and towers meet at their corners', () => {
-    for (const layout of [WARI_CITY_LAYOUT, CHANCA_CITY_LAYOUT, VILCABAMBA_REFUGE_LAYOUT]) {
+  it('leaves ≥2 m between buildings; the refuge walls and tower meet at their corners', () => {
+    for (const layout of [WARI_CITY_LAYOUT, VILCABAMBA_REFUGE_LAYOUT]) {
       const solid = layoutBlockers(
         layout.filter((placement) => !placement.lift),
         WARI_KIT_FOOTPRINTS,
       );
-      // The pucará trace: long thin walls and the ~3.7 m round towers.
+      // The refuge's trace: long thin walls and the ~3.7 m round towers.
       const isTrace = (blocker: { w: number; d: number }): boolean =>
         (blocker.w > 5 && blocker.d < 3.5) ||
         (blocker.d > 5 && blocker.w < 3.5) ||
@@ -266,7 +275,7 @@ describe('highland layouts', () => {
             expect(isTrace(a) && isTrace(b), `pieces ${i}/${j} overlap`).toBe(true);
             continue;
           }
-          // The pucará trace is a chain of walls and towers: their corners can close to a joint.
+          // The trace is a chain of walls and towers: their corners can close to a joint.
           const joint = isTrace(a) && isTrace(b);
           if (dx >= 0 && dz < 0) expect(dx, `x passage ${i}/${j}`).toBeGreaterThanOrEqual(joint ? 0 : 2);
           if (dz >= 0 && dx < 0) expect(dz, `z passage ${i}/${j}`).toBeGreaterThanOrEqual(joint ? 0 : 2);
@@ -320,8 +329,8 @@ describe('highland layouts', () => {
     const temple = AUTHORED_SITES.wari_site.heritageProxies[0]!;
     expect(temple.id).toBe('wari_templo_d');
     expect([temple.w, temple.d]).toEqual([21, 11]);
-    const pucara = AUTHORED_SITES.chanca_site.heritageProxies[0]!;
-    expect(pucara.id).toBe('chanca_pucara');
-    expect(pucara.x).toBeCloseTo(CHANCA_CITY_ANCHOR.x, 6);
+    const camp = AUTHORED_SITES.chanca_site.heritageProxies[0]!;
+    expect(camp.id).toBe('chanca_pucara');
+    expect(camp.x).toBeCloseTo(CHANCA_CITY_ANCHOR.x, 6);
   });
 });

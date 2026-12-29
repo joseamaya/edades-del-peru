@@ -1,5 +1,5 @@
 {
-  "asset_id": "moche_platform",
+  "asset_id": "moche_burial_platform",
   "source_scene": "scenes/moche_architecture_kit.blend",
   "script": "scripts/blender/build_moche_architecture_kit.py",
   "scale": 1.0,
@@ -25,60 +25,60 @@
   "reviewed": false,
   "lods": {
     "LOD0": {
-      "triangles": 100,
+      "triangles": 310,
       "draw_calls": 3,
       "materials": [
         "MAT-Arch_MocheAdobe",
-        "MAT-Arch_MocheEarth",
+        "MAT-Arch_MocheDark",
         "MAT-Arch_MochePlaster"
       ],
       "bounds": {
         "min": [
-          -7.0,
-          -9.4,
+          -6.56,
+          -3.5,
           0.0
         ],
         "max": [
-          7.0,
-          5.0,
-          4.4
+          6.3,
+          3.5,
+          3.05
         ],
         "size": [
-          14.0,
-          14.4,
-          4.4
+          12.86,
+          7.0,
+          3.05
         ]
       },
-      "file": "moche_platform_lod0.glb",
-      "bytes": 11664
+      "file": "moche_burial_platform_lod0.glb",
+      "bytes": 28792
     },
     "LOD1": {
-      "triangles": 60,
+      "triangles": 120,
       "draw_calls": 3,
       "materials": [
         "MAT-Arch_MocheAdobe",
-        "MAT-Arch_MocheEarth",
+        "MAT-Arch_MocheDark",
         "MAT-Arch_MochePlaster"
       ],
       "bounds": {
         "min": [
-          -7.0,
-          -9.4,
+          -6.56,
+          -3.5,
           0.0
         ],
         "max": [
-          7.0,
-          5.0,
-          4.4
+          6.3,
+          3.5,
+          3.05
         ],
         "size": [
-          14.0,
-          14.4,
-          4.4
+          12.86,
+          7.0,
+          3.05
         ]
       },
-      "file": "moche_platform_lod1.glb",
-      "bytes": 8668
+      "file": "moche_burial_platform_lod1.glb",
+      "bytes": 12908
     }
   }
 }

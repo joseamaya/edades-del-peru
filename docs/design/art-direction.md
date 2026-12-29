@@ -135,7 +135,7 @@ kit takes a licence and its manifest says so (`confidence`, sources). Cusco (m_c
 colonial cities (Lima 1535/1821, Cusco 1780/1814: `colonialCity.ts`), the Republican sites
 (Arica, Real Felipe, Tarapacá, Miraflores: `republicCity.ts`), Independencia/Breña (`independenceCity.ts`), the
 north-coast sites (Huacas de Moche and Chan Chan: `mocheCity.ts`) and the highland sites (Wari and the
-Chanca pucará: `wariChancaCity.ts`) and Tambotoco (the Killke/ayllu hamlets, qollqas, ramadas and shrine
+Chanca camp: `wariChancaCity.ts`) and Tambotoco (the Killke/ayllu hamlets, qollqas, ramadas and shrine
 platform: `tambotocoCity.ts`) are on the whole standard, blockers included. Caral (m1) and Chavín (m2) draw
 from a kit but keep hand-written blocker arrays (both now apply them in the headless match too). Tambotoco
 keeps its cave and huaca hero GLBs and builds the

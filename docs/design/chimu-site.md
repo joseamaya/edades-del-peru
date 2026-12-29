@@ -13,7 +13,7 @@ is **not** a survey and **not** a historical photograph.
 ## Runtime source
 
 - Architecture kit: [`moche-chimu-sites.md`](./moche-chimu-sites.md) (`src/assets/architecture/moche/`,
-  seventeen pieces, built by `scripts/blender/build_moche_architecture_kit.py`).
+  nineteen pieces, built by `scripts/blender/build_moche_architecture_kit.py`).
 - Layout, phases, crews and blockers: `src/model/defs/chimuCity.ts`; named points: `src/model/defs/chimuSite.ts`.
   The site sets `hideModel` and `simulationCollision`.
 - The retired `chimu_compound` GLB (`src/assets/sites/chimu/`, `build_mission_decor.py`) stays in the
@@ -25,14 +25,15 @@ is **not** a survey and **not** a historical photograph.
 
 ## Attested elements and abstractions
 
-| Element                       | Source status                                                      | In game                                                                               |
-| ----------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
-| Ciudadelas of Chan Chan       | Documented: nine or ten walled enclosures, one north entrance each | Three, side by side and much reduced; no single named one is claimed.                 |
-| Quarters outside the walls    | Documented (cane and adobe)                                        | A few houses and workshops of the kit.                                                |
-| Acequias and new farmland     | Garcilaso VI.33                                                    | An old acequia that waters the plots and a new one the player opens; traces abstract. |
-| Fortress of Paramonga         | Ruin documented; authorship and function debated                   | Raised at the end, as Garcilaso tells; sizes compressed.                              |
-| Cutting the city's water      | Late tradition, unconfirmed                                        | Told in the acequia's card, not played.                                               |
-| Distances between the valleys | About 350 km of coast                                              | Compressed into one map, and said so in the intro.                                    |
+| Element                                          | Source status                                                                  | In game                                                                                                             |
+| ------------------------------------------------ | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| Ciudadelas of Chan Chan                          | Documented: nine or ten walled enclosures, one north entrance each             | Three, side by side and much reduced; no single named one is claimed.                                               |
+| Plaza, audiencias, stores, pool, burial platform | Documented sectors (Museo Chileno de Arte Precolombino; CyArk; Palacio Rivero) | In that order from the doorway; no pyramid. Audiencias enlarged; roofs of cane and mud and orientation, the game's. |
+| Quarters outside the walls                       | Documented (cane and adobe)                                                    | A few houses and workshops of the kit.                                                                              |
+| Acequias and new farmland                        | Garcilaso VI.33                                                                | An old acequia that waters the plots and a new one the player opens; traces abstract.                               |
+| Fortress of Paramonga                            | Ruin documented; authorship and function debated                               | Raised at the end, as Garcilaso tells; sizes compressed.                                                            |
+| Cutting the city's water                         | Late tradition, unconfirmed                                                    | Told in the acequia's card, not played.                                                                             |
+| Distances between the valleys                    | About 350 km of coast                                                          | Compressed into one map, and said so in the intro.                                                                  |
 
 ## Phases
 

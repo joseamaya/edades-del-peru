@@ -1,4 +1,4 @@
-"""Build the highland architecture kit: the Wari complex and the Chanca pucará.
+"""Build the highland architecture kit: the Wari complex and the Chanca camp.
 
 One script, seventeen pieces and two LODs, following the Caral method (art-direction §4.2): modelled volumes,
 box-projected UVs, a per-vertex tint and shared PBR detail sets at runtime. Run with
@@ -24,6 +24,8 @@ import sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+from mathutils import Vector  # noqa: E402
+
 import arch_kit as ak  # noqa: E402  (needs the script directory on sys.path)
 
 KIT = 'wari'
@@ -42,6 +44,8 @@ MATERIALS = {
     'thatch': ('MAT-Arch_WariThatch', ak.hex_rgb('#b08f52'), 1.0),
     'wood': ('MAT-Arch_WariWood', ak.hex_rgb('#6b4a33'), 0.9),
     'dark': ('MAT-Arch_WariDark', ak.hex_rgb('#241b15'), 1.0),
+    # The host's tents: undyed cotton cloth, by analogy with the white tents of Atahualpa's camp (1532).
+    'cloth': ('MAT-Arch_WariCloth', ak.hex_rgb('#c4b594'), 0.95),
 }
 
 TILE = {
@@ -53,6 +57,7 @@ TILE = {
     'MAT-Arch_WariThatch': 2.2,
     'MAT-Arch_WariWood': 1.2,
     'MAT-Arch_WariDark': 1.5,
+    'MAT-Arch_WariCloth': 1.6,
 }
 
 CONFIDENCE = {
@@ -467,31 +472,72 @@ def _face(kit, points, key):
     return face
 
 
+def _beam(kit, p, q, thick, key):
+    """A square bar between two points: a leaning pole or a taut rope."""
+    p, q = Vector(p), Vector(q)
+    along = (q - p).normalized()
+    side = along.cross(Vector((0.0, 0.0, 1.0)))
+    side = (side if side.length > 0.01 else Vector((1.0, 0.0, 0.0))).normalized() * thick / 2
+    up = side.cross(along).normalized() * thick / 2
+
+    def build():
+        ring = [[kit.bm.verts.new(end + a * side + b * up) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+                for end in (p, q)]
+        for i in range(4):
+            j = (i + 1) % 4
+            face = kit.bm.faces.new((ring[0][i], ring[0][j], ring[1][j], ring[1][i]))
+            face.material_index = kit.mat(key)
+        for end in (ring[0][::-1], ring[1]):
+            kit.bm.faces.new(end).material_index = kit.mat(key)
+
+    kit.shell(build)
+
+
 def camp_tent(mats, lod):
-    """A soldier's field tent: a closed hide ridge over a pegged footprint, the poles showing at the ends
-    and a windbreak of fieldstone. The plan and the hide panels are a game abstraction, not a survey."""
+    """A soldier's field tent: light cloth over a ridge that sags between two poles, pegged and stayed with
+    ropes, the door open on the front (-Y). Cieza gives the Chancas tents and nothing about them; the cloth
+    follows Atahualpa's white tents (1532), and the shape is the game's. `campTent.ts` draws the same tent as
+    the camp's buildings: change both."""
     kit = ak.Kit(mats, MATERIALS, lod, 371)
-    hw, hd, ridge = 1.8, 2.0, 1.8
-    a0, a1 = (-hw, 0.0, ridge), (hw, 0.0, ridge)
-    b0, b1 = (-hw, hd, 0.0), (hw, hd, 0.0)
-    c0, c1 = (-hw, -hd, 0.0), (hw, -hd, 0.0)
-    _face(kit, [a0, b0, c0], 'thatch')
-    _face(kit, [a1, c1, b1], 'thatch')
-    _face(kit, [a0, a1, b1, b0], 'thatch')
-    _face(kit, [a0, c0, c1, a1], 'thatch')
-    _face(kit, [b0, b1, c1, c0], 'earth')
-    # The ridge pole and the forked uprights show beyond the hide.
-    kit.box(0.0, 0.0, ridge + 0.04, hw * 2 + 0.5, 0.1, 0.1, 'wood')
-    for x in (-hw - 0.12, hw + 0.12):
-        kit.box(x, 0.0, 0.0, 0.12, 0.12, ridge + 0.1, 'wood')
-    for x, y in ((-hw - 0.4, hd), (hw + 0.4, hd), (-hw - 0.4, -hd), (hw + 0.4, -hd)):
-        kit.box(x, y, 0.0, 0.14, 0.14, 0.35, 'wood')
-    # The windbreak of fieldstone by the entrance.
+    hw, hd, ridge = 1.7, 2.0, 1.95
+    rows, cols = (8, 4) if lod == 0 else (2, 2)
+
+    def cloth(u, v, side):
+        """The cloth at `u` along the ridge (0..1) and `v` from the ridge down to the hem (0..1)."""
+        top = ridge - 0.2 * math.sin(math.pi * u)
+        hem = 0.1 * abs(math.sin(math.pi * u * 4)) if lod == 0 else 0.0
+        belly = 0.16 * math.sin(math.pi * v)
+        return (side * hw * v - side * belly * 0.6, -hd + 2 * hd * u, top * (1 - v) + hem * v - belly)
+
+    for side in (-1, 1):
+        for i in range(rows):
+            for j in range(cols):
+                quad = [cloth(i / rows, j / cols, side), cloth(i / rows, (j + 1) / cols, side),
+                        cloth((i + 1) / rows, (j + 1) / cols, side), cloth((i + 1) / rows, j / cols, side)]
+                _face(kit, quad if side > 0 else quad[::-1], 'cloth')
+    # The two gables close under the same curve; the door is a dark opening with its flap turned back.
+    for y, face in ((-hd, -1), (hd, 1)):
+        u = 0.0 if face < 0 else 1.0
+        rim = [cloth(u, j / cols, -1) for j in range(cols, 0, -1)] + [cloth(u, j / cols, 1) for j in range(cols + 1)]
+        base = [(x, y, z) for x, _, z in rim]
+        for a, b in zip(base, base[1:]):
+            tri = [a, b, (0.0, y, 0.0)]
+            _face(kit, tri[::-1] if face < 0 else tri, 'cloth')
+    door = -hd - 0.02
+    _face(kit, [(-0.5, door, 0.0), (0.5, door, 0.0), (0.0, door, 1.5)], 'dark')
+    _face(kit, [(0.5, door - 0.01, 0.0), (0.95, door - 0.35, 0.02), (0.02, door - 0.01, 1.52)], 'cloth')
+    for y in (-hd - 0.06, hd + 0.06):
+        kit.box(0.0, y, 0.0, 0.1, 0.1, ridge + 0.25, 'wood')
+        out = 0.42 if y > 0 else -0.42
+        for x in ((-0.9, 0.9) if lod == 0 else ()):
+            _beam(kit, (0.0, y, ridge + 0.12), (x, y + out, 0.05), 0.035, 'thatch')
+            kit.box(x, y + out, 0.0, 0.08, 0.08, 0.22, 'wood')
     if lod == 0:
-        rng = kit.rng
-        for _ in range(6):
-            kit.box(rng.uniform(-2.2, 2.2), hd + 0.6, 0.0, rng.uniform(0.3, 0.5), rng.uniform(0.2, 0.3),
-                    rng.uniform(0.15, 0.3), 'stone')
+        for side in (-1, 1):
+            for u in (0.25, 0.5, 0.75):
+                y = -hd + 2 * hd * u
+                kit.box(side * (hw + 0.25), y, 0.0, 0.08, 0.08, 0.2, 'wood')
+                _beam(kit, (side * (hw - 0.05), y, 0.12), (side * (hw + 0.25), y, 0.14), 0.03, 'thatch')
     return kit
 
 

@@ -19,68 +19,67 @@
   ],
   "license": "project-owned procedural geometry (no third-party asset)",
   "budget": {
-    "LOD0": 8000,
-    "LOD1": 2400
+    "LOD0": 5000,
+    "LOD1": 1500
   },
   "reviewed": false,
   "lods": {
     "LOD0": {
-      "triangles": 144,
+      "triangles": 392,
       "draw_calls": 4,
       "materials": [
-        "MAT-Arch_MocheAdobe",
+        "MAT-Arch_MocheCane",
         "MAT-Arch_MocheDark",
         "MAT-Arch_MocheEarth",
         "MAT-Arch_MochePlaster"
       ],
       "bounds": {
         "min": [
-          -4.5,
-          -3.5,
+          -3.6,
+          -3.4,
           0.0
         ],
         "max": [
-          4.5,
-          3.5,
-          5.5
+          3.6,
+          3.07,
+          4.19
         ],
         "size": [
-          9.0,
-          7.0,
-          5.5
+          7.2,
+          6.47,
+          4.19
         ]
       },
       "file": "moche_audiencia_lod0.glb",
-      "bytes": 15608
+      "bytes": 38172
     },
     "LOD1": {
-      "triangles": 114,
-      "draw_calls": 4,
+      "triangles": 146,
+      "draw_calls": 3,
       "materials": [
-        "MAT-Arch_MocheAdobe",
-        "MAT-Arch_MocheDark",
+        "MAT-Arch_MocheCane",
         "MAT-Arch_MocheEarth",
         "MAT-Arch_MochePlaster"
       ],
       "bounds": {
         "min": [
-          -4.5,
-          -3.5,
+          -3.6,
+          -3.4,
           0.0
         ],
         "max": [
-          4.5,
-          3.5,
-          5.5
+          3.6,
+          3.07,
+          4.19
         ],
         "size": [
-          9.0,
-          7.0,
-          5.5
+          7.2,
+          6.47,
+          4.19
         ]
       },
       "file": "moche_audiencia_lod1.glb",
-      "bytes": 12832
+      "bytes": 15896
     }
   }
 }
