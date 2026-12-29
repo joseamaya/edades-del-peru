@@ -544,7 +544,7 @@ export const TUTORIALS: Record<string, TutorialDef> = {
     steps: [
       {
         id: 'hero',
-        text: 'Selecciona a Túpac Yupanqui. Con el botón «Toque de pututu», los tuyos que estén cerca pegan más fuerte un momento. Si él cae, la campaña se pierde: mantenlo detrás.',
+        text: 'Túpac Yupanqui anima a los suyos: su botón «Toque de pututu» hace que quienes estén cerca peguen más fuerte un momento. Si él cae, la campaña se pierde: mantenlo detrás.',
         check: { type: 'selectUnit', unitKind: UnitKind.INCA_WARRIOR },
       },
       {
