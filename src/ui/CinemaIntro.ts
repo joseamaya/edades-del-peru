@@ -64,12 +64,15 @@ const CSS = `
 .ed-cine-actions button { cursor: pointer; font: inherit; font-size: 13px; letter-spacing: 1px; padding: 8px 16px;
   border-radius: 3px; border: 1px solid rgba(232,195,106,.4); background: rgba(10,8,6,.6); color: #e9dcc0; }
 .ed-cine-actions button.primary { background: #e8c36a; color: #1b1308; border-color: #e8c36a; font-weight: 700; }
-.ed-cine-map { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s ease; display: grid;
+/* The sheet takes the room between the top bar and the subtitles (--sub, their height): the title never covers it. */
+.ed-cine-map { position: absolute; inset: 0; padding: 9vh 0 calc(9vh + 26px + var(--sub, 160px)); opacity: 0; transition: opacity 1.2s ease; display: grid;
   place-items: center; background: radial-gradient(ellipse at center, #2a2015 0%, #0b0806 75%); }
 .ed-cine-map.on { opacity: 1; }
-.ed-cine-map-sheet { position: relative; width: min(56vh, 58vw); aspect-ratio: 1; margin-top: -21vh;
+.ed-cine-map-sheet { position: relative; aspect-ratio: 1;
+  width: min(56vh, 58vw, (82vh - 58px - var(--sub, 160px)) / 1.04);
   box-shadow: 0 30px 80px rgba(0,0,0,.7), 0 0 0 1px rgba(80,58,30,.6); transform: rotate(-.6deg);
-  animation: cine-push var(--d) linear forwards; }
+  animation: cine-map-push var(--d) linear forwards; }
+@keyframes cine-map-push { from { transform: scale(1); } to { transform: scale(1.04); } }
 .ed-cine-map-sheet canvas, .ed-cine-map-sheet svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .ed-cine-map-sheet canvas { filter: sepia(.25) contrast(1.05); }
 .ed-cine-map-sheet::after { content: ''; position: absolute; inset: 0; pointer-events: none;
@@ -88,7 +91,9 @@ const CSS = `
 @media (max-width: 720px) {
   .ed-cine-bar { height: 6vh; }
   .ed-cine-progress { display: none; }
-  .ed-cine-map-sheet { width: 86vw; }
+  /* Upright, the sheet is as wide as the screen: it leaves the heading its own lines. */
+  .ed-cine-map { padding-top: calc(9vh + 60px); }
+  .ed-cine-map-sheet { width: min(86vw, (82vh - 118px - var(--sub, 160px)) / 1.04); }
 }
 `;
 
@@ -109,6 +114,10 @@ export class CinemaIntro {
   private readonly options: CinemaIntroOptions;
   private readonly root: HTMLElement;
   private readonly stage: HTMLElement;
+  private readonly sub: HTMLElement;
+  /** The map on screen, resized with the subtitles when the window changes. */
+  private map: HTMLElement | null = null;
+  private readonly subWatch = new ResizeObserver(() => this.fitMap());
   private index = -1;
   private timer: number | null = null;
   private finished = false;
@@ -140,6 +149,7 @@ export class CinemaIntro {
       </div>`;
     this.root.querySelector('.ed-cine-series')!.textContent = options.series;
     this.stage = this.root.querySelector('.ed-cine-stage')!;
+    this.sub = this.root.querySelector('.ed-cine-sub')!;
     if (options.terrain) {
       options.beats.forEach((beat, index) => {
         if (!beat.map) return;
@@ -159,6 +169,7 @@ export class CinemaIntro {
     });
     this.root.addEventListener('click', () => this.next());
     parent.appendChild(this.root);
+    this.subWatch.observe(this.sub);
     window.addEventListener('keydown', this.onKeyDown);
     this.next();
     (this.root.querySelector('.next') as HTMLButtonElement).focus();
@@ -207,8 +218,8 @@ export class CinemaIntro {
   private show(beat: CinematicBeat): void {
     const seconds = beat.seconds ?? DEFAULT_SECONDS;
     const duration = `${seconds + 1.5}s`;
-    const layer =
-      beat.map && this.options.terrain ? this.mapLayer(this.index, duration) : this.imageLayer(beat, duration);
+    this.map = beat.map && this.options.terrain ? this.mapLayer(this.index, duration) : null;
+    const layer = this.map ?? this.imageLayer(beat, duration);
     // Cross-fade: the new layer fades in over the old one, which leaves once the fade is done.
     const previous = [...this.stage.children];
     this.stage.appendChild(layer);
@@ -218,6 +229,7 @@ export class CinemaIntro {
     this.root.querySelector('.ed-cine-kicker')!.textContent = beat.kicker ?? '';
     this.root.querySelector('.ed-cine-title')!.textContent = beat.title;
     this.root.querySelector('.ed-cine-text')!.textContent = beat.text;
+    this.fitMap();
     this.root.classList.remove('is-in');
     void this.root.offsetWidth;
     this.root.classList.add('is-in');
@@ -236,6 +248,11 @@ export class CinemaIntro {
       else this.dispose();
     }, seconds * 1000);
     this.preload(this.options.beats[this.index + 1]);
+  }
+
+  /** Give the map the room the current subtitles leave; the outgoing map keeps its own size while it fades. */
+  private fitMap(): void {
+    this.map?.style.setProperty('--sub', `${this.sub.offsetHeight}px`);
   }
 
   /** Start fetching the next still while this beat plays, so its fade does not open on black. */
@@ -282,6 +299,7 @@ export class CinemaIntro {
     this.finished = true;
     if (this.timer !== null) window.clearTimeout(this.timer);
     this.timer = null;
+    this.subWatch.disconnect();
     for (const remover of this.removers) window.clearTimeout(remover);
     this.removers.length = 0;
     window.removeEventListener('keydown', this.onKeyDown);
