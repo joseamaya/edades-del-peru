@@ -24,6 +24,9 @@ The historical basis and the certainty table are in
 [`../historia/campanas/tambotoco.md`](../historia/campanas/tambotoco.md); the gameplay design is in
 [`tambotoco-model-mission.md`](./tambotoco-model-mission.md). This document does not restate them.
 
+> **2026-12-29:** the masonry windows, the paved plaza with its altar and the walled canchas described below are
+> superseded; see [`tambotoco-model-mission.md`](./tambotoco-model-mission.md) for the site as it stands.
+
 ## 1. Why Tambotoco
 
 Tambotoco is the opening of **El Tahuantinsuyo** and the first **Leyenda** mission. It contains the four visual

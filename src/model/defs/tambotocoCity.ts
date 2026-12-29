@@ -1,16 +1,15 @@
 import { layoutBlockers, type ArchFootprint, type ArchPlacement, type ArchitectureKitId } from './architectureKit';
 import { type SitePhasePlan } from './sitePhases';
 import {
-  AYLLU_CANCHA_SIZE,
   TAMBOTOCO_CANCHAS,
   TAMBOTOCO_CAVE,
   TAMBOTOCO_CAVE_YAW,
   TAMBOTOCO_INTICANCHA_HUTS,
   TAMBOTOCO_SHRINE,
   TAMBOTOCO_SHRINE_HUTS,
+  TAMBOTOCO_SUN_HOUSE,
   TAMBOTOCO_TAMBO_HUTS,
   TAMBOTOCO_VILLAGES,
-  canchaYaw,
   type AylluHut,
 } from './tambotocoLayout';
 import type { SiteBlocker } from './sites';
@@ -20,7 +19,7 @@ import type { SiteBlocker } from './sites';
  * (`scripts/blender/build_killke_architecture_kit.py`). Every hut, qollqa and ramada in
  * `tambotocoLayout.ts` is mapped to a kit piece here, and the same placement list yields the site
  * blockers, so what is drawn and what blocks cannot drift. The hill of the three windows, Huanacaure's
- * huaca, the paved plaza, canchas, terraces and fields are ground and stay procedural
+ * huaca, the plaza, yards, terraces and fields are ground and stay procedural
  * (art-direction §4.2).
  */
 export const KILLKE_KIT: ArchitectureKitId = 'killke';
@@ -53,28 +52,33 @@ interface Piece {
   readonly footprint: ArchFootprint;
 }
 
+/** A fieldstone hut: the three plans share walls and eaves, and only their roofs differ in height. */
+const hut = (apex: number): Piece => ({
+  width: 6.4,
+  depth: 4.4,
+  wall: HOUSE_WALL,
+  apex,
+  footprint: { minX: -3.7, maxX: 3.7, minZ: -2.75, maxZ: 2.75 },
+});
+
 /** Model dimensions of each kit piece (see the manifests in `art-src/blender/exports/killke`). */
 const PIECES = {
-  house: {
-    width: 6.4,
-    depth: 4.4,
-    wall: HOUSE_WALL,
-    apex: 4.4,
-    footprint: { minX: -3.65, maxX: 3.65, minZ: -2.8, maxZ: 2.8 },
-  },
-  house_earth: {
-    width: 6.4,
-    depth: 4.4,
-    wall: HOUSE_WALL,
-    apex: 4.35,
-    footprint: { minX: -3.6, maxX: 3.6, minZ: -2.75, maxZ: 2.75 },
-  },
-  qollqa: {
+  hut_straight: hut(4.589),
+  hut_apse: hut(4.705),
+  hut_oval: hut(4.793),
+  store_round: {
     width: 3.2,
     depth: 3.2,
     wall: QOLLQA_WALL,
-    apex: 4.21,
-    footprint: { minX: -2.12, maxX: 2.12, minZ: -2.12, maxZ: 2.12 },
+    apex: 4.209,
+    footprint: { minX: -2.05, maxX: 2.05, minZ: -2.05, maxZ: 2.05 },
+  },
+  sun_house: {
+    width: 7,
+    depth: 4.8,
+    wall: 2.9,
+    apex: 5.292,
+    footprint: { minX: -4.05, maxX: 4.05, minZ: -2.95, maxZ: 2.95 },
   },
   ramada: {
     width: 3.6,
@@ -83,9 +87,10 @@ const PIECES = {
     apex: 3.78,
     footprint: { minX: -2.0, maxX: 2.0, minZ: -1.74, maxZ: 1.74 },
   },
-} as const satisfies Record<string, Piece>;
+} satisfies Record<string, Piece>;
 
-type HutPieceId = keyof typeof PIECES;
+type PieceId = keyof typeof PIECES;
+type HutPieceId = Exclude<PieceId, 'sun_house'>;
 
 /**
  * Solid footprints in model space, one table with the model dimensions above. They include the eaves,
@@ -93,33 +98,31 @@ type HutPieceId = keyof typeof PIECES;
  */
 export const KILLKE_KIT_FOOTPRINTS: Partial<Record<string, ArchFootprint>> = {
   ...(Object.fromEntries(Object.entries(PIECES).map(([id, piece]) => [id, piece.footprint])) as Record<
-    HutPieceId,
+    PieceId,
     ArchFootprint
   >),
   shrine: { minX: -4.7, maxX: 4.7, minZ: -5.45, maxZ: 4.0 },
   // The half-raised walls have no eaves: the footing's top is the solid outline.
   hut_works: { minX: -3.45, maxX: 3.45, minZ: -2.45, maxZ: 2.45 },
-  // A 6 m run of kancha wall; its footing's top is the solid outline.
-  kancha_wall: { minX: -3.05, maxX: 3.05, minZ: -0.55, maxZ: 0.55 },
 };
 
 /** The kit piece an authored hut draws. */
 export function hutPieceId(hut: AylluHut): HutPieceId {
-  if (hut.kind === 'storehouse') return 'qollqa';
+  if (hut.kind === 'storehouse') return 'store_round';
   if (hut.kind === 'shed') return 'ramada';
-  return hut.wallColor === 'earth' ? 'house_earth' : 'house';
+  return `hut_${hut.plan ?? 'straight'}`;
 }
 
 /**
  * The authored hut scaled to its dimensions. Each piece is seated at the ground under its centre: a
  * hillside hut cuts into the slope and the buried footing shows as a coursed foundation downhill — the
- * procedural kit's stance, with a deeper modelled footing so nothing floats. The round qollqa keeps one
+ * procedural kit's stance, with a deeper modelled footing so nothing floats. The round store keeps one
  * scale on both ground axes.
  */
 export function hutPlacement(hut: AylluHut, since?: string): ArchPlacement {
   const piece = hutPieceId(hut);
   const model = PIECES[piece];
-  const round = piece === 'qollqa';
+  const round = piece === 'store_round';
   const roundScale = (hut.w + hut.d) / 2 / model.width;
   return {
     asset: piece,
@@ -134,11 +137,11 @@ export function hutPlacement(hut: AylluHut, since?: string): ArchPlacement {
 
 /**
  * The same hut going up: the works piece in the hut's frame, standing from `since` until the hut replaces it.
- * A round qollqa keeps one scale on both ground axes, as its finished piece does.
+ * A round store keeps one scale on both ground axes, as its finished piece does.
  */
 export function hutWorksPlacement(hut: AylluHut, since: string | undefined, until: string): ArchPlacement {
-  const house = PIECES.house;
-  const round = hutPieceId(hut) === 'qollqa';
+  const house = PIECES.hut_straight;
+  const round = hutPieceId(hut) === 'store_round';
   const side = (hut.w + hut.d) / 2;
   return {
     asset: 'hut_works',
@@ -171,7 +174,22 @@ const SHRINE_PLACEMENT: ArchPlacement = {
   scale: [1, 1, 1],
 };
 
-/** A piece of a cancha: it grows with that cancha's work turn and stands once it is done. */
+/** The House of the Sun: it stands from the moment Inticancha is traced, before any of the quarters. */
+const SUN_HOUSE_PLACEMENT: ArchPlacement = {
+  asset: 'sun_house',
+  x: TAMBOTOCO_SUN_HOUSE.x,
+  z: TAMBOTOCO_SUN_HOUSE.z,
+  rotY: TAMBOTOCO_SUN_HOUSE.ry,
+  scale: [
+    TAMBOTOCO_SUN_HOUSE.w / PIECES.sun_house.width,
+    TAMBOTOCO_SUN_HOUSE.wall / PIECES.sun_house.wall,
+    TAMBOTOCO_SUN_HOUSE.d / PIECES.sun_house.depth,
+  ],
+  seat: 'centre',
+  since: 'inticancha',
+};
+
+/** A house of a quarter: it grows with that quarter's work turn and stands once it is done. */
 function canchaPiece(placement: ArchPlacement, build: string): ArchPlacement {
   return { ...placement, since: 'inticancha', build, grows: true };
 }
@@ -182,50 +200,19 @@ function canchaBuild(hut: AylluHut): string {
   return cancha.build;
 }
 
-/** Half the side of a cancha, the wall's modelled run and the gateway left open towards the plaza. */
-const CANCHA_HALF = AYLLU_CANCHA_SIZE.w / 2;
-const WALL_RUN = 6;
-const CANCHA_GATE = 3.4;
-
-/**
- * Each cancha is a walled enclosure with one gateway, the kancha the Cusco archaeology repeats: two runs of
- * wall on each closed side and a jamb run either side of the gate.
- */
-const CANCHA_WALLS: readonly ArchPlacement[] = TAMBOTOCO_CANCHAS.flatMap((cancha) => {
-  const gate = canchaYaw(cancha.dx, cancha.dz);
-  return [0, 1, 2, 3].flatMap((side) => {
-    const yaw = gate + (side * Math.PI) / 2;
-    const length = side === 0 ? CANCHA_HALF - CANCHA_GATE / 2 : CANCHA_HALF;
-    const middle = CANCHA_HALF - length / 2;
-    return [-middle, middle].map((along) =>
-      canchaPiece(
-        {
-          asset: 'kancha_wall',
-          x: cancha.dx + Math.cos(yaw) * along + Math.sin(yaw) * CANCHA_HALF,
-          z: cancha.dz - Math.sin(yaw) * along + Math.cos(yaw) * CANCHA_HALF,
-          rotY: yaw,
-          scale: [length / WALL_RUN, 1, 1],
-          seat: 'centre',
-        },
-        cancha.build,
-      ),
-    );
-  });
-});
-
 /**
  * All kit pieces of the site: the shrine, the two shrine huts, the three hamlets, the tambo at Tambo Quiro
- * (its works from the start, its huts from `tambo`) and Inticancha's four canchas, each wall and house standing
- * once its own cancha is raised.
+ * (its works from the start, its huts from `tambo`), the House of the Sun and Inticancha's four quarters, each
+ * house standing once its own quarter is raised.
  */
 export const TAMBOTOCO_KIT_LAYOUT: readonly ArchPlacement[] = [
   SHRINE_PLACEMENT,
+  SUN_HOUSE_PLACEMENT,
   ...TAMBOTOCO_SHRINE_HUTS.map((hut) => hutPlacement(hut)),
   ...TAMBOTOCO_VILLAGES.flatMap((village) => village.huts.map((hut) => hutPlacement(hut))),
   ...TAMBOTOCO_TAMBO_HUTS.map((hut) => hutWorksPlacement(hut, undefined, 'tambo')),
   ...TAMBOTOCO_TAMBO_HUTS.map((hut) => hutPlacement(hut, 'tambo')),
   ...TAMBOTOCO_INTICANCHA_HUTS.map((hut) => canchaPiece(hutPlacement(hut), canchaBuild(hut))),
-  ...CANCHA_WALLS,
 ];
 
 /**

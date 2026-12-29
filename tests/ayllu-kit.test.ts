@@ -181,12 +181,20 @@ describe('the ayllu kit', () => {
 });
 
 describe('the landmarks of the legend', () => {
-  it('opens three windows in the hill, on the side the camera sees', () => {
+  it('opens three natural gaps in the hill, the middle one larger, on the side the camera sees', () => {
     const parts: Parts = [];
     caveHill(parts, 0, 0, TAMBOTOCO_CAVE_YAW, TAMBOTOCO_HILL, () => 0);
     const mouths = parts.filter((g) => g.userData.surface === 'wood');
     expect(mouths).toHaveLength(3);
     for (const mouth of mouths) expect(mouth.getAttribute('normal').getZ(0)).toBeGreaterThan(0.4);
+    const heights = mouths.map((mouth) => {
+      const { min, max } = verticalRange([mouth]);
+      return max - min;
+    });
+    expect(Math.max(heights[0]!, heights[2]!)).toBeLessThan(heights[1]!);
+    // Everything else is rock: no jamb, lintel or sill was ever built there.
+    const built = new Set(parts.filter((g) => !mouths.includes(g)).map((g) => g.userData.surface));
+    expect(built.size).toBe(1);
     expect(verticalRange(parts).max).toBeGreaterThan(6);
   });
 

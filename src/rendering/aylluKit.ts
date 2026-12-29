@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeVertices, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
-import { AYLLU_CANCHA_SIZE, canchaYaw, type AylluField, type AylluPath } from '../model/defs/tambotocoLayout';
+import { type AylluField, type AylluPath } from '../model/defs/tambotocoLayout';
 import { smoothstep } from '../util/math';
 import { noise2 } from '../util/noise';
 import { conformWallGeometry } from './landscapeConform';
@@ -762,94 +762,12 @@ export function terracedField(parts: Parts, f: AylluField, getHeight: HeightAt):
 }
 
 /**
- * The Inticancha plaza: a levelled packed-earth platform with two rings of flagstones and the low
- * altar. No imperial ushnu: a stone table for a founding ayllu.
+ * The bare earth of a plaza or a quarter's yard, where the terrain cannot wear it itself (`TroddenGround`). It follows
+ * the ground, since the player builds next to it. Nothing is paved: no source gives Manco's town a paved plaza or an altar.
  */
-export function pavedPlaza(parts: Parts, x: number, z: number, radius: number, getHeight: HeightAt): number {
-  // The mission builds the communal store on this plaza, so the paving follows the ground instead of
-  // raising a platform the building would sink into.
-  conformedDisc(parts, AYLLU.packedEarth, x, z, radius, getHeight, 6, 40, 0.12);
-  // One sparse rim of flagstones, set almost flush with the packed earth. Three concentric rings
-  // read as a wooden deck from the RTS camera; a single rim reads as a bounded plaza.
-  for (let i = 0; i < 22; i++) {
-    const a = (i / 22) * Math.PI * 2 + 0.08;
-    const px = x + Math.cos(a) * (radius - 0.6);
-    const pz = z + Math.sin(a) * (radius - 0.6);
-    box(parts, AYLLU.stone, px, getHeight(px, pz) + 0.04, pz, 0.86, 0.06, 0.52, -a);
-  }
-  // A low kerb bounds the plaza and leaves the four cancha axes open.
-  for (let i = 0; i < 32; i++) {
-    if (i % 8 === 0) continue;
-    const a = (i / 32) * Math.PI * 2 + Math.PI / 32;
-    const px = x + Math.cos(a) * (radius + 0.2);
-    const pz = z + Math.sin(a) * (radius + 0.2);
-    box(parts, AYLLU.darkStone, px, getHeight(px, pz) + 0.04, pz, 0.92, 0.2, 0.28, -a);
-  }
-  // Four packed-earth axes tie the plaza to the canchas.
-  for (const [ax, az, w, d] of [
-    [0, -1, 1.4, 6.5],
-    [0, 1, 1.4, 6.5],
-    [-1, 0, 6.5, 1.4],
-    [1, 0, 6.5, 1.4],
-  ] as const) {
-    const px = x + ax * (radius + 3.1);
-    const pz = z + az * (radius + 3.1);
-    conformedFloor(parts, AYLLU.packedEarth, px, pz, w, d, 0, getHeight, 4, 0.08);
-  }
-  const altarZ = z - 4.6;
-  const base = slab(parts, AYLLU.stone, {
-    x,
-    z: altarZ,
-    w: 3.4,
-    d: 3.4,
-    top: getHeight(x, altarZ) + 0.3,
-    burial: 0.7,
-    getHeight,
-  });
-  // Two low steps, a stone table and a small fire bowl: a founding-altar abstraction, not an ushnu.
-  box(parts, AYLLU.darkStone, x, base, altarZ, 2.8, 0.18, 2.8);
-  box(parts, AYLLU.stone, x, base + 0.18, altarZ, 2.4, 0.42, 2.4);
-  box(parts, AYLLU.darkStone, x, base + 0.6, altarZ, 1.6, 0.3, 1.6);
-  cylinder(parts, AYLLU.darkStone, x, base + 0.9, altarZ, 0.34, 0.42, 0.32, 8);
-  return getHeight(x, z) + 0.12;
-}
-
-/**
- * A traced cancha: a packed-earth floor at grade, the footing of its three closed sides and a threshold to the
- * plaza. The work turn raises the walls and the houses over it, so nothing here may rise into a podium.
- */
-export function canchaPlot(
-  parts: Parts,
-  x: number,
-  z: number,
-  facing: { x: number; z: number },
-  getHeight: HeightAt,
-): number {
-  const ry = canchaYaw(x, z, facing);
-  const { w, d } = AYLLU_CANCHA_SIZE;
-  const floor = conformedFloor(parts, AYLLU.packedEarth, x, z, w, d, ry, getHeight, 10, 0.1);
-  const kerb = (lx: number, lz: number, size: number, yaw: number): void => {
-    const r = rotate(lx, lz, ry);
-    const g = conformWallGeometry({
-      x: x + r.x,
-      z: z + r.z,
-      size,
-      yaw,
-      height: 0.4,
-      depth: 0.26,
-      offset: 0.06,
-      getHeight,
-      segment: 0.8,
-    });
-    parts.push(paint(g, AYLLU.darkStone));
-  };
-  kerb(0, -d / 2, w, ry);
-  kerb(-w / 2, 0, d, ry - Math.PI / 2);
-  kerb(w / 2, 0, d, ry - Math.PI / 2);
-  // A stone threshold marks the opening to the plaza; it follows the ground so no end is buried.
-  const front = rotate(0, d / 2, ry);
-  conformedFloor(parts, AYLLU.stone, x + front.x, z + front.z, 3.2, 0.7, ry, getHeight, 3, 0.12);
-  return floor;
+export function troddenYard(parts: Parts, x: number, z: number, radius: number, getHeight: HeightAt): number {
+  conformedDisc(parts, AYLLU.packedEarth, x, z, radius, getHeight, 6, 40, 0.1);
+  return getHeight(x, z) + 0.1;
 }
 
 /** Hearth, pots and a drying rack: the small props that make a hamlet lived in at RTS distance. */
@@ -972,7 +890,7 @@ export function fieldCairn(parts: Parts, f: AylluField, getHeight: HeightAt): vo
 }
 
 /**
- * Storage jars at the plaza edge, set on the paving between the four approaches. They merge into the earth and
+ * Storage jars at the plaza edge, set between the four approaches. They merge into the earth and
  * stone families: a few hundred triangles, no draw call.
  */
 export function plazaJars(parts: Parts, x: number, z: number, radius: number, getHeight: HeightAt): void {

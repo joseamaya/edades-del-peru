@@ -210,11 +210,12 @@ describe('authored campaign sites', () => {
     expect(site.phases?.phases).toEqual(['cave', 'tambo', 'huanacaure', 'inticancha', 'fundada']);
     expect(site.phases?.initial).toBe('cave');
     expect(site.openingHeight).toBe(30);
-    for (const cancha of ['cancha_q', 'cancha_ch', 'cancha_s', 'cancha_y'])
+    // One blocker per house of the quarter: no wall closes it.
+    for (const [cancha, houses] of Object.entries({ cancha_q: 3, cancha_ch: 3, cancha_s: 2, cancha_y: 3 }))
       expect(
         site.blockers.filter((b) => b.build === cancha),
         cancha,
-      ).toHaveLength(10);
+      ).toHaveLength(houses);
     const mission = MISSIONS.find((m) => m.id === 'm_tambotoco')!;
     expect(mission.layout?.site?.id).toBe('tambotoco_site');
   });

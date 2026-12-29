@@ -2,8 +2,6 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { isKnownPhase, phaseOrder, standsAt, type SitePhasePlan } from '../model/defs/sitePhases';
 import {
-  AYLLU_CANCHA_SIZE,
-  canchaYaw,
   TAMBOTOCO_CAVE,
   TAMBOTOCO_CAVE_YAW,
   TAMBOTOCO_HILL,
@@ -19,15 +17,14 @@ import {
   TAMBOTOCO_TAMBO_HUTS,
   TAMBOTOCO_TERRACES,
   TAMBOTOCO_VILLAGES,
+  TAMBOTOCO_YARD_RADIUS,
   type AylluHut,
 } from '../model/defs/tambotocoLayout';
 import { hutApex, KILLKE_SHRINE_TOP } from '../model/defs/tambotocoCity';
 import {
   AYLLU,
   ageSurface,
-  canchaPlot,
   caveHill,
-  pavedPlaza,
   plazaJars,
   retainingTerrace,
   shrineOfferings,
@@ -36,6 +33,7 @@ import {
   stonePath,
   surfaceDetail,
   terracedField,
+  troddenYard,
   fieldCairn,
   villageDressing,
   type Parts,
@@ -44,7 +42,7 @@ import {
 import { getGeneratedMaterial } from './Biomes';
 import { breakTiles } from './architectureKit';
 import { isNaturalLook, naturalFootpath } from './naturalLook';
-import { boxStroke, discStroke, pathStroke, type TroddenGround } from './TroddenGround';
+import { discStroke, pathStroke, type TroddenGround } from './TroddenGround';
 import type { Particles } from './Particles';
 
 const PHASE_CAVE = 'cave';
@@ -92,7 +90,7 @@ interface PhaseGroup {
 
 /**
  * The ayllu ground of the Tambotoco mission: the cave mouth, Huanacaure's offerings, the three valley
- * hamlets' yards and fields, the paved Inticancha and its canchas, and the paths. No drawn people: whoever stands
+ * hamlets' yards and fields, Inticancha's plaza and yards, and the paths. No drawn people: whoever stands
  * in the valley is a unit.
  * The buildings themselves are Killke kit pieces (`tambotocoCity.ts`); this layer keeps the continuous
  * ground, the hill of the three windows, the huaca and the life particles, all sampling the terrain vertex by vertex.
@@ -171,17 +169,17 @@ export class AylluSite {
       kind: 'fire',
     });
 
-    // Inticancha in two steps. Act IV only traces it (paved plaza, altar and the four cancha plots) for
-    // the player's store and houses; the living settlement (houses, terraces, fields, people, fire)
-    // appears once the four canchas stand, never before the ayllus have built anything.
+    // Inticancha in two steps. Tracing it bares the plaza and the four yards (the House of the Sun is a kit piece);
+    // the living settlement (terraces, fields, fire) appears once the four quarters stand, never before the
+    // ayllus have built anything.
     const plaza = TAMBOTOCO_INTICANCHA;
     const inticancha: Parts = [];
-    pavedPlaza(inticancha, plaza.x, plaza.z, TAMBOTOCO_PLAZA_RADIUS, ground);
+    if (!trodden) {
+      troddenYard(inticancha, plaza.x, plaza.z, TAMBOTOCO_PLAZA_RADIUS, ground);
+      for (const { dx, dz } of TAMBOTOCO_CANCHAS) troddenYard(inticancha, dx, dz, TAMBOTOCO_YARD_RADIUS, ground);
+    }
     const plazaPath = TAMBOTOCO_PATHS.find((p) => p.since === 'inticancha');
     if (plazaPath && !trodden) stonePath(inticancha, plazaPath, ground);
-    for (const cancha of TAMBOTOCO_CANCHAS) {
-      canchaPlot(inticancha, cancha.dx, cancha.dz, plaza, ground);
-    }
     this.addPhase(PHASE_INTICANCHA, inticancha, false);
 
     const founded: Parts = [];
@@ -202,13 +200,9 @@ export class AylluSite {
       ground(plaza.x - 6.4, plaza.z + 4.4),
       true,
     );
-    this.life.push({
-      x: plaza.x,
-      z: plaza.z - 5,
-      y: this.baseY + ground(plaza.x, plaza.z - 5) + 1.4,
-      phase: PHASE_FOUNDED,
-      kind: 'fire',
-    });
+    // The fire burns on the yard's own hearth.
+    const hearth = { x: plaza.x - 5.8, z: plaza.z + 4.8 };
+    this.life.push({ ...hearth, y: this.heightAt(hearth.x, hearth.z) + 0.3, phase: PHASE_FOUNDED, kind: 'fire' });
     this.addPhase(PHASE_FOUNDED, founded);
 
     this.setPhase(this.plan.initial);
@@ -348,11 +342,10 @@ export class AylluSite {
     this.wearGround();
   }
 
-  /** The paths, and the skirts of the plaza and the canchas, so no floor ends in a ruled line on the grass. */
+  /** The paths, and the bare earth of the plaza and the four yards with the ways between them. */
   private wearGround(): void {
     if (!this.trodden) return;
     const traced = standsAt(PHASE_INTICANCHA, this.phase, this.plan);
-    const half = { x: AYLLU_CANCHA_SIZE.w / 2, z: AYLLU_CANCHA_SIZE.d / 2 };
     this.trodden.set('ayllu_ground', [
       ...TAMBOTOCO_PATHS.filter((p) => standsAt(p.since, this.phase, this.plan)).map((p) =>
         pathStroke(p.points, p.width * 1.7, 0.9),
@@ -360,9 +353,10 @@ export class AylluSite {
       ...(traced
         ? [
             discStroke(TAMBOTOCO_INTICANCHA, TAMBOTOCO_PLAZA_RADIUS, 2.6, 0.9),
-            ...TAMBOTOCO_CANCHAS.map(({ dx, dz }) =>
-              boxStroke('trodden', { x: dx, z: dz }, half, canchaYaw(dx, dz), 1.8, 0.85),
-            ),
+            ...TAMBOTOCO_CANCHAS.flatMap(({ dx, dz }) => [
+              discStroke({ x: dx, z: dz }, TAMBOTOCO_YARD_RADIUS, 2.2, 0.85),
+              pathStroke([TAMBOTOCO_INTICANCHA, { x: dx, z: dz }], 2.4, 0.85),
+            ]),
           ]
         : []),
     ]);

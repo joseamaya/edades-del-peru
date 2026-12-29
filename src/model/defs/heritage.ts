@@ -920,7 +920,7 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     sector: 'Cusco',
     role: 'Primer asiento de Manco Cápac en el valle',
     summary:
-      'Sarmiento cuenta que Manco Cápac y los suyos se asentaron donde después estuvo el Coricancha y que el sitio se ordenó en cuatro canchas: Quinticancha, Chumpicancha, Sayricancha y Yarampuycancha. Lo levantas con maíz y madera del depósito y turnos de obra; el uso de cada cancha es del juego, y la planta y el tamaño de las casas son una reconstrucción inferida.',
+      'Sarmiento cuenta que Manco Cápac y los suyos levantaron la Casa del Sol donde después estuvo el Coricancha y repartieron el sitio en cuatro barrios que llamaban canchas: Quinticancha, Chumpicancha, Sayricancha y Yarampuycancha. Cieza dice que empezó por una casa pequeña de piedra con techo de paja. Lo levantas con maíz y madera del depósito y turnos de obra; el uso de cada cancha es del juego, y la planta y el tamaño de las casas son una reconstrucción inferida.',
     confidence: 'tradición documentada; planta inferida',
     citation: 'Dossier de Tambotoco · Sarmiento, cap. XIII',
     sources: ['docs/historia/campanas/tambotoco.md', 'docs/historia/arquitectura.md'],

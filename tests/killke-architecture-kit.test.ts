@@ -19,6 +19,7 @@ import {
   TAMBOTOCO_INTICANCHA_HUTS,
   TAMBOTOCO_SHRINE,
   TAMBOTOCO_SHRINE_HUTS,
+  TAMBOTOCO_SUN_HOUSE,
   TAMBOTOCO_TAMBO_HUTS,
   TAMBOTOCO_VILLAGES,
   canchaYaw,
@@ -91,8 +92,21 @@ function glbJson(file: string): Record<string, any> {
 }
 
 describe('killke architecture kit', () => {
-  it('ships the seven pieces within the §4.2 triangle and material budgets', () => {
-    expect(names).toEqual(['house', 'house_earth', 'hut_works', 'kancha_wall', 'qollqa', 'ramada', 'shrine']);
+  it('ships the twelve pieces within the §4.2 triangle and material budgets', () => {
+    expect(names).toEqual([
+      'house',
+      'house_earth',
+      'hut_apse',
+      'hut_oval',
+      'hut_straight',
+      'hut_works',
+      'kancha_wall',
+      'qollqa',
+      'ramada',
+      'shrine',
+      'store_round',
+      'sun_house',
+    ]);
     for (const [name, manifest] of manifests) {
       for (const lod of ['LOD0', 'LOD1'] as const) {
         const stats = manifest.lods[lod];
@@ -136,7 +150,7 @@ describe('killke architecture kit', () => {
   });
 
   it('maps every authored hut to a kit piece and keeps the shrine on its anchor', () => {
-    expect(TAMBOTOCO_KIT_LAYOUT).toHaveLength(HUTS.length + RAISED.length + 1 + TAMBOTOCO_CANCHAS.length * 8);
+    expect(TAMBOTOCO_KIT_LAYOUT).toHaveLength(HUTS.length + RAISED.length + 2);
     for (const hut of HUTS) {
       const placement = hutPlacement(hut);
       expect(placement.asset, `${hut.x},${hut.z}`).toBe(hutPieceId(hut));
@@ -148,6 +162,7 @@ describe('killke architecture kit', () => {
       expect(blocker.d, `${hut.x},${hut.z} depth`).toBeGreaterThan(hut.d);
       expect(blocker.d, `${hut.x},${hut.z} depth`).toBeLessThan(hut.d + 2.5);
     }
+    // The shrine and the House of the Sun are the two pieces that are not huts.
     const shrine = TAMBOTOCO_KIT_LAYOUT[0]!;
     expect(shrine.asset).toBe('shrine');
     expect(shrine.x).toBe(TAMBOTOCO_SHRINE.x);
@@ -183,7 +198,7 @@ describe('killke architecture kit', () => {
     expect(shrine.LOD0.bounds.max[2]).toBeGreaterThan(KILLKE_SHRINE_TOP);
   });
 
-  it('gives every hut a solid blocker and leaves the plaza and cancha plots open', () => {
+  it('gives every hut a solid blocker and leaves the plaza and the yards open', () => {
     const blockers = tambotocoBlockers();
     expect(blockers).toEqual(AUTHORED_SITES.tambotoco_site.blockers);
     expect(AUTHORED_SITES.tambotoco_site.simulationCollision).toBe(true);
@@ -199,30 +214,38 @@ describe('killke architecture kit', () => {
     }
   });
 
-  it('raises each cancha as its own walled enclosure, in any order', () => {
+  it('raises each cancha as an open quarter of houses, in any order', () => {
     const tambo = TAMBOTOCO_KIT_LAYOUT.filter(
       (p) => !isWorks(p) && TAMBOTOCO_TAMBO_HUTS.some((h) => h.x === p.x && h.z === p.z),
     );
     for (const placement of tambo) expect(placement.since).toBe('tambo');
+    // Sarmiento's canchas are quarters of the town; a walled compound would be a later look.
+    expect(TAMBOTOCO_KIT_LAYOUT.some((p) => p.asset === 'kancha_wall')).toBe(false);
     for (const cancha of TAMBOTOCO_CANCHAS) {
       const pieces = TAMBOTOCO_KIT_LAYOUT.filter((p) => p.build === cancha.build);
-      expect(pieces.filter((p) => p.asset === 'kancha_wall')).toHaveLength(8);
-      expect(pieces.filter((p) => p.asset !== 'kancha_wall')).toHaveLength(2);
+      expect(pieces.length, cancha.name).toBeGreaterThanOrEqual(2);
       for (const p of pieces) {
         expect([p.since, p.grows], cancha.name).toEqual(['inticancha', true]);
-        expect(Math.max(Math.abs(p.x - cancha.dx), Math.abs(p.z - cancha.dz)), cancha.name).toBeLessThanOrEqual(5.01);
+        expect(Math.hypot(p.x - cancha.dx, p.z - cancha.dz), cancha.name).toBeLessThan(5.5);
       }
-      // Its blockers wait for that same build, and leave the patio and a gateway towards the plaza open.
+      // Its blockers wait for that same build, and leave the yard and the way to the plaza open.
       const blockers = tambotocoBlockers().filter((b) => b.build === cancha.build);
-      expect(blockers).toHaveLength(10);
+      expect(blockers).toHaveLength(pieces.length);
       const yaw = canchaYaw(cancha.dx, cancha.dz);
       for (let step = 0; step <= 7; step += 0.5) {
         const [x, z] = [cancha.dx + Math.sin(yaw) * step, cancha.dz + Math.cos(yaw) * step];
         expect(blockersCover(blockers, x, z), `${cancha.name} way out at ${step} m`).toBe(false);
       }
-      const back = [cancha.dx - Math.sin(yaw) * 5, cancha.dz - Math.cos(yaw) * 5] as const;
-      expect(blockersCover(blockers, back[0], back[1]), `${cancha.name} back wall`).toBe(true);
     }
+  });
+
+  it('stands the House of the Sun from the moment Inticancha is traced', () => {
+    const [house, ...rest] = TAMBOTOCO_KIT_LAYOUT.filter((p) => p.asset === 'sun_house');
+    expect(rest).toEqual([]);
+    expect([house!.since, house!.build]).toEqual(['inticancha', undefined]);
+    expect(blockersCover(tambotocoBlockers(), house!.x, house!.z)).toBe(true);
+    // A small house (Cieza), not a temple: no larger than twice a dwelling.
+    expect(TAMBOTOCO_SUN_HOUSE.w * TAMBOTOCO_SUN_HOUSE.d).toBeLessThan(2 * 3.3 * 2.7);
   });
 });
 
