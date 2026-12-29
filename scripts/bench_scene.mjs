@@ -429,7 +429,7 @@ const BATTLE_STAGES = {
   m_cusco_1536: { triggers: ['t_sacsay', 't_jinetes'], seconds: 15 },
   m_vilcabamba: { triggers: ['t_columna'], seconds: 15 },
   m7_tupac_amaru: { triggers: ['t_acto5', 't_del_valle'], seconds: 15 },
-  m_junta_cusco: { triggers: ['t_acto4'], seconds: 15 },
+  m_junta_cusco: { triggers: ['t_acto5', 't_cubrir'], seconds: 15 },
   m_lima_1821: { triggers: ['t_acto4'], seconds: 15 },
   m8_independencia: { triggers: ['t_wave_1'], seconds: 15 },
   m_real_felipe: { triggers: ['t_salidas_oleadas'], seconds: 15 },
