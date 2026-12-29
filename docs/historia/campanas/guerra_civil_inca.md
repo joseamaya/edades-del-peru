@@ -88,6 +88,8 @@ trae: el **viento** y el **presagio de los dos sebos**. La nota histórica del j
 | Elegir el momento de la cortina, y la retaguardia del puente si cae pronto                    | **Invención del juego**                                                                                               | Este dossier                             |
 | Frases de los generales, salvo la de Huáscar sobre los collas y el aviso de Tupac Atao        | Escritas para el juego                                                                                                | Este dossier                             |
 | Perder si la litera vuelve a cruzar el vado                                                   | Regla del juego                                                                                                       | Este dossier                             |
+| El manto azul de la gente de Huáscar                                                          | **Invención del juego**, para distinguir los dos bandos                                                               | `docs/historia/atuendos.md` §2ter        |
+| Todos los Guerreros Inca con uncu de damero                                                   | Licencia: Xerez lo vio en un solo escuadrón                                                                           | `docs/historia/atuendos.md` §2ter        |
 | El número de soldados y la duración de los relojes                                            | Abstracción jugable                                                                                                   | Este dossier                             |
 
 ## Fuentes

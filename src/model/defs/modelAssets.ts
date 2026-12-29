@@ -433,7 +433,19 @@ const MISSION_TAG_CULTURE: Readonly<Record<string, Readonly<Record<string, Andea
 /** Missions that dress the Inca age by rank (`incaDress.ts`). */
 const RANKED_DRESS_MISSIONS: ReadonlySet<string> = new Set(['m5_yahuar_pampa', 'm6_chimu_inca', 'm6b_guerra_civil']);
 /** Lords and captains by name, in fine cloth. */
-const NOBLE_TAGS: ReadonlySet<string> = new Set();
+const NOBLE_TAGS: ReadonlySet<string> = new Set([
+  'cusi_yupanqui',
+  'apu_mayta',
+  'vicaquirao',
+  'inca_viracocha',
+  'inca_urco',
+  'chanan_curi_coca',
+  'tupac_yupanqui',
+  'minchancaman',
+  'quizquiz',
+  'chalcuchimac',
+  'huascar',
+]);
 const RANKED_KINDS: ReadonlySet<UnitKind> = new Set([UnitKind.INCA_WARRIOR, UnitKind.CHIMU_FIXI]);
 
 /** The same figure in the dress of its rank, where the mission has one. */

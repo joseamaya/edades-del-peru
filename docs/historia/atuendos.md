@@ -85,6 +85,23 @@ va entre paréntesis: *leída*, *en extracto* (solo el resumen de un buscador) o
 No se representan, por falta de fuente: calzado, pintura facial, plumas en la ropa común ni los atributos de los
 seres sobrenaturales de Chavín.
 
+## 2ter. Las misiones incas: ropa por rango
+
+Yahuar Pampa, La Guerra del Norte y La Guerra Civil visten a incas y chimúes por rango (`src/model/defs/incaDress.ts` y
+`src/rendering/paintedCloth.ts`, solo con `atmosphere.naturalLight`). Los chancas, los aliados yungas y las demás
+partidas conservan sus trajes.
+
+| Quién | Lo que dicen las fuentes | Lo que se ve | Inferencia o abstracción |
+|---|---|---|---|
+| **Gente común inca** | Camiseta (uncu) hasta la rodilla y manta cuadrada; tela basta para el común; llautu negro para los vasallos (Garcilaso I.22 y libro V; *leído*). Ropa diaria en pelo de llama de color natural (Museo Chileno de Arte Precolombino; *leído*). Mujeres con vestido largo, faja y manto, el pelo largo y suelto con una cinta como mucho (Garcilaso VIII; *leído*; Encyclopedia.com, *secundaria*) | Uncu de una pieza en lana parda, llautu negro; vestido, faja y manto | Qué tonos naturales se usan |
+| **Guerrero Inca** | Un escuadrón ante la litera de Atahualpa con «librea de colores a manera de escaques»; cascos de madera hasta los ojos con mucho algodón (Xerez; *leído*). Uncus de damero negro y blanco con pecho rojo (Museo Chileno; *leído*) | Damero con pechera roja y casco de madera | Que lo lleven todos: Xerez lo da a un solo escuadrón. La forma del casco |
+| **Honderos incas** | Rodelas de tablillas angostas y jubones colchados de algodón (Xerez; *leído*) | Jubón colchado y rodela | Las costuras y la falda del uncu |
+| **Tropa de Huáscar** | Nada distingue a los dos ejércitos | Manto azul sobre la misma ropa; lo llevan también los de Inca Urco | El manto y su color |
+| **Nobles incas** | Llautu de colores de cuatro o cinco vueltas; borla colorada de sien a sien, solo del Inca; borla pequeña amarilla y colorada en la sien derecha para los de sangre real; orejeras; cumbi fino (Garcilaso I.22–23, IV y V; *leído*) | Uncu claro con banda de tocapus, llautu, orejeras y manto del color de cada personaje. Borla roja: Viracocha Inca y Huáscar. Borla menor: Cusi Yupanqui, Túpac Yupanqui, Inca Urco, Apu Mayta y Vicaquirao. Los generales de Atahualpa, sin borla | El dibujo de los tocapus, los colores de los mantos y a quién le toca la borla menor |
+| **Gente común chimú** | Algodón; los hombres con camiseta y paños en la cabeza, las mujeres con ropa larga y ancha «a manera de capuz» (Oviedo y Zárate, a través de Gayoso; *secundaria*). Camisa ancha y corta sobre taparrabo, y turbante (Museo Chileno; *leído*) | Camisa corta, taparrabo con paño delante y tela en la cabeza; túnica larga y suelta | Las crónicas son posteriores a la conquista inca. Los tonos |
+| **Guerreros chimúes** | Sin fuente para su ropa | La del común, con una banda de color: azul la tropa; azul y roja, con orejeras, el Guerrero Chimú | La banda y sus colores |
+| **Minchancaman** | Trajes ceremoniales con camisa, taparrabo y turbante a juego, rojo dominante, paños colgando por detrás y media luna de plumas (Museo Chileno; *leído*) | Ese conjunto, con su manto ocre | El traje conservado es de un dignatario sin nombre. El manto y las aves del dibujo |
+
 ## 3. Colonial (Virreinato, 1532–1821)
 
 - **Tropas españolas (s. XVIII, Borbones)**: uniformes **azul con divisa encarnada** (chupa y casaca),
@@ -238,3 +255,8 @@ Los motivos concretos corresponden a los textiles de las secciones 1 y 2.
 - The Met — gorro wari de cuatro puntas (en extracto): https://www.metmuseum.org/art/collection/search/316976
 - Knobloch, P. — *Who Was Who in the Middle Horizon Andean Prehistory*: http://whowaswhowari.sdsu.edu/WWWAgents.html
 - Wikipedia — *Chavín de Huántar*, *Moche culture*, *Wari culture* (fuentes secundarias).
+- Garcilaso de la Vega, I. (1609) — *Comentarios reales*, I.22–23, IV, V, VII y VIII (llautu, borlas, orejeras, telas y peinado).
+- Xerez, F. de (1534) — *Verdadera relación de la conquista del Perú*: https://archive.org/details/verdaderarelaci00xere
+- Museo Chileno de Arte Precolombino — *Identidad y poder del vestuario* (vestuario inca), *Awakhuni* y *Chimú: laberintos de un traje sagrado*.
+- Gayoso, H. — *La vestimenta de los moche* (cita a Oviedo y Zárate): https://arqueologiadelperu.com/la-vestimenta-de-los-moche/
+- Encyclopedia.com — *America, South: History of Dress* (fuente secundaria).
