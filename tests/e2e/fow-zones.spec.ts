@@ -104,15 +104,15 @@ test('the cultural layers dim per fog zone (unexplored/explored/visible)', { tag
       // screen is its household dressing, under the same fog mask.
       else if (which === 'settlement') root = g.settlementDressing?.[0]?.group;
       else if (which === 'ayllu') {
-        // The ayllu site is the landmark in Tambotoco; the Inticancha phase has a ground-level plaza
+        // The ayllu site is the landmark in Tambotoco; the founded phase has ground-level fields
         // that the minimum-zoom camera can frame (the shrine stone is too tall for the sampler).
-        g.setSitePhase('inticancha');
+        g.setSitePhase('fundada');
         root = g.landmark;
       } else root = g.landmark;
       if (!root) return { ok: false, reason: 'missing group' };
 
       // pick a mesh guaranteed to carry the feature (prefer the wide ones)
-      const prefer = which === 'landscape' ? 'field' : which === 'ayllu' ? 'ayllu:inticancha:stone' : null;
+      const prefer = which === 'landscape' ? 'field' : which === 'ayllu' ? 'ayllu:fundada:earth' : null;
       let mesh: any = null;
       if (prefer) root.traverse((o: any) => (mesh ||= o.isMesh && o.name === prefer ? o : null));
       // An instanced kit mesh places its triangles by instance matrix, so prefer a plain mesh.

@@ -1570,9 +1570,19 @@ test('the ayllu site grows through its phases', async ({ page }) => {
       g.setSitePhase(phase);
       return visible();
     };
+    // Vertices the building kit draws near the camera: what stands in the current phase.
+    const built = (): number => {
+      let n = 0;
+      g.scene
+        .getObjectByName('tambotoco_city')
+        .traverse((o: any) => (n += o.geometry?.attributes.position?.count ?? 0));
+      return n;
+    };
     const before = at('cave');
     const shrine = at('huanacaure');
+    const beforeTrace = built();
     const inticancha = at('inticancha');
+    const sunHouse = built() - beforeTrace;
     const fundada = at('fundada');
     g.setSitePhase('inticancha');
     g.setSitePhase('bogus');
@@ -1583,18 +1593,19 @@ test('the ayllu site grows through its phases', async ({ page }) => {
       life(...args);
     };
     for (let i = 0; i < 60; i++) g.update(1 / 60, i / 60);
-    return { before, shrine, inticancha, fundada, afterBogus: g.sitePhase, lifeCalls };
+    return { before, shrine, inticancha, sunHouse, fundada, afterBogus: g.sitePhase, lifeCalls };
   });
   expect(states.before).toEqual([
     { name: 'ayllu_hero', visible: true },
     { name: 'ayllu:cave', visible: true },
-    { name: 'ayllu:inticancha', visible: false },
     { name: 'ayllu:fundada', visible: false },
   ]);
-  expect(states.shrine.map((s) => s.visible)).toEqual([true, true, false, false]);
-  // Act IV only traces Inticancha; the lived-in settlement waits for the four canchas.
-  expect(states.inticancha.map((s) => s.visible)).toEqual([true, true, true, false]);
-  expect(states.fundada.map((s) => s.visible)).toEqual([true, true, true, true]);
+  expect(states.shrine.map((s) => s.visible)).toEqual([true, true, false]);
+  // Tracing Inticancha only wears the ground and stands the House of the Sun; the lived-in settlement waits for
+  // the four canchas.
+  expect(states.inticancha.map((s) => s.visible)).toEqual([true, true, false]);
+  expect(states.sunHouse).toBeGreaterThan(0);
+  expect(states.fundada.map((s) => s.visible)).toEqual([true, true, true]);
   expect(states.afterBogus).toBe('inticancha');
   // The presentation tick must reach the ayllu kit, not only Caral/Chavín.
   expect(states.lifeCalls).toBeGreaterThan(0);
