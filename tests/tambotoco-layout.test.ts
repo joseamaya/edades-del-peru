@@ -9,12 +9,14 @@ import {
   TAMBOTOCO_INTICANCHA_HUTS,
   TAMBOTOCO_PLAZA_RADIUS,
   TAMBOTOCO_SHRINE_HUTS,
+  TAMBOTOCO_SUN_HOUSE,
   TAMBOTOCO_TERRACES,
   TAMBOTOCO_VILLAGES,
+  TAMBOTOCO_YARD_RADIUS,
   type AylluHut,
 } from '../src/model/defs/tambotocoLayout';
 import { hutPlacement } from '../src/model/defs/tambotocoCity';
-import { canchaPlot, pavedPlaza, type Parts } from '../src/rendering/aylluKit';
+import { troddenYard, type Parts } from '../src/rendering/aylluKit';
 import { TerrainData } from '../src/sim/TerrainData';
 
 const SITE = getAuthoredSite(mTambotoco.layout?.site?.id)!;
@@ -38,6 +40,7 @@ function huts(): { name: string; hut: AylluHut }[] {
     ...TAMBOTOCO_SHRINE_HUTS.map((hut) => ({ name: 'shrine', hut })),
     ...TAMBOTOCO_VILLAGES.flatMap((v) => v.huts.map((hut) => ({ name: v.name, hut }))),
     ...TAMBOTOCO_INTICANCHA_HUTS.map((hut) => ({ name: 'inticancha', hut })),
+    { name: 'house of the sun', hut: { ...TAMBOTOCO_SUN_HOUSE, smoke: false } },
   ];
 }
 
@@ -124,52 +127,23 @@ describe('Tambotoco authored huts', () => {
     }
   });
 
-  it('lays every cancha on the ground the player builds on', () => {
-    for (const cancha of TAMBOTOCO_CANCHAS) {
+  it('bares the plaza and the yards at grade, on dry ground', () => {
+    const height = (x: number, z: number): number => TERRAIN.getHeight(x, z);
+    const yards = [
+      { x: TAMBOTOCO_INTICANCHA.x, z: TAMBOTOCO_INTICANCHA.z, radius: TAMBOTOCO_PLAZA_RADIUS },
+      ...TAMBOTOCO_CANCHAS.map(({ dx, dz }) => ({ x: dx, z: dz, radius: TAMBOTOCO_YARD_RADIUS })),
+    ];
+    for (const { x, z, radius } of yards) {
       const parts: Parts = [];
-      const floor = canchaPlot(parts, cancha.dx, cancha.dz, TAMBOTOCO_INTICANCHA, (x, z) => TERRAIN.getHeight(x, z));
-      // The cancha turns place a house at each plot centre on the terrain height, so the floor must be at grade.
-      const centre = TERRAIN.getHeight(cancha.dx, cancha.dz);
-      expect(Math.abs(floor - (centre + 0.1)), `cancha at ${cancha.dx},${cancha.dz}`).toBeLessThan(0.01);
-      for (const g of parts) {
-        const position = g.getAttribute('position');
-        for (let i = 0; i < position.count; i++) {
-          const x = position.getX(i);
-          const y = position.getY(i);
-          const z = position.getZ(i);
-          expect(TERRAIN.isWater(x, z), `cancha at ${cancha.dx},${cancha.dz} touches water at ${x},${z}`).toBe(false);
-          // A rigid paving stone may be partly buried on the slope, but never floats or forms a podium.
-          const offset = y - TERRAIN.getHeight(x, z);
-          expect(offset, `cancha vertex at ${x.toFixed(1)},${z.toFixed(1)}`).toBeGreaterThan(-0.7);
-          expect(offset).toBeLessThan(1);
-        }
-      }
-      // The floor mesh itself (the first part) follows the ground vertex by vertex.
-      const floorGeometry = parts[0]!;
-      const position = floorGeometry.getAttribute('position');
+      // What the player builds stands on the terrain height, so the floor must follow it.
+      expect(Math.abs(troddenYard(parts, x, z, radius, height) - height(x, z) - 0.1)).toBeLessThan(0.01);
+      const position = parts[0]!.getAttribute('position');
       for (let i = 0; i < position.count; i++) {
-        const offset = position.getY(i) - TERRAIN.getHeight(position.getX(i), position.getZ(i));
-        expect(Math.abs(offset)).toBeLessThan(0.11);
+        const [px, pz] = [position.getX(i), position.getZ(i)];
+        expect(TERRAIN.isWater(px, pz), `yard at ${x},${z} touches water at ${px},${pz}`).toBe(false);
+        expect(Math.abs(position.getY(i) - height(px, pz))).toBeLessThan(0.11);
       }
       parts.forEach((g) => g.dispose());
     }
-  });
-
-  it('paves Inticancha at grade so the communal store is not sunk', () => {
-    const parts: Parts = [];
-    const height = (x: number, z: number): number => TERRAIN.getHeight(x, z);
-    const top = pavedPlaza(parts, TAMBOTOCO_INTICANCHA.x, TAMBOTOCO_INTICANCHA.z, TAMBOTOCO_PLAZA_RADIUS, height);
-    // `a4_inticancha` places the mill at the plaza centre on the terrain height.
-    expect(Math.abs(top - (height(TAMBOTOCO_INTICANCHA.x, TAMBOTOCO_INTICANCHA.z) + 0.12))).toBeLessThan(0.01);
-    for (let dz = -TAMBOTOCO_PLAZA_RADIUS; dz <= TAMBOTOCO_PLAZA_RADIUS; dz += 1) {
-      for (let dx = -TAMBOTOCO_PLAZA_RADIUS; dx <= TAMBOTOCO_PLAZA_RADIUS; dx += 1) {
-        if (Math.hypot(dx, dz) > TAMBOTOCO_PLAZA_RADIUS) continue;
-        expect(
-          TERRAIN.isWater(TAMBOTOCO_INTICANCHA.x + dx, TAMBOTOCO_INTICANCHA.z + dz),
-          `plaza touches water at ${dx},${dz}`,
-        ).toBe(false);
-      }
-    }
-    parts.forEach((g) => g.dispose());
   });
 });

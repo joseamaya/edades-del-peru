@@ -1,0 +1,81 @@
+{
+  "asset_id": "killke_hut_straight",
+  "source_scene": "scenes/killke_architecture_kit.blend",
+  "script": "scripts/blender/build_killke_architecture_kit.py",
+  "scale": 1.0,
+  "up": "Y",
+  "front": "+Z",
+  "pivot": "footprint centre at ground level",
+  "collision": "tambotocoBlockers in src/model/defs/tambotocoCity.ts",
+  "confidence": "inferred",
+  "sources": [
+    "docs/historia/arquitectura.md",
+    "docs/design/tambotoco-model-mission.md",
+    "docs/design/art-direction.md",
+    "docs/historia/campanas/tambotoco.md"
+  ],
+  "license": "project-owned procedural geometry (no third-party asset)",
+  "budget": {
+    "LOD0": 5000,
+    "LOD1": 1500
+  },
+  "reviewed": false,
+  "lods": {
+    "LOD0": {
+      "triangles": 1182,
+      "draw_calls": 3,
+      "materials": [
+        "MAT-Arch_KillkeDark",
+        "MAT-Arch_KillkeStone",
+        "MAT-Arch_KillkeThatch"
+      ],
+      "bounds": {
+        "min": [
+          -3.7,
+          -2.92,
+          -4.2
+        ],
+        "max": [
+          3.7,
+          2.7,
+          4.589
+        ],
+        "size": [
+          7.4,
+          5.62,
+          8.789
+        ]
+      },
+      "file": "killke_hut_straight_lod0.glb",
+      "bytes": 100120
+    },
+    "LOD1": {
+      "triangles": 308,
+      "draw_calls": 3,
+      "materials": [
+        "MAT-Arch_KillkeDark",
+        "MAT-Arch_KillkeStone",
+        "MAT-Arch_KillkeThatch"
+      ],
+      "bounds": {
+        "min": [
+          -3.7,
+          -2.92,
+          -4.2
+        ],
+        "max": [
+          3.7,
+          2.7,
+          4.567
+        ],
+        "size": [
+          7.4,
+          5.62,
+          8.767
+        ]
+      },
+      "file": "killke_hut_straight_lod1.glb",
+      "bytes": 29096
+    }
+  }
+}

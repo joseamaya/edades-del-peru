@@ -1902,8 +1902,8 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
   },
   // Huanacaure (legendary Ayar route) on the 320 m Pacaritambo–Cusco transect, the cave in the south-west
   // and the valley in the north-east, as the real geography runs. The hamlets, Inticancha and the shrine
-  // platform are drawn from the Killke kit (`tambotocoCity.ts`); the cave and huaca heroes, the paved
-  // plaza, the canchas and the fields stay in `AylluSite`.
+  // platform are drawn from the Killke kit (`tambotocoCity.ts`); the cave and huaca heroes, the plaza,
+  // the yards and the fields stay in `AylluSite`.
   tambotoco_site: {
     id: 'tambotoco_site',
     label: 'Huanacaure y el valle del Cusco',

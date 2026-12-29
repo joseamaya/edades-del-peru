@@ -58,19 +58,19 @@ over 320 m (~2.5 m); the worker crosses in ≈2:28 (`unitSpeedScale: 0.9`).
 
 `tambotoco_site` draws its buildings from the **Killke/ayllu architecture kit**
 (`rendering/architectureKit.ts` + `model/defs/tambotocoCity.ts`): the Huanacaure stepped platform, the two
-shrine huts, every hualla/sauaseray/alcabizas house, qollqa and ramada, and the Inticancha ring with one
-`kancha_wall` run per cancha. Each authored hut maps to a kit piece scaled to its dimensions, and the same
+shrine huts, every hualla/sauaseray/alcabizas house, store and ramada, the House of the Sun and the houses of
+Inticancha's four quarters (three fieldstone plans: straight, one curved end, oval). Each authored hut maps to a kit piece scaled to its dimensions, and the same
 layout yields the site blockers, so a house cannot be walked through, headless included.
 
 The **ground and the landmarks are procedural** (`rendering/AylluSite.ts` + `rendering/aylluKit.ts`): the hill of
-Tambotoco with its three trapezoid windows, Huanacaure's tapered stone, the paved plaza and its altar, the cancha
-plots, the terraces, the fields, the stone footpaths and the bridge. No people are drawn: everyone on the map is a unit.
+Tambotoco, crags with three natural openings (a boulder shuts the middle one once Ayar Cachi is walled in),
+Huanacaure's tapered stone, the bare earth of the plaza and the yards, the terraces, the fields, the stone footpaths and the bridge. No people are drawn: everyone on the map is a unit.
 
 `rendering/MissionMarkers.ts` adds the pieces that follow the script (`MissionDef.markers`): the rainbow over Huanacaure, the
 two staffs, which fly from Matahua, and the alcabizas' bounds.
 
-Inticancha grows in stages: `inticancha` traces the plaza and the four plots, each cancha rises on its own
-(`raisesBuild`: a walled yard of eight wall runs with a gate to the plaza, and its buildings), and `fundada` adds the lived-in details.
+Inticancha grows in stages: `inticancha` bares the plaza and the four yards and stands the House of the Sun, each cancha
+rises on its own (`raisesBuild`: the houses round its yard, open to the plaza, with no wall), and `fundada` adds the lived-in details.
 Sarmiento names the four canchas but says nothing of their use: the domestic, storage, assembly
 and kitchen/work reading is an inferred game reconstruction.
 
@@ -79,15 +79,16 @@ and kitchen/work reading is an inferred game reconstruction.
 
 ### Site certainty
 
-| Element                                                        | Status                        | Basis                                                                                  |
-| -------------------------------------------------------------- | ----------------------------- | -------------------------------------------------------------------------------------- |
-| Killke occupation, valley agriculture and canal irrigation     | Documented (period)           | Bauer & Covey 2002; Covey 2006; `docs/historia/campanas/tambotoco.md`                  |
-| Fieldstone/mud walls, thatch roofs, irregular plans            | Plausible/inferred for Killke | Andean domestic construction; no imperial cut-stone or niches                          |
-| Round qollqas, four canchas, plaza with altar, terraced fields | Plausible reconstruction      | Inticancha tradition and partial Cusco archaeology; game abstraction                   |
-| The function of each cancha                                    | Inferred                      | The chronicle gives only the names; the game assigns domestic/storage/assembly/kitchen |
-| Molle, pacay, willow and ichu vegetation                       | Inferred                      | Highland-valley species; forms are a game reconstruction, not a botanical survey       |
-| Cave arch, Huanacaure monolith shape, exact hut proportions    | Stylized                      | The myth has no date or documented form; the scene is not a reconstruction             |
-| Ayar clothing, headdresses, props, textile patterns            | Presentation abstraction      | `docs/historia/atuendos.md`; no documented likeness                                    |
+| Element                                                      | Status                        | Basis                                                                                  |
+| ------------------------------------------------------------ | ----------------------------- | -------------------------------------------------------------------------------------- |
+| Killke occupation, valley agriculture and canal irrigation   | Documented (period)           | Bauer & Covey 2002; Covey 2006; `docs/historia/campanas/tambotoco.md`                  |
+| Fieldstone/mud walls, thatch roofs, irregular plans          | Plausible/inferred for Killke | Andean domestic construction; no imperial cut-stone or niches                          |
+| House of the Sun, four canchas as open quarters, earth plaza | Tradition; form is the game's | Sarmiento XIII-XIV, Cieza VIII; no paved plaza, altar or wall is attested              |
+| Round stores, terraced fields                                | Game abstraction              | No store is securely dated to the period; kept because it reads well                   |
+| The function of each cancha                                  | Inferred                      | The chronicle gives only the names; the game assigns domestic/storage/assembly/kitchen |
+| Molle, pacay, willow and ichu vegetation                     | Inferred                      | Highland-valley species; forms are a game reconstruction, not a botanical survey       |
+| Cave openings, Huanacaure monolith, exact hut proportions    | Stylized                      | The myth has no date or documented form; the scene is not a reconstruction             |
+| Ayar clothing, headdresses, props, textile patterns          | Presentation abstraction      | `docs/historia/atuendos.md`; no documented likeness                                    |
 
 The period locks the match to the Intermedio Tardío; no horses, firearms or imperial Inca technology.
 The "honderos" use the ranged archetype, whose model and name are Andean, not a firearm.

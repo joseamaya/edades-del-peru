@@ -8,14 +8,14 @@
  */
 export const TAMBOTOCO_CAVE = { x: 88, z: 248 } as const;
 /** The hill's three openings face local +z; the turn shows them to the camera, over the party's camp. */
-export const TAMBOTOCO_CAVE_YAW = 1;
+export const TAMBOTOCO_CAVE_YAW = 0.5;
 /** Half length and half depth of the hill, along and across its face. */
 export const TAMBOTOCO_HILL = { length: 10, depth: 5 } as const;
 export const TAMBOTOCO_SHRINE = { x: 170, z: 170 } as const;
 export const TAMBOTOCO_INTICANCHA = { x: 258, z: 100 } as const;
-/** Levelled plaza radius and the cancha plot footprint the `inticancha` phase traces. */
+/** Radius of the trodden plaza, and of the yard each quarter's houses stand round. */
 export const TAMBOTOCO_PLAZA_RADIUS = 6;
-export const AYLLU_CANCHA_SIZE = { w: 10, d: 10 } as const;
+export const TAMBOTOCO_YARD_RADIUS = 3.4;
 export type AylluHutKind = 'house' | 'storehouse' | 'shed';
 
 export interface AylluHut {
@@ -26,18 +26,18 @@ export interface AylluHut {
   readonly wall: number;
   /** Chimney smoke while its phase is standing. */
   readonly smoke: boolean;
-  /** Silhouette the kit draws; defaults to a plastered house. */
+  /** Silhouette the kit draws; defaults to a house. */
   readonly kind?: AylluHutKind;
   /** Yaw in radians. */
   readonly ry?: number;
-  /** Wall finish for a house; the qollqa and shed ignore it. */
-  readonly wallColor?: 'earth' | 'plaster';
-  /** Inticancha only: the cancha this hut belongs to (its phase follows it). */
+  /** Plan of a house, straight corners by default; the store and the shed ignore it. */
+  readonly plan?: 'straight' | 'apse' | 'oval';
+  /** Inticancha only: the quarter this hut belongs to (it goes up with it). */
   readonly cancha?: string;
 }
 
 export const TAMBOTOCO_SHRINE_HUTS: readonly AylluHut[] = [
-  { x: 162, z: 164, w: 2.6, d: 2.3, wall: 1.9, smoke: true },
+  { x: 162, z: 164, w: 2.7, d: 2.3, wall: 1.9, smoke: true, plan: 'oval' },
   { x: 178, z: 166, w: 2.6, d: 2.3, wall: 1.9, smoke: true, kind: 'storehouse' },
 ];
 
@@ -47,7 +47,7 @@ export const TAMBOTOCO_SHRINE_HUTS: readonly AylluHut[] = [
  */
 export const TAMBOTOCO_TAMBO = { x: 124, z: 218 } as const;
 export const TAMBOTOCO_TAMBO_HUTS: readonly AylluHut[] = [
-  { x: 120, z: 213, w: 3.2, d: 2.8, wall: 2.0, smoke: true, ry: 0.12, wallColor: 'earth' },
+  { x: 120, z: 213, w: 3.2, d: 2.8, wall: 2.0, smoke: true, ry: 0.12, plan: 'apse' },
   { x: 127, z: 212, w: 2.6, d: 2.3, wall: 1.9, smoke: false, kind: 'storehouse' },
   { x: 131, z: 216, w: 3, d: 2.6, wall: 2.0, smoke: false, kind: 'shed', ry: -0.3 },
 ];
@@ -59,39 +59,70 @@ export const TAMBOTOCO_CANCHAS = [
   { dx: 260, dz: 114, name: 'Yarampuycancha', build: 'cancha_y' },
 ] as const;
 
-/** Yaw of a cancha's gateway: the side of the square enclosure that looks to the plaza. */
+/** Yaw of a quarter's open side: the side of its yard that looks to the plaza. */
 export function canchaYaw(x: number, z: number, facing: { x: number; z: number } = TAMBOTOCO_INTICANCHA): number {
   return Math.round(Math.atan2(facing.x - x, facing.z - z) / (Math.PI / 2)) * (Math.PI / 2);
 }
 
 /**
- * Inticancha's four canchas. Sarmiento names them (ch. XIV) but says nothing of each one's use:
- * the domestic, storage, assembly and kitchen/work hues below are an inferred game reconstruction.
+ * The House of the Sun, the first thing Manco's people raise (Sarmiento, ch. XIII; a small stone house with a roof of
+ * straw, in Cieza, ch. VIII). It heads the plaza from the moment the place is traced; its size and spot are the game's.
  */
-export const TAMBOTOCO_INTICANCHA_HUTS: readonly AylluHut[] = [
-  // Quinticancha: the families' compound (west), its houses along the back wall.
-  { x: 244.4, z: 103.4, w: 3.2, d: 2.8, wall: 2.1, smoke: true, ry: Math.PI / 2, cancha: 'Quinticancha' },
-  {
-    x: 244.4,
-    z: 108.4,
-    w: 3.2,
-    d: 2.8,
-    wall: 2.1,
-    smoke: false,
-    ry: Math.PI / 2,
-    wallColor: 'earth',
-    cancha: 'Quinticancha',
-  },
-  // Chumpicancha: the maize qollqas (east).
-  { x: 273.7, z: 97.4, w: 2.8, d: 2.8, wall: 2.0, smoke: false, kind: 'storehouse', cancha: 'Chumpicancha' },
-  { x: 273.7, z: 102.6, w: 2.8, d: 2.8, wall: 2.0, smoke: false, kind: 'storehouse', cancha: 'Chumpicancha' },
-  // Sayricancha: the communal house and its ramada (north).
-  { x: 261.6, z: 85.4, w: 3.6, d: 2.8, wall: 2.1, smoke: true, cancha: 'Sayricancha' },
-  { x: 266.6, z: 85.4, w: 3, d: 2.6, wall: 2.0, smoke: false, kind: 'shed', cancha: 'Sayricancha' },
-  // Yarampuycancha: kitchen and workshop (south).
-  { x: 257.6, z: 116.6, w: 3.2, d: 2.8, wall: 2.1, smoke: true, wallColor: 'earth', cancha: 'Yarampuycancha' },
-  { x: 262.6, z: 116.6, w: 3, d: 2.6, wall: 2.0, smoke: false, kind: 'shed', cancha: 'Yarampuycancha' },
-];
+export const TAMBOTOCO_SUN_HOUSE = { x: 258, z: 94.6, w: 4.6, d: 3.4, wall: 2.5, ry: 0.05 } as const;
+
+type QuarterHut = Pick<AylluHut, 'w' | 'd' | 'wall' | 'kind' | 'plan'> & {
+  /** Offset from the middle of the yard: `across`, and `out` towards the plaza. */
+  readonly across: number;
+  readonly out: number;
+  /** Turn away from facing the yard square on. */
+  readonly turn: number;
+  readonly smoke?: boolean;
+};
+
+/**
+ * Inticancha's four canchas. Sarmiento calls them quarters of the town, not enclosures, so each is a handful of
+ * houses round a yard, open to the plaza. He names them (ch. XIV) but says nothing of each one's use: the
+ * dwelling, storage, assembly and kitchen/work uses are the game's.
+ */
+const QUARTERS: Readonly<Record<(typeof TAMBOTOCO_CANCHAS)[number]['name'], readonly QuarterHut[]>> = {
+  // The families' houses.
+  Quinticancha: [
+    { across: -2.1, out: -4, w: 3.2, d: 2.7, wall: 2.1, turn: 0.1, plan: 'oval', smoke: true },
+    { across: 2.2, out: -3.7, w: 3, d: 2.6, wall: 1.95, turn: -0.12 },
+    { across: 4.6, out: 0.6, w: 3.3, d: 2.7, wall: 2.15, turn: 0.08, plan: 'apse', smoke: true },
+  ],
+  // The maize stores.
+  Chumpicancha: [
+    { across: -2.3, out: -3.6, w: 2.8, d: 2.8, wall: 2, turn: 0.1, kind: 'storehouse' },
+    { across: 1.3, out: -4.1, w: 2.6, d: 2.6, wall: 1.85, turn: -0.05, kind: 'storehouse' },
+    { across: 4, out: -0.9, w: 2.7, d: 2.7, wall: 2.05, turn: -0.1, kind: 'storehouse' },
+  ],
+  // The communal house and its ramada.
+  Sayricancha: [
+    { across: -0.9, out: -3.9, w: 4, d: 2.9, wall: 2.25, turn: 0.04, plan: 'apse', smoke: true },
+    { across: 3.8, out: -2.2, w: 2.9, d: 2.5, wall: 2, turn: -0.2, kind: 'shed' },
+  ],
+  // Kitchen and workshop.
+  Yarampuycancha: [
+    { across: -2.2, out: -3.7, w: 3.1, d: 2.6, wall: 2, turn: 0.14, plan: 'oval', smoke: true },
+    { across: 2.1, out: -4, w: 3, d: 2.6, wall: 2, turn: -0.08, kind: 'shed' },
+    { across: -4.5, out: 1, w: 2.9, d: 2.5, wall: 1.9, turn: -0.1 },
+  ],
+};
+
+export const TAMBOTOCO_INTICANCHA_HUTS: readonly AylluHut[] = TAMBOTOCO_CANCHAS.flatMap(({ dx, dz, name }) => {
+  const open = canchaYaw(dx, dz);
+  const [sin, cos] = [Math.round(Math.sin(open)), Math.round(Math.cos(open))];
+  return QUARTERS[name].map(({ across, out, turn, smoke, ...hut }) => ({
+    ...hut,
+    x: dx + cos * across + sin * out,
+    z: dz - sin * across + cos * out,
+    smoke: smoke ?? false,
+    // A hut at the back of the yard faces the plaza; one at its side faces across it.
+    ry: open + (Math.abs(across) > Math.abs(out) ? -Math.sign(across) * (Math.PI / 2) : 0) + turn,
+    cancha: name,
+  }));
+});
 
 export const TAMBOTOCO_TERRACES = [
   { x: 244, z: 136, w: 18, d: 1.1, ry: 0.06 },
@@ -123,8 +154,8 @@ export const TAMBOTOCO_VILLAGES: readonly AylluVillage[] = [
     x: 240,
     z: 122,
     huts: [
-      { x: 236, z: 120, w: 3, d: 2.6, wall: 2.0, smoke: true },
-      { x: 244, z: 123, w: 3, d: 2.6, wall: 2.0, smoke: true, ry: 0.26, wallColor: 'earth' },
+      { x: 236, z: 120, w: 3.1, d: 2.6, wall: 2.1, smoke: true, ry: -0.1, plan: 'oval' },
+      { x: 244, z: 123, w: 2.9, d: 2.5, wall: 1.9, smoke: true, ry: 0.26 },
       { x: 240, z: 127, w: 3, d: 2.6, wall: 2.0, smoke: false, kind: 'storehouse' },
       { x: 234, z: 126, w: 3, d: 2.6, wall: 2.0, smoke: false, kind: 'shed', ry: -0.18 },
     ],
@@ -135,8 +166,8 @@ export const TAMBOTOCO_VILLAGES: readonly AylluVillage[] = [
     x: 280,
     z: 84,
     huts: [
-      { x: 276, z: 82, w: 3, d: 2.6, wall: 2.0, smoke: true },
-      { x: 284, z: 85, w: 3, d: 2.6, wall: 2.0, smoke: true, ry: -0.24, wallColor: 'earth' },
+      { x: 276, z: 82, w: 3.2, d: 2.6, wall: 2.05, smoke: true, ry: 0.08, plan: 'apse' },
+      { x: 284, z: 85, w: 2.9, d: 2.6, wall: 1.9, smoke: true, ry: -0.24, plan: 'oval' },
       { x: 280, z: 89, w: 3, d: 2.6, wall: 2.0, smoke: false, kind: 'storehouse' },
       { x: 274, z: 88, w: 3, d: 2.6, wall: 2.0, smoke: false, kind: 'shed', ry: 0.2 },
     ],
@@ -147,8 +178,8 @@ export const TAMBOTOCO_VILLAGES: readonly AylluVillage[] = [
     x: 211,
     z: 104,
     huts: [
-      { x: 218, z: 100, w: 3, d: 2.6, wall: 2.0, smoke: true },
-      { x: 216, z: 106, w: 3, d: 2.6, wall: 2.0, smoke: true, ry: 0.22, wallColor: 'earth' },
+      { x: 218, z: 100, w: 2.9, d: 2.5, wall: 1.95, smoke: true, ry: -0.12 },
+      { x: 216, z: 106, w: 3.1, d: 2.7, wall: 2.1, smoke: true, ry: 0.22, plan: 'apse' },
       { x: 214, z: 112, w: 3, d: 2.6, wall: 2.0, smoke: false, kind: 'storehouse' },
       { x: 220, z: 114, w: 3, d: 2.6, wall: 2.0, smoke: false, kind: 'shed', ry: -0.22 },
     ],

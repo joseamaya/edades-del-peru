@@ -4,7 +4,9 @@ import {
   aylluVillage,
   TAMBOTOCO_CANCHAS,
   TAMBOTOCO_CAVE,
+  TAMBOTOCO_CAVE_YAW,
   TAMBOTOCO_INTICANCHA,
+  TAMBOTOCO_SUN_HOUSE,
   TAMBOTOCO_SHRINE as TAMBOTOCO_HUANACAURE,
   TAMBOTOCO_TAMBO,
 } from '../../../model/defs/tambotocoLayout';
@@ -27,8 +29,13 @@ type Point = { readonly x: number; readonly z: number };
 /** An absolute mission point. */
 const at = (p: Point, dx = 0, dz = 0) => ({ dx: p.x + dx, dz: p.z + dz });
 const INTICANCHA = at(TAMBOTOCO_INTICANCHA);
-/** Capac Tocco, the middle window: Ayar Cachi's memory stands before it, clear of the hill's blocker. */
-const TAMBOTOCO_CAPAC_TOCCO = { x: TAMBOTOCO_CAVE.x + 8, z: TAMBOTOCO_CAVE.z + 5 } as const;
+/** `out` metres from the hill's middle through Capac Tocco, its middle opening, and `along` metres to the side. */
+const capacTocco = (out: number, along = 0): { x: number; z: number } => ({
+  x: TAMBOTOCO_CAVE.x + Math.sin(TAMBOTOCO_CAVE_YAW) * out + Math.cos(TAMBOTOCO_CAVE_YAW) * along,
+  z: TAMBOTOCO_CAVE.z + Math.cos(TAMBOTOCO_CAVE_YAW) * out - Math.sin(TAMBOTOCO_CAVE_YAW) * along,
+});
+/** Before the opening, clear of the hill's blocker: where Ayar Cachi is taken. */
+const TAMBOTOCO_CAPAC_TOCCO = capacTocco(9.4);
 /** The narrows between Haysquisro and Huanacaure, where the people of the road close the way. */
 export const TAMBOTOCO_PASO = { x: 153, z: 187 } as const;
 /** Matahua, at the foot of Huanacaure on the way down to the valley. */
@@ -166,7 +173,7 @@ const joins = (units: { kind: UnitKind; count: number; tag?: string }[], pos: Po
 /** What each cancha's work turn asks of the store; the names are Sarmiento's (ch. XIV), the uses are the game's. */
 const CANCHA_TURNS = [
   { id: 'a5_quinti', materials: { wood: 30 }, use: 'En el juego, allí viven las familias.' },
-  { id: 'a5_chumpi', materials: { wood: 30, food: 30 }, use: 'En el juego, sus qollqas redondas guardan el maíz.' },
+  { id: 'a5_chumpi', materials: { wood: 30, food: 30 }, use: 'En el juego, sus depósitos guardan el maíz.' },
   { id: 'a5_sayri', materials: { wood: 30 }, use: 'En el juego, allí se reúnen los ayllus.' },
   { id: 'a5_yaram', materials: { wood: 30, food: 30 }, use: 'En el juego, es la cocina y el taller.' },
 ] as const;
@@ -183,7 +190,7 @@ const CANCHA_OBJECTIVES: ObjectiveDef[] = TAMBOTOCO_CANCHAS.map((cancha, i) => (
   raisesBuild: cancha.build,
   hidden: true,
   requires: 'a5_acopio',
-  title: `Acto V · Levanta ${cancha.name}: mantén obreros en su recinto`,
+  title: `Acto V · Levanta ${cancha.name}: mantén obreros en su barrio`,
 }));
 
 /** Copalimayta before his village, whole again: the man of the first clash went home with his host. */
@@ -334,8 +341,14 @@ export const mTambotoco: MissionDef = {
           rx: 0.07,
           rz: 0.065,
         },
-        // The tambo at Tambo Quiro and Inticancha's house plots rise in place: nothing is built on them.
+        // The tambo at Tambo Quiro, the House of the Sun and Inticancha's quarters rise in place: nothing is built on them.
         { x: 124 / TAMBOTOCO_MAP_SIZE, z: 218 / TAMBOTOCO_MAP_SIZE, rx: 0.035, rz: 0.02 },
+        {
+          x: TAMBOTOCO_SUN_HOUSE.x / TAMBOTOCO_MAP_SIZE,
+          z: TAMBOTOCO_SUN_HOUSE.z / TAMBOTOCO_MAP_SIZE,
+          rx: 0.013,
+          rz: 0.011,
+        },
         ...TAMBOTOCO_CANCHAS.map((cancha) => ({
           x: cancha.dx / TAMBOTOCO_MAP_SIZE,
           z: cancha.dz / TAMBOTOCO_MAP_SIZE,
@@ -1163,8 +1176,9 @@ export const mTambotoco: MissionDef = {
       {
         type: 'memory',
         tag: 'ayar_cachi',
-        pos: at(TAMBOTOCO_CAPAC_TOCCO),
+        pos: at(capacTocco(3.4)),
         label: 'Ayar Cachi, emparedado en Capac Tocco',
+        form: 'boulder',
       },
       shot(TAMBOTOCO_CAPAC_TOCCO, TAMBOTOCO_SHOT.huanacaure),
       line(
@@ -1178,7 +1192,7 @@ export const mTambotoco: MissionDef = {
     // Sarmiento (ch. XII): at his shout the hills shook, and Tambochacay was a stone before he could stand up.
     after('t_tambochacay', 'a2_tambochacay', [
       { type: 'environment', event: 'aftershock' },
-      { type: 'memory', tag: 'tambochacay', pos: at(TAMBOTOCO_CAPAC_TOCCO, 3, -4), label: 'Tambochacay, hecho piedra' },
+      { type: 'memory', tag: 'tambochacay', pos: at(capacTocco(6.6, 3)), label: 'Tambochacay, hecho piedra' },
       line(
         MEMORIA,
         'Al grito tiemblan los cerros. Tambochacay queda hecho piedra junto a la ventana, y así lo enseñaban siglos después.',
@@ -1434,7 +1448,7 @@ export const mTambotoco: MissionDef = {
       shot({ x: TAMBOTOCO_INTICANCHA.x + 3, z: TAMBOTOCO_INTICANCHA.z + 3 }, TAMBOTOCO_SHOT.inticancha),
       line(
         MEMORIA,
-        'Junto a la piedra de Ayar Auca se trazan las cuatro canchas: Quinticancha, Chumpicancha, Sayricancha y Yarampuycancha. Hacen falta maíz para la gente y madera para los techos.',
+        'Primero se levanta la Casa del Sol, pequeña, de piedra y paja. Alrededor se reparten cuatro barrios, que llaman canchas: Quinticancha, Chumpicancha, Sayricancha y Yarampuycancha. Hacen falta maíz para la gente y madera para los techos.',
         9,
       ),
       ...activate('a5_acopio', 'a5_mojones', 'a5_incursion'),

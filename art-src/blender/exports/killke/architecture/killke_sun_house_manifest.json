@@ -1,0 +1,81 @@
+{
+  "asset_id": "killke_sun_house",
+  "source_scene": "scenes/killke_architecture_kit.blend",
+  "script": "scripts/blender/build_killke_architecture_kit.py",
+  "scale": 1.0,
+  "up": "Y",
+  "front": "+Z",
+  "pivot": "footprint centre at ground level",
+  "collision": "tambotocoBlockers in src/model/defs/tambotocoCity.ts",
+  "confidence": "inferred",
+  "sources": [
+    "docs/historia/arquitectura.md",
+    "docs/design/tambotoco-model-mission.md",
+    "docs/design/art-direction.md",
+    "docs/historia/campanas/tambotoco.md"
+  ],
+  "license": "project-owned procedural geometry (no third-party asset)",
+  "budget": {
+    "LOD0": 5000,
+    "LOD1": 1500
+  },
+  "reviewed": false,
+  "lods": {
+    "LOD0": {
+      "triangles": 1234,
+      "draw_calls": 3,
+      "materials": [
+        "MAT-Arch_KillkeDark",
+        "MAT-Arch_KillkeStone",
+        "MAT-Arch_KillkeThatch"
+      ],
+      "bounds": {
+        "min": [
+          -4.05,
+          -3.12,
+          -4.2
+        ],
+        "max": [
+          4.05,
+          2.95,
+          5.292
+        ],
+        "size": [
+          8.1,
+          6.07,
+          9.492
+        ]
+      },
+      "file": "killke_sun_house_lod0.glb",
+      "bytes": 103800
+    },
+    "LOD1": {
+      "triangles": 380,
+      "draw_calls": 3,
+      "materials": [
+        "MAT-Arch_KillkeDark",
+        "MAT-Arch_KillkeStone",
+        "MAT-Arch_KillkeThatch"
+      ],
+      "bounds": {
+        "min": [
+          -4.05,
+          -3.12,
+          -4.2
+        ],
+        "max": [
+          4.05,
+          2.95,
+          5.241
+        ],
+        "size": [
+          8.1,
+          6.07,
+          9.441
+        ]
+      },
+      "file": "killke_sun_house_lod1.glb",
+      "bytes": 34660
+    }
+  }
+}
