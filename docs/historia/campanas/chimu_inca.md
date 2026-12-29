@@ -83,6 +83,9 @@ las medidas de la fortaleza. Cieza sí cuenta que los señores de estos valles i
 **Retirado en diciembre de 2026**: el corte del canal como mecánica (queda solo en la ficha de las acequias, como
 tradición sin confirmar), el centro administrativo inca, y el nombre «fixi» para el guerrero chimú, sin fuente.
 
+- **Bienes de prestigio** (abstracción de juego): nadie los extrae, así que el mapa no tiene minas. La reserva
+  inicial viene con la campaña y levantar edificios no los gasta; los piden las mejoras.
+
 ## Certeza
 
 | Afirmación                                                       | Certeza                                                          | Base                                                       |
