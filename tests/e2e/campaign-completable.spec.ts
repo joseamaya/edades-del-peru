@@ -66,6 +66,7 @@ for (const mis of COMPLETABLE_MISSIONS) {
         }
       };
       const words = new Set<string>();
+      const together = new Set<string>();
       const dt = 1 / 60;
       // The longest `survive`/`defend` timer is 600 s; the Chimú war's marches and waits add up to more than 660.
       const maxSteps = Math.ceil(960 / dt);
@@ -213,6 +214,16 @@ for (const mis of COMPLETABLE_MISSIONS) {
               if (!o.pos) break;
               const base = refPoint(o.pos!);
               const tp = { x: base.x + o.pos.dx, z: base.z + o.pos.dz };
+              // Several places to clear at once (Concepción's four street mouths) are taken one after another.
+              if (o.clearEnemies && !o.entityTag) {
+                const open = def.objectives.filter(
+                  (k: any) =>
+                    k.kind === 'reach' && k.clearEnemies && !k.entityTag && m.getObjectiveState(k.id) === 'activo',
+                );
+                if (open.length > 1) for (const k of open) together.add(k.id);
+                if (open[0] !== o) break;
+                if (together.has(o.id)) clearRing(o, tp);
+              }
               for (const u of g.units.values()) {
                 if (u.owner === 0 && !u.dead && (o.entityTag ? u.tag === o.entityTag : !protectedTags.has(u.tag))) {
                   u.pos.set(tp.x, g.terrain.getHeight(tp.x, tp.z), tp.z);

@@ -214,7 +214,8 @@ const BUDGETS = {
   // Breña opening: the Mantaro valley, the communities and the highland kit. The mission heightfield
   // reshapes the scatter into 14 species objects (one carries two materials): measured 676k-682k / 598
   // with 44k-50k / 15 kit. The camp dressing measures 73,050 / 18; the 22-call cap leaves two.
-  m_brena: { sceneTriangles: 740_000, sceneDrawCalls: 900, kitTriangles: 100_000, kitDrawCalls: 22 },
+  // 2026-12-29 (`--gpu`), five acts on the 320 m valley: 317,489 / 182, kit 16,240 / 2.
+  m_brena: { sceneTriangles: 400_000, sceneDrawCalls: 260, kitTriangles: 60_000, kitDrawCalls: 12 },
   // Phase 1 mission-scoped heightfields: each reused site now has its own relief, so its opening is measured
   // on its own field instead of inheriting the base site's cap. The kit caps keep the same generous headroom
   // as the other missions, because the visible instance count varies a few percent between runs.
@@ -277,7 +278,8 @@ const BUDGETS = {
   // Breña: 984,606-984,726 / 559-562, kit 78,630 / 18.
   // 2026-12-07 (`--gpu`, period battles rollout): the doubled garrison stands in this view; measured 778,881 / 659.
   // ~5 draws per added rig (no instancing); re-recorded ~7 % over.
-  m_brena_late: { sceneTriangles: 1_035_000, sceneDrawCalls: 705, kitTriangles: 100_000, kitDrawCalls: 22 },
+  // 2026-12-29 (`--gpu`), five acts: 403,195 / 230, kit 30,660 / 10.
+  m_brena_late: { sceneTriangles: 500_000, sceneDrawCalls: 310, kitTriangles: 60_000, kitDrawCalls: 16 },
   // Túpac Amaru opening on the 256 m valley: the camp, the chapel, the starting column and the highland
   // kit. Measured 521,318/491 before the late-era site/kit rebuild (621e3fae) and 573,562-575,966/455-458
   // after it (18,644/12 kit before the dressing). The current pass measures 15,106-17,760 / 12-16 kit with
@@ -361,7 +363,8 @@ const BUDGETS = {
   // 2026-12-29 (`--gpu`), five acts: 486,942 / 259, kit 10,740 / 10; the camera sees part of the line.
   m_miraflores_battle: { sceneTriangles: 785_000, sceneDrawCalls: 560, kitTriangles: 60_000, kitDrawCalls: 16 },
   // m_brena: 708,937 / 505 at the ambush, galgas standing (2026-12-08); the works add kit draw calls.
-  m_brena_battle: { sceneTriangles: 775_000, sceneDrawCalls: 645, kitTriangles: 96_000, kitDrawCalls: 22 },
+  // 2026-12-29 (`--gpu`), Marcavalle at the start of Act III: 239,263 / 70, kit 16,240 / 2.
+  m_brena_battle: { sceneTriangles: 400_000, sceneDrawCalls: 300, kitTriangles: 60_000, kitDrawCalls: 12 },
   // The surrender of Chan Chan: measured ~765k / 516; over the 600k target. The Chimú household dressing
   // (#685) measures 13,976 / 6 late; the call cap matches the opening's 8.
   // 2026-12-06 (`--gpu`, Act IV: the bank and the finished Inca centre with its officials beside the
@@ -435,7 +438,7 @@ const BATTLE_STAGES = {
   m_tarapaca: { triggers: ['t_acto2', 't_ramirez_sigue', 't_arteaga_sigue'], seconds: 15 },
   m9_guerra_pacifico: { triggers: ['t_acto4'], seconds: 15 },
   m_miraflores: { triggers: ['t_fuego', 't_contra1', 't_rechazo1'], seconds: 15 },
-  m_brena: { triggers: ['t_galgas_listas'], seconds: 15 },
+  m_brena: { triggers: ['t_acto3'], seconds: 15 },
 };
 
 /** Late views staged from the mission's own roster (see the late branch below). */
