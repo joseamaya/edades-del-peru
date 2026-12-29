@@ -209,6 +209,32 @@ describe('La Guerra del Norte: the five acts', () => {
     for (const id of ['t_ola2', 't_ola3', 't_ola4']) expect(trigger(id).unlessAny).toEqual(['a4_aguantar']);
   });
 
+  it('asks for men when the army is thin, and sends more of the relief when it is broken', () => {
+    expect(trigger('t_pocos')).toMatchObject({
+      condition: { type: 'army_below' },
+      requiresAll: ['a3_frente', 'a3_flanco'],
+      unlessAny: ['a3_vuelta3'],
+    });
+    const ids = m6.triggers.map((t) => t.id);
+    // It counts the men who held before the relief comes in on the same tick.
+    expect(ids.indexOf('t_refuerzo_pocos')).toBeLessThan(ids.indexOf('t_refuerzo'));
+    const arrived = (survivors: number) => {
+      const g = headlessMission(m6.id);
+      const mission = g.mission as any;
+      const fighters = [...g.units.values()].filter((u) => u.owner === 0 && u.kind !== UnitKind.WORKER);
+      for (const u of fighters.slice(survivors)) g.units.delete(u.id);
+      for (const id of ['a4_valle', 'a4_aguantar']) mission.objState.set(id, 'completed');
+      mission.fired = new Set(ids.filter((id) => !id.startsWith('t_refuerzo')));
+      mission.evalTriggers();
+      const relief = [...g.units.values()].filter((u) => u.owner === 0 && u.tag === 'refuerzo_cusco').length;
+      g.destroy();
+      return relief;
+    };
+    const whole = men(waves('t_refuerzo').filter((w) => w.owner === 0));
+    expect(arrived(20)).toBe(whole);
+    expect(arrived(5)).toBe(whole + men(waves('t_refuerzo_pocos')));
+  });
+
   it('ends in a surrender, never in an assault on Chan Chan', () => {
     expect(m6.objectives.some((o) => o.entityTag === 'chan_chan')).toBe(false);
     expect(trigger('t_acto5').effects).toContainEqual({ type: 'truce' });

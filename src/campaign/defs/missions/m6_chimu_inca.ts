@@ -92,6 +92,11 @@ const OPEN_SANTA: TriggerEffect[] = [
   { type: 'explore', pos: at(CHIMU_SANTA), radius: 26 },
 ];
 
+/** Fewer than this after the Santa's first attack, and the prince asks for new men. */
+const THIN_ARMY = 30;
+/** Fewer than this when the relief comes, or while it fights, and more of the twenty thousand follow it. */
+const BROKEN_ARMY = 15;
+
 /** Twenty thousand more men came from Cusco (Garcilaso, VI, 32-33); here, a symbolic body. */
 const RELIEF: TriggerEffect[] = [
   {
@@ -1079,6 +1084,14 @@ export const m6ChimuInca: MissionDef = {
       ],
     },
     {
+      // Whoever does not fill the ranks here comes to the valley of Chimu too weak to hold it.
+      id: 't_pocos',
+      condition: { type: 'army_below', count: THIN_ARMY },
+      requiresAll: ['a3_frente', 'a3_flanco'],
+      unlessAny: ['a3_vuelta3'],
+      effects: [line(TUPAC, 'Quedamos pocos y volverán. Pedid gente nueva al cuartel; si no lo hay, levantadlo.')],
+    },
+    {
       id: 't_vuelta1',
       condition: { type: 'objective', objectiveId: 'a3_paso1', state: 'completed' },
       effects: [
@@ -1270,6 +1283,30 @@ export const m6ChimuInca: MissionDef = {
       requiresAll: ['a4_valle'],
       unlessAny: ['a4_aguantar'],
       effects: [objective('a4_aguantar', 'complete')],
+    },
+    {
+      // Before `t_refuerzo`, so it counts the men who held, not the relief that has just come in.
+      id: 't_refuerzo_pocos',
+      condition: { type: 'army_below', count: BROKEN_ARMY },
+      requiresAll: ['a4_aguantar'],
+      unlessAny: ['a4_romper'],
+      effects: [
+        {
+          type: 'wave',
+          owner: 0,
+          units: [
+            { kind: UnitKind.INCA_WARRIOR, count: 4, tag: 'refuerzo_cusco' },
+            { kind: UnitKind.SOLDIER, count: 4, tag: 'refuerzo_cusco' },
+            { kind: UnitKind.INCA_SLINGER, count: 2, tag: 'refuerzo_cusco' },
+          ],
+          spawn: at(CHIMU_VALLEY_SOUTH, 14, 0),
+          pos: at(CHIMU_VALLEY),
+          target: at(CHIMU_VALLEY, 8, 8),
+          radius: 6,
+          formation: 'host',
+        },
+        line('Crónica', 'Detrás vienen más hombres del Cusco: no dejarán solo al príncipe.'),
+      ],
     },
     {
       id: 't_refuerzo',

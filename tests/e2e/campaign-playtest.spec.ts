@@ -2743,6 +2743,11 @@ for (const choice of ['a2_llevados', 'a2_libres'] as const) {
       timeout: 30_000,
     });
     const overlay = page.locator('.ed-overlay', { hasText: 'La Guerra del Norte' });
+    // The bot drives every step. Left to run until it takes over, the match would start at another step on each
+    // machine, and be another battle.
+    await page.evaluate(() => {
+      (window as unknown as { game: any }).game.loop.start = () => undefined;
+    });
     await overlay.getByRole('button', { name: /COMENZAR MISIÓN/ }).click();
     await overlay.waitFor({ state: 'detached', timeout: 15_000 });
 
@@ -2768,6 +2773,8 @@ for (const choice of ['a2_llevados', 'a2_libres'] as const) {
       const foes = () => units().filter((u) => u.owner === 1);
       const point = (id: string) =>
         g.resolveMissionPoint(m.def.objectives.find((o: any) => o.id === id).pos) as { x: number; z: number };
+      let barracks: any = null;
+      /** Time, own men, foes, the prince's health (%), then the barracks' health, its queue and the food in store. */
       const marks: Record<string, number[]> = {};
       const near = (p: { x: number; z: number }, r: number) =>
         foes().filter((u) => Math.hypot(u.pos.x - p.x, u.pos.z - p.z) < r).length;
@@ -2783,7 +2790,15 @@ for (const choice of ['a2_llevados', 'a2_libres'] as const) {
           bot.run(3);
           waited += 3;
         }
-        marks[id] = [Math.round(bot.time()), army().length, foes().length, Math.round((100 * hero.hp) / hero.maxHp)];
+        marks[id] = [
+          Math.round(bot.time()),
+          army().length,
+          foes().length,
+          Math.round((100 * hero.hp) / hero.maxHp),
+          barracks && !barracks.dead ? Math.round(barracks.hp) : 0,
+          barracks?.productionQueue.length ?? 0,
+          Math.round(bot.resources().food ?? 0),
+        ];
         console.log(`m6 ${id} ${bot.state(id)} ${marks[id]!.join(' ')}`);
         return bot.state(id);
       };
@@ -2801,6 +2816,7 @@ for (const choice of ['a2_llevados', 'a2_libres'] as const) {
       const phases: string[] = [g.sitePhase];
 
       // Act I: the ford and the entrance of Paramonga.
+      const firstStep = g.stepCount;
       const start = army().length;
       const drill = () => {
         attack(camp);
@@ -2812,7 +2828,6 @@ for (const choice of ['a2_llevados', 'a2_libres'] as const) {
       for (const id of ['a1_paso1', 'a1_sostener', 'a1_este']) runUntil(id, 150, hold(point('a1_entrada')));
       // The lull: a barracks at Paramonga and new men in the place of the fallen.
       const entrance = point('a1_entrada');
-      let barracks: any = null;
       // The barracks goes on filling the ranks through the war, as a player's would.
       const reinforce = () => {
         if (!barracks || barracks.dead || !barracks.constructionComplete || barracks.productionQueue.length >= 2)
@@ -2926,6 +2941,7 @@ for (const choice of ['a2_llevados', 'a2_libres'] as const) {
       bot.run(3);
       return {
         setup: true,
+        firstStep,
         start,
         allies,
         fed,
@@ -2945,6 +2961,7 @@ for (const choice of ['a2_llevados', 'a2_libres'] as const) {
     const why = JSON.stringify(out);
     if (process.env.PLAYTEST_LOG) console.log(why);
     expect(out.setup, why).toBe(true);
+    expect(out.firstStep, 'the match has not moved before the bot takes over').toBe(0);
     expect(out.start, 'the prince opens the war with his thousands, thirty-six men here').toBe(36);
     expect(out.allies, 'the two lords fight with their men').toBeGreaterThanOrEqual(12);
     const settled = choice === 'a2_libres' ? 'libres' : 'llevados';

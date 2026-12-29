@@ -65,7 +65,9 @@ Cinco actos sobre un mapa propio de 400 m con cuatro valles (Paramonga, Huarmey,
 aliados se van y el Santa resiste con menos gente; entregarlos: siguen todos y el Santa resiste con más); las
 dos columnas que vuelven sobre Paramonga (Garcilaso habla de varios combates por la entrada, no de su forma); el
 ataque por el flanco y que las vueltas del Santa sean tres; las pausas contadas entre
-combate y combate; que el refuerzo llegue en el peor momento; la tropa formada para
+combate y combate; que el refuerzo llegue en el peor momento, y con más hombres si
+el ejército está casi deshecho (30 figuras, o 40, por los veinte mil de Garcilaso); que el príncipe pida gente nueva
+al cuartel cuando quedan pocos; la tropa formada para
 recibir al señor; que el jugador abra la acequia; el toque de pututu de Túpac Yupanqui (los
 suyos que estén a 22 metros pegan un 25 % más fuerte durante 14 segundos, y puede repetirlo a
 los 75). La trompeta de caracola es andina y antigua, pero ninguna fuente leída dice que el

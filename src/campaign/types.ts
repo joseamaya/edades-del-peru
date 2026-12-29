@@ -663,7 +663,9 @@ export type TriggerCond =
    */
   | { type: 'enemy_in_area'; pos: MissionPoint; radius: number; owner?: 0 | 1; unitKinds?: UnitKind[] }
   /** The player's store of a resource is under this amount: an army that has nothing to eat. */
-  | { type: 'stock_below'; resource: keyof Resources; amount: number };
+  | { type: 'stock_below'; resource: keyof Resources; amount: number }
+  /** Fewer than `count` of the player's fighters are alive: an army too thin for what is coming. */
+  | { type: 'army_below'; count: number };
 
 /** What an act leaves behind, in one line, and what that line rests on. */
 export interface ActClosing {
