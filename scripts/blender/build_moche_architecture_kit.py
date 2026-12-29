@@ -1,6 +1,6 @@
 """Build the north-coast adobe architecture kit: the Huacas de Moche and Chan Chan.
 
-One script, seventeen pieces and two LODs, following the Caral method (art-direction §4.2): modelled volumes,
+One script, nineteen pieces and two LODs, following the Caral method (art-direction §4.2): modelled volumes,
 box-projected UVs, a per-vertex tint and shared PBR detail sets at runtime. The Huaca de la Luna has three
 stages (the old temple, the fill that encases it and the new temple), as the mission's phases rebuild it.
 Run with
@@ -43,6 +43,8 @@ MATERIALS = {
     'frieze_black': ('MAT-Arch_MocheFriezeBlack', ak.hex_rgb('#2a2320'), 0.9),
     'ochre': ('MAT-Arch_MocheOchre', ak.hex_rgb('#c99a3c'), 0.9),
     'cane': ('MAT-Arch_MocheCane', ak.hex_rgb('#c4a972'), 0.95),
+    # The still water of the ciudadelas' sunken pools.
+    'water': ('MAT-Arch_MocheWater', ak.hex_rgb('#3a4238'), 0.2),
 }
 
 # The charcoal black is the red panel under a dark tint: no fifth material on the facade.
@@ -60,6 +62,7 @@ TILE = {
     'MAT-Arch_MocheDark': 1.5,
     'MAT-Arch_MocheOchre': 1.6,
     'MAT-Arch_MocheCane': 1.4,
+    'MAT-Arch_MocheWater': 3.0,
 }
 
 CONFIDENCE = {
@@ -72,7 +75,9 @@ CONFIDENCE = {
     'compound_elite': 'inferred',
     'workshop': 'inferred',
     'adobe_yard': 'inferred',
-    'platform': 'inferred',
+    'burial_platform': 'inferred',
+    'podium': 'inferred',
+    'huachaque': 'inferred',
     'plaza': 'documented',
     'niche_wall': 'documented',
     'audiencia': 'inferred',
@@ -87,7 +92,6 @@ BUDGET = {
     'luna_fill': ak.MONUMENT_BUDGET,
     'luna_new': ak.MONUMENT_BUDGET,
     'sol': ak.MONUMENT_BUDGET,
-    'audiencia': ak.MONUMENT_BUDGET,
     'fortaleza': ak.MONUMENT_BUDGET,
 }
 
@@ -354,15 +358,65 @@ def adobe_yard(mats, lod):
     return kit
 
 
-def platform(mats, lod):
-    """Huaca de la Luna and the Chimú terraces: two battered tiers, a summit room and a short ramp."""
+def burial_platform(mats, lod):
+    """A Chimú burial platform: one low battered body at the back of the ciudadela, climbed by a ramp along its
+    side, with the lord's T-shaped tomb open in the middle of the top and rows of small cells round it. The
+    parts are documented; their sizes and number are the game's."""
     kit = ak.Kit(mats, MATERIALS, lod, 111)
-    kit.frustum(0.0, 0.0, 14.0, 10.0, 0.0, 2.3, 0.26, 'adobe')
-    kit.frustum(0.0, 0.0, 10.4, 6.9, 2.3, 2.1, 0.22, 'plaster')
+    h, cx, w, d = 2.6, 1.1, 10.4, 7.0
+    kit.frustum(cx, 0.0, w, d, 0.0, h, 0.14, 'adobe')
+    top_w, top_d = w - 1.2, d - 1.2
+    enclosure(kit, cx, 0.0, h, top_w, top_d, 0.45, 0.3, 'plaster')
+    # The tomb: the bar of the T to the north, its stem to the south, and a low kerb round the opening.
+    kit.box(cx, -0.7, h, 3.4, 1.3, 0.05, 'dark')
+    kit.box(cx, 0.6, h, 1.2, 1.4, 0.05, 'dark')
     if lod == 0:
-        kit.box(0.0, -3.55, 2.4, 6.0, 0.12, 0.5, 'plaster')
-    ramp(kit, 0.0, -9.4, -4.6, 3.4, 2.4, 'earth')
-    kit.box(0.0, -3.6, 2.3, 2.2, 2.2, 2.1, 'adobe')
+        for x, y, sx, sy in ((0.0, -1.45, 3.8, 0.2), (-1.8, -0.7, 0.2, 1.5), (1.8, -0.7, 0.2, 1.5),
+                             (-1.25, 0.05, 1.1, 0.2), (1.25, 0.05, 1.1, 0.2), (-0.7, 0.7, 0.2, 1.4),
+                             (0.7, 0.7, 0.2, 1.4), (0.0, 1.4, 1.6, 0.2)):
+            kit.box(cx + x, y, h, sx, sy, 0.22, 'adobe')
+        for side in (-1, 1):
+            for i in range(4):
+                kit.box(cx + side * 3.4, -2.1 + i * 1.4, h, 1.3, 0.9, 0.05, 'dark')
+    # The ramp climbs the side to a landing level with the top.
+    ramp(kit, -5.4, -3.5, 1.7, 2.0, h, 'adobe')
+    kit.box(-5.2, 2.6, 0.0, 2.4, 1.8, h, 'adobe')
+    kit.box(-6.45, 0.0, 0.0, 0.22, 7.0, 0.5, 'plaster')
+    return kit
+
+
+def podium(mats, lod):
+    """The low bench that closes a ciudadela's first plaza, and the ramp up to it (front, -Y)."""
+    kit = ak.Kit(mats, MATERIALS, lod, 113)
+    h = 0.9
+    kit.frustum(0.0, 0.7, 10.0, 1.7, 0.0, h, 0.08, 'plaster')
+    kit.box(0.0, 0.7, h, 9.9, 1.6, 0.1, 'adobe')
+    steps = 5 if lod == 0 else 2
+    for i in range(steps):
+        y0 = -1.5 + 1.4 * i / steps
+        kit.box(0.0, (y0 - 0.1) / 2, 0.0, 2.8, -0.1 - y0, h * (i + 1) / steps, 'adobe')
+    if lod == 0:
+        for sx in (-1, 1):
+            checker = [(sx * (2.0 + 0.8 * i), r) for i in range(4) for r in range(1)]
+            for x, r in checker:
+                kit.box(x, -0.17, 0.3 + r * 0.4, 0.4, 0.1, 0.36, 'adobe')
+    return kit
+
+
+def huachaque(mats, lod):
+    """A ciudadela's sunken pool: the reservoir with plants and fish of the excavated plans. The ground of the
+    game is not dug, so the pool reads as a stepped adobe basin with the water low inside it."""
+    kit = ak.Kit(mats, MATERIALS, lod, 117)
+    w, d = 9.0, 7.0
+    enclosure(kit, 0.0, 0.0, 0.0, w, d, 0.55, 0.5, 'adobe')
+    enclosure(kit, 0.0, 0.0, 0.0, w - 1.0, d - 1.0, 0.32, 0.6, 'adobe_dark')
+    kit.box(0.0, 0.0, 0.0, w - 2.2, d - 2.2, 0.14, 'water')
+    rng = kit.rng
+    for corner_x, corner_y in ((-1, -1), (1, 1), (-1, 1)):
+        for _ in range(9 if lod == 0 else 3):
+            x = corner_x * (w / 2 - 1.3 - abs(rng.gauss(0.0, 0.5)))
+            y = corner_y * (d / 2 - 1.3 - abs(rng.gauss(0.0, 0.4)))
+            kit.box(x, y, 0.1, 0.07, 0.07, rng.uniform(0.6, 1.2), 'cane')
     return kit
 
 
@@ -391,19 +445,43 @@ def niche_wall(mats, lod):
 
 
 def audiencia(mats, lod):
-    """The Chimú audiencia: a raised hall on its own platform, reached by a front ramp, with niches and a
-    stepped upper volume. The compound's monument piece."""
+    """A Chimú audiencia: three walls in a U open to the front (-Y) on a raised floor, niches in their inner
+    faces and a gabled roof. The plan, the raised floor and the gable are documented (the real rooms are about
+    4 m²: the game draws them larger, to be read); cane under mud for the roof is the game's."""
     kit = ak.Kit(mats, MATERIALS, lod, 161)
-    kit.frustum(0.0, 0.0, 9.0, 7.0, 0.0, 1.3, 0.2, 'adobe')
-    inner_w, inner_d, height = 7.0, 5.0, 2.6
-    ak.wall(kit, inner_w, inner_d, height, 0.55, front=[(inner_w / 2, 1.4, 1.8, 0.0)], wall_key='plaster')
-    kit.box(0.0, 0.0, 1.3 + height, inner_w + 0.3, inner_d + 0.3, 0.26, 'earth')
+    w, d, floor, h, t = 6.6, 5.4, 0.5, 2.3, 0.9
+    kit.frustum(0.0, 0.0, w + 0.6, d + 0.6, 0.0, floor, 0.06, 'earth')
+    kit.box(0.0, -d / 2 - 0.45, 0.0, 2.2, 0.5, floor / 2, 'earth')
+    kit.box(0.0, d / 2 - t / 2, floor, w, t, h, 'plaster')
+    for sx in (-1, 1):
+        kit.box(sx * (w / 2 - t / 2), -t / 2, floor, t, d - t, h, 'plaster')
+        # The gable closes over the side walls.
+        half = d / 2
+
+        def gable(sx=sx, half=half):
+            x = sx * (w / 2 - t / 2)
+            kit.slab((x, -half), (x, half), t * 0.8, [(0.0, floor + h), (d, floor + h), (d / 2, floor + h + 1.15)],
+                     'plaster')
+
+        kit.shell(gable)
+    ak.gable_roof(kit, w, d, floor + h, 1.25, 'earth', overhang=0.3, end_overhang=0.25, thick=0.16,
+                  ridge_key='cane')
+    # The cane shows under the mud along both eaves.
+    for sy in (-1, 1):
+        kit.box(0.0, sy * (d / 2 + 0.3), floor + h - 0.26, w + 0.5, 0.14, 0.14, 'cane')
+    # The beam over the open side and its two posts.
+    kit.box(0.0, -d / 2 + 0.2, floor + h - 0.2, w - 2 * t, 0.2, 0.2, 'earth')
     if lod == 0:
-        for i in range(3):
-            x = -2.2 + i * 2.2
-            kit.box(x, -inner_d / 2 - 0.03, 2.45, 0.8, 0.08, 1.0, 'dark')
-    kit.box(0.0, inner_d / 2 - 0.8, 1.3 + height, 4.2, 2.2, 1.4, 'adobe')
-    kit.box(0.0, inner_d / 2 - 0.8, 2.7 + height, 4.5, 2.5, 0.2, 'adobe')
+        inner = d / 2 - t - 0.03
+        for x in (-1.5, 0.0, 1.5):
+            kit.box(x, inner, floor + 0.8, 0.8, 0.08, 0.9, 'dark')
+        for sx in (-1, 1):
+            for y in (-1.4, 0.2):
+                kit.box(sx * (w / 2 - t - 0.03), y, floor + 0.8, 0.08, 0.8, 0.9, 'dark')
+            # The lattice in relief on the ends of the two arms, which face whoever comes to the lord.
+            for r in range(4):
+                kit.box(sx * (w / 2 - t / 2) + (0.18 if r % 2 else -0.18), -d / 2 - 0.02, floor + 0.35 + r * 0.45,
+                        0.34, 0.1, 0.34, 'earth')
     return kit
 
 
@@ -500,7 +578,11 @@ def depositos(mats, lod):
         for i in range(3):
             x = -w / 2 + w * (i + 0.5) / 3
             kit.box(x, -d / 2 - 0.03, 0.7, 0.9, 0.08, 1.1, 'dark')
-    kit.box(0.0, 0.0, h, w + 0.1, d + 0.1, 0.16, 'adobe_dark')
+    # Each cell has its own roof, set below the walls' tops, so the rows read from above.
+    cell_w, cell_d = (w - 2 * t) / 3 - t, (d - 3 * t) / 2
+    for i in range(3):
+        for sy in (-1, 1):
+            kit.box(-w / 2 + w * (i + 0.5) / 3, sy * (cell_d + t) / 2, h - 0.4, cell_w + 0.35, cell_d + 0.05, 0.14, 'earth')
     return kit
 
 
@@ -545,7 +627,9 @@ ASSETS = {
     'compound_elite': compound_elite,
     'workshop': workshop,
     'adobe_yard': adobe_yard,
-    'platform': platform,
+    'burial_platform': burial_platform,
+    'podium': podium,
+    'huachaque': huachaque,
     'plaza': plaza,
     'niche_wall': niche_wall,
     'audiencia': audiencia,

@@ -527,8 +527,8 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     sector: 'Chimú',
     role: 'Residencia y sede del señor de Chimu',
     summary:
-      'Chan Chan, capital del reino de Chimor, tenía nueve o diez grandes recintos de adobe, cada uno con muros altos y una sola entrada por el norte. Dentro había patios, audiencias, depósitos, pozos y una plataforma funeraria. El juego levanta tres, muy reducidos, y las casas de caña y adobe de la gente común fuera de los muros. Garcilaso no cuenta ningún asalto a la ciudad: la guerra se decidió en el campo.',
-    confidence: 'recintos y piezas documentados; número, tamaño y planta comprimidos',
+      'Chan Chan, capital del reino de Chimor, tenía nueve o diez grandes recintos de adobe, cada uno con muros altos y una sola entrada por el norte. Tras la puerta se abría una gran plaza con una rampa baja; detrás, las audiencias, cuartos en forma de U con techo a dos aguas, daban paso a los depósitos; al fondo estaban la plataforma funeraria del señor, con su rampa lateral, y un estanque hundido. El juego levanta tres, muy reducidos, con las audiencias más grandes de lo que fueron (unos 4 m²) y techos de caña y barro supuestos, y las casas de caña y adobe de la gente común fuera de los muros. Garcilaso no cuenta ningún asalto a la ciudad: la guerra se decidió en el campo.',
+    confidence: 'recintos, sectores y piezas documentados; número, tamaño, orientación y techos, abstraídos',
     citation: 'Moseley y Day (1982), Chan Chan: Andean Desert City; Garcilaso, Comentarios reales, VI, 33',
     sources: ['docs/historia/campanas/chimu_inca.md', 'docs/historia/arquitectura.md'],
   },

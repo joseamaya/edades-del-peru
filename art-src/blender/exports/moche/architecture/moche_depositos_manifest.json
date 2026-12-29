@@ -25,59 +25,59 @@
   "reviewed": false,
   "lods": {
     "LOD0": {
-      "triangles": 110,
+      "triangles": 160,
       "draw_calls": 3,
       "materials": [
         "MAT-Arch_MocheAdobe",
-        "MAT-Arch_MocheAdobeDark",
-        "MAT-Arch_MocheDark"
+        "MAT-Arch_MocheDark",
+        "MAT-Arch_MocheEarth"
       ],
       "bounds": {
         "min": [
-          -4.55,
+          -4.5,
           -3.57,
           0.0
         ],
         "max": [
-          4.55,
-          3.55,
-          2.56
+          4.5,
+          3.5,
+          2.4
         ],
         "size": [
-          9.1,
-          7.12,
-          2.56
+          9.0,
+          7.07,
+          2.4
         ]
       },
       "file": "moche_depositos_lod0.glb",
-      "bytes": 12496
+      "bytes": 16788
     },
     "LOD1": {
-      "triangles": 80,
+      "triangles": 130,
       "draw_calls": 2,
       "materials": [
         "MAT-Arch_MocheAdobe",
-        "MAT-Arch_MocheAdobeDark"
+        "MAT-Arch_MocheEarth"
       ],
       "bounds": {
         "min": [
-          -4.55,
-          -3.55,
+          -4.5,
+          -3.5,
           0.0
         ],
         "max": [
-          4.55,
-          3.55,
-          2.56
+          4.5,
+          3.5,
+          2.4
         ],
         "size": [
-          9.1,
-          7.1,
-          2.56
+          9.0,
+          7.0,
+          2.4
         ]
       },
       "file": "moche_depositos_lod1.glb",
-      "bytes": 8856
+      "bytes": 13144
     }
   }
 }

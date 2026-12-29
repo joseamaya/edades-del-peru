@@ -15,7 +15,7 @@ import {
   MOCHE_PHASE_PLAN,
   mocheCityBlockers,
 } from '../src/model/defs/mocheCity';
-import { CHIMU_CITY_ANCHOR, CHIMU_CITY_LAYOUT, chimuCityBlockers } from '../src/model/defs/chimuCity';
+import { CHIMU_CITY_ANCHOR, CHIMU_CITY_LAYOUT, CHIMU_CIUDADELAS, chimuCityBlockers } from '../src/model/defs/chimuCity';
 import { mocheTransectLength } from '../src/model/defs/mocheSite';
 import { AUTHORED_SITES } from '../src/model/defs/sites';
 import { blockersCover } from './site-blockers';
@@ -76,23 +76,25 @@ describe('moche architecture kit', () => {
     expect(names).toEqual([
       'adobe_yard',
       'audiencia',
+      'burial_platform',
       'ciudadela_gate',
       'ciudadela_wall',
       'compound',
       'compound_elite',
       'depositos',
       'fortaleza',
+      'huachaque',
       'luna_fill',
       'luna_new',
       'luna_old',
       'niche_wall',
-      'platform',
       'plaza',
       'plaza_luna',
+      'podium',
       'sol',
       'workshop',
     ]);
-    const monuments = new Set(['luna_old', 'luna_fill', 'luna_new', 'sol', 'audiencia', 'fortaleza']);
+    const monuments = new Set(['luna_old', 'luna_fill', 'luna_new', 'sol', 'fortaleza']);
     for (const [name, manifest] of manifests) {
       const budget = monuments.has(name) ? MONUMENT : { LOD0, LOD1 };
       for (const lod of ['LOD0', 'LOD1'] as const) {
@@ -103,14 +105,14 @@ describe('moche architecture kit', () => {
     }
   });
 
-  it('uses ten materials across the kit', () => {
+  it('uses eleven materials across the kit', () => {
     const kit = new Set<string>();
     for (const manifest of manifests.values()) {
       for (const lod of ['LOD0', 'LOD1'] as const) {
         for (const material of manifest.lods[lod].materials) kit.add(material);
       }
     }
-    expect(kit.size).toBe(10);
+    expect(kit.size).toBe(11);
     for (const material of [
       'MAT-Arch_MocheAdobe',
       'MAT-Arch_MocheAdobeDark',
@@ -122,6 +124,7 @@ describe('moche architecture kit', () => {
       'MAT-Arch_MocheDark',
       'MAT-Arch_MocheOchre',
       'MAT-Arch_MocheCane',
+      'MAT-Arch_MocheWater',
     ]) {
       expect(kit, material).toContain(material);
     }
@@ -246,16 +249,37 @@ describe('north-coast layouts', () => {
     }
   });
 
-  it('blocks the lord’s compound but keeps its south passage open', () => {
+  it('lays each ciudadela out in the excavated sectors, from the doorway to the burial platform', () => {
     const blockers = chimuCityBlockers();
-    const a = CHIMU_CITY_ANCHOR;
-    expect(blockersCover(blockers, a.x, a.z - 1), 'platform').toBe(true);
-    expect(blockersCover(blockers, a.x, a.z + 11.5), 'south passage').toBe(false);
-    expect(blockersCover(blockers, a.x - 8, a.z + 12), 'south wall').toBe(true);
-    expect(blockersCover(blockers, a.x - 13, a.z), 'west niched wall').toBe(true);
+    const inside = (asset: string, cx: number) =>
+      CHIMU_CITY_LAYOUT.filter((p) => p.asset === asset && Math.abs(p.x - cx) < 19 && p.z < 52);
+    for (const cx of CHIMU_CIUDADELAS) {
+      const [plaza] = inside('plaza', cx);
+      const [podium] = inside('podium', cx);
+      const audiencias = inside('audiencia', cx);
+      const [burial] = inside('burial_platform', cx);
+      expect(audiencias).toHaveLength(2);
+      expect(inside('depositos', cx)).toHaveLength(2);
+      expect(inside('huachaque', cx)).toHaveLength(1);
+      // The doorway is on the north: plaza, ramp, audiencias and, the most secluded, the burial platform.
+      expect(plaza!.z).toBeLessThan(podium!.z);
+      expect(podium!.z).toBeLessThan(audiencias[0]!.z);
+      expect(audiencias[0]!.z).toBeLessThan(burial!.z);
+      // One can walk from the doorway to the back.
+      for (const [dx, z] of [
+        [0, 18],
+        [0, 24],
+        [6.4, 30.8],
+        [0, 38],
+        [0, 45],
+      ] as const)
+        expect(blockersCover(blockers, cx + dx, z), `${cx + dx}, ${z}`).toBe(false);
+    }
+    // Chan Chan had no pyramid temple: nothing stands on top of another piece.
+    expect(CHIMU_CITY_LAYOUT.every((p) => (p.lift ?? 0) < 0.1)).toBe(true);
   });
 
-  it('has no overlapping buildings and ≥2 m gaps, except the stacked audiencia and the Luna stages', () => {
+  it('has no overlapping buildings and ≥2 m gaps, except the storerooms and the Luna stages', () => {
     // The ciudadela's wall stretches join at the corners, and its storerooms stand against the perimeter and
     // the compound as in the excavated plans: they must not overlap the buildings, but no street runs there.
     const perimeter = new Set(['ciudadela_wall', 'ciudadela_gate']);

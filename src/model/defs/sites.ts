@@ -1176,7 +1176,7 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     },
     pathCellSize: 1,
     heritageProxies: [
-      { id: 'chimu_compound', ...CHIMU_CITY_ANCHOR, w: 24, d: 20, h: 11 },
+      { id: 'chimu_compound', ...CHIMU_CITY_ANCHOR, w: 24, d: 20, h: 5 },
       { id: 'chimu_paramonga', ...CHIMU_FORTRESS, w: 24, d: 20, h: 9 },
     ],
     // The kit composition of the city and the villages; the same layout derives the blockers.
