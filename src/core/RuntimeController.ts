@@ -7,6 +7,7 @@ import { saveToStorage, serializeGame } from '../game/SaveGame';
 import * as THREE from 'three';
 import { isNaturalLook } from '../rendering/naturalLook';
 import { bus } from './EventBus';
+import type { Particles } from '../rendering/Particles';
 import { cloudDensity } from '../rendering/Sky';
 import { Unit, UnitContext } from '../entities/Unit';
 import { Building } from '../entities/Building';
@@ -459,7 +460,7 @@ export class RuntimeController {
       buildings: this.game.buildings,
       resolveDamage: (a, t, d, from, type) => this.resolveDamage(a, t, d, from, type),
       spawnProjectile: (o) => this.spawnProjectile(o),
-      particles: this.game.particles,
+      particles: this.sightedParticles,
       players: this.game.players,
       getPlayer: (id) => this.game.players[id],
       event: (name, payload) => bus.emit(name, payload),
@@ -596,16 +597,17 @@ export class RuntimeController {
     target.takeDamage(final, attackerId);
     bus.emit('fx:hit', { x: target.pos.x, z: target.pos.z });
     const dmgH = target instanceof Unit ? 2.2 : 2.6;
-    this.game.hud?.addDamageNumber(
-      target.pos.x,
-      target.pos.y + dmgH,
-      target.pos.z,
-      final,
-      final >= 40 ? 'big' : 'normal',
-    );
+    if (this.inSight(target.pos.x, target.pos.z))
+      this.game.hud?.addDamageNumber(
+        target.pos.x,
+        target.pos.y + dmgH,
+        target.pos.z,
+        final,
+        final >= 40 ? 'big' : 'normal',
+      );
     // impact per hit (blood on units, dust/sparks on structures)
     if (target instanceof Unit) {
-      this.game.particles.emit({
+      this.sightedParticles.emit({
         x: target.pos.x,
         y: target.pos.y + 0.9,
         z: target.pos.z,
@@ -620,7 +622,7 @@ export class RuntimeController {
         spread: 1.6,
       });
     } else {
-      this.game.particles.emit({
+      this.sightedParticles.emit({
         x: target.pos.x,
         y: target.pos.y + 1.3,
         z: target.pos.z,
@@ -635,7 +637,7 @@ export class RuntimeController {
         spread: 1.4,
       });
       if (this.game.fxRng.float() < 0.5)
-        this.game.particles.emit({
+        this.sightedParticles.emit({
           x: target.pos.x,
           y: target.pos.y + 1.4,
           z: target.pos.z,
@@ -733,7 +735,7 @@ export class RuntimeController {
         );
       }
       // explosion smoke
-      this.game.particles.emit({
+      this.sightedParticles.emit({
         x: impact.x,
         y: impact.y + 1,
         z: impact.z,
@@ -1011,9 +1013,26 @@ export class RuntimeController {
 
   // --- fog of war ---
 
+  /** Whether the player sees this spot now. */
+  private inSight(x: number, z: number): boolean {
+    return !this.game.settings.fogOfWar || this.game.fow.isVisible(x, z);
+  }
+
+  /** What units and fights throw up, only where the player is looking: dust in the fog gives a hidden army away. */
+  private readonly sightedParticles: Pick<Particles, 'emit' | 'emitGunFlash'> = {
+    emit: (opts) => {
+      if (this.inSight(opts.x, opts.z)) this.game.particles.emit(opts);
+    },
+    emitGunFlash: (x, y, z, heavy) => {
+      if (this.inSight(x, z)) this.game.particles.emitGunFlash(x, y, z, heavy);
+    },
+  };
+
   updateFow(dt: number): void {
     const fogOn = this.game.settings.fogOfWar;
     if (!fogOn) return;
+    // Before revealing, not after: the minimap, the labels and the effects ask between two updates.
+    this.game.fow.decay();
     for (const u of this.game.units.values()) {
       if (u.owner !== 0 || u.dead) continue;
       this.game.fow.reveal(u.pos.x, u.pos.z, u.stats.los + 2);
@@ -1039,7 +1058,6 @@ export class RuntimeController {
     }
     this.game.revealOpeningWhileCinematic();
     this.game.fowTexture.upload();
-    this.game.fow.decay();
   }
 
   /** Hide distant and unexplored resource nodes (LOD). */
@@ -1375,7 +1393,7 @@ export class RuntimeController {
       n.update(realTime, eye.position);
     }
     for (const [id, view] of this.game.projectileViews) {
-      view.sync(d);
+      view.sync(d, (at) => this.inSight(at.x, at.z));
       if (view.dead) this.game.projectileViews.delete(id);
     }
     updateProjectilePools(d);
@@ -1454,7 +1472,7 @@ export class RuntimeController {
     rig?: RigInstance | null,
   ): void {
     const building = kind === 'building';
-    if (building) {
+    if (building && this.inSight(view.group.position.x, view.group.position.z)) {
       this.game.debris.spawn(
         view.group.position.x,
         view.group.position.y + 0.6,
@@ -1500,7 +1518,7 @@ export class RuntimeController {
           fx.emitTimer = 0.12;
           const px = fx.view.group.position.x;
           const pz = fx.view.group.position.z;
-          this.game.particles.emit({
+          this.sightedParticles.emit({
             x: px,
             y: fx.baseY + 1,
             z: pz,
@@ -1513,7 +1531,7 @@ export class RuntimeController {
             spread: Math.max(1, fx.radius),
             gravity: 0.5,
           });
-          this.game.particles.emit({
+          this.sightedParticles.emit({
             x: px,
             y: fx.baseY + 0.8,
             z: pz,

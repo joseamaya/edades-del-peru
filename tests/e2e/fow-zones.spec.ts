@@ -213,3 +213,45 @@ test('the cultural layers dim per fog zone (unexplored/explored/visible)', { tag
     expect(p2, `${layer}: explored is clearly intermediate`).toBeLessThan(0.9 * p1);
   }
 });
+
+test('a hidden army raises no dust, and one in sight does and shows on the minimap', async ({ page }) => {
+  await page.goto('/?mission=m6_chimu_inca&seed=3000&fog=1&low=1&noloop=1&intro=0&goals=0', {
+    waitUntil: 'networkidle',
+  });
+  await page.getByRole('button', { name: /COMENZAR MISIÓN/ }).click({ timeout: 30_000 });
+  await page.waitForFunction(() => (window as unknown as { game?: any }).game?.mission != null, null, {
+    timeout: 30_000,
+  });
+  const res = await page.evaluate(() => {
+    const g = (window as unknown as { game: any }).game;
+    g.loop.stop();
+    // The garrison of Paramonga comes in on the first second.
+    for (let i = 0; i < 40; i++) g.update(0.05, g.time + 0.05);
+    const units = [...g.units.values()].filter((u: any) => !u.dead);
+    const own = units.find((u: any) => u.owner === 0);
+    const foe = units.find((u: any) => u.owner === 1 && u.stats.speed > 0);
+    const puffs: { x: number; z: number }[] = [];
+    const emit = g.particles.emit.bind(g.particles);
+    g.particles.emit = (o: any) => {
+      if (o.kind === 'dust') puffs.push(o);
+      emit(o);
+    };
+    const walk = () => {
+      puffs.length = 0;
+      foe.issueOrder({ kind: 'move', target: { x: foe.pos.x + 6, z: foe.pos.z } });
+      let near = 0;
+      for (let i = 0; i < 40; i++) {
+        g.update(0.05, g.time + 0.05);
+        near = Math.max(near, puffs.filter((p) => Math.hypot(p.x - foe.pos.x, p.z - foe.pos.z) < 1.5).length);
+      }
+      return { near, seen: g.fow.isVisible(foe.pos.x, foe.pos.z), drawn: foe.view.group.visible };
+    };
+    const hidden = walk();
+    foe.pos.set(own.pos.x + 5, own.pos.y, own.pos.z);
+    return { hidden, sighted: walk() };
+  });
+  expect(res.hidden).toEqual({ near: 0, seen: false, drawn: false });
+  expect(res.sighted.near).toBeGreaterThan(0);
+  // Between two frames, which is when the minimap asks.
+  expect(res.sighted).toMatchObject({ seen: true, drawn: true });
+});
