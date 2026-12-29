@@ -64,6 +64,9 @@ export interface UnitSave {
   chargeRun?: number;
   /** A man of a broken wave (`Unit.routed`). */
   routed?: boolean;
+  /** Seconds left of a commander's call, and until he can call again (`callMen`). */
+  heartened?: number;
+  callCooldown?: number;
   buildEfficiency: number;
   gatherMultiplier: number;
   attackMultiplier: number;

@@ -20,11 +20,12 @@ import {
   CHIMU_SANTA_CAMP,
   CHIMU_SANTA_FORD,
   CHIMU_SANTA_UPSTREAM,
+  CHIMU_SHORE,
   CHIMU_SOWN,
   CHIMU_VALLEY,
   CHIMU_VALLEY_SOUTH,
 } from '../../../model/defs/chimuSite';
-import { CHIMU_CITY_ANCHOR } from '../../../model/defs/chimuCity';
+import { CHIMU_CITY_ANCHOR, CHIMU_VILLAGES } from '../../../model/defs/chimuCity';
 
 type Ground = Readonly<{ x: number; z: number }>;
 /** A world-metre place as the layout's fraction, and as an effect's absolute point. */
@@ -224,6 +225,9 @@ export const m6ChimuInca: MissionDef = {
         // The ground the army forms on, before the ford.
         ellipse({ x: 128, z: 344, rx: 14, rz: 7 }),
         ...[CHIMU_PARAMONGA, CHIMU_HUARMEY, CHIMU_SANTA, CHIMU_VALLEY].map((p) => ellipse({ ...p, rx: 16, rz: 11 })),
+        // No scrub in the yards of the villages, nor on the sand by the sea: it grows by the rivers.
+        ...CHIMU_VILLAGES.map(({ x, z }) => ellipse({ x, z, rx: 9.5, rz: 9.5 })),
+        ...CHIMU_SHORE.map(ellipse),
         ellipse(CHIMU_DRY_LAND),
         ellipse({ ...CHIMU_FORTRESS, rx: 19, rz: 16 }),
       ],
@@ -267,7 +271,20 @@ export const m6ChimuInca: MissionDef = {
       ],
     },
   },
-  mapOverrides: { culturalLandscape: null },
+  mapOverrides: {
+    culturalLandscape: null,
+    // The desert stays bare between valleys: the green is the riverside scrub and the willows by the water, as in
+    // the Moche mission on this same coast (`docs/historia/paisaje-preinca.md`).
+    vegetation: {
+      density: 0.12,
+      variants: { broad: 0, algarrobo: 0.7, sauce: 0.3 },
+      coverStyle: 'caral',
+      wild: { dry: 0.5 },
+      groundCoverWeights: { grass: 1.6, shrub: 0.6, pebble: 0.4, gravel: 0.3 },
+      groundCover: 1,
+      riverbank: { reach: 24, variants: { sauce: 0.75, algarrobo: 0.25 } },
+    },
+  },
   atmosphere: { fogDensity: 0.0014, sunWarmth: 1.04, skyTint: '#e2d8c6' },
   timeOfDay: 'morning',
   startingEra: Era.TAHUANTINSUYO,

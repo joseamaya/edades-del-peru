@@ -544,7 +544,7 @@ export const TUTORIALS: Record<string, TutorialDef> = {
     steps: [
       {
         id: 'hero',
-        text: 'Un héroe es más que un guerrero: selecciona a Túpac Yupanqui y mira su ficha. Si cae, la campaña se pierde; mantenlo detrás de la primera línea.',
+        text: 'Selecciona a Túpac Yupanqui. Con el botón «Toque de pututu», los tuyos que estén cerca pegan más fuerte un momento. Si él cae, la campaña se pierde: mantenlo detrás.',
         check: { type: 'selectUnit', unitKind: UnitKind.INCA_WARRIOR },
       },
       {

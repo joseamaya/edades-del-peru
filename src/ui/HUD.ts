@@ -20,6 +20,7 @@ import { getBuildingCard } from '../model/defs/buildingCards';
 import {
   UNIT_ARCHETYPES,
   UNIT_CLASS_LABEL,
+  isCivilianKind,
   unitClassFor,
   unitAvailableToCiv,
   unitDisplayIcon,
@@ -83,6 +84,7 @@ import {
 } from '../model/defs/commanders';
 import type { HeritageBuildingDef, HeritageBuildingId } from '../model/defs/heritage';
 import { getHeritageBuilding } from '../model/defs/heritage';
+import { heroCall } from '../model/defs/heroCalls';
 import { portraitSvg } from './Portrait';
 import { MINIMAP_SIDE_STYLE, minimapGroundColor, minimapSide, type MinimapSide } from './minimapPalette';
 import type { Fow } from '../game/Fow';
@@ -3139,7 +3141,8 @@ export class HUD {
       const live = one
         ? `|t:${one.orderQueue[0]?.kind ?? ''}:${one.orderQueue[0]?.entityId ?? ''}:${Math.floor(one.carryCountNow())}|hp:${Math.ceil(one.hp)}/${Math.ceil(one.maxHp)}|st:${one.combatStance}`
         : `|hp:${Math.ceil(units.reduce((sum, u) => sum + u.hp, 0))}/${Math.ceil(units.reduce((sum, u) => sum + u.maxHp, 0))}|st:${[...new Set(units.map((u) => u.combatStance))].sort().join('+')}`;
-      return 'u:' + ids + live + tail;
+      const caller = units.find((u) => u.owner === 0 && heroCall(u.tag));
+      return 'u:' + ids + live + (caller ? `|call:${Math.ceil(caller.callCooldown)}` : '') + tail;
     }
     if (building) {
       const hp = `${Math.ceil(building.hp)}/${Math.ceil(building.maxHp)}`;
@@ -3455,6 +3458,7 @@ export class HUD {
       }
     }
     this.addCommand(t('hud.unit.stop'), () => this.orderStop(), '', { hotkey: 'orderStop' });
+    this.addHeroCall(units);
     // Merchants: send them on the barter route of each open partner (Caral → Lurihuasi).
     const merchantIds = units.filter((u) => u.kind === UnitKind.MERCHANT).map((u) => u.id);
     if (merchantIds.length > 0) {
@@ -3492,6 +3496,25 @@ export class HUD {
     if (units.some((u) => unitClassFor(u.kind) === 'ranged')) {
       this.addCommand(t('hud.unit.volley'), () => this.orderVolley(), '', { hotkey: 'orderVolley' });
     }
+  }
+
+  /** The selected commander's call: first among the orders of war, with the seconds left while he recovers. */
+  private addHeroCall(units: Unit[]): void {
+    const hero = units.find((u) => u.owner === 0 && heroCall(u.tag));
+    if (!hero) return;
+    const wait = Math.ceil(hero.callCooldown);
+    const label = wait > 0 ? t('hud.unit.pututuWait', { seconds: wait }) : t('hud.unit.pututu');
+    this.addCommand(label, () => this.callMen(hero.id), t('hud.unit.pututuHint'), {
+      disabled: wait > 0,
+      hotkey: NEXT_SLOT,
+    });
+  }
+
+  private callMen(id: number): void {
+    const before = [...this.game.units.values()].filter((u) => u.owner === 0 && u.heartened > 0).length;
+    if (!this.game.executeCommand({ kind: 'heroCall', unitId: id })) return;
+    const count = [...this.game.units.values()].filter((u) => u.owner === 0 && u.heartened > 0).length;
+    this.showToast(t('hud.toast.pututu', { count: Math.max(count, before) }), 'success');
   }
 
   /** What a worker or scout is doing, for the peaceful missions' selection card. */
@@ -5170,9 +5193,4 @@ export class HUD {
         quality: this.game.getAppliedQuality(),
       });
   }
-}
-
-/** Units a peaceful mission shows without military orders, health bar or stance. */
-function isCivilianKind(kind: UnitKind): boolean {
-  return kind === UnitKind.WORKER || kind === UnitKind.SCOUT || kind === UnitKind.MERCHANT || kind === UnitKind.PRIEST;
 }

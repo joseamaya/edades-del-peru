@@ -20,7 +20,7 @@ import { paintBodyUnderGarments, type BodyPaintHandle } from './bodyPaint';
 import { applyGarmentPattern } from './garmentPatterns';
 import { NATURAL_WEAVE, applyNaturalCloth, fillSash, type ClothPart, type ClothPattern } from './naturalCloth';
 import { isNaturalLook } from './naturalLook';
-import { coversHair, earDiscs, headwearPieces, necklacePieces } from './preincaHeadwear';
+import { coversHair, earDiscs, headwearPieces, woundHeadcloth, necklacePieces } from './preincaHeadwear';
 import { preincaLooks, type DressLook } from '../model/defs/preincaDress';
 import {
   ANDEAN_SPECS,
@@ -586,7 +586,12 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
           .rotateX(Math.PI / 2)
           .scale(1, 1, 1.12)
           .translate(0, bandY, fit.centreZ);
-    const headwear = look && !helmeted ? headwearPieces(fit, look) : null;
+    const headwear =
+      look && !helmeted
+        ? headwearPieces(fit, look)
+        : spec?.woundHeadcloth && palette
+          ? woundHeadcloth(fit, palette.secondary, palette.accent)
+          : null;
     const pieces: [THREE.BufferGeometry, THREE.Color][] = helmeted ? [] : (headwear ?? [[bandGeometry, bandColor]]);
     if (headwear) bandGeometry.dispose();
     if (look && headwear && coversHair(look)) show(male ? 'Hair_m' : 'Hair_f', false);

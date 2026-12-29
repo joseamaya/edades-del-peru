@@ -245,6 +245,7 @@ export const es = {
   'hud.toast.stance': 'Postura: {stance}',
   'hud.toast.formation': 'Formación: {formation}',
   'hud.toast.volley': 'Fuego por filas: {count} tiradores se plantan y tiran por turnos',
+  'hud.toast.pututu': 'Suena el pututu: {count} de los tuyos cobran ánimo',
   'hud.toast.volleyNone': 'Fuego por filas: la selección no tiene tiradores',
   'hud.toast.rallyPick':
     'Haz clic en el mapa para fijar el punto de reunión; sobre un recurso o una chacra, los obreros nuevos irán a trabajar ahí (clic derecho cancela)',
@@ -361,6 +362,9 @@ export const es = {
   'hud.unit.stop': '⛔ Detener',
   'hud.unit.formation': '🧭 Formación',
   'hud.unit.volley': '🎯 Fuego por filas',
+  'hud.unit.pututu': '🐚 Toque de pututu',
+  'hud.unit.pututuWait': '🐚 Pututu · {seconds} s',
+  'hud.unit.pututuHint': 'Los tuyos que estén cerca golpean un 25 % más fuerte durante 14 segundos',
   'hud.formation.box': 'caja',
   'hud.formation.line': 'línea',
   'hud.formation.dispersed': 'dispersa',

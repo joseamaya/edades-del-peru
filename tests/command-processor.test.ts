@@ -21,6 +21,7 @@ function fakeHost() {
     marketTrade: vi.fn(() => true),
     replantFarm: vi.fn(() => true),
     volley: vi.fn((ids: number[]) => ids.length),
+    heroCall: vi.fn((id: number) => (id === 7 ? 3 : 0)),
   };
   return { host, unit, processor: new CommandProcessor(host) };
 }
@@ -31,6 +32,13 @@ describe('CommandProcessor', () => {
     expect(processor.apply({ kind: 'volley', unitIds: [7, 8] })).toBe(true);
     expect(host.volley).toHaveBeenCalledWith([7, 8]);
     expect(processor.apply({ kind: 'volley', unitIds: [] })).toBe(false);
+  });
+
+  it("reports a commander's call only when somebody heard it", () => {
+    const { host, processor } = fakeHost();
+    expect(processor.apply({ kind: 'heroCall', unitId: 7 })).toBe(true);
+    expect(host.heroCall).toHaveBeenCalledWith(7);
+    expect(processor.apply({ kind: 'heroCall', unitId: 8 })).toBe(false);
   });
 
   it('issues orders only to live units', () => {

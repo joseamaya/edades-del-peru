@@ -1240,6 +1240,11 @@ const CLASS_BY_KIND: Record<UnitKind, UnitClass> = {
   [UnitKind.CHILE_INFANTE]: 'ranged',
 };
 
+/** Units a peaceful mission shows without military orders, health bar or stance. */
+export function isCivilianKind(kind: UnitKind): boolean {
+  return kind === UnitKind.WORKER || kind === UnitKind.SCOUT || kind === UnitKind.MERCHANT || kind === UnitKind.PRIEST;
+}
+
 export function unitClassFor(kind: UnitKind): UnitClass {
   return CLASS_BY_KIND[kind];
 }

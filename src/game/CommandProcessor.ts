@@ -19,6 +19,8 @@ export interface CommandHost {
   setAutoReplant(on: boolean): void;
   /** Fire by ranks (`fireByRanks`): the number of shooters that took the order. */
   volley(unitIds: number[]): number;
+  /** A commander's call (`callMen`): the number of men who heard it. */
+  heroCall(unitId: number): number;
 }
 
 /**
@@ -50,6 +52,8 @@ export class CommandProcessor {
         return true;
       case 'volley':
         return this.host.volley(cmd.unitIds) > 0;
+      case 'heroCall':
+        return this.host.heroCall(cmd.unitId) > 0;
       case 'place':
         return this.host.placeBuilding(cmd.building, cmd.x, cmd.z);
       case 'train':

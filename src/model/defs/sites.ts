@@ -1246,7 +1246,7 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
         refraction: 0.2,
         surf: 1,
         seaDetail: 1,
-        river: { ...CHIMU_RIVER, deep: '#3d4a3e', shallow: '#8a8364', speed: 1.0 },
+        river: { ...CHIMU_RIVER, deep: '#4d5344', shallow: '#8f8767', speed: 1.0 },
       },
     },
   },

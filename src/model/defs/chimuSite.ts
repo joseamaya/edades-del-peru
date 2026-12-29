@@ -92,3 +92,12 @@ export const CHIMU_SOWN: readonly FieldRect[] = [
   { x: 200, z: 352, rx: 50, rz: 7 },
 ];
 export const CHIMU_DRY_LAND: FieldRect = { x: 186, z: 84, rx: 21.5, rz: 9.5 };
+
+/** The shore between one river mouth and the next: sand and salt, where nothing of the valleys grows. */
+export const CHIMU_SHORE: readonly FieldRect[] = [
+  { x: 36, z: 40, rx: 24, rz: 56 },
+  { x: 32, z: 141, rx: 24, rz: 26 },
+  { x: 32, z: 227, rx: 24, rz: 42 },
+  { x: 34, z: 313, rx: 24, rz: 26 },
+  { x: 35, z: 378, rx: 24, rz: 22 },
+];

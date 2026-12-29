@@ -182,6 +182,7 @@ import type {
 } from '../campaign/types';
 import { reservedPlotAt, seatStartsWithBase } from '../campaign/types';
 import { fireByRanks } from '../game/volley';
+import { callMen } from '../game/heroCall';
 import type { FormationPreset } from '../game/periodFormations';
 import { CommandProcessor } from '../game/CommandProcessor';
 import { InputController } from './InputController';
@@ -676,6 +677,7 @@ export class Game {
         this.players[0].autoReplant = on;
       },
       volley: (unitIds) => this.volley(unitIds),
+      heroCall: (unitId) => this.heroCall(unitId),
     });
     if (this.headless && this.missionLayout?.site) {
       // A layout-converted site blocks in the simulation too (sim, benches, probes).
@@ -1755,6 +1757,17 @@ export class Game {
       }
     }
     return fireByRanks(units, enemy);
+  }
+  /** The player's commander calls his men; returns how many heard it. */
+  heroCall(unitId: number): number {
+    const hero = this.units.get(unitId);
+    if (!hero || hero.owner !== 0) return 0;
+    const men = callMen(hero, this.units.values());
+    if (men.length && !this.headless) {
+      this.audio.pututu({ x: hero.pos.x, z: hero.pos.z });
+      for (const u of men) this.markers.spawn(u.pos.x, u.pos.y, u.pos.z, 'gather');
+    }
+    return men.length;
   }
   selectIdleWorkers(): number[] {
     return this.selection.selectIdleWorkers();

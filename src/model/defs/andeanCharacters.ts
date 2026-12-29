@@ -51,6 +51,8 @@ export interface AndeanSpec {
   pectoral: boolean;
   facePaint: boolean;
   shoulderSash: boolean;
+  /** A cotton roll wound round the head instead of the band (`woundHeadcloth`). */
+  woundHeadcloth?: boolean;
   /**
    * A woven or painted pattern on the tunic instead of the plain primary colour (`garmentPatterns.ts`).
    * Wari's primary is the brown of the skin, so a plain Wari tunic read as a bare torso.
@@ -97,9 +99,9 @@ const ANDEAN_PALETTE_OVERRIDES: Partial<Record<AndeanCulture, { primary: string;
     // The hueste's allies fight beside the Spanish against the Inca army: green and cream, so neither side
     // takes them for Quizu Yupanqui's or Manco Inca's yellow-and-red troops. Not a documented colour.
     aliados_andinos: { primary: '#3f6a3a', secondary: '#e0d2b0', accent: '#8a2e1e' },
-    // The coast wove cotton: undyed cloth with an ochre border, apart from the Inca's red and from Chimu's own
-    // colours. Not a documented dress of either valley.
-    yungas: { primary: '#e6dcc2', secondary: '#b5702c', accent: '#3d5c4a' },
+    // The coast wove cotton: undyed cloth and ochre, apart from the Inca's red and from Chimu's green
+    // colours. The cotton is Cieza's (LXI); the ochre is not documented for either valley.
+    yungas: { primary: '#e6dcc2', secondary: '#b5702c', accent: '#f0e8d4' },
   };
 
 /** Cultures with a civ of their own, as opposed to a mission side such as `inca_cusco`. */
@@ -269,7 +271,8 @@ export const ANDEAN_SPECS: Record<AndeanCulture, AndeanSpec> = {
   ayllus: { ...GENERAL_ANDEAN_SPEC, shoulderSash: true },
   // A plain tunic, the band and the rodela: the Inca army's padded helmet stays with the Inca side.
   aliados_andinos: { ...GENERAL_ANDEAN_SPEC, shoulderSash: true },
-  yungas: { ...GENERAL_ANDEAN_SPEC, shoulderSash: true },
+  // Cieza (LXI, LXII, LXX): coast people wore cotton shirts and long mantles, and a headdress told each valley.
+  yungas: { ...GENERAL_ANDEAN_SPEC, manta: 'long', woundHeadcloth: true },
   inca_cusco: {
     metal: null,
     helmet: false,
