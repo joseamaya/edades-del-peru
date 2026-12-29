@@ -24,7 +24,7 @@ Pachica road. Sources, certainty and the agreed licences:
 ## What the mission added to the engine
 
 - Environment events `camanchaca` and `camanchaca_lifts` with [`Mist`](../../src/rendering/Mist.ts): three sheets of
-  world-fixed vapour, one draw call, thinner when seen from above. Presentation only: it hides nothing from the rules.
+  world-fixed vapour, one draw call, thick at eye level (the stills) and almost clear from the game camera. Presentation only: it hides nothing from the rules.
 - Marker `brook`: a thread of water with its green margin, drawn on dry ground. It blocks nothing.
 - `SiteEnvirons.suppressPropIds` now applies to every site that declares it, not only to Caral.
 
@@ -33,6 +33,7 @@ Pachica road. Sources, certainty and the agreed licences:
 - A 320 m valley of its own (`tarapaca` in `scripts/build_geographic_heightmaps.py`), places in
   [`tarapacaValley.ts`](../../src/model/defs/tarapacaValley.ts), in their real order down the stream. The walls are too
   steep to walk; three ways lead up to the pampa.
+- The army has camped here for five days: the valley and the near pampa start explored, with the enemy still hidden.
 - No town centre, no economy, nothing to train. The guns on both sides are `bystanders`: they are taken, never fired by
   the AI nor destroyed. The script fires them.
 

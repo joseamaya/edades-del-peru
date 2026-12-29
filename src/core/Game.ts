@@ -2118,7 +2118,7 @@ export class Game {
     else if (event === 'el_nino' || event === 'clearing') this.applyStorm();
     else if (event === 'snowfall' || event === 'snow_ends') this.applySnow();
     else if (event.startsWith('camanchaca')) {
-      if (!this.headless) this.sky.setOvercast(mistLevel(this.environment) * 0.7);
+      if (!this.headless) this.sky.setOvercast(mistLevel(this.environment) * 0.4);
     } else if (event.startsWith('dunes')) this.applyDunes();
     // Night and dawn only move the sky's hour; a loaded save lands on the same hour.
     else if (event === 'nightfall' || event === 'dawn' || event === 'daylight') {

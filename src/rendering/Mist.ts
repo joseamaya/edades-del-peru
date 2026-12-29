@@ -43,8 +43,8 @@ export class Mist {
           float edge = 1.0 - smoothstep(0.45, 1.0, length(at));
           // Close to the eye a sheet would read as a pane of glass.
           float near = smoothstep(4.0, 30.0, distance(cameraPosition, world));
-          // From above there is less of it between the eye and the ground: the field stays readable.
-          float along = mix(1.0, 0.5, abs(normalize(cameraPosition - world).y));
+          // The player looks down on the field: from there it is only a breath over the ground, and thick at eye level.
+          float along = mix(1.0, 0.07, smoothstep(0.1, 0.5, abs(normalize(cameraPosition - world).y)));
           gl_FragColor = vec4(0.84, 0.85, 0.84, level * edge * near * along * (0.03 + 0.3 * smoothstep(0.34, 0.78, cloud)));
         }`,
       transparent: true,
