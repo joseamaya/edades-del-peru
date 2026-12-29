@@ -68,7 +68,7 @@ const MISSIONS = [
     object: 'arica_site',
     phase: null,
     height: 40,
-    note: 'procedural: el GLB de Arica no se dibuja (hideModel), aldea de la quebrada',
+    note: 'procedural: el GLB de Arica no se dibuja (hideModel), quebrada propia de 320 m',
   },
   {
     id: 'm_vilcabamba',

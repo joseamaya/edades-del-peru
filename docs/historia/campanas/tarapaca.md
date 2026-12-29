@@ -1,64 +1,99 @@
 # Campaña — La quebrada de Tarapacá (1879)
 
 - **Periodo**: República (P8).
-- **Fechas clave**: 27 de noviembre de 1879.
-- **Lugar**: Tarapacá y la quebrada de Tarapacá (aldea de San Lorenzo), sur del Perú (hoy norte de Chile).
-- **Bandos**: **Ejército del Perú** vs **Ejército de Chile**.
+- **Fecha**: 27 de noviembre de 1879.
+- **Lugar**: quebrada de Tarapacá, sur del Perú (hoy norte de Chile): Quillahuasa, Tarapacá, San Lorenzo y Huarasiña.
+- **Bandos**: **Ejército del Perú** contra **Ejército de Chile**.
 - **Comandantes**:
-  - Perú: general **Juan Buendía**, **Belisario Suárez** (Estado Mayor), coroneles **Andrés A. Cáceres**,
-    **Francisco Bolognesi**, **José Miguel Ríos** (herido de muerte), Bedoya y Dávila; columna boliviana **Loa**.
-  - Chile: coronel **Luis Arteaga**, **José Francisco Vergara**, teniente coronel **Eleuterio Ramírez**
-    (muerto en la acción).
-- **Contexto histórico**: tras el desembarco chileno en Pisagua (2 de noviembre de 1879) y la derrota aliada
-  en San Francisco o Dolores (19 de noviembre), el ejército de Buendía se repliega por el desierto hasta el
-  oasis de Tarapacá, donde se le une la división de Ríos desde Iquique. El 27 de noviembre, Arteaga divide su
-  fuerza en tres columnas: Santa Cruz por las alturas, para cortar la retirada; Ramírez por el fondo de la
-  quebrada, contra el pueblo; y Arteaga por el borde, de flanco. Santa Cruz se pierde en la niebla y hacia
-  las 8:00 la división de Cáceres (Zepita y 2 de Mayo) lo ataca en las alturas y le toma sus cañones Krupp (cuatro según algunas fuentes; el número varía).
-  Ramírez combate después en el pueblo; las divisiones de Herrera y Dávila llegan desde Pachica en una pausa
-  y Ramírez muere en el combate de la tarde.
-- **Hitos**: combate en las alturas y captura de los Krupp; defensa del pueblo; refuerzos de Pachica;
-  combate de la tarde y muerte de Ramírez; retirada quebrada arriba y por la precordillera (Camiña, 6 de
-  diciembre) hasta Arica.
-- **Desenlace documentado**: victoria táctica peruana. La provincia se pierde y el ejército se retira a
-  Arica; en el Perú se conmemora como Día de la Infantería.
-- **Mapa**: `coast`, con un transecto comprimido pueblo → quebrada → alturas → camino a Pachica/Arica.
-- **En el juego**: cuatro actos (2026-12-07). I: el jugador sostiene el pueblo sin caballería ni artillería.
-  II: reconquista las alturas con infantería y recibe cañones capturados. III: en la pausa del mediodía, las
-  rabonas y arrieros llevan comida de las chacras del oasis al rancho y lo levantan; por la tarde la línea
-  sostiene las alturas. IV: arma el convoy de la retirada y Cáceres lleva el ejército hacia Arica por la
-  sierra. La victoria táctica no cambia el desenlace: el epílogo cuenta la pérdida de la provincia y la
-  retirada. No hay construcción ni investigación: el roster es fijo y los cañones y refuerzos son scriptados.
-  Los actos juegan por turno los dos sectores (primero el pueblo, después las alturas), aunque el combate de
-  las alturas empezó antes; los textos lo cuentan en su orden real. El fondo de la quebrada se pinta como
-  franja de oasis cultivado; la vegetación (algarrobos, chañar) y el hilo de agua no se modelan.
+  - Perú: general **Juan Buendía**; **Belisario Suárez**, jefe de Estado Mayor; coroneles **Andrés A. Cáceres**,
+    **Francisco Bolognesi**, **Miguel Ríos**, **Justo Pastor Dávila** y **Alejandro Herrera**; **Alfonso Ugarte** y el
+    batallón Iquique; la columna boliviana Loa.
+  - Chile: coronel **Luis Arteaga**; **Ricardo Santa Cruz**; **Eleuterio Ramírez**, muerto en San Lorenzo.
+- **Contexto**: derrotado en San Francisco (19 de noviembre), el ejército cruza el desierto sin cañones ni caballos y
+  llega a Tarapacá con hambre. El 26 se le une la división de Iquique. Dávila y Herrera se adelantan a Pachica en
+  busca de víveres. Una división chilena de unos 2300 hombres intenta cerrarlo en tres columnas.
+- **Desenlace**: victoria peruana en el campo. Sin munición ni caballería no se persigue; esa noche empieza la retirada
+  por la sierra, que llega a Arica el 18 de diciembre. La provincia se pierde.
+
+## En el juego: cinco actos (2026-12-29)
+
+| Acto                        | Qué se juega                                                                                                                                                                                 |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **I · Están arriba**        | Sin guardias, con los chilenos sobre el pueblo. Decisión: subir por la cuesta de la Visagra bajo el fuego o rodear por el norte. Se bate a Santa Cruz y se toman sus cañones.                |
+| **II · Dos frentes**        | Bolognesi defiende el pueblo contra el 2.º de Línea y Cáceres la pampa contra Arteaga. Se puede tomar el estandarte.                                                                         |
+| **III · Los Granaderos**    | Se acaban los cartuchos y carga la caballería. Ugarte cae herido; se le saca y se repliega la línea hacia Pachica.                                                                           |
+| **IV · Mientras beben**     | Llegan Dávila y Herrera. Los chilenos descansan junto al agua sin centinelas. Decisión: cerrar primero la Visagra o ir a por los cañones del borde.                                          |
+| **V · Veinte días a Arica** | De noche se recoge a los heridos que pueden andar, se da agua a los que se entregan y se esconden los cañones. Se marcha a medianoche, o antes. El epílogo cuenta el camino pueblo a pueblo. |
+
+## Licencias aprobadas
+
+1. **Las cantidades de munición** son del juego. La escasez y la recogida de cartuchos de los caídos están documentadas.
+2. **El rodeo por el norte** es una alternativa del juego. Cáceres subió directamente.
+3. **Elegir qué se ataca primero por la tarde** es del juego: hubo combate en los dos sitios a la vez.
+4. **Los Actos I y II van seguidos**; en la realidad se solaparon.
+5. **El estandarte cae en el Acto II.** Molinare lo sitúa por la tarde, en la Visagra; otros, en la entrada al pueblo.
+6. **La recogida nocturna de heridos** como tarea del jugador.
+7. **Los cañones se esconden antes de salir.** Consta que los chilenos los fueron hallando después, uno a uno; ninguna
+   fuente consultada dice que se enterraran.
+8. **Las distancias, muy comprimidas**, los plazos, los diálogos y cuántos se salvan.
+
+Otras abstracciones menores:
+
+- Los cañones no disparan por sí mismos ni se destruyen: se toman. Los tiros los da el guion.
+- Entre las casas del pueblo se recibe menos daño.
+- Los chilenos que descansan están de pie, no dormidos.
+- Los prisioneros marchan a Pachica por su cuenta una vez reciben agua. Son seis en el juego; las cifras reales van de
+  66 a 76.
+- La planta de los pueblos, las chacras y los árboles no siguen ningún plano de 1879.
+- Solo hay tres subidas a la pampa. Las paredes eran a pique y las subidas pocas; su número y trazado son del juego.
+
+## San Lorenzo
+
+El hospital chileno estaba en San Lorenzo. Las casas ardieron con Ramírez y decenas de heridos dentro. Fuentes chilenas
+acusan a soldados peruanos de haberlos rematado y quemado; un acta de enero de 1880 describe el cuerpo de Ramírez medio
+carbonizado. El juego lo cuenta en la lámina del Acto V, en la ficha del lugar y en el contexto de la misión, diciendo de
+quién es la acusación. No lo muestra ni lo pide como orden.
 
 ## Tabla de certeza
 
-| Elemento                                                            | Estado      | Fuente / nota                                                                                                                                  |
-| ------------------------------------------------------------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| Rabonas y escasez de víveres y agua tras San Francisco              | Documentado | Cáceres, _Memorias_; Sater 2007. Las rabonas seguían al ejército y cocinaban.                                                                  |
-| Pausa del mediodía y reanudación por la tarde                       | Documentado | Bibliografía de la batalla.                                                                                                                    |
-| Rancho del oasis, chacras junto al cuartel y convoy de la retirada  | Inferido    | Abstracción de juego: el lugar y el trazado son reconstrucciones.                                                                              |
-| Batalla del 27 de noviembre de 1879                                 | Documentado | Partes y bibliografía; Basadre, Sater.                                                                                                         |
-| Buendía al mando peruano                                            | Documentado | Bibliografía; Cáceres y Bolognesi participaron.                                                                                                |
-| Tres columnas chilenas escalonadas                                  | Documentado | Bibliografía; la composición exacta varía.                                                                                                     |
-| Refuerzos desde Pachica                                             | Documentado | Unos 1440 hombres en Pachica según la investigación previa.                                                                                    |
-| Cifras de tropas                                                    | Aproximado  | Unos 4486 peruanos y 2281 chilenos; las fuentes varían y no se muestran como dato duro.                                                        |
-| Captura de cañones                                                  | Documentado | La artillería chilena quedó en el campo; se representa como refuerzo tras tomar las alturas.                                                   |
-| Derrota de San Francisco (19 de noviembre) como causa del repliegue | Documentado | Wikipedia: Batalla de Dolores; Batalla de Tarapacá.                                                                                            |
-| Combate en las alturas antes que en el pueblo                       | Documentado | Wikipedia: Batalla de Tarapacá; Sater (2007). El juego invierte el orden de los actos por jugabilidad.                                         |
-| Victoria táctica y retirada a Arica                                 | Documentado | La provincia se pierde; la retirada remonta la quebrada y cruza la precordillera.                                                              |
-| Quebrada como oasis                                                 | Documentado | San Lorenzo de Tarapacá es un pueblo de oasis junto al río Tarapacá; el mapa lo pinta como franja verde en el fondo.                           |
-| Abusos contra heridos                                               | Debatido    | Denuncias del bando peruano; se narran sin escenificarlos.                                                                                     |
-| Pueblo y quebrada                                                   | Abstracción | El sitio se dibuja como caserío de adobe en la quebrada; no es un levantamiento topográfico ni una planta del pueblo real.                     |
-| Entrada de la columna de Ramírez                                    | Abstracción | Ramírez subió desde Huarasiña, quebrada abajo, el lado opuesto a Pachica. En el mapa comprimido entra por el este, del mismo lado que Pachica. |
+| Elemento                                                 | Estado          | Fuente / nota                                                                                                                 |
+| -------------------------------------------------------- | --------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Noche del 26 sin servicio de seguridad                   | Documentado     | Molinare; La Tercera. Unos arrieros avisaron a Suárez.                                                                        |
+| Hora del comienzo                                        | **Debatido**    | De las ocho a las diez de la mañana. El juego no la da.                                                                       |
+| La niebla que extravió a Santa Cruz                      | Documentado     | Perdió casi tres horas; daba descanso a su tropa cuando lo atacaron.                                                          |
+| Número de cañones chilenos                               | **Debatido**    | De seis a ocho; el juego dibuja dos con Santa Cruz y dos en el borde.                                                         |
+| Muerte de Zubiaga y del hermano de Cáceres               | Documentado     | En la subida y el combate de la pampa.                                                                                        |
+| Bolognesi enfermo, en la defensa del pueblo              | Documentado     | Con fiebre.                                                                                                                   |
+| Mariano Santos toma el estandarte del 2.º de Línea       | Documentado     | Batallón Guardias de Arequipa. Lugar y hora, discutidos (licencia 5).                                                         |
+| Falta de cartuchos y recogida entre los caídos           | Documentado     | Angulo; partes citados por Molinare.                                                                                          |
+| Carga de los Granaderos hacia el mediodía                | Documentado     | Villagrán y Wood.                                                                                                             |
+| Final de la mañana                                       | **Debatido**    | Molinare lo llama derrota peruana; otros relatos, retirada para reorganizarse.                                                |
+| Herida de Alfonso Ugarte en la cabeza                    | Documentado     | De bala o de sable, según el relato. Su momento en la misión es aproximado.                                                   |
+| Chilenos bebiendo y durmiendo sin centinelas             | Documentado     | Molinare; La Tercera.                                                                                                         |
+| Dávila por la pampa y Herrera por el fondo, hacia las 16 | Documentado     | Unos 1400 hombres desde Pachica.                                                                                              |
+| Cáceres por la tarde junto a la reserva                  | Aproximado      | El juego reúne a todas las divisiones.                                                                                        |
+| Muerte de Ramírez en San Lorenzo                         | Documentado     | Las circunstancias, según fuentes chilenas.                                                                                   |
+| Heridos graves dejados con los cirujanos                 | Documentado     | Los leves marcharon.                                                                                                          |
+| Etapas de la marcha                                      | Una sola fuente | Plata: Pachica, Mocha, Pacomilla, Sipiza, Sotaca, Jaiña, Soga, Camiña, Moquella, Nama, Mamuta, Esquiña, Codpa, Chaca y Arica. |
+| Pan repartido por Buendía y agua a un sol el trago       | Una sola fuente | Plata.                                                                                                                        |
+| Proceso a Buendía y Suárez                               | Documentado     | Ordenado por Montero en Arica.                                                                                                |
+| Tropas                                                   | Aproximado      | Unos 4500 peruanos, 1400 de ellos en Pachica al empezar, y unos 2300 chilenos.                                                |
+| Bajas                                                    | **Debatido**    | Perú: 236 muertos y 261 heridos. Chile: de 516 a 576 muertos; el total va de 690 a más de 1000.                               |
+
+No se han consultado directamente las _Memorias_ de Cáceres ni los partes peruanos completos. Molinare escribe desde el
+lado chileno y toma partido.
 
 ## Fuentes
 
-- Cáceres, A. _Memorias_.
-- Markham, C. _The War between Peru and Chile_ (1882).
-- Sater, W. _Andean Tragedy_ (2007).
-- Basadre, J. _Historia de la República del Perú_.
-- Wikipedia: [Batalla de Tarapacá](https://es.wikipedia.org/wiki/Batalla_de_Tarapac%C3%A1).
+- Molinare, N., [_Batalla de Tarapacá_](https://www.laguerradelpacifico.cl/Biblioteca/Batalla%20de%20Tarapaca%20Nicanor%20Molinare.pdf) (1911).
+- Ibarra, F., [_La batalla de Tarapacá_](https://www.laguerradelpacifico.cl/Biblioteca/La%20Batalla%20de%20Tarapaca%20de%20Fernando%20Ibarra.pdf).
+- [Relato del sargento Gustavo Angulo](https://www.laguerradelpacifico.cl/Biblioteca/Batalla%20de%20Tarpac.%20Version%20del%20Sargento%20Gustavo%20Angulo.pdf), batallón Lima N.º 8.
+- [Relato del cabo Juan Plata](https://revistas.udec.cl/index.php/historia/article/download/4133/4059/8624), prisionero
+  chileno que hizo la marcha a Arica.
+- La Tercera, [«Atrapados, sedientos y masacrados»](https://www.latercera.com/culto/2022/11/30/atrapados-sedientos-y-masacrados-tarapaca-el-mayor-desastre-chileno-de-la-guerra-del-pacifico/) (2022).
+- Wikipedia: [Batalla de Tarapacá](https://es.wikipedia.org/wiki/Batalla_de_Tarapac%C3%A1) ·
+  [Mariano Santos](https://es.wikipedia.org/wiki/Mariano_Santos_Mateo) ·
+  [Alfonso Ugarte](https://es.wikipedia.org/wiki/Alfonso_Ugarte) ·
+  [Eleuterio Ramírez](https://es.wikipedia.org/wiki/Eleuterio_Ram%C3%ADrez).
+- Bibliografía general: Basadre, _Historia de la República del Perú_ · Sater, _Andean Tragedy_ (2007).
 - Investigación previa: [`docs/historia/propuestas/independencia-republica.md`](../propuestas/independencia-republica.md).

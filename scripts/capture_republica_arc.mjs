@@ -19,45 +19,6 @@ const onlyMission = cliArg('mission', '');
 
 const SHOTS = [
   {
-    mission: 'm_tarapaca',
-    dir: 'tarapaca',
-    id: 'quebrada',
-    at: [96, 168],
-    height: 34,
-    time: 0.55,
-  },
-  {
-    mission: 'm_tarapaca',
-    dir: 'tarapaca',
-    id: 'alturas',
-    at: [160, 120],
-    height: 42,
-    time: 0.5,
-  },
-  // La quebrada, Act III: the rations piled on the quebrada floor in the midday pause (`rancho_obras`), the
-  // village behind.
-  {
-    mission: 'm_tarapaca',
-    dir: 'tarapaca',
-    id: 'rancho',
-    phase: 'rancho_obras',
-    cinematic: { center: [100, 140], eye: [18, 12, -16], look: [0, 2, 0], fov: 50, time: 0.5 },
-  },
-  // Act IV: the retreat's loads made up on the road to the sierra (`convoy_obras`), at dusk.
-  {
-    mission: 'm_tarapaca',
-    dir: 'tarapaca',
-    id: 'convoy',
-    phase: 'convoy_obras',
-    cinematic: { center: [132, 92], eye: [-16, 14, 24], look: [0, 2, 0], fov: 50, time: 0.3 },
-  },
-  {
-    mission: 'm_tarapaca',
-    dir: 'tarapaca',
-    id: 'epilogo',
-    cinematic: { center: [96, 168], eye: [26, 18, -34], look: [0, 3, 0], fov: 50, time: 0.24 },
-  },
-  {
     mission: 'm_brena',
     dir: 'brena',
     id: 'mantaro',
