@@ -30,6 +30,7 @@ const PILOT_SIZES: Record<string, number> = {
   m_vilcabamba: 320,
   m_lima_1821: 320,
   m7_tupac_amaru: 320,
+  m_junta_cusco: 320,
 };
 
 describe('model-mission scale', () => {

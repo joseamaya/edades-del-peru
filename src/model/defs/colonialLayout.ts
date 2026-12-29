@@ -1,3 +1,4 @@
+import { JUNTA_CUSCO } from './juntaValley';
 import { LIMA_1821_CITY } from './lima1821Valley';
 import type { SiteBlocker } from './sites';
 
@@ -71,24 +72,24 @@ export const LIMA_1821_COLONIAL: ColonialLayout = {
 };
 
 export const CUSCO_COLONIAL: ColonialLayout = {
-  center: { x: 72, z: 58 },
+  center: JUNTA_CUSCO,
   traza: [],
   // East of the kit's manzanas, clear of the camp route from the south-west.
   houses: [
-    { x: 134, z: 46, w: 4.2, d: 3.6, h: 3.2, ry: 0.03 },
-    { x: 134, z: 58, w: 4.6, d: 4, h: 3.6, ry: -0.03 },
-    { x: 134, z: 70, w: 4.2, d: 3.6, h: 3.2, ry: -0.02 },
-    { x: 143, z: 46, w: 4.6, d: 4, h: 3.6, ry: 0.04 },
-    { x: 143, z: 58, w: 4.2, d: 3.6, h: 3.2, ry: 0.06 },
-    { x: 143, z: 70, w: 4.6, d: 4, h: 3.6, ry: -0.05 },
+    { x: 154, z: 50, w: 4.2, d: 3.6, h: 3.2, ry: 0.03 },
+    { x: 154, z: 62, w: 4.6, d: 4, h: 3.6, ry: -0.03 },
+    { x: 154, z: 74, w: 4.2, d: 3.6, h: 3.2, ry: -0.02 },
+    { x: 163, z: 50, w: 4.6, d: 4, h: 3.6, ry: 0.04 },
+    { x: 163, z: 62, w: 4.2, d: 3.6, h: 3.2, ry: 0.06 },
+    { x: 163, z: 74, w: 4.6, d: 4, h: 3.6, ry: -0.05 },
   ],
   stalls: [
-    { x: 64, z: 53, ry: 0.2 },
-    { x: 80, z: 53, ry: -0.2 },
-    { x: 64, z: 63, ry: -0.15 },
-    { x: 80, z: 63, ry: 0.15 },
+    { x: 84, z: 57, ry: 0.2 },
+    { x: 100, z: 57, ry: -0.2 },
+    { x: 84, z: 67, ry: -0.15 },
+    { x: 100, z: 67, ry: 0.15 },
   ],
-  well: { x: 72, z: 65 },
+  well: { x: 92, z: 69 },
 };
 
 export const COLONIAL_LAYOUTS = {

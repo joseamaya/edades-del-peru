@@ -180,6 +180,8 @@ export interface MissionSite {
   keepout?: MissionSiteKeepout[];
   /** Rectangles where player construction is forbidden (the archaeological site). */
   buildKeepout?: MissionSiteKeepout[];
+  /** Ground above the tree line (normalized half-extents): no tree grows, whatever its paint; the ichu stays. */
+  treeless?: readonly { x: number; z: number; rx: number; rz: number }[];
   /** Rectangles inside the build keepout where the player may still raise houses (residential sectors). */
   houseZones?: MissionSiteKeepout[];
   /** Opening construction phase of the site's main monument. */
