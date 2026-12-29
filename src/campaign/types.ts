@@ -659,7 +659,9 @@ export type TriggerCond =
    * Any living unit of `owner` (default 1) inside the circle: a mine, a rockfall, a prepared ambush.
    * `unitKinds` narrows it (the pits answer horses, not the auxiliaries walking past them).
    */
-  | { type: 'enemy_in_area'; pos: MissionPoint; radius: number; owner?: 0 | 1; unitKinds?: UnitKind[] };
+  | { type: 'enemy_in_area'; pos: MissionPoint; radius: number; owner?: 0 | 1; unitKinds?: UnitKind[] }
+  /** The player's store of a resource is under this amount: an army that has nothing to eat. */
+  | { type: 'stock_below'; resource: keyof Resources; amount: number };
 
 /** What an act leaves behind, in one line, and what that line rests on. */
 export interface ActClosing {
@@ -753,7 +755,16 @@ export type TriggerEffect =
       entityTag?: string;
       /** Men taken by surprise, not a blast: no flash and no smoke. */
       quiet?: boolean;
+      /** A shot that falls short: it bursts on the ground at `pos` and hurts no one, whatever `damage` says. */
+      miss?: boolean;
     }
+  /**
+   * `count` of the player's unnamed fighters, the ones nearest `pos` first, leave the army and walk there. They take
+   * the tag `as`: list it in `bystanders`, and clear it at `pos` with a `withdraw` that disbands.
+   */
+  | { type: 'desert'; count: number; pos: MissionPoint; as: string }
+  /** The army eats: every living fighter of the player takes `perHead` of food from the store. */
+  | { type: 'ration'; perHead: number }
   /**
    * A flood or a dune takes the player's `count` nearest buildings of a kind around `pos` (the chacras by an
    * acequia left open under an El Niño rain, or under the sand).
@@ -959,6 +970,14 @@ export type MissionMarker = { from?: string; until?: string } & (
   | { kind: 'camp'; at: readonly { x: number; z: number }[] }
   /** Rowing boats full of men, crossing in `seconds` from the open water to the beach and drawn up there. */
   | { kind: 'boats'; at: readonly { x: number; z: number }[]; to: { x: number; z: number }; seconds: number }
+  /** A wall of adobe crowned with thorn boughs. Its blockers are the site's own. */
+  | {
+      kind: 'thorn_wall';
+      a: { x: number; z: number };
+      b: { x: number; z: number };
+      height: number;
+      thickness: number;
+    }
   /** A covered way: its trodden floor and a row of gabions on the side of the enemy at `facing`. */
   | { kind: 'sap'; a: { x: number; z: number }; b: { x: number; z: number }; facing: { x: number; z: number } }
 );

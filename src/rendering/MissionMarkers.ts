@@ -70,6 +70,7 @@ export class MissionMarkers {
       else if (def.kind === 'spring') this.buildSpring(group, def);
       else if (def.kind === 'stakes') this.buildStakes(group, def);
       else if (def.kind === 'pits') this.buildPits(group, def);
+      else if (def.kind === 'thorn_wall') this.buildThornWall(group, def);
       else if (def.kind === 'boats') this.buildBoats(group, def);
       else if (def.kind === 'sap') this.buildSap(group, def);
       else this.buildCamp(group, def);
@@ -377,6 +378,42 @@ export class MissionMarkers {
       wood.add(stake, p.x, this.groundAt(p.x, p.z), p.z);
     });
     wood.into(group, this, new THREE.MeshStandardMaterial({ color: 0x4a3524, roughness: 0.9 }));
+  }
+
+  /** Courses of adobe that follow the ground, and dry boughs of thorn bush in a tangle along the crest. */
+  private buildThornWall(group: THREE.Group, def: Extract<MissionMarker, { kind: 'thorn_wall' }>): void {
+    const adobe = new Pieces();
+    const brush = new Pieces();
+    const length = Math.hypot(def.b.x - def.a.x, def.b.z - def.a.z);
+    const yaw = -Math.atan2(def.b.z - def.a.z, def.b.x - def.a.x);
+    const along = (t: number) => ({ x: def.a.x + (def.b.x - def.a.x) * t, z: def.a.z + (def.b.z - def.a.z) * t });
+    // Blocks of half a metre laid in broken courses, none quite level with the next: hand-made, still damp.
+    const block = 0.5;
+    const courses = Math.round(def.height / 0.2);
+    const perCourse = Math.floor(length / block);
+    for (let c = 0; c < courses; c++) {
+      for (let i = 0; i < perCourse; i++) {
+        const p = along((i + 0.5 + (c % 2 ? 0.25 : -0.25)) / perCourse);
+        const uneven = Math.sin(i * 12.9 + c * 78.2) * 0.03;
+        const brick = new THREE.BoxGeometry(block - 0.03, 0.18, def.thickness + uneven * 2).rotateY(yaw + uneven);
+        adobe.add(brick, p.x, this.groundAt(p.x, p.z) + 0.1 + c * 0.2, p.z);
+      }
+    }
+    const core = Math.ceil(length / 2);
+    for (let i = 0; i < core; i++) {
+      const p = along((i + 0.5) / core);
+      const fill = new THREE.BoxGeometry(length / core, def.height + 0.3, def.thickness - 0.08).rotateY(yaw);
+      adobe.add(fill, p.x, this.groundAt(p.x, p.z) + def.height / 2 - 0.16, p.z);
+    }
+    const boughs = Math.ceil(length * 5);
+    for (let i = 0; i < boughs; i++) {
+      const p = along((i + 0.5) / boughs);
+      const bough = new THREE.CylinderGeometry(0.012, 0.035, 0.9 + (i % 4) * 0.18, 4);
+      bough.rotateZ(0.7 + ((i * 7) % 10) * 0.09).rotateY(i * 2.4);
+      brush.add(bough, p.x, this.groundAt(p.x, p.z) + def.height + 0.1 + (i % 3) * 0.1, p.z);
+    }
+    adobe.into(group, this, new THREE.MeshStandardMaterial({ color: 0xa27c54, roughness: 1 }));
+    brush.into(group, this, new THREE.MeshStandardMaterial({ color: 0x5d4a30, roughness: 1, flatShading: true }));
   }
 
   private buildPits(group: THREE.Group, def: Extract<MissionMarker, { kind: 'pits' }>): void {

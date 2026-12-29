@@ -648,6 +648,8 @@ export const es = {
   'hud.environment.daylight': 'Ya es de día',
   'hud.environment.elNino': 'Lluvias de El Niño',
   'hud.environment.clearing': 'Escampa',
+  'hud.environment.snowfall': 'Cae una nevada',
+  'hud.environment.snowEnds': 'Deja de nevar',
   'hud.environment.silt': 'Barro de la crecida',
   'hud.environment.siltDry': 'El barro se seca',
   'hud.environment.floodCrop': 'Crece la siembra del barro',

@@ -1,109 +1,165 @@
 import { layoutBlockers, type ArchFootprint, type ArchPlacement } from './architectureKit';
+import { INDEPENDENCE_KIT_FOOTPRINTS } from './independenceCity';
+import { REPUBLIC_KIT_FOOTPRINTS } from './republicCity';
 import type { SitePhasePlan } from './sitePhases';
+import { REBELLION, TUPAC_COMBAPATA, TUPAC_SANGARARA } from './tupacValley';
 
 /**
- * La Gran Rebelión (`m7_tupac_amaru`): colonial Cusco (the colonial kit, `colonialCity.ts`) plus the works of the
- * rebellion, drawn with Cusco kit pieces and following the mission's acts:
- * - `alzamiento`: at Tungasuca, Micaela Bastidas gathers the provisions of the rebellion under a ramada.
- * - `acopio`: the provisions are made up in loads for the march (Act I's work turn).
- * - `cerco_obras`: on the slopes above Cusco the rebels raise stone parapets with ditches in front (Act III).
- * - `cerco`: the parapets stand either side of the road into the city.
+ * La Gran Rebelión (`m7_tupac_amaru`): the villages and works of the rebellion, on the mission's own 320 m map:
+ * - `alzamiento`: Sangarará with its church, the obraje of Pomacanchi, the hamlets and Tungasuca's provisions.
+ * - `sangarara`: the powder has gone off in the church and a stretch of its wall lies in the square (Act II).
+ * - `muro_obras`: at Combapata the rebels raise a wall of adobe across the road (Act V).
+ * - `muro`: the wall stands, crowned with thorns.
  *
- * Micaela Bastidas's provisioning of the rebellion is documented in her letters and the trial records (Stavig;
- * Walker, *The Tupac Amaru Rebellion*). The rebels' camp on the heights above Cusco is documented; the plan and
- * the form of its parapets are inferred. Positions are world metres on the 256 m map.
+ * The church, the powder and the fallen wall, the obraje, and the adobe wall with thorns at Combapata are documented
+ * (`docs/historia/campanas/tupac_amaru.md`); the plan and size of each place are the game's. World metres.
  */
 export const TUPAC_PHASE_PLAN: SitePhasePlan = {
-  phases: ['alzamiento', 'acopio', 'cerco_obras', 'cerco'],
+  phases: ['alzamiento', 'sangarara', 'muro_obras', 'muro'],
   initial: 'alzamiento',
 };
 
+type Place = { readonly x: number; readonly z: number };
 const ONE: [number, number, number] = [1, 1, 1];
 const HALF_PI = Math.PI / 2;
-/** Yaw that turns a kit piece's front (+Z) west (-X), towards the city. */
-const FACE_WEST = -HALF_PI;
+const from = (p: Place, dx: number, dz: number) => ({ x: p.x + dx, z: p.z + dz });
 
-/** The provisions ramada at Tungasuca, on the flat beside the cacicazgo; its loads face the camp road. */
-export const TUPAC_VIVERES = { x: 194, z: 190 } as const;
-/** In front of the ramada, where the loads are lined up: the food is delivered here and the crew works. */
-export const TUPAC_VIVERES_FRONT = { x: TUPAC_VIVERES.x, z: TUPAC_VIVERES.z + 5 } as const;
+/** The provisions ramada at Tungasuca; its loads face south. */
+export const TUPAC_VIVERES = from(REBELLION.tungasuca, -24, 6);
+/** In front of the ramada, where the food is handed over. */
+export const TUPAC_VIVERES_FRONT = from(TUPAC_VIVERES, 0, 5);
 
-/**
- * The siege line on the eastern edge of the city's terrace, where the ground falls to the rebel side: a
- * north-south line facing the city (west), leaving a 5 m gate where the sorties come out. Axis-aligned so
- * its blockers are the walls themselves.
- */
-export const TUPAC_TRINCHERA_GATE = { x: 131, z: 126 } as const;
-/** Behind the line on the rebel side, at the top of the slope: where the stone is delivered and the crew works. */
-export const TUPAC_TRINCHERA_REAR = { x: TUPAC_TRINCHERA_GATE.x + 5, z: TUPAC_TRINCHERA_GATE.z } as const;
-const along = (offset: number) => ({ x: TUPAC_TRINCHERA_GATE.x, z: TUPAC_TRINCHERA_GATE.z + offset });
-export const TUPAC_TRINCHERAS = [along(-8.5), along(8.5)] as const;
+/** Sangarará's church closes the north of its square, the door to the south. */
+export const TUPAC_CHURCH = from(TUPAC_SANGARARA, 0, -13);
+export const TUPAC_CHURCH_DOOR = from(TUPAC_CHURCH, 0, 8);
+/** The three ways out of the village. */
+export const TUPAC_EXITS = {
+  noroeste: from(TUPAC_SANGARARA, -16, -22),
+  nordeste: from(TUPAC_SANGARARA, 16, -22),
+  sur: from(TUPAC_SANGARARA, 0, 29),
+} as const;
 
-/** The rebellion's works: the provisions at Tungasuca and the parapets above Cusco. */
-export const TUPAC_WORKS_LAYOUT: readonly ArchPlacement[] = [
-  { asset: 'fardos_works', ...TUPAC_VIVERES, rotY: 0, scale: ONE, until: 'acopio' },
-  { asset: 'fardos', ...TUPAC_VIVERES, rotY: 0, scale: ONE, since: 'acopio' },
-  ...TUPAC_TRINCHERAS.map((p): ArchPlacement => ({
-    asset: 'pirca_works',
-    phaseAssets: { cerco: 'pirca' },
-    ...p,
-    rotY: FACE_WEST,
+const CHURCH_SCALE: [number, number, number] = [1.35, 1.35, 1.35];
+
+const HOUSE: [number, number, number] = [1.15, 1.15, 1.15];
+/** Four thatched houses round a small open ground. */
+const hamlet = (p: Place): ArchPlacement[] => [
+  { asset: 'community_house', ...from(p, -7, -4), rotY: 0.35, scale: HOUSE },
+  { asset: 'community_house', ...from(p, 6, -6), rotY: -0.3, scale: HOUSE },
+  { asset: 'community_house', ...from(p, 8, 5), rotY: -HALF_PI, scale: HOUSE },
+  { asset: 'community_house', ...from(p, -8, 6), rotY: HALF_PI, scale: HOUSE },
+];
+
+/** The church and the thatched houses of the communities (Independence kit). */
+export const TUPAC_INDEPENDENCE_LAYOUT: readonly ArchPlacement[] = [
+  { asset: 'chapel', ...TUPAC_CHURCH, rotY: 0, scale: CHURCH_SCALE },
+  { asset: 'community_house', ...from(TUPAC_SANGARARA, -30, -10), rotY: HALF_PI, scale: HOUSE },
+  { asset: 'community_house', ...from(TUPAC_SANGARARA, 30, -8), rotY: -HALF_PI, scale: HOUSE },
+  { asset: 'community_house', ...from(TUPAC_SANGARARA, -29, 14), rotY: HALF_PI, scale: HOUSE },
+  { asset: 'community_house', ...from(TUPAC_SANGARARA, 29, 16), rotY: -HALF_PI, scale: HOUSE },
+  ...hamlet(REBELLION.pomacanchi),
+  ...hamlet(REBELLION.acomayo),
+  ...hamlet(REBELLION.acos),
+  { asset: 'community_house', ...from(REBELLION.tungasuca, 24, 2), rotY: -HALF_PI, scale: HOUSE },
+  { asset: 'community_house', ...from(REBELLION.tungasuca, 22, 14), rotY: -HALF_PI, scale: HOUSE },
+  { asset: 'hacienda', ...from(REBELLION.obraje, 7, 1), rotY: -HALF_PI, scale: ONE },
+];
+
+/** Sangarará's streets, the obraje's sheds and yard walls, and the stones of the fallen wall (Republican kit). */
+export const TUPAC_REPUBLIC_LAYOUT: readonly ArchPlacement[] = [
+  { asset: 'adobe_row', ...from(TUPAC_SANGARARA, -20, 2), rotY: HALF_PI, scale: ONE },
+  { asset: 'adobe_row', ...from(TUPAC_SANGARARA, 20, 2), rotY: -HALF_PI, scale: ONE },
+  { asset: 'adobe_house', ...from(TUPAC_SANGARARA, -10, 21), rotY: Math.PI, scale: ONE },
+  { asset: 'adobe_house', ...from(TUPAC_SANGARARA, 10, 21), rotY: Math.PI, scale: ONE },
+  { asset: 'corral_wall', ...from(TUPAC_SANGARARA, -18.5, 19), rotY: 0, scale: ONE },
+  { asset: 'corral_wall', ...from(TUPAC_SANGARARA, 18.5, 19), rotY: 0, scale: ONE },
+  { asset: 'outcrop', ...from(TUPAC_CHURCH, -7.5, 7.2), rotY: 0.4, scale: [1.1, 0.7, 1], since: 'sangarara' },
+  { asset: 'outcrop', ...from(TUPAC_CHURCH, -10.6, 5.4), rotY: 1.9, scale: [0.9, 0.55, 0.8], since: 'sangarara' },
+  { asset: 'outcrop', ...from(TUPAC_CHURCH, -11.4, 1.6), rotY: 2.7, scale: [0.8, 0.8, 0.9], since: 'sangarara' },
+  { asset: 'adobe_row', ...from(REBELLION.obraje, 0, -10), rotY: 0, scale: ONE },
+  ...[-13, 13].flatMap((dx) =>
+    [-1.5, 8].map((dz): ArchPlacement => ({
+      asset: 'corral_wall',
+      ...from(REBELLION.obraje, dx, dz),
+      rotY: HALF_PI,
+      scale: ONE,
+    })),
+  ),
+  ...[-8, 8].map((dx): ArchPlacement => ({
+    asset: 'corral_wall',
+    ...from(REBELLION.obraje, dx, 13),
+    rotY: 0,
     scale: ONE,
-    since: 'cerco_obras',
+  })),
+];
+
+/** The wall of Combapata, facing north up the road the king's columns come down, with a gap for the road. */
+const WALL = [-20.5, -8.5, 8.5, 20.5].map((dx) => from(TUPAC_COMBAPATA, dx, 0));
+/** Behind the gap, where the wall is raised from and held. */
+export const TUPAC_COMBAPATA_REAR = from(TUPAC_COMBAPATA, 0, 6);
+/** The two runs of the finished wall: adobe, which no kit draws, so `MissionMarkers` builds them over these lines. */
+export const TUPAC_WALL_RUNS = [
+  { a: from(TUPAC_COMBAPATA, -26, 0), b: from(TUPAC_COMBAPATA, -2.8, 0) },
+  { a: from(TUPAC_COMBAPATA, 2.8, 0), b: from(TUPAC_COMBAPATA, 26, 0) },
+] as const;
+
+export const TUPAC_WALL_HEIGHT = 1.6;
+export const TUPAC_WALL_THICKNESS = 0.9;
+
+/** Tungasuca's provisions and the wall going up (Cusco kit). */
+export const TUPAC_WORKS_LAYOUT: readonly ArchPlacement[] = [
+  { asset: 'fardos', ...TUPAC_VIVERES, rotY: 0, scale: ONE },
+  ...WALL.map((p): ArchPlacement => ({
+    asset: 'pirca_works',
+    ...p,
+    rotY: Math.PI,
+    scale: ONE,
+    since: 'muro_obras',
+    until: 'muro',
   })),
 ];
 
 /** The ramada blocks under its roof (the loads in front stay walkable); a parapet blocks along its wall. */
-const FARDOS_FOOTPRINT: ArchFootprint = { minX: -3.2, maxX: 3.2, minZ: -2.2, maxZ: 2.2 };
 const PIRCA_FOOTPRINT: ArchFootprint = { minX: -6, maxX: 6, minZ: -0.5, maxZ: 0.5 };
 export const TUPAC_WORKS_FOOTPRINTS: Partial<Record<string, ArchFootprint>> = {
-  fardos_works: FARDOS_FOOTPRINT,
-  fardos: FARDOS_FOOTPRINT,
+  fardos: { minX: -3.2, maxX: 3.2, minZ: -2.2, maxZ: 2.2 },
   pirca_works: PIRCA_FOOTPRINT,
-  pirca: PIRCA_FOOTPRINT,
 };
 
-/** The rebellion's works block in the phases they stand (the city's own blockers come from `colonialCity.ts`). */
+/** Villages and works block in the phases they stand (the city's own blockers come from `colonialCity.ts`). */
 export function tupacWorksBlockers() {
-  return layoutBlockers(TUPAC_WORKS_LAYOUT, TUPAC_WORKS_FOOTPRINTS);
+  return [
+    ...layoutBlockers(TUPAC_INDEPENDENCE_LAYOUT, INDEPENDENCE_KIT_FOOTPRINTS),
+    ...layoutBlockers(TUPAC_REPUBLIC_LAYOUT, REPUBLIC_KIT_FOOTPRINTS),
+    ...layoutBlockers(TUPAC_WORKS_LAYOUT, TUPAC_WORKS_FOOTPRINTS),
+    ...TUPAC_WALL_RUNS.map(({ a, b }) => ({
+      x: (a.x + b.x) / 2,
+      z: a.z,
+      w: b.x - a.x,
+      d: TUPAC_WALL_THICKNESS,
+      since: 'muro',
+    })),
+  ];
 }
 
-const behind = (offset: number, back: number) => {
-  const p = along(offset);
-  return { x: p.x + back, z: p.z, yaw: FACE_WEST };
-};
+const behind = (dx: number, back = 1.8) => ({ ...from(TUPAC_COMBAPATA, dx, back), yaw: Math.PI });
 
 /**
- * The presentation-only crews (rigs, never units): the community porters bringing the provisions to Tungasuca,
- * the diggers at the parapets and the watch behind the finished line.
+ * The presentation-only crews (rigs, never units): the communities' porters bringing provisions to Tungasuca and the
+ * diggers at the wall of Combapata.
  */
 export const TUPAC_CREWS = {
   porters: {
-    route: [
-      { x: 176, z: 172 },
-      { x: 184, z: 182 },
-      { x: TUPAC_VIVERES_FRONT.x - 3, z: TUPAC_VIVERES_FRONT.z - 1 },
-    ],
+    route: [from(TUPAC_VIVERES, -20, 18), from(TUPAC_VIVERES, -10, 12), from(TUPAC_VIVERES_FRONT, -3, -1)],
     stations: [
-      { x: TUPAC_VIVERES.x - 2, z: TUPAC_VIVERES.z + 3.6, yaw: Math.PI },
-      { x: TUPAC_VIVERES.x + 1, z: TUPAC_VIVERES.z + 3.6, yaw: Math.PI },
+      { ...from(TUPAC_VIVERES, -2, 3.6), yaw: Math.PI },
+      { ...from(TUPAC_VIVERES, 1, 3.6), yaw: Math.PI },
     ],
-    phases: { alzamiento: 5, acopio: 3 } as Record<string, number>,
+    phases: { alzamiento: 4, sangarara: 5, muro_obras: 2, muro: 2 } as Record<string, number>,
   },
   diggers: {
-    route: [
-      { x: 150, z: 140 },
-      { x: 142, z: 132 },
-      { x: TUPAC_TRINCHERA_REAR.x, z: TUPAC_TRINCHERA_REAR.z },
-    ],
-    stations: [behind(12.5, 1.6), behind(5.5, 1.6), behind(-5.5, 1.6), behind(-12.5, 1.6)],
-    phases: { cerco_obras: 8 } as Record<string, number>,
-  },
-  watch: {
-    route: [behind(14, 3), behind(-14, 3), { x: TUPAC_TRINCHERA_REAR.x, z: TUPAC_TRINCHERA_REAR.z }].map(
-      ({ x, z }) => ({ x, z }),
-    ),
-    stations: [] as { x: number; z: number; yaw: number }[],
-    phases: { cerco: 5 } as Record<string, number>,
+    route: [from(TUPAC_COMBAPATA, 4, 30), from(TUPAC_COMBAPATA, 2, 16), TUPAC_COMBAPATA_REAR],
+    stations: [behind(-22), behind(-12), behind(12), behind(22)],
+    phases: { muro_obras: 8 } as Record<string, number>,
   },
 } as const;

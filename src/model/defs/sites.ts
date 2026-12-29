@@ -56,7 +56,9 @@ import {
   mirafloresWorksBlockers,
 } from './mirafloresWorks';
 import { AYACUCHO_PHASE_PLAN, QUINUA_VIVAC, RANCAS_CAMP, RANCAS_VIVERES, ayacuchoWorksBlockers } from './ayacuchoWorks';
-import { TUPAC_PHASE_PLAN, TUPAC_TRINCHERA_GATE, TUPAC_VIVERES, tupacWorksBlockers } from './tupacWorks';
+import { TUPAC_CHURCH, TUPAC_PHASE_PLAN, TUPAC_VIVERES, tupacWorksBlockers } from './tupacWorks';
+import { REBELLION, TUPAC_COMBAPATA, TUPAC_CUSCO, TUPAC_PILPINTO, TUPAC_SANGARARA, TUPAC_SIZE } from './tupacValley';
+import { TUPAC_HEIGHTFIELD } from './tupacHeightmap';
 import {
   VILCABAMBA_FARDOS,
   VILCABAMBA_GALGAS,
@@ -141,14 +143,6 @@ import {
   CHIMU_ROCKS,
 } from './chimuHeightmap';
 import { CHIMU_COAST, CHIMU_FORDS, CHIMU_FORTRESS, CHIMU_MAP_SIZE, CHIMU_RIVER } from './chimuSite';
-import {
-  COLONIAL_GROUND,
-  COLONIAL_GROUND_SIZE,
-  COLONIAL_HEIGHTMAP,
-  COLONIAL_HEIGHTMAP_SIZE,
-  COLONIAL_HEIGHTMAP_WORLD_SIZE,
-} from './colonialHeightmap';
-import { colonialLength, colonialPoint } from './colonialSite';
 import {
   INDEPENDENCE_GROUND,
   INDEPENDENCE_GROUND_SIZE,
@@ -714,7 +708,8 @@ const TARAPACA_BUILD_KEEPOUT: readonly SiteKeepoutRect[] = [
  * The Cusco plaza point in the former 192 m frame, scaled into the 256 m map. The field is mirrored east-west
  * (Cusco lies north-west of Tinta), so the authored x 134.8 becomes 192 - 134.8.
  */
-export const COLONIAL_SITE_POINT = colonialPoint({ x: 57.2, z: 73 });
+
+const tupacNorm = (p: { x: number; z: number }) => ({ x: p.x / TUPAC_SIZE, z: p.z / TUPAC_SIZE });
 
 export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
   caral_site: {
@@ -1255,61 +1250,45 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       },
     },
   },
+  // La Gran Rebelión (1780–1781): the Cusco, the villages between the Apurímac and the Vilcanota, on their own map.
   colonial_site: {
     id: 'colonial_site',
-    label: 'Plaza y templo colonial del Cusco',
+    label: 'El Cusco y los pueblos del Vilcanota',
     modelName: 'colonial_site',
     hideModel: true,
     style: 'colonial',
-    // The 192 m composition is scaled by 4/3 into the 256 m transect; the model, proxies and blockers
-    // scale with it so the church still covers its plaza.
-    scale: colonialLength(0.65),
-    origin: COLONIAL_SITE_POINT,
-    anchor: COLONIAL_SITE_POINT,
-    cameraHeight: colonialLength(52),
+    scale: 0.65,
+    origin: { ...TUPAC_CUSCO },
+    anchor: { ...TUPAC_CUSCO },
+    cameraHeight: 56,
     framing: 'site-biased',
-    heightField: {
-      size: COLONIAL_HEIGHTMAP_SIZE,
-      worldSize: COLONIAL_HEIGHTMAP_WORLD_SIZE,
-      heights: COLONIAL_HEIGHTMAP,
-      ground: { size: COLONIAL_GROUND_SIZE, weights: COLONIAL_GROUND },
-    },
-    // The rebellion's works by phase (`tupacWorks.ts`): the provisions at Tungasuca, then the siege parapets.
+    heightField: TUPAC_HEIGHTFIELD,
+    // The church of Sangarará after the powder, then the wall of Combapata (`tupacWorks.ts`).
     phases: TUPAC_PHASE_PLAN,
-    heritageSince: { tupac_trincheras: 'cerco_obras' },
+    heritageSince: { tupac_muro: 'muro_obras' },
     pathCellSize: 1,
     heritageProxies: [
-      {
-        id: 'colonial_church',
-        ...COLONIAL_SITE_POINT,
-        // The drawn cathedral (nave 24.9 x 13.4 m and its tower) sets the pick volume.
-        w: 25,
-        d: 13.5,
-        h: 15,
-      },
+      { id: 'colonial_church', ...TUPAC_CHURCH, w: 19, d: 11, h: 10 },
       { id: 'tupac_viveres', ...TUPAC_VIVERES, w: 6.6, d: 5.6, h: 2.5 },
-      // The parapet line runs north-south across the road, its ditches in front.
-      { id: 'tupac_trincheras', x: TUPAC_TRINCHERA_GATE.x - 1.5, z: TUPAC_TRINCHERA_GATE.z, w: 8, d: 30, h: 1.6 },
+      { id: 'tupac_obraje', x: REBELLION.obraje.x, z: REBELLION.obraje.z - 10, w: 26, d: 6.4, h: 4 },
+      { id: 'tupac_muro', ...TUPAC_COMBAPATA, w: 54, d: 4, h: 1.8 },
     ],
-    // The kit composition around this anchor (the plaza stays open) and the rebellion's works.
-    blockers: [
-      ...colonialCityBlockers(COLONIAL_SITE_POINT),
-      ...tupacWorksBlockers(),
-      ...citySkirtBlockers('colonial_site'),
-    ],
+    blockers: [...colonialCityBlockers(TUPAC_CUSCO), ...tupacWorksBlockers(), ...citySkirtBlockers('colonial_site')],
     simulationCollision: true,
-    blockerPadding: colonialLength(0.5),
-    // The city, the provisions at Tungasuca and the siege line.
+    blockerPadding: 0.5,
     buildKeepout: [
-      { x: 0.298, z: 0.38, rx: 0.1, rz: 0.11 },
-      { x: 0.758, z: 0.752, rx: 0.02, rz: 0.022 },
-      { x: 0.52, z: 0.492, rx: 0.025, rz: 0.06 },
+      { ...tupacNorm(TUPAC_CUSCO), rx: 0.18, rz: 0.1 },
+      { ...tupacNorm(TUPAC_SANGARARA), rx: 0.11, rz: 0.1 },
+      { ...tupacNorm(REBELLION.obraje), rx: 0.05, rz: 0.055 },
+      { ...tupacNorm(TUPAC_COMBAPATA), rx: 0.09, rz: 0.03 },
+      { ...tupacNorm(TUPAC_PILPINTO), rx: 0.02, rz: 0.045 },
+      { ...tupacNorm(TUPAC_VIVERES), rx: 0.016, rz: 0.022 },
     ],
     wallCollision: {
       meshPatterns: [/colonial/i],
       maxStartYAboveBase: 1.2,
     },
-    walkableCorridor: { width: colonialLength(8) },
+    walkableCorridor: { width: 8 },
     terrain: {
       ...DEFAULT_SITE_TERRAIN,
       flatNormals: true,

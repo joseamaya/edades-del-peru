@@ -543,7 +543,7 @@ test('saves and loads m9 during the bombardment', async ({ page }) => {
   expect(after).toEqual(before);
 });
 
-test('saves and loads m7 during the Sangarará hold', async ({ page }) => {
+test('saves and loads m7 while the wall of Combapata goes up', async ({ page }) => {
   await page.goto('/?mission=m7_tupac_amaru&seed=777&fog=0&low=1&intro=0');
   await startMission(page);
   await page.waitForFunction(
@@ -566,30 +566,28 @@ test('saves and loads m7 during the Sangarará hold', async ({ page }) => {
       t += dt;
       document.querySelector<HTMLElement>('.ed-mission-card')?.click();
     };
-    // Act I (the cuartel, the provisions and their work turn) -> Sangarará: the hold and its waves become active.
-    for (const id of ['a1_cuartel', 'a1_viveres', 'a1_acopio']) {
-      m.objState.set(id, 'completed');
+    // Straight to Act V: Túpac Amaru has gone and come back, the wall is begun and its crew is at work.
+    for (const id of ['t_acto3', 't_acto4', 't_acto5']) {
+      m.runTrigger(id);
       step();
     }
-    m.objState.set('a2_sangarara', 'completed');
-    step();
-    const anchor = m.getObjectiveAnchor('a2_batalla') as { x: number; z: number };
-    for (const u of [...g.units.values()].filter((u: any) => u.owner === 0 && !u.dead && u.kind !== 'worker')) {
+    const anchor = m.getObjectiveAnchor('a5_muro') as { x: number; z: number };
+    for (const u of [...g.units.values()].filter((u: any) => u.owner === 0 && !u.dead && u.kind === 'worker')) {
       u.pos.set(anchor.x, g.terrain.getHeight(anchor.x, anchor.z), anchor.z);
     }
     for (let i = 0; i < Math.ceil(5 / dt) && !m.ended; i++) step();
     g.saveMatch();
     return {
       phase: g.sitePhase,
-      sangarara: m.getObjectiveState('a2_sangarara'),
-      batalla: m.getObjectiveState('a2_batalla'),
-      hold: m.getObjectiveProgress('a2_batalla'),
+      tupac: m.getObjectiveState('vida_tupac'),
+      muro: m.getObjectiveState('a5_muro'),
+      hold: m.getObjectiveProgress('a5_muro'),
       tutorialStep: g.tutorial?.toSave().stepId ?? null,
     };
   });
-  expect(before.phase, 'the loads made up at Tungasuca survive the save').toBe('acopio');
-  expect(before.sangarara).toBe('completed');
-  expect(before.batalla).toBe('activo');
+  expect(before.phase, 'the wall under way survives the save').toBe('muro_obras');
+  expect(before.tupac).toBe('activo');
+  expect(before.muro).toBe('activo');
   expect(before.hold?.current ?? 0).toBeGreaterThan(0);
 
   await page.goto('/?load=1');
@@ -606,9 +604,9 @@ test('saves and loads m7 during the Sangarará hold', async ({ page }) => {
     g.loop.stop();
     return {
       phase: g.sitePhase,
-      sangarara: g.mission.getObjectiveState('a2_sangarara'),
-      batalla: g.mission.getObjectiveState('a2_batalla'),
-      hold: g.mission.getObjectiveProgress('a2_batalla'),
+      tupac: g.mission.getObjectiveState('vida_tupac'),
+      muro: g.mission.getObjectiveState('a5_muro'),
+      hold: g.mission.getObjectiveProgress('a5_muro'),
       tutorialStep: g.tutorial?.toSave().stepId ?? null,
     };
   });

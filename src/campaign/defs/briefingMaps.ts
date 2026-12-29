@@ -142,8 +142,10 @@ export const BRIEFING_MAPS: Record<string, BriefingMap> = {
     ],
   },
   m7_tupac_amaru: {
-    site: { label: 'Tinta', lat: -14.14, lon: -71.41, side: 'player' },
+    site: { label: 'Tungasuca', lat: -14.17, lon: -71.48, side: 'player' },
     places: [
+      { label: 'Pilpinto', lat: -13.95, lon: -71.77, side: 'player' },
+      { label: 'Langui', lat: -14.43, lon: -71.27, side: 'neutral' },
       { label: 'Sangarará', lat: -13.95, lon: -71.6, side: 'player' },
       { label: 'Cusco', ...CUSCO, side: 'enemy' },
     ],
@@ -162,6 +164,15 @@ export const BRIEFING_MAPS: Record<string, BriefingMap> = {
           [-14.1, -71.45],
           [-13.85, -71.75],
           [-13.57, -71.95],
+        ],
+      },
+      // April 1781: Del Valle's army comes up the Vilcanota on Combapata.
+      {
+        side: 'enemy',
+        points: [
+          [-13.52, -71.95],
+          [-13.75, -71.6],
+          [-14.08, -71.44],
         ],
       },
     ],

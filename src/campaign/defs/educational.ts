@@ -389,13 +389,14 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
   m7_tupac_amaru: {
     briefing:
       'Sur andino, 1780. Túpac Amaru II se alza contra el reparto, la mita y los obrajes del Virreinato. ' +
-      'Micaela Bastidas sostiene el avituallamiento. La campaña se juega como la rebelión la vivió: Sangarará ' +
-      'se gana, pero el cerco del Cusco fracasa y hay que retirarse. El epílogo cuenta la captura y la ejecución.',
+      'Micaela Bastidas gobierna desde Tungasuca los víveres, los correos y las guardias. La misión se juega como ' +
+      'la rebelión la vivió: Sangarará se gana, el Cusco no cae y el muro de Combapata cede. Lo que está en tu mano ' +
+      'es que la rebelión no termine allí. El epílogo cuenta la captura y la ejecución.',
     context:
       'Entre 1780 y 1781, José Gabriel Condorcanqui, Túpac Amaru II, curaca de Tungasuca, se alzó contra el ' +
       'reparto de mercancías, la mita minera y los obrajes, agravados por las reformas borbónicas (alcabala más ' +
       'alta, aduanas). Al principio decía actuar en nombre del rey contra los malos corregidores. Capturó al corregidor ' +
-      'Arriaga y lo hizo ejecutar en Tungasuca (10 de noviembre de 1780), ofreció la libertad a los esclavos ' +
+      'Arriaga y lo hizo ejecutar en Tungasuca (10 de noviembre de 1780; otras fuentes dicen el 9), ofreció la libertad a los esclavos ' +
       'que se unieran a la rebelión (16 de noviembre) y destruyó en Sangarará la expedición de milicias salida del Cusco (18 de noviembre). ' +
       'Luego marchó al Collao y no acampó sobre el Cusco hasta comienzos de enero: el socorro de Lima de Gabriel ' +
       'de Avilés había entrado en la ciudad el 1 de enero. El cerco (2–10 de enero de 1781) se deshizo por ' +

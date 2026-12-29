@@ -17,16 +17,12 @@ export const CITY_SKIRTS = {
   colonial_site: {
     kit: 'colonial',
     placements: [
-      { asset: 'casona_row', x: 76.27, z: 127.53, rotY: 0, scale: ONE },
-      { asset: 'casona_row', x: 76.27, z: 141.73, rotY: Math.PI, scale: ONE },
-      { asset: 'casona_row', x: 76.27, z: 47.28, rotY: 0, scale: ONE },
-      { asset: 'casona_row', x: 76.27, z: 61.48, rotY: Math.PI, scale: ONE },
-      { asset: 'casona_row', x: 111.67, z: 47.28, rotY: 0, scale: ONE },
-      { asset: 'casona_row', x: 111.67, z: 61.48, rotY: Math.PI, scale: ONE },
-      { asset: 'casona_row', x: 76.27, z: 155.93, rotY: 0, scale: ONE },
-      { asset: 'casona_row', x: 76.27, z: 170.13, rotY: Math.PI, scale: ONE },
-      { asset: 'casona_row', x: 76.27, z: 18.88, rotY: 0, scale: ONE },
-      { asset: 'casona_row', x: 76.27, z: 33.08, rotY: Math.PI, scale: ONE },
+      { asset: 'casona_row', x: 84, z: 134.2, rotY: 0, scale: ONE },
+      { asset: 'casona_row', x: 84, z: 148.4, rotY: Math.PI, scale: ONE },
+      { asset: 'casona_row', x: 48.6, z: 134.2, rotY: 0, scale: ONE },
+      { asset: 'casona_row', x: 48.6, z: 148.4, rotY: Math.PI, scale: ONE },
+      { asset: 'casona_row', x: 119.4, z: 134.2, rotY: 0, scale: ONE },
+      { asset: 'casona_row', x: 119.4, z: 148.4, rotY: Math.PI, scale: ONE },
     ],
   },
   cusco_junta_site: {

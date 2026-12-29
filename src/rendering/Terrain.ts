@@ -559,6 +559,7 @@ export class Terrain {
       groundTint: { value: paletteColor(this.profile.groundTint ?? '#ffffff') },
       fogCapBoost: { value: this.palette.fogCapBoost ?? 0 },
       suppressSnow: { value: this.suppressSnow ? 1 : 0 },
+      snowCover: { value: 0 },
       valleyHaze: { value: this.valleyHaze ? 1 : 0 },
       seasonDry: { value: 0 },
       seasonWet: { value: 0 },
@@ -641,6 +642,7 @@ export class Terrain {
         uniform vec3 groundTint;
         uniform float fogCapBoost;
         uniform float suppressSnow;
+        uniform float snowCover;
         uniform float valleyHaze;
         uniform float seasonDry;
         uniform float seasonWet;
@@ -721,6 +723,9 @@ ${FOW_DIM_GLSL}
           vec4 splat = texture2D(splatMap, splatUv);
           vec4 variant = texture2D(variantMap, splatUv);
           float snowAmt = (1.0 - suppressSnow) * smoothstep(snowLine - 4.0, snowLine + 0.5, vHeight);
+          // Fresh snow lies thin on the flats and leaves bare earth between, steep ground and water apart.
+          float drift = smoothstep(0.2, 0.75, detail * 0.6 + detail2 * 0.55 + snowCover * 0.35);
+          snowAmt = max(snowAmt, snowCover * drift * (1.0 - smoothstep(0.12, 0.4, slope)) * step(waterLevel + 0.2, vHeight));
           float shore = (1.0 - smoothstep(0.0, shoreHeight, abs(vHeight - waterLevel))) * (1.0 - smoothstep(0.35, 0.7, slope));
           float w[9];
           w[0] = splat.r * (1.0 - variant.r);
@@ -1220,6 +1225,11 @@ ${FOW_DIM_GLSL}
       }
     }
     this.splatTexture.needsUpdate = true;
+  }
+
+  /** How much of the ground a snowfall covers now (0..1). Purely visual. */
+  setSnowCover(level: number): void {
+    (this.mesh.material as THREE.ShaderMaterial).uniforms.snowCover.value = Math.max(0, Math.min(1, level));
   }
 
   /**

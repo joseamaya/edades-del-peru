@@ -398,6 +398,12 @@ const STEPS: Record<number, Step> = {
     if (settings?.missionId === 'm_real_felipe') return null;
     return { ...save, version: 59 };
   },
+  // v59 → v60 rewrites La Gran Rebelión in five acts on its own 320 m valley: an old save's goals no longer exist.
+  59: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm7_tupac_amaru') return null;
+    return { ...save, version: 60 };
+  },
 };
 
 export type MigrationResult =

@@ -183,10 +183,8 @@ const POST_COLONIAL_VARIANT_CLIPS = {
   ),
 } as Partial<Record<PostColonialRigVariant, Partial<Record<RigClipState, string | null>>>>;
 
-const REBELDE_VARIANT_CLIPS = variantClips(
-  ['rebelde'],
-  POST_COLONIAL_ROLES,
-  (role) => FIELD_ROLE_CLIPS[role],
+const REBELDE_VARIANT_CLIPS = variantClips(['rebelde'], [...POST_COLONIAL_ROLES, 'slinger'] as const, (role) =>
+  role === 'slinger' ? { ...FIELD_ROLE_CLIPS.scout, attack: 'OverhandThrow' } : FIELD_ROLE_CLIPS[role],
 ) as Partial<Record<RebeldeRigVariant, Partial<Record<RigClipState, string | null>>>>;
 
 const MODERN_ROLE_CLIPS: Record<ModernRole, Partial<Record<RigClipState, string | null>>> = {
@@ -437,7 +435,14 @@ export function unitModelAsset(
     const role = kind === UnitKind.INCA_WARRIOR ? UnitKind.SOLDIER : UnitKind.MUSKETEER;
     return andeanRigChoice('inca_cusco', role, unitGender);
   }
-  // The Inca slinger is always an Andean thrower, never a post-1532 firearm role (m7 rebels included).
+  if (missionId === REBELDE_MISSION_ID) {
+    const suffix = unitGender === 'female' ? 'f' : 'm';
+    // In 1780 nobody dresses as the Inca's army: the slinger is a comunero in a poncho, and the Indians whom the
+    // curacas loyal to the king put in front wear what the rebels wear.
+    if (kind === UnitKind.INCA_SLINGER) return { asset: HUMAN_BASE_ASSET_ID, variant: `rebelde_slinger_${suffix}` };
+    if (kind === UnitKind.INCA_WARRIOR) return { asset: HUMAN_BASE_ASSET_ID, variant: `rebelde_soldier_${suffix}` };
+  }
+  // The Inca slinger is always an Andean thrower, never a post-1532 firearm role.
   if (kind === UnitKind.INCA_SLINGER) {
     return unitModelAsset(UnitKind.MUSKETEER, Era.TAHUANTINSUYO, CivId.INCA, id, gender, tag, missionId, rival);
   }

@@ -288,7 +288,8 @@ const BUDGETS = {
   // stays under §7's 600k target; the call count is over §7's 200 target.
   // 2026-12-07 (`--gpu`, period battles rollout): the doubled garrison stands in this view; measured 595,397 / 461.
   // ~5 draws per added rig (no instancing); re-recorded ~7 % over.
-  m7_tupac_amaru: { sceneTriangles: 635_000, sceneDrawCalls: 710, kitTriangles: 30_000, kitDrawCalls: 20 },
+  // The 320 m valley (2026-12-28): 472,541 / 369 with 38,374 / 16 kit, its willows by the rivers.
+  m7_tupac_amaru: { sceneTriangles: 505_000, sceneDrawCalls: 395, kitTriangles: 42_000, kitDrawCalls: 18 },
   // The huacas plaza under Recuay pressure: measured ~721k / 568; still over art-direction §7's 600k target.
   // Kit 4,172 / 6 with the Moche household dressing (#679); since the regional ground and trees (#759) the late
   // view holds the coastal grove: 68,072 / 10 on 2026-12-08, capped ~7 % over like the opening.
@@ -338,8 +339,8 @@ const BUDGETS = {
   // (column and Cañari auxiliaries) and the procedural vegetation varies by ~10 calls between runs,
   // so the old cap had no headroom.
   m_vilcabamba_battle: { sceneTriangles: 520_000, sceneDrawCalls: 310, kitTriangles: 2_500, kitDrawCalls: 6 },
-  // m7_tupac_amaru: 558,831 / 427, 57 rigs.
-  m7_tupac_amaru_battle: { sceneTriangles: 600_000, sceneDrawCalls: 465, kitTriangles: 17_000, kitDrawCalls: 10 },
+  // m7_tupac_amaru, Del Valle before the wall (2026-12-28): 484,977 / 296 with 40,764 / 9 kit.
+  m7_tupac_amaru_battle: { sceneTriangles: 520_000, sceneDrawCalls: 320, kitTriangles: 44_000, kitDrawCalls: 11 },
   // 2026-12-07: Umachiri is now fought behind the battery on the Llalli's west bank (t_acto4): 598,428 / 486,
   // kit 16,146 / 10.
   m_junta_cusco_battle: { sceneTriangles: 620_000, sceneDrawCalls: 570, kitTriangles: 16_500, kitDrawCalls: 11 },
@@ -384,10 +385,8 @@ const BUDGETS = {
   // Ayacucho: measured ~867k / 1246; over the 600k/200 targets. The camps draw 1,816 / 4 late; the 8-call cap
   // matches the opening and covers the royalist seat too.
   m8_independencia_late: { sceneTriangles: 920_000, sceneDrawCalls: 1_325, kitTriangles: 3_000, kitDrawCalls: 8 },
-  // The siege/retreat crowd at Cusco: measured 838,094 / 746 with 24,050 / 12 kit; over §7's 600k target.
-  // Four acts (2026-12-06, `--gpu`), the `cerco` phase with the provisions and the siege line standing:
-  // 503,462 / 401 (opening 531,084 / 363).
-  m7_tupac_amaru_late: { sceneTriangles: 860_000, sceneDrawCalls: 1_140, kitTriangles: 30_000, kitDrawCalls: 16 },
+  // Act V with the wall of Combapata standing (2026-12-28): 422,116 / 240 with 46,776 / 6 kit.
+  m7_tupac_amaru_late: { sceneTriangles: 450_000, sceneDrawCalls: 260, kitTriangles: 50_000, kitDrawCalls: 8 },
   // Arica opening on the 256 m terrace: the fort, the cuartel and the garrison. Measured ~535k / 600;
   // first-pass cap with ~6 % headroom (the call count is over art-direction §7's 200 target, as Lima and the
   // Junta). Only the republican seat has a base here (the Chilean side is a scripted force), so the camp adds
@@ -429,7 +428,7 @@ const BATTLE_STAGES = {
   m_lima: { triggers: ['t_obra'], seconds: 20 },
   m_cusco_1536: { triggers: ['t_sacsay', 't_jinetes'], seconds: 15 },
   m_vilcabamba: { triggers: ['t_columna'], seconds: 15 },
-  m7_tupac_amaru: { triggers: ['t_cerco'], seconds: 15 },
+  m7_tupac_amaru: { triggers: ['t_acto5', 't_del_valle'], seconds: 15 },
   m_junta_cusco: { triggers: ['t_acto4'], seconds: 15 },
   m_lima_1821: { triggers: ['t_acto4'], seconds: 15 },
   m8_independencia: { triggers: ['t_wave_1'], seconds: 15 },
@@ -622,8 +621,8 @@ try {
                           ? // Act III–IV: the galgas stand and the court's loads are ready by the south gate.
                             'fardos'
                           : mission === 'm7_tupac_amaru'
-                            ? // Act III–IV: the provisions made up at Tungasuca and the siege line standing.
-                              'cerco'
+                            ? // Act V: the church in ruins and the wall of Combapata standing.
+                              'muro'
                             : mission === 'm5_yahuar_pampa'
                               ? // Act IV: the House of the Sun finished on the Inticancha's ground.
                                 'coricancha'
@@ -714,7 +713,7 @@ try {
             g.spawnScriptedUnit(kind, 1, site.x + 9 + (i % 4) * 5, site.z - 10 + Math.floor(i / 4) * 4);
           }
         } else if (mission === 'm7_tupac_amaru') {
-          // The Act III siege/retreat: rebels on the slopes and the royalists at Cusco.
+          // The siege of Act IV: rebels on the slopes and the royalists at the Cusco.
           for (let i = 0; i < 14; i++) {
             const kind = i % 4 === 0 ? 'rifleman' : 'soldier';
             g.spawnScriptedUnit(kind, 0, site.x - 16 + (i % 5) * 5, site.z + 10 + Math.floor(i / 5) * 4);

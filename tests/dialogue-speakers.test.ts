@@ -62,6 +62,13 @@ describe('dialogue speakers', () => {
       'Puller',
       'Riera',
       'Illingworth',
+      // La Gran Rebelión: its narrator, and people who speak as a group; the sources name none of them.
+      'La Gran Rebelión',
+      'Arrieros',
+      'Comuneros',
+      'Comuneros de Pomacanchi',
+      'Comuneros de Acomayo',
+      'Milicianos de Landa',
       'Memoria de los Ayar',
       'Repartidor del agua',
       'Maestra de los adobes',

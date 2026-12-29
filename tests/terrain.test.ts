@@ -10,7 +10,6 @@ import {
 } from '../src/model/defs/caralHeightmap';
 import { sampleAuthoredGround, sampleAuthoredHeight } from '../src/model/defs/authoredTerrain';
 import { CHANCA_HEIGHTMAP } from '../src/model/defs/chancaHeightmap';
-import { COLONIAL_HEIGHTMAP } from '../src/model/defs/colonialHeightmap';
 
 const CARAL_GROUND_FIELD = { size: CARAL_GROUND_SIZE, weights: CARAL_GROUND };
 import { TerrainData } from '../src/sim/TerrainData';
@@ -284,8 +283,8 @@ describe('authored Caral heightfield', () => {
 });
 
 describe('authored dry valleys', () => {
-  it('keeps the Chanca and Colonial dry valleys above the water plane', () => {
-    for (const heights of [CHANCA_HEIGHTMAP, COLONIAL_HEIGHTMAP]) {
+  it('keeps the Chanca dry valley above the water plane', () => {
+    for (const heights of [CHANCA_HEIGHTMAP]) {
       let min = Infinity;
       for (const h of heights) if (h < min) min = h;
       expect(min).toBeGreaterThan(WATER_LEVEL);

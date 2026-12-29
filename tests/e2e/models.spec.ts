@@ -87,6 +87,13 @@ test('m7 cavalry, rebel infantry and riflemen load their rigs instead of procedu
     timeout: 30_000,
   });
   await page.getByRole('button', { name: /Comenzar misión/i }).click();
+  // The riders and the fusileros join with the pack trains; here they are called at once.
+  await page.evaluate(() => {
+    const g = (window as unknown as { game: any }).game;
+    const c = g.playerCenter(0);
+    for (const [i, kind] of ['cavalry', 'cavalry', 'rifleman'].entries())
+      g.spawnScriptedUnit(kind, 0, c.x - 12 + i * 3, c.z - 16);
+  });
   await page.waitForFunction(
     () => {
       const g = (window as unknown as { game: { units: Map<string, { kind: string; rig: unknown }> } }).game;
@@ -135,6 +142,13 @@ test('cavalry seats the shared infantry body astride the mount', async ({ page }
     timeout: 30_000,
   });
   await page.getByRole('button', { name: /Comenzar misión/i }).click();
+  // The riders and the fusileros join with the pack trains; here they are called at once.
+  await page.evaluate(() => {
+    const g = (window as unknown as { game: any }).game;
+    const c = g.playerCenter(0);
+    for (const [i, kind] of ['cavalry', 'cavalry', 'rifleman'].entries())
+      g.spawnScriptedUnit(kind, 0, c.x - 12 + i * 3, c.z - 16);
+  });
   await page.waitForFunction(
     () => {
       const g = (window as unknown as { game: { units: Map<string, { kind: string; rig: unknown }> } }).game;

@@ -120,7 +120,8 @@ describe('ranged unit identity', () => {
   it('m7 excludes the arquebusier and m9 never shows a Hondero', () => {
     const m7 = MISSIONS.find((m) => m.id === 'm7_tupac_amaru')!;
     expect(m7.allowedUnits).not.toContain(UnitKind.MUSKETEER);
-    for (const kind of missionUnits(m7)) {
+    // The comuneros' slings of 1780 are documented; what this guards against is the arquebus.
+    for (const kind of missionUnits(m7).filter((kind) => kind !== UnitKind.INCA_SLINGER)) {
       expect(['arquebusier', 'musketeer'], `m7 renders ${kind} with an early-colonial model`).not.toContain(
         getUnitModel(kind, getPeriod(m7.period).level).type,
       );

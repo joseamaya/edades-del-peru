@@ -280,6 +280,83 @@ def lima1821(x: float, z: float) -> float:
     return site_pad(max(0.3, h), x, z, LIMA_1821_SITE, LIMA_Y)
 
 
+# La Gran Rebelion on its own 320 m map (src/model/defs/tupacValley.ts holds the same places).
+TUPAC_CUSCO = (84.0, 104.0)
+TUPAC_CUSCO_Y = 6.0
+TUPAC_BRIDGE = (88.0, 258.0)
+# Where the Vilcanota can be waded, by z.
+TUPAC_FORDS = ((156.0, 12.0),)
+VILCANOTA = (
+    (320.0, 262.0), (300.0, 246.0), (285.0, 228.0), (274.0, 208.0), (267.0, 180.0),
+    (263.0, 150.0), (262.0, 110.0), (257.0, 70.0), (251.0, 30.0), (247.0, 0.0),
+)  # fmt: skip
+APURIMAC = (
+    (184.0, 320.0), (154.0, 298.0), (126.0, 276.0), (106.0, 262.0), (88.0, 258.0),
+    (70.0, 258.0), (40.0, 246.0), (0.0, 214.0),
+)  # fmt: skip
+# Flattened grounds: (x, z, full radius, outer radius, height). Picchu, Sangarara, Pomacanchi, the obraje, Acomayo,
+# Acos, Tungasuca and the wall of Combapata.
+TUPAC_FLATS = (
+    (96.0, 40.0, 17.0, 34.0, 11.0),
+    (196.0, 130.0, 24.0, 38.0, 6.4),
+    (186.0, 182.0, 11.0, 20.0, 6.0),
+    (154.0, 208.0, 15.0, 24.0, 5.8),
+    (122.0, 172.0, 10.0, 18.0, 6.0),
+    (106.0, 222.0, 10.0, 18.0, 5.6),
+    (246.0, 264.0, 22.0, 34.0, 5.4),
+    (238.0, 208.0, 18.0, 26.0, 5.2),
+)
+
+
+def path_distance(x: float, z: float, path: tuple[tuple[float, float], ...]) -> float:
+    return min(segment_distance(x, z, a, b) for a, b in zip(path, path[1:]))
+
+
+def tupac(x: float, z: float) -> float:
+    h = 5.4 + 0.7 * noise(x * 0.8, z * 0.8, 1.9)
+    # The hills over the Cusco (Picchu, Sacsayhuaman) rise north of the city; the climb is on their eastern side.
+    ridge = (1.0 - smooth(46.0, 82.0, z)) * smooth(14.0, 44.0, x) * (1.0 - smooth(112.0, 178.0, x))
+    h += 5.2 * ridge
+    # The spur between Pomacanchi and the Vilcanota that narrows the valley at Combapata.
+    h += 9.0 * (1.0 - smooth(0.0, 1.0, math.hypot((x - 200.0) / 17.0, (z - 214.0) / 22.0)))
+    # The puna between the Cusco and Acomayo, and the heights over Pilpinto.
+    h += 4.0 * (1.0 - smooth(0.0, 1.0, math.hypot((x - 34.0) / 40.0, (z - 176.0) / 34.0)))
+    h += 3.4 * (1.0 - smooth(0.0, 1.0, math.hypot((x - 150.0) / 26.0, (z - 128.0) / 18.0)))
+    for fx, fz, inner, outer, level in TUPAC_FLATS:
+        m = 1.0 - smooth(inner, outer, math.hypot(x - fx, z - fz))
+        h = h * (1.0 - m) + level * m
+    # Cordilleras close the map: Ausangate's side to the east, the far bank of the Apurimac to the south-west.
+    h += smooth(284.0, 316.0, x) * (1.0 - smooth(196.0, 236.0, z)) * (12.0 + 2.6 * math.sin(z * 0.09))
+    h += smooth(16.0, 0.0, z) * (5.0 + 1.6 * math.sin(x * 0.08)) * (1.0 - smooth(214.0, 236.0, x))
+    h += smooth(30.0, 4.0, x) * (5.0 + 1.4 * math.sin(z * 0.07)) * (1.0 - smooth(180.0, 206.0, z))
+    m = 1.0 - smooth(34.0, 58.0, math.hypot(max(0.0, abs(x - TUPAC_CUSCO[0]) - 30.0), z - TUPAC_CUSCO[1]))
+    h = h * (1.0 - m) + TUPAC_CUSCO_Y * m
+    # The Vilcanota, with a gravel bar where the road crosses; the Apurimac in its gorge, crossed by one bridge.
+    bar = max(1.0 - smooth(half - 3.0, half + 4.0, abs(z - fz)) for fz, half in TUPAC_FORDS)
+    mask = 1.0 - smooth(3.0, 8.0 + 6.0 * bar, path_distance(x, z, VILCANOTA))
+    h = h * (1.0 - mask) + min(h, 1.0 + 2.0 * bar) * mask
+    deck = 1.0 - smooth(2.6, 4.2, abs(x - TUPAC_BRIDGE[0]))
+    mask = 1.0 - smooth(4.0, 11.0, path_distance(x, z, APURIMAC))
+    h = h * (1.0 - mask) + min(h, 0.8 + 2.4 * deck) * mask
+    return max(0.3, h)
+
+
+def paint_puna(h: Height, x: float, z: float) -> tuple[float, float, float, float]:
+    """High grassland between two rivers: ichu on the flats, rock on the slopes, trodden earth in the towns."""
+    elevation = h(x, z)
+    slope = slope_at(h, x, z)
+    rock = max(smooth(0.26, 0.5, slope), 0.55 * smooth(9.4, 12.0, elevation))
+    bank = 1.0 - smooth(WATER + 0.3, WATER + 1.9, elevation)
+    trodden = max(1.0 - smooth(0.35 * outer, outer, math.hypot(x - fx, z - fz)) for fx, fz, _, outer, _ in TUPAC_FLATS)
+    city = 1.0 - smooth(20.0, 44.0, math.hypot(max(0.0, abs(x - TUPAC_CUSCO[0]) - 30.0), z - TUPAC_CUSCO[1]))
+    earth = max(0.75 * trodden, 0.9 * city)
+    free = 1.0 - rock
+    sand = free * 0.8 * bank
+    grass = free * (1.0 - bank) * (1.0 - earth) * 0.95 * mottle(x, z)
+    dirt = max(0.0, 1.0 - rock - sand - grass)
+    return normalize((grass, dirt, sand, rock))
+
+
 def miraflores(x: float, z: float) -> float:
     h = 4.4 + 0.26 * noise(x, z, 3.4)
     coast = smooth(24.0, 44.0, x)
@@ -450,6 +527,18 @@ FIELDS = (
         world=320.0,
         inline_river=tuple((float(x), round(rimac_z(x), 1)) for x in range(28, 321, 4)),
         inline_half_width=4.5,
+    ),
+    Field(
+        'tupac',
+        161,
+        tupac,
+        paint_puna,
+        'heightmapCodec',
+        (),
+        world=320.0,
+        inline_river=tuple(reversed(VILCANOTA)),
+        inline_half_width=5.0,
+        fords=TUPAC_FORDS,
     ),
     Field(
         'miraflores',

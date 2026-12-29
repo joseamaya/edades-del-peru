@@ -24,6 +24,9 @@ export const ENVIRONMENT_EVENTS = {
   daylight: { labelKey: 'hud.environment.daylight', duration: 120, quiet: true },
   /** Torrential rain on the desert coast (an El Niño-type episode; Huacas de Moche, c. AD 600). */
   el_nino: { labelKey: 'hud.environment.elNino', duration: 12 },
+  /** A night snowfall of the puna: flakes over the field and a white ground, until `snow_ends` melts it. */
+  snowfall: { labelKey: 'hud.environment.snowfall', duration: 18 },
+  snow_ends: { labelKey: 'hud.environment.snowEnds', duration: 40, quiet: true },
   /** The end of an `el_nino`: the rain thins out and the river falls back to its bed. */
   clearing: { labelKey: 'hud.environment.clearing', duration: 15 },
   /** The mud the flood leaves on the low ground (`model/defs/hazards.ts`), and how it dries and cracks. */
@@ -91,6 +94,12 @@ export function rainLevel(environment: Record<string, number>): number {
   const storm = Math.max(0, Math.min(1, environment.el_nino ?? 0));
   const clear = Math.max(0, Math.min(1, environment.clearing ?? 0));
   return storm * (1 - clear);
+}
+
+/** How hard it snows now (0..1), and so how white the ground is: a `snowfall` as far as `snow_ends` has not ended it. */
+export function snowLevel(environment: Record<string, number>): number {
+  const fall = Math.max(0, Math.min(1, environment.snowfall ?? 0));
+  return fall * (1 - Math.max(0, Math.min(1, environment.snow_ends ?? 0)));
 }
 
 /** Water-plane offset for the current environment; a full drought wins over any flood still on. */

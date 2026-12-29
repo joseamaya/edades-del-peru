@@ -298,6 +298,9 @@ intro/epilogue and bench scenes); its art was approved on 2026-11-23. The HUD la
 
 ## La Gran Rebelión playable status (m7_tupac_amaru)
 
+Rebuilt in five acts on its own 320 m valley on 2026-12-28 ([`colonial-model-mission.md`](./colonial-model-mission.md));
+the table below records the four-act version it replaced.
+
 Raised to Caral quality on 2026-12-06: four acts, with the provisions at Tungasuca and the siege line before Cusco
 raised by deliveries and work turns on the site's own phases (`alzamiento` → `acopio` → `cerco_obras` → `cerco`).
 

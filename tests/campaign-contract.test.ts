@@ -359,12 +359,12 @@ describe('campaign mission contract', () => {
   });
 
   it('does not hand La Gran Rebelión its provisions while the player does nothing', () => {
-    // The provisions are delivered after the cuartel stands: an idle camp neither builds nor delivers.
+    // The pack trains wait on the road: an idle camp neither meets them nor eats the march's provisions.
     const game = headlessMission('m7_tupac_amaru');
     try {
       for (let i = 0; i < 25 * 60; i++) game.update(1 / 60, i / 60);
-      expect(game.mission!.getObjectiveState('a1_cuartel')).toBe('activo');
-      expect(game.mission!.getObjectiveState('a1_viveres')).toBe('pendiente');
+      expect(game.mission!.getObjectiveState('a1_fusiles')).toBe('activo');
+      expect(game.mission!.getObjectiveState('a3_viveres')).toBe('pendiente');
       expect(game.sitePhase).toBe('alzamiento');
     } finally {
       game.destroy();
