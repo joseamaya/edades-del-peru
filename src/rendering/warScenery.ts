@@ -294,3 +294,30 @@ export function sownGeometry(
   });
   return m.finish();
 }
+
+/** A trickle that wanders a little about its path, wider here and thinner there. */
+export function brookGeometry(path: readonly Point[], width: number, ground: Ground): THREE.BufferGeometry {
+  const track = walk(path, 2);
+  const at: number[] = [];
+  const faces: number[] = [];
+  track.forEach((p, i) => {
+    const [ox, oz] = [Math.cos(p.yaw), -Math.sin(p.yaw)];
+    const wander = Math.sin(i * 0.31) * 0.7 + Math.sin(i * 0.13 + 1) * 0.8;
+    const half = (width / 2) * (0.8 + 0.3 * Math.sin(i * 0.47));
+    for (const side of [-1, 1]) {
+      const [x, z] = [p.x + ox * (wander + side * half), p.z + oz * (wander + side * half)];
+      at.push(x, ground(p.x + ox * wander, p.z + oz * wander) + 0.1, z);
+    }
+    if (i) faces.push(2 * i - 2, 2 * i, 2 * i - 1, 2 * i - 1, 2 * i, 2 * i + 1);
+  });
+  const brook = new THREE.BufferGeometry();
+  brook.setAttribute('position', new THREE.Float32BufferAttribute(at, 3));
+  brook.setIndex(faces);
+  brook.computeVertexNormals();
+  // Whichever way the path runs, the water looks up.
+  if (brook.getAttribute('normal').getY(0) < 0) {
+    brook.setIndex(faces.map((_, k) => faces[k - (k % 3) + (2 - (k % 3))]!));
+    brook.computeVertexNormals();
+  }
+  return brook;
+}

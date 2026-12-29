@@ -78,6 +78,15 @@ describe('dialogue speakers', () => {
       'Ramón Ribeyro',
       'Juan Fanning',
       'Ambrosio del Valle',
+      // La quebrada: its narrator, groups with no names, and officers the sources name who have no portrait.
+      'Ejército del Sur',
+      'Heridos',
+      'Prisioneros',
+      'Belisario Suárez',
+      'Alfonso Ugarte',
+      'Mariano Santos',
+      'Justo Pastor Dávila',
+      'Alejandro Herrera',
       'Narciso de la Colina',
       // La Junta del Cusco: its narrator, groups with no names, and people the sources name who have no portrait.
       'Junta del Cusco',

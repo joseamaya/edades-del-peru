@@ -739,7 +739,7 @@ for (const [width, height] of [
       g.loop.stop();
       // The longest text any act without a pause tells.
       const act = g.mission.def.triggers
-        .find((tr: { id: string }) => tr.id === 't_resistir')
+        .find((tr: { id: string }) => tr.id === 't_acto4')
         .effects.find((fx: { type: string }) => fx.type === 'act');
       const box = (id: string) => document.getElementById(id)!.getBoundingClientRect();
       const army = [...g.units.values()].filter((u: any) => u.owner === 0 && !u.dead).map((u: any) => u.id);
@@ -750,7 +750,7 @@ for (const [width, height] of [
         // With the goals a crowded act opens at once.
         for (let i = 1; i <= 5; i++) g.hud.announceObjective('new', `Acto III · Funda dos centros provinciales, ${i}`);
         g.hud.dialogue.lines = [];
-        g.hud.showDialogue('Defensores de Tarapacá', act.text, 5);
+        g.hud.showDialogue('Ejército del Sur', act.text, 5);
         await new Promise<void>((resolve) => setTimeout(resolve, 600));
         return box('ed-dialogue').top - box('ed-obj-banner').bottom;
       };

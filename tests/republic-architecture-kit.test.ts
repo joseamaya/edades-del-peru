@@ -1,7 +1,6 @@
 import { mirafloresWorksBlockers } from '../src/model/defs/mirafloresWorks';
 import { describe, it, expect } from 'vitest';
 import { realFelipeWorksBlockers } from '../src/model/defs/realFelipeWorks';
-import { tarapacaWorksBlockers } from '../src/model/defs/tarapacaWorks';
 import { aricaWorksBlockers } from '../src/model/defs/aricaWorks';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -197,12 +196,11 @@ describe('republican layouts', () => {
 
   it('draws every Tarapacá cluster and blocks the houses, not the plaza', () => {
     const blockers = tarapacaCityBlockers();
-    expect(blockersCover(blockers, 96, 168), 'village plaza').toBe(false);
-    expect(blockersCover(blockers, 106, 168), 'east street').toBe(false);
-    expect(blockersCover(blockers, 98, 155), 'village house').toBe(true);
-    expect(blockersCover(blockers, 160, 123), 'crest parapet').toBe(true);
-    expect(blockersCover(blockers, 198, 158), 'Pachica corral').toBe(true);
-    expect(TARAPACA_CITY_LAYOUT.filter((p) => p.asset === 'adobe_house')).toHaveLength(6);
+    expect(blockersCover(blockers, 178, 128), 'village plaza').toBe(false);
+    expect(blockersCover(blockers, 190, 128), 'east street').toBe(false);
+    expect(blockersCover(blockers, 180, 115), 'village house').toBe(true);
+    expect(blockersCover(blockers, 127, 243), 'San Lorenzo chapel').toBe(true);
+    expect(TARAPACA_CITY_LAYOUT.filter((p) => p.asset === 'adobe_house')).toHaveLength(8);
     expect(TARAPACA_CITY_LAYOUT.filter((p) => p.asset === 'adobe_row')).toHaveLength(2);
     // The houses and the chapel keep ≥2 m passages between them (AABBs, so the rotated houses are
     // measured conservatively); no house overlaps another.
@@ -231,11 +229,7 @@ describe('republican layouts', () => {
       ...realFelipeCityBlockers(),
       ...realFelipeWorksBlockers(),
     ]);
-    expect(AUTHORED_SITES.tarapaca_site.blockers).toEqual([
-      ...tarapacaCityBlockers(),
-      ...citySkirtBlockers('tarapaca_site'),
-      ...tarapacaWorksBlockers(),
-    ]);
+    expect(AUTHORED_SITES.tarapaca_site.blockers).toEqual(tarapacaCityBlockers());
     expect(AUTHORED_SITES.miraflores_site.blockers).toEqual([
       ...mirafloresCityBlockers(),
       ...citySkirtBlockers('miraflores_site'),

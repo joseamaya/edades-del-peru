@@ -1,168 +1,257 @@
-import { Era, CivId, HistoricalPeriod, UnitKind, BuildingKind } from '../../../core/types';
+import { BuildingKind, Era, CivId, HistoricalPeriod, UnitKind } from '../../../core/types';
 import { TARAPACA_HEIGHTFIELD } from '../../../model/defs/tarapacaHeightmap';
 import {
-  TARAPACA_CITY_ANCHOR,
-  TARAPACA_HEIGHTS_ANCHOR,
-  TARAPACA_PACHICA_ANCHOR,
-} from '../../../model/defs/republicCity';
-import { TARAPACA_CONVOY_FRONT, TARAPACA_RANCHO_FRONT } from '../../../model/defs/tarapacaWorks';
-import type { MissionDef } from '../../types';
+  TARAPACA_GUNS,
+  TARAPACA_PLACES,
+  TARAPACA_PLOTS,
+  TARAPACA_SIZE,
+  TARAPACA_STREAM,
+  TARAPACA_VILLAGE,
+} from '../../../model/defs/tarapacaValley';
+import type { MissionDef, MissionPoint, ObjectiveDef, TriggerDef, TriggerEffect } from '../../types';
 
-// Tarapacá: the village in the quebrada, the heights held by the Chilean columns and the Pachica road.
-const TARAPACA_VILLAGE = TARAPACA_CITY_ANCHOR;
-// The hold anchor is the village centre; the column marches to a walkable point inside the plaza so its
-// path (and the melee around it) is not pinned to the decorative house geometry.
-const TARAPACA_VILLAGE_EDGE = { x: TARAPACA_VILLAGE.x + 10, z: TARAPACA_VILLAGE.z } as const;
-const TARAPACA_HEIGHTS = TARAPACA_HEIGHTS_ANCHOR;
-const TARAPACA_PACHICA = TARAPACA_PACHICA_ANCHOR;
-const TARAPACA_ARICA = { x: 150, z: 36 } as const;
-const TARAPACA_ENEMY = { x: 210, z: 64 } as const;
-// The three Chilean columns enter from different edges; none starts on the objective.
-const TARAPACA_COLUMN_EAST = { x: 142, z: 168 } as const;
-const TARAPACA_COLUMN_NORTH = { x: 200, z: 54 } as const;
-const TARAPACA_COLUMN_SOUTH = { x: 214, z: 222 } as const;
-// Bends of the columns on the cinema map: the arrows follow the valley, and the film and the map agree.
-const TARAPACA_ROUTE_NORTH_BEND = { x: 186, z: 88 } as const;
-const TARAPACA_ROUTE_SOUTH_BEND = { x: 196, z: 176 } as const;
-const TARAPACA_ROUTE_REFUERZO_BEND = { x: 150, z: 186 } as const;
-/** The rancho and the convoy: the food is delivered here and the crew works. */
-const RANCHO = { dx: TARAPACA_RANCHO_FRONT.x, dz: TARAPACA_RANCHO_FRONT.z } as const;
-const CONVOY = { dx: TARAPACA_CONVOY_FRONT.x, dz: TARAPACA_CONVOY_FRONT.z } as const;
-/** A work turn: the crew eats while it works. */
-const WORK_TURN = { consume: { resource: 'food', perSecond: 1.5 } } as const;
+// La quebrada in five acts, in the order of the day. Documented: no guard posted, Cáceres up the wall against Santa
+// Cruz, the guns taken, Ramírez up the valley floor against Bolognesi, the shortage of cartridges, the charge of the
+// Granaderos, the Chileans asleep by the water, Dávila's and Herrera's divisions from Pachica, the wounded left with
+// the surgeons and the march to Arica. The game's own: every figure of the ammunition, the way round by the north,
+// choosing what the afternoon strikes first, the wounded found by night and the guns hidden before leaving
+// (docs/historia/campanas/tarapaca.md). The burnt houses of San Lorenzo are told, never shown nor ordered.
+type Place = { readonly x: number; readonly z: number };
+type Troops = { kind: UnitKind; count: number; tag?: string }[];
+const at = (p: Place, dx = 0, dz = 0): MissionPoint => ({ dx: p.x + dx, dz: p.z + dz });
+const norm = (p: Place) => ({ x: p.x / TARAPACA_SIZE, z: p.z / TARAPACA_SIZE });
+const P = TARAPACA_PLACES;
+const V = TARAPACA_VILLAGE;
+/** The ground Cáceres takes and holds: Santa Cruz's halt, a little nearer the wall. */
+const PAMPA = P.santaCruz;
+
+const CACERES = 'Andrés A. Cáceres';
+const SUAREZ = 'Belisario Suárez';
+const BOLOGNESI = 'Francisco Bolognesi';
+
+const { CHILE_INFANTE, ARTILLERY, CAVALRY, REPUBLICA_DEFENSOR, RIFLEMAN, WORKER } = UnitKind;
+
+const say = (speaker: string, text: string, duration = 7): TriggerEffect => ({
+  type: 'dialogue',
+  speaker,
+  text,
+  duration,
+});
+const open = (objectiveId: string): TriggerEffect => ({
+  type: 'objective',
+  objectiveId,
+  state: 'activate',
+  announce: true,
+});
+const close = (objectiveId: string, state: 'complete' | 'fail' = 'complete'): TriggerEffect => ({
+  type: 'objective',
+  objectiveId,
+  state,
+});
+const walk = (owner: 0 | 1, entityTag: string, pos: MissionPoint, rout = false): TriggerEffect => ({
+  type: 'withdraw',
+  owner,
+  entityTag,
+  pos,
+  ...(rout ? { rout } : {}),
+});
+const gone = (owner: 0 | 1, entityTag: string): TriggerEffect => ({
+  type: 'withdraw',
+  owner,
+  entityTag,
+  pos: at(P.pachica),
+  disband: true,
+});
+const done = (objectiveId: string): TriggerDef['condition'] => ({ type: 'objective', objectiveId, state: 'completed' });
+const opened = (objectiveId: string): TriggerDef['condition'] => ({
+  type: 'objective',
+  objectiveId,
+  state: 'activate',
+});
+const join = (place: MissionPoint, units: Troops, radius = 4): TriggerEffect => ({
+  type: 'wave',
+  owner: 0,
+  units,
+  pos: place,
+  radius,
+  quiet: true,
+});
+/** Chileans who stand at a place. */
+const post = (place: MissionPoint, units: Troops, radius = 4): TriggerEffect => ({
+  type: 'wave',
+  owner: 1,
+  units,
+  pos: place,
+  objective: 'position',
+  radius,
+  quiet: true,
+});
+/** Chileans who come and keep coming. */
+const column = (spawn: MissionPoint, target: MissionPoint, units: Troops): TriggerEffect => ({
+  type: 'wave',
+  owner: 1,
+  units,
+  pos: target,
+  spawn,
+  target,
+  formation: 'line',
+  press: true,
+});
+/** A shell that falls among the men. */
+const shell = (p: Place, dx: number, dz: number, damage = 10): TriggerEffect => ({
+  type: 'strike',
+  pos: at(p, dx, dz),
+  radius: 4,
+  damage,
+  owner: 0,
+});
+
+const stand = (id: string, pos: MissionPoint, radius: number, minUnits: number, time: number, title: string) =>
+  ({
+    id,
+    kind: 'hold',
+    pos,
+    radius,
+    time,
+    minUnits,
+    fighters: true,
+    keepsTime: true,
+    hidden: true,
+    title,
+  }) satisfies ObjectiveDef;
+
+/** The wounded who can still walk, and where each group is found by night. */
+const WOUNDED = [
+  { id: 'a5_pampa', tag: 'heridos_pampa', place: { x: 122, z: 122 }, count: 6, where: 'de la pampa' },
+  { id: 'a5_cuesta', tag: 'heridos_cuesta', place: { x: 140, z: 173 }, count: 5, where: 'de la cuesta de la Visagra' },
+  { id: 'a5_borde', tag: 'heridos_borde', place: { x: 98, z: 194 }, count: 5, where: 'del borde de San Lorenzo' },
+] as const;
+/** Chilean soldiers who gave themselves up by night, asking for water. */
+const THIRSTY = { x: 152, z: 206 } as const;
+const GUN_PARK = { x: 101, z: 113 } as const;
+const BROW_GUNS = [
+  { x: P.borde.x - 5, z: P.borde.z + 5 },
+  { x: P.borde.x + 5, z: P.borde.z - 5 },
+] as const;
+/** Where the scattered Chileans are found in the afternoon. */
+const BY_THE_WATER = { x: 172, z: 170 } as const;
+const AT_SAN_LORENZO = { x: 140, z: 222 } as const;
 
 export const mTarapaca: MissionDef = {
   id: 'm_tarapaca',
-  commanders: ['buendia', 'caceres'],
+  commanders: ['buendia', 'caceres', 'bolognesi'],
   title: 'La quebrada',
+  buildingNames: { [BuildingKind.FORTRESS]: 'Fortín' },
   subtitle: 'Tarapacá · 27 de noviembre de 1879',
   history:
-    'Tras perder el mar y ser derrotado en San Francisco (19 de noviembre), el ejército peruano se repliega por el desierto hasta el oasis de Tarapacá. El 27 de noviembre de 1879, tres columnas chilenas atacan las alturas y el pueblo de la quebrada.\n' +
-    'La resistencia peruana, sin caballería ni artillería, toma los cañones Krupp de la columna de las alturas y recibe refuerzos desde Pachica. La victoria táctica no cambia el curso de la guerra: la provincia se pierde y el ejército se retira por la sierra hasta Arica.',
+    'Tras la derrota de San Francisco (19 de noviembre), el ejército peruano llega al oasis de Tarapacá sin caballería, sin artillería y con hambre. El 27, una división chilena que lleva más de un día casi sin agua intenta cercarlo en tres columnas.\n' +
+    'La niebla las desordena y los peruanos las baten una tras otra, por la mañana en la pampa y por la tarde junto al agua. Ganan la batalla y pierden la provincia: esa misma noche empieza la retirada a Arica.',
   victory:
-    'La quebrada queda en manos peruanas y se capturan cañones chilenos. La victoria es táctica: la provincia se pierde y la retirada, quebrada arriba y por la sierra, lleva al ejército hasta Arica.',
+    'El ejército llega a Pachica y sigue por la sierra: Mocha, Jaiña, Camiña, Codpa. Faltan el agua y el pan; en una sola jornada se quedan atrás cientos de hombres. Entra en Arica el 18 de diciembre, y a Buendía y a Suárez los espera un proceso. Tarapacá no volverá a ser peruana.',
   defeat:
-    'Las columnas chilenas toman el pueblo y las alturas. La resistencia se deshace en la quebrada y la retirada hacia Arica se vuelve una huida.',
+    'El ejército del sur se deshace en la quebrada. Ya no queda quien pueda marchar a Arica, y el camino de Tacna está abierto.',
   period: HistoricalPeriod.REPUBLIC,
   periodNote: 'Campaña de Tarapacá · 1879',
-  narrator: 'Defensores de Tarapacá',
+  narrator: 'Ejército del Sur',
   playerCiv: CivId.REPUBLIC,
   enemyCiv: CivId.CHILE,
   playerName: 'Ejército del Perú',
   enemyName: 'Ejército de Chile',
   region: 'south_coast',
-  map: { seed: 1879, type: 'coast', size: 256 },
+  map: { seed: 1879, type: 'coast', size: TARAPACA_SIZE },
   layout: {
     labels: [
-      { text: 'Tarapacá', x: TARAPACA_VILLAGE.x / 256, z: TARAPACA_VILLAGE.z / 256, kind: 'settlement' },
-      { text: 'Quebrada de Tarapacá', x: 132 / 256, z: 128 / 256, kind: 'region' },
-      { text: 'Alturas de Tarapacá', x: TARAPACA_HEIGHTS.x / 256, z: TARAPACA_HEIGHTS.z / 256, kind: 'region' },
-      { text: 'Pachica', x: TARAPACA_PACHICA.x / 256, z: TARAPACA_PACHICA.z / 256, kind: 'settlement' },
-      { text: 'Camino de la sierra a Arica', x: TARAPACA_ARICA.x / 256, z: TARAPACA_ARICA.z / 256, kind: 'region' },
+      { text: 'Tarapacá', ...norm(V), kind: 'settlement' },
+      { text: 'Quillahuasa', ...norm(P.quillahuasa), kind: 'settlement' },
+      { text: 'San Lorenzo', ...norm(P.sanLorenzo), kind: 'settlement' },
+      { text: 'Huarasiña', ...norm(P.huarasina), kind: 'settlement' },
+      { text: 'Cuesta de la Visagra', ...norm({ x: 128, z: 167 }), kind: 'region' },
+      { text: 'Cerro Redondo', ...norm({ x: 268, z: 150 }), kind: 'region' },
+      { text: 'Pampa de Tarapacá', ...norm({ x: 50, z: 80 }), kind: 'region' },
+      { text: 'Camino de Pachica', ...norm(P.pachica), kind: 'region' },
     ],
-    // The battle opens in the village itself: there is no generic town and no rear base.
-    base: { x: TARAPACA_VILLAGE.x / 256, z: TARAPACA_VILLAGE.z / 256 },
-    opening: { x: TARAPACA_VILLAGE.x / 256, z: TARAPACA_VILLAGE.z / 256 },
-    enemyBase: { x: TARAPACA_ENEMY.x / 256, z: TARAPACA_ENEMY.z / 256 },
-    discoveries: [],
-    terrain: {
-      flats: [
-        { name: 'Pueblo de Tarapacá', x: TARAPACA_VILLAGE.x / 256, z: TARAPACA_VILLAGE.z / 256, rx: 0.14, rz: 0.11 },
-        { name: 'Quebrada de Tarapacá', x: 132 / 256, z: 128 / 256, rx: 0.09, rz: 0.07 },
-      ],
-    },
+    base: norm(V),
+    opening: norm({ x: 166, z: 130 }),
+    departure: norm(P.pachica),
+    enemyBase: norm(P.dibujo),
+    discoveries: [{ heritageId: 'tarapaca_visagra' }, { heritageId: 'tarapaca_san_lorenzo' }],
     site: {
       id: 'tarapaca_site',
-      // The village pad is flat at 6.942 m in the mission heightfield; the test pins the pair.
-      y: 6.942,
+      // The village pad is flat at 5 m in the mission heightfield; the test pins the pair.
+      y: 5,
       heightField: TARAPACA_HEIGHTFIELD,
-      focus: { x: TARAPACA_VILLAGE.x / 256, z: TARAPACA_VILLAGE.z / 256 },
+      focus: norm(V),
       keepout: [
-        { x: TARAPACA_VILLAGE.x / 256, z: TARAPACA_VILLAGE.z / 256, rx: 0.095, rz: 0.075 },
-        { x: TARAPACA_PACHICA.x / 256, z: TARAPACA_PACHICA.z / 256, rx: 0.06, rz: 0.05 },
+        { ...norm(V), rx: 0.095, rz: 0.075 },
+        { ...norm(P.quillahuasa), rx: 0.05, rz: 0.08 },
+        { ...norm({ x: 136, z: 240 }), rx: 0.07, rz: 0.06 },
+        { ...norm(P.huarasina), rx: 0.08, rz: 0.05 },
+        { ...norm({ x: 134, z: 170 }), rx: 0.08, rz: 0.05 },
+        { ...norm({ x: 206, z: 60 }), rx: 0.08, rz: 0.05 },
       ],
-      buildKeepout: [{ x: TARAPACA_VILLAGE.x / 256, z: TARAPACA_VILLAGE.z / 256, rx: 0.095, rz: 0.075 }],
+      buildKeepout: [{ ...norm(V), rx: 0.095, rz: 0.075 }],
     },
+    // Molles and fruit trees along the water; nothing grows on the pampa.
+    groves: [
+      { ...norm({ x: 236, z: 46 }), rx: 0.018, rz: 0.05, count: 9 },
+      { ...norm({ x: 226, z: 90 }), rx: 0.02, rz: 0.03, count: 7 },
+      { ...norm({ x: 196, z: 160 }), rx: 0.02, rz: 0.03, count: 8 },
+      { ...norm({ x: 176, z: 196 }), rx: 0.02, rz: 0.03, count: 7 },
+      { ...norm({ x: 152, z: 236 }), rx: 0.02, rz: 0.02, count: 6 },
+      { ...norm({ x: 118, z: 252 }), rx: 0.02, rz: 0.02, count: 6 },
+      { ...norm({ x: 112, z: 288 }), rx: 0.03, rz: 0.015, count: 6 },
+    ],
     roads: [
-      {
-        from: { dx: TARAPACA_VILLAGE.x, dz: TARAPACA_VILLAGE.z },
-        to: { dx: TARAPACA_HEIGHTS.x, dz: TARAPACA_HEIGHTS.z },
-        width: 3,
-      },
-      {
-        from: { dx: TARAPACA_VILLAGE.x, dz: TARAPACA_VILLAGE.z },
-        to: { dx: TARAPACA_PACHICA.x, dz: TARAPACA_PACHICA.z },
-        width: 3,
-      },
-      {
-        from: { dx: TARAPACA_VILLAGE.x, dz: TARAPACA_VILLAGE.z },
-        to: { dx: TARAPACA_ARICA.x, dz: TARAPACA_ARICA.z },
-        width: 2,
-      },
+      { from: at(V, 14, 2), to: at(P.quillahuasa, -4, 4), width: 3 },
+      { from: at(P.quillahuasa, -4, 4), to: at(P.pachica), width: 3 },
+      { from: at(P.quillahuasa, -8, -8), to: at(P.norte), width: 2 },
+      { from: at(V, 6, 8), to: at(P.visagraPie), width: 3 },
+      { from: at(P.visagraPie), to: at(P.visagra), width: 3 },
+      { from: at(P.visagraPie), to: at(P.sanLorenzo, -4, -6), width: 3 },
+      { from: at(P.sanLorenzo, -4, -6), to: at(P.huarasina, -8, 0), width: 3 },
+      { from: at(P.huarasina, -8, 0), to: at(P.dibujo), width: 3 },
     ],
   },
-  // Atacama: ochre ground, no palms and only a trace of scrub. The regional south-coast profile is
-  // already arid, but its palette and coastal vegetation still read green from the RTS camera. The oasis of
-  // the quebrada floor is painted in the heightfield (scripts/build_geographic_heightmaps.py).
   mapOverrides: {
     climate: { aridity: 1, moisture: 0.12, temperature: 0.9 },
     vegetation: {
       density: 0,
-      variants: { broad: 0 },
+      variants: { broad: 0, molle: 1 },
       groundCover: 0,
       groundCoverWeights: { grass: 0, ichu: 0, fern: 0, pebble: 1.6, gravel: 1.2 },
     },
-    // A single-day battle needs no harvestable ring and no generic fields: keep the quebrada bare.
-    // `scatter: 0` is what actually stops the resource pass (all-zero weights already skip the kinds). The
-    // army's food comes from the oasis's chacras beside its headquarters (`start.buildings`).
     resources: { tree: 0, mine: 0, well: 0, berry: 0, hunt: 0, fishing: 0, scatter: 0 },
     culturalLandscape: null,
-    groundTint: '#d8b07a',
+    groundTint: '#cfbb9c',
   },
-  atmosphere: { fogDensity: 0.0018, sunWarmth: 1.16, skyTint: '#e6d2b0' },
+  atmosphere: { fogDensity: 0.0014, sunWarmth: 1.0, skyTint: '#d9dcd8' },
   timeOfDay: 'morning',
   startingEra: Era.REPUBLIC,
-  // 256 m / (2.4 m/s × 0.75) ≈ 2:22, the model-mission crossing band.
   unitSpeedScale: 0.75,
-  // A battle of one day: the army lives off its train and the oasis, not a settlement economy. Its rations
-  // are short (the deliveries outweigh them), as they were after San Francisco.
-  startingResources: { food: 60, wood: 0, silver: 0, stone: 0 },
+  startingResources: { food: 0, wood: 0, silver: 1700, stone: 0 },
   start: {
-    // The army is deployed in the village; neither side raises a base or a generic opening crew.
     playerBase: false,
     enemyBase: false,
+    enemyOpeningUnits: false,
     openingUnits: false,
-    // The army's headquarters on the quebrada floor and two of the oasis's chacras beside it: the train's
-    // rabonas and arrieros harvest them for the rancho and the convoy. They start beside it, out of the
-    // first column's road.
-    buildings: [
-      { kind: BuildingKind.CENTER, dx: -18, dz: -26, tag: 'cuartel_tarapaca' },
-      { kind: BuildingKind.FARM, dx: -32, dz: -26, tag: 'chacra' },
-      { kind: BuildingKind.FARM, dx: -18, dz: -40, tag: 'chacra' },
-    ],
     units: [
-      { kind: UnitKind.WORKER, dx: -8, dz: -24, count: 6 },
-      { kind: UnitKind.REPUBLICA_DEFENSOR, dx: 0, dz: 0, count: 16, stance: 'defensivo' },
-      { kind: UnitKind.RIFLEMAN, dx: 3, dz: 2, count: 6, stance: 'defensivo' },
-      { kind: UnitKind.SOLDIER, dx: -3, dz: 2, count: 8, stance: 'defensivo' },
-      // Cáceres commands from the rear of the village, behind the line: the village hold is the
-      // objective, not a race to put the protected commander in front of the first Chilean volley.
-      { kind: UnitKind.RIFLEMAN, dx: -2, dz: 22, count: 1, tag: 'caceres', stance: 'defensivo' },
+      { kind: RIFLEMAN, dx: -8, dz: 3, count: 1, tag: 'caceres' },
+      { kind: RIFLEMAN, dx: -12, dz: 2, count: 22 },
+      { kind: REPUBLICA_DEFENSOR, dx: 15, dz: -1, count: 1, tag: 'bolognesi' },
+      { kind: REPUBLICA_DEFENSOR, dx: 12, dz: 3, count: 14 },
+      { kind: WORKER, dx: 24, dz: -10, count: 5 },
     ],
   },
-  enemy: { active: true, difficulty: 'normal', aggression: 0.9, economy: false, attacks: false },
+  // Every Chilean follows the script: Santa Cruz, Ramírez, Arteaga and the Granaderos.
+  enemy: { active: true, difficulty: 'normal', aggression: 0.8, economy: false, attacks: false, scripted: true },
   tutorial: true,
   modelMission: true,
-  epilogueImage: 'media/tarapaca/intro-epilogo.webp',
-  // Played as a letterboxed film: two in-engine stills and a campaign map drawn from this terrain. The map
-  // uses the battle's own geometry (the columns' entry points and objectives), so what the player sees
-  // here is what the mission will throw at them. It does not tell the outcome: the epilogue does.
   introStyle: 'cinema',
   intro: [
     {
       kicker: 'Tarapacá · 27 de noviembre de 1879',
-      title: 'La quebrada',
-      text: 'Tras perder el mar y ser derrotado en San Francisco (19 de noviembre), el ejército peruano se repliega por el desierto hasta el oasis de Tarapacá, con poca agua y menos comida. Sin caballería ni artillería, la defensa se apoya en el pueblo y en las alturas de la quebrada.',
+      title: 'Un hilo de agua',
+      text: 'El ejército del sur ha cruzado el desierto después de San Francisco. Dejó atrás los cañones y no tiene caballos. En esta quebrada hay agua, maíz y fruta verde. Anoche nadie puso guardias: dos divisiones se han adelantado a Pachica en busca de víveres.',
       seconds: 17,
       source: 'docs/historia/campanas/tarapaca.md',
       image: 'media/tarapaca/cine-quebrada.webp',
@@ -170,37 +259,37 @@ export const mTarapaca: MissionDef = {
     },
     {
       kicker: 'El plan chileno',
-      title: 'Tres columnas',
-      text: 'Arteaga divide su fuerza en tres columnas. La de Santa Cruz, extraviada en la niebla, aparece en las alturas; Ramírez avanza por el fondo de la quebrada sobre el pueblo, y Arteaga por el borde. Desde Pachica pueden llegar refuerzos.',
-      seconds: 14,
+      title: 'Tres columnas y una niebla',
+      text: 'Arteaga quiere cerrar la quebrada por los dos extremos. Santa Cruz debe cortar el camino del norte, Ramírez subir por el fondo y él mismo llegar por la pampa. Pero la camanchaca ha extraviado a Santa Cruz, y sus hombres llevan más de un día casi sin beber.',
+      seconds: 17,
       source: 'docs/historia/campanas/tarapaca.md',
       map: {
-        // The theatre, wide enough to hold the columns' real entry points (the easternmost is at z 222).
-        view: { x: 28, z: 16, size: 208 },
+        view: { x: 0, z: 0, size: 320 },
         marks: [
-          { x: TARAPACA_VILLAGE.x, z: TARAPACA_VILLAGE.z - 9, label: 'Tarapacá', side: 'place' },
-          { x: TARAPACA_HEIGHTS.x, z: TARAPACA_HEIGHTS.z - 9, label: 'Alturas', side: 'place' },
-          { x: TARAPACA_PACHICA.x + 4, z: TARAPACA_PACHICA.z - 7, label: 'Pachica', side: 'place' },
-          { x: TARAPACA_ARICA.x, z: TARAPACA_ARICA.z + 6, label: 'Camino de la sierra a Arica', side: 'place' },
-          { x: TARAPACA_VILLAGE.x - 4, z: TARAPACA_VILLAGE.z + 8, label: 'Perú', side: 'player', delay: 0.6 },
+          { x: V.x, z: V.z - 9, label: 'Tarapacá', side: 'player' },
+          { x: P.quillahuasa.x + 6, z: P.quillahuasa.z - 8, label: 'Quillahuasa', side: 'place' },
+          { x: P.huarasina.x + 10, z: P.huarasina.z + 6, label: 'Huarasiña', side: 'place' },
+          { x: P.pachica.x, z: P.pachica.z + 6, label: 'A Pachica', side: 'place' },
         ],
         routes: [
           {
             side: 'enemy',
-            label: 'Ramírez',
+            label: 'Santa Cruz',
             points: [
-              { x: TARAPACA_COLUMN_EAST.x, z: TARAPACA_COLUMN_EAST.z },
-              { x: TARAPACA_VILLAGE_EDGE.x, z: TARAPACA_VILLAGE_EDGE.z },
+              { x: 10, z: 214 },
+              { x: 54, z: 150 },
+              { x: PAMPA.x, z: PAMPA.z },
             ],
             delay: 1.2,
           },
           {
             side: 'enemy',
-            label: 'Santa Cruz',
+            label: 'Ramírez',
             points: [
-              { x: TARAPACA_COLUMN_NORTH.x, z: TARAPACA_COLUMN_NORTH.z },
-              { x: TARAPACA_ROUTE_NORTH_BEND.x, z: TARAPACA_ROUTE_NORTH_BEND.z },
-              { x: TARAPACA_HEIGHTS.x + 6, z: TARAPACA_HEIGHTS.z - 6 },
+              { x: P.dibujo.x, z: P.dibujo.z },
+              { x: P.huarasina.x, z: P.huarasina.z },
+              { x: 158, z: 196 },
+              { x: V.x + 6, z: V.z + 14 },
             ],
             delay: 3,
           },
@@ -208,20 +297,20 @@ export const mTarapaca: MissionDef = {
             side: 'enemy',
             label: 'Arteaga',
             points: [
-              { x: TARAPACA_COLUMN_SOUTH.x, z: TARAPACA_COLUMN_SOUTH.z },
-              { x: TARAPACA_ROUTE_SOUTH_BEND.x, z: TARAPACA_ROUTE_SOUTH_BEND.z },
-              { x: TARAPACA_HEIGHTS.x + 8, z: TARAPACA_HEIGHTS.z + 8 },
+              { x: 8, z: 252 },
+              { x: P.arteaga.x, z: P.arteaga.z },
+              { x: 92, z: 146 },
             ],
             delay: 4.8,
           },
           {
             side: 'player',
-            label: 'Refuerzos',
+            label: 'Dávila y Herrera',
             dashed: true,
             points: [
-              { x: TARAPACA_PACHICA.x, z: TARAPACA_PACHICA.z },
-              { x: TARAPACA_ROUTE_REFUERZO_BEND.x, z: TARAPACA_ROUTE_REFUERZO_BEND.z },
-              { x: TARAPACA_VILLAGE.x + 8, z: TARAPACA_VILLAGE.z + 6 },
+              { x: P.pachica.x, z: P.pachica.z },
+              { x: P.quillahuasa.x, z: P.quillahuasa.z },
+              { x: V.x + 14, z: V.z - 4 },
             ],
             delay: 6.4,
           },
@@ -230,372 +319,649 @@ export const mTarapaca: MissionDef = {
     },
     {
       kicker: 'Tu mando',
-      title: 'Sostén el pueblo',
-      text: 'Cáceres manda la 2.ª División a pie. Aguanta a la columna de Ramírez en el pueblo, sube a tomar las alturas y mantén vivo al ejército: la quebrada se defiende con la línea que no se rompe.',
-      seconds: 13,
+      title: 'Arriba o nada',
+      text: 'Desde el fondo de la quebrada no se puede pelear: quien tenga el borde tendrá la batalla. Sube con Cáceres, deja a Bolognesi en el pueblo y cuenta los cartuchos. No hay más que los que se ven arriba.',
+      seconds: 14,
       source: 'docs/historia/campanas/tarapaca.md',
       image: 'media/tarapaca/cine-linea.webp',
       motion: 'pan-right',
     },
   ],
-  // The field force is fixed: the opening units and the Pachica/captured-gun reinforcements are scripted.
+  epilogueImage: 'media/tarapaca/intro-epilogo.webp',
   allowedUnits: [],
-  // No settlement construction and no research: the mission is a single-day battle, not a founding scenario.
   allowedBuildings: [],
   allowedTechs: [],
-  buildingNames: { [BuildingKind.CENTER]: 'Cuartel general', [BuildingKind.FORTRESS]: 'Fortín' },
   unitNames: {
-    [UnitKind.REPUBLICA_DEFENSOR]: 'Defensor de Tarapacá',
-    [UnitKind.SOLDIER]: 'Infante a la bayoneta',
-    [UnitKind.WORKER]: 'Arriero',
-    [UnitKind.ARTILLERY]: 'Cañón Krupp',
+    [RIFLEMAN]: 'Infante de línea',
+    [REPUBLICA_DEFENSOR]: 'Guardia de Arequipa',
+    [WORKER]: 'Arriero',
+    [ARTILLERY]: 'Cañón de montaña',
+    [CHILE_INFANTE]: 'Infante chileno',
+    [CAVALRY]: 'Granadero a caballo',
   },
   unitDescriptions: {
-    [UnitKind.SOLDIER]: 'Infantería del Zepita y el 2 de Mayo que carga a la bayoneta: así se tomaron los Krupp.',
-    [UnitKind.WORKER]: 'Arrieros y rabonas del tren del ejército: cargan los víveres, cocinan y arman las cargas.',
-    [UnitKind.ARTILLERY]: 'Pieza de montaña Krupp de retrocarga, tomada a la columna de Santa Cruz.',
+    [RIFLEMAN]:
+      'Soldado de los batallones de línea, Zepita y Dos de Mayo entre ellos. Sin cartuchos pelea a la bayoneta.',
+    [REPUBLICA_DEFENSOR]:
+      'Soldado de la división de Bolognesi, que defendió el pueblo. Sin cartuchos pelea a la bayoneta.',
+    [WORKER]: 'Hombre de la quebrada con sus mulas. No combate.',
+    [ARTILLERY]: 'Pieza ligera de montaña de la división chilena.',
   },
-  // His division opened the battle on the heights; in the game he is kept behind the line, because the
-  // mission is lost if he falls.
-  commanderNotes: {
-    buendia: 'General en jefe · dirige la defensa del pueblo; no es una unidad del mapa',
-    caceres:
-      'Su división abrió el combate en las alturas; aquí manda desde la retaguardia: no lo lleves al asalto. Si cae, la misión se pierde.',
+  resourceNames: { silver: 'Cartuchos' },
+  resourceIcons: { silver: '🧨' },
+  commanderNotes: { buendia: 'General en jefe · dirige la batalla con Suárez; no es una unidad del mapa' },
+  commanderRoles: { caceres: 'Perú · Segunda División', bolognesi: 'Perú · Tercera División, en el pueblo' },
+  tagNames: {
+    ugarte: 'Alfonso Ugarte',
+    iquique: 'Infante del Iquique',
+    santa_cruz: 'Columna Santa Cruz',
+    krupp: 'Cañón de Santa Cruz',
+    tomados: 'Cañón tomado',
+    ramirez: '2.º de Línea',
+    estandarte: 'Abanderado del 2.º de Línea',
+    arteaga: 'Columna Arteaga',
+    granaderos: 'Granadero a caballo',
+    sedientos: 'Soldado chileno junto al agua',
+    borde: 'Infante chileno',
+    piezas: 'Cañón chileno',
+    davila: 'Infante de la Vanguardia',
+    herrera: 'Infante de la Primera División',
+    entregados: 'Prisionero chileno',
+    ...Object.fromEntries(WOUNDED.map((w) => [w.tag, 'Herido que puede andar'])),
   },
-  commanderRoles: { caceres: 'Perú · Tarapacá' },
+  // Cáceres and Bolognesi have more war ahead; Ugarte is hit in the head and lives.
+  fates: { caceres: 'wounded', bolognesi: 'wounded', ugarte: 'wounded' },
+  // The guns are things to be taken: the script fires them (`shell`), and nobody can blow them up.
+  bystanders: [
+    { tag: 'krupp' },
+    { tag: 'piezas' },
+    { tag: 'tomados' },
+    { tag: 'entregados' },
+    ...WOUNDED.map((w) => ({ tag: w.tag, until: w.id })),
+  ],
+  ammunition: {
+    resource: 'silver',
+    kinds: [REPUBLICA_DEFENSOR, RIFLEMAN],
+    perShot: 5,
+    pouches: {
+      rounds: 25,
+      from: 'a2_pampa',
+      until: 'a3_salir',
+      goal: 'a3_cananas',
+      laid: [
+        at(PAMPA, -12, 4),
+        at(PAMPA, -4, 12),
+        at(PAMPA, 6, 6),
+        at(PAMPA, 14, 16),
+        at(PAMPA, 10, -10),
+        at(PAMPA, -8, -9),
+        at(PAMPA, 20, 2),
+        at(PAMPA, 2, 22),
+      ],
+    },
+  },
+  // Among the adobe houses of the village.
+  shelters: [{ x0: 156, x1: 200, z0: 110, z1: 144, share: 0.6 }],
+  lookouts: [
+    { pos: at(BY_THE_WATER), radius: 26, from: 74, opens: 'a3_salir', closes: 'a4_fondo' },
+    { pos: at(AT_SAN_LORENZO), radius: 26, from: 74, opens: 'a3_salir', closes: 'a4_fondo' },
+  ],
+  markers: [
+    { kind: 'brook', path: TARAPACA_STREAM, width: 1.9 },
+    { kind: 'sown', plots: TARAPACA_PLOTS },
+    { kind: 'flag', nation: 'peru', at: { x: V.x - 9, z: V.z + 2 } },
+    { kind: 'flag', nation: 'chile', at: PAMPA, tag: 'estandarte', from: 'a1_alturas', until: 'a2_estandarte' },
+    { kind: 'flag', nation: 'peru', at: { x: GUN_PARK.x + 5, z: GUN_PARK.z }, from: 'a1_alturas' },
+    {
+      kind: 'crates',
+      at: [
+        { x: 244, z: 36 },
+        { x: 247, z: 33 },
+      ],
+      from: 'a3_salir',
+    },
+  ],
   objectives: [
-    // --- Act I: the village ---
+    // --- Act I: they are above us ---
     {
-      id: 'a1_pueblo',
-      kind: 'hold',
-      pos: { dx: TARAPACA_VILLAGE.x, dz: TARAPACA_VILLAGE.z },
-      radius: 20,
-      time: 90,
-      minUnits: 6,
-      title: 'Acto I · Sostén el pueblo de Tarapacá',
+      id: 'a1_frente',
+      kind: 'signal',
+      group: 'subida',
+      title: 'Acto I · Sube por la cuesta de la Visagra: directo y bajo el fuego',
+      call: {
+        label: 'Por la Visagra',
+        hint: 'El camino más corto. Santa Cruz aún espera a sus rezagados, pero sus cañones miran hacia la cuesta.',
+      },
     },
-    // --- Act II: the heights ---
     {
-      id: 'a2_alturas',
+      id: 'a1_rodeo',
+      kind: 'signal',
+      group: 'subida',
+      title: 'Acto I · Rodea por Quillahuasa: más largo, y por la espalda',
+      call: {
+        label: 'Por el norte',
+        hint: 'Los sorprenderéis sentados. A cambio, sus rezagados tendrán tiempo de llegar.',
+      },
+    },
+    // Only one of the two ways is walked: the group asks for no more (the same with the afternoon's choice).
+    {
+      ...stand('a1_norte', at(P.norte), 12, 8, 1, 'Acto I · Lleva 8 hombres a la subida del norte'),
+      group: 'subida',
+    },
+    {
+      id: 'a1_alturas',
       kind: 'reach',
-      pos: { dx: TARAPACA_HEIGHTS.x, dz: TARAPACA_HEIGHTS.z },
+      pos: at(PAMPA),
       radius: 20,
-      // The heights are held by the second column: arriving is not taking them, the crest must be cleared.
-      // A wider clear radius stops a defender from stepping off the crest and letting the objective count.
       clearEnemies: true,
-      clearRadius: 30,
+      clearRadius: 28,
       hidden: true,
-      requires: 'a1_pueblo',
-      title: 'Acto II · Toma las alturas de la quebrada',
+      title: 'Acto I · Bate a Santa Cruz en la pampa y toma sus cañones',
     },
+    // --- Act II: two fronts ---
+    stand('a2_pueblo', at(V, 4, 4), 26, 6, 75, 'Acto II · Defiende el pueblo con Bolognesi: sube el 2.º de Línea'),
+    stand('a2_pampa', at(PAMPA), 26, 8, 75, 'Acto II · Aguanta arriba con Cáceres: llega Arteaga'),
     {
-      id: 'a2_pachica',
-      kind: 'reach',
-      pos: { dx: TARAPACA_PACHICA.x, dz: TARAPACA_PACHICA.z },
-      radius: 10,
+      id: 'a2_estandarte',
+      kind: 'destroy',
+      entityTag: 'estandarte',
       optional: true,
       hidden: true,
-      title: 'Enlaza con la columna de Pachica',
-      reward: '8 soldados de la columna de Pachica',
+      title: 'Acto II · Toma el estandarte del 2.º de Línea',
+      reward: 'Sin su bandera, el 2.º de Línea volverá con menos gente',
     },
-    // --- Act III: the midday pause and the afternoon ---
+    // --- Act III: the horse ---
+    stand('a3_carga', at(PAMPA), 30, 6, 40, 'Acto III · Resiste la carga de los Granaderos'),
     {
-      id: 'a3_viveres',
+      id: 'a3_cananas',
       kind: 'deliver',
-      resource: 'food',
-      count: 400,
-      step: 50,
-      heritageId: 'tarapaca_rancho',
-      pos: RANCHO,
+      resource: 'silver',
+      count: 200,
+      optional: true,
+      hidden: true,
+      title: 'Acto III · Recoge las cananas de los caídos: pasa junto a ellas',
+      reward: 'Cada una da 25 cartuchos',
+    },
+    {
+      id: 'a3_ugarte',
+      kind: 'reach',
+      entityTag: 'ugarte',
+      pos: at(P.pachica),
+      radius: 18,
+      hidden: true,
+      title: 'Acto III · Saca a Alfonso Ugarte, herido, hacia Pachica',
+    },
+    stand('a3_salir', at(P.pachica), 18, 10, 3, 'Acto III · Retira a 10 hombres hacia Pachica: allí está la reserva'),
+    // --- Act IV: while they drink ---
+    {
+      id: 'a4_visagra',
+      kind: 'signal',
+      group: 'tarde',
+      hidden: true,
+      title: 'Acto IV · Cierra primero la cuesta de la Visagra',
+      call: {
+        label: 'Cerrar la Visagra',
+        hint: 'Ramírez quedará encerrado abajo. Los cañones del borde tendrán tiempo de disparar.',
+      },
+    },
+    {
+      id: 'a4_pampa',
+      kind: 'signal',
+      group: 'tarde',
+      hidden: true,
+      title: 'Acto IV · Ve por la pampa a por los cañones',
+      call: {
+        label: 'A los cañones',
+        hint: 'Caeréis sobre ellos antes de que formen. Ramírez encontrará la cuesta libre y subirá.',
+      },
+    },
+    {
+      ...stand('a4_tapon', at(P.visagra), 16, 10, 35, 'Acto IV · Cierra la Visagra desde arriba: Ramírez quiere salir'),
+      group: 'tarde',
+    },
+    {
+      id: 'a4_piezas',
+      kind: 'reach',
+      pos: at(P.borde),
       radius: 12,
+      clearEnemies: true,
+      clearRadius: 20,
       hidden: true,
-      requires: 'a2_alturas',
-      title: 'Acto III · Lleva 400 de comida al rancho del oasis',
+      title: 'Acto IV · Toma los cañones del borde, sobre San Lorenzo',
     },
     {
-      id: 'a3_rancho',
+      id: 'a4_fondo',
+      kind: 'reach',
+      pos: at(AT_SAN_LORENZO),
+      radius: 16,
+      clearEnemies: true,
+      clearRadius: 24,
+      hidden: true,
+      title: 'Acto IV · Despeja el arroyo: baja a la quebrada, junto a San Lorenzo',
+    },
+    // --- Act V: twenty days to Arica ---
+    {
+      id: 'a5_medianoche',
+      kind: 'wait',
+      group: 'marcha',
+      time: 150,
+      countdown: 'always',
+      hidden: true,
+      title: 'Acto V · A medianoche se marcha: recoge antes a los que puedas',
+    },
+    ...WOUNDED.map((w): ObjectiveDef => ({
+      id: w.id,
+      kind: 'reach',
+      pos: at(w.place),
+      radius: 8,
+      optional: true,
+      hidden: true,
+      title: `Acto V · Recoge a los heridos ${w.where}`,
+      reward: `${w.count} hombres que pueden andar`,
+    })),
+    {
+      id: 'a5_agua',
+      kind: 'reach',
+      pos: at(THIRSTY),
+      radius: 8,
+      optional: true,
+      hidden: true,
+      title: 'Acto V · Lleva agua a los que se entregan: chilenos junto al arroyo',
+      reward: 'Marcharán como prisioneros en vez de morir de sed',
+    },
+    {
+      id: 'a5_canones',
       kind: 'hold',
-      pos: RANCHO,
-      radius: 10,
-      unitKind: UnitKind.WORKER,
-      time: 35,
-      ...WORK_TURN,
-      afterPhase: 'rancho',
+      pos: at(GUN_PARK),
+      radius: 11,
+      unitKind: WORKER,
+      minUnits: 3,
+      time: 18,
+      keepsTime: true,
+      optional: true,
       hidden: true,
-      requires: 'a3_viveres',
-      title: 'Acto III · Levanta el rancho: mantén arrieros en las raciones',
+      title: 'Acto V · Esconde los cañones tomados: manda a los arrieros',
+      reward: 'No hay mulas para llevarlos; así no los encontrarán mañana',
     },
     {
-      id: 'a3_resistir',
-      kind: 'hold',
-      pos: { dx: TARAPACA_HEIGHTS.x, dz: TARAPACA_HEIGHTS.z },
-      radius: 22,
-      time: 75,
-      minUnits: 4,
+      id: 'a5_partir',
+      kind: 'signal',
+      group: 'marcha',
       hidden: true,
-      requires: 'a3_rancho',
-      title: 'Acto III · Domina las alturas: aguanta hasta que Chile se retire a la pampa',
-    },
-    // --- Act IV: the retreat ---
-    {
-      id: 'a4_viveres',
-      kind: 'deliver',
-      resource: 'food',
-      count: 400,
-      step: 50,
-      heritageId: 'tarapaca_convoy',
-      pos: CONVOY,
-      radius: 12,
-      hidden: true,
-      requires: 'a3_resistir',
-      title: 'Acto IV · Lleva 400 de comida al convoy de la retirada',
+      title: 'Acto V · Da ya la orden de marcha',
+      call: { label: 'Marchar ya', hint: 'Los heridos que no hayas recogido se quedarán en la quebrada.' },
     },
     {
-      id: 'a4_convoy',
-      kind: 'hold',
-      pos: CONVOY,
-      radius: 10,
-      unitKind: UnitKind.WORKER,
-      time: 35,
-      ...WORK_TURN,
-      afterPhase: 'convoy',
-      hidden: true,
-      requires: 'a4_viveres',
-      title: 'Acto IV · Arma el convoy: mantén arrieros en las cargas',
-    },
-    {
-      id: 'a4_retirada',
+      id: 'a5_caceres',
       kind: 'reach',
       entityTag: 'caceres',
-      pos: { dx: TARAPACA_ARICA.x, dz: TARAPACA_ARICA.z },
-      radius: 16,
+      pos: at(P.pachica),
+      radius: 18,
       hidden: true,
-      requires: 'a4_convoy',
-      title: 'Acto IV · Retira el ejército por la sierra hacia Arica',
+      title: 'Acto V · Lleva a Cáceres al camino de Pachica',
     },
+    stand('a5_salir', at(P.pachica), 20, 14, 5, 'Acto V · Saca al menos a 14 hombres hacia Pachica'),
     {
-      id: 'a3_caceres',
-      kind: 'protect',
-      entityTag: 'caceres',
-      title: 'Mantén con vida a Andrés A. Cáceres',
+      ...stand('bonus_muchos', at(P.pachica), 20, 40, 2, 'Acto V · Saca a 40 hombres'),
+      optional: true,
+      reward: 'Más gente para defender Tacna y Arica',
     },
   ],
   triggers: [
+    // --- Act I ---
     {
-      id: 't_intro',
-      condition: { type: 'time', seconds: 8 },
+      id: 't_niebla',
+      condition: { type: 'time', seconds: 0.3 },
       effects: [
-        {
-          type: 'dialogue',
-          speaker: 'Cáceres',
-          duration: 9,
-          text: '—Mi sector no tiene caballería ni cañones. Aguante el pueblo y suba a las alturas: el que domina la quebrada domina el campo.',
-        },
+        { type: 'environment', event: 'camanchaca' },
+        post(at(PAMPA, 2, -4), [{ kind: CHILE_INFANTE, count: 7, tag: 'santa_cruz' }], 5),
+        post(at(PAMPA, 0, 8), [{ kind: CHILE_INFANTE, count: 7, tag: 'santa_cruz' }], 5),
+        ...TARAPACA_GUNS.slice(0, 2).map((g) => post(at(g), [{ kind: ARTILLERY, count: 1, tag: 'krupp' }], 1)),
+        { type: 'explore', pos: at(PAMPA), radius: 26 },
+        { type: 'explore', pos: at(P.visagra), radius: 20 },
       ],
     },
     {
-      // Ramírez's column comes up the quebrada floor onto the village. It enters east of the village and
-      // marches in; it never materialises on the hold position. The delay gives the player time to read
-      // the card and the briefing, see the line and place the squads before contact. (Historically the fight
-      // on the heights opened first, around 8:00; the acts play the two sectors in turn.)
-      id: 't_apertura',
-      condition: { type: 'time', seconds: 20 },
+      id: 't_alarma',
+      condition: { type: 'time', seconds: 4 },
       effects: [
-        {
-          type: 'wave',
-          owner: 1,
-          units: [
-            { kind: UnitKind.CHILE_INFANTE, count: 8 },
-            { kind: UnitKind.RIFLEMAN, count: 2 },
-          ],
-          formation: 'open',
-          tactic: { kind: 'volley', seconds: 15, standoff: 14 },
-          spawn: { dx: TARAPACA_COLUMN_EAST.x, dz: TARAPACA_COLUMN_EAST.z },
-          pos: { dx: TARAPACA_VILLAGE_EDGE.x, dz: TARAPACA_VILLAGE_EDGE.z },
-          radius: 5,
-          target: { dx: TARAPACA_VILLAGE_EDGE.x, dz: TARAPACA_VILLAGE_EDGE.z },
-        },
+        say(SUAREZ, '—¡Arriba todos! ¡Los chilenos están en la pampa, encima del pueblo!', 6),
+        say(CACERES, '—¡Segunda División, conmigo! Aquí abajo nos cazan. O la Visagra, o la vuelta por el norte.', 7),
+        say(BOLOGNESI, '—Subid tranquilos. Con fiebre o sin ella, el pueblo lo tengo yo.', 6),
       ],
     },
     {
-      id: 't_pachica',
-      condition: { type: 'objective', objectiveId: 'a2_pachica', state: 'completed' },
+      id: 't_frente',
+      condition: done('a1_frente'),
+      unlessAny: ['a1_rodeo'],
       effects: [
-        {
-          type: 'dialogue',
-          speaker: 'Cáceres',
-          duration: 8,
-          text: '—Pachica está avisada: su vanguardia ya está aquí, y Herrera y Dávila vienen en marcha. Toma las alturas mientras llegan.',
-        },
-        {
-          type: 'reinforce',
-          owner: 0,
-          units: [{ kind: UnitKind.REPUBLICA_DEFENSOR, count: 8 }],
-          formation: 'open',
-          pos: { dx: TARAPACA_PACHICA.x, dz: TARAPACA_PACHICA.z },
-          radius: 8,
-        },
+        close('a1_rodeo', 'fail'),
+        say(CACERES, '—¡Por la cuesta! ¡Abiertos, y nadie se para a mitad!', 5),
+        open('a1_alturas'),
       ],
     },
     {
-      id: 't_pueblo',
-      condition: { type: 'objective', objectiveId: 'a1_pueblo', state: 'completed' },
+      id: 't_canones_cuesta',
+      condition: done('a1_frente'),
+      repeat: true,
+      cooldown: 7,
+      maxFires: 14,
+      unlessAny: ['a1_alturas'],
+      effects: [shell(P.visagra, 14, 7, 9), shell(P.visagra, -2, 2, 9)],
+    },
+    {
+      id: 't_rodeo',
+      condition: done('a1_rodeo'),
+      unlessAny: ['a1_frente'],
       effects: [
+        close('a1_frente', 'fail'),
+        say(CACERES, '—Por Quillahuasa, sin ruido. Que la niebla nos sirva a nosotros.', 5),
+        open('a1_norte'),
+      ],
+    },
+    {
+      id: 't_espalda',
+      condition: done('a1_norte'),
+      effects: [
+        column(at(P.arteaga), at(PAMPA, -6, 6), [{ kind: CHILE_INFANTE, count: 8, tag: 'santa_cruz' }]),
+        { type: 'strike', pos: at(PAMPA), radius: 30, damage: 40, quiet: true },
+        say(CACERES, '—Están sentados. No nos han visto. ¡Ahora!', 5),
+        open('a1_alturas'),
+      ],
+    },
+    {
+      id: 't_deshechos',
+      condition: { type: 'army_below', count: 9 },
+      unlessAny: ['a5_salir'],
+      effects: [{ type: 'defeat', text: 'La división ya no existe: no queda quien pueda tener la quebrada.' }],
+    },
+    // --- Act II ---
+    {
+      id: 't_acto2',
+      condition: done('a1_alturas'),
+      effects: [
+        { type: 'environment', event: 'camanchaca_lifts' },
+        walk(1, 'santa_cruz', at(P.arteaga), true),
+        gone(1, 'krupp'),
         {
           type: 'act',
-          kicker: 'Acto II · Las alturas',
-          title: 'Los Krupp de Santa Cruz',
-          image: 'media/tarapaca/intro-alturas.webp',
-          text: 'En las alturas, la columna de Santa Cruz emplaza sus cañones Krupp. La división de Cáceres —batallones Zepita y 2 de Mayo— sube a tomarlos. A Pachica sale un propio para llamar a las divisiones de Herrera y Dávila.',
+          kicker: 'Acto II · Media mañana',
+          title: 'Dos frentes',
+          image: 'media/tarapaca/intro-pueblo.webp',
+          text: 'La niebla se abre. Por el fondo de la quebrada sube Ramírez con el 2.º de Línea, y por la pampa llega Arteaga. Hay que pelear abajo y arriba a la vez.',
         },
-        { type: 'objective', objectiveId: 'a2_alturas', state: 'activate', announce: true },
-        { type: 'objective', objectiveId: 'a2_pachica', state: 'activate' },
-        {
-          type: 'wave',
-          owner: 1,
-          units: [
-            { kind: UnitKind.CHILE_INFANTE, count: 12 },
-            { kind: UnitKind.RIFLEMAN, count: 2 },
-            { kind: UnitKind.CAVALRY, count: 2 },
-          ],
-          formation: 'open',
-          tactic: { kind: 'flank', seconds: 25, standoff: 18, share: 0.35, reach: 26 },
-          spawn: { dx: TARAPACA_COLUMN_NORTH.x, dz: TARAPACA_COLUMN_NORTH.z },
-          pos: { dx: TARAPACA_HEIGHTS.x, dz: TARAPACA_HEIGHTS.z },
-          radius: 7,
-          target: { dx: TARAPACA_HEIGHTS.x, dz: TARAPACA_HEIGHTS.z },
-        },
+        ...TARAPACA_GUNS.slice(0, 2).map((g) => join(at(g), [{ kind: ARTILLERY, count: 1, tag: 'tomados' }], 1)),
+        say(CACERES, '—Los cañones son nuestros. Zubiaga ha muerto. Mi hermano también.', 7),
+        join(at(P.visagraPie), [{ kind: RIFLEMAN, count: 1, tag: 'ugarte' }], 1),
+        join(at(P.visagraPie, 5, -5), [{ kind: RIFLEMAN, count: 10, tag: 'iquique' }], 5),
+        say('Alfonso Ugarte', '—El Iquique, a vuestras órdenes. Mandadnos donde haga falta.', 5),
+        column(at(P.huarasina, 12, -14), at(V, 6, 12), [
+          { kind: CHILE_INFANTE, count: 12, tag: 'ramirez' },
+          { kind: CHILE_INFANTE, count: 1, tag: 'estandarte' },
+        ]),
+        column(at(P.arteaga), at(PAMPA, -4, 6), [{ kind: CHILE_INFANTE, count: 9, tag: 'arteaga' }]),
+        open('a2_pueblo'),
+        open('a2_pampa'),
+        open('a2_estandarte'),
       ],
     },
     {
-      id: 't_alturas',
-      condition: { type: 'objective', objectiveId: 'a2_alturas', state: 'completed' },
+      id: 't_ramirez_sigue',
+      condition: opened('a2_pueblo'),
+      repeat: true,
+      cooldown: 24,
+      maxFires: 3,
+      unlessAny: ['a2_pueblo'],
+      effects: [column(at(P.huarasina, 12, -14), at(V, 6, 12), [{ kind: CHILE_INFANTE, count: 5, tag: 'ramirez' }])],
+    },
+    {
+      id: 't_arteaga_sigue',
+      condition: opened('a2_pampa'),
+      repeat: true,
+      cooldown: 24,
+      maxFires: 3,
+      unlessAny: ['a2_pampa'],
+      effects: [column(at(P.arteaga), at(PAMPA, -4, 6), [{ kind: CHILE_INFANTE, count: 5, tag: 'arteaga' }])],
+    },
+    {
+      id: 't_estandarte',
+      condition: done('a2_estandarte'),
+      effects: [say('Mariano Santos', '—¡El estandarte, mi coronel! ¡El estandarte del 2.º de Línea!', 6)],
+    },
+    {
+      id: 't_pueblo_aguanta',
+      condition: done('a2_pueblo'),
       effects: [
-        { type: 'site_phase', phase: 'rancho_obras' },
+        walk(1, 'ramirez', at(P.huarasina, 0, 6), true),
+        walk(1, 'estandarte', at(P.huarasina, 0, 6), true),
+        say(BOLOGNESI, '—Se van hacia San Lorenzo. Han dejado la calle llena. Nosotros también.', 6),
+      ],
+    },
+    {
+      id: 't_pampa_aguanta',
+      condition: done('a2_pampa'),
+      effects: [
+        walk(1, 'arteaga', at(P.arteaga), true),
+        say(CACERES, '—¿Cuántos cartuchos os quedan? Pues buscad en las cananas de los muertos.', 6),
+        open('a3_cananas'),
+      ],
+    },
+    // --- Act III ---
+    {
+      id: 't_acto3',
+      condition: done('a2_pampa'),
+      requiresAll: ['a2_pueblo'],
+      effects: [
+        close('a2_estandarte', 'fail'),
         {
           type: 'act',
-          kicker: 'Acto III · Mediodía',
-          title: 'La pausa',
-          image: 'media/tarapaca/intro-rancho.webp',
-          text: 'Al mediodía el combate se detiene: los dos ejércitos están agotados y los chilenos bajan a beber a la quebrada. En el juego, lleva comida al rancho del oasis y que la tropa coma antes de volver al combate.',
+          kicker: 'Acto III · Cerca del mediodía',
+          title: 'Los Granaderos',
+          image: 'media/tarapaca/intro-granaderos.webp',
+          text: 'Los Granaderos vuelven de abrevar en Quillahuasa. En la pampa llana no hay dónde cubrirse, y a la línea peruana se le acaban los cartuchos.',
         },
-        { type: 'objective', objectiveId: 'a3_viveres', state: 'activate', announce: true },
-        {
-          type: 'reinforce',
-          owner: 0,
-          units: [{ kind: UnitKind.ARTILLERY, count: 2 }],
-          pos: { dx: TARAPACA_HEIGHTS.x, dz: TARAPACA_HEIGHTS.z },
-          radius: 10,
-        },
-        { type: 'camera', pos: RANCHO, seconds: 2.5 },
+        { type: 'resources', amount: { silver: -250 } },
+        column(at(P.norte, -24, -26), at(PAMPA, 4, 0), [{ kind: CAVALRY, count: 9, tag: 'granaderos' }]),
+        column(at(P.arteaga), at(PAMPA, -4, 6), [{ kind: CHILE_INFANTE, count: 8, tag: 'arteaga' }]),
+        say(SUAREZ, '—¡Caballería por el norte! ¡Juntaos! ¡Juntaos!', 4),
+        open('a3_carga'),
       ],
     },
     {
-      id: 't_rancho',
-      condition: { type: 'objective', objectiveId: 'a3_viveres', state: 'completed' },
+      id: 't_ugarte',
+      condition: done('a3_carga'),
       effects: [
-        {
-          type: 'dialogue',
-          speaker: 'Cáceres',
-          duration: 7,
-          text: '—Las raciones están en el rancho. Que la tropa coma por turnos; la línea no baja de las alturas.',
-        },
-        { type: 'objective', objectiveId: 'a3_rancho', state: 'activate', announce: true },
+        { type: 'strike', pos: at(PAMPA), radius: 1, damage: 9999, owner: 0, entityTag: 'ugarte', quiet: true },
+        walk(1, 'granaderos', at(P.arteaga, 10, -20)),
+        say(
+          CACERES,
+          '—Han herido a Ugarte en la cabeza. Sin cartuchos no hay línea que valga. ¡A Pachica, y en orden!',
+          7,
+        ),
+        say(SUAREZ, '—Ya salió Coronado a buscar a Dávila y a Herrera. Los encontraremos por el camino.', 6),
+        open('a3_ugarte'),
+        open('a3_salir'),
+        column(at(P.arteaga), at(PAMPA), [{ kind: CHILE_INFANTE, count: 7, tag: 'arteaga' }]),
       ],
     },
+    // --- Act IV ---
     {
-      id: 't_tarde',
-      condition: { type: 'objective', objectiveId: 'a3_rancho', state: 'completed' },
+      id: 't_acto4',
+      condition: done('a3_salir'),
+      requiresAll: ['a3_ugarte'],
       effects: [
-        { type: 'site_phase', phase: 'rancho' },
-        {
-          type: 'dialogue',
-          speaker: 'Cáceres',
-          duration: 8,
-          text: '—Herrera y Dávila han llegado de Pachica. Los chilenos beben y descansan en la quebrada, creyendo ganada la jornada: volvemos al ataque.',
-        },
-        {
-          // The Pachica divisions (Herrera, Dávila) were called when the battle opened and fought in the
-          // afternoon: the Peruvian side was the reinforced one.
-          type: 'reinforce',
-          owner: 0,
-          units: [{ kind: UnitKind.REPUBLICA_DEFENSOR, count: 12 }],
-          formation: 'open',
-          pos: { dx: TARAPACA_VILLAGE.x, dz: TARAPACA_VILLAGE.z },
-          radius: 8,
-        },
-        { type: 'objective', objectiveId: 'a3_resistir', state: 'activate', announce: true },
-        {
-          type: 'wave',
-          owner: 1,
-          units: [
-            { kind: UnitKind.CHILE_INFANTE, count: 12 },
-            { kind: UnitKind.RIFLEMAN, count: 4 },
-            { kind: UnitKind.CAVALRY, count: 2 },
-            { kind: UnitKind.ARTILLERY, count: 1 },
-          ],
-          formation: 'open',
-          tactic: { kind: 'volley', seconds: 15, standoff: 14 },
-          spawn: { dx: TARAPACA_COLUMN_SOUTH.x, dz: TARAPACA_COLUMN_SOUTH.z },
-          pos: { dx: TARAPACA_HEIGHTS.x, dz: TARAPACA_HEIGHTS.z },
-          radius: 7,
-          target: { dx: TARAPACA_HEIGHTS.x, dz: TARAPACA_HEIGHTS.z },
-        },
-      ],
-    },
-    {
-      id: 't_resistir',
-      condition: { type: 'objective', objectiveId: 'a3_resistir', state: 'completed' },
-      effects: [
-        { type: 'site_phase', phase: 'convoy_obras' },
+        close('a3_cananas', 'fail'),
+        { type: 'withdraw', owner: 1, pos: at(P.dibujo), disband: true },
+        { type: 'rest', owner: 0 },
         {
           type: 'act',
-          kicker: 'Acto IV · Noche del 27 de noviembre',
-          title: 'La retirada',
-          image: 'media/tarapaca/intro-convoy.webp',
-          text: 'La quebrada es peruana, pero el ejército no tiene con qué sostenerla. Eleuterio Ramírez ha muerto en el pueblo y los cañones tomados se entierran por falta de mulas. Lleva víveres al convoy: esta noche empieza la retirada hacia Arica, veinte días por la sierra.',
+          kicker: 'Acto IV · Casi las cuatro de la tarde',
+          title: 'Mientras beben',
+          image: 'media/tarapaca/intro-reserva.webp',
+          text: 'Los chilenos se creen vencedores. Han bajado a beber, encienden fuegos y duermen entre los maizales, sin centinelas. Dávila y Herrera acaban de llegar de Pachica con casi mil quinientos hombres frescos.',
         },
-        { type: 'objective', objectiveId: 'a4_viveres', state: 'activate', announce: true },
-        { type: 'camera', pos: CONVOY, seconds: 2.5 },
+        { type: 'resources', amount: { silver: 1100 } },
+        join(at(P.pachica, -8, 22), [{ kind: RIFLEMAN, count: 14, tag: 'davila' }], 6),
+        join(at(P.pachica, -14, 34), [{ kind: RIFLEMAN, count: 12, tag: 'herrera' }], 6),
+        post(at(BY_THE_WATER), [{ kind: CHILE_INFANTE, count: 8, tag: 'sedientos' }], 9),
+        post(at(AT_SAN_LORENZO), [{ kind: CHILE_INFANTE, count: 8, tag: 'sedientos' }], 9),
+        post(at(P.huarasina, 4, -6), [{ kind: CHILE_INFANTE, count: 6, tag: 'sedientos' }], 7),
+        ...BROW_GUNS.map((g) => post(at(g), [{ kind: ARTILLERY, count: 1, tag: 'piezas' }], 1)),
+        post(at(P.borde, -4, 6), [{ kind: CHILE_INFANTE, count: 7, tag: 'borde' }], 6),
+        { type: 'camera', pos: at(BY_THE_WATER, -8, 14), reveal: 30, zoom: 50, seconds: 3 },
+        say(SUAREZ, '—Ni un centinela. ¿Les cerramos la Visagra o vamos por los cañones?', 7),
+        open('a4_visagra'),
+        open('a4_pampa'),
       ],
     },
     {
-      id: 't_convoy',
-      condition: { type: 'objective', objectiveId: 'a4_viveres', state: 'completed' },
+      id: 't_visagra',
+      condition: done('a4_visagra'),
+      unlessAny: ['a4_pampa'],
       effects: [
-        {
-          type: 'dialogue',
-          speaker: 'Cáceres',
-          duration: 7,
-          text: '—Los víveres están en el camino. Que armen las cargas: la sierra es larga y no hay agua.',
-        },
-        { type: 'objective', objectiveId: 'a4_convoy', state: 'activate', announce: true },
+        close('a4_pampa', 'fail'),
+        say('Alejandro Herrera', '—La Primera División a la cuesta. Que no suba nadie.', 5),
+        open('a4_tapon'),
+        post(at(P.borde, 6, 10), [{ kind: CHILE_INFANTE, count: 5, tag: 'borde' }], 4),
       ],
+    },
+    // Shut in, Ramírez goes for the only way out; left alone, he comes up it behind those who take the guns.
+    {
+      id: 't_ramirez_sube',
+      condition: { type: 'enemy_in_area', owner: 0, pos: at(P.visagra), radius: 18 },
+      requiresAll: ['a4_visagra'],
+      effects: [
+        say(SUAREZ, '—¡Ahí suben! ¡Es Ramírez, con lo que le queda!', 5),
+        column(at(BY_THE_WATER, -6, 14), at(P.visagra, 2, 1), [{ kind: CHILE_INFANTE, count: 9, tag: 'ramirez' }]),
+      ],
+    },
+    {
+      id: 't_ramirez_llega',
+      condition: { type: 'enemy_in_area', owner: 0, pos: at(P.borde), radius: 36 },
+      requiresAll: ['a4_pampa'],
+      effects: [
+        say(SUAREZ, '—¡Ramírez sube por la Visagra, a nuestra espalda!', 5),
+        column(at(BY_THE_WATER, -6, 14), at(P.borde, 4, -6), [{ kind: CHILE_INFANTE, count: 9, tag: 'ramirez' }]),
+      ],
+    },
+    // The regiment that kept its colours comes with more men.
+    ...(['a4_visagra', 'a4_pampa'] as const).map((way): TriggerDef => ({
+      id: `t_bandera_${way}`,
+      condition: done(way),
+      unlessAny: ['a2_estandarte'],
+      effects: [post(at(BY_THE_WATER, -4, 10), [{ kind: CHILE_INFANTE, count: 4, tag: 'ramirez' }], 4)],
+    })),
+    {
+      id: 't_granadas_visagra',
+      condition: opened('a4_tapon'),
+      repeat: true,
+      cooldown: 9,
+      maxFires: 14,
+      unlessAny: ['a4_piezas'],
+      effects: [shell(P.visagra, -4, 3, 9), shell(P.visagra, 5, -4, 9)],
+    },
+    {
+      id: 't_tapon',
+      condition: done('a4_tapon'),
+      effects: [
+        walk(1, 'ramirez', at(AT_SAN_LORENZO, -4, 4), true),
+        say(CACERES, '—De ahí no salen. ¡Ahora los cañones del borde!', 5),
+        open('a4_piezas'),
+      ],
+    },
+    {
+      id: 't_pampa',
+      condition: done('a4_pampa'),
+      unlessAny: ['a4_visagra'],
+      effects: [
+        close('a4_visagra', 'fail'),
+        say('Justo Pastor Dávila', '—La Vanguardia, por la pampa y en guerrilla. Hasta que nos vean, ni un tiro.', 6),
+        open('a4_piezas'),
+      ],
+    },
+    {
+      id: 't_piezas',
+      condition: done('a4_piezas'),
+      effects: [
+        walk(1, 'borde', at(P.dibujo), true),
+        gone(1, 'piezas'),
+        ...BROW_GUNS.map((g) => join(at(g), [{ kind: ARTILLERY, count: 1, tag: 'tomados' }], 1)),
+        say(SUAREZ, '—El borde es nuestro. Quedan los de abajo.', 5),
+        open('a4_fondo'),
+      ],
+    },
+    // --- Act V ---
+    {
+      id: 't_acto5',
+      condition: done('a4_fondo'),
+      effects: [
+        ...['sedientos', 'ramirez', 'borde'].map((tag) => gone(1, tag)),
+        { type: 'rest', owner: 0 },
+        { type: 'environment', event: 'nightfall' },
+        {
+          type: 'act',
+          kicker: 'Acto V · La noche del 27',
+          title: 'Veinte días a Arica',
+          image: 'media/tarapaca/intro-noche.webp',
+          text: 'La batalla está ganada, pero no quedan cartuchos ni caballos para perseguir a nadie. Las casas de San Lorenzo han ardido con heridos chilenos dentro; allí ha muerto el comandante Ramírez. Los chilenos acusarán a soldados peruanos de haberlos matado. Hay que salir de la quebrada antes de que vuelvan.',
+        },
+        ...WOUNDED.map((w) => join(at(w.place), [{ kind: RIFLEMAN, count: w.count, tag: w.tag }], 4)),
+        join(at(THIRSTY), [{ kind: CHILE_INFANTE, count: 6, tag: 'entregados' }], 4),
+        ...WOUNDED.map((w): TriggerEffect => ({ type: 'explore', pos: at(w.place), radius: 12 })),
+        say(SUAREZ, '—Los que no pueden andar se quedan con los cirujanos. A los demás hay que encontrarlos ya.', 7),
+        open('a5_medianoche'),
+        ...WOUNDED.map((w) => open(w.id)),
+        open('a5_agua'),
+        open('a5_canones'),
+        open('a5_partir'),
+      ],
+    },
+    ...WOUNDED.map((w, i): TriggerDef => ({
+      id: `t_${w.tag}`,
+      condition: done(w.id),
+      effects: [
+        say(
+          'Heridos',
+          [
+            '—Creíamos que os habíais ido. Dadnos el brazo y andamos.',
+            '—Dos no han llegado a la noche. Los demás, sí.',
+            '—¿Hemos ganado? Eso dicen. Pues vámonos.',
+          ][i]!,
+          5,
+        ),
+      ],
+    })),
+    {
+      id: 't_agua',
+      condition: done('a5_agua'),
+      effects: [
+        walk(0, 'entregados', at(P.pachica)),
+        say('Prisioneros', '—Agua. Por Dios, agua. No llevamos ni un cartucho.', 5),
+      ],
+    },
+    {
+      id: 't_canones',
+      condition: done('a5_canones'),
+      effects: [gone(0, 'tomados'), say('Arrieros', '—Ahí no los ven. Y si los ven, que caven.', 5)],
+    },
+    {
+      id: 't_partir',
+      condition: done('a5_partir'),
+      unlessAny: ['a5_medianoche'],
+      effects: [close('a5_medianoche')],
     },
     {
       id: 't_marcha',
-      condition: { type: 'objective', objectiveId: 'a4_convoy', state: 'completed' },
+      condition: done('a5_medianoche'),
       effects: [
-        { type: 'site_phase', phase: 'convoy' },
-        {
-          type: 'dialogue',
-          speaker: 'Cáceres',
-          duration: 9,
-          text: '—La quebrada es nuestra, pero la provincia no. No hay mulas para los cañones: que los entierren. El general ordena la retirada por la sierra.',
-        },
-        { type: 'objective', objectiveId: 'a4_retirada', state: 'activate', announce: true },
-      ],
-    },
-    {
-      id: 't_retirada',
-      condition: { type: 'objective', objectiveId: 'a4_retirada', state: 'completed' },
-      effects: [
-        {
-          type: 'dialogue',
-          speaker: 'Cáceres',
-          duration: 9,
-          text: '—Arica nos espera. La victoria de hoy no salva Tarapacá, pero el ejército sigue en pie.',
-        },
+        ...WOUNDED.map((w) => close(w.id, 'fail')),
+        close('a5_agua', 'fail'),
+        close('a5_canones', 'fail'),
+        close('a5_partir', 'fail'),
+        say(CACERES, '—Es la hora. A Pachica, y de ahí a la sierra. Llenad todo lo que guarde agua.', 6),
+        open('a5_caceres'),
+        open('a5_salir'),
+        open('bonus_muchos'),
       ],
     },
   ],

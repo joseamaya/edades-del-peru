@@ -885,21 +885,33 @@ re-encoded as Vorbis 112 kbps, 44.1 kHz stereo. Licence: <https://creativecommon
 - **Review**: no human art-review gate applies to in-engine captures; the kit manifests record the
   documented/assumed split, and the captures are not presented as photographs.
 
-### Tarapacá and La Breña intro/epilogue images (in-engine recreations)
+### La quebrada intro, chapter and epilogue images (in-engine recreations)
 
-- **Location**: `public/media/{tarapaca,brena}/intro-*.webp` (960×540, WebP q58, 15–60 KB each, world labels
+- **Location**: `public/media/tarapaca/intro-{pueblo,granaderos,reserva,noche,epilogo}.webp` and
+  `cine-{quebrada,linea}.webp` (1920x1080 WebP, 2026-12-29).
+- **Source**: captured from the game itself on the mission's 320 m valley by
+  `node scripts/capture_cinema.mjs --mission=m_tarapaca [--only=ID] --gpu`.
+- **Runtime**: `cine-quebrada` and `cine-linea` open the mission, and `cine-quebrada` is its menu card; `intro-pueblo`,
+  `intro-granaderos`, `intro-reserva` and `intro-noche` are the cards of Acts II to V; the epilogue uses `intro-epilogo`.
+- **Content**: project-owned game renders (authored terrain, the Republican kit and procedural mist, brook and crops).
+  Recreations, never historical photographs.
+- **Review**: no human art-review gate applies to in-engine captures.
+
+### La Breña intro/epilogue images (in-engine recreations)
+
+- **Location**: `public/media/brena/intro-*.webp` (960×540, WebP q58, 15–60 KB each, world labels
   hidden). The cards were 640×360 WebP q28 until #680: the chapter card already names the place, and the half-size
   cards read soft next to the rest of the set (+0.47 MB of `dist/`, ADR 0009).
 - **Source**: captured from the game itself by `scripts/capture_republica_arc.mjs` on the Republic
-  missions: the Tarapacá quebrada, the Mantaro valley and the Huamachuco
+  missions: the Mantaro valley and the Huamachuco
   heights. Rendered without the HUD at 1600×900 and resized with `sharp`. Regenerate with
   `node scripts/capture_republica_arc.mjs --mission=ID --only=ID` after art changes.
-- **Runtime**: `m_tarapaca` uses `intro-{quebrada,alturas,rancho,convoy,epilogo}` (2026-12-07: `intro-rancho` and `intro-convoy` show the army's rancho and the retreat's convoy, inferred abstractions, at the site phases their act cards open on; `intro-retirada` was retired); `m_brena` uses
+- **Runtime**: `m_brena` uses
   `intro-{mantaro,galgas,huamachuco,acopio,epilogo}` (2026-12-08: the recaptured `intro-galgas` and the new
   `intro-acopio` show the galgas going up above the pass and the communities' depot south of Concepción,
   inferred abstractions, at the site phases their act cards open on).
-- **Content**: project-owned game renders (the reused Arica desert terrace, the Ayacucho chapel/camp, plus procedural units and camps). The sites are labelled
-  abstractions where the repo has no surveyed heightfield (Tarapacá, La Breña); they are recreations of
+- **Content**: project-owned game renders (the Ayacucho chapel/camp, plus procedural units and camps). The sites are labelled
+  abstractions where the repo has no surveyed heightfield (La Breña); they are recreations of
   the game's own scenes, never historical photographs.
 - **Review**: no human art-review gate applies to in-engine captures; the reused `arica_site`,
   `colonial_site` and `independence_site` GLBs keep their own review status (#343).

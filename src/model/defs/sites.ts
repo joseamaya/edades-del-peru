@@ -48,7 +48,8 @@ import {
   realFelipeWorksBlockers,
 } from './realFelipeWorks';
 import { ARICA_EAST_WORKS, ARICA_MORRO_WORKS, ARICA_PHASE_PLAN, aricaWorksBlockers } from './aricaWorks';
-import { TARAPACA_CONVOY, TARAPACA_PHASE_PLAN, TARAPACA_RANCHO, tarapacaWorksBlockers } from './tarapacaWorks';
+import { TARAPACA_HEIGHTFIELD } from './tarapacaHeightmap';
+import { TARAPACA_PLACES, TARAPACA_SIZE } from './tarapacaValley';
 import { BRENA_ACOPIO, BRENA_GALGAS, BRENA_PHASE_PLAN, brenaWorksBlockers } from './brenaWorks';
 import { MIRAFLORES_PHASE_PLAN, mirafloresWorksBlockers } from './mirafloresWorks';
 import { MIRAFLORES_HEIGHTFIELD } from './mirafloresHeightmap';
@@ -688,11 +689,6 @@ export function caralKeepout(r: SiteKeepoutRect): SiteKeepoutRect {
 
 /** The battery point in the former 192 m frame, scaled into the 256 m map. */
 const ARICA_SITE_POINT = ARICA_CITY_ANCHOR;
-
-// The Tarapacá village spans ~44 x 26 m around its own anchor; keep construction off it.
-const TARAPACA_BUILD_KEEPOUT: readonly SiteKeepoutRect[] = [
-  { x: TARAPACA_CITY_ANCHOR.x / 256, z: TARAPACA_CITY_ANCHOR.z / 256, rx: 0.095, rz: 0.075 },
-];
 
 /**
  * The Cusco plaza point in the former 192 m frame, scaled into the 256 m map. The field is mirrored east-west
@@ -1447,9 +1443,11 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     },
   },
   // Tarapacá (1879): the site moved to the village in the quebrada. The Arica GLB is not loaded; the
-  // Republican kit draws the adobe village, the crest and the Pachica hamlet on this heightfield.
+  // Republican kit draws the four adobe hamlets on the mission's own 320 m map.
   tarapaca_site: {
     id: 'tarapaca_site',
+    // Nothing grows on the pampa of Tarapacá, not even cactus.
+    environs: { suppressPropIds: ['cactus', 'shrub'] },
     label: 'Quebrada y pueblo de Tarapacá',
     modelName: 'arica_site',
     hideModel: true,
@@ -1459,29 +1457,24 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     anchor: TARAPACA_CITY_ANCHOR,
     cameraHeight: 56,
     framing: 'site-biased',
-    heightField: {
-      size: ARICA_HEIGHTMAP_SIZE,
-      worldSize: ARICA_HEIGHTMAP_WORLD_SIZE,
-      heights: ARICA_HEIGHTMAP,
-      ground: { size: ARICA_GROUND_SIZE, weights: ARICA_GROUND },
-    },
+    heightField: TARAPACA_HEIGHTFIELD,
     pathCellSize: 1,
-    // The army's works by act: the rancho in the midday pause (Act III), the retreat's loads (Act IV).
-    phases: TARAPACA_PHASE_PLAN,
     heritageProxies: [
-      { id: 'tarapaca_rancho', ...TARAPACA_RANCHO, w: 12, d: 10, h: 2 },
-      { id: 'tarapaca_convoy', ...TARAPACA_CONVOY, w: 14, d: 10, h: 2 },
+      { id: 'tarapaca_visagra', ...TARAPACA_PLACES.visagra, w: 12, d: 12, h: 2 },
+      {
+        id: 'tarapaca_san_lorenzo',
+        x: TARAPACA_PLACES.sanLorenzo.x - 7,
+        z: TARAPACA_PLACES.sanLorenzo.z + 13,
+        w: 9,
+        d: 9,
+        h: 5,
+      },
     ],
-    heritageSince: { tarapaca_rancho: 'rancho_obras', tarapaca_convoy: 'convoy_obras' },
-    // The village is the battlefield: its plaza and the east street stay walkable so both lines can
-    // close and fight; the houses, chapel, corral, parapet and outcrops block from the same layout.
-    blockers: [...tarapacaCityBlockers(), ...citySkirtBlockers('tarapaca_site'), ...tarapacaWorksBlockers()],
+    blockers: [...tarapacaCityBlockers()],
     simulationCollision: true,
     blockerPadding: 0.5,
     buildKeepout: [
-      ...TARAPACA_BUILD_KEEPOUT,
-      { x: TARAPACA_RANCHO.x / 256, z: (TARAPACA_RANCHO.z - 5) / 256, rx: 0.06, rz: 0.06 },
-      { x: TARAPACA_CONVOY.x / 256, z: TARAPACA_CONVOY.z / 256, rx: 0.06, rz: 0.05 },
+      { x: TARAPACA_CITY_ANCHOR.x / TARAPACA_SIZE, z: TARAPACA_CITY_ANCHOR.z / TARAPACA_SIZE, rx: 0.095, rz: 0.075 },
     ],
     wallCollision: { meshPatterns: [], maxStartYAboveBase: 1.2 },
     walkableCorridor: { width: aricaLength(8) },

@@ -24,6 +24,7 @@ describe('mission markers', () => {
       { kind: 'olives', at: [spot], until: 'cut' },
       { kind: 'felled', at: [spot], from: 'cut' },
       { kind: 'crates', at: [spot] },
+      { kind: 'brook', path: [spot, { x: 10, z: 40 }], width: 2 },
       { kind: 'sown', plots: [{ ...spot, w: 10, d: 8, yaw: 0.1 }] },
       { kind: 'flag', nation: 'chile', at: spot, from: 'cut' },
       { kind: 'flag', nation: 'peru', at: spot, tag: 'bearer' },
@@ -43,13 +44,13 @@ describe('mission markers', () => {
     const step = (pouches: { x: number; z: number }[] = []) =>
       markers.update(0.1, (id) => states[id], { bearer: () => hands[0], pouches });
     step();
-    expect(shown()).toEqual([true, true, true, false, true, true, false, false]);
+    expect(shown()).toEqual([true, true, true, false, true, true, true, false, false]);
     expect(fogged, 'the squadron is seen over the fog').not.toContain(groups[0]);
     states.cut = 'completed';
     hands.push({ x: 70, y: 3, z: 80 });
     step([spot, { x: 20, z: 5 }]);
-    expect(shown()).toEqual([true, true, false, true, true, true, true, true]);
-    expect(groups[7]!.position.x).toBeCloseTo(70, 0);
+    expect(shown()).toEqual([true, true, false, true, true, true, true, true, true]);
+    expect(groups[8]!.position.x).toBeCloseTo(70, 0);
     const pouches = markers.group.getObjectByName('mission-pouches')!.children as THREE.InstancedMesh[];
     expect(pouches[0]!.count).toBe(2);
     step([spot]);

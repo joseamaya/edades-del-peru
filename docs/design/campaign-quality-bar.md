@@ -386,11 +386,9 @@ geometry gate (`tests/e2e/hud-layout.spec.ts`).
 
 The 2026-11-18 pass completed the 1879–1883 land arc:
 
-- **`m_tarapaca`** reuses the Arica desert terrace as a labelled quebrada and draws the Republican kit's
-  village, crest and Pachica hamlet on its own heightfield. It holds the village without cavalry or
-  artillery, recovers the heights with infantry, receives captured guns and withdraws to Arica. Real-command
-  test: `tests/e2e/tarapaca.spec.ts`. The site was accepted as an abstraction on 2026-11-23 (Miguel Amaya)
-  and is drawn by the kit since 2026-11-25; open: human no-cheat playtest.
+- **`m_tarapaca`** was rewritten in five acts on its own 320 m valley (2026-12-29): the climb through the fog, two fronts,
+  the Granaderos, the Chileans by the water and the night march. Played whole by a headless bot in the four combinations
+  of its two decisions (`tests/tarapaca-played.test.ts`). Open: human playtest.
 - **`m_miraflores`** was rewritten in five acts on its own 320 m plain (2026-12-29): the men who come back, the truce, two
   counter-attacks, the cartridges running out and the road to Lima. Played whole by a headless bot in the four
   combinations of its two decisions (`tests/miraflores-played.test.ts`). Open: human playtest.

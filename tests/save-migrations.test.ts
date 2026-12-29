@@ -216,6 +216,13 @@ describe('save migrations', () => {
     const controlV61 = snapshot(61);
     controlV61.settings = { missionId: 'skirmish' } as never;
     expect(migrateSave(controlV61).status).toBe('migrated');
+    // La quebrada was rewritten in five acts on its own valley.
+    const oldQuebrada = snapshot(62);
+    oldQuebrada.settings = { missionId: 'm_tarapaca' } as never;
+    expect(migrateSave(oldQuebrada).status).toBe('too-old');
+    const controlV62 = snapshot(62);
+    controlV62.settings = { missionId: 'skirmish' } as never;
+    expect(migrateSave(controlV62).status).toBe('migrated');
     // La Independencia was rebuilt into four acts, with the review camp and the bivouac raised by work turns.
     const oldM8V23 = snapshot(23);
     oldM8V23.settings = { missionId: 'm8_independencia' } as never;

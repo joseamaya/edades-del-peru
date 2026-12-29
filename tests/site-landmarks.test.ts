@@ -75,11 +75,11 @@ describe('mission site landmarks', () => {
 
   it('puts the Tarapacá site and its camera on the village, not the Arica terrace', () => {
     const site = getAuthoredSite('tarapaca_site')!;
-    expect(site.origin).toEqual({ x: 96, z: 168 });
-    expect(site.anchor).toEqual({ x: 96, z: 168 });
+    expect(site.origin).toEqual({ x: 178, z: 128 });
+    expect(site.anchor).toEqual({ x: 178, z: 128 });
     const layout = mission('m_tarapaca').layout!;
-    expect(layout.site?.focus).toEqual({ x: 96 / 256, z: 168 / 256 });
-    expect(layout.site?.y).toBeCloseTo(6.942, 3);
+    expect(layout.site?.focus).toEqual({ x: 178 / 320, z: 128 / 320 });
+    expect(layout.site?.y).toBe(5);
   });
 
   it('registers the pentagonal Real Felipe walls with the sally gates open', () => {
@@ -113,11 +113,9 @@ describe('mission site landmarks', () => {
     // phases.
     expect(arica.blockers.filter((b) => !b.since && !b.until)).toHaveLength(9);
     const tarapaca = getAuthoredSite('tarapaca_site')!;
-    expect(blockersCover(tarapaca.blockers, 96, 168), 'the village plaza').toBe(false);
-    expect(blockersCover(tarapaca.blockers, 106, 168), 'the east street').toBe(false);
-    expect(blockersCover(tarapaca.blockers, 98, 155), 'a village house').toBe(true);
-    expect(blockersCover(tarapaca.blockers, 160, 123), 'the crest parapet').toBe(true);
-    expect(blockersCover(tarapaca.blockers, 198, 158), 'the Pachica corral').toBe(true);
+    expect(blockersCover(tarapaca.blockers, 178, 128), 'the village plaza').toBe(false);
+    expect(blockersCover(tarapaca.blockers, 190, 128), 'the east street').toBe(false);
+    expect(blockersCover(tarapaca.blockers, 180, 115), 'a village house').toBe(true);
   });
 });
 

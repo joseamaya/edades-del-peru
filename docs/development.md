@@ -498,7 +498,7 @@ decline`) share the generic `standsAt` rule. `{ type: 'environment', event: 'dro
   a scripted opponent (micro and defense only), and `wave.spawn` separates an enemy wave's entry point from
   the `pos` it attacks or holds. `reinforce` defaults to an attack-move on the player's camp; a garrison
   that must stay put needs `objective: 'position'`. Tarapacá is the reference battle: both seats are base-less, it has no
-  economy, and its three columns enter from the map edges. A scripted (`attacks: false`) enemy presses any
+  economy, and its columns enter from the edges of the field. A scripted (`attacks: false`) enemy presses any
   reachable enemy within 20 m after its authored attack-move ends (`SCRIPTED_PURSUIT` in `AI.microCombat`);
   without it the wave freezes at the edge of its firing envelope. `MissionDef.commanderRoles` overrides a
   commander's role line for one mission (Cáceres is `Perú · Tarapacá`, not only La Breña), and
@@ -527,7 +527,7 @@ decline`) share the generic `standsAt` rule. `{ type: 'environment', event: 'dro
   radius even outside its defensive leash, then walks back to its post. An `attack_move` still engages at
   `nominal range + 2` so a march reaches its destination, and a defensive anchor is set when the march
   arrives instead of at the order's start. Guarded by `tests/combat-engagement.test.ts` (rifles, slings,
-  melee), `tests/tarapaca-battle.test.ts` and the Tarapacá real-order specs.
+  melee), `tests/tarapaca-played.test.ts` and the Tarapacá real-order specs.
 - **Zero-resource battles**: `MapOverrides.resources` with every weight at 0 now means _no nodes_.
   `WorldViewDecor.pickResourceKind` returns `null` instead of falling back to `'tree'`, and `scatter: 0`
   skips the scatter pass; before this an all-zero profile planted ~65 lush trees on Tarapacá.
@@ -675,7 +675,7 @@ models:hero-sheet <hero_id>` runs `scripts/blender/hero_sheet/build.sh` with the
   `republicCity.ts` and set `simulationCollision`, so the headless match blocks the same houses, fort walls,
   parapets and outcrops; the mission-scoped procedural landmarks are retired. This changes pathing and
   placement, so `REPLAY_VERSION` is 46; guarded by `tests/republic-architecture-kit.test.ts`,
-  `tests/tarapaca-battle.test.ts` and the three mission specs.
+  `tests/tarapaca-played.test.ts` and the three mission specs.
 - **Independence kit** (2026-11-25): the Ayacucho chapel/camp and Breña's sierra camp draw from
   `independenceCity.ts` (8 pieces, 8 materials) and set `simulationCollision`; the borrowed
   `independence_chapel` GLB is a fallback. The m8 camp **must keep its east-west lane open** because the

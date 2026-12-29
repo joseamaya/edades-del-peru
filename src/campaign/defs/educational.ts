@@ -562,32 +562,42 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
   },
   m_tarapaca: {
     briefing:
-      'Tarapacá, 27 de noviembre de 1879. Tras la derrota de San Francisco, el general Juan Buendía repliega el ' +
-      'ejército peruano al oasis de Tarapacá; Cáceres manda la 2.ª División. Sin caballería ni artillería, la ' +
-      'defensa depende de la infantería y de los refuerzos de Pachica.',
+      'Tarapacá, 27 de noviembre de 1879. El ejército de Juan Buendía ha cruzado el desierto tras la derrota de San ' +
+      'Francisco, sin cañones, sin caballos y con hambre. Tres columnas chilenas quieren cerrarlo en la quebrada. ' +
+      'Cáceres sube a la pampa; Bolognesi, con fiebre, se queda en el pueblo.',
     context:
-      'La batalla de Tarapacá fue una victoria táctica peruana en la Guerra del Pacífico. Tras el desembarco ' +
-      'chileno en Pisagua (2 de noviembre) y la derrota aliada en San Francisco o Dolores (19 de noviembre), el ' +
-      'ejército de Juan Buendía se replegó a Tarapacá, donde se le unió la división de Ríos desde Iquique; ' +
-      'Belisario Suárez era su jefe de Estado Mayor. Por Chile, Luis Arteaga dividió sus fuerzas en tres ' +
-      'columnas. Creía enfrentar a un resto desmoralizado; eran más de 4000 hombres con las divisiones de ' +
-      'Pachica, cerca del doble que sus 2300 (las cifras varían según la fuente). De las columnas, la de Santa Cruz, extraviada en la niebla, fue atacada en las alturas por la división de ' +
-      'Cáceres, que le tomó sus cañones Krupp; la de Eleuterio Ramírez avanzó por el fondo de la quebrada sobre ' +
-      'el pueblo, donde Ramírez murió en el combate de la tarde. Sin caballería ni artillería, la resistencia ' +
-      'recibió refuerzos desde Pachica, pero la provincia se perdió y el ejército se retiró a Arica por la ' +
-      'sierra. En el Perú se conmemora como Día de la Infantería.',
+      'En la quebrada de Tarapacá había unos 3000 soldados peruanos, y otros 1400 en Pachica, adonde habían ido por ' +
+      'víveres. La división chilena de Luis Arteaga sumaba unos 2300 con ocho cañones; llegó casi sin agua y se partió ' +
+      'en tres columnas. La niebla de la madrugada extravió a la de Santa Cruz, que quedó sola en la pampa: la división ' +
+      'de Cáceres la atacó y le tomó los cañones. Eleuterio Ramírez subió por el fondo hasta el pueblo y Bolognesi lo ' +
+      'rechazó. Hacia el mediodía los Granaderos a caballo desordenaron a la línea peruana, que ya no tenía cartuchos. ' +
+      'Un cronista chileno llama derrota a esa retirada; otros relatos dicen que fue para reorganizarse. Los chilenos ' +
+      'bajaron a beber y a dormir sin poner guardias, y hacia las cuatro cayeron sobre ellos las divisiones de Dávila y ' +
+      'Herrera. Ramírez murió en San Lorenzo, donde estaba el hospital chileno. Las casas ardieron con heridos dentro; ' +
+      'fuentes chilenas acusan a soldados peruanos de haberlos matado, y el acta que reconoció el cuerpo de Ramírez lo ' +
+      'describe a medio carbonizar. Chile perdió más de 500 muertos y el Perú más de 230; las cifras varían.',
     didYouKnow:
-      'En Tarapacá el ejército peruano capturó el estandarte del 2.º de Línea chileno, cuyo jefe, Eleuterio ' +
-      'Ramírez, murió en la batalla. Chile lo recuperó en Tacna en 1880. El 27 de noviembre es en el Perú el ' +
-      'Día de la Infantería.',
+      'Mariano Santos, un soldado del Guardias de Arequipa, tomó el estandarte del 2.º de Línea chileno. Chile lo ' +
+      'recuperó en Tacna en 1880. El 27 de noviembre es en el Perú el Día de la Infantería.',
     epilogue:
-      'La quebrada queda en manos peruanas y se capturan cañones chilenos. La victoria no cambia el curso de la ' +
-      'guerra: la provincia se pierde y esa misma noche el ejército inicia la retirada hacia Arica por la sierra: ' +
-      'unos veinte días de marcha.',
+      'El ejército llega a Pachica y sigue por la sierra: Mocha, Jaiña, Camiña, Codpa. Un prisionero chileno que hizo ' +
+      'la misma marcha contó que un trago de agua se pagaba a un sol y que Buendía repartió pan con su propia mano. ' +
+      'Entra en Arica el 18 de diciembre. Buendía y Suárez pierden el mando y van a proceso. Tarapacá no volverá a ' +
+      'ser peruana.',
     sources: [
       { text: 'Batalla de Tarapacá (Wikipedia)', url: 'https://es.wikipedia.org/wiki/Batalla_de_Tarapac%C3%A1' },
-      { text: 'Basadre, Historia de la República del Perú' },
-      { text: 'Sater, Andean Tragedy' },
+      {
+        text: 'N. Molinare, Batalla de Tarapacá, 1911 (chileno, muy parcial)',
+        url: 'https://www.laguerradelpacifico.cl/Biblioteca/Batalla%20de%20Tarapaca%20Nicanor%20Molinare.pdf',
+      },
+      {
+        text: 'Relato del sargento Gustavo Angulo, batallón Lima N.º 8',
+        url: 'https://www.laguerradelpacifico.cl/Biblioteca/Batalla%20de%20Tarpac.%20Version%20del%20Sargento%20Gustavo%20Angulo.pdf',
+      },
+      {
+        text: 'Relato del cabo Juan Plata, prisionero chileno, 1880',
+        url: 'https://revistas.udec.cl/index.php/historia/article/download/4133/4059/8624',
+      },
     ],
   },
   m_miraflores: {
