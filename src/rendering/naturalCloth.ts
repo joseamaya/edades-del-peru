@@ -42,6 +42,9 @@ const PATTERNS: Record<ClothPattern, (x: number, f: number) => number | null> = 
   moche_border: (_x, f) => (f > 0.06 && f < 0.17 ? MADDER : null),
 };
 
+/** Widths (`x`) where a design changes colour: the cloth is cut along them, or its edge follows the triangles. */
+const CUTS: Partial<Record<ClothPattern, readonly number[]>> = { wari_stripe: [-0.37, -0.23, 0.23, 0.37] };
+
 /** Half of the shell's 3–4 cm off the skin, in the garment's own units (1 = half its width). */
 const TAKE_IN = 0.035;
 const FOLD_DEPTH = 0.028;
@@ -105,6 +108,63 @@ function weldedNormals(geometry: THREE.BufferGeometry): void {
   }
 }
 
+/** Bone weights of a point between two vertices: both sets blended, the four heaviest kept. */
+function blendSkin(a: readonly number[], b: readonly number[], t: number): { bones: number[]; weights: number[] } {
+  const sum = new Map<number, number>();
+  for (let k = 0; k < 4; k++) {
+    sum.set(a[k]!, (sum.get(a[k]!) ?? 0) + a[k + 4]! * (1 - t));
+    sum.set(b[k]!, (sum.get(b[k]!) ?? 0) + b[k + 4]! * t);
+  }
+  const top = [...sum].sort((p, q) => q[1] - p[1]).slice(0, 4);
+  while (top.length < 4) top.push([0, 0]);
+  const total = top.reduce((all, [, w]) => all + w, 0) || 1;
+  return { bones: top.map(([bone]) => bone), weights: top.map(([, w]) => w / total) };
+}
+
+/** Split the triangles of an unindexed garment along the plane `x = at`. */
+function cutAcross(source: THREE.BufferGeometry, at: number): THREE.BufferGeometry {
+  const attributes = Object.entries(source.attributes) as [string, THREE.BufferAttribute][];
+  const read = (i: number): number[][] =>
+    attributes.map(([, a]) => Array.from({ length: a.itemSize }, (_, c) => a.getComponent(i, c)));
+  const slot = (name: string): number => attributes.findIndex(([n]) => n === name);
+  const [xyz, bones, weights] = [slot('position'), slot('skinIndex'), slot('skinWeight')];
+  const between = (a: number[][], b: number[][]): number[][] => {
+    // From the same end on both sides of an edge, so that its two triangles meet.
+    if (a[xyz]![0]! > b[xyz]![0]!) return between(b, a);
+    const t = (at - a[xyz]![0]!) / (b[xyz]![0]! - a[xyz]![0]!);
+    const out = a.map((values, n) => values.map((v, c) => v + (b[n]![c]! - v) * t));
+    if (bones >= 0 && weights >= 0) {
+      const skin = blendSkin([...a[bones]!, ...a[weights]!], [...b[bones]!, ...b[weights]!], t);
+      out[bones] = skin.bones;
+      out[weights] = skin.weights;
+    }
+    return out;
+  };
+  const data: number[][] = attributes.map(() => []);
+  const emit = (...corners: number[][][]): void => {
+    for (const corner of corners) corner.forEach((values, n) => data[n]!.push(...values));
+  };
+  const count = source.getAttribute('position').count;
+  for (let i = 0; i + 2 < count; i += 3) {
+    const v = [read(i), read(i + 1), read(i + 2)];
+    const side = v.map((corner) => corner[xyz]![0]! > at);
+    const lone = side.findIndex((s, k) => s !== side[(k + 1) % 3] && s !== side[(k + 2) % 3]);
+    if (lone < 0) {
+      emit(...v);
+      continue;
+    }
+    const [a, b, c] = [v[lone]!, v[(lone + 1) % 3]!, v[(lone + 2) % 3]!];
+    const [ab, ac] = [between(a, b), between(a, c)];
+    emit(a, ab, ac, ab, b, c, ab, c, ac);
+  }
+  const out = new THREE.BufferGeometry();
+  attributes.forEach(([name, a], n) =>
+    out.setAttribute(name, new THREE.BufferAttribute(new Float32Array(data[n]!), a.itemSize)),
+  );
+  source.dispose();
+  return out;
+}
+
 function clothGeometry(
   source: THREE.BufferGeometry,
   part: ClothPart,
@@ -146,6 +206,7 @@ function clothGeometry(
   const flat = geometry.toNonIndexed();
   geometry.dispose();
   geometry = flat;
+  for (const x of CUTS[pattern] ?? []) geometry = cutAcross(geometry, midX + x * half);
   const at = PATTERNS[pattern];
   const points = geometry.getAttribute('position');
   const colors = geometry.getAttribute('color');

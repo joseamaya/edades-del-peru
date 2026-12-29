@@ -18,6 +18,7 @@ en lugar de inventarlo.
 - [`contemporaneidad.md`](./contemporaneidad.md) — matriz de civilizaciones coetáneas (qué emparejamientos son válidos).
 - [`mapas.md`](./mapas.md) — criterios geográficos por civilización (costa, sierra, altiplano).
 - [`atuendos.md`](./atuendos.md) — vestimenta, armamento, protección y tocados (spec de modelado).
+- [`oficios-preincas.md`](./oficios-preincas.md) — gestos de trabajo y oficios de las cuatro misiones preincas.
 - [`arquitectura.md`](./arquitectura.md) — estilos constructivos y emblemas por civilización (spec de modelado).
 - [`tecnologias.md`](./tecnologias.md) — ventana histórica de las tecnologías (cronología y ámbito cultural).
 - [`combate.md`](./combate.md) — contrato de diseño de clases y counters (abstracción, no dato medido).

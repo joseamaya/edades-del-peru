@@ -1,6 +1,8 @@
 import { CHARACTER_SCALE } from './characterScale';
 import * as THREE from 'three';
+import type { CraftId } from './craftProps';
 import { acquireRig, loadModelAsset } from './ModelAssets';
+import { isNaturalLook } from './naturalLook';
 import { holdShellTrumpet } from './preincaHeadwear';
 import type { RigInstance } from './RigInstance';
 import { RIG_FAR_DISTANCE, rigLodReady, setRigFar } from './rigLod';
@@ -43,6 +45,8 @@ export interface SiteCrewOptions {
   dwellClip?: 'build' | 'idle';
   /** The clip of the figures at the stations: at work by default, or only standing there (a crowd). */
   stationClip?: 'build' | 'idle';
+  /** The figures at the stations sit at this craft instead (natural look only). */
+  craft?: CraftId;
   /** The crew hides when the camera focus is farther than this from the route's middle. */
   visibleDistance?: number;
   /**
@@ -123,6 +127,7 @@ export class SiteCrew {
   private readonly dwellTimes: [number, number];
   private readonly dwellClip: 'build' | 'idle';
   private readonly stationClip: 'build' | 'idle';
+  private readonly craft: CraftId | null;
   private readonly visibleDistance: number;
   private readonly laneWidth: number;
   readonly label: CrewLabel;
@@ -145,6 +150,7 @@ export class SiteCrew {
     this.dwellTimes = options.dwell ?? [1.2, 1.6];
     this.dwellClip = options.dwellClip ?? 'build';
     this.stationClip = options.stationClip ?? 'build';
+    this.craft = isNaturalLook() ? (options.craft ?? null) : null;
     this.visibleDistance = options.visibleDistance ?? 90;
     this.laneWidth = options.laneWidth ?? 0;
     this.label = options.label ?? CREW_LABEL_FALLBACK;
@@ -352,7 +358,8 @@ export class SiteCrew {
         rig.play(actor.walkClip);
         this.placeWalker(actor);
       } else {
-        rig.play(this.stationClip);
+        if (this.craft) rig.sitAt(this.craft, 0);
+        else rig.play(this.stationClip);
         rig.root.position.set(station.x, this.heightAt(station.x, station.z), station.z);
         rig.root.rotation.y = station.yaw;
       }

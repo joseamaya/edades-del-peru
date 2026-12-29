@@ -12,8 +12,31 @@ import {
 import type { LoadedModelAsset } from './ModelAssets';
 import { applyRigVariant, type RigVariantHandle } from './rigVariants';
 import { BRISK_WALK_CLIP } from './briskWalk';
+import { CRAFT_CLIP, createCraftProp, type CraftId } from './craftProps';
+import { isNaturalLook } from './naturalLook';
+import { buildWorkClip, type WorkClipName } from './workClips';
 import { limitShadowCasters } from './shadowCasters';
 import { drawAsOnePiece, type OnePiece } from './onePiece';
+
+/** The pre-Inca workers' own gestures, in the missions with the natural look; the rest keep the library's clips. */
+const PREINCA_WORK: Partial<Record<RigClipState, WorkClipName>> = {
+  chop: 'Fell_Loop',
+  quarry: 'Quarry_Loop',
+  dig: 'Dig_Loop',
+  hunt: 'Hunt_Loop',
+  build: 'Lay_Loop',
+};
+const PREINCA_WORKER = /^(caral|chavin|moche|wari)_worker_/;
+
+/** A solved gesture, built the first time a figure needs it and shared with the asset's own clips. */
+function workClip(asset: LoadedModelAsset, name: WorkClipName): THREE.AnimationClip {
+  let clip = asset.clipNames.get(name);
+  if (!clip) {
+    clip = buildWorkClip(name, asset.scene, asset.clipNames.get(asset.definition.clips.idle!)!);
+    asset.clipNames.set(name, clip);
+  }
+  return clip;
+}
 
 /**
  * One animated instance of a shared rigged asset. The clone owns its skeleton
@@ -37,6 +60,8 @@ export class RigInstance {
   private variant: RigVariantHandle | null = null;
   readonly variantId: RigVariant | null;
   private onePiece: OnePiece | null = null;
+  private craft: CraftId | null = null;
+  private craftProp: THREE.Mesh | null = null;
   private disposed = false;
   private warnedMissingAttack = false;
 
@@ -86,6 +111,10 @@ export class RigInstance {
       const clip = name ? asset.clipNames.get(name) : undefined;
       if (!clip) continue;
       this.actions.set(state, this.mixer.clipAction(clip));
+    }
+    if (variant && isNaturalLook() && PREINCA_WORKER.test(variant)) {
+      for (const [state, name] of Object.entries(PREINCA_WORK) as [RigClipState, WorkClipName][])
+        this.actions.set(state, this.mixer.clipAction(workClip(asset, name)));
     }
     const brisk = asset.clipNames.get(BRISK_WALK_CLIP);
     if (brisk && this.actions.has('walk')) this.actions.set('brisk', this.mixer.clipAction(brisk));
@@ -158,7 +187,9 @@ export class RigInstance {
   /** Resolve a requested state to the action this rig actually has. */
   private resolveState(state: RigClipState): RigClipState {
     if (this.actions.has(state)) return state;
-    // A rig without a felling swing keeps its harvest clip.
+    // A rig without a gesture of its own for the task keeps the swing or the harvest clip.
+    if (state === 'quarry') return this.resolveState('chop');
+    if (state === 'dig' || state === 'hunt') return this.resolveState('gather');
     if (state === 'chop' && this.actions.has('gather')) return 'gather';
     // A rig without a gallop should keep its walk/trot, not freeze in idle.
     return (state === 'run' || state === 'brisk') && this.actions.has('walk') ? 'walk' : 'idle';
@@ -193,6 +224,7 @@ export class RigInstance {
       next.play();
     }
     this.current = actual;
+    if (this.craftProp) this.craftProp.visible = actual === 'craft';
     this.variant?.setTask?.(actual);
   }
 
@@ -266,6 +298,19 @@ export class RigInstance {
       this.current = null;
       this.play(state, 0);
     }
+  }
+
+  /** Sit down to a craft, its things before the figure, until another state is played. */
+  sitAt(craft: CraftId, fade = 0.4): void {
+    if (this.disposed) return;
+    if (this.craft !== craft) {
+      this.craftProp?.removeFromParent();
+      this.craftProp = createCraftProp(craft);
+      this.root.add(this.craftProp);
+      this.actions.set('craft', this.mixer.clipAction(workClip(this.asset, CRAFT_CLIP[craft])));
+      this.craft = craft;
+    }
+    this.play('craft', fade);
   }
 
   update(dt: number): void {

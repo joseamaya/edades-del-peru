@@ -2,7 +2,9 @@ import * as THREE from 'three';
 import type { CityErrand, CityStreets } from '../campaign/CityStreets';
 import { HUMAN_BASE_ASSET_ID, type RigVariant } from '../model/defs/modelAssets';
 import { CHARACTER_SCALE } from './characterScale';
+import { craftOf } from './craftProps';
 import { acquireRig, loadModelAsset } from './ModelAssets';
+import { isNaturalLook } from './naturalLook';
 import type { RigInstance } from './RigInstance';
 import { RIG_FAR_DISTANCE, rigLodReady, setRigFar } from './rigLod';
 import { CREW_PICK_PX, type CrewLabel } from './SiteCrew';
@@ -15,6 +17,8 @@ type Point = { x: number; z: number };
 const PACE = 1.05;
 /** Seconds spent at each place, and the fewest and most indoors between two errands. */
 const STAY: Record<CityErrand['kind'], number> = { water: 7, workshop: 22, fire: 14 };
+/** Metres between two people at their crafts. */
+const SEAT_ROOM = 1.8;
 const INDOORS = [5, 16] as const;
 /** What one passage wears off the ground, and what a path already in use shows when a match is loaded. */
 const WEAR = 0.075;
@@ -211,7 +215,28 @@ export class Neighbours {
     p.wait = STAY[kind];
     p.rig.root.rotation.y = Math.atan2(face.x - at.x, face.z - at.z);
     p.rig.setCarrying(false);
-    p.rig.play(kind === 'fire' ? 'idle' : 'gather');
+    const craft = kind === 'workshop' && isNaturalLook() ? craftOf(p.rig.variantId) : null;
+    if (craft) {
+      // Seated with the back to the workshop, each with room for his work.
+      const seat = this.seat(p, at, face);
+      p.rig.root.position.set(seat.x, this.world.heightAt(seat.x, seat.z), seat.z);
+      p.rig.root.rotation.y = Math.atan2(seat.x - face.x, seat.z - face.z);
+      p.rig.sitAt(craft);
+    } else p.rig.play(kind === 'fire' ? 'idle' : 'gather');
+  }
+
+  /** The nearest place round the workshop where nobody sits yet; where he stands, if there is none. */
+  private seat(p: Neighbour, at: Point, face: Point): Point {
+    const taken = this.people.filter((o) => o !== p && o.state === 'there').map((o) => o.rig.root.position);
+    const from = Math.atan2(at.x - face.x, at.z - face.z);
+    const reach = Math.hypot(at.x - face.x, at.z - face.z);
+    for (const step of [0, 1, -1, 2, -2]) {
+      const angle = from + (step * SEAT_ROOM) / Math.max(reach, SEAT_ROOM);
+      const spot = { x: face.x + Math.sin(angle) * reach, z: face.z + Math.cos(angle) * reach };
+      if (taken.some((o) => Math.hypot(o.x - spot.x, o.z - spot.z) < SEAT_ROOM * 0.9)) continue;
+      if (step === 0 || this.world.clear(at, spot)) return spot;
+    }
+    return at;
   }
 
   private place(p: Neighbour, at: Point, to: Point): void {

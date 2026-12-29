@@ -1241,6 +1241,7 @@ export class WorldViewDecor {
           new SiteCrew(this.game.scene, heightAt, PUEBLO_NUEVO_CREW.route, PUEBLO_NUEVO_CREW.stations, {
             countForPhase: (phase) => PUEBLO_NUEVO_PEOPLE[phase] ?? 6,
             workersFor: (target) => Math.min(2, target),
+            craft: 'net',
             carry: false,
             speed: 0.85,
             dwell: [3, 9],
@@ -1256,6 +1257,7 @@ export class WorldViewDecor {
               asset: HUMAN_BASE_ASSET_ID,
               variant: index % 2 === 0 ? 'caral_worker_f' : 'caral_worker_m',
             }),
+            craft: 'bone',
             carry: false,
             speed: 0.5,
             dwell: [10, 20],

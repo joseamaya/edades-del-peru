@@ -127,6 +127,12 @@ test('the Caral worker is rigged, animated by its orders and keeps gameplay inta
         g.loop.onUpdate(1 / 60, time);
       }
     };
+    /** Until he has walked the last steps and works. */
+    const work = (): void => {
+      step(8);
+      for (let i = 0; i < 900 && /idle|walk|brisk|run/.test(worker.rig.currentState); i++) step(1);
+      step(8);
+    };
     const snapshot = () => ({
       state: worker.rig?.currentState ?? null,
       clip: worker.rig?.currentClipName ?? null,
@@ -144,9 +150,12 @@ test('the Caral worker is rigged, animated by its orders and keeps gameplay inta
       worker.pathIdx = 0;
       worker.pos.set(x, g.terrain.getHeight(x, z), z);
       worker.view.setPosition(x, worker.pos.y, z);
+      g.camera.moveTo(x, z, true);
     };
 
-    const nodes = [...g.resourceNodes.values()];
+    // The nearest first: a figure in the fog sleeps, and plays nothing.
+    const away = (n: any): number => Math.hypot(n.pos.x - worker.pos.x, n.pos.z - worker.pos.z);
+    const nodes = [...g.resourceNodes.values()].sort((a: any, b: any) => away(a) - away(b));
     const node = nodes.find((n: any) => !n.dead && n.resource === 'wood') ?? nodes.find((n: any) => !n.dead);
     place(node.pos.x + 1.2, node.pos.z);
     g.executeCommand({
@@ -158,7 +167,7 @@ test('the Caral worker is rigged, animated by its orders and keeps gameplay inta
     worker.path.length = 0;
     worker.pathIdx = 0;
     worker.walkCycle = 0;
-    step(8);
+    work();
     const gather = snapshot();
 
     // Open ground: a worker standing on a tree or a wall walks out of it before anything else.
@@ -175,8 +184,22 @@ test('the Caral worker is rigged, animated by its orders and keeps gameplay inta
     worker.path.length = 0;
     worker.pathIdx = 0;
     worker.walkCycle = 0;
-    step(8);
+    work();
     const build = snapshot();
+
+    const field = g.spawnScriptedBuilding('farm', 0, open.x + 8, open.z + 8);
+    place(field.pos.x, field.pos.z);
+    g.executeCommand({
+      kind: 'order',
+      unitIds: [worker.id],
+      order: { kind: 'gather', entityId: field.id },
+      clear: true,
+    });
+    worker.path.length = 0;
+    worker.pathIdx = 0;
+    worker.walkCycle = 0;
+    work();
+    const till = snapshot();
 
     const dropsite = [...g.buildings.values()].find(
       (b: any) => b.owner === 0 && b.isDropsite && b.dropTypes?.includes('wood'),
@@ -195,19 +218,21 @@ test('the Caral worker is rigged, animated by its orders and keeps gameplay inta
     worker.clearOrders();
     worker.gatherCarry = { food: 0, wood: 0, silver: 0, stone: 0 };
     worker.currentResource = null;
-    return { gather, build, deliver };
+    return { gather, build, till, deliver };
   });
-  // Felling is a swing with the stone axe, not the field harvest with the digging stick.
-  expect(tasks.gather).toMatchObject({ state: 'chop', clip: 'TreeChopping_Loop', tool: false, axe: true });
+  // Felling is a two-handed swing with the stone axe, not the field harvest with the digging stick.
+  expect(tasks.gather).toMatchObject({ state: 'chop', clip: 'Fell_Loop', tool: false, axe: true });
   expect(tasks.build).toMatchObject({
     state: 'build',
-    // The rig has no construction clip: the Andean crew hammers with the stone maul instead of pushing.
-    clip: 'TreeChopping_Loop',
+    // A wall is laid by hand, on the knees.
+    clip: 'Lay_Loop',
     carry: false,
     tool: false,
     axe: false,
-    maul: true,
+    maul: false,
   });
+  // A field is a building, not a node: it still asks for the digging stick.
+  expect(tasks.till).toMatchObject({ state: 'dig', clip: 'Dig_Loop', tool: true, axe: false, maul: false });
   expect(tasks.deliver).toMatchObject({
     state: 'walk_carry',
     clip: 'Walk_Carry_Loop',
