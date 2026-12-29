@@ -1,6 +1,7 @@
 import { layoutBlockers, type ArchFootprint, type ArchPlacement } from './architectureKit';
 import { aricaPoint } from './aricaSite';
 import { MIRAFLORES_PLACES, MIRAFLORES_VILLAGE } from './mirafloresValley';
+import { TARAPACA_PLACES, TARAPACA_VILLAGE } from './tarapacaValley';
 import { SINGLE_PHASE, type SitePhasePlan } from './sitePhases';
 
 /**
@@ -27,9 +28,7 @@ export const ARICA_BATTERY_ANCHOR = at(ARICA_CITY_ANCHOR, -7, 0);
 export const ARICA_WAREHOUSE_ANCHOR = at(ARICA_CITY_ANCHOR, 8, 7);
 /** The port town, on the beach flat west of the garrison's terrace (the shore is at x 38). */
 export const ARICA_TOWN_ANCHOR = { x: 60, z: 150 } as const;
-export const TARAPACA_CITY_ANCHOR = { x: 96, z: 168 } as const;
-export const TARAPACA_HEIGHTS_ANCHOR = { x: 160, z: 120 } as const;
-export const TARAPACA_PACHICA_ANCHOR = { x: 198, z: 150 } as const;
+export const TARAPACA_CITY_ANCHOR = TARAPACA_VILLAGE;
 
 /**
  * Solid footprints in model space (Blender bounds, game +Z = Blender -Y): the walls and bases, not the
@@ -196,44 +195,36 @@ export const REAL_FELIPE_CITY_LAYOUT: readonly ArchPlacement[] = [
   ...santaRosaLayout(),
 ];
 
-const TARAPACA_PACHICA_HOUSES: ReadonlyArray<readonly [number, number, number, number, number]> = [
-  [-6, -5, 5, 4, 0.05],
-  [2, -6, 6, 4.5, -0.08],
-  [4, 2, 5, 4, 0.4],
-  [-8, 7, 4.5, 3.5, -0.3],
+/** The villages of the quebrada (1879), on their own 320 m map (`tarapacaValley.ts`). Representative, not surveys. */
+type Spot = { readonly x: number; readonly z: number };
+const TARAPACA_HOUSES: ReadonlyArray<readonly [Spot, number, number, number, number, number]> = [
+  // Quillahuasa, upstream: a few houses among the orchards.
+  [TARAPACA_PLACES.quillahuasa, -12, 6, 6, 4.5, 1.1],
+  [TARAPACA_PLACES.quillahuasa, 11, -6, 5.5, 4, 1.15],
+  [TARAPACA_PLACES.quillahuasa, 8, -20, 5, 4, 0.5],
+  // San Lorenzo, where the Chileans had their field hospital.
+  [TARAPACA_PLACES.sanLorenzo, 15, 7, 6.5, 5, 1.0],
+  [TARAPACA_PLACES.sanLorenzo, 8, 18, 5.5, 4.5, 0.9],
+  // Huarasiña, at the mouth.
+  [TARAPACA_PLACES.huarasina, -16, 10, 6, 4.5, 0.4],
+  [TARAPACA_PLACES.huarasina, -22, -4, 5.5, 4, 1.3],
+  [TARAPACA_PLACES.huarasina, 16, 2, 6, 4.5, 1.0],
 ];
 
 export const TARAPACA_CITY_LAYOUT: readonly ArchPlacement[] = [
-  // The packed plaza and main street: walkable, with the chapel closing the west end.
+  // The packed plaza and main street: walkable, with the church closing the west end.
   { asset: 'apron', ...TARAPACA_CITY_ANCHOR, rotY: 0, scale: [0.6, 1, 0.5], lift: 0.02 },
   { asset: 'chapel', ...at(TARAPACA_CITY_ANCHOR, -18, -5), rotY: 0, scale: ONE },
-  // Two rows of three houses front the plaza; the two outlier houses keep the village edge irregular.
   { asset: 'adobe_row', ...at(TARAPACA_CITY_ANCHOR, 2, -12.5), rotY: 0, scale: ONE },
-  { asset: 'adobe_row', ...at(TARAPACA_CITY_ANCHOR, 0, 10.5), rotY: Math.PI, scale: ONE },
-  ...[
-    [24, -8, 6, 5, 1.5],
-    [-27, 4, 6, 4, 1.55],
-  ].map(([dx, dz, w, d, rotY]): ArchPlacement => ({
+  { asset: 'adobe_row', ...at(TARAPACA_CITY_ANCHOR, -4, 11), rotY: Math.PI, scale: ONE },
+  { asset: 'corral_wall', ...at(TARAPACA_CITY_ANCHOR, 17, 9), rotY: Math.PI / 2, scale: [0.6, 1, 1] },
+  { asset: 'chapel', ...at(TARAPACA_PLACES.sanLorenzo, -7, 13), rotY: 0.9, scale: [0.7, 0.8, 0.7] },
+  ...TARAPACA_HOUSES.map(([place, dx, dz, w, d, rotY]): ArchPlacement => ({
     asset: 'adobe_house',
-    ...at(TARAPACA_CITY_ANCHOR, dx, dz),
+    ...at(place, dx, dz),
     rotY,
     scale: [w / 8, 1, d / 6],
   })),
-  // The crest: a trench parapet and the rock outcrops that make it a defensible height.
-  { asset: 'parapet', ...at(TARAPACA_HEIGHTS_ANCHOR, 0, 3), rotY: 0, scale: ONE },
-  { asset: 'outcrop', ...at(TARAPACA_HEIGHTS_ANCHOR, 4, -3), rotY: 0.4, scale: ONE },
-  { asset: 'outcrop', ...at(TARAPACA_HEIGHTS_ANCHOR, -6, -5), rotY: -0.3, scale: ONE },
-  { asset: 'outcrop', ...at(TARAPACA_HEIGHTS_ANCHOR, 8, 1), rotY: 0.7, scale: ONE },
-  // Pachica: the hamlet the reinforcements marched from, with its stone corral open to the street.
-  ...TARAPACA_PACHICA_HOUSES.map(([dx, dz, w, d, rotY]): ArchPlacement => ({
-    asset: 'adobe_house',
-    ...at(TARAPACA_PACHICA_ANCHOR, dx, dz),
-    rotY,
-    scale: [w / 8, 1, d / 6],
-  })),
-  { asset: 'corral_wall', ...at(TARAPACA_PACHICA_ANCHOR, 2, 8), rotY: 0, scale: ONE },
-  { asset: 'corral_wall', ...at(TARAPACA_PACHICA_ANCHOR, -3.5, 5), rotY: Math.PI / 2, scale: [0.6, 1, 1] },
-  { asset: 'corral_wall', ...at(TARAPACA_PACHICA_ANCHOR, 9, 5), rotY: Math.PI / 2, scale: [0.6, 1, 1] },
 ];
 
 /**

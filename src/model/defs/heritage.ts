@@ -66,8 +66,8 @@ export type HeritageBuildingId =
   | 'quinua_vivac'
   | 'bellavista_bateria'
   | 'callao_bateria_avanzada'
-  | 'tarapaca_rancho'
-  | 'tarapaca_convoy'
+  | 'tarapaca_visagra'
+  | 'tarapaca_san_lorenzo'
   | 'miraflores_reducto'
   | 'brena_galgas'
   | 'brena_acopio'
@@ -808,26 +808,27 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     citation: 'Rodríguez Aldana 2025; Stiglich 1926; Memorias de Miller',
     sources: ['docs/historia/campanas/real_felipe.md'],
   },
-  tarapaca_rancho: {
-    id: 'tarapaca_rancho',
-    name: 'Rancho del oasis',
+  tarapaca_visagra: {
+    id: 'tarapaca_visagra',
+    name: 'Cuesta de la Visagra',
     sector: 'República',
-    role: 'Las raciones del ejército en la pausa del mediodía',
+    role: 'La subida del pueblo a la pampa, un poco al sur de Tarapacá',
     summary:
-      'El ejército peruano llegó a Tarapacá agotado, con poca agua y poca comida tras la derrota de San Francisco. El 27 de noviembre de 1879 el combate tuvo una pausa al mediodía antes de reanudarse por la tarde. Las rabonas, mujeres que seguían al ejército, cocinaban y cargaban sus víveres. El rancho y su trazado son una reconstrucción inferida.',
-    confidence: 'penuria y pausa documentadas; el rancho es inferido',
-    citation: 'Cáceres, Memorias; Sater 2007; Basadre',
+      'Los cultivos de la quebrada salían por esta cuesta labrada en la pared del poniente. En la tarde del 27 de noviembre de 1879 el 2.º de Línea chileno intentó subirla y la encontró tomada desde arriba. Molinare sitúa aquí la caída de su estandarte, que tomó Mariano Santos, del Guardias de Arequipa; otros relatos la ponen en la entrada del pueblo, donde ocurre en el juego.',
+    confidence: 'cuesta y combate documentados; el lugar del estandarte, discutido; su forma en el mapa, inferida',
+    citation: 'Molinare 1911',
     sources: ['docs/historia/campanas/tarapaca.md'],
   },
-  tarapaca_convoy: {
-    id: 'tarapaca_convoy',
-    name: 'Convoy de la retirada',
+  tarapaca_san_lorenzo: {
+    id: 'tarapaca_san_lorenzo',
+    name: 'San Lorenzo',
     sector: 'República',
-    role: 'Las cargas del ejército para la marcha a Arica por la sierra',
+    role: 'El caserío donde los cirujanos chilenos pusieron su hospital',
     summary:
-      'La victoria táctica de Tarapacá no salvó la provincia: esa misma noche el ejército peruano emprendió la retirada hacia Arica por la sierra, una marcha de unos veinte días con escasez de agua y víveres. El convoy y su trazado son una reconstrucción inferida.',
-    confidence: 'retirada documentada; el convoy es inferido',
-    citation: 'Cáceres, Memorias; Sater 2007; Basadre',
+      'Aquí murió el comandante Eleuterio Ramírez, herido, con muchos de los suyos. Fuentes chilenas acusan a soldados peruanos de haber matado a los heridos e incendiado las casas con ellos dentro; el acta que reconoció su cuerpo lo describe a medio carbonizar. Tras la batalla las casas quemadas y los muertos estaban allí; las versiones discrepan en cómo ocurrió. El juego lo cuenta y no lo representa.',
+    confidence:
+      'hospital, muerte de Ramírez e incendio documentados por fuentes chilenas; las circunstancias, discutidas',
+    citation: 'Acta de reconocimiento, 1880, en Molinare 1911',
     sources: ['docs/historia/campanas/tarapaca.md'],
   },
   miraflores_reducto: {

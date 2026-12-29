@@ -40,9 +40,7 @@ import { CUSCO_CITY_BLOCKERS, CUSCO_CITY_PLAZA, CUSCO_KIT_FOOTPRINTS } from '../
 import {
   MIRAFLORES_CITY_ANCHOR,
   REPUBLIC_KIT_FOOTPRINTS,
-  TARAPACA_CITY_ANCHOR,
   mirafloresCityBlockers,
-  tarapacaCityBlockers,
 } from '../src/model/defs/republicCity';
 import { juntaWorksBlockers } from '../src/model/defs/juntaWorks';
 import { TUPAC_CUSCO } from '../src/model/defs/tupacValley';
@@ -102,8 +100,7 @@ export type SkirtSiteId =
   | 'cusco_junta_site'
   | 'lima_site'
   | 'lima_1821_site'
-  | 'miraflores_site'
-  | 'tarapaca_site';
+  | 'miraflores_site';
 
 export interface SitePlan {
   id: SkirtSiteId;
@@ -222,13 +219,6 @@ export const PLANS: readonly SitePlan[] = [
     // behind it and the whole field in front stay open.
     contiguity: 40,
     keepFree: [{ x: 160, z: 235, w: 320, d: 190 }],
-  },
-  {
-    id: 'tarapaca_site',
-    kit: 'republic',
-    anchor: TARAPACA_CITY_ANCHOR,
-    baseBlockers: tarapacaCityBlockers(),
-    target: 4,
   },
   {
     id: 'vilcabamba_site',

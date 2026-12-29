@@ -80,7 +80,6 @@ QUIPAIPAN_Y = 5.0
 LIMA_Y = 5.6
 ARICA_SITE = (179.7333, 97.3333)  # aricaPoint(134.8, 73)
 CALLAO_Y = 4.0
-TARAPACA_Y = 4.0
 CHANCA_SITE = (179.84, 97.28)  # chancaPoint(112.4, 60.8)
 VILCABAMBA_Y = 5.0
 # The court's works (src/model/defs/vilcabambaWorks.ts): the galgas parapet on the slope north of the refuge,
@@ -136,22 +135,6 @@ def paint_sierra(h: Height, x: float, z: float) -> tuple[float, float, float, fl
     valley = 1.0 - smooth(3.3, 4.6, elevation)
     grass = (1.0 - rock - wash) * (0.55 + 0.4 * valley) * mottle(x, z)
     sand = 0.7 * wash
-    dirt = max(0.0, 1.0 - rock - grass - sand)
-    return normalize((grass, dirt, sand, rock))
-
-
-def paint_quebrada(h: Height, x: float, z: float) -> tuple[float, float, float, float]:
-    """Atacama desert: sand and rock, with a green oasis and the gravel floor of the quebrada."""
-    elevation = h(x, z)
-    slope = slope_at(h, x, z)
-    rock = max(smooth(0.26, 0.5, slope), smooth(7.4, 9.0, elevation))
-    oasis = 1.0 - smooth(10.0, 26.0, math.hypot(x - 92.0, z - 140.0))
-    wash = (1.0 - smooth(5.0, 13.0, abs(z - 134.0))) * (1.0 - smooth(198.0, 230.0, x))
-    # The quebrada is an oasis: the Tarapacá stream waters a thin cultivated strip along the floor,
-    # while the slopes and the pampa stay bare. Kept under the 0.6 grove threshold like the village oasis.
-    strip = (1.0 - smooth(2.5, 7.0, abs(z - 134.0))) * smooth(30.0, 50.0, x) * (1.0 - smooth(190.0, 214.0, x))
-    grass = 0.55 * max(oasis, strip) * (1.0 - rock)
-    sand = (1.0 - rock - grass) * (0.35 + 0.15 * wash)
     dirt = max(0.0, 1.0 - rock - grass - sand)
     return normalize((grass, dirt, sand, rock))
 
@@ -488,21 +471,79 @@ def callao(x: float, z: float) -> float:
     return site_pad(max(0.4, h), x, z, ARICA_SITE, CALLAO_Y)
 
 
+# La quebrada on its own 320 m map (src/model/defs/tarapacaValley.ts holds the same places).
+TARAPACA_STREAM = (
+    (262.0, 0.0), (246.0, 40.0), (224.0, 88.0), (200.0, 134.0), (174.0, 180.0), (146.0, 222.0), (120.0, 260.0), (96.0, 298.0),
+)  # fmt: skip
+TARAPACA_VILLAGE = (178.0, 128.0)
+# The ways up the western wall: foot on the floor, top on the pampa, half width.
+TARAPACA_WAYS = (
+    ((153.0, 180.0), (116.0, 160.0), 6.0),  # the cuesta of Visagra
+    ((224.0, 68.0), (188.0, 52.0), 6.0),  # past Quillahuasa
+    ((132.0, 224.0), (98.0, 206.0), 4.5),  # the gully of San Lorenzo
+)
+TARAPACA_FLOOR = 4.6
+
+
+def tarapaca_stream(x: float, z: float) -> float:
+    """Signed metres from the stream: positive on the west bank."""
+    d = min(segment_distance(x, z, a, b) for a, b in zip(TARAPACA_STREAM, TARAPACA_STREAM[1:]))
+    # The valley runs from the north-east to the south-west: which bank follows from its general line.
+    a, b = min(zip(TARAPACA_STREAM, TARAPACA_STREAM[1:]), key=lambda s: segment_distance(x, z, *s))
+    side = (b[0] - a[0]) * (z - a[1]) - (b[1] - a[1]) * (x - a[0])
+    return d if side > 0 else -d
+
+
 def tarapaca(x: float, z: float) -> float:
-    h = 6.8 + 0.35 * noise(x, z, 1.3)
-    # Quebrada de Tarapacá: an oasis valley cut into the desert, with a narrow cultivated floor along the
-    # Tarapacá stream (painted, not carved: the trickle is not modelled as water) and steep banks.
-    # The V spans ~32 m with ~4.5 m of relief; 0.45 max gradient stays under MAX_WALKABLE_SLOPE.
-    canyon = (1.0 - smooth(5.0, 11.0, abs(z - 134.0))) * smooth(22, 48, x) * (1 - smooth(198, 230, x))
-    h = h * (1 - canyon) + 2.0 * canyon
-    # The heights north of the village: a broad 3 m crest (not a cliff) so the objective reads as high
-    # ground from the RTS camera while the road from the village stays walkable.
-    step = math.exp(-((z - 116.0) / 12.0) ** 2) * smooth(40, 70, x) * (1 - smooth(180, 214, x))
-    h += 3.0 * step
-    oasis = 1 - smooth(10, 26, math.hypot(x - 92, z - 140))
-    h = h * (1 - oasis) + 4.6 * oasis
-    h += smooth(226, 256, z) * 9 + smooth(226, 256, x) * 8
-    return site_pad(max(2.9, h), x, z, ARICA_SITE, TARAPACA_Y)
+    """A dry pampa cut by a sunken green valley: sheer walls, three ways up them and an open mouth in the south."""
+    side = tarapaca_stream(x, z)
+    # The floor widens into the terrace of the village.
+    near = 1.0 - smooth(20.0, 52.0, math.hypot(x - TARAPACA_VILLAGE[0], z - TARAPACA_VILLAGE[1]))
+    west = 18.0 + 28.0 * near + 1.8 * math.sin(z * 0.085) + 1.1 * math.sin(z * 0.21 + 1.0)
+    floor = TARAPACA_FLOOR + 0.12 * noise(x, z, 1.3) + 0.4 * smooth(4.0, 14.0, abs(side))
+    pampa = 14.2 + 0.35 * noise(x, z, 0.7) + 1.2 * smooth(90.0, 0.0, z)
+    if side >= 0:
+        rise = smooth(west, west + 8.0, side)
+        # Huarasiña: the walls die away and the valley runs out on the plain.
+        mouth = smooth(236.0, 292.0, z)
+        if mouth > 0:
+            open_rise = smooth(west - 4.0, west + 62.0, side)
+            rise = rise * (1.0 - mouth) + open_rise * mouth
+        h = floor + (pampa - floor) * rise
+        for foot, top, half in TARAPACA_WAYS:
+            dx, dz = top[0] - foot[0], top[1] - foot[1]
+            length = math.hypot(dx, dz)
+            along = ((x - foot[0]) * dx + (z - foot[1]) * dz) / length
+            across = abs((x - foot[0]) * dz - (z - foot[1]) * dx) / length
+            on = (1.0 - smooth(half, half + 5.0, across)) * smooth(-6.0, 0.0, along) * (1.0 - smooth(length, length + 6.0, along))
+            grade = floor + (pampa - floor) * max(0.0, min(1.0, along / length))
+            h = h * (1.0 - on) + grade * on
+    else:
+        e = 19.0 + 2.2 * math.sin(z * 0.07 + 2.0) + 1.2 * math.sin(z * 0.19)
+        # The hills of the east bank: Cerro Redondo and its neighbours, out of everyone's reach.
+        hill = 17.5 + 3.0 * math.sin(x * 0.045 + 0.6) * math.sin(z * 0.05 + 1.0) + 0.5 * noise(x, z, 2.2)
+        h = floor + (hill - floor) * smooth(e, e + 12.0, -side)
+    # The bed of the stream.
+    h -= 0.5 * (1.0 - smooth(0.8, 3.2, abs(side)))
+    pad = 1.0 - smooth(20.0, 30.0, math.hypot(x - TARAPACA_VILLAGE[0], (z - TARAPACA_VILLAGE[1]) * 1.2))
+    return h * (1.0 - pad) + 5.0 * pad
+
+
+def paint_tarapaca(h: Height, x: float, z: float) -> tuple[float, float, float, float]:
+    """Bare gravel above, sheer rock walls, and crops along the water below."""
+    slope = slope_at(h, x, z)
+    side = tarapaca_stream(x, z)
+    rock = smooth(0.3, 0.6, slope)
+    low = 1.0 - smooth(6.4, 8.0, h(x, z))
+    village = 1.0 - smooth(15.0, 27.0, math.hypot(x - TARAPACA_VILLAGE[0], (z - TARAPACA_VILLAGE[1]) * 1.3))
+    patches = 0.5 + 0.5 * math.sin(x * 0.13 + z * 0.05) * math.sin(z * 0.11 - x * 0.04)
+    green = low * (1.0 - rock) * (1.0 - village) * (1.0 - smooth(284.0, 306.0, z))
+    grass = green * (0.62 + 0.38 * patches) * (1.0 - 0.5 * smooth(12.0, 22.0, abs(side)))
+    bed = low * (1.0 - smooth(1.0, 3.5, abs(side)))
+    grass *= 1.0 - 0.7 * bed
+    rest = 1.0 - rock - grass * (1.0 - rock)
+    sand = max(0.0, rest) * (0.45 + 0.2 * noise(x, z, 1.9) + 0.3 * bed)
+    return normalize((grass * (1.0 - rock), max(0.0, rest - sand), sand, rock))
 
 
 def vilcabamba(x: float, z: float) -> float:
@@ -645,7 +686,7 @@ FIELDS = (
         'heightmapCodec',
         (),
     ),
-    Field('tarapaca', 257, tarapaca, paint_quebrada, 'heightmapCodec', ()),
+    Field('tarapaca', 321, tarapaca, paint_tarapaca, 'heightmapCodec', (), world=320.0),
     Field(
         'vilcabamba',
         321,

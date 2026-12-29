@@ -103,19 +103,6 @@ export const CITY_SKIRTS = {
       { asset: 'adobe_row', x: 192.8, z: 77, rotY: Math.PI, scale: ONE },
     ],
   },
-  tarapaca_site: {
-    kit: 'republic',
-    placements: [
-      { asset: 'adobe_row', x: 96, z: 187.5, rotY: 0, scale: ONE },
-      { asset: 'adobe_row', x: 96, z: 199.5, rotY: Math.PI, scale: ONE },
-      { asset: 'adobe_row', x: 64.4, z: 187.5, rotY: 0, scale: ONE },
-      { asset: 'adobe_row', x: 64.4, z: 199.5, rotY: Math.PI, scale: ONE },
-      { asset: 'adobe_row', x: 127.6, z: 187.5, rotY: 0, scale: ONE },
-      { asset: 'adobe_row', x: 127.6, z: 199.5, rotY: Math.PI, scale: ONE },
-      { asset: 'adobe_row', x: 48.94, z: 168, rotY: Math.PI / 2, scale: ONE },
-      { asset: 'adobe_row', x: 60.94, z: 168, rotY: -Math.PI / 2, scale: ONE },
-    ],
-  },
   vilcabamba_site: {
     kit: 'wari',
     placements: [

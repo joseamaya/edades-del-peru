@@ -39,7 +39,7 @@ const CASES: CaseSpec[] = [
   { id: 'm_lima_1821', size: 161, hasRiver: true, keepsWater: true, groves: true, bare: true },
   { id: 'm_miraflores', size: 161, hasRiver: false, keepsWater: true, groves: true, bare: true },
   { id: 'm_real_felipe', size: 129, hasRiver: false, keepsWater: true, groves: false, bare: true },
-  { id: 'm_tarapaca', size: 257, hasRiver: false, keepsWater: false, groves: false, bare: true },
+  { id: 'm_tarapaca', size: 321, hasRiver: false, keepsWater: false, groves: true, bare: true },
   { id: 'm_vilcabamba', size: 321, hasRiver: true, keepsWater: true, groves: true, bare: true },
   { id: 'm_brena', size: 257, hasRiver: true, keepsWater: true, groves: true, bare: true },
 ];
@@ -255,16 +255,18 @@ describe('mission-scoped heightfields', () => {
       const { override } = resolve(id);
       // `spawnResources` only places a grove where painted grass is above 0.6.
       const green = countWeight(override, 0, 0.6);
-      if (groves) expect(green, `${id} grove-capable cells`).toBeGreaterThan(2000);
+      // Tarapacá is a thread of green on the floor of its quebrada.
+      if (groves) expect(green, `${id} grove-capable cells`).toBeGreaterThan(id === 'm_tarapaca' ? 1000 : 2000);
       else expect(green, `${id} must stay as bare as its base field`).toBe(0);
       if (bare) expect(countWeight(override, 3, 0.6), `${id} treeless rock`).toBeGreaterThan(200);
     }
   });
 
   it('keeps the steep missions reachable on the path grid', () => {
+    // (Tarapacá's eastern hills are meant to be out of reach: `tarapaca-played.test.ts` covers its places.)
     // The steep fields must not fence areas off: the pathfinder blocks a 1 m cell above
     // MAX_WALKABLE_SLOPE, so a sharp ridge can leave whole pockets unreachable (it did once).
-    for (const id of ['m_vilcabamba', 'm_brena', 'm_tarapaca', 'm6b_guerra_civil', 'm_cusco_1536']) {
+    for (const id of ['m_vilcabamba', 'm_brena', 'm6b_guerra_civil', 'm_cusco_1536']) {
       const { mission, override } = resolve(id);
       const field = override;
       const cells = walkableComponents(field);
