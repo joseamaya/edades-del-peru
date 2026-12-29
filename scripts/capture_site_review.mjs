@@ -29,7 +29,7 @@ const MISSIONS = [
   { id: 'm6b_guerra_civil', object: 'cusco_inca_site', phase: 'in_use' },
   { id: 'm7_tupac_amaru', object: 'colonial_site', phase: 'muro', height: 42 },
   { id: 'm8_independencia', object: 'independence_site', phase: 'in_use', height: 45 },
-  { id: 'm9_guerra_pacifico', object: 'arica_site', phase: 'in_use', height: 40 },
+  { id: 'm9_guerra_pacifico', object: 'arica_site', phase: 'plaza', height: 40 },
   { id: 'm_lima', object: 'colonial_site', phase: 'ciudad' },
   { id: 'm_junta_cusco', object: 'colonial_site', phase: null, height: 40 },
   { id: 'm_tambotoco', object: 'ayllu_site', phase: 'fundada', at: { x: 258, z: 100 }, height: 38, heroes: true },

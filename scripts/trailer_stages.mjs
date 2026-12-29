@@ -262,16 +262,16 @@ export const SHOTS = {
     mission: 'm9_guerra_pacifico',
     time: 0.3,
     warmup: 0.4,
-    hero: { tag: 'bolognesi', at: [173, 88], to: [173, 88], order: 'hold', face: [160, 92] },
+    hero: { tag: 'bolognesi', at: [84, 222], to: [84, 222], order: 'hold', face: [100, 226] },
     // The defenders stand behind him, so the hero is the only figure in the foreground.
-    rows: [{ kind: 'republica_defensor', owner: 0, count: 8, at: [178, 91], to: [178, 91], order: 'hold' }],
+    rows: [{ kind: 'rifleman', owner: 0, count: 8, at: [79, 220], to: [79, 220], order: 'hold' }],
     eye: [
-      [176, 1.9, 85],
-      [187, 7, 80],
+      [89, 1.9, 218],
+      [98, 7, 212],
     ],
     look: [
-      [166, 1.8, 92],
-      [162, 1, 95],
+      [80, 1.8, 224],
+      [74, 1, 226],
     ],
     fov: 42,
   },

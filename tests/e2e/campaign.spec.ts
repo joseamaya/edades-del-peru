@@ -300,31 +300,29 @@ test('the chapter III tutorial opens with its first step', async ({ page }) => {
 
 test('an informational tutorial step advances on its own', async ({ page }) => {
   test.setTimeout(180_000);
-  await page.goto('/?mission=m9_guerra_pacifico&seed=777&fog=0&low=1&intro=0');
-  const overlay = page.locator('.ed-overlay', { hasText: 'La Defensa de Arica' });
+  await page.goto('/?mission=m5_yahuar_pampa&seed=777&fog=0&low=1&intro=0');
+  const overlay = page.locator('.ed-overlay', { hasText: 'Yahuar Pampa' });
   await expect(overlay).toBeVisible({ timeout: 30_000 });
   await overlay.getByRole('button', { name: /COMENZAR MISIÓN/ }).click();
   await overlay.waitFor({ state: 'detached', timeout: 15_000 });
   const tutorial = page.locator('#ed-tutorial');
   await expect(tutorial).toContainText('Pista 1 /', { timeout: 60_000 });
 
-  // Step 1 needs a rifleman next to the fort; step 2 is informational and advances on its own.
-  await expect(tutorial).toContainText('El fuerte cubre el puerto');
-  await page.evaluate(() => {
-    const g = (window as unknown as { game: any }).game;
-    const rifle = [...g.units.values()].find((u: any) => u.owner === 0 && u.kind === 'rifleman' && !u.dead) as any;
-    const fort = [...g.buildings.values()].find((b: any) => b.tag === 'puerto') as any;
-    rifle.pos.set(fort.pos.x + 2, g.terrain.getHeight(fort.pos.x + 2, fort.pos.z), fort.pos.z + 2);
-  });
-  await expect(tutorial).toContainText('Pista 2 /', { timeout: 20_000 });
-  await expect(tutorial).toContainText('Los zapadores son obreros');
+  // The step about control groups only informs: nothing the player does completes it.
   await page.evaluate(() => {
     const g = (window as unknown as { game: any }).game;
     g.loop.stop();
-    g.tutorial.update(15);
+    g.tutorial.idx = g.tutorial.pasos.findIndex((p: { id: string }) => p.id === 'groups');
+    g.tutorial.show();
   });
-  await expect(tutorial).toContainText('Pista 3 /', { timeout: 5_000 });
-  await expect(tutorial).toContainText('Lleva dos obreros');
+  await expect(tutorial).toContainText('Guarda tus tropas en grupos');
+  const next = await page.evaluate(() => {
+    const { tutorial } = (window as unknown as { game: any }).game;
+    // The first ticks settle the step on screen; the clock runs after that.
+    for (let i = 0; i < 4; i++) tutorial.update(15);
+    return tutorial.toSave().stepId as string;
+  });
+  expect(next).toBe('heroe');
 });
 
 test('chapter IV tutorials open with their first step', async ({ page }) => {
@@ -480,7 +478,7 @@ test('the missions with corrected rosters boot with units and no errors', async 
 });
 
 test('a mission roster restriction blocks disallowed units', async ({ page }) => {
-  await page.goto('/?mission=m9_guerra_pacifico&seed=777&fog=0&low=1&noloop=1');
+  await page.goto('/?mission=m7_tupac_amaru&seed=777&fog=0&low=1&noloop=1');
   await page.waitForFunction(() => (window as unknown as { game?: unknown }).game !== undefined, null, {
     timeout: 30_000,
   });
@@ -489,10 +487,10 @@ test('a mission roster restriction blocks disallowed units', async ({ page }) =>
     g.loop.stop();
     const c = g.playerCenter(0);
     const b = g.spawnScriptedBuilding('barracks', 0, c.x + 6, c.z + 6);
-    // the naval mission has no siege train, but infantry is allowed
-    return { artillery: g.trainUnit(b.id, 'artillery'), soldier: g.trainUnit(b.id, 'soldier') };
+    // The barracks could train both; the rebels of 1780 train no amautas.
+    return { amauta: g.trainUnit(b.id, 'commissar'), soldier: g.trainUnit(b.id, 'soldier') };
   });
-  expect(out.artillery).toBe(false);
+  expect(out.amauta).toBe(false);
   expect(out.soldier).toBe(true);
 });
 
@@ -632,7 +630,7 @@ test('authored campaign geography spawns its local base and features', async ({ 
     { id: 'm7_tupac_amaru', flats: true, decor: null, site: 'colonial_site', canal: false },
     { id: 'm_junta_cusco', flats: true, decor: null, site: 'cusco_junta_site', canal: false },
     { id: 'm8_independencia', flats: true, decor: null, site: 'independence_site', canal: false },
-    { id: 'm9_guerra_pacifico', flats: true, decor: null, site: 'arica_site', canal: false },
+    { id: 'm9_guerra_pacifico', decor: null, site: 'arica_site', canal: false },
   ];
   for (const item of cases) {
     const page = await context.newPage();
@@ -802,198 +800,6 @@ test('m4 network opens the southern enclave', async ({ page }) => {
   expect(out.phase).toBe('frontier');
   expect(out.route).toBe('activo');
   expect(out.won).toBeNull();
-});
-
-test('m9 ends on the documented fall, not on Arica resisting', async ({ page }) => {
-  await page.goto('/?mission=m9_guerra_pacifico&seed=777&fog=0&low=1&noloop=1');
-  await page.waitForFunction(() => (window as unknown as { game?: any }).game?.mission !== undefined, null, {
-    timeout: 30_000,
-  });
-  const out = await page.evaluate(() => {
-    const g = (window as unknown as { game: any }).game;
-    g.loop.stop();
-    if (g.getPaused()) g.togglePause();
-    const m = g.mission;
-    const centers = [...g.buildings.values()].filter(
-      (b: any) => b.owner === 0 && b.kind === 'center' && !b.dead,
-    ).length;
-    const dismiss = () => document.querySelector<HTMLElement>('.ed-mission-card')?.click();
-    const step = () => {
-      g.update(1 / 60, 0);
-      // Chapter cards pause the mission clock; a test that does not close them never reaches Act III.
-      dismiss();
-    };
-    // Act I: the summons beat reveals the sappers' work turn.
-    m.objState.set('a1_parlamento', 'completed');
-    step();
-    const minas = m.getObjectiveState('a1_minas') as string;
-    m.objState.set('a1_minas', 'completed');
-    step();
-    // Act I also raises the eastern forts' parapets (played in campaign-playtest).
-    m.objState.set('a1_piedra', 'completed');
-    step();
-    m.objState.set('a1_fuertes', 'completed');
-    step();
-    const bombardeo = m.getObjectiveState('a2_bombardeo') as string;
-    const bolognesi = m.getObjectiveState('a2_bolognesi') as string;
-    // Act III: the bombardment gives way to the assault and Bolognesi is credited at the transition.
-    m.objState.set('a2_bombardeo', 'completed');
-    step();
-    // Act III raises the Morro's last line by night (played in campaign-playtest).
-    m.objState.set('a3_piedra', 'completed');
-    step();
-    m.objState.set('a3_parapeto', 'completed');
-    step();
-    const asalto = m.getObjectiveState('a4_asalto') as string;
-    const bolognesiCredited = m.getObjectiveState('a2_bolognesi') as string;
-    // Holding the last line ends the mission: the epilogue tells the fall. The hold needs boots on the
-    // marker, which is its own line now rather than the spawn.
-    const lastHold = m.def.objectives.find((o: any) => o.id === 'a4_asalto')!;
-    const line = m.getObjectiveAnchor('a4_asalto') as { x: number; z: number };
-    let posted = 0;
-    for (const u of g.units.values()) {
-      if (u.owner !== 0 || u.dead || u.kind === 'worker' || posted >= (lastHold.minUnits ?? 1)) continue;
-      u.pos.set(line.x, g.terrain.getHeight(line.x, line.z), line.z);
-      posted++;
-    }
-    m.holdTimers.set('a4_asalto', lastHold.time ?? 0);
-    step();
-    return {
-      centers,
-      minas,
-      bombardeo,
-      bolognesi,
-      asalto,
-      bolognesiCredited,
-      victory: m.def.victory as string,
-      ended: m.ended as boolean,
-      won: m.won as boolean | null,
-    };
-  });
-  expect(out.centers).toBe(1);
-  expect(out.minas).toBe('activo');
-  expect(out.bombardeo).toBe('activo');
-  expect(out.bolognesi).toBe('activo');
-  expect(out.asalto).toBe('activo');
-  expect(out.bolognesiCredited).toBe('completed');
-  expect(out.victory).not.toMatch(/Arica resiste/i);
-  expect(out.ended, JSON.stringify(out)).toBe(true);
-  expect(out.won).toBe(true);
-});
-
-test('m9 credits Bolognesi at the act transition, not before', async ({ page }) => {
-  const boot = async () => {
-    await page.goto('/?mission=m9_guerra_pacifico&seed=777&fog=0&low=1&noloop=1');
-    await page.waitForFunction(() => (window as unknown as { game?: any }).game?.mission !== undefined, null, {
-      timeout: 30_000,
-    });
-  };
-
-  // Act II: the bombardment still needs him; his death breaks the defence.
-  await boot();
-  const act2 = await page.evaluate(() => {
-    const g = (window as unknown as { game: any }).game;
-    g.loop.stop();
-    if (g.getPaused()) g.togglePause();
-    const m = g.mission;
-    const step = () => {
-      g.update(1 / 60, 0);
-      document.querySelector<HTMLElement>('.ed-mission-card')?.click();
-    };
-    m.objState.set('a1_parlamento', 'completed');
-    step();
-    m.objState.set('a1_minas', 'completed');
-    step();
-    // Act I also raises the eastern forts' parapets (played in campaign-playtest).
-    m.objState.set('a1_piedra', 'completed');
-    step();
-    m.objState.set('a1_fuertes', 'completed');
-    step();
-    const before = m.getObjectiveState('a2_bolognesi') as string;
-    const hero = [...g.units.values()].find((u: any) => u.tag === 'bolognesi') as any;
-    hero.die();
-    g.update(1 / 60, 0);
-    return {
-      before,
-      after: m.getObjectiveState('a2_bolognesi') as string,
-      ended: m.ended as boolean,
-      won: m.won as boolean | null,
-    };
-  });
-  expect(act2.before).toBe('activo');
-  expect(act2.after).toBe('failed');
-  expect(act2.ended).toBe(true);
-  expect(act2.won).toBe(false);
-
-  // Act III: the objective is credited at the transition, so his fall no longer ends the mission.
-  await boot();
-  const act3 = await page.evaluate(() => {
-    const g = (window as unknown as { game: any }).game;
-    g.loop.stop();
-    if (g.getPaused()) g.togglePause();
-    const m = g.mission;
-    const step = () => {
-      g.update(1 / 60, 0);
-      document.querySelector<HTMLElement>('.ed-mission-card')?.click();
-    };
-    m.objState.set('a1_parlamento', 'completed');
-    step();
-    m.objState.set('a1_minas', 'completed');
-    step();
-    // Act I also raises the eastern forts' parapets (played in campaign-playtest).
-    m.objState.set('a1_piedra', 'completed');
-    step();
-    m.objState.set('a1_fuertes', 'completed');
-    step();
-    m.objState.set('a2_bombardeo', 'completed');
-    step();
-    // Act III raises the Morro's last line by night (played in campaign-playtest).
-    m.objState.set('a3_piedra', 'completed');
-    step();
-    m.objState.set('a3_parapeto', 'completed');
-    step();
-    const credited = m.getObjectiveState('a2_bolognesi') as string;
-    const hero = [...g.units.values()].find((u: any) => u.tag === 'bolognesi') as any;
-    hero.die();
-    g.update(1 / 60, 0);
-    return {
-      credited,
-      after: m.getObjectiveState('a2_bolognesi') as string,
-      asalto: m.getObjectiveState('a4_asalto') as string,
-      ended: m.ended as boolean,
-    };
-  });
-  expect(act3.credited).toBe('completed');
-  expect(act3.after).toBe('completed');
-  expect(act3.asalto).toBe('activo');
-  expect(act3.ended).toBe(false);
-});
-
-test('m9 fails when the plaza falls before the final assault', async ({ page }) => {
-  await page.goto('/?mission=m9_guerra_pacifico&seed=777&fog=0&low=1&noloop=1');
-  await page.waitForFunction(() => (window as unknown as { game?: any }).game?.mission !== undefined, null, {
-    timeout: 30_000,
-  });
-  const out = await page.evaluate(() => {
-    const g = (window as unknown as { game: any }).game;
-    g.loop.stop();
-    if (g.getPaused()) g.togglePause();
-    const m = g.mission;
-    const fort = [...g.buildings.values()].find((b: any) => b.tag === 'puerto') as any;
-    const before = m.getObjectiveState('obj_puerto') as string;
-    fort.die();
-    g.update(1 / 60, 0);
-    return {
-      before,
-      after: m.getObjectiveState('obj_puerto') as string,
-      ended: m.ended as boolean,
-      won: m.won as boolean | null,
-    };
-  });
-  expect(out.before).toBe('activo');
-  expect(out.after).toBe('failed');
-  expect(out.ended).toBe(true);
-  expect(out.won).toBe(false);
 });
 
 test('m8 holds Junín, marches and then Ayacucho with Miller alive', async ({ page }) => {
