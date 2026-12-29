@@ -1,11 +1,12 @@
 import { layoutBlockers, type ArchFootprint, type ArchPlacement } from './architectureKit';
 import { independencePoint } from './independenceSite';
+import { BRENA_PLACES } from './brenaValley';
 import { SINGLE_PHASE, type SitePhasePlan } from './sitePhases';
 
 /**
  * The Independence sites, assembled from the shared Independence architecture kit
  * (`scripts/blender/build_independence_architecture_kit.py`): the chapel and camp on the Ayacucho field
- * (`m8_independencia`) and the sierra-central camp of La Breña (`m_brena`).
+ * (`m8_independencia`) and the towns of the Mantaro in La Breña (`m_brena`).
  *
  * Both are representative abstractions, not surveys. The camp composition leaves the east-west lane
  * open: the Ayacucho march crosses the site, and the mission's walkable corridor must survive the kit's
@@ -21,11 +22,8 @@ const at = (anchor: { x: number; z: number }, dx: number, dz: number) => ({ x: a
  * mirrored north-south (Ayacucho lies south-east of Junín), so the authored z 71 becomes 192 - 71 = 121.
  */
 export const INDEPENDENCE_CITY_ANCHOR = independencePoint({ x: 134.8, z: 121 });
-/**
- * Breña keeps the original camp point on its own Mantaro heightfield; the mission focus and act III
- * objective are Concepción.
- */
-export const BRENA_CITY_ANCHOR = independencePoint({ x: 134.8, z: 71 });
+/** The Breña's site is Concepción, on the mission's own Mantaro valley (`brenaValley.ts`). */
+export const BRENA_CITY_ANCHOR = BRENA_PLACES.concepcion;
 
 /** The Ayacucho chapel sits north of the parade ground, its door facing the open lane. */
 export const INDEPENDENCE_CHAPEL_ANCHOR = at(INDEPENDENCE_CITY_ANCHOR, 0, -12.2);
@@ -68,24 +66,128 @@ export const INDEPENDENCE_CITY_LAYOUT: readonly ArchPlacement[] = [
   { asset: 'well', ...at(INDEPENDENCE_CITY_ANCHOR, 10, 12.5), rotY: 0, scale: ONE },
 ];
 
+/** A house of the valley: metres from its town's centre, size and yaw. */
+type House = readonly [dx: number, dz: number, w: number, d: number, yaw: number];
+const PLACES = BRENA_PLACES;
+const house = (town: { x: number; z: number }, [dx, dz, w, d, rotY]: House): ArchPlacement => ({
+  asset: 'community_house',
+  ...at(town, dx, dz),
+  rotY,
+  scale: [w / 6, 1, d / 4],
+});
+/** A house that burns: whole until the phase `lost`, and then two of its walls. */
+const burnt = (town: { x: number; z: number }, spec: House, lost: string): ArchPlacement[] => {
+  const [dx, dz, w, d, rotY] = spec;
+  const wall = (along: number, across: number, length: number, turn: number): ArchPlacement => ({
+    asset: 'camp_wall',
+    ...at(
+      town,
+      dx + along * Math.cos(rotY) + across * Math.sin(rotY),
+      dz - along * Math.sin(rotY) + across * Math.cos(rotY),
+    ),
+    rotY: rotY + turn,
+    scale: [length / 10, 1.5, 0.8],
+    since: lost,
+  });
+  return [
+    { ...house(town, spec), until: lost },
+    wall(0, -d / 2 + 0.3, w, 0),
+    wall(-w / 2 + 0.3, 0, d - 0.8, Math.PI / 2),
+  ];
+};
+
+/** Chupaca, burnt from 19 April 1882, and Concepción, burnt by Del Canto's division on 11 July. */
+const CHUPACA_HOUSES: readonly House[] = [
+  [-13, -9, 7, 4.5, 0],
+  [1, -14, 7, 4.5, 0],
+  [14, -8, 6.5, 4.5, 0],
+  [-15, 6, 6.5, 4.5, Math.PI / 2],
+  [15, 7, 6.5, 4.5, Math.PI / 2],
+  [1, 14, 7, 4.5, Math.PI],
+];
+const CONCEPCION_HOUSES: readonly House[] = [
+  [13, -13.5, 7.5, 4.5, 0],
+  [-14.5, -13.5, 6.5, 4.5, 0],
+  [-15, 13.5, 6.5, 4.5, Math.PI],
+  [0, 14.5, 7.5, 4.5, Math.PI],
+  [15, 13.5, 6.5, 4.5, Math.PI],
+];
+
 /**
- * Breña: a tighter sierra camp without the chapel: two community houses north, the hacienda/camp store
- * south, three tents, a stone corral in the south-west, the earth bank on the north edge and the well.
- * The central lane stays open for the mission's columns.
+ * The towns of the Mantaro (1882), representative and never surveys: a church and a few adobe houses round each plaza,
+ * the ways in left open. Concepción's plaza is entered by its four sides, and the barracks stood beside its church.
  */
 export const BRENA_CITY_LAYOUT: readonly ArchPlacement[] = [
   { asset: 'parade_ground', ...BRENA_CITY_ANCHOR, rotY: 0, scale: ONE, lift: 0.02 },
-  { asset: 'community_house', ...at(BRENA_CITY_ANCHOR, -8, -8), rotY: 0, scale: [1.1, 1, 1.1] },
-  { asset: 'community_house', ...at(BRENA_CITY_ANCHOR, 8, -8), rotY: 0, scale: ONE },
-  { asset: 'hacienda', ...at(BRENA_CITY_ANCHOR, 0, 10), rotY: Math.PI, scale: [0.9, 1, 0.9] },
-  { asset: 'tent', ...at(BRENA_CITY_ANCHOR, -9, 4), rotY: -Math.PI / 2, scale: ONE },
-  { asset: 'tent', ...at(BRENA_CITY_ANCHOR, 9, 4), rotY: Math.PI / 2, scale: ONE },
-  { asset: 'tent', ...at(BRENA_CITY_ANCHOR, 0, -5), rotY: -Math.PI / 2, scale: ONE },
-  { asset: 'camp_wall', ...at(BRENA_CITY_ANCHOR, -10, 13), rotY: Math.PI / 2, scale: ONE },
-  { asset: 'camp_wall', ...at(BRENA_CITY_ANCHOR, -6.5, 16.5), rotY: 0, scale: ONE },
-  { asset: 'earthwork', ...at(BRENA_CITY_ANCHOR, 0, -13), rotY: Math.PI, scale: ONE },
-  { asset: 'well', ...at(BRENA_CITY_ANCHOR, 10, 10), rotY: 0, scale: ONE },
+  { asset: 'chapel', ...at(BRENA_CITY_ANCHOR, 0, -15), rotY: 0, scale: [0.75, 0.9, 0.8] },
+  ...CONCEPCION_HOUSES.flatMap((h) => burnt(BRENA_CITY_ANCHOR, h, 'concepcion')),
+  // Comas, in the heights.
+  ...(
+    [
+      [-6, -10, 6, 4, 0],
+      [7, -8, 6, 4, 0],
+      [9, 7, 6, 4, Math.PI / 2],
+    ] as House[]
+  ).map((h) => house(PLACES.comas, h)),
+  // Sicaya and Chupaca, on the west bank.
+  { asset: 'chapel', ...at(PLACES.sicaya, -9, -8), rotY: 0, scale: [0.6, 0.7, 0.7] },
+  ...(
+    [
+      [6, -10, 6.5, 4.5, 0],
+      [-12, 6, 6, 4, Math.PI / 2],
+      [6, 10, 6.5, 4.5, Math.PI],
+    ] as House[]
+  ).map((h) => house(PLACES.sicaya, h)),
+  ...CHUPACA_HOUSES.flatMap((h) => burnt(PLACES.chupaca, h, 'chupaca')),
+  // Huancayo, the Chilean headquarters, along its long street.
+  { asset: 'chapel', ...at(PLACES.huancayo, 0, -13), rotY: 0, scale: [0.75, 0.9, 0.8] },
+  ...(
+    [
+      [-13, -4, 7, 4.5, Math.PI / 2],
+      [-13, 7, 7, 4.5, Math.PI / 2],
+      [13, -4, 7, 4.5, -Math.PI / 2],
+      [13, 7, 7, 4.5, -Math.PI / 2],
+    ] as House[]
+  ).map((h) => house(PLACES.huancayo, h)),
+  // The outposts south of it.
+  ...(
+    [
+      [-9, -5, 6.5, 4.5, 0],
+      [9, 5, 6, 4, Math.PI / 2],
+    ] as House[]
+  ).map((h) => house(PLACES.pucara, h)),
+  { asset: 'hacienda', ...at(PLACES.marcavalle, -8, -8), rotY: 0, scale: [0.9, 1, 0.9] },
+  { asset: 'tent', ...at(PLACES.marcavalle, 7, -7), rotY: 0, scale: ONE },
+  { asset: 'tent', ...at(PLACES.marcavalle, 9, 2), rotY: Math.PI / 2, scale: ONE },
+  // Tarma in its basin, and the old stone ruins of Tarmatambo over the road to it.
+  { asset: 'chapel', ...at(PLACES.tarma, 0, -13), rotY: 0, scale: [0.75, 0.9, 0.8] },
+  ...(
+    [
+      [-14, -5, 7, 4.5, Math.PI / 2],
+      [-14, 7, 7, 4.5, Math.PI / 2],
+      [14, -6, 7, 4.5, -Math.PI / 2],
+      [3, 13, 7, 4.5, Math.PI],
+    ] as House[]
+  ).map((h) => house(PLACES.tarma, h)),
+  { asset: 'camp_wall', ...at(PLACES.tarmatambo, -6, -4), rotY: Math.PI / 2, scale: [0.6, 1.4, 1.6] },
+  { asset: 'camp_wall', ...at(PLACES.tarmatambo, 4, -7), rotY: 0, scale: [0.6, 1.2, 1.6] },
+  { asset: 'camp_wall', ...at(PLACES.tarmatambo, 7, 2), rotY: Math.PI / 2, scale: [0.5, 1, 1.6] },
 ];
+
+/** What each town's houses need over them: `MissionMarkers` lays the roofs, as the kit's houses are flat. */
+const roofs = (town: { x: number; z: number }) =>
+  BRENA_CITY_LAYOUT.filter((p) => p.asset === 'community_house' && Math.hypot(p.x - town.x, p.z - town.z) < 24).map(
+    (p) => ({ x: p.x, z: p.z, w: p.scale[0] * 6, d: p.scale[2] * 4, yaw: p.rotY }),
+  );
+export const BRENA_ROOFS = {
+  comas: roofs(PLACES.comas),
+  sicaya: roofs(PLACES.sicaya),
+  chupaca: roofs(PLACES.chupaca),
+  concepcion: roofs(PLACES.concepcion),
+  huancayo: roofs(PLACES.huancayo),
+  pucara: roofs(PLACES.pucara),
+  tarma: roofs(PLACES.tarma),
+} as const;
 
 /** Every solid piece blocks; the parade ground stays walkable. */
 export function independenceCityBlockers() {

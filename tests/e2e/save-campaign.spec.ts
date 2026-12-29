@@ -1500,24 +1500,26 @@ test('saves and loads the Breña while the galgas go up', async ({ page }) => {
     g.loop.stop();
     if (g.getPaused()) g.togglePause();
     const m = g.mission;
-    // Open the galgas' work turn through its prerequisites; the triggers fire on the next updates.
-    for (const id of ['a1_comunidades', 'a2_piedra']) m.objState.set(id, 'completed');
-    g.setSitePhase('galgas_obras');
-    for (let i = 0; i < 180; i++) {
+    // The stones are the comuneros' work: four of them on the ledge, half of its turn.
+    const ledge = g.resolveMissionPoint(m.def.objectives.find((o: any) => o.id === 'a1_galgas').pos);
+    const crew = ([...g.units.values()] as any[]).filter((u) => u.owner === 0 && u.kind === 'worker').slice(0, 4);
+    crew.forEach((u, i) => u.pos.set(ledge.x - 2 + i, g.terrain.getHeight(ledge.x, ledge.z), ledge.z));
+    for (let i = 0; i < 600; i++) {
       if (g.hud.isMissionCardOpen()) document.querySelector<HTMLElement>('.ed-mission-card')?.click();
       g.update(1 / 60, i / 60);
     }
     g.saveMatch();
     return {
-      stone: g.players[0].resources.stone,
+      cartridges: g.players[0].resources.silver,
       phase: g.sitePhase,
-      obra: m.getObjectiveState('a2_obra'),
-      hold: m.getObjectiveProgress('a2_obra'),
-      galgas: m.getObjectiveState('a2_galgas'),
+      galgas: m.getObjectiveState('a1_galgas'),
+      hold: m.getObjectiveProgress('a1_galgas'),
+      trinchera: m.getObjectiveState('a1_trinchera'),
     };
   });
-  expect(before.obra).toBe('activo');
-  expect(before.phase).toBe('galgas_obras');
+  expect(before.galgas).toBe('activo');
+  expect(JSON.stringify(before.hold)).not.toBe(JSON.stringify(0));
+  expect(before.phase).toBe('comas');
 
   await page.goto('/?load=1');
   await page.waitForFunction(
@@ -1533,11 +1535,11 @@ test('saves and loads the Breña while the galgas go up', async ({ page }) => {
     g.loop.stop();
     const m = g.mission;
     return {
-      stone: g.players[0].resources.stone,
+      cartridges: g.players[0].resources.silver,
       phase: g.sitePhase,
-      obra: m.getObjectiveState('a2_obra'),
-      hold: m.getObjectiveProgress('a2_obra'),
-      galgas: m.getObjectiveState('a2_galgas'),
+      galgas: m.getObjectiveState('a1_galgas'),
+      hold: m.getObjectiveProgress('a1_galgas'),
+      trinchera: m.getObjectiveState('a1_trinchera'),
     };
   });
   expect(after).toEqual(before);

@@ -1,97 +1,77 @@
 import { describe, expect, it } from 'vitest';
-import { MISSIONS } from '../src/campaign/defs/campaign';
-import { tutorialForMission } from '../src/campaign/defs/tutorials';
+import { mBrena as m } from '../src/campaign/defs/missions/m_brena';
+import { getEducational } from '../src/campaign/defs/educational';
 import { getAuthoredSite } from '../src/model/defs/sites';
-import { UnitKind } from '../src/core/types';
 
-const BRENA = MISSIONS.find((m) => m.id === 'm_brena')!;
-const goal = (id: string) => BRENA.objectives.find((o) => o.id === id)!;
+const goal = (id: string) => m.objectives.find((o) => o.id === id)!;
+const trigger = (id: string) => m.triggers.find((t) => t.id === id)!;
+const effects = m.triggers.flatMap((t) => t.effects);
 
-describe('El brujo de los Andes in four acts', () => {
-  it('plays the communities, the galgas and the ambush, Concepción and the depot', () => {
-    const shown = ['a1_comunidades', 'a3_caceres'];
-    for (const id of shown) expect(goal(id).hidden, id).toBeFalsy();
-    for (const o of BRENA.objectives.filter((o) => !shown.includes(o.id))) expect(o.hidden, o.id).toBe(true);
+describe('El brujo de los Andes in five acts', () => {
+  it('names an act card for each act after the first, and stops the clock once', () => {
+    const acts = effects.filter((e) => e.type === 'act');
+    const kickers = new Set(acts.map((e) => e.type === 'act' && e.kicker.split(' · ')[0]));
+    expect([...kickers]).toEqual(['Acto II', 'Acto III', 'Acto IV', 'Acto V']);
+    expect(acts.filter((e) => e.type === 'act' && e.pause)).toHaveLength(1);
+    expect(new Set(acts.map((e) => e.type === 'act' && e.image)).size).toBe(4);
+  });
 
-    const acts = BRENA.triggers.flatMap((t) => t.effects.filter((fx) => fx.type === 'act'));
-    expect(acts.map((fx) => (fx.type === 'act' ? fx.kicker.split(' ·')[0] : ''))).toEqual([
-      'Acto II',
-      'Acto III',
-      'Acto IV',
+  it('opens the ambush only once the stones are heaped and the bridge is shut', () => {
+    expect(trigger('t_listos')).toMatchObject({
+      condition: { objectiveId: 'a1_trinchera', state: 'completed' },
+      requiresAll: ['a1_galgas'],
+    });
+    expect(trigger('t_vienen').condition).toMatchObject({ objectiveId: 'a1_ocultos' });
+    // One load: the call completes, and nothing arms it again.
+    for (const id of ['t_galgas', 't_galgas_humo']) expect(trigger(id).repeat).toBeUndefined();
+  });
+
+  it('gives Concepción to Gastó and Salazar, never to Cáceres', () => {
+    const act = JSON.stringify(trigger('t_acto4').effects);
+    expect(act).toContain('"tag":"gasto"');
+    expect(act).toContain('"tag":"salazar"');
+    expect(act).toMatch(/"entityTag":"caceres"[^}]*\}[^}]*"disband":true/);
+  });
+
+  it('tells the end of the garrison and the reprisals, and never makes them a goal', () => {
+    const card = trigger('t_acto5').effects.find((e) => e.type === 'act');
+    const told = card?.type === 'act' ? card.closing!.text : '';
+    expect(told).toMatch(/setenta y siete/);
+    expect(told).toMatch(/dos mujeres y un recién nacido/);
+    expect(told).toMatch(/fusiló a vecinos y quemó el pueblo/);
+    expect(JSON.stringify(m.objectives)).not.toMatch(/quem|incendi|remat|sin cuartel/i);
+    expect(goal('a4_cerco').kind).toBe('hold');
+    expect(getEducational('m_brena')!.context).toContain('recién nacido');
+  });
+
+  it('lets no one touch the sick', () => {
+    const spared = m.bystanders!.map((b) => b.tag);
+    for (const tag of ['enfermos', 'camilla_1a', 'camilla_1b', 'camilla_2a', 'camilla_3b'])
+      expect(spared).toContain(tag);
+    expect(goal('a5_retaguardia').entityTag).toBe('retaguardia');
+  });
+
+  it('does not make a victory of Tarmatambo, nor of the bridge of La Oroya', () => {
+    expect(goal('a5_ruinas').clearEnemies).toBeUndefined();
+    expect(JSON.stringify(trigger('t_a5_ruinas').effects)).toContain('Sin cartuchos no se toman trincheras');
+    expect(JSON.stringify(trigger('t_acto5').effects)).toContain('Tafur no pudo cortarle el puente');
+  });
+
+  it('burns Chupaca and Concepción on the ground, for good', () => {
+    const phases = effects.flatMap((e) => (e.type === 'site_phase' ? [e.phase] : []));
+    // The heap goes as it rolls, with or without the pots; `t_sierralumi` clears it if nobody let it go.
+    expect(phases).toEqual(['galgas', 'valle', 'valle', 'valle', 'chupaca', 'concepcion']);
+    expect(getAuthoredSite('brena_site')!.phases!.phases).toEqual([
+      'comas',
+      'galgas',
+      'valle',
+      'chupaca',
+      'concepcion',
     ]);
-    expect(new Set(acts.map((fx) => (fx.type === 'act' ? fx.image : undefined))).size).toBe(3);
-
-    expect(goal('a2_piedra')).toMatchObject({
-      kind: 'deliver',
-      resource: 'stone',
-      heritageId: 'brena_galgas',
-      requires: 'a1_comunidades',
-    });
-    expect(goal('a2_obra')).toMatchObject({ kind: 'hold', unitKind: UnitKind.WORKER, afterPhase: 'galgas' });
-    expect(goal('a2_galgas')).toMatchObject({ kind: 'hold', requires: 'a2_obra' });
-    expect(goal('a3_concepcion')).toMatchObject({ kind: 'reach', clearEnemies: true, requires: 'a2_galgas' });
-    expect(goal('a4_viveres')).toMatchObject({
-      kind: 'deliver',
-      resource: 'food',
-      heritageId: 'brena_acopio',
-      requires: 'a3_concepcion',
-    });
-    expect(goal('a4_acopio')).toMatchObject({ kind: 'hold', unitKind: UnitKind.WORKER, afterPhase: 'acopio' });
-    expect(goal('a4_oroya')).toMatchObject({ kind: 'hold', requires: 'a4_acopio' });
-    // The galgas are quarried: the delivery outweighs the starting stone.
-    expect(BRENA.startingResources.stone).toBeLessThan(goal('a2_piedra').count!);
-
-    const phases = BRENA.triggers.flatMap((t) =>
-      t.effects.flatMap((fx) => (fx.type === 'site_phase' ? [fx.phase] : [])),
-    );
-    expect(phases).toEqual(['galgas_obras', 'galgas', 'acopio_obras', 'acopio']);
-    const site = getAuthoredSite(BRENA.layout?.site?.id)!;
-    expect(site.phases).toEqual({
-      phases: ['comunidades', 'galgas_obras', 'galgas', 'acopio_obras', 'acopio'],
-      initial: 'comunidades',
-    });
-    expect(site.heritageSince).toEqual({ brena_galgas: 'galgas_obras', brena_acopio: 'acopio_obras' });
-
-    const activated = new Set(
-      BRENA.triggers.flatMap((t) =>
-        t.effects.flatMap((fx) => (fx.type === 'objective' && fx.state === 'activate' ? [fx.objectiveId] : [])),
-      ),
-    );
-    for (const o of BRENA.objectives.filter((o) => o.hidden)) expect(activated.has(o.id), o.id).toBe(true);
   });
 
-  it('marches the Chilean column only once the galgas stand', () => {
-    const ready = BRENA.triggers.find((t) => t.id === 't_galgas_listas')!;
-    expect(ready.condition).toEqual({ type: 'objective', objectiveId: 'a2_obra', state: 'completed' });
-    expect(ready.effects.some((fx) => fx.type === 'wave')).toBe(true);
-    const opening = BRENA.triggers.find((t) => t.id === 't_comunidades')!;
-    // The act opens with a requisition party on Sicaya. It keeps to the west bank (the Mantaro runs at
-    // x ~136), so it never walks under the galgas before they stand.
-    const raids = opening.effects.filter((fx) => fx.type === 'wave');
-    expect(raids).toHaveLength(1);
-    const raid = raids[0] as { pos: { dx: number }; target: { dx: number; dz: number } };
-    const sicaya = (goal('a1_comunidades').nodes as { dx: number; dz: number }[])[0];
-    expect(raid.target).toEqual(sicaya);
-    expect(raid.pos.dx).toBeLessThan(120);
-    expect(raid.target.dx).toBeLessThan(120);
-    expect(BRENA.triggers.find((t) => t.id === 't_galgas')!.requiresAll).toEqual(['a2_obra']);
-    // The galgas' work turn stands inside the ambush the act holds.
-    const obra = goal('a2_obra').pos as { dx: number; dz: number };
-    const pass = goal('a2_galgas').pos as { dx: number; dz: number };
-    expect(Math.hypot(obra.dx - pass.dx, obra.dz - pass.dz)).toBeLessThan(goal('a2_galgas').radius!);
-  });
-
-  it('starts the evacuating column far enough from the depot to see it coming', () => {
-    const wave = BRENA.triggers.find((t) => t.id === 't_acopio')!.effects.find((fx) => fx.type === 'wave') as {
-      spawn: { dx: number; dz: number };
-    };
-    const depot = goal('a4_acopio').pos as { dx: number; dz: number };
-    expect(Math.hypot(wave.spawn.dx - depot.dx, wave.spawn.dz - depot.dz)).toBeGreaterThan(50);
-    expect(wave.spawn.dz, 'it comes up from the south').toBeGreaterThan(depot.dz);
-  });
-
-  it('ships a tutorial for the communities, the galgas, the ambush and the depot', () => {
-    const tutorial = tutorialForMission('m_brena')!;
-    expect(tutorial.steps.map((step) => step.id)).toEqual(['comunidades', 'galgas', 'emboscada', 'acopio']);
+  it('cannot be bought back: nothing trains, builds or makes cartridges', () => {
+    expect([m.allowedUnits, m.allowedBuildings, m.allowedTechs]).toEqual([[], [], []]);
+    expect(m.ammunition?.resource).toBe('silver');
   });
 });

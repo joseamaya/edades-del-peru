@@ -88,8 +88,6 @@ VILCABAMBA_GALGAS = (172.0, 77.0)
 VILCABAMBA_GALGAS_Y = 9.0
 VILCABAMBA_FARDOS = (164.0, 122.0)
 VILCABAMBA_FARDOS_Y = 6.2
-INDEPENDENCE_SITE = (179.7333, 94.6667)  # BRENA_CITY_ANCHOR = independencePoint(134.8, 71)
-BRENA_Y = 5.0
 
 Height = Callable[[float, float], float]
 Paint = Callable[[Height, float, float], tuple[float, float, float, float]]
@@ -127,13 +125,13 @@ def paint_highland(h: Height, x: float, z: float) -> tuple[float, float, float, 
 
 
 def paint_sierra(h: Height, x: float, z: float) -> tuple[float, float, float, float]:
-    """Terraced valley floor, the Mantaro's gravel banks and rocky sides (Mantaro/Breña)."""
+    """The Mantaro in the dry season: pasture and stubble on the floor, gravel banks, ichu and rock above."""
     elevation = h(x, z)
     slope = slope_at(h, x, z)
-    rock = max(smooth(0.28, 0.52, slope), smooth(8.5, 11.5, elevation))
-    wash = math.exp(-((x - mantaro_x(z)) / 12.0) ** 2) * (1.0 - rock)
-    valley = 1.0 - smooth(3.3, 4.6, elevation)
-    grass = (1.0 - rock - wash) * (0.55 + 0.4 * valley) * mottle(x, z)
+    rock = max(smooth(0.28, 0.5, slope), 0.72 * smooth(11.0, 15.5, elevation))
+    wash = math.exp(-((path_distance(x, z, MANTARO) / 11.0) ** 2)) * (1.0 - rock)
+    valley = 1.0 - smooth(6.0, 9.5, elevation)
+    grass = (1.0 - rock - wash) * (0.5 + 0.34 * valley) * mottle(x, z)
     sand = 0.7 * wash
     dirt = max(0.0, 1.0 - rock - grass - sand)
     return normalize((grass, dirt, sand, rock))
@@ -587,36 +585,95 @@ def vilcabamba(x: float, z: float) -> float:
     return h
 
 
-def mantaro_x(z: float) -> float:
-    """Mantaro centreline: a gentle meander around x=136, between the west-bank communities (x <= 118)
-    and the east-bank towns (x >= 148)."""
-    return 136.0 + 4.0 * math.sin(z * 0.03 + 0.6)
+# The Mantaro valley of 1882 on its own 320 m map (src/model/defs/brenaValley.ts holds the same places).
+MANTARO = (
+    (0.0, 88.0), (36.0, 94.0), (74.0, 112.0), (104.0, 140.0), (120.0, 164.0), (129.0, 194.0),
+    (131.0, 214.0), (127.0, 240.0), (114.0, 272.0), (102.0, 298.0), (96.0, 320.0),
+)  # fmt: skip
+# The one ford, below the hanging bridge of Sicaya: (z centre, half width).
+MANTARO_FORD = (214.0, 14.0)
+# The road of Sierralumi, from Comas down to the valley, with its height at every bend.
+SIERRALUMI = ((282.0, 40.0, 14.0), (256.0, 66.0, 11.5), (238.0, 86.0, 9.5), (214.0, 104.0, 7.4), (190.0, 122.0, 5.4))
+BRENA_GULLY = ((226.0, 60.0), (232.0, 74.0), (239.0, 86.0), (250.0, 96.0), (268.0, 106.0), (292.0, 112.0))
+# Towns and posts: (x, z, height, flat radius).
+BRENA_PADS = (
+    (282.0, 40.0, 14.0, 13.0),  # Comas
+    (172.0, 134.0, 5.0, 17.0),  # Concepcion
+    (166.0, 198.0, 4.8, 15.0),  # Huancayo
+    (176.0, 244.0, 5.4, 11.0),  # Pucara
+    (194.0, 278.0, 6.6, 11.0),  # Marcavalle
+    (88.0, 178.0, 5.0, 12.0),  # Sicaya
+    (78.0, 226.0, 5.0, 14.0),  # Chupaca
+    (56.0, 34.0, 6.4, 16.0),  # Tarma
+    (88.0, 66.0, 10.4, 8.0),  # Tarmatambo
+    (106.0, 26.0, 13.4, 9.0),  # San Juan Cruz
+    (245.0, 51.0, 18.4, 7.0),  # the ledge of the galgas
+)
 
 
-# The one wadeable reach: the roads from Pucará to the pass (z ~139) and from the pass to the
-# Ayacucho road (z ~155) both cross the river here.
-MANTARO_FORD = (147.0, 16.0)
+def path_distance(x: float, z: float, path: tuple[tuple[float, ...], ...]) -> float:
+    return min(segment_distance(x, z, a[:2], b[:2]) for a, b in zip(path, path[1:]))  # type: ignore[arg-type]
+
+
+def sierralumi_road(x: float, z: float) -> tuple[float, float, float]:
+    """Metres from the road, its height there, and the side: positive uphill, to the north-west."""
+    best = (1e9, 0.0, 0.0)
+    for a, b in zip(SIERRALUMI, SIERRALUMI[1:]):
+        dx, dz = b[0] - a[0], b[1] - a[1]
+        t = max(0.0, min(1.0, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz)))
+        d = math.hypot(x - a[0] - t * dx, z - a[1] - t * dz)
+        if d < best[0]:
+            best = (d, a[2] + (b[2] - a[2]) * t, dx * (z - a[1]) - dz * (x - a[0]))
+    return best
 
 
 def mantaro(x: float, z: float) -> float:
-    h = 4.0 + 0.35 * noise(x, z, 0.7)
-    valley = math.exp(-((x - 128) / 50.0) ** 2)
-    h = h * (1 - valley) + 3.0 * valley
-    terraces = math.sin(x * 0.16) * 1.1
-    h += terraces * smooth(60, 100, x) * (1 - smooth(156, 196, x))
-    # The terraces must not dip under the waterline away from the river (they would leave stray ponds).
-    h = max(2.9, h)
-    # The Mantaro is a permanent river (Britannica, "Mantaro River"), not a dry wash: a narrow wet
-    # channel with one shallow ford. The ford's bed stays under the waterline and above
-    # `waterLevel - 0.75`, which is what `isFordAt` reads.
-    cx = mantaro_x(z)
-    channel = math.exp(-((x - cx) / 7.0) ** 2)
-    ford = smooth(MANTARO_FORD[1], MANTARO_FORD[1] - 8.0, abs(z - MANTARO_FORD[0]))
+    """A broad valley between two ranges, a basin for Tarma and a narrow cut under Comas."""
+    river = path_distance(x, z, MANTARO)
+    h = 4.7 + 0.22 * noise(x, z, 0.7) + 0.5 * smooth(10.0, 40.0, river)
+    # The eastern range, open towards Concepcion; it holds the plateau of Comas.
+    edge = 204.0 + 5.0 * math.sin(z * 0.045)
+    h += (9.0 + 1.2 * math.sin(z * 0.07 + 1.0)) * smooth(edge, edge + 62.0, x)
+    # The western range over Sicaya and Chupaca.
+    h += (9.5 + 1.0 * math.sin(z * 0.06)) * smooth(62.0, 14.0, x) * smooth(120.0, 160.0, z)
+    # The heights of Tayacaja close the south.
+    h += 8.5 * smooth(276.0, 312.0, z + 0.12 * (x - 200.0)) * smooth(128.0, 172.0, x)
+    # The northern range, and Tarma's basin sunk in it.
+    north = smooth(104.0, 70.0, z - 0.18 * (x - 120.0)) * smooth(238.0, 200.0, x)
+    basin = 1.0 - smooth(0.55, 1.25, math.hypot((x - 40.0) / 62.0, (z - 36.0) / 30.0))
+    h += 7.6 * north * (1.0 - basin) + 1.6 * basin * north
+    # The valley of Jauja, the way from the plain up to Tarmatambo.
+    way = 1.0 - smooth(6.0, 22.0, min(segment_distance(x, z, (150.0, 112.0), (118.0, 82.0)), segment_distance(x, z, (118.0, 82.0), (88.0, 66.0))))
+    along = max(0.0, min(1.0, (150.0 - x) / 62.0))
+    h = h * (1.0 - way) + (5.2 + 5.2 * along) * way
+    # The knolls over Concepcion: Piedra Parada to the north, El Leon to the south.
+    h += 4.6 * math.exp(-(((x - 178.0) / 11.0) ** 2 + ((z - 104.0) / 8.0) ** 2))
+    h += 4.4 * math.exp(-(((x - 180.0) / 11.0) ** 2 + ((z - 165.0) / 8.0) ** 2))
+    # Sierralumi: the road is a shelf, with the slope over it and the drop beside it.
+    d, road, side = sierralumi_road(x, z)
+    near = smooth(196.0, 214.0, x) * (1.0 - smooth(246.0, 276.0, x + 0.7 * (40.0 - z)))
+    if side > 0:
+        up = smooth(5.0, 11.0, d) * (1.0 - smooth(26.0, 52.0, d)) * smooth(232.0, 242.0, x)
+        h += 7.0 * up * near
+    else:
+        h -= 3.4 * smooth(4.5, 10.0, d) * (1.0 - smooth(24.0, 46.0, d)) * near * smooth(222.0, 236.0, x)
+    shelf = (1.0 - smooth(4.0, 7.5, d)) * smooth(186.0, 200.0, x)
+    h = h * (1.0 - shelf) + road * shelf
+    gully = path_distance(x, z, BRENA_GULLY)
+    h -= 1.0 * (1.0 - smooth(1.2, 4.5, gully)) * smooth(3.0, 6.0, d)
+    for px, pz, y, r in BRENA_PADS:
+        m = 1.0 - smooth(r, r + 11.0, math.hypot(x - px, z - pz))
+        # The ledge hangs over the road: its pad must not spill onto it.
+        if (px, pz) == (245.0, 51.0):
+            m *= smooth(6.0, 11.0, d)
+        h = h * (1.0 - m) + y * m
+    h = max(2.95, h)
+    ford = smooth(MANTARO_FORD[1], MANTARO_FORD[1] - 7.0, abs(z - MANTARO_FORD[0]))
+    bank = math.exp(-((river / 15.0) ** 2))
+    h = h * (1.0 - bank) + min(h, 3.7) * bank
+    channel = math.exp(-((river / 6.5) ** 2))
     bed = 0.7 + 1.2 * ford
-    h = h * (1 - channel) + bed * channel
-    h += smooth(0, 28, 28 - x) * 9 + smooth(228, 256, x) * 10
-    h += smooth(232, 256, z) * 8 + smooth(0, 24, 24 - z) * 7
-    return site_pad(max(0.9, h), x, z, INDEPENDENCE_SITE, BRENA_Y)
+    return max(0.6, h * (1.0 - channel) + bed * channel)
 
 
 @dataclass(frozen=True)
@@ -703,13 +760,14 @@ FIELDS = (
     ),
     Field(
         'mantaro',
-        257,
+        321,
         mantaro,
         paint_sierra,
         'heightmapCodec',
         (),
-        inline_river=tuple((round(mantaro_x(z), 1), float(z)) for z in range(0, 257, 4)),
-        inline_half_width=12.0,
+        world=320.0,
+        inline_river=MANTARO,
+        inline_half_width=11.0,
         fords=(MANTARO_FORD,),
     ),
 )

@@ -633,36 +633,46 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
   },
   m_brena: {
     briefing:
-      'Valle del Mantaro, 1882. Tras la caída de Lima, Andrés A. Cáceres sostiene la resistencia en la sierra ' +
-      'central con comunidades campesinas, emboscadas y galgas, y en julio lanza su ofensiva contra las ' +
-      'guarniciones chilenas del valle: Marcavalle, Pucará y Concepción.',
+      'Valle del Mantaro, marzo de 1882. Lima ha caído y una división chilena vive de lo que quita a los pueblos de la ' +
+      'sierra. En Comas, unos comuneros esperan con piedras a un piquete que vuelve con sus reses. En julio volverá ' +
+      'Cáceres, y el valle entero se levantará a la vez.',
     context:
-      'La Campaña de la Breña (1881–1883) fue una guerra de guerrillas en la sierra central y el norte del Perú. ' +
-      'Cáceres combinó columnas móviles, apoyo campesino e indígena y emboscadas con galgas. En la ofensiva de ' +
-      'julio de 1882 atacó Marcavalle y Pucará (9 de julio), mientras la columna de Juan Gastó y los guerrilleros ' +
-      'de Comas de Ambrosio Salazar tomaban Concepción (9–10 de julio). Allí murieron los 77 hombres de la ' +
-      'compañía del Chacabuco, con su capitán Ignacio Carrera Pinto; al día siguiente la división de Del Canto ' +
-      'incendió el pueblo en represalia. Los chilenos, que ya preparaban su retirada, evacuaron el valle ' +
-      'hostigados. Miguel Iglesias, desde Montán (agosto de 1882), pidió la paz con cesión territorial. En 1883, ' +
-      'perseguido por las divisiones de Lynch, Cáceres se retiró al norte para unirse a Recavarren y golpear a ' +
-      'la división de Gorostiaga, que sostenía a Iglesias: en Huamachuco (La Libertad, 10 de julio de 1883) ' +
-      'atacó el cerro Sazón, la munición se agotó y la caballería chilena rompió su línea; Cáceres escapó a ' +
-      'Ayacucho. Tras la batalla, Gorostiaga hizo fusilar a prisioneros y heridos, entre ellos el coronel ' +
-      'Leoncio Prado. El Tratado de Ancón (20 de octubre de 1883) cerró la guerra.',
+      'El 2 de marzo de 1882 los comuneros de Comas emboscaron en Sierralumi a unos treinta y cinco Carabineros de ' +
+      'Yungay; las bajas chilenas van de tres, según su parte, a treinta y cinco, según los relatos de Comas. En abril ' +
+      'los pueblos del oeste del Mantaro se negaron a pagar cupos: Sicaya cortó su puente colgante el 18, y Chupaca fue ' +
+      'tomada al día siguiente y ardió varios días. Vicente Samaniego y otros dos jefes de Sicaya murieron fusilados. ' +
+      'El 9 de julio Cáceres atacó Marcavalle y Pucará, mientras Juan Gastó y Ambrosio Salazar cercaban en Concepción a ' +
+      'los 77 hombres de Ignacio Carrera Pinto, que murieron todos, y con ellos dos mujeres y un recién nacido. La ' +
+      'división de Estanislao del Canto fusiló a vecinos, quemó el pueblo y se retiró a Tarma con cientos de enfermos ' +
+      'de tifus. Hubo combates en Tarmatambo y San Juan Cruz, y la noche del 17 salió hacia La Oroya entre la niebla. ' +
+      'El puente de La Oroya seguía en sus manos: el ataque de Máximo Tafur había fracasado. La división perdió 534 ' +
+      'hombres entre combates, enfermedad y deserción, casi la mitad por el tifus. Un año después, en Huamachuco (10 de ' +
+      'julio de 1883), Cáceres fue derrotado y Gorostiaga hizo fusilar a prisioneros y heridos. El Tratado de Ancón ' +
+      '(20 de octubre de 1883) cerró la guerra. Son del juego: avisar a los pueblos antes del incendio, elegir el destino ' +
+      'de las carabinas y un solo ataque en Tarma, donde hubo dos, y las distancias, muy comprimidas.',
     didYouKnow:
-      'La Breña no fue una campaña de grandes batallas: fue una red de comunidades, pasos y emboscadas que ' +
-      'mantuvo viva la resistencia después de la caída de Lima.',
+      'En Sierralumi, los de Comas pusieron en la plaza cuatro ollas con agua y paja mojada: tanto humo debía de parecer ' +
+      'el rancho de un ejército. En el juego las ollas hacen que la columna entre más deprisa en la trampa.',
     epilogue:
-      'Los chilenos evacúan el valle del Mantaro, hostigados, en julio de 1882. Un año después, en ' +
-      'Huamachuco, los batallones de Cáceres suben el cerro Sazón, pero la munición se agota y la caballería ' +
-      'chilena rompe la línea; Cáceres escapa a Ayacucho. La campaña no gana la guerra, pero sostiene la ' +
-      'resistencia hasta el Tratado de Ancón, que Cáceres tardará meses en aceptar, y deja una memoria de ' +
-      'guerrilla campesina. La posguerra traerá nuevas tensiones entre el Estado y las comunidades que habían ' +
-      'luchado.',
+      'La sierra central queda libre, pero la guerra no está ganada. En agosto Miguel Iglesias pide la paz con cesión de ' +
+      'territorio. En 1883 Cáceres marcha al norte contra la división que lo sostiene y cae derrotado en Huamachuco: a ' +
+      'sus hombres se les acabaron los cartuchos y no llevaban bayoneta. Los pueblos que lucharon en el Mantaro ' +
+      'reclamarán después las tierras de las haciendas.',
     sources: [
       { text: 'Campaña de la Breña (Wikipedia)', url: 'https://es.wikipedia.org/wiki/Campa%C3%B1a_de_la_Bre%C3%B1a' },
-      { text: 'Batalla de Huamachuco (Wikipedia)', url: 'https://es.wikipedia.org/wiki/Batalla_de_Huamachuco' },
-      { text: 'Manrique, Campesinado y nación' },
+      {
+        text: 'Combate de Sierralumi (L. Linares)',
+        url: 'http://elinaresm.blogspot.com/2014/03/combate-de-sierralumi.html',
+      },
+      {
+        text: 'Partes de Marcavalle y Pucará, 1882',
+        url: 'http://elinaresm.blogspot.com/2012/07/130-anos-de-los-combates-de-marcavalle.html',
+      },
+      {
+        text: 'Parte de Ambrosio Salazar sobre Concepción, 1882',
+        url: 'https://es.wikisource.org/wiki/Parte_oficial_de_la_batalla_de_Concepci%C3%B3n_de_Ambrosio_Salazar_y_M%C3%A1rquez',
+      },
+      { text: 'Manrique, Campesinado y nación; Mallon, The Defense of Community' },
     ],
   },
   m_cusco_1536: {

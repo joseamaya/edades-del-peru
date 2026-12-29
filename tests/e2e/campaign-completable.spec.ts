@@ -213,6 +213,16 @@ for (const mis of COMPLETABLE_MISSIONS) {
               if (!o.pos) break;
               const base = refPoint(o.pos!);
               const tp = { x: base.x + o.pos.dx, z: base.z + o.pos.dz };
+              // Several places to clear at once (Concepción's four street mouths) are taken one after another.
+              if (o.clearEnemies && !o.entityTag) {
+                const open = def.objectives.filter(
+                  (k: any) =>
+                    k.kind === 'reach' && k.clearEnemies && !k.entityTag && m.getObjectiveState(k.id) === 'activo',
+                );
+                if (open[0] !== o) break;
+                // Men put back on the spot at every step never get to fight: the harness clears the ring for them.
+                clearRing(o, tp);
+              }
               for (const u of g.units.values()) {
                 if (u.owner === 0 && !u.dead && (o.entityTag ? u.tag === o.entityTag : !protectedTags.has(u.tag))) {
                   u.pos.set(tp.x, g.terrain.getHeight(tp.x, tp.z), tp.z);

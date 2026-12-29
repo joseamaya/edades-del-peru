@@ -78,6 +78,14 @@ describe('dialogue speakers', () => {
       'Ramón Ribeyro',
       'Juan Fanning',
       'Ambrosio del Valle',
+      // El brujo de los Andes: its narrator, the families of two towns, and leaders the sources name who have no portrait.
+      'Campaña de la Breña',
+      'Familias de Sicaya',
+      'Familias de Chupaca',
+      'Ambrosio Salazar',
+      'Juan Gastó',
+      'Vicente Samaniego',
+      'Manuel Tafur',
       // La quebrada: its narrator, groups with no names, and officers the sources name who have no portrait.
       'Ejército del Sur',
       'Heridos',

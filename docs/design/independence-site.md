@@ -1,7 +1,7 @@
 # Independence kit: Ayacucho and Breña
 
 **Status:** Living. The kit draws the Ayacucho chapel and patriot camp (`m8_independencia`) and the
-sierra-central camp of La Breña (`m_brena`) from one set of Blender pieces, one placement file and one
+Mantaro towns of La Breña (`m_brena`) from one set of Blender pieces, one placement file and one
 blocker source. It is a project-owned low-poly abstraction, **not** a survey and **not** a historical
 photograph.
 
@@ -32,39 +32,39 @@ photograph.
 
 Sampled from the authored heightfields before placing. `ArchitectureCity` seats each piece on the lowest
 ground under its footprint (the parade ground uses the highest and a `lift`). Both sites are flat at 5.0 m
-(the Ayacucho terrace and the Mantaro camp pad); the Mantaro pass falls to 2.9 m, off the camp footprint.
+(the Ayacucho terrace and the square of Concepción).
 
 ## Materials
 
 Eight Principled materials for the whole kit, box-projected UVs at world scale, a COLOR_0 tint and no
 textures in the GLBs. At runtime the shared PBR detail sets are mapped by `ARCH_SURFACES`.
 
-| Material | Runtime set | Use |
-| --- | --- | --- |
-| `MAT-Arch_IndependencePlaster` | `plaster_detail`, kept colour | Chapel and hacienda walls |
-| `MAT-Arch_IndependenceAdobe` | `plaster_detail`, kept colour | Community houses and hearths |
-| `MAT-Arch_IndependenceTile` | `tile`, 50 % saturation, warm sand tint, 12° hue rotation towards orange, lifted (shared with the colonial kit) | Chapel, tower and hacienda roofs |
-| `MAT-Arch_IndependenceStone` | `wall_fieldstone`, lifted | Bases, camp walls, wells, kerbs |
-| `MAT-Arch_IndependenceWood` | `wood` | Doors, tent poles, well frame, cross |
-| `MAT-Arch_IndependenceCanvas` | `plaster_detail`, kept colour | Tents |
-| `MAT-Arch_IndependenceEarth` | `plaster_detail`, kept colour | Packed parade ground, earth roofs and bank |
-| `MAT-Arch_IndependenceDark` | `plaster_detail`, kept colour | Openings, belfry and tent entrance |
+| Material                       | Runtime set                                                                                                     | Use                                        |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| `MAT-Arch_IndependencePlaster` | `plaster_detail`, kept colour                                                                                   | Chapel and hacienda walls                  |
+| `MAT-Arch_IndependenceAdobe`   | `plaster_detail`, kept colour                                                                                   | Community houses and hearths               |
+| `MAT-Arch_IndependenceTile`    | `tile`, 50 % saturation, warm sand tint, 12° hue rotation towards orange, lifted (shared with the colonial kit) | Chapel, tower and hacienda roofs           |
+| `MAT-Arch_IndependenceStone`   | `wall_fieldstone`, lifted                                                                                       | Bases, camp walls, wells, kerbs            |
+| `MAT-Arch_IndependenceWood`    | `wood`                                                                                                          | Doors, tent poles, well frame, cross       |
+| `MAT-Arch_IndependenceCanvas`  | `plaster_detail`, kept colour                                                                                   | Tents                                      |
+| `MAT-Arch_IndependenceEarth`   | `plaster_detail`, kept colour                                                                                   | Packed parade ground, earth roofs and bank |
+| `MAT-Arch_IndependenceDark`    | `plaster_detail`, kept colour                                                                                   | Openings, belfry and tent entrance         |
 
 Maximum 4 materials per piece; LOD0 ≤ 5k and LOD1 ≤ 1.5k triangles, with the chapel as the monument piece
 (≤ 8k / 2.4k).
 
 ## Pieces
 
-| Asset | Composition | Footprint |
-| --- | --- | --- |
-| `chapel` | 14 × 8 m nave, three-arch front, bell tower, tile gable roof and cross | 14 × 8 m |
-| `hacienda` | One-storey campaign store with a three-arch porch and tile roof | 9 × 6 m |
-| `community_house` | Adobe house with a flat earth roof and hearth | 6 × 4 m |
-| `tent` | Canvas A-frame on a ridge pole, pegs and dark entrance | 3 × 2.4 m |
-| `camp_wall` | 10 m stone camp wall with a coping | 10 × 0.7 m |
-| `parade_ground` | 24 × 16 m packed-earth parade ground with a stone kerb | none (floor) |
-| `well` | Stone well with two posts and a crossbar | 2.2 × 2.2 m |
-| `earthwork` | 10 m earth bank with a stone revetment | 10 × 1.4 m |
+| Asset             | Composition                                                            | Footprint    |
+| ----------------- | ---------------------------------------------------------------------- | ------------ |
+| `chapel`          | 14 × 8 m nave, three-arch front, bell tower, tile gable roof and cross | 14 × 8 m     |
+| `hacienda`        | One-storey campaign store with a three-arch porch and tile roof        | 9 × 6 m      |
+| `community_house` | Adobe house with a flat earth roof and hearth                          | 6 × 4 m      |
+| `tent`            | Canvas A-frame on a ridge pole, pegs and dark entrance                 | 3 × 2.4 m    |
+| `camp_wall`       | 10 m stone camp wall with a coping                                     | 10 × 0.7 m   |
+| `parade_ground`   | 24 × 16 m packed-earth parade ground with a stone kerb                 | none (floor) |
+| `well`            | Stone well with two posts and a crossbar                               | 2.2 × 2.2 m  |
+| `earthwork`       | 10 m earth bank with a stone revetment                                 | 10 × 1.4 m   |
 
 ## Compositions
 
@@ -73,20 +73,18 @@ Maximum 4 materials per piece; LOD0 ≤ 5k and LOD1 ≤ 1.5k triangles, with the
   the well. The **east–west lane stays open (about 8.5 m clear between the padded tent blockers)**: the
   Junín–Ayacucho march and the walkable corridor cross the site, so the camp cannot enclose it. The
   chapel, hacienda, tents, walls and well block; the parade ground stays walkable.
-- **Breña (`m_brena`).** A tighter sierra camp without the chapel: two community houses north, the
-  hacienda/camp store south, three tents, a stone corral in the south-west, the earth bank on the north
-  edge and the well. The central lane stays open for the mission's columns. The site keeps the camp anchor
-  `(179.7, 94.7)` on its own Mantaro heightfield, while the mission focus and hold stay at Concepción. The
-  Ayacucho site moved to `(179.7, 161.3)` when the Junín–Ayacucho field was mirrored north-south.
+- **Breña (`m_brena`).** Seven towns of the Mantaro on one 320 m map (2026-12-29): Comas, Sicaya, Chupaca, Concepción,
+  Huancayo, Pucará and Tarma, plus the outpost of Marcavalle and the ruins of Tarmatambo. Chupaca and Concepción swap
+  their houses for burnt walls by site phase; `MissionMarkers` lays the pitched roofs.
 
 ## Attested elements and abstractions
 
-| Element | Source status | In game |
-| --- | --- | --- |
-| Campaign chapel | Documented rural Andean religious architecture | Nave, three-arch front, bell tower and tile roof. |
-| Patriot camp | Campaign context | Tents, hacienda, low walls, parade ground and well. |
-| Huamachuco / sierra camp | Documented campaign setting | Community houses, tents, corral and earth bank. |
-| Exact chapel, camp plan or tent count | Not reproduced | Marked plausible in the manifests; never a survey. |
+| Element                               | Source status                                  | In game                                             |
+| ------------------------------------- | ---------------------------------------------- | --------------------------------------------------- |
+| Campaign chapel                       | Documented rural Andean religious architecture | Nave, three-arch front, bell tower and tile roof.   |
+| Patriot camp                          | Campaign context                               | Tents, hacienda, low walls, parade ground and well. |
+| Towns of the Mantaro                  | Documented places, inferred plans              | Houses, chapels, a hacienda and tents.              |
+| Exact chapel, camp plan or tent count | Not reproduced                                 | Marked plausible in the manifests; never a survey.  |
 
 ## Evidence
 

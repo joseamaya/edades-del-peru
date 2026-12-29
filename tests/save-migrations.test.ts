@@ -223,6 +223,13 @@ describe('save migrations', () => {
     const controlV62 = snapshot(62);
     controlV62.settings = { missionId: 'skirmish' } as never;
     expect(migrateSave(controlV62).status).toBe('migrated');
+    // El brujo de los Andes was rewritten in five acts on its own valley.
+    const oldBrujo = snapshot(63);
+    oldBrujo.settings = { missionId: 'm_brena' } as never;
+    expect(migrateSave(oldBrujo).status).toBe('too-old');
+    const controlV63 = snapshot(63);
+    controlV63.settings = { missionId: 'skirmish' } as never;
+    expect(migrateSave(controlV63).status).toBe('migrated');
     // La Independencia was rebuilt into four acts, with the review camp and the bivouac raised by work turns.
     const oldM8V23 = snapshot(23);
     oldM8V23.settings = { missionId: 'm8_independencia' } as never;

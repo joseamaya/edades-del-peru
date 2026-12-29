@@ -6,10 +6,14 @@ import {
   cratesGeometry,
   felledGeometry,
   flagGeometry,
+  hangingBridgeGeometry,
   olivesGeometry,
+  pircaGeometry,
   pouchGeometry,
+  roofsGeometry,
   railsGeometry,
   sownGeometry,
+  stretcherGeometry,
   warshipGeometry,
 } from './warScenery';
 
@@ -27,6 +31,8 @@ export type MarkerState = (objectiveId: string) => string | undefined;
 /** What the markers show of the match itself: who carries a flag, and the pouches of the fallen. */
 export interface MarkerField {
   bearer?(tag: string): { x: number; y: number; z: number } | undefined;
+  /** Whether the player sees that ground now: what is carried hides in the fog with who carries it. */
+  seen?(at: { x: number; z: number }): boolean;
   pouches?: readonly { x: number; z: number }[];
 }
 
@@ -102,6 +108,10 @@ export class MissionMarkers {
       else if (def.kind === 'felled') this.buildPainted(group, felledGeometry(def.at, groundAt));
       else if (def.kind === 'sown') this.buildPainted(group, sownGeometry(def.plots, groundAt)).castShadow = false;
       else if (def.kind === 'crates') this.buildPainted(group, cratesGeometry(def.at, groundAt));
+      else if (def.kind === 'hanging_bridge') this.buildPainted(group, hangingBridgeGeometry(def.a, def.b, groundAt));
+      else if (def.kind === 'pirca') this.buildPainted(group, pircaGeometry(def.a, def.b, groundAt));
+      else if (def.kind === 'roofs') this.buildPainted(group, roofsGeometry(def.houses, def.tile, groundAt));
+      else if (def.kind === 'stretcher') this.buildPainted(group, stretcherGeometry());
       else if (def.kind === 'flag') this.buildFlag(group, def);
       else this.buildCamp(group, def);
       // The rainbow hangs in the sky and the squadron stands off the coast: the fog of war lies on the ground.
@@ -135,6 +145,14 @@ export class MissionMarkers {
         const hand = field.bearer?.(def.tag);
         group.visible = !!hand;
         if (hand) group.position.set(hand.x + 0.35, hand.y + 0.5, hand.z);
+      }
+      if (def.kind === 'stretcher' && shown) {
+        const [front, back] = [field.bearer?.(def.front), field.bearer?.(def.back)];
+        group.visible = !!front && !!back && (field.seen?.(front) ?? true);
+        if (front && back) {
+          group.position.set((front.x + back.x) / 2, (front.y + back.y) / 2, (front.z + back.z) / 2);
+          group.rotation.y = Math.atan2(back.x - front.x, back.z - front.z);
+        }
       }
       if (entry.flight === null) continue;
       entry.flight += dt;

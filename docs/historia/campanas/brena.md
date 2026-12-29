@@ -1,67 +1,107 @@
-# Campaña — La Breña (1881–1883)
+# Campaña — El brujo de los Andes (la Breña, 1882)
 
 - **Periodo**: República (P8).
-- **Fechas clave**: 1881–1883; **Pucará** (5 de febrero de 1882); **Marcavalle y Pucará** (9 de julio de
-  1882); **Concepción** (9–10 de julio de 1882); **Huamachuco** (10 de julio de 1883); **Tratado de
-  Ancón** (20 de octubre de 1883).
-- **Lugar**: sierra central (valle del Mantaro, Junín) y norte (Huamachuco, La Libertad), con retirada a
-  Ayacucho.
-- **Bandos**: **Ejército de la Breña** y comunidades campesinas vs **Ejército de Chile**.
+- **Fechas**: Sierralumi, **2 de marzo de 1882**; levantamiento del valle, **abril**; Marcavalle, Pucará y Concepción,
+  **9 y 10 de julio**; Tarma, **15 a 18 de julio**. Epílogo: Huamachuco, **10 de julio de 1883**, y Tratado de Ancón,
+  **20 de octubre de 1883**.
+- **Lugar**: sierra central, del desfiladero de Comas a Tarma y La Oroya, por el valle del Mantaro.
+- **Bandos**: **Ejército del Centro** y comunidades del Mantaro contra **Ejército de Chile**.
 - **Comandantes**:
-  - Perú: **Andrés A. Cáceres**, **Isaac Recavarren**, **Leoncio Prado** (fusilado tras Huamachuco),
-    **Juan Gastó**, **Ambrosio Salazar** y **Máximo Tafur**. En la política peruana, **Miguel Iglesias**
-    (Grito de Montán, 31 de agosto de 1882). La resistencia del sur tuvo sus propios jefes:
-    **Gregorio Albarracín**, guerrillero de Tacna y Tarata, murió el 2 de octubre de 1882 en el combate
-    de Sausini–Chucatamani (Tarata), lejos de la sierra central.
-  - Chile: **Ambrosio Letelier** (1881), **Estanislao del Canto** (1882), **Ignacio Carrera Pinto**
-    (muerto en Concepción), **Alejandro Gorostiaga** (Huamachuco) y **Patricio Lynch**.
-- **Contexto histórico**: tras la caída de Lima, Cáceres organiza la resistencia en la sierra con columnas
-  móviles, apoyo campesino e indígena, emboscadas y galgas. La campaña desgasta a las fuerzas chilenas,
-  pero no evita la ocupación. En Huamachuco la munición se agota y la batalla se pierde; Cáceres escapa a
-  Ayacucho.
-- **Hitos**: red de comunidades del Mantaro; emboscadas y galgas; Pucará y Marcavalle; Concepción;
-  Huamachuco; retirada a Ayacucho; Tratado de Ancón.
-- **Desenlace documentado**: derrota en Huamachuco y fin de la guerra con el Tratado de Ancón. La
-  resistencia no gana la guerra, pero sostiene la campaña y deja una memoria de guerrilla campesina.
-- **Mapa**: `andes`, con un transecto comprimido del valle del Mantaro: el río (permanente, con un vado),
-  Sicaya y Chupaca en la margen oeste, Comas en las alturas al nordeste de Concepción, el paso, y en la
-  margen este Concepción, Huancayo, Pucará y Marcavalle de norte a sur; al sur, el camino a Ayacucho. Al
-  abrir el Acto II una partida chilena de requisa baja por la margen oeste sobre Sicaya (las requisas
-  levantaron el valle; la partida concreta es una abstracción de juego). Huamachuco (La Libertad) queda a unos 540 km al norte y no está en el mapa.
-- **En el juego**: cuatro actos situados en 1882 (2026-12-08). El jugador organiza la red de comunidades,
-  lleva piedra y amontona las galgas sobre el paso, embosca allí la columna chilena y, en la **ofensiva de
-  julio de 1882**, asalta la guarnición chilena de Concepción; luego abastece el acopio de las comunidades,
-  arma las cargas de las montoneras y hostiga la evacuación chilena del valle hacia La Oroya. Huamachuco (10 de julio de 1883) —el ataque
-  peruano al cerro Sazón, la munición agotada, la carga chilena y la huida de Cáceres a Ayacucho— se cuenta
-  en el epílogo, no se juega. La violencia contra combatientes y civiles se narra sin espectáculo. La única
-  pieza de artillería, de montaña y del Ejército del Centro, es scriptada: la guerrilla no tiene taller de artillería.
+  - Perú: general **Andrés A. Cáceres**; **Ambrosio Salazar**; **Juan Gastó**; **Manuel Tafur**; **Máximo Tafur**, en La
+    Oroya; **Vicente Samaniego**, de Sicaya; **Manuel Arroyo**, en la trinchera de Sierralumi.
+  - Chile: coronel **Estanislao del Canto**; teniente **Ildefonso Álamos**, en Sierralumi; capitán **Diógenes de la
+    Torre**, en Marcavalle; capitán **Ignacio Carrera Pinto**, muerto en Concepción.
+- **Contexto**: caída Lima, una división chilena ocupa el Mantaro y vive de él: ganado, grano y cupos en plata. Los pueblos
+  se alzan antes de que vuelva el ejército. En julio Cáceres regresa de Ayacucho y ataca a la vez en varios sitios.
+- **Desenlace**: la división chilena evacúa la sierra central. Un año después Cáceres pierde en Huamachuco y la guerra
+  termina con el Tratado de Ancón.
+
+## En el juego: cinco actos (2026-12-29)
+
+| Acto                         | Qué se juega                                                                                                                                                                                    |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **I · Sierralumi**           | Los comuneros amontonan galgas, cierran el camino y ponen ollas a humear. El jugador da la voz para soltarlas. Decisión: dejar las carabinas tomadas en Comas o repartirlas en el valle.        |
+| **II · El valle se levanta** | Se corta el puente de Sicaya, se avisa a las familias y se esconde el grano. Se aguanta en Chupaca hasta que se alejan. Chupaca arde.                                                           |
+| **III · Las cinco y media**  | Rodeo por las alturas con Tafur, primer cañonazo, Marcavalle y Pucará. Se recogen cartuchos por el camino.                                                                                      |
+| **IV · Concepción**          | Las cuatro bocacalles de la plaza y el cerco al cuartel hasta que anochece. Ahí se corta.                                                                                                       |
+| **V · La niebla de Tarma**   | Decisión: atacar por Tarmatambo o subir a San Juan Cruz. De noche, con niebla, la guarnición se marcha con sus enfermos. Cáceres entra a pie al amanecer. El epílogo cuenta Huamachuco y Ancón. |
+
+## Licencias aprobadas
+
+1. **Más de cien kilómetros en 320 metros** y cuatro meses en una partida.
+2. **El jugador manda a Salazar, a Gastó o a Cáceres** según el acto.
+3. **Evacuar Sicaya y Chupaca** es del juego. Consta que ardieron, no que se avisara a nadie.
+4. **Elegir el destino de las carabinas** y lo que cambia por ello. Salazar repartió algunas fuera de Comas (Mallon).
+5. **Concepción se corta al anochecer.** La muerte de los setenta y siete no se juega. La lámina cuenta el incendio, el
+   final, las dos mujeres y el recién nacido muertos y la represalia chilena.
+6. **Los enfermos chilenos pasan en camillas** en el Acto V y no se les puede atacar.
+7. **En Tarma se elige un solo ataque.** Hubo dos: Tarmatambo el 15 y San Juan Cruz el 16. La niebla deja ver a la columna.
+8. **El fracaso de Máximo Tafur en La Oroya** llega como noticia y no se puede evitar.
+
+Otras abstracciones menores, todas del juego:
+
+- Las galgas esperan una orden del jugador; si no llega, los del saliente las sueltan cuando el primer jinete alcanza el puente.
+- Las ollas hacen que la columna entre más junta y que las piedras dañen más.
+- Cortar el puente de Sicaya tiene plazo; si no se corta, tres infantes lo cruzan. Esconder el grano deja más soldados
+  en pie para julio. Cada pueblo avisado da cuatro guerrilleros.
+- Las carabinas arman a siete hombres en Concepción, o a cinco en Chupaca y cinco más en Marcavalle.
+- La munición está contada y se recoge de las cargas abandonadas. La cantidad es del juego.
+- Los jinetes correos de Concepción, si escapan, refuerzan Tarma. A los reales los mataron en Alapa.
+- La retaguardia chilena que se bate en el camino de La Oroya deja ganado.
+- El número de hombres de cada combate.
+- **El ganado se dibuja con llamas sin carga**: el juego no tiene modelo de vacuno, y las reses de Runatullo lo eran.
+- **La ropa de los comuneros** es la paisana parda que el juego usa para 1780 y 1814, no un traje documentado del Mantaro.
+- Las casas llevan techo a dos aguas, de paja en los pueblos y de teja en las villas. La planta de los pueblos, las
+  chacras y los árboles no siguen ningún plano de 1882.
+- Los diálogos son inventados.
+
+El apodo «brujo de los Andes» se usa solo como título; no se ha hallado su origen.
 
 ## Tabla de certeza
 
-| Elemento                                                                                                   | Estado                    | Fuente / nota                                                                                                                                                                                                                                                       |
-| ---------------------------------------------------------------------------------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Campaña de la Breña (1881–1883)                                                                            | Documentado               | Cáceres, _Memorias_; Basadre; Sater.                                                                                                                                                                                                                                |
-| Cáceres al mando                                                                                           | Documentado               | Bibliografía.                                                                                                                                                                                                                                                       |
-| Galgas y emboscadas                                                                                        | Documentado               | La investigación previa las describe como táctica central.                                                                                                                                                                                                          |
-| Red de comunidades campesinas                                                                              | Documentado en lo general | Manrique y Mallon discuten su agenda y autonomía.                                                                                                                                                                                                                   |
-| Pucará, Marcavalle y Concepción                                                                            | Documentado               | Partes y bibliografía; cifras dispares.                                                                                                                                                                                                                             |
-| Huamachuco (10 de julio de 1883)                                                                           | Documentado               | Unos 1440–1880 peruanos frente a unos 1736 chilenos; bajas peruanas muy altas. Cáceres ocupó el pueblo el 8; Gorostiaga se replegó al cerro Sazón; el 10 los peruanos atacaron, se quedaron sin munición y la caballería chilena rompió su línea.                   |
-| Ofensiva de julio de 1882 y evacuación chilena del valle                                                   | Documentado               | Marcavalle y Pucará (9 jul), Concepción (9–10 jul); evacuación chilena entre el 6 y el 18 de julio. Wikipedia: Campaña de la Breña.                                                                                                                                 |
-| Río Mantaro con un vado                                                                                    | Abstracción               | El Mantaro es un río permanente (Britannica); el mapa lo reduce a un cauce con agua y un solo vado.                                                                                                                                                                 |
-| Fusilamiento de prisioneros y heridos                                                                      | Documentado               | Ordenados por Gorostiaga, conforme a las instrucciones de Lynch de no reconocer como beligerantes a las fuerzas de Cáceres; el epílogo lo cuenta, sin escenificarlo.                                                                                                |
-| Leoncio Prado fusilado                                                                                     | Documentado               | Bibliografía.                                                                                                                                                                                                                                                       |
-| Tratado de Ancón (20 de octubre de 1883)                                                                   | Documentado               | Bibliografía.                                                                                                                                                                                                                                                       |
-| Grado de «nacionalismo» campesino                                                                          | Debatido                  | Manrique, Mallon y Bonilla; el juego no lo resuelve.                                                                                                                                                                                                                |
-| Galgas sobre el paso y acopio de las comunidades al sur de Concepción (misión en cuatro actos, 2026-12-08) | Inferido                  | Las galgas, las emboscadas y el apoyo en víveres de las comunidades están documentados en general; el emplazamiento de las galgas y del acopio, la piedra y la comida entregadas y los turnos de obra son una abstracción jugable (`src/model/defs/brenaWorks.ts`). |
-| Sitio y campamento de la Breña                                                                             | Abstracción               | El `brena_site` reutiliza el kit de arquitectura de la Independencia para el campamento, sobre el relieve propio de la misión (`MANTARO_HEIGHTFIELD`, `scripts/build_geographic_heightmaps.py`).                                                                    |
+| Elemento                                                   | Estado          | Fuente / nota                                                                                                                                                                |
+| ---------------------------------------------------------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Fecha de Sierralumi                                        | **Debatido**    | 2 de marzo; otros relatos dan el 3 y el 6.                                                                                                                                   |
+| Unos treinta y dos Carabineros de Yungay con ganado        | Documentado     | Volvían de la hacienda Runatullo. El ganado va de 200 a 600 reses.                                                                                                           |
+| Galgas, doble trinchera, rifles ocultos y ollas con humo   | Documentado     | Cincuenta hombres con las piedras y treinta Minié escondidos.                                                                                                                |
+| Bajas de Sierralumi                                        | **Debatido**    | De 3 a 5 chilenos según el parte; 15 según el alcalde; hasta 35 en relatos posteriores. El juego enfrenta a nueve jinetes.                                                   |
+| Negativa a los cupos y cabildos de abril                   | Documentado     | Chupaca, 12 de abril.                                                                                                                                                        |
+| Sicaya corta el puente; Chupaca, tomada y quemada          | Documentado     | 18 y 19 de abril. El testigo Milón Duarte era partidario de Iglesias.                                                                                                        |
+| Samaniego, Rosado y Gutarra fusilados                      | Documentado     | Los «tres héroes de Sicaya».                                                                                                                                                 |
+| Marcavalle: cañonazo de las 5:30 y media hora de combate   | Documentado     | Partes peruanos; Horta. Batallón Santiago. De 17 a 19 muertos chilenos.                                                                                                      |
+| Una veintena de cargas de munición tomadas                 | Documentado     | Los partes.                                                                                                                                                                  |
+| Setenta y siete chilenos en Concepción, sin sobrevivientes | Documentado     | 4.ª compañía del Chacabuco.                                                                                                                                                  |
+| Retirada de Gastó hacia las seis de la tarde               | Documentado     | Parte de Salazar, que siguió con los guerrilleros.                                                                                                                           |
+| Oferta de rendición a Carrera Pinto                        | Una sola fuente | Machuca. El juego no la usa.                                                                                                                                                 |
+| Dos mujeres y un recién nacido muertos                     | Documentado     | Fuentes chilenas y peruanas.                                                                                                                                                 |
+| Represalia: vecinos fusilados e incendio                   | Documentado     | Unos dieciocho fusilados, según Horta. También ardieron pueblos vecinos.                                                                                                     |
+| Tarmatambo                                                 | Documentado     | La mayoría de las fuentes lo da por victoria chilena; los peruanos se retiraron sin munición. En el juego se aguanta y se retira, no se toma.                                |
+| Salida chilena de Tarma con neblina                        | Documentado     | 17 de julio, hacia las once de la noche, dejando víveres y ganado.                                                                                                           |
+| Entrada de Cáceres en Tarma                                | Aproximado      | El 18 o el 19. Que entrara a pie y al amanecer es del juego.                                                                                                                 |
+| Ataque de Máximo Tafur a La Oroya                          | Documentado     | 2 y 3 de julio, con Toledo al frente del asalto; Manuel Tafur es otro oficial, el de Marcavalle. El teniente Meyer salvó el puente. El juego no dice quién lo cortó después. |
+| Bajas de la división chilena                               | Una sola fuente | Bulnes: 154 en combate, 277 por enfermedad y 103 desertores; 480 enfermos, 72 en camilla.                                                                                    |
+| Huamachuco: sin munición ni bayonetas; heridos ejecutados  | Documentado     | Leoncio Prado, fusilado el 15 de julio de 1883.                                                                                                                              |
+| Alcance del «nacionalismo» campesino                       | **Debatido**    | Manrique, Mallon y Bonilla. El juego no lo resuelve.                                                                                                                         |
+
+No se han consultado directamente las _Memorias_ de Cáceres ni los libros de Mallon, Manrique y Bulnes: se citan a través
+de las páginas de abajo.
 
 ## Fuentes
 
-- Cáceres, A. _La guerra entre el Perú y Chile_ (memorias, 1924).
-- Manrique, N. _Campesinado y nación_ (1981/2022) y _Yawar Mayu_ (1988).
-- Mallon, F. _The Defense of Community in Peru's Central Highlands_ (1983).
-- Sater, W. _Andean Tragedy_ (2007).
-- Basadre, J. _Historia de la República del Perú_.
+- Linares, [Combate de Sierralumi](http://elinaresm.blogspot.com/2014/03/combate-de-sierralumi.html) y
+  [Marcavalle y Pucará](http://elinaresm.blogspot.com/2012/07/130-anos-de-los-combates-de-marcavalle.html), con partes.
+- Manrique, N., [«La insurrección guerrillera del valle del Mantaro»](https://larepublica.pe/opinion/2020/04/14/la-insurreccion-guerrillera-del-valle-del-mantaro-i-por-nelson-manrique) (La República, 2020).
+- Salazar y Márquez, A., [Parte oficial de Concepción](https://es.wikisource.org/wiki/Parte_oficial_de_la_batalla_de_Concepci%C3%B3n_de_Ambrosio_Salazar_y_M%C3%A1rquez).
+- [Relato de Horta sobre julio de 1882](https://gdp1879.blogspot.com/2011/07/relato-de-horta-sobre-julio-1882.html) ·
+  [Combate de La Oroya](https://gdp1879.blogspot.com/2013/07/combate-de-la-oroya.html).
+- [Versión chilena de Concepción](https://heroesdelaconcepcion.cl/nuestra-historia-batalla-de-la-concepcion-9-y-10-de-julio-de-1882/).
+- [Tarmatambo y San Juan Cruz](http://tarmita.blogspot.com/2016/07/15-y-16-de-julio-de-1882-tarmatambo-y.html).
 - Wikipedia: [Campaña de la Breña](https://es.wikipedia.org/wiki/Campa%C3%B1a_de_la_Bre%C3%B1a) ·
-  [Batalla de Huamachuco](https://es.wikipedia.org/wiki/Batalla_de_Huamachuco).
+  [Sierralumi](https://es.wikipedia.org/wiki/Combate_de_Sierralumi) ·
+  [Concepción](https://es.wikipedia.org/wiki/Batalla_de_Concepci%C3%B3n) ·
+  [Tarmatambo](https://es.wikipedia.org/wiki/Combate_de_Tarmatambo) ·
+  [Huamachuco](https://es.wikipedia.org/wiki/Batalla_de_Huamachuco).
+- Bibliografía general: Cáceres, _La guerra entre el Perú y Chile_ (1924) · Manrique, _Campesinado y nación_ (1981) · Mallon,
+  _The Defense of Community in Peru's Central Highlands_ (1983) · Basadre, _Historia de la República del Perú_ · Sater,
+  _Andean Tragedy_ (2007).
 - Investigación previa: [`docs/historia/propuestas/independencia-republica.md`](../propuestas/independencia-republica.md).

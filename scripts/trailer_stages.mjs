@@ -279,7 +279,7 @@ export const SHOTS = {
     mission: 'm_brena',
     time: 0.72,
     warmup: 0.8,
-    follow: { tag: 'caceres', at: [54, 128], to: [80, 124] },
+    follow: { tag: 'caceres', at: [196, 247], to: [184, 236] },
   },
   g_construye: {
     mission: 'm_lima',
