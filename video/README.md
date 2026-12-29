@@ -7,7 +7,7 @@ Un solo entorno para grabar, desde el juego real, dos tipos de video por misión
   acto, con frases cortas sacadas de los objetivos reales y la mitad con HUD. Clímax en la gran batalla, y cierre
   con «juega gratis». Plan: `video/trailers.json`. Las misiones que todavía no tienen uno usan el trailer corto
   de `scripts/mission-trailers.json` (ver `docs/design/mission-trailers.md`).
-- **Episodio educativo** (~2 min): enseña historia *a través del juego*. Pregunta gancho, contexto, pares
+- **Episodio educativo** (~2 min): enseña historia _a través del juego_. Pregunta gancho, contexto, pares
   **hecho → en el juego** (el dato histórico con una toma de cine y, después, cómo lo juegas, con partida real,
   HUD y un marco dorado), lo que el juego simplifica, y un reto para jugar la misión. Solo subtítulos, que duran
   lo que tarda leerlos.
@@ -24,14 +24,14 @@ yarn video todo     --mission=all --gpu            # las 20 misiones, todo
 yarn video episodio --mission=m1_caral --format=9x16 --preview=6 --only=b5 --gpu   # probar una toma
 ```
 
-| Flag | Qué hace |
-| --- | --- |
-| `--mission=a,b` / `all` | Misiones (ids de `scripts/mission-trailers.json`) |
-| `--format=16x9` / `9x16` / `all` | Formato; por defecto, los dos |
-| `--gpu` | Render por GPU (recomendado; sin él Chromium usa SwiftShader, mucho más lento) |
-| `--preview=N` | Graba N frames por toma y no monta: para revisar el encuadre. Deja los frames |
-| `--only=b3,b5` | Graba solo esas tomas (útil con `--preview`) |
-| `--keep-frames` / `--skip-capture` | Conserva los frames tras montar / monta con frames ya grabados |
+| Flag                               | Qué hace                                                                                         |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `--mission=a,b` / `all`            | Misiones (ids de `scripts/mission-trailers.json`)                                                |
+| `--format=16x9` / `9x16` / `all`   | Formato; por defecto, los dos                                                                    |
+| `--gpu`                            | Render por GPU (recomendado; sin él Chromium usa SwiftShader, mucho más lento)                   |
+| `--preview=N`                      | Graba N frames repartidos por toda la toma y no monta: para revisar el encuadre. Deja los frames |
+| `--only=b3,b5`                     | Graba solo esas tomas (útil con `--preview`)                                                     |
+| `--keep-frames` / `--skip-capture` | Conserva los frames tras montar / monta con frames ya grabados                                   |
 
 Salida, ignorada por git:
 
@@ -84,6 +84,12 @@ la línea de la tarjeta final (`endLine`) y una toma por bloque, en orden:
   (`{"tag": "ayar_cachi", "at": [95, 241], "to": [83, 246], "select": true}`), `party` lleva al resto de la
   partida a otro lugar, `memoryAt` aplica el efecto de memoria de la misión en un segundo de la toma (el
   hermano queda hecho piedra) y `routAt` hace huir a un grupo con la desbandada de la misión.
+- Para que una toma muestre lo que pasa de verdad en la misión, `setup` aplica su propio guion, con segundos de la
+  toma (`-1` = antes del primer frame): `effectsAt` (`{"at": 1.7, "trigger": "t_honda", "types": ["strike"]}`) lanza
+  los efectos de un trigger, así las tropas que salen son las de la misión; `completeAt` da por cumplido un objetivo
+  (la vara vuela, sale el arco iris; la toma lleva `"markers": true`) y `ordersAt` da una orden a quienes están cerca
+  de un punto. Quien ya no está en la historia se retira con el efecto `memory` de su trigger. En la toma, `builds`
+  levanta edificios sueltos del sitio (`[[0.2, "cancha_q"]]`) y `shake` hace temblar la cámara.
 - En una toma de cine con `eye`/`look`, la captura centra la cámara del juego en lo que mira la lente: el
   terreno solo dibuja su detalle cerca de esa cámara, y sin eso un valle lejano sale lavado, casi blanco.
 - `pendiente: true` marca un bloque que todavía usa una toma prestada que no muestra lo que pide el guion.
@@ -110,17 +116,17 @@ dentro de un templo. Es mejor encuadrar la toma en el juego y copiarla:
    los nombres de lugares se ocultan.
 3. Moverse y encuadrar:
 
-   | Tecla | Acción |
-   | --- | --- |
-   | `W` `A` `S` `D` | Mover |
-   | `R` / `F` | Subir / bajar |
-   | `Shift` | Más rápido |
-   | Arrastrar el ratón o flechas | Girar la cámara |
-   | Rueda | Zoom (cambia el fov) |
-   | `,` / `.` | Fase anterior / siguiente del sitio, para ver el templo como estará en la toma |
-   | `G` | Guía vertical 9:16, para ver qué queda dentro del formato vertical |
-   | `H` | Ocultar el panel |
-   | `F8` | Volver a la cámara del juego |
+   | Tecla                        | Acción                                                                         |
+   | ---------------------------- | ------------------------------------------------------------------------------ |
+   | `W` `A` `S` `D`              | Mover                                                                          |
+   | `R` / `F`                    | Subir / bajar                                                                  |
+   | `Shift`                      | Más rápido                                                                     |
+   | Arrastrar el ratón o flechas | Girar la cámara                                                                |
+   | Rueda                        | Zoom (cambia el fov)                                                           |
+   | `,` / `.`                    | Fase anterior / siguiente del sitio, para ver el templo como estará en la toma |
+   | `G`                          | Guía vertical 9:16, para ver qué queda dentro del formato vertical             |
+   | `H`                          | Ocultar el panel                                                               |
+   | `F8`                         | Volver a la cámara del juego                                                   |
 
 4. Pulsar `C` en el encuadre inicial y otra vez `C` en el final: la toma queda copiada en el portapapeles
    (también se muestra en la consola, F12). `V` copia una toma fija y `X` borra el inicio marcado.
