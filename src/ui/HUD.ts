@@ -865,7 +865,21 @@ const CSS = /* css */ `${CITY_PANEL_CSS}${FAREWELL_CSS}
     .ed-mission-card.with-art .hint { margin-top: 10px; }
     .ed-mission-card .closing { margin-bottom: 8px; padding-bottom: 8px; }
     .ed-mission-card .closing p { margin: 3px 0; font-size: 15px; line-height: 1.3; }
+    /* Low and wide, from the minimap to the help button: in a narrow column a long line climbs over the plaque. */
+    #ed-dialogue { left: calc(var(--minimap-size) + 2 * var(--bar-gap)); right: calc(28px + 2 * var(--bar-gap)); width: auto; padding: 8px 14px;
+      /* Over a tall command bar if it must (--line-h, its height): the plaque ends at 108px. */
+      bottom: max(var(--bar-gap), min(var(--ed-command-bar-h, 0px) + 2 * var(--bar-gap), 100vh - 112px - var(--line-h, 90px))); transform: translateY(8px); }
+    #ed-dialogue.show { transform: none; }
+    #ed-dialogue .who { margin: 0 84px 2px 0; }
     #ed-dialogue .txt { font-size: 13px; line-height: 1.35; }
+    #ed-dialogue .next { position: absolute; top: 6px; right: 12px; padding: 2px 10px; }
+    /* A hint or the buttons of a decision reach down beside it: it stops short of their column. */
+    #ui-root:has(#ed-signals:not(:empty)) #ed-dialogue { right: calc(240px + 2 * var(--bar-gap)); }
+    #ui-root:has(#ed-tutorial.show) #ed-dialogue { right: calc(290px + 2 * var(--bar-gap)); }
+  }
+  /* Narrower still, what that column takes comes back from the minimap, covered while the line is told. */
+  @media (max-height: 480px) and (max-width: 820px) {
+    #ui-root:has(#ed-signals:not(:empty), #ed-tutorial.show) #ed-dialogue { left: var(--bar-gap); }
   }
 
   /* Hover tooltip and selection rectangle */
@@ -1627,6 +1641,8 @@ export class HUD {
     this.dialogueEl.querySelector('.next')!.textContent = t(
       this.dialogue.waiting ? 'hud.dialogue.next' : 'hud.dialogue.close',
     );
+    // On a phone the line keeps under the act's plaque, which takes knowing how tall it is.
+    this.dialogueEl.style.setProperty('--line-h', `${this.dialogueEl.offsetHeight}px`);
   }
 
   private buildTutorial(): void {

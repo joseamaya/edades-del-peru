@@ -728,25 +728,44 @@ test('the transient HUD keeps clear of the camera band', async ({ page }) => {
 for (const [width, height] of [
   [1440, 810],
   [844, 390],
+  [740, 360],
+  [667, 375],
 ] as const) {
   test(`the act plaque and the line that tells it do not overlap at ${width}x${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await bootMission(page, 'm_tarapaca');
-    const gap = await page.evaluate(async () => {
+    const gaps = await page.evaluate(async () => {
       const g = (window as unknown as { game: any }).game;
+      g.loop.stop();
       // The longest text any act without a pause tells.
       const act = g.mission.def.triggers
         .find((tr: { id: string }) => tr.id === 't_resistir')
         .effects.find((fx: { type: string }) => fx.type === 'act');
-      g.hud.showActPlaque(act.kicker, act.title);
-      // With the goals a crowded act opens at once.
-      for (let i = 1; i <= 5; i++) g.hud.announceObjective('new', `Acto III · Funda dos centros provinciales, ${i}`);
-      g.hud.dialogue.lines = [];
-      g.hud.showDialogue('Defensores de Tarapacá', act.text, 5);
-      await new Promise<void>((resolve) => setTimeout(resolve, 600));
       const box = (id: string) => document.getElementById(id)!.getBoundingClientRect();
-      return box('ed-dialogue').top - box('ed-obj-banner').bottom;
+      const army = [...g.units.values()].filter((u: any) => u.owner === 0 && !u.dead).map((u: any) => u.id);
+      const measure = async (ids: number[]) => {
+        g.selectUnits(ids);
+        g.hud.update(0.2, 0);
+        g.hud.showActPlaque(act.kicker, act.title);
+        // With the goals a crowded act opens at once.
+        for (let i = 1; i <= 5; i++) g.hud.announceObjective('new', `Acto III · Funda dos centros provinciales, ${i}`);
+        g.hud.dialogue.lines = [];
+        g.hud.showDialogue('Defensores de Tarapacá', act.text, 5);
+        await new Promise<void>((resolve) => setTimeout(resolve, 600));
+        return box('ed-dialogue').top - box('ed-obj-banner').bottom;
+      };
+      g.hud.hideTutorial();
+      const alone = await measure([]);
+      // The command bar pushes the line up.
+      const withArmy = await measure(army);
+      g.hud.showTutorialStep('Selecciona a los tuyos y llévalos al círculo dorado de la quebrada.', 0, 4);
+      const hint = await measure(army);
+      const beside = box('ed-tutorial').left - box('ed-dialogue').right;
+      return { alone, army: withArmy, hint, beside };
     });
-    expect(gap).toBeGreaterThan(0);
+    expect(gaps.alone).toBeGreaterThan(0);
+    expect(gaps.army, 'with the army selected').toBeGreaterThan(0);
+    expect(gaps.hint, 'with a hint open').toBeGreaterThan(0);
+    expect(gaps.beside, 'the hint is not covered').toBeGreaterThanOrEqual(0);
   });
 }
