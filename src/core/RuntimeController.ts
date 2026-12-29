@@ -467,6 +467,7 @@ export class RuntimeController {
       getPlayer: (id) => this.game.players[id],
       event: (name, payload) => bus.emit(name, payload),
       gather: (dropId, unitId, amount, resource) => this.deliverGather(dropId, unitId, amount, resource),
+      fired: (unit) => this.game.mission?.ammunition?.spend(unit),
       recordHarvest: (owner, kind, amount) => this.game.recordHarvest(owner, kind, amount),
       tradeIncome: (owner, amount, x, z, origin) => this.tradeIncome(owner, amount, x, z, origin),
       barterOffer: (owner, heritageId) => this.barterOffer(owner, heritageId),
@@ -587,8 +588,9 @@ export class RuntimeController {
       target instanceof Unit && !target.tag && source && attackerClass && attackerClass !== 'siege'
         ? flankMultiplier(target.yaw, target.pos, source, !(from instanceof Unit) || from.stats.range > 0)
         : 1;
+    const wall = target instanceof Unit && source ? (this.game.mission?.shelter(target, source) ?? 1) : 1;
     const final = resolveAttackDamage({
-      damage,
+      damage: damage * wall,
       damageType,
       armor,
       armorMultiplier: armorMult,
@@ -1414,7 +1416,10 @@ export class RuntimeController {
     this.game.characterLabels?.setVisible(!cinematic);
     if (cinematic && this.game.heroMarkers) this.game.heroMarkers.group.visible = false;
     this.game.memoryStones?.update(t);
-    this.game.missionMarkers?.update(d, (id) => this.game.mission?.getObjectiveState(id));
+    this.game.missionMarkers?.update(d, (id) => this.game.mission?.getObjectiveState(id), {
+      bearer: (tag) => [...this.game.units.values()].find((u) => u.tag === tag && !u.dead)?.pos,
+      pouches: this.game.mission?.ammunition?.pouches,
+    });
     this.applyLod();
 
     // Alert of attack on the player base

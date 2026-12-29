@@ -141,6 +141,8 @@ export interface UnitContext {
   getPlayer(playerId: number): PlayerState;
   event<K extends keyof GameEvents>(name: K, payload: GameEvents[K]): void;
   gather(nodeId: number, unitId: number, amount: number, resource: string): void;
+  /** A shot left this man's weapon (missions that count their cartridges). */
+  fired?(unit: Unit): void;
   /** Monotonic harvest ledger by node kind (missions count e.g. only fished food). */
   recordHarvest(owner: number, kind: HarvestSource, amount: number): void;
   tradeIncome(owner: number, amount: number, x: number, z: number, origin?: { x: number; z: number }): void;
@@ -1914,6 +1916,7 @@ export class Unit {
       attackerKind: this.kind,
       bonusVs: this.stats.bonusVs,
     });
+    this.ctx.fired?.(this);
     // Gunpowder flash only: an arrow or a sling stone does not ignite at the muzzle.
     if (projectileHasMuzzleFlash(pKind)) {
       const angle = facingRotation(this.yaw);

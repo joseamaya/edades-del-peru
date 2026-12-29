@@ -597,9 +597,9 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
       'Cáceres manda el sector derecho, junto al mar.',
     context:
       'La defensa de Lima se libró en dos jornadas: San Juan y Chorrillos el 13 de enero de 1881, y Miraflores ' +
-      'el 15 de enero. La línea de Miraflores, preparada antes del 13, tenía unos diez reductos a lo largo de ' +
-      'unos 12 km, de la costa al río Surco. El 15, durante una tregua mediada por el cuerpo diplomático, se ' +
-      'rompió el fuego hacia las 14:30 (cada bando culpa al otro); la división de Pedro Lagos atacó desde ' +
+      'el 15 de enero. La línea de Miraflores, preparada antes del 13, iba de la costa hacia el este; las fuentes ' +
+      'cuentan siete, ocho o diez reductos, separados de 600 a 1000 metros. El 15, durante una tregua mediada por el cuerpo diplomático, se ' +
+      'rompió el fuego a primera hora de la tarde (no se sabe quién disparó primero: cada bando culpa al otro); la división de Pedro Lagos atacó desde ' +
       'Barranco los reductos junto al mar, con apoyo de la escuadra. La línea cedió al caer la tarde; Piérola ' +
       'dejó el campo rumbo a la sierra y el ejército se dispersó. Cáceres, herido, se ocultó en Lima y salió en ' +
       'secreto a la sierra en abril. Tras la batalla del 13, Chorrillos fue saqueado e incendiado por tropa ' +
@@ -609,7 +609,7 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
       'Cáceres no salió de Miraflores hacia la sierra: herido, se escondió en Lima y escapó en abril de 1881; ' +
       'a fines de ese mes ya era jefe político y militar del centro, donde organizó la campaña de la Breña.',
     epilogue:
-      'La línea cede al caer la tarde y Piérola dispersa el ejército. Cáceres, herido, se oculta en Lima; ' +
+      'La línea cede al caer la tarde sin que lleguen los refuerzos pedidos. Cáceres, herido, se oculta en Lima; ' +
       'tres meses después, en abril, escapa a la sierra, donde empezará la resistencia de la Breña. Lima es ocupada el 17 ' +
       'de enero.',
     sources: [

@@ -1,8 +1,8 @@
 import { test, expect } from '@playwright/test';
 import { startMission } from './mission-start';
 
-/** Miraflores 1881: the redoubt line is built with ordinary place/build orders. */
-test('m_miraflores builds three redoubts with real commands', async ({ page }) => {
+/** Los reductos 1881: the men who come back are found, the grove is cut and the cartridges run down. */
+test('m_miraflores gathers the dispersed men and shows its cartridges', async ({ page }) => {
   test.setTimeout(300_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -17,74 +17,52 @@ test('m_miraflores builds three redoubts with real commands', async ({ page }) =
     const g = (window as unknown as { game: any }).game;
     g.loop.stop();
     if (g.getPaused()) g.togglePause();
-    const workers = [...g.units.values()].filter((u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead) as any[];
-    const workerIds = workers.map((w) => w.id);
-    const placed: boolean[] = [];
-    const accepted: boolean[] = [];
-
-    const placeRedoubt = (x: number, z: number): void => {
-      const spot = g.findFreeSpot(x, z, 2);
-      if (!spot || !g.executeCommand({ kind: 'place', building: 'fortress', x: spot.x, z: spot.z }, false)) {
-        placed.push(false);
-        accepted.push(false);
-        return;
-      }
-      const redoubt = [...g.buildings.values()].find(
-        (b: any) =>
-          b.owner === 0 &&
-          b.kind === 'fortress' &&
-          !b.dead &&
-          Math.abs(b.pos.x - spot.x) < 0.01 &&
-          Math.abs(b.pos.z - spot.z) < 0.01,
-      ) as any;
-      if (!redoubt) {
-        placed.push(false);
-        accepted.push(false);
-        return;
-      }
-      placed.push(true);
-      accepted.push(
-        Boolean(
-          g.executeCommand(
-            { kind: 'order', unitIds: workerIds, order: { kind: 'build', entityId: redoubt.id }, clear: true },
-            false,
-          ),
-        ),
-      );
-      const dt = 1 / 60;
-      let t = 0;
-      for (let i = 0; i < Math.ceil(80 / dt); i++) {
-        // Act I's card pauses the match until the player dismisses it.
+    let t = 0;
+    const run = (seconds: number) => {
+      for (let i = 0; i < seconds * 20; i++) {
         if (g.hud.isMissionCardOpen()) document.querySelector<HTMLElement>('.ed-mission-card')?.click();
-        g.update(dt, t);
-        t += dt;
+        g.update(1 / 20, (t += 1 / 20));
       }
     };
-
-    placeRedoubt(72, 190);
-    placeRedoubt(112, 190);
-    placeRedoubt(152, 190);
-    const dt = 1 / 60;
-    let t = 0;
-    for (let i = 0; i < Math.ceil(5 / dt); i++) {
-      if (g.hud.isMissionCardOpen()) document.querySelector<HTMLElement>('.ed-mission-card')?.click();
-      g.update(dt, t);
-      t += dt;
-    }
-
+    const mine = (kind: string) =>
+      ([...g.units.values()] as any[]).filter((u) => u.owner === 0 && !u.dead && !u.bystander && u.kind === kind);
+    const send = (units: any[], id: string) => {
+      const target = g.resolveMissionPoint(g.mission.def.objectives.find((o: any) => o.id === id).pos);
+      const unitIds = units.map((u) => u.id);
+      g.executeCommand({ kind: 'order', unitIds, order: { kind: 'move', target }, clear: true }, false);
+    };
+    run(1);
+    const before = mine('rifleman').length;
+    const markers = Object.fromEntries(
+      g.mission.def.layout
+        ? g.missionMarkers.group.children.map((c: any, i: number) => [`${i}:${c.name}`, c.visible])
+        : [],
+    );
+    send(mine('cavalry'), 'a1_quebrada');
+    send(mine('worker'), 'a1_olivar');
+    run(75);
+    // A volley from the wall spends the common store.
+    const stock = g.players[0].resources.silver;
+    g.mission.ammunition.spend(mine('rifleman')[0]);
+    const spent = stock - g.players[0].resources.silver;
+    run(1);
     return {
-      workers: workers.length,
-      placed,
-      accepted,
-      reductos: g.mission.getObjectiveState('a1_reductos') as string,
-      fajina: g.mission.getObjectiveState('a2_fajina') as string,
+      red: document.querySelectorAll('.ed-res.res-low').length,
+      before,
+      after: mine('rifleman').length,
+      quebrada: g.mission.getObjectiveState('a1_quebrada'),
+      olivar: g.mission.getObjectiveState('a1_olivar'),
+      spent,
+      markers: Object.keys(markers).length,
     };
   });
 
-  expect(out.workers).toBeGreaterThan(0);
-  expect(out.placed, 'a redoubt could not be placed').toEqual([true, true, true]);
-  expect(out.accepted, 'a build order was rejected').toEqual([true, true, true]);
-  expect(out.reductos, 'the redoubt network did not complete').toBe('completed');
-  expect(out.fajina, 'the trench works did not open after the redoubts').toBe('activo');
+  expect(out.before, 'only Cáceres among the infantry of the line').toBe(1);
+  expect(out.quebrada).toBe('completed');
+  expect(out.after, 'the men of the ravine did not join').toBe(10);
+  expect(out.olivar, 'the grove still stands').toBe('completed');
+  expect(out.spent).toBe(5);
+  expect(out.markers).toBeGreaterThan(8);
+  expect(out.red, 'an unused resource reads as a shortage').toBe(0);
   expect(errors).toEqual([]);
 });

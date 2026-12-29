@@ -62,18 +62,6 @@ def rimac_z(x: float) -> float:
     return 120.0 + 6.0 * math.sin(x * 0.028 + 0.5)
 
 
-def carve_river(h: float, x: float, z: float, bridge_x: float) -> float:
-    """Cut the Rímac into the finished landform (never raising it) with the bridge bar left wadeable.
-
-    Applied last, as scripts/build_lima_heightmap.py does, so the wet channel follows the whole
-    inherited `LIMA_RIVER_PATH` instead of being filled back in by the hills that follow it. The
-    mask reaches the shore (x 28) so the mouth joins the sea instead of stopping a few metres inland.
-    """
-    mask = (1.0 - smooth(2.5, 6.5, abs(z - rimac_z(x)))) * smooth(28.0, 40.0, x)
-    bed = 1.0 + (1.0 - smooth(9.0, 16.0, abs(x - bridge_x))) * 2.3
-    return h * (1.0 - mask) + min(h, bed) * mask
-
-
 def site_pad(h: float, x: float, z: float, site: tuple[float, float], elevation: float) -> float:
     """Flatten a disc at the authored site anchor to the mission's `site.y`.
 
@@ -89,7 +77,6 @@ def site_pad(h: float, x: float, z: float, site: tuple[float, float], elevation:
 # the pad against the real anchor, so a drift in either place fails CI.
 QUIPAIPAN_SITE = (166.4, 174.1333)  # cuscoIncaPoint(124.8, 130.6)
 QUIPAIPAN_Y = 5.0
-LIMA_SITE = (90.0, 150.0)  # LIMA_SITE_ORIGIN
 LIMA_Y = 5.6
 ARICA_SITE = (179.7333, 97.3333)  # aricaPoint(134.8, 73)
 CALLAO_Y = 4.0
@@ -419,24 +406,59 @@ def paint_puna(
     return normalize((grass, dirt, sand, rock))
 
 
-def miraflores(x: float, z: float) -> float:
-    h = 4.4 + 0.26 * noise(x, z, 3.4)
-    coast = smooth(24.0, 44.0, x)
-    h = 0.7 + (h - 0.7) * coast
-    sea = 1.0 - smooth(18.0, 28.0, x)
-    h = h * (1.0 - sea) + 0.4 * sea
+# Los reductos on its own 320 m map (src/model/defs/mirafloresValley.ts holds the same places).
+MIRAFLORES_RAVINE = (
+    (48.0, 230.0), (84.0, 226.0), (118.0, 230.0), (160.0, 238.0), (206.0, 236.0), (258.0, 226.0), (320.0, 214.0),
+)  # fmt: skip
+# Where the steep western ravine can be walked across: (x, half width).
+MIRAFLORES_RAMP = (86.0, 7.0)
+MIRAFLORES_VILLAGE = (98.0, 100.0)
+MIRAFLORES_BARRANCO = (104.0, 290.0)
 
-    # The Miraflores line: a low ridge between the city and the Chilean approach from Barranco and
-    # Chorrillos, to the south-west.
-    line = math.exp(-(((z - 150.0) - 0.55 * (x - 90.0)) / 16.0) ** 2) * (1.0 - smooth(60, 96, x))
-    h += 3.4 * line * (1.0 - smooth(0.0, 1.0, math.hypot((x - 90) / 34, (z - 150) / 26)))
-    # Morro Solar: the coastal headland that closes the Chorrillos bay to the south-west (Chorrillos sits
-    # north-east of it, toward the city).
-    h += 7.5 * (1.0 - smooth(0.0, 1.0, math.hypot((x - 22) / 22, (z - 236) / 26)))
-    h += smooth(214.0, 252.0, x) * (6.0 + 1.8 * math.sin(z * 0.1 + 1.1))
-    h += smooth(242.0, 256.0, z) * 4.0
-    h = carve_river(h, x, z, 120.0)
-    return site_pad(max(0.3, h), x, z, LIMA_SITE, LIMA_Y)
+
+def miraflores_ravine(x: float, z: float) -> float:
+    return min(segment_distance(x, z, a, b) for a, b in zip(MIRAFLORES_RAVINE, MIRAFLORES_RAVINE[1:]))
+
+
+def miraflores_cliff(z: float) -> float:
+    """The foot of the cliff: the beach lies west of it and the plateau some twelve metres east."""
+    return 40.0 + 3.0 * math.sin(z * 0.035 + 0.8) + 1.5 * math.sin(z * 0.11)
+
+
+def miraflores(x: float, z: float) -> float:
+    """The cliff over the sea, a flat plain of fields, and the ravine that runs into the dry bed of the Surco."""
+    plain = 8.4 + 0.22 * noise(x, z, 0.9) + 0.5 * smooth(180, 320, x)
+    d = miraflores_ravine(x, z)
+    # Deep and steep by the sea, a wide shallow bed of pebbles inland.
+    inland = max(smooth(104.0, 132.0, x), 1.0 - smooth(MIRAFLORES_RAMP[1], MIRAFLORES_RAMP[1] + 9.0, abs(x - MIRAFLORES_RAMP[0])))
+    depth = 4.6 - 3.1 * inland
+    half = 7.0 + 6.0 * inland
+    plain -= depth * (1.0 - smooth(half * 0.3, half, d))
+    foot = miraflores_cliff(z)
+    beach = 0.4 + 2.4 * smooth(foot - 16.0, foot - 3.0, x)
+    rise = smooth(foot, foot + 11.0, x)
+    return max(0.3, beach * (1.0 - rise) + plain * rise)
+
+
+def paint_miraflores(h: Height, x: float, z: float) -> tuple[float, float, float, float]:
+    """Dry January fields with green plots, trodden earth on the line, pebbles in the bed, bare cliff."""
+    slope = slope_at(h, x, z)
+    foot = miraflores_cliff(z)
+    rock = max(smooth(0.3, 0.55, slope), 0.0)
+    beach = 1.0 - smooth(foot - 1.0, foot + 5.0, x)
+    bed = 1.0 - smooth(4.0, 9.0, miraflores_ravine(x, z))
+    urban = max(
+        1.0 - smooth(18.0, 38.0, math.hypot(x - cx, z - cz)) for cx, cz in (MIRAFLORES_VILLAGE, MIRAFLORES_BARRANCO)
+    )
+    line = 1.0 - smooth(6.0, 17.0, abs(z - 168.0))
+    # Fields: long plots, some sown and some fallow.
+    plot = 0.5 + 0.5 * math.sin(math.floor((x + 0.3 * z) / 23.0) * 2.4 + math.floor((z - 0.2 * x) / 31.0) * 4.1)
+    open_ground = (1.0 - rock) * (1.0 - beach) * (1.0 - bed)
+    green = open_ground * (1.0 - urban) * (1.0 - 0.85 * line)
+    grass = green * (0.35 + 0.6 * plot)
+    dirt = open_ground * (0.9 * urban + 0.8 * line) + green * (0.65 - 0.6 * plot)
+    sand = (1.0 - rock) * max(beach, bed) + open_ground * 0.08
+    return normalize((grass, dirt, sand, rock))
 
 
 def callao(x: float, z: float) -> float:
@@ -614,15 +636,7 @@ FIELDS = (
         inline_half_width=5.0,
         fords=tuple((z, half) for _, z, half in JUNTA_BARS),
     ),
-    Field(
-        'miraflores',
-        129,
-        miraflores,
-        lambda h, x, z: paint_coastal_city(h, x, z, LIMA_SITE),
-        'limaHeightmap',
-        ('LIMA_RIVER_HALF_WIDTH', 'LIMA_RIVER_PATH'),
-        river='LIMA',
-    ),
+    Field('miraflores', 161, miraflores, paint_miraflores, 'heightmapCodec', (), world=320.0),
     Field(
         'callao',
         129,

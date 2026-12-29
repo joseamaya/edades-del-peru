@@ -879,9 +879,9 @@ describe('campaign educational content', () => {
     expect(tarapaca.allowedUnits).toEqual([]);
     expect(tarapaca.allowedBuildings).toEqual([]);
     expect(tarapaca.allowedTechs).toEqual([]);
-    // Miraflores keeps its guns (workshop); Breña only has the captured starting piece.
-    expect(mission('m_miraflores').allowedBuildings).toContain(BuildingKind.FACTORY);
-    expect(mission('m_miraflores').allowedUnits).toContain(UnitKind.ARTILLERY);
+    // Miraflores is fought with the men who are there; Breña only has the captured starting piece.
+    expect(mission('m_miraflores').allowedBuildings).toEqual([]);
+    expect(mission('m_miraflores').allowedUnits).toEqual([]);
     expect(mission('m_brena').allowedUnits).not.toContain(UnitKind.ARTILLERY);
     expect(mission('m_brena').allowedBuildings).not.toContain(BuildingKind.FACTORY);
   });

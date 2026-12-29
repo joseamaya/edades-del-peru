@@ -5,6 +5,7 @@ import {
   FarewellShot,
   FarewellStop,
   MissionDef,
+  MissionShelter,
   ObjectiveDef,
   ObjectiveKind,
   ObjectiveProgress,
@@ -31,6 +32,7 @@ import type { MissionSave } from '../game/saveTypes';
 import { CAMERA_PITCH } from '../core/cameraMath';
 import { BattleGroups, type BattleMember } from './BattleGroups';
 import { City } from './City';
+import { Ammunition } from './Ammunition';
 import { BURN_BAND, burnAt, type BurnPatch } from '../model/defs/hazards';
 import { facing, formationSlots, slotToWorld } from './waveFormation';
 
@@ -38,6 +40,8 @@ import { facing, formationSlots, slotToWorld } from './waveFormation';
 const FIRE_TICK = 0.12;
 /** Seconds between two looks at who lies hidden, and between two bites of a grass fire. */
 const COVER_TICK = 0.2;
+/** Nearer than this a wall is no shelter: the man on the other side reaches over it. */
+const SHELTER_MELEE = 3;
 const BURN_TICK = 0.25;
 /** Seconds between two looks at a siege's convoys and at the men who may leave their column. */
 const SIEGE_TICK = 0.25;
@@ -109,6 +113,8 @@ export class Mission {
   readonly battleGroups: BattleGroups;
   /** The living city, in the missions that build one. */
   readonly city: City | null;
+  /** The cartridges the player's riflemen spend, in the missions that count them. */
+  readonly ammunition: Ammunition | null;
 
   constructor(game: MissionContext, def: MissionDef, onEnd: (win: boolean) => void) {
     this.game = game;
@@ -123,6 +129,15 @@ export class Mission {
           (id) => this.isOpenOrDone(id),
           (kind) => this.isBuildingUnlocked(kind),
         )
+      : null;
+    this.ammunition = def.ammunition
+      ? new Ammunition(def.ammunition, {
+          units: () => this.game.units.values(),
+          stock: () => this.game.players[0]!.resources,
+          state: (id) => this.objState.get(id),
+          resolve: (p) => this.resolvePoint(p),
+          collected: (rounds, id) => void this.recordDelivery(def.ammunition!.resource, rounds, id),
+        })
       : null;
     for (const o of def.objectives) this.objState.set(o.id, this.defaultState(o));
     if (def.layout?.site?.phase) game.setSitePhase(def.layout.site.phase);
@@ -493,6 +508,7 @@ export class Mission {
     }
     this.updateFires(dt);
     this.updateCovers(dt);
+    this.ammunition?.update();
     this.updateSieges(dt);
     this.updateBystanders();
     this.burn(dt);
@@ -512,6 +528,15 @@ export class Mission {
       u.bystander = looksOn;
       u.fate = this.game.fateOf(u.tag);
     }
+  }
+
+  /** The share of a shot's harm that reaches one of the player's men behind a wall (`MissionDef.shelters`). */
+  shelter(target: Unit, source: { x: number; z: number }): number {
+    if (target.owner !== 0 || !this.def.shelters) return 1;
+    if (distance2D(target.pos.x, target.pos.z, source.x, source.z) <= SHELTER_MELEE) return 1;
+    const inside = (s: MissionShelter, p: { x: number; z: number }) =>
+      p.x >= s.x0 && p.x <= s.x1 && p.z >= s.z0 && p.z <= s.z1;
+    return this.def.shelters.find((s) => inside(s, target.pos) && !inside(s, source))?.share ?? 1;
   }
 
   private coverTimer = COVER_TICK;
@@ -937,27 +962,46 @@ export class Mission {
       const need = o.minUnits ?? 1;
       let alive = 0;
       for (const u of this.game.units.values()) if (this.holdsFor(u, o)) alive++;
-      if (alive >= need || this.canStillTrain() || this.reinforcementPending(o.id)) continue;
+      if (alive >= need || this.canStillTrain() || alive + this.reinforcementsPending(o.id) >= need) continue;
       this.fail(o.id);
       this.defeat(t('hud.defeat.holdShort', { objective: o.title.replace(/^Acto [IVX]+ · /, '') }));
       return;
     }
   }
 
+  /** Whether a goal is open, or some trigger could still open it without the stalled one. */
+  private canStillMeet(id: string, stalled: string, seen = new Set<string>()): boolean {
+    if (id === stalled || seen.has(id)) return false;
+    seen.add(id);
+    const state = this.objState.get(id) ?? 'pendiente';
+    if (state !== 'pendiente') return state === 'activo';
+    const openers = this.def.triggers.filter((tr) =>
+      tr.effects.some((e) => e.type === 'objective' && e.objectiveId === id && e.state === 'activate'),
+    );
+    // Opened by something other than a trigger (its own card, a game command): it may come any time.
+    if (!openers.length) return true;
+    return openers.some(
+      (tr) =>
+        !this.fired.has(tr.id) &&
+        !tr.requiresAll?.includes(stalled) &&
+        (tr.condition.type !== 'objective' || this.canStillMeet(tr.condition.objectiveId, stalled, seen)),
+    );
+  }
+
   /**
-   * True while a trigger that sends the player troops has not fired and could still fire: its condition is
-   * not an objective, or names an objective that is still open and is not the stalled hold itself.
+   * How many men the triggers that have not fired could still send the player: those whose condition is not an
+   * objective, or names one that can still be met without the stalled hold.
    */
-  private reinforcementPending(stalled: string): boolean {
-    return this.def.triggers.some((tr) => {
-      if (this.fired.has(tr.id)) return false;
-      if (!tr.effects.some((e) => (e.type === 'wave' || e.type === 'reinforce') && e.owner === 0)) return false;
-      if (tr.condition.type !== 'objective') return true;
-      const target = tr.condition.objectiveId;
-      if (target === stalled) return false;
-      const st = this.objState.get(target) ?? 'pendiente';
-      return st !== 'completed' && st !== 'failed';
-    });
+  private reinforcementsPending(stalled: string): number {
+    let men = 0;
+    for (const tr of this.def.triggers) {
+      if (this.fired.has(tr.id)) continue;
+      if (tr.condition.type === 'objective' && !this.canStillMeet(tr.condition.objectiveId, stalled)) continue;
+      for (const e of tr.effects)
+        if ((e.type === 'wave' || e.type === 'reinforce') && e.owner === 0)
+          for (const u of e.units) men += u.count * (tr.repeat ? (tr.maxFires ?? Infinity) : 1);
+    }
+    return men;
   }
 
   /**
@@ -2329,6 +2373,7 @@ export class Mission {
       battleGroups: this.battleGroups.toSave(),
       waveBodies: this.battleGroups.bodiesToSave(),
       ...(this.city ? { city: this.city.toSave() } : {}),
+      ...(this.ammunition ? { ammunition: this.ammunition.toSave() } : {}),
     };
   }
 
@@ -2378,6 +2423,7 @@ export class Mission {
     this.battleGroups.applySave(s.battleGroups);
     this.battleGroups.applyBodies(s.waveBodies);
     if (s.city) this.city?.applySave(s.city);
+    if (s.ammunition) this.ammunition?.applySave(s.ammunition);
     this.game.setVisitedHeritage(s.heritage ?? []);
     this.restoreSitePhase();
     this.restoreTriggerWorldState();

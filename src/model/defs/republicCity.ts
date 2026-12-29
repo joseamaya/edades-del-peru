@@ -1,5 +1,6 @@
 import { layoutBlockers, type ArchFootprint, type ArchPlacement } from './architectureKit';
 import { aricaPoint } from './aricaSite';
+import { MIRAFLORES_PLACES, MIRAFLORES_VILLAGE } from './mirafloresValley';
 import { SINGLE_PHASE, type SitePhasePlan } from './sitePhases';
 
 /**
@@ -236,24 +237,27 @@ export const TARAPACA_CITY_LAYOUT: readonly ArchPlacement[] = [
 ];
 
 /**
- * Miraflores (1881): the village the line of redoubts defended, not the Lima Plaza Mayor. A packed
- * street with the chapel, adobe houses on both sides, a well and a corral; the east side stays open
- * for the patriot camp's approach. A representative composition, not a survey.
+ * Miraflores (1881) on its own 320 m map (`mirafloresValley.ts`): the village behind the line, with the mayor's house
+ * and the railway station, and Barranco to the south, where the Chilean division formed. Representative
+ * compositions, not surveys; the redoubts and the walls between them are the mission's works (`mirafloresWorks.ts`).
  */
-export const MIRAFLORES_CITY_ANCHOR = { x: 90, z: 150 } as const;
+export const MIRAFLORES_CITY_ANCHOR = MIRAFLORES_VILLAGE;
+const MIRAFLORES_BARRANCO_ANCHOR = { x: 104, z: 290 } as const;
 
 export const MIRAFLORES_CITY_LAYOUT: readonly ArchPlacement[] = [
   // The packed street is walkable; the buildings are what block.
   { asset: 'apron', ...MIRAFLORES_CITY_ANCHOR, rotY: 0, scale: [0.8, 1, 0.6], lift: 0.02 },
-  { asset: 'chapel', ...at(MIRAFLORES_CITY_ANCHOR, -18, -6), rotY: 0, scale: ONE },
-  // Two rows of three houses on the packed street: the north row faces south onto it, the south row faces
-  // north; the south row is shifted west to keep the camp road clear.
+  { asset: 'chapel', ...at(MIRAFLORES_CITY_ANCHOR, -19, -4), rotY: 0, scale: ONE },
   { asset: 'adobe_row', ...at(MIRAFLORES_CITY_ANCHOR, 0, -14), rotY: 0, scale: ONE },
-  { asset: 'adobe_row', ...at(MIRAFLORES_CITY_ANCHOR, -10, 15), rotY: Math.PI, scale: ONE },
+  { asset: 'adobe_row', ...at(MIRAFLORES_CITY_ANCHOR, -8, 15), rotY: Math.PI, scale: ONE },
   { asset: 'well', ...at(MIRAFLORES_CITY_ANCHOR, -4, 2), rotY: 0, scale: ONE },
-  { asset: 'corral_wall', ...at(MIRAFLORES_CITY_ANCHOR, 2, 25), rotY: 0, scale: ONE },
-  { asset: 'corral_wall', ...at(MIRAFLORES_CITY_ANCHOR, -3, 22), rotY: Math.PI / 2, scale: [0.6, 1, 1] },
-  { asset: 'corral_wall', ...at(MIRAFLORES_CITY_ANCHOR, 7, 22), rotY: Math.PI / 2, scale: [0.6, 1, 1] },
+  // The mayor's house, a street east of the square, and the station beside the rails.
+  { asset: 'adobe_house', ...at(MIRAFLORES_PLACES.schell, 0, -9), rotY: 0, scale: [1.4, 1.15, 1.3] },
+  { asset: 'warehouse', ...at(MIRAFLORES_PLACES.estacion, 1, -7), rotY: 0, scale: ONE },
+  // Barranco, sacked and burnt on the 14th.
+  { asset: 'chapel', ...at(MIRAFLORES_BARRANCO_ANCHOR, -20, 0), rotY: 0, scale: ONE },
+  { asset: 'adobe_row', ...at(MIRAFLORES_BARRANCO_ANCHOR, 4, -8), rotY: 0, scale: ONE },
+  { asset: 'adobe_row', ...at(MIRAFLORES_BARRANCO_ANCHOR, 6, 12), rotY: Math.PI, scale: ONE },
 ];
 
 /** Every solid piece blocks; the apron, the pier and the plaza floor stay walkable. */

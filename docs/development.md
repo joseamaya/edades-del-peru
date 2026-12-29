@@ -150,7 +150,7 @@ Definition of Done and the building audit see
   `MissionSite.heightField`; the site model, anchor and collision stay shared while the terrain geometry and its
   paint are mission-specific. Every override flattens a 15 m pad at the authored site anchor to `MissionSite.y`,
   so the shared model neither floats nor sinks, paints its own ground from that field's relief, and keeps the base
-  `river` metadata where it applies (the Rímac in Lima 1821 and Miraflores). Applied to Quipaipan,
+  `river` metadata where it applies (the Rímac in Lima 1821). Applied to Quipaipan,
   Lima 1821, Miraflores, Callao, Tarapacá, Vilcabamba and Mantaro
   (`scripts/build_geographic_heightmaps.py`) and to Cusco 1536 on its native 320 m map
   (`scripts/build_cusco1536_heightmap.py`). `cusco_inca_site` has no field of its own: `m_cusco_1536` supplies
@@ -569,15 +569,14 @@ decline`) share the generic `standsAt` rule. `{ type: 'environment', event: 'dro
   named actions (`orderStop`, `orderAttackMove`, the three stances, …), so their key never moves when a card is
   unlocked before them; generic cards use ten stable slots (`command1..10`) from a pool without the keys that need
   AltGr on Spanish/Latin-American layouts (`[ ] ' ; \``). A card with no binding (omitted or `hotkey: null`) shows
-  no key (the heritage «Certeza» chip no longer takes a slot), while real commands keep their key when disabled,
-  so keys stay stable as stock changes. Vivienda and Chacra use the same action in the card and in the global shortcut. The tutorial
-  writes `{key:buildHouse}` / `{key:buildFarm}` from `settings.hotkeys` instead of literal V/G, and its
-  `highlight` selectors point at `[data-tutorial]` tokens on the concrete card (the HUD re-applies the pulse after
-  every command-panel rebuild). The top bar refreshes on the 0.15 s HUD tick instead of every frame, names each
-  resource with its approximate per-minute income in the tooltip/`aria-label`, and turns the population counter
-  amber near the cap and red at it; alerts keep their 9 s lifetime while hovered or focused. The field-card
-  delivery button uses
-  `SelectionController.deliveryGate` (a worker near the site and enough stock) and is disabled with the amount and
+no key (the heritage «Certeza» chip no longer takes a slot), while real commands keep their key when disabled,
+so keys stay stable as stock changes. Vivienda and Chacra use the same action in the card and in the global shortcut. The tutorial
+writes `{key:buildHouse}`/`{key:buildFarm}`from`settings.hotkeys`instead of literal V/G, and its`highlight`selectors point at`[data-tutorial]` tokens on the concrete card (the HUD re-applies the pulse after
+every command-panel rebuild). The top bar refreshes on the 0.15 s HUD tick instead of every frame, names each
+resource with its approximate per-minute income in the tooltip/`aria-label`, and turns the population counter
+amber near the cap and red at it; alerts keep their 9 s lifetime while hovered or focused. The field-card
+delivery button uses
+`SelectionController.deliveryGate` (a worker near the site and enough stock) and is disabled with the amount and
   the reason appended when it cannot run.
 - **Hero model chain**: `yarn models:hero` builds the male-only base hero, runs
   `scripts/blender/bake_character_proportions.py` to bake the head/hand proportions and shoulder/waist taper,
@@ -588,7 +587,7 @@ decline`) share the generic `standsAt` rule. `{ type: 'environment', event: 'dro
   simplified body so meshopt cannot decimate the face later. Blender is a local authoring tool, not a CI
   dependency; the GLB is committed.
 - **Heroes from a reference sheet** (Túpac Amaru II in m7 so far): `HERO_SHEET=/path/to/sheet.png yarn
-  models:hero-sheet <hero_id>` runs `scripts/blender/hero_sheet/build.sh` with the config
+models:hero-sheet <hero_id>` runs `scripts/blender/hero_sheet/build.sh` with the config
   `scripts/blender/heroes/<hero_id>.json` (`yarn models:tupac` is the Túpac alias). It reshapes and poses the
   shared hero body to the sheet, fits it to the sheet's silhouettes, adds the garments the body cannot carry,
   projects the sheet's panels into one colour atlas and exports a skinned GLB with the shared clips. The sheet

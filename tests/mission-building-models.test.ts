@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { MISSIONS } from '../src/campaign/defs/campaign';
 import { m3MocheRecuay } from '../src/campaign/defs/missions/m3_moche_recuay';
-import { mMiraflores } from '../src/campaign/defs/missions/m_miraflores';
+import { m9GuerraPacifico } from '../src/campaign/defs/missions/m9_guerra_pacifico';
 import { BuildingKind, Era } from '../src/core/types';
 import { getBuildingGhostModel, getBuildingModel } from '../src/model/defs/buildings';
 import { headlessMission } from './headless';
 
 describe('mission-scoped building models', () => {
-  it('draws the Miraflores fortress as an earthwork redoubt', () => {
-    expect(getBuildingModel(BuildingKind.FORTRESS, Era.REPUBLIC, mMiraflores.buildingModels)).toEqual({
+  it('draws Arica’s fort as an earthwork redoubt', () => {
+    expect(getBuildingModel(BuildingKind.FORTRESS, Era.REPUBLIC, m9GuerraPacifico.buildingModels)).toEqual({
       type: 'redoubt_1881',
       scale: 1.06,
     });
@@ -38,13 +38,13 @@ describe('mission-scoped building models', () => {
     expect(getBuildingModel(BuildingKind.FORTRESS, Era.REPUBLIC, tarapaca?.buildingModels)).toEqual(
       getBuildingModel(BuildingKind.FORTRESS, Era.REPUBLIC),
     );
-    expect(getBuildingModel(BuildingKind.BARRACKS, Era.REPUBLIC, mMiraflores.buildingModels)).toEqual(
+    expect(getBuildingModel(BuildingKind.BARRACKS, Era.REPUBLIC, m9GuerraPacifico.buildingModels)).toEqual(
       getBuildingModel(BuildingKind.BARRACKS, Era.REPUBLIC),
     );
   });
 
   it('shows the override in the placement ghost and the era model elsewhere', () => {
-    expect(getBuildingGhostModel(BuildingKind.FORTRESS, mMiraflores.buildingModels)).toEqual({
+    expect(getBuildingGhostModel(BuildingKind.FORTRESS, m9GuerraPacifico.buildingModels)).toEqual({
       type: 'redoubt_1881',
       scale: 1.06,
     });
@@ -52,7 +52,7 @@ describe('mission-scoped building models', () => {
   });
 
   it('wires the override into the match build context', () => {
-    const game = headlessMission('m_miraflores');
+    const game = headlessMission('m9_guerra_pacifico');
     try {
       expect(game.makeBuildContext(0).buildingModels?.[BuildingKind.FORTRESS]).toEqual({
         type: 'redoubt_1881',

@@ -28,6 +28,7 @@ import {
   wariCityBlockers,
 } from '../src/model/defs/wariChancaCity';
 import { LIMA_1821_CITY } from '../src/model/defs/lima1821Valley';
+import { mirafloresWorksBlockers } from '../src/model/defs/mirafloresWorks';
 import { lima1821WorksBlockers } from '../src/model/defs/lima1821Works';
 import {
   CUSCO_COLONIAL,
@@ -214,10 +215,13 @@ export const PLANS: readonly SitePlan[] = [
     id: 'miraflores_site',
     kit: 'republic',
     anchor: MIRAFLORES_CITY_ANCHOR,
-    baseBlockers: mirafloresCityBlockers(),
+    baseBlockers: [...mirafloresCityBlockers(), ...mirafloresWorksBlockers()],
+    cityBlockers: mirafloresCityBlockers().filter((b) => b.z < 200),
     target: 4,
-    // Miraflores is a hamlet of houses set back from the road, not a grid: its blocks stand further out.
+    // A hamlet of houses set back from the road, not a grid: its blocks stand further out. The line, the ground
+    // behind it and the whole field in front stay open.
     contiguity: 40,
+    keepFree: [{ x: 160, z: 235, w: 320, d: 190 }],
   },
   {
     id: 'tarapaca_site',

@@ -1,6 +1,16 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { MissionMarker } from '../campaign/types';
+import {
+  cratesGeometry,
+  felledGeometry,
+  flagGeometry,
+  olivesGeometry,
+  pouchGeometry,
+  railsGeometry,
+  sownGeometry,
+  warshipGeometry,
+} from './warScenery';
 
 /** Seconds a thrown staff is in the air, and how high it climbs over the straight line. */
 const FLIGHT_SECONDS = 2.6;
@@ -12,6 +22,17 @@ const RAINBOW_BAND = 0.34;
 const RAINBOW_BANDS = [0xd8574a, 0xe0954a, 0xe6d169, 0x6fb06a, 0x5b8fc4, 0x7a68b0] as const;
 
 export type MarkerState = (objectiveId: string) => string | undefined;
+
+/** What the markers show of the match itself: who carries a flag, and the pouches of the fallen. */
+export interface MarkerField {
+  bearer?(tag: string): { x: number; y: number; z: number } | undefined;
+  pouches?: readonly { x: number; z: number }[];
+}
+
+/** More pouches than ever lie on a field at once. */
+const POUCHES = 96;
+/** The ring that tells a pouch from the dust, in metres. */
+const POUCH_RING = 0.9;
 
 interface Entry {
   readonly def: MissionMarker;
@@ -73,17 +94,30 @@ export class MissionMarkers {
       else if (def.kind === 'thorn_wall') this.buildThornWall(group, def);
       else if (def.kind === 'boats') this.buildBoats(group, def);
       else if (def.kind === 'sap') this.buildSap(group, def);
+      else if (def.kind === 'warships') this.buildWarships(group, def);
+      else if (def.kind === 'rails') this.buildPainted(group, railsGeometry(def.path, groundAt));
+      else if (def.kind === 'olives') this.buildPainted(group, olivesGeometry(def.at, groundAt));
+      else if (def.kind === 'felled') this.buildPainted(group, felledGeometry(def.at, groundAt));
+      else if (def.kind === 'sown') this.buildPainted(group, sownGeometry(def.plots, groundAt)).castShadow = false;
+      else if (def.kind === 'crates') this.buildPainted(group, cratesGeometry(def.at, groundAt));
+      else if (def.kind === 'flag') this.buildFlag(group, def);
       else this.buildCamp(group, def);
-      // The rainbow hangs in the sky: the fog of war lies on the ground.
-      if (def.kind !== 'rainbow') decorate?.(group);
+      // The rainbow hangs in the sky and the squadron stands off the coast: the fog of war lies on the ground.
+      if (def.kind !== 'rainbow' && def.kind !== 'warships') decorate?.(group);
       this.group.add(group);
       this.entries.push({ def, group, shown: false, flight: null });
     }
+    this.decorate = decorate;
     scene.add(this.group);
   }
 
+  private readonly decorate?: (root: THREE.Object3D) => void;
+  private pouches: THREE.InstancedMesh[] | null = null;
+  private shownPouches = '';
+
   /** Follow the objectives; `dt` in seconds. */
-  update(dt: number, state: MarkerState): void {
+  update(dt: number, state: MarkerState, field: MarkerField = {}): void {
+    this.layPouches(field.pouches ?? []);
     for (const entry of this.entries) {
       const { def, group } = entry;
       const shown = (!def.from || state(def.from) === 'completed') && !(def.until && state(def.until) === 'completed');
@@ -94,6 +128,11 @@ export class MissionMarkers {
         entry.flight = shown && this.synced && (def.kind === 'staff' || def.kind === 'boats') ? 0 : null;
         if (shown && def.kind === 'staff' && entry.flight === null) this.landStaff(entry);
         if (shown && def.kind === 'boats') this.rowBoats(entry, entry.flight === null ? 1 : 0);
+      }
+      if (def.kind === 'flag' && def.tag && shown) {
+        const hand = field.bearer?.(def.tag);
+        group.visible = !!hand;
+        if (hand) group.position.set(hand.x + 0.35, hand.y + 0.5, hand.z);
       }
       if (entry.flight === null) continue;
       entry.flight += dt;
@@ -109,6 +148,70 @@ export class MissionMarkers {
       } else this.flyStaff(entry, entry.flight / FLIGHT_SECONDS);
     }
     this.synced = true;
+  }
+
+  private painted: THREE.Material | null = null;
+
+  /** One vertex-coloured mesh, all of them on the same material. */
+  private buildPainted(group: THREE.Group, geometry: THREE.BufferGeometry): THREE.Mesh {
+    this.painted ??= this.material(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92 }));
+    const mesh = new THREE.Mesh(this.geometry(geometry), this.painted);
+    mesh.castShadow = mesh.receiveShadow = true;
+    group.add(mesh);
+    return mesh;
+  }
+
+  private buildWarships(group: THREE.Group, def: Extract<MissionMarker, { kind: 'warships' }>): void {
+    // Its own material: the squadron is seen through the fog of war that the other pieces lie under.
+    const iron = this.material(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, metalness: 0.1 }));
+    const ship = this.geometry(warshipGeometry());
+    for (const p of def.at) {
+      const mesh = new THREE.Mesh(ship, iron);
+      mesh.position.set(p.x, this.waterLevel, p.z);
+      mesh.rotation.y = p.yaw;
+      mesh.castShadow = true;
+      group.add(mesh);
+    }
+  }
+
+  private buildFlag(group: THREE.Group, def: Extract<MissionMarker, { kind: 'flag' }>): void {
+    this.buildPainted(group, flagGeometry(def.nation));
+    group.position.set(def.at.x, this.groundAt(def.at.x, def.at.z), def.at.z);
+  }
+
+  /** The pouches of the fallen, each in a pale ring so it is found in the dust. */
+  private layPouches(at: readonly { x: number; z: number }[]): void {
+    const key = at.map((p) => `${p.x.toFixed(1)},${p.z.toFixed(1)}`).join(' ');
+    if (key === this.shownPouches) return;
+    this.shownPouches = key;
+    if (!this.pouches) {
+      const leather = this.material(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 }));
+      const glow = this.material(
+        new THREE.MeshBasicMaterial({ color: 0xf2d27a, transparent: true, opacity: 0.75, depthWrite: false }),
+      );
+      const ring = new THREE.RingGeometry(POUCH_RING - 0.13, POUCH_RING, 28)
+        .rotateX(-Math.PI / 2)
+        .translate(0, 0.12, 0);
+      this.pouches = [
+        new THREE.InstancedMesh(this.geometry(pouchGeometry().scale(1.4, 1.4, 1.4)), leather, POUCHES),
+        new THREE.InstancedMesh(this.geometry(ring), glow, POUCHES),
+      ];
+      const group = new THREE.Group();
+      group.name = 'mission-pouches';
+      group.add(...this.pouches);
+      for (const mesh of this.pouches) mesh.frustumCulled = false;
+      this.decorate?.(group);
+      this.group.add(group);
+    }
+    const place = new THREE.Matrix4();
+    at.slice(0, POUCHES).forEach((p, i) => {
+      place.makeRotationY(i * 2.4).setPosition(p.x, this.groundAt(p.x, p.z), p.z);
+      for (const mesh of this.pouches!) mesh.setMatrixAt(i, place);
+    });
+    for (const mesh of this.pouches) {
+      mesh.count = Math.min(at.length, POUCHES);
+      mesh.instanceMatrix.needsUpdate = true;
+    }
   }
 
   private landStaff({ def, group }: Entry): void {
@@ -477,6 +580,7 @@ export class MissionMarkers {
 
   dispose(): void {
     this.group.removeFromParent();
+    for (const mesh of this.pouches ?? []) mesh.dispose();
     for (const g of this.geometries) g.dispose();
     for (const m of this.materials) m.dispose();
     this.entries.length = 0;

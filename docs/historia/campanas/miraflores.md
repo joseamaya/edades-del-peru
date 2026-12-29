@@ -1,66 +1,93 @@
 # Campaña — Los reductos de Miraflores (1881)
 
 - **Periodo**: República (P8).
-- **Fechas clave**: 13 de enero de 1881 (San Juan y Chorrillos) – 15 de enero de 1881 (Miraflores) –
-  17 de enero de 1881 (ocupación de Lima).
-- **Lugar**: Lima sur: San Juan, Chorrillos, Barranco y Miraflores.
-- **Bandos**: **Ejército del Perú** vs **Ejército de Chile**.
+- **Fechas clave**: 13 de enero de 1881 (San Juan y Chorrillos) – 14 y 15 de enero (la tregua) –
+  15 de enero (Miraflores) – 17 de enero (ocupación de Lima).
+- **Lugar**: Lima sur: Barranco, la quebrada de Armendáriz, el cauce seco del Surco y Miraflores.
+- **Bandos**: **Ejército del Perú** y **la Reserva de Lima** contra **Ejército de Chile**.
 - **Comandantes**:
-  - Perú: **Nicolás de Piérola**, **Miguel Iglesias**, **Belisario Suárez**, **Justo Pastor Dávila** y
-    **Andrés A. Cáceres** (cuerpo IV en San Juan; sector derecho en Miraflores).
-  - Chile: **Manuel Baquedano**, **Patricio Lynch**, **Emilio Sotomayor**, **Pedro Lagos** y
-    **Arístides Martínez**.
-- **Contexto histórico**: la línea de Miraflores, unos diez reductos separados unos 900 m a lo largo de unos
-  12 km de la costa al río Surco, era la segunda línea de defensa de Lima, preparada antes del 13 de enero.
-  Tras San Juan y Chorrillos, Piérola reunió en ella lo que quedaba del ejército; muchos defensores eran
-  reservistas limeños (batallones de reserva 2, 4 y 6 en los reductos 1–3). El 15 de enero, durante una
-  tregua mediada por el cuerpo diplomático, se rompió el fuego hacia las 14:30; la división de Lagos atacó
-  desde Barranco los reductos junto al mar, con apoyo de la escuadra. La línea cedió (Barceló tomó los
-  reductos 2 y 3, por verificar con el parte de Lagos) al caer la tarde; Piérola dejó el campo rumbo a la
-  sierra y el ejército se dispersó. Cáceres, herido, fue
-  llevado a Lima y se ocultó; salió en secreto a la sierra el 15 de abril según sus _Memorias_ (en febrero según _El Peruano_) y
-  a finales de abril de 1881 fue nombrado jefe político y militar del centro.
-- **Hitos**: San Juan y Chorrillos (13 de enero); parlamento (14 de enero); armisticio (15 de enero, hasta la medianoche); línea de Miraflores (15 de enero);
-  disolución del ejército por Piérola; ocupación de Lima (17 de enero); salida de Cáceres a la sierra
-  (febrero–abril de 1881).
-- **Desenlace documentado**: la línea cede y Lima cae. Cáceres, herido y oculto en Lima, sale semanas
-  después a la sierra, donde organiza la campaña de la Breña.
-- **Mapa**: `coast`, con un transecto comprimido Lima → Miraflores → Chorrillos y el Morro Solar (al
-  suroeste) → San Juan → camino a la sierra. El campamento chileno está al suroeste, hacia Barranco y
-  Chorrillos.
-- **En el juego**: cuatro actos (2026-12-08). El jugador refuerza y guarnece tres reductos ya existentes
-  durante la tregua, lleva madera para cerrar con fajina la trinchera entre los reductos 1 y 2 en el sector de
-  Cáceres, sostiene la línea contra la división de Lagos y, cuando la línea cede, abastece y arma una
-  ambulancia en el camino de Lima y lleva a Cáceres herido de vuelta a la ciudad. La victoria es poner a salvo a Cáceres, no la defensa de Lima. El saqueo de Chorrillos y
-  la ocupación se narran en el epílogo, sin escenificarlos. Los reductos se dibujan como obra de tierra y
-  fajina —terraplén escalonado, sacos, gabiones y dos piezas de campaña— y tienen taller de artillería para
-  reponer sus piezas; la artillería chilena del asalto se mantiene fuera del combate por abstracción.
+  - Perú: **Nicolás de Piérola**, **Andrés A. Cáceres** (sector del mar), **Belisario Suárez**, **Justo Pastor
+    Dávila**; en los reductos, **Manuel Lecca** (1), **Ramón Ribeyro** (2) y **Narciso de la Colina** (3); **Juan
+    Fanning** con la Guarnición de Marina.
+  - Chile: **Manuel Baquedano**, **Pedro Lagos** (III División), **Patricio Lynch**, **Arístides Martínez** (reserva).
+- **Contexto histórico**: la línea de Miraflores, preparada antes del 13 de enero, era la segunda defensa de Lima.
+  Tras San Juan y Chorrillos se reunió en ella lo que quedaba del ejército, junto a los batallones de la Reserva:
+  comerciantes, abogados, estudiantes y artesanos. El cuerpo diplomático consiguió una tregua hasta la medianoche del
+  15, y mientras duraba la división de Lagos formó a la vista de la línea. A primera hora de la tarde se rompió el
+  fuego. La línea resistió, contraatacó dos veces, se quedó sin cartuchos y cayó de oeste a este al final de la tarde.
+- **Desenlace documentado**: la línea cede y Lima cae. Ribeyro contó que llegó a la Plaza de Armas pasadas las ocho de
+  la noche con unos sesenta hombres y la bandera de su batallón. Cáceres, herido, se ocultó en Lima y salió en abril
+  hacia Jauja.
+
+## En el juego: cinco actos (2026-12-29)
+
+La línea cae siempre. Se gana si Cáceres y al menos ocho hombres llegan al camino de Lima.
+
+| Acto                                | Qué se juega                                                                                                                                              |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **I · Los que vuelven de San Juan** | Recoger a los dispersos de la quebrada y del cauce, cubrir las tapias entre los reductos y, si se quiere, talar el olivar delante del reducto 2.          |
+| **II · La tregua**                  | Lagos forma a la vista y nadie puede disparar. El capitán Flores pregunta a Piérola y no trae respuesta. Decisión: a qué sector van los cartuchos buenos. |
+| **III · ¡A la carga!**              | Lagos ataca; dos contraataques lo echan atrás. Decisión: perseguirlo hasta sus cañones o volver a las tapias antes de que llegue Lynch.                   |
+| **IV · Sin cartuchos**              | Los refuerzos no llegan, la munición que llega no sirve y se vacían las cananas de los caídos mientras ceden los reductos 1, 2 y 3.                       |
+| **V · El camino de Lima**           | Cubrir la salida de los heridos y sacar a Cáceres, la bandera del Batallón 4 y a los que queden. Los olivos talados frenan a la caballería.               |
+
+## Licencias aprobadas
+
+1. **Los cartuchos** son una reserva limitada. La cantidad, lo que gasta cada descarga y el reparto por sectores son del
+   juego; la escasez está documentada.
+2. **Las cananas de los caídos** las recoge toda la línea. Layseca lo cuenta solo de la Guarnición de Marina.
+3. **El olivar** se tala durante la misión. Se taló días antes.
+4. **Perseguir o volver** es una decisión del juego.
+5. **Cáceres cae herido** cuando cede la línea. Las fuentes no coinciden en el momento.
+6. **Tres reductos jugables**; los demás se ven a lo lejos y no combaten. Las distancias están muy comprimidas.
+7. **Cuántos se salvan**, los diálogos, los plazos y las cantidades son del juego.
+
+Otras invenciones, menores:
+
+- El frente del reducto 2 se cierra durante la tregua. Ribeyro escribió que la obra estaba incompleta; no que se
+  terminara entonces.
+- La planta de cada reducto, los portillos y el recorrido de las tapias.
+- Detrás de las tapias se recibe la mitad del daño.
+- Los cañones de campaña chilenos pueden alcanzarse y destruirse en la persecución.
+- La retaguardia que cubre la salida de los heridos junto al puesto de Cáceres.
+- Las chacras sembradas, los árboles y las casas: no siguen ningún plano de 1881.
 
 ## Tabla de certeza
 
-| Elemento                                                                                                  | Estado      | Fuente / nota                                                                                                                                                                                                                                                            |
-| --------------------------------------------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| San Juan y Chorrillos (13 de enero de 1881)                                                               | Documentado | Partes y bibliografía; Basadre, Sater.                                                                                                                                                                                                                                   |
-| Miraflores (15 de enero de 1881)                                                                          | Documentado | Bibliografía; las bajas son dispares.                                                                                                                                                                                                                                    |
-| Línea de diez reductos                                                                                    | Documentado | La investigación previa la describe a lo largo de unos 12 km.                                                                                                                                                                                                            |
-| Reservistas limeños                                                                                       | Documentado | Composición de la defensa; se representan como infantería republicana.                                                                                                                                                                                                   |
-| Cáceres en el sector derecho                                                                              | Documentado | Bibliografía. Herido, se ocultó en Lima y salió a la sierra el 15 de abril de 1881 según sus _Memorias_ (_El Peruano_ da febrero). _El Peruano_, «La memoria de la batalla»; Cáceres, _Memorias_.                                                                        |
-| Línea preparada antes del 13 de enero                                                                     | Documentado | Wikipedia: Batalla de Miraflores; Basadre, t. VIII. La construcción del juego representa su refuerzo.                                                                                                                                                                    |
-| Ataque principal junto al mar (división Lagos)                                                            | Documentado | Con apoyo de la escuadra (_Blanco Encalada_, _Huáscar_, _O'Higgins_, _Pilcomayo_).                                                                                                                                                                                       |
-| Cifras de tropas y bajas                                                                                  | Aproximado  | Toda la campaña de Lima (San Juan incluido): Perú 20 000–22 000; Chile unos 23 129. En Miraflores, el 15, se empeñaron del orden de 10 000–12 000 por lado; bajas dispares. No se muestran como dato duro.                                                               |
-| Saqueo de Chorrillos y ocupación de Lima                                                                  | Documentado | El contexto lo cuenta en una frase (saqueo e incendio de Chorrillos, Barranco y Miraflores); no se escenifica.                                                                                                                                                           |
-| Quién rompió el armisticio                                                                                | Debatido    | Cada bando culpa al otro; el juego no lo resuelve.                                                                                                                                                                                                                       |
-| Reductos de tierra y fajina                                                                               | Documentado | Obra de campaña de 1881: la línea se levantó con tierra y fajina. Basadre, Sater; auditoría de activos P1-2.                                                                                                                                                             |
-| Terraplén, sacos, gabiones y dos piezas                                                                   | Abstracción | Composición del modelo a partir del tipo de obra documentado; no es un inventario pieza por pieza de un reducto concreto.                                                                                                                                                |
-| La aldea y la línea de reductos                                                                           | Abstracción | El `miraflores_site` usa el kit republicano: una calle con capilla, casas de adobe, pozo y corral, más los reductos como fuertes del jugador. No reproduce la Plaza Mayor de Lima ni un plano catastral de 1881.                                                         |
-| Trinchera de fajina entre reductos y ambulancia en el camino de Lima (misión en cuatro actos, 2026-12-08) | Inferido    | Los reductos de tierra y fajina, la tregua del 14 de enero y la herida de Cáceres están documentados; la planta de la trinchera, la ambulancia, la madera y la comida entregadas y los turnos de obra son una abstracción jugable (`src/model/defs/mirafloresWorks.ts`). |
+| Elemento                                                     | Estado          | Fuente / nota                                                                                                                                                   |
+| ------------------------------------------------------------ | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tregua hasta la medianoche del 15 y diplomáticos con Piérola | Documentado     | Bibliografía general; el almuerzo, en casa del alcalde Schell.                                                                                                  |
+| Número de reductos                                           | **Debatido**    | Siete (Grau, Basadre), ocho (Linares) o diez (CEHMP, Wikipedia), separados de 600 a 1000 m. El juego no da cifra en el campo.                                   |
+| Jefes y batallones de los reductos 1, 2 y 3                  | Documentado     | Lecca y el Batallón 2; Ribeyro y el 4; De la Colina y el 6.                                                                                                     |
+| Reducto 2 incompleto, junto a los rieles de Chorrillos       | Una sola fuente | Ribeyro (1916).                                                                                                                                                 |
+| El olivar talado que frenó a la caballería                   | Una sola fuente | Ribeyro: la caballería perdió más de un cuarto de hora entre los troncos.                                                                                       |
+| El capitán Flores enviado a Piérola, sin respuesta           | Una sola fuente | Ribeyro.                                                                                                                                                        |
+| Quién disparó primero, y a qué hora                          | **Debatido**    | De las 12:30 a las 14:30 según el testimonio; cada bando culpa al otro. El juego no lo resuelve.                                                                |
+| Los dos contraataques                                        | Documentado     | Los batallones varían: la Guarnición de Marina con el Jauja o con la Guardia Chalaca; luego Concepción, Libertad y Paucarpata, con parte de la gente de Suárez. |
+| La llegada de Lynch y la reserva por los rieles              | Documentado     | Hacia las tres y media de la tarde.                                                                                                                             |
+| Cartuchos de Peabody para fusiles Remington                  | Documentado     | Layseca; Ambrosio del Valle.                                                                                                                                    |
+| Refuerzos del ala izquierda que no llegaron                  | Documentado     | Unos señalan a Piérola y otros a Echenique. El juego dice solo que no tenían orden.                                                                             |
+| Caída de los reductos de oeste a este                        | Documentado     | La hora del reducto 1 va de las 16:00 a las 17:15.                                                                                                              |
+| La bandera del Batallón 4 y los sesenta hombres              | Una sola fuente | Ribeyro.                                                                                                                                                        |
+| Herida de Cáceres                                            | Documentado     | En la pierna derecha; el momento es discutido. Se ocultó en el convento de San Pedro y salió el 15 de abril de 1881.                                            |
+| Niños y muchachos entre los defensores                       | Una sola fuente | CEHMP da tres nombres. Solo aparecen en la ficha del reducto 2; nunca en el campo.                                                                              |
+| La escuadra ante la costa                                    | Documentado     | _Blanco Encalada_, _Huáscar_, _O'Higgins_ y _Pilcomayo_; otra lista añade el _Cochrane_. El juego dibuja cuatro buques sin nombre, y sus granadas no hieren.    |
+| Incendio de Barranco (14) y de Miraflores (después del 15)   | Documentado     | El juego hace arder Miraflores en el Acto V.                                                                                                                    |
+| Cifras de tropas y bajas                                     | Aproximado      | Unos 3800 peruanos en los reductos 1 a 3 al empezar; bajas de unos 2100 chilenos y 3000 peruanos. No se muestran como dato duro.                                |
+
+Ribeyro (1916) y Layseca (1928) escribieron décadas después de los hechos.
 
 ## Fuentes
 
-- Cáceres, A. _Memorias_.
-- Markham, C. _The War between Peru and Chile_ (1882).
-- Sater, W. _Andean Tragedy_ (2007).
-- Basadre, J. _Historia de la República del Perú_.
-- Wikipedia: [Batalla de San Juan y Chorrillos](https://es.wikipedia.org/wiki/Batalla_de_San_Juan_y_Chorrillos) ·
-  [Batalla de Miraflores](https://es.wikipedia.org/wiki/Batalla_de_Miraflores).
+- Ribeyro, R., [«Ribeyro en Miraflores»](https://gdp1879.blogspot.com/2018/01/ribeyro-en-miraflores.html).
+- Layseca, M., [relato de la batalla](https://herbertmujicarojas.lamula.pe/2021/01/15/la-batalla-de-miraflores-en-las-palabras-de-manuel-layseca/herbertmujicarojas/).
+- Portal Grau: [Batalla de Miraflores](https://grau.pe/campana-terrestre/batalla-de-miraflores/).
+- CEHMP: [15 de enero de 1881, batalla de Miraflores](https://cehmp.wordpress.com/2026/01/14/15-de-enero-de-1881-batalla-de-miraflores/).
+- Magistoria: [Batalla de Miraflores VI](https://magistoria.blogspot.com/2016/01/batalla-de-miraflores-vi.html), que cita las
+  _Memorias_ de Cáceres (no consultadas directamente).
+- [Batalla de Miraflores, 15 de enero de 1881](https://historiaguerradelpacifico.blogspot.com/2020/01/batalla-de-miraflores-15-enero-1881-la.html).
+- Basadre, J. _Historia de la República del Perú_ · Sater, W. _Andean Tragedy_ (2007) · Markham, C. _The War between
+  Peru and Chile_ (1882).
+- Wikipedia: [Batalla de Miraflores](https://es.wikipedia.org/wiki/Batalla_de_Miraflores) ·
+  [Batalla de San Juan y Chorrillos](https://es.wikipedia.org/wiki/Batalla_de_San_Juan_y_Chorrillos).
 - Investigación previa: [`docs/historia/propuestas/independencia-republica.md`](../propuestas/independencia-republica.md).

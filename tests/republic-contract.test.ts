@@ -28,15 +28,4 @@ describe('republic campaign contract', () => {
     const junin = m8.triggers.find((tr) => tr.id === 't_junin')!;
     expect(junin.effects.some((fx) => fx.type === 'withdraw')).toBe(true);
   });
-
-  it('gives Miraflores a second wave and a cavalry pursuit', () => {
-    const miraflores = mission('m_miraflores');
-    const act = miraflores.triggers.find((tr) => tr.id === 't_trinchera')!;
-    const waves = act.effects.filter((fx) => fx.type === 'wave');
-    expect(waves.length).toBe(2);
-    const retreat = miraflores.triggers.find((tr) => tr.id === 't_linea')!;
-    const pursuit = retreat.effects.find((fx) => fx.type === 'wave');
-    if (pursuit?.type !== 'wave') throw new Error('missing Miraflores pursuit');
-    expect(pursuit.units).toEqual([{ kind: UnitKind.CAVALRY, count: 8 }]);
-  });
 });
