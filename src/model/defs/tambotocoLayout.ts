@@ -8,7 +8,7 @@
  */
 export const TAMBOTOCO_CAVE = { x: 88, z: 248 } as const;
 /** The hill's three openings face local +z; the turn shows them to the camera, over the party's camp. */
-export const TAMBOTOCO_CAVE_YAW = 1;
+export const TAMBOTOCO_CAVE_YAW = 0.5;
 /** Half length and half depth of the hill, along and across its face. */
 export const TAMBOTOCO_HILL = { length: 10, depth: 5 } as const;
 export const TAMBOTOCO_SHRINE = { x: 170, z: 170 } as const;

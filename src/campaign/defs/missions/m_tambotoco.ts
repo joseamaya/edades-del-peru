@@ -4,6 +4,7 @@ import {
   aylluVillage,
   TAMBOTOCO_CANCHAS,
   TAMBOTOCO_CAVE,
+  TAMBOTOCO_CAVE_YAW,
   TAMBOTOCO_INTICANCHA,
   TAMBOTOCO_SHRINE as TAMBOTOCO_HUANACAURE,
   TAMBOTOCO_TAMBO,
@@ -27,8 +28,13 @@ type Point = { readonly x: number; readonly z: number };
 /** An absolute mission point. */
 const at = (p: Point, dx = 0, dz = 0) => ({ dx: p.x + dx, dz: p.z + dz });
 const INTICANCHA = at(TAMBOTOCO_INTICANCHA);
-/** Capac Tocco, the middle window: Ayar Cachi's memory stands before it, clear of the hill's blocker. */
-const TAMBOTOCO_CAPAC_TOCCO = { x: TAMBOTOCO_CAVE.x + 8, z: TAMBOTOCO_CAVE.z + 5 } as const;
+/** `out` metres from the hill's middle through Capac Tocco, its middle opening, and `along` metres to the side. */
+const capacTocco = (out: number, along = 0): { x: number; z: number } => ({
+  x: TAMBOTOCO_CAVE.x + Math.sin(TAMBOTOCO_CAVE_YAW) * out + Math.cos(TAMBOTOCO_CAVE_YAW) * along,
+  z: TAMBOTOCO_CAVE.z + Math.cos(TAMBOTOCO_CAVE_YAW) * out - Math.sin(TAMBOTOCO_CAVE_YAW) * along,
+});
+/** Before the opening, clear of the hill's blocker: where Ayar Cachi is taken. */
+const TAMBOTOCO_CAPAC_TOCCO = capacTocco(9.4);
 /** The narrows between Haysquisro and Huanacaure, where the people of the road close the way. */
 export const TAMBOTOCO_PASO = { x: 153, z: 187 } as const;
 /** Matahua, at the foot of Huanacaure on the way down to the valley. */
@@ -1163,8 +1169,9 @@ export const mTambotoco: MissionDef = {
       {
         type: 'memory',
         tag: 'ayar_cachi',
-        pos: at(TAMBOTOCO_CAPAC_TOCCO),
+        pos: at(capacTocco(3.4)),
         label: 'Ayar Cachi, emparedado en Capac Tocco',
+        form: 'boulder',
       },
       shot(TAMBOTOCO_CAPAC_TOCCO, TAMBOTOCO_SHOT.huanacaure),
       line(
@@ -1178,7 +1185,7 @@ export const mTambotoco: MissionDef = {
     // Sarmiento (ch. XII): at his shout the hills shook, and Tambochacay was a stone before he could stand up.
     after('t_tambochacay', 'a2_tambochacay', [
       { type: 'environment', event: 'aftershock' },
-      { type: 'memory', tag: 'tambochacay', pos: at(TAMBOTOCO_CAPAC_TOCCO, 3, -4), label: 'Tambochacay, hecho piedra' },
+      { type: 'memory', tag: 'tambochacay', pos: at(capacTocco(6.6, 3)), label: 'Tambochacay, hecho piedra' },
       line(
         MEMORIA,
         'Al grito tiemblan los cerros. Tambochacay queda hecho piedra junto a la ventana, y así lo enseñaban siglos después.',

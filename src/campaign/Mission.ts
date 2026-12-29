@@ -1704,7 +1704,7 @@ export class Mission {
       case 'memory': {
         this.game.retireCharacter(fx.tag);
         const p = this.resolvePoint(fx.pos);
-        this.game.raiseMemoryStone(fx.tag, p.x, p.z, fx.label);
+        this.game.raiseMemoryStone(fx.tag, p.x, p.z, fx.label, fx.form);
         break;
       }
       case 'environment':

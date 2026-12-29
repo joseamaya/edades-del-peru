@@ -1,9 +1,13 @@
 import * as THREE from 'three';
 import type { WorldLabel, WorldLabelLayer } from '../ui/WorldLabels';
+import { sealBoulder } from './aylluKit';
+
+/** What stands at the place: the marker slab, or the boulder that shuts a cave (no slab and no ring). */
+export type MemoryForm = 'slab' | 'boulder';
 
 interface Stone {
   readonly group: THREE.Group;
-  readonly ring: THREE.MeshBasicMaterial;
+  readonly ring: THREE.MeshBasicMaterial | null;
   readonly phase: number;
   readonly label: WorldLabel | null;
 }
@@ -23,6 +27,8 @@ export class MemoryStones {
     emissive: 0x2e2414,
     emissiveIntensity: 0.55,
   });
+  private boulderGeometry: THREE.BufferGeometry | null = null;
+  private readonly boulderMaterial = new THREE.MeshStandardMaterial({ color: 0x6d6156, roughness: 0.97 });
   private readonly ringTemplate = new THREE.MeshBasicMaterial({
     color: 0xffd166,
     transparent: true,
@@ -45,12 +51,31 @@ export class MemoryStones {
   }
 
   /** Raise the marker once; repeated calls for the same id are ignored (save/load, replays). */
-  add(id: string, x: number, z: number, label: string): void {
+  add(id: string, x: number, z: number, label: string, form: MemoryForm = 'slab'): void {
     if (this.stones.has(id)) return;
     const stone = new THREE.Group();
     stone.name = `memory-stone:${id}`;
     stone.position.set(x, this.groundAt(x, z), z);
 
+    const ring = form === 'boulder' ? this.sealWith(stone) : this.markWith(stone);
+
+    // The name is HTML over the view (crisp at any render scale), anchored above the slab.
+    const name = this.labels?.create(label, 'memory') ?? null;
+    if (name) {
+      name.el.dataset.memory = id;
+      name.x = x;
+      name.y = stone.position.y + (form === 'boulder' ? 0.9 : 2.6);
+      name.z = z;
+      name.visible = true;
+    }
+
+    this.decorate?.(stone);
+    this.group.add(stone);
+    this.stones.set(id, { group: stone, ring, phase: this.stones.size * 0.9, label: name });
+  }
+
+  /** The marker slab, its three stones and the gold ring. */
+  private markWith(stone: THREE.Group): THREE.MeshBasicMaterial {
     const slab = new THREE.Mesh(this.slabGeometry, this.stoneMaterial);
     slab.position.set(0, 1.1, 0);
     slab.rotation.y = 0.42;
@@ -76,37 +101,38 @@ export class MemoryStones {
     ringMesh.rotation.x = -Math.PI / 2;
     ringMesh.position.y = 0.06;
     stone.add(ringMesh);
+    return ring;
+  }
 
-    // The name is HTML over the view (crisp at any render scale), anchored above the slab.
-    const name = this.labels?.create(label, 'memory') ?? null;
-    if (name) {
-      name.el.dataset.memory = id;
-      name.x = x;
-      name.y = stone.position.y + 2.6;
-      name.z = z;
-      name.visible = true;
-    }
-
-    this.decorate?.(stone);
-    this.group.add(stone);
-    this.stones.set(id, { group: stone, ring, phase: this.stones.size * 0.9, label: name });
+  /** The boulder that fills the gap: it is part of the rock, so it carries no ring. */
+  private sealWith(stone: THREE.Group): null {
+    this.boulderGeometry ??= sealBoulder();
+    const boulder = new THREE.Mesh(this.boulderGeometry, this.boulderMaterial);
+    boulder.position.y = 1.5;
+    boulder.rotation.y = 0.5;
+    boulder.castShadow = true;
+    boulder.receiveShadow = true;
+    stone.add(boulder);
+    return null;
   }
 
   /** Breathe each ring on its own phase so the markers do not blink in lockstep. */
   update(time: number): void {
     for (const stone of this.stones.values()) {
-      stone.ring.opacity = 0.28 + 0.07 * Math.sin(time * 1.3 + stone.phase);
+      if (stone.ring) stone.ring.opacity = 0.28 + 0.07 * Math.sin(time * 1.3 + stone.phase);
     }
   }
 
   dispose(): void {
     this.group.removeFromParent();
     for (const stone of this.stones.values()) {
-      stone.ring.dispose();
+      stone.ring?.dispose();
       if (stone.label) this.labels?.remove(stone.label);
     }
     this.stones.clear();
     this.stoneMaterial.dispose();
+    this.boulderGeometry?.dispose();
+    this.boulderMaterial.dispose();
     this.ringTemplate.dispose();
     this.ringGeometry.dispose();
     this.slabGeometry.dispose();

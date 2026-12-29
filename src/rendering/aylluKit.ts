@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeVertices, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { AYLLU_CANCHA_SIZE, canchaYaw, type AylluField, type AylluPath } from '../model/defs/tambotocoLayout';
 import { smoothstep } from '../util/math';
 import { noise2 } from '../util/noise';
@@ -1059,20 +1060,94 @@ export function shrineStone(parts: Parts, x: number, z: number, base: number): v
   box(parts, AYLLU.stone, x, base, z + 1.6, 1.3, 0.16, 0.6, 0.05);
 }
 
-/** The three windows of the hill in the order Sarmiento gives them (ch. XI): offset along the face, sill, size. */
+/** The three openings of the hill in the order Sarmiento gives them (ch. XI): offset along the face and size. */
 const HILL_WINDOWS = [
   // Maras-tocco, the way out of the Maras.
-  { along: -5.4, sill: 0.35, w: 1.5, h: 2.1 },
+  { along: -5.6, w: 1.6, h: 2.6 },
   // Ccapac-tocco, the rich window in the middle: the Ayar's own.
-  { along: 0, sill: 0, w: 2.2, h: 3 },
+  { along: 0, w: 2.3, h: 3.1 },
   // Sutic-tocco, the way out of the Tambos.
-  { along: 5.4, sill: 0.35, w: 1.5, h: 2.1 },
+  { along: 5.5, w: 1.6, h: 2.6 },
 ] as const;
 
+/** One crag of the hill: its centre along and across the face, its half sizes and how high its middle stands. */
+interface Crag {
+  readonly along: number;
+  readonly out: number;
+  readonly rx: number;
+  readonly ry: number;
+  readonly rz: number;
+  readonly lift: number;
+  readonly turn: number;
+}
+
+/** How far out of the hill's middle the dark of the openings stands. */
+const HILL_MOUTH = 2.35;
+
+/** The body of the hill, behind the openings. */
+const HILL_BODY: readonly Crag[] = [
+  { along: 0.6, out: -1.3, rx: 6.6, ry: 7.2, rz: 4.2, lift: 0.2, turn: 0.1 },
+  { along: -6.4, out: -1.2, rx: 4.6, ry: 5.6, rz: 3.2, lift: 0, turn: -0.2 },
+  { along: 6.6, out: -1.2, rx: 4.4, ry: 4.9, rz: 3.2, lift: 0, turn: 0.2 },
+];
+/** The boulders before it: the openings are the gaps they leave, each roofed by a block wedged further in. */
+const HILL_FRONT: readonly Crag[] = [
+  { along: -8.3, out: 2.6, rx: 2.3, ry: 3.4, rz: 1.9, lift: 0.3, turn: 0.2 },
+  { along: -2.95, out: 2.9, rx: 1.9, ry: 4.5, rz: 1.9, lift: 0.3, turn: -0.12 },
+  { along: 2.95, out: 2.8, rx: 1.9, ry: 4, rz: 2, lift: 0.3, turn: 0.16 },
+  { along: 8.2, out: 2.5, rx: 2.2, ry: 3, rz: 1.9, lift: 0.2, turn: -0.2 },
+  { along: -5.6, out: 1.5, rx: 2.3, ry: 1.2, rz: 1.5, lift: 3.9, turn: 0.1 },
+  { along: 0.1, out: 1.9, rx: 2.8, ry: 1.5, rz: 1.7, lift: 4.75, turn: -0.08 },
+  { along: 5.5, out: 1.5, rx: 2.3, ry: 1.2, rz: 1.5, lift: 3.8, turn: -0.14 },
+];
+
+/** A broken crag: a mass split along flat faces, weathered a little, with the beds of the rock across it. */
+function cragGeometry(c: Crag, detail: number, seed: number): THREE.BufferGeometry {
+  const ball = new THREE.IcosahedronGeometry(1, detail);
+  ball.deleteAttribute('normal');
+  ball.deleteAttribute('uv');
+  const g = mergeVertices(ball, 1e-4);
+  ball.dispose();
+  const rng = lcg(seed * 7919);
+  const faces = Array.from({ length: 11 + Math.round(detail * 0.7) }, () => {
+    const up = rng() * 1.5 - 0.55;
+    const a = rng() * Math.PI * 2;
+    const flat = Math.sqrt(Math.max(0, 1 - Math.min(1, up * up)));
+    return {
+      n: new THREE.Vector3(Math.cos(a) * flat, Math.min(1, up), Math.sin(a) * flat).normalize(),
+      d: 0.7 + rng() * 0.24,
+    };
+  });
+  const p = g.getAttribute('position');
+  const u = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) {
+    u.fromBufferAttribute(p, i).normalize();
+    let k = 1.02;
+    for (const { n, d } of faces) {
+      const facing = n.dot(u);
+      if (facing > 0.05) k = Math.min(k, d / facing);
+    }
+    const [wx, wy, wz] = [u.x * c.rx + seed * 3.7, u.y * c.ry + seed, u.z * c.rz - seed * 2.3];
+    k *=
+      1 +
+      relief(wx * 2.3, wy * 2.1, wz * 2.3) * 0.045 +
+      relief(wx * 5.3, wy * 4.7, wz * 5.1) * 0.02 +
+      relief(wx * 0.8, wy * 0.7, wz * 0.8) * 0.07;
+    // Beds: each course of rock steps back a little from the one under it.
+    const y = u.y * c.ry * k;
+    const bed = y / 1.4 - Math.floor(y / 1.4);
+    const step = 1 - 0.05 * bed;
+    p.setXYZ(i, u.x * c.rx * k * step, y, u.z * c.rz * k * step);
+  }
+  const rock = toCreasedNormals(g, 0.42);
+  if (rock !== g) g.dispose();
+  return rock;
+}
+
 /**
- * The hill of Tambotoco with its three windows. A crag whose front is a broken face; each opening is a dark recess
- * between two leaning jambs under a lintel. The trapezoidal dressing is the Inca look of the later cult place
- * (Bauer), taken as the legend's own.
+ * The hill of Tambotoco with its three openings: crags and large rocks with caves beneath, as Bingham saw Puma Orco,
+ * which Bauer proposes for the place. Nothing here is built or carved: the masonry windows are a later look. Three
+ * openings are Sarmiento's (Betanzos has one, a man's crawl wide); that people walk through them is the game's size.
  */
 export function caveHill(
   parts: Parts,
@@ -1087,85 +1162,43 @@ export function caveHill(
     return { x: x + r.x, z: z + r.z };
   };
   const base = getHeight(x, z);
-  const face = size.depth - 1.2;
-  const crag = new THREE.IcosahedronGeometry(1, 13);
-  const p = crag.getAttribute('position');
-  for (let i = 0; i < p.count; i++) {
-    const [ux, uy, uz] = [p.getX(i), p.getY(i), p.getZ(i)];
-    // Two shoulders over the side windows and a higher crown in the middle.
-    const crown = 7.6 - Math.min(2.4, Math.abs(ux) * 3.2);
-    // Broken ridges over a broad swell: the folds of the wave turn into the crag's edges.
-    const swell = relief(ux * 4.2, uy * 3.6, uz * 4.2);
-    const ridge = 1 - Math.abs(relief(ux * 9 + 3, uy * 6, uz * 9)) * 2.4;
-    const grain = relief(ux * 23, uy * 19 + 1, uz * 21);
-    const noise = swell * 0.8 + ridge * 0.75 + grain * 0.3;
-    const lx = ux * (size.length + noise * 0.9);
-    // Beds of rock: the flanks climb in uneven steps instead of one curve.
-    const raw = uy * (crown + noise * 1.2) - 0.6;
-    const bed = Math.floor(raw / 1.15) * 1.15;
-    const ly = bed + Math.pow((raw - bed) / 1.15, 2.6) * 1.15;
-    let lz = uz * (size.depth + 1.4 + noise * 0.8);
-    // The front is cut to a face, uneven above the openings and clean around them.
-    if (lz > face)
-      lz =
-        face +
-        (ly > 3.6 ? relief(ux * 14, uy * 9, 2) * 0.9 : relief(ux * 13, uy * 9, 2) * 0.14) -
-        Math.max(0, ly - 3) * 0.22;
-    const r = rotate(lx, lz, yaw);
-    p.setXYZ(i, x + r.x, base + ly, z + r.z);
-  }
-  crag.computeVertexNormals();
-  rockUv(crag);
-  parts.push(paint(crag, AYLLU.rock));
-  for (const window of HILL_WINDOWS) {
-    const { along, sill, w, h } = window;
-    const front = face + 0.16;
-    const y = base + sill;
-    // The dark recess narrows upwards, as the jambs lean.
-    const shape = new THREE.Shape();
-    shape.moveTo(-w / 2, 0);
-    shape.lineTo(w / 2, 0);
-    shape.lineTo(w * 0.38, h);
-    shape.lineTo(-w * 0.38, h);
-    const hole = new THREE.ShapeGeometry(shape);
+  [...HILL_BODY, ...HILL_FRONT].forEach((c, i) => {
+    const g = cragGeometry(c, i < HILL_BODY.length ? 18 : 12, i + 1);
+    const q = at(c.along, c.out);
+    g.rotateY(yaw + c.turn);
+    g.translate(q.x, (c.lift > 2 ? base : Math.min(base, getHeight(q.x, q.z))) + c.lift, q.z);
+    rockUv(g);
+    parts.push(paint(g, AYLLU.rock));
+  });
+  for (const { along, w, h } of HILL_WINDOWS) {
+    // The dark behind the gap: wider than it, so only the boulders draw its outline.
+    const hole = new THREE.PlaneGeometry(w + 1.2, h + 1.2);
     hole.rotateY(yaw);
-    const mouth = at(along, front);
-    hole.translate(mouth.x, y, mouth.z);
+    const mouth = at(along, HILL_MOUTH);
+    hole.translate(mouth.x, base + h / 2, mouth.z);
     parts.push(paint(hole, AYLLU.mouth));
-    for (const side of [-1, 1]) {
-      for (let course = 0; course < 4; course++) {
-        const t = (course + 0.5) / 4;
-        const lean = w / 2 - w * 0.12 * t + 0.24;
-        const jamb = at(along + side * lean, front + 0.06);
-        box(
-          parts,
-          AYLLU.stone,
-          jamb.x,
-          y + (h * course) / 4,
-          jamb.z,
-          0.52 - (course % 2) * 0.06,
-          h / 4 - 0.03,
-          0.42,
-          yaw,
-        );
-      }
-    }
-    const lintel = at(along, front + 0.08);
-    box(parts, AYLLU.stone, lintel.x, y + h, lintel.z, w + 0.7, 0.42, 0.5, yaw);
-    const step = at(along, front + 0.45);
-    box(parts, AYLLU.darkStone, step.x, y - 0.35, step.z, w + 0.9, 0.38, 0.9, yaw);
   }
   // Fallen blocks at the foot: the crag meets the slope instead of standing on it like a stage flat.
-  for (let i = 0; i < 22; i++) {
-    const a = (i / 22) * Math.PI * 2;
+  for (let i = 0; i < 30; i++) {
+    const a = (i / 30) * Math.PI * 2 + (i % 3) * 0.05;
     const [lx, lz] = [
-      Math.cos(a) * (size.length + 0.4 + (i % 3) * 0.7),
-      Math.sin(a) * (size.depth + 1 + (i % 4) * 0.5),
+      Math.cos(a) * (size.length + 0.9 + (i % 3) * 0.7),
+      Math.sin(a) * (size.depth + 0.4 + (i % 4) * 0.6),
     ];
-    if (lz > 0 && HILL_WINDOWS.some((window) => Math.abs(window.along - lx) < 1.7)) continue;
+    if (lz > 0 && HILL_WINDOWS.some((window) => Math.abs(window.along - lx) < window.w / 2 + 0.8)) continue;
+    const r = 0.3 + ((i * 7) % 5) * 0.16;
+    const g = cragGeometry({ along: 0, out: 0, rx: r * 1.25, ry: r * 0.85, rz: r, lift: 0, turn: 0 }, 2, i + 11);
     const q = at(lx, lz);
-    rock(parts, q.x, getHeight(q.x, q.z) - 0.15, q.z, 0.35 + (i % 4) * 0.2, AYLLU.rock, i);
+    g.rotateY(i * 1.3);
+    g.translate(q.x, getHeight(q.x, q.z) + r * 0.25, q.z);
+    rockUv(g);
+    parts.push(paint(g, AYLLU.rock));
   }
+}
+
+/** The boulder Tambochacay sets against Capac Tocco (Sarmiento, ch. XII), to stand in the middle gap of the hill. */
+export function sealBoulder(): THREE.BufferGeometry {
+  return cragGeometry({ along: 0, out: 0, rx: 1.75, ry: 2.1, rz: 1.15, lift: 0, turn: 0 }, 8, 5);
 }
 
 /**

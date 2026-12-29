@@ -1634,8 +1634,8 @@ export class Game {
   }
 
   /** Raise a memory stone (huaca) for a character the legend leaves behind. */
-  raiseMemoryStone(id: string, x: number, z: number, label: string): void {
-    this.memoryStones?.add(id, x, z, label);
+  raiseMemoryStone(id: string, x: number, z: number, label: string, form?: 'slab' | 'boulder'): void {
+    this.memoryStones?.add(id, x, z, label, form);
     this.playSiteRitual(x, z);
   }
 
