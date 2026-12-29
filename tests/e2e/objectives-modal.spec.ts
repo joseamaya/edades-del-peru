@@ -47,6 +47,9 @@ test('goals that arrive together are announced as one list, and reading them end
       hud.hideObjectiveBanner();
       hud.objBannerQueue.length = 0;
       hud.showActPlaque('Acto III · La red', 'Los caminos del estado');
+      // A slow machine takes this long to draw the plaque; for the match it is still the same moment.
+      const drawn = performance.now() + 400;
+      while (performance.now() < drawn);
       for (const goal of ['Funda un centro', 'Abre el camino', 'Teje túnicas'])
         hud.announceObjective('new', `Acto III · ${goal}: con detalle`);
       hud.announceObjective('completed', 'Acto II · Celebra la ofrenda');
