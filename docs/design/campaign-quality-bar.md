@@ -410,6 +410,9 @@ Lima colonial kit of Miraflores was approved on 2026-11-23 like the rest of the 
 
 ## La Junta del Cusco playable status (m_junta_cusco)
 
+Rebuilt in five acts on its own 320 m valley on 2026-12-28 ([`junta-cusco-model-mission.md`](./junta-cusco-model-mission.md));
+the table below records the four-act version it replaced.
+
 `m_junta_cusco` is the released opening of La Independencia. It is the first mission built after the
 redesign and the first one to use the 256 m Cusco–Umachiri transect; its colonial city is dressed with a
 procedural life overlay (houses, market, well and people).

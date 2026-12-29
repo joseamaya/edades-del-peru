@@ -1,126 +1,52 @@
 # La Junta del Cusco model mission
 
-Design and status of `m_junta_cusco`, the first mission of **La Independencia**. It follows the model-mission
-pattern ([`model-mission-pattern.md`](./model-mission-pattern.md)) and the campaign quality bar
-([`campaign-quality-bar.md`](./campaign-quality-bar.md)). The historical facts and their certainty live in
-[`docs/historia/campanas/junta_cusco.md`](../historia/campanas/junta_cusco.md); this document only references
-them.
+Design and status of `m_junta_cusco`, the first mission of **La Independencia**, rebuilt in five acts on 2026-12-28. It
+follows the model-mission pattern ([`model-mission-pattern.md`](./model-mission-pattern.md)). The facts, their certainty
+and the licences the user agreed to live in [`junta_cusco.md`](../historia/campanas/junta_cusco.md).
 
 ## The historical problem
 
-In 1814 the Cusco junta rose against the Real Audiencia and sent columns across the south Andes. It won at La
-Apacheta and occupied Arequipa, but a veteran royalist division under Ramírez destroyed it at Umachiri in
-March 1815. The mission's mechanic is the Junta's real dilemma: **many people, few firearms, and a race
-against a veteran column**. The player can win a tactical delay, not the war; the epilogue tells the
-documented defeat.
+Many people, a few hundred muskets, and a veteran column. The Junta takes the Cusco without a shot, wins at La Apacheta
+and is destroyed at Umachiri. The mission does not change that: what the player can save is part of the army.
 
 ## Acts
 
-The mission plays in four acts. Deliveries and work turns raise the Junta's works, which are phases of
-`cusco_junta_site` (`src/model/defs/juntaWorks.ts`); the city itself stands from the start.
+| Act                       | Place                   | Player action                                                                                   |
+| ------------------------- | ----------------------- | ----------------------------------------------------------------------------------------------- |
+| I · 3 August, before dawn | The Cusco               | Free the prisoners, win three guards with José Angulo, enter two houses at once. Nobody fights  |
+| II · Three columns        | Chinchero, the foundry  | Fetch Pumacahua's people, cast guns (delivery and work turn), **share out ten muskets**         |
+| III · La Apacheta         | The heights of Arequipa | Break the militia that comes out to the plain, take Picoaga and Moscoso alive                   |
+| IV · The rivers           | Llalli, Umachiri        | Close three fords ahead of Ramírez, leave a guard, shell him in the marsh                       |
+| V · Umachiri              | The bank and the hills  | **Send or keep the cavalry**, hold the bank until it breaks, rally in the hills, leave by night |
 
-| Act                                         | Player action                                                                                                              | Phase                       |
-| ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
-| I · La Junta (agosto de 1814)               | Convene the Junta at the Cabildo card, raise the cuartel, deliver 300 food to the expedition ramada, then a 35 s work turn | `ciudad` → `expedicion`     |
-| II · La Apacheta (9–10 nov 1814)            | March to the pass and hold it for 75 s against Picoaga's vanguard                                                          | —                           |
-| III · La batería del Llalli (marzo de 1815) | Deliver 300 stone to the west bank of the Llalli, then a 35 s work turn while royalist skirmishers test the ford           | `bateria_obras` → `bateria` |
-| IV · Umachiri (11 mar 1815)                 | Hold the line behind the battery for 105 s while Ramírez's infantry crosses the ford; keep Pumacahua alive                 | —                           |
+Neither decision leads to another history. The muskets are ten men now or eighteen for Acts IV and V; the cavalry is a
+smaller crossing or eight riders in the retreat. The other two columns always fail and Umachiri is always lost.
 
-- **Works:** the expedition ramada west of the city (Cusco kit `fardos_works`/`fardos`) and Melgar's battery
-  on the west bank of the Llalli, facing the ford: two runs of `pirca_works` that become the Independence
-  kit's `earthwork`, leaving the guns' embrasure between them. No new GLBs.
-- **Heritage:** `junta_viveres` and `junta_bateria`, each with a proxy; the battery card appears from
-  `bateria_obras`.
-- **Crews:** porters at the ramada, diggers at the battery and the militia's watch behind it (rigs, never units).
-- **Starting stock:** 150 food and 40 stone, below what both deliveries need.
+## Map and site
 
-Optional goals: protect Melgar and keep the Junta's gun. Neither gates victory.
+A 320 m valley of its own, `JUNTA_HEIGHTFIELD`, generated by `python3 scripts/build_geographic_heightmaps.py junta`.
+Places are named in [`juntaValley.ts`](../../src/model/defs/juntaValley.ts), works in
+[`juntaWorks.ts`](../../src/model/defs/juntaWorks.ts):
 
-## Map
+| Phase             | Opened by        | What stands                                                 |
+| ----------------- | ---------------- | ----------------------------------------------------------- |
+| `ciudad`          | start            | The Cusco, the barracks, the workshop, Chinchero, the crags |
+| `fundicion_obras` | Act II opens     | The furnace wall going up                                   |
+| `fundicion`       | Act II work turn | The two furnaces and the founders                           |
 
-A 256 m transect generated by [`scripts/build_junta_heightmap.py`](../../scripts/build_junta_heightmap.py):
+The fords are gravel bars that stay under water: a metre deep once the wet season raises the river in Act IV, so the men
+who cross are seen in it to the chest.
 
-- **Cusco basin** (north-west): the player base, the colonial plaza and its cabildo card, terraced fields.
-- **La Apacheta** (centre): a pass between the basin and the altiplano, named and painted as a battlefield.
-- **Río Lalli and Umachiri** (south-east): the altiplano plain, the river and its crossing.
-- **Royalist base** (south-east edge): the column that descends from the Alto Perú.
+## Engine pieces the mission added
 
-Painted ground uses the authored `JUNTA_GROUND` weights (grass, dirt, sand, rock) sampled at 128 × 128 over
-256 m. The worker crosses in ≈2:22 (`unitSpeedScale: 0.75`), inside the model-mission band.
-
-## Site
-
-`cusco_junta_site` uses the colonial architecture kit (`src/model/defs/colonialCity.ts`) on the new
-heightfield: cathedral, cabildo, portales and balconied houses around the Plaza Mayor. The temple is the
-Junta's Cabildo card: an `inspect` objective with a radius, so the player must bring a unit to the plaza and
-open the card. The authoring kit, collision and evidence are recorded in `PROVENANCE.md`.
-
-## Economy and units
-
-The match is locked to `HistoricalPeriod.INDEPENDENCE` and `Era.REPUBLIC`:
-
-- Workers, militia (`soldier`), musketeers, scarce riflemen, montoneras, cavalry/hussars, artillery, scouts
-  and a missionary. No tanks, aircraft, modern infantry or nuclear weapons.
-- Buildings: the town economy plus barracks, arsenal, stable, artillery workshop, fortress, walls and a
-  market. No institute or wonder. Research is limited to irrigation, silver, shock cavalry, siege engines,
-  evangelization and the sierra campaign; no mortars, hunters or obrajes.
-- The montonera is the mission's light unit: it flanks and harasses, but does not hold a line. The tutorial
-  says so explicitly.
-
-- The royalist division is a **scripted force**: `enemy.economy: false` and `start.enemyOpeningUnits: false`
-  keep its centre and houses but stop the peasant economy, sawmill and mill; `enemy.attacks: false` leaves the
-  offensive to the Apacheta and Umachiri waves.
-
-## Opening and closing
-
-- Cinema intro (`introStyle: 'cinema'`, see `src/ui/CinemaIntro.ts`): the Junta in Cusco (`cine-cusco`,
-  push-in); a campaign map painted from this terrain where Pumacahua's column runs Cusco → La Apacheta →
-  Umachiri and the royalist vanguard and Ramírez's division draw from their real wave entries
-  (`JUNTA_APACHETA_ENTRY`, `JUNTA_UMACHIRI_ENTRY`); the column facing the vanguard on the pass
-  (`cine-apacheta`, pan). It states the mission, not the defeat. Stills:
-  `node scripts/capture_cinema.mjs --mission=m_junta_cusco [--only=cine-apacheta]`
-  (shots in `scripts/cinema-shots/independencia.mjs`).
-- Three chapter cards with the documented dates (Act I opens on the briefing). Acts III and IV use in-engine captures of the works
-  (`intro-bateria`, `intro-umachiri`) made by `node scripts/capture_independencia_arc.mjs
---mission=m_junta_cusco`; Act II keeps `intro-apacheta`.
-- Victory: the royalist column is delayed and the leaders can withdraw; the epilogue states that the
-  rebellion was defeated, Pumacahua was executed in Sicuani, the Angulo brothers and Béjar in Cusco, and
-  Melgar was shot.
-- Defeat: Pumacahua dies or the base falls.
-
-## Intro render
-
-- `art-src/blender/site-intros/m_junta_cusco/m_junta_cusco.blend`, built by
-  `scripts/blender/build_site_intro.py --mission=m_junta_cusco`, stages the Plaza del Cusco: a twin-tower
-  cathedral, the cabildo, arcades, houses, the stone cross and the patriot militia; it is a scene, not an in-game kit.
-- The record `m_junta_cusco-intro` was approved by a recorded human review; `MISSION_ART` uses the generated
-  WebP and the in-engine capture remains evidence.
-- Regenerate with `blender --background --python scripts/blender/build_site_intro.py -- --mission=m_junta_cusco`.
-
-## Tutorial
-
-Five non-blocking steps: select infantry, visit the Cabildo, raise the barracks, supply the columns by
-delivery and work turn, and dig the battery while the troops guard the diggers in «Agresivo».
+- `MissionSite.treeless`: ground above the tree line. No tree grows there and the ichu stays.
+- `capture_cinema.mjs`: `day` (drops the night a mission opens with) and `flood`.
 
 ## Tests and evidence
 
-- Data: `tests/junta-cusco.test.ts` checks the acts, hidden objectives, chapter cards, scale and roster.
-- Scale: `tests/campaign-scale.test.ts` enforces the 256 m map, 128² ground and crossing band.
-- E2E: the general campaign specs cover briefing, epilogue, HUD layout and the campaign path. The four-act
-  playtest in `tests/e2e/campaign-playtest.spec.ts` plays the mission with real orders and deliveries
-  (about 9 simulated minutes, locked to 9–20); `save-campaign.spec.ts` saves during La Apacheta and during
-  Umachiri behind the finished battery.
-- Bench: the opening view is registered in `scripts/bench_scene.mjs` under a 690k/520 regression cap; it still exceeds the art-direction §7 target (see open item 3).
-
-## Open items
-
-1. The Cusco city is now dressed with a procedural colonial overlay (houses, market, well and people) that
-   stands from the opening, as the historical city predates the Junta; a Blender street kit is the next art
-   pass.
-2. A manual 30–40 minute playtest. The automated path plays the four acts with real orders and deliveries,
-   but the pacing a human feels still needs a human run.
-3. Performance: the high-preset opening measures **629,854 triangles / 438–439 draw calls** in
-   `scripts/bench_scene.mjs` (software, 1600×900, remeasured 2026-11-26), dominated by the 35 unit rigs
-   (248 calls and their 42-call shadow pass). It passes the ratcheted 690k/520 regression cap but is not
-   within art-direction §7's 600k/200 target; closing the call gap needs a rig or Blender pass.
-4. The plaza intro render is approved; any future Blender pieces still need their own review.
+- `tests/junta-cusco.test.ts` (phases, acts, decisions, a coup with no targets), `tests/junta-cusco-played.test.ts` (both
+  pairs of answers, the patrol, reachability) and the same player in the browser (`campaign-playtest.spec.ts`).
+- The bot (`tests/junta-cusco-bot.ts`) wins in 10.6 to 12 simulated minutes and never hesitates; a person is expected to
+  take longer. A human playtest is still needed.
+- Stills: `node scripts/capture_cinema.mjs --mission=m_junta_cusco [--only=ID] --gpu`.
+- `SAVE_VERSION` 61 drops older saves of this mission; `REPLAY_VERSION` 105.

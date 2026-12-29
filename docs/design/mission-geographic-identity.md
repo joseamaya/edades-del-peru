@@ -206,7 +206,7 @@ question is whether that fallback is the right landscape for a high-altitude mis
 - **Chavín (partial):** the Mosna valley, ceremonial terrace and mist are the right idea; the execution is
   too flat and too pale.
 - **Junta Cusco (partial):** the Cusco→Apacheta→Umachiri transect and the Lalli river are the right
-  structure; the map is rendered as a green valley.
+  structure; since 2026-12-28 it runs on its own 320 m valley, with ichu and no trees on the altiplano.
 - **Lima (partial):** the Rímac and the plaza are the right anchors; the surrounding terrain is a lawn.
 
 ---

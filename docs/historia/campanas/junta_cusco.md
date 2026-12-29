@@ -1,58 +1,99 @@
 # Campaña — La Junta del Cusco (1814–1815)
 
 - **Periodo**: Independencia (P7).
-- **Fechas clave**: 3 de agosto de 1814 (junta de gobierno en el Cusco) – 11 de marzo de 1815 (Umachiri) –
-  25 de marzo de 1815 (Ramírez reocupa el Cusco).
-- **Lugar**: Cusco, Arequipa (La Apacheta) y el altiplano de Puno (Umachiri).
-- **Bandos**: **Junta del Cusco** (rebeldes) vs **Realistas** (Corona española).
+- **Fechas clave**: 3 de agosto de 1814 (golpe y junta de gobierno en el Cusco) – 9 o 10 de noviembre de 1814 (La
+  Apacheta) – 11 de marzo de 1815 (Umachiri) – 25 de marzo de 1815 (Ramírez reocupa el Cusco).
+- **Lugar**: Cusco, los altos de Arequipa (La Apacheta) y el altiplano de Puno (Umachiri).
+- **Bandos**: **Junta del Cusco** (rebeldes) y **Realistas** (Corona española).
 - **Comandantes**:
-  - Junta: **José Angulo** (capitán general de la junta), **Vicente y Mariano Angulo**, **José Gabriel Béjar**,
-    **Mateo García Pumacahua** (cacique de Chinchero y jefe militar), **Mariano Melgar** (auditor de guerra).
-  - Realistas: el virrey **José Fernando de Abascal**, **Juan Ramírez Orozco** (vencedor en Umachiri),
-    **Francisco Picoaga** y **Pío Tristán**.
-- **Contexto histórico**: el conflicto nació entre el cabildo constitucional del Cusco, elegido según la Constitución de Cádiz (1812), y la Real
-  Audiencia del Cusco. La Junta tomó el gobierno, nombró capitán general a José Angulo, jefe militar a Pumacahua y envió tres
-  expediciones: a Huamanga (Hurtado de Mendoza), a Puno y La Paz (Pinelo y el cura Muñecas) y a Arequipa
-  (Pumacahua y Vicente Angulo). Melgar, que estaba en Majes, se unió a la columna de Arequipa en Chuquibamba en
-  noviembre de 1814.
-- **Hitos**: Puno (26 ago 1814); La Paz (24 set 1814); Huamanga (20 set 1814); **La Apacheta** (9 o 10 nov
-  1814, según la fuente), victoria de Pumacahua sobre las fuerzas de Picoaga y del intendente Moscoso, que caen
-  prisioneros, y ocupación de Arequipa; **Umachiri** (11 mar 1815), derrota decisiva: la infantería de Ramírez
-  cruzó el río Llalli bajo el fuego de la artillería rebelde (unos 40 cañones, dirigidos por Melgar) y cargó, y
-  la línea de la Junta se rompió; ejecuciones de los líderes en 1815.
-- **Desenlace documentado**: derrota de la Junta. Pumacahua fue ejecutado en Sicuani; los hermanos Angulo y
-  Béjar, en el Cusco; Melgar fue fusilado después de Umachiri.
-- **Mapa**: `andes`, con un transecto comprimido Cusco → La Apacheta → Umachiri y el río Lalli. Es una
-  abstracción: La Apacheta está en los altos de Arequipa, al suroeste, y Umachiri entre el Cusco y el altiplano
-  de Puno; la campaña real fue Cusco → Arequipa (noviembre de 1814) → retirada al altiplano → Umachiri (marzo
-  de 1815). Las cartas de acto dicen que pasan meses entre una y otra. El altiplano (~3900 m) es pajonal de
-  ichu sin árboles; el juego usa una cubierta rala de molle y sauce, sin pacay, porque la vegetación aún no se
-  zonifica por áreas.
-- **En el juego**: cuatro actos. El jugador reúne la Junta en el Cabildo, levanta el cuartel y junta los víveres
-  de las expediciones; sostiene La Apacheta; lleva piedra a la orilla del Llalli y cava la batería que dirige
-  Melgar; y resiste en Umachiri, tras la batería, el tiempo suficiente para retirar a los líderes. La victoria táctica no
-  cambia el desenlace: el epílogo cuenta la derrota y las ejecuciones. El cuartel se llama así en la interfaz;
-  no hay instituto ni huaca. La Junta tenía pocos fusiles de chispa (entre 500 y 800 para unos 12 000 hombres)
-  y ningún rifle: sus fusileros llevan mosquete. Melgar no está en el Cusco al empezar: espera en el camino de
-  Arequipa y se suma a la columna antes de La Apacheta.
+  - Junta: **José Angulo** (capitán general), **Vicente y Mariano Angulo**, **José Gabriel Béjar**, **Manuel Hurtado de
+    Mendoza**, **Mateo García Pumacahua** (cacique de Chinchero), **Mariano Melgar** (auditor de guerra; dirigió la
+    artillería en Umachiri).
+  - Realistas: el virrey **José Fernando de Abascal**, **Juan Ramírez Orozco** (vencedor en Umachiri), **Francisco
+    Picoaga**, el intendente **José Gabriel Moscoso** y **Pío Tristán**.
+- **Contexto histórico**: el cabildo constitucional del Cusco, elegido según la Constitución de Cádiz, llevaba meses
+  enfrentado a la Real Audiencia. Los Angulo, Béjar y Hurtado estaban presos por conspirar. La noche del 2 al 3 de
+  agosto la guarnición se puso de su lado: el golpe fue incruento, y fueron depuestos el presidente de la Audiencia,
+  Martín de Concha y Jara, y el regente, Manuel Pardo Ribadeneira.
+- **Hitos**: tres expediciones. La de Puno y La Paz (Pinelo y el cura Muñecas) tomó La Paz el 24 de setiembre y fue
+  vencida en Chacaltaya el 2 de noviembre; parte de sus fugitivos se unió a los rebeldes en Arequipa. La de Huamanga
+  (Hurtado de Mendoza, Béjar y Mariano Angulo) fue vencida en Huanta y en Matará. La de Arequipa (Pumacahua y Vicente
+  Angulo, unos 5.000 hombres con 500 fusiles) venció en **La Apacheta**, tomó presos a Picoaga y a Moscoso, entró en la
+  ciudad y la dejó el 30 de noviembre.
+- **La persecución (marzo de 1815)**: Ramírez, con unos 1.200 o 1.300 veteranos, muchos cusqueños, rechazó el oficio de
+  reconciliación del 28 de febrero. Entre el 6 y el 10 de marzo los dos ejércitos marcharon en paralelo, con los ríos
+  crecidos en medio. La artillería rebelde lo batió mientras cruzaba pantanos con el agua a la cintura, y él acabó
+  buscando paso en las cabeceras del Umachiri.
+- **Umachiri (11 de marzo de 1815)**: los rebeldes formaron en la ribera norte del Llalli, con la caballería en las alas y
+  de 37 a 40 cañones, los «vivorones». La infantería de Ramírez cruzó casi desnuda, con el agua al pecho y la cartuchera
+  en la cabeza, y deshizo la línea en un cuarto de hora. Los rebeldes se rehicieron en las alturas y contraatacaron hasta
+  la noche. Murieron más de mil. Arrojaron cañones al río.
+- **Desenlace documentado**: derrota de la Junta. Melgar fue fusilado el 12 de marzo; Pumacahua, ejecutado en Sicuani el
+  17 o el 18; los hermanos Angulo y Béjar, en el Cusco, el 29 de mayo de 1815.
+
+## En el juego
+
+Cinco actos sobre un valle propio de 320 m. La batalla de Umachiri se pierde siempre: la misión se gana si parte del
+ejército sale por el camino de Sicuani. Las ejecuciones de los jefes solo se cuentan en el epílogo.
+
+| Acto               | Qué se juega                                                                                         |
+| ------------------ | ---------------------------------------------------------------------------------------------------- |
+| I · La madrugada   | De noche: sacar a los presos, ganar tres guardias con José Angulo y entrar en dos casas. Sin combate |
+| II · Tres columnas | Pumacahua trae a su gente de Chinchero, se funden cañones y se reparten los pocos fusiles            |
+| III · La Apacheta  | Romper a la milicia de Arequipa y tomar presos a Picoaga y a Moscoso                                 |
+| IV · La carrera    | Cerrar tres vados mientras Ramírez sube por la otra orilla; cañonearlo en los pantanos               |
+| V · Umachiri       | La línea cede; rehacerse en los cerros y sacar a la gente de noche                                   |
+
+### Licencias
+
+Acordadas antes de construir la misión:
+
+1. **El recorrido nocturno** y cómo se convence a cada guardia son del juego. Consta que la guarnición se sumó sin sangre.
+2. **El reparto de los fusiles.** Hubo tres columnas y pocos cientos de fusiles; no consta quién decidió el reparto ni que
+   tuviera estos efectos. Las otras dos columnas fracasan siempre.
+3. **La fundición.** Una sola fuente dice que los cañones se fundieron en el Cusco con un inglés llamado George. El
+   taller, su lugar y lo que dice el personaje son del juego.
+4. **Los vados.** Los pantanos, los pasos imposibles y el cañoneo constan. Que el jugador cierre tres vados uno a uno, no.
+5. **Cuántos se salvan** es un recuento del juego. Que se echaron cañones al río sí consta, y es un objetivo opcional.
+6. **El mapa** acerca el Cusco, La Apacheta y Umachiri, que están a cientos de kilómetros. Diálogos, cantidades y plazos
+   son del juego.
+
+Añadidas al construirla:
+
+- Pumacahua va a Chinchero a recoger milicianos y jinetes.
+- Dos rondas fieles a la Audiencia, con sus hogueras, y su suma al amanecer.
+- La posición de las casas del presidente y del regente, y la «Casa de la Junta» como base.
+- La guardia que queda en el vado del Llalli mientras el resto se adelanta.
+- La milicia de Arequipa se rompe y los dos jefes caen presos en la persecución.
+- Un solo río hace de Umachiri aguas arriba y de Llalli aguas abajo.
+- Melgar se queda con las piezas cuando se rompe la línea. Consta que mandaba la artillería y que cayó preso allí.
+- Pumacahua no puede morir en el mapa: queda herido y se repone.
+
+### Se cuenta, pero no se juega
+
+- La muerte de Picoaga y de Moscoso, prisioneros.
+- El ataque de los jinetes rebeldes al campamento realista, defendido por las mujeres que acompañaban a la tropa.
 
 ## Tabla de certeza
 
-| Elemento                                                              | Estado                      | Fuente / nota                                                                                                                                                           |
-| --------------------------------------------------------------------- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Junta del Cusco y sus fechas                                          | Documentado                 | Actas y correspondencia citadas en la bibliografía; O'Phelan.                                                                                                           |
-| Pumacahua como jefe militar                                           | Documentado                 | La Junta lo nombró jefe militar; José Angulo quedó como capitán general.                                                                                                |
-| La Apacheta (9 o 10 nov 1814)                                         | Documentado; fecha debatida | Las fuentes dan el 9 o el 10; la Wikipedia en español y la propuesta del repo dan el 10.                                                                                |
-| Tres expediciones (Huamanga; Puno y La Paz; Arequipa)                 | Documentado                 | Rebelión del Cuzco de 1814 (Wikipedia).                                                                                                                                 |
-| Melgar se une en noviembre de 1814 y dirige la artillería en Umachiri | Documentado                 | Mariano Melgar (Wikipedia); El Búho (2015).                                                                                                                             |
-| Umachiri (11 mar 1815)                                                | Documentado                 | Parte de Ramírez; cifras aproximadas y discutidas.                                                                                                                      |
-| Cifras de tropas                                                      | Aproximado                  | Las fuentes varían entre 12 000 y 36 000 rebeldes; no se muestran como dato duro.                                                                                       |
-| Ejecuciones de los líderes                                            | Documentado                 | Pumacahua en Sicuani; Angulo y Béjar en el Cusco; Melgar fusilado.                                                                                                      |
-| Carácter separatista o autonomista                                    | Debatido                    | La historiografía no coincide; el juego no lo resuelve.                                                                                                                 |
-| Traza urbana y edificios del Cusco de 1814                            | Inferido                    | La plaza y el templo colonial son una abstracción tipológica (kit colonial de Blender, `colonialCity.ts`), no una planta específica.                                    |
-| Presencia de montoneras y milicias                                    | Documentado en lo general   | Composición y armamento exactos, reconstruidos de forma plausible.                                                                                                      |
-| Ramada de víveres de las expediciones (Acto I)                        | Abstracción                 | Las expediciones y su abastecimiento por las comunidades están documentados; la ramada con fardos es una representación de juego.                                       |
-| Batería de Melgar en la orilla del Llalli (Actos III y IV)            | Inferido                    | La artillería rebelde dirigida por Melgar y el cruce del río bajo su fuego están documentados; el trazado en dos tramos de tierra frente al vado es una reconstrucción. |
+| Elemento                                            | Estado                      | Fuente / nota                                                                                                              |
+| --------------------------------------------------- | --------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Golpe incruento del 3 de agosto de 1814             | Documentado                 | Rebelión del Cuzco de 1814; Hermanos Angulo (Wikipedia).                                                                   |
+| Dónde estaban presos                                | Debatido                    | Una fuente dice el cuartel; otra, la capilla de San Ignacio, en la Plaza de Armas. El juego usa el cuartel.                |
+| Planta y lugar del cuartel                          | Abstracción                 | El cuartel general ocupaba el antiguo convento jesuita, junto a la plaza; en el juego queda al sur, para poder recorrerlo. |
+| Tres expediciones                                   | Documentado                 | Rebelión del Cuzco de 1814 (Wikipedia).                                                                                    |
+| Cañones fundidos en el Cusco por «George»           | Una sola fuente             | Se presenta como tal; el taller es del juego.                                                                              |
+| La Apacheta (9 o 10 nov 1814)                       | Documentado; fecha debatida | CEHMP (2021, 2024) y Wikipedia. Milicianos reclutados a la fuerza que salieron de sus defensas; combate muy corto.         |
+| Prisión de Picoaga y Moscoso                        | Documentado                 | El modo exacto de la captura es del juego.                                                                                 |
+| Muerte de Picoaga y Moscoso                         | Documentado; fecha debatida | 19 ene en el Cusco (Wikipedia), 29 ene (EcuRed) o 1 feb en Sicuani. El juego no da lugar ni día.                           |
+| Marcha paralela, pantanos y cañoneo (6–10 mar 1815) | Documentado                 | Parte de Ramírez y diario realista, citados por Batalla de Umachiri (Wikipedia). No se han leído directamente.             |
+| Cruce del Llalli, derrota y contraataque            | Documentado                 | La misma fuente, de origen realista.                                                                                       |
+| Cifras de tropas                                    | Aproximado                  | De 12.000 a 36.000 rebeldes según la fuente; 500 a 800 fusiles.                                                            |
+| Ejecución de Pumacahua                              | Documentado; fecha debatida | Sicuani, 17 o 18 de marzo; fusilado o ahorcado según la fuente.                                                            |
+| Independencia o autonomía                           | Debatido                    | La historiografía no coincide; el juego no lo resuelve.                                                                    |
+| Traza y edificios del Cusco de 1814                 | Inferido                    | Kit colonial genérico (`colonialCity.ts`), no una planta concreta.                                                         |
+| Armas y ropa de milicias y jinetes                  | Reconstruido                | Lanza, honda, macana y pocos fusiles constan; las prendas exactas, no.                                                     |
+| Altiplano sin árboles, con ichu                     | Documentado                 | Unos 3.900 m de altitud.                                                                                                   |
 
 ## Fuentes
 
@@ -61,5 +102,12 @@
 - CDIP, tomo de la revolución de 1814 (ed. Villanueva Urteaga), citado por la bibliografía.
 - Wikipedia: [Rebelión del Cuzco de 1814](https://es.wikipedia.org/wiki/Rebeli%C3%B3n_del_Cuzco_de_1814) ·
   [Batalla de Umachiri](https://es.wikipedia.org/wiki/Batalla_de_Umachiri) ·
-  [Batalla de Matará](https://es.wikipedia.org/wiki/Batalla_de_Matar%C3%A1).
+  [Mateo Pumacahua](https://es.wikipedia.org/wiki/Mateo_Pumacahua) ·
+  [Hermanos Angulo](https://es.wikipedia.org/wiki/Hermanos_Angulo) ·
+  [Francisco Picoaga](https://es.wikipedia.org/wiki/Francisco_Picoaga).
+- Centro de Estudios Histórico Militares del Perú, notas sobre La Apacheta: [2021](https://cehmp.wordpress.com/2021/11/10/) ·
+  [2024](https://cehmp.wordpress.com/2024/11/10/).
+- El Búho (2015), sobre Melgar; EcuRed, [Francisco Picoaga](https://www.ecured.cu/Francisco_Picoaga).
+- Sin consultar: _1814: la junta de gobierno del Cuzco y el sur andino_ (PUCP/IFEA), la obra de referencia, no estaba
+  accesible.
 - Investigación previa: [`docs/historia/propuestas/independencia-republica.md`](../propuestas/independencia-republica.md).

@@ -723,22 +723,12 @@ re-encoded as Vorbis 112 kbps, 44.1 kHz stereo. Licence: <https://creativecommon
 
 ### La Junta del Cusco intro, chapter and epilogue images (in-engine recreations)
 
-- **Location**: `public/media/junta/intro-{cabildo,apacheta,umachiri,epilogo,viveres,bateria}.webp` (960x540,
-  WebP q58).
-- **Reuse**: it was the borrowed epilogue backdrop of m7 (Túpac Amaru) and m9 (Arica); both missions now
-  use their own outcome (m7 has no borrowed image and m9 has the Arica captures below). It shows Cusco in
-  1814, not their places.
-- **Source**: captured from the game itself by `scripts/capture_junta_intro.mjs`. The Cusco cabildo and the
-  La Apacheta/Umachiri views are staged through the debug harness, rendered without the HUD at 1600x900 and
-  resized with `sharp`; the epilogue uses a low cinematic camera over Umachiri at dusk. Regenerate them with
-  `node scripts/capture_junta_intro.mjs` (one with `--only=ID`) after art changes. The Act I and Act III cards
-  (`intro-viveres`, `intro-bateria`) and the Act IV card (`intro-umachiri`, recaptured behind the battery) show
-  the Junta's works at their phase; they are made by `node scripts/capture_independencia_arc.mjs
---mission=m_junta_cusco`.
-- **Runtime (menu)**: the briefing and the campaign path's mission list use the approved Blender render
-  `media/generated/campaigns/independencia/m_junta_cusco/intro.webp`; the campaign card for La Independencia
-  reuses `intro-cabildo`. The intro beats, the Act II/III chapter cards and the victory epilogue use the
-  other three captures.
+- **Location**: `public/media/junta/intro-{columnas,apacheta,rios,umachiri,epilogo}.webp` and `cine-{cusco,golpe}.webp`
+  (1920x1080 WebP, 2026-12-28).
+- **Source**: captured from the game itself on the mission's 320 m valley by
+  `node scripts/capture_cinema.mjs --mission=m_junta_cusco [--only=ID] --gpu`.
+- **Runtime**: `cine-cusco` and `cine-golpe` open the mission, and `cine-cusco` is its menu card; `intro-columnas`,
+  `intro-apacheta`, `intro-rios` and `intro-umachiri` are the cards of Acts II to V; the epilogue uses `intro-epilogo`.
 - **Content**: project-owned game renders (authored terrain, the reused `colonial_site` plaza and the
   procedural patriot camp). They are recreations of the game's own scenes: never historical photographs,
   and not Blender renders (so not in `src/art/manifest.json`).
@@ -909,7 +899,7 @@ re-encoded as Vorbis 112 kbps, 44.1 kHz stereo. Licence: <https://creativecommon
 
 ### Cinema-intro stills (in-engine recreations)
 
-- **Location**: `public/media/<dir>/cine-*.webp` (1920x1080, WebP, ~80 KB target): `arica/cine-{linea,puerto}`; `brena/cine-{mantaro,paso}`; `caral/cine-{aspero,obra}`; `chanca/cine-{cusco,defensa}`; `chavin/cine-{plaza,valle}`; `chimu/cine-{costa,vanguardia}`; `cusco-1536/cine-{ciudad,fortaleza}`; `cusco-inca/cine-{cusco,quipaipan}`; `cusco/cine-{rebelion,valle}`; `independencia/cine-{ayacucho,junin}`; `junta/cine-{apacheta,cusco}`; `lima-1821/cine-{lima,lurin}`; `lima/cine-{ciudad,llano}`; `miraflores/cine-{lima,linea}`; `moche/cine-{huacas,plaza}`; `real-felipe/cine-{bastion,baterias}`; `tambotoco/cine-{cueva,partida}`; `tarapaca/cine-{linea,quebrada}`; `vilcabamba/cine-{llamas,pucara,selva}`; `wari/cine-{camino,complejo}`.
+- **Location**: `public/media/<dir>/cine-*.webp` (1920x1080, WebP, ~80 KB target): `arica/cine-{linea,puerto}`; `brena/cine-{mantaro,paso}`; `caral/cine-{aspero,obra}`; `chanca/cine-{cusco,defensa}`; `chavin/cine-{plaza,valle}`; `chimu/cine-{costa,vanguardia}`; `cusco-1536/cine-{ciudad,fortaleza}`; `cusco-inca/cine-{cusco,quipaipan}`; `cusco/cine-{rebelion,valle}`; `independencia/cine-{ayacucho,junin}`; `junta/cine-{cusco,golpe}`; `lima-1821/cine-{lima,lurin}`; `lima/cine-{ciudad,llano}`; `miraflores/cine-{lima,linea}`; `moche/cine-{huacas,plaza}`; `real-felipe/cine-{bastion,baterias}`; `tambotoco/cine-{cueva,partida}`; `tarapaca/cine-{linea,quebrada}`; `vilcabamba/cine-{llamas,pucara,selva}`; `wari/cine-{camino,complejo}`.
 - **Source**: captured from the game itself by `scripts/capture_cinema.mjs` (shots in
   `scripts/cinema-shots/<campaign>.mjs`), with staged troops and buildings, the site phase where noted, the apron fogged into the horizon and the world labels
   hidden. Regenerate with `node scripts/capture_cinema.mjs --mission=<id> [--only=<shot>] [--gpu]` after art
