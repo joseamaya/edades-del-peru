@@ -153,9 +153,18 @@ describe('campaign educational content', () => {
     }
   });
 
-  it('natural light is on in the pre-Inca missions and nowhere else yet', () => {
+  it('natural light is on in the pre-Inca and Inca missions and nowhere else yet', () => {
     const lit = MISSIONS.filter((m) => m.atmosphere?.naturalLight);
-    expect(lit.map((m) => m.id).sort()).toEqual(['m1_caral', 'm2_chavin', 'm3_moche_recuay', 'm4_wari']);
+    expect(lit.map((m) => m.id).sort()).toEqual([
+      'm1_caral',
+      'm2_chavin',
+      'm3_moche_recuay',
+      'm4_wari',
+      'm5_yahuar_pampa',
+      'm6_chimu_inca',
+      'm6b_guerra_civil',
+      'm_tambotoco',
+    ]);
     for (const m of lit) expect(m.atmosphere!.naturalLight!.bounce, m.id).toMatch(/^#[0-9a-f]{6}$/);
   });
 

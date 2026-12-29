@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { isKnownPhase, phaseOrder, standsAt, type SitePhasePlan } from '../model/defs/sitePhases';
 import {
+  AYLLU_CANCHA_SIZE,
+  canchaYaw,
   TAMBOTOCO_CAVE,
   TAMBOTOCO_CAVE_YAW,
   TAMBOTOCO_HILL,
@@ -21,6 +23,7 @@ import {
 } from '../model/defs/tambotocoLayout';
 import { hutApex, KILLKE_SHRINE_TOP } from '../model/defs/tambotocoCity';
 import {
+  AYLLU,
   ageSurface,
   canchaPlot,
   caveHill,
@@ -38,6 +41,10 @@ import {
   type Parts,
   type SurfaceFamily,
 } from './aylluKit';
+import { getGeneratedMaterial } from './Biomes';
+import { breakTiles } from './architectureKit';
+import { isNaturalLook, naturalFootpath } from './naturalLook';
+import { boxStroke, discStroke, pathStroke, type TroddenGround } from './TroddenGround';
 import type { Particles } from './Particles';
 
 const PHASE_CAVE = 'cave';
@@ -58,6 +65,17 @@ const NO_SHADOW_FAMILIES_LATE: ReadonlySet<SurfaceFamily> = new Set([
   'rock',
   'plaster',
 ]);
+
+/**
+ * The photographed set of each family under natural light, with the lift that keeps the vertex colours' brightness
+ * under it. The floors take the mission's own trodden earth instead.
+ */
+const NATURAL_SETS: Partial<Record<SurfaceFamily, { set: string; lift: number }>> = {
+  stone: { set: 'wall_pirca', lift: 5 },
+  rock: { set: 'plaster_hand', lift: 1.3 },
+  earth: { set: 'plaster_detail', lift: 1 },
+  plaster: { set: 'plaster_hand', lift: 1.05 },
+};
 
 interface LifeSource {
   readonly x: number;
@@ -97,6 +115,8 @@ export class AylluSite {
     private readonly heightAt: (x: number, z: number) => number,
     private readonly baseY: number,
     private readonly plan: SitePhasePlan,
+    /** The ground people wear, under natural light: the paths are walked earth, not strips of slabs. */
+    private readonly trodden: TroddenGround | null = null,
   ) {
     this.group.name = 'ayllu_site';
     // Everything is built here, with no asset to wait for: the capture scripts read this flag.
@@ -134,7 +154,8 @@ export class AylluSite {
       terracedField(caveParts, village.field, ground);
       fieldCairn(caveParts, village.field, ground);
     }
-    for (const path of TAMBOTOCO_PATHS.filter((p) => p.since === 'cave')) stonePath(caveParts, path, ground);
+    if (!trodden)
+      for (const path of TAMBOTOCO_PATHS.filter((p) => p.since === 'cave')) stonePath(caveParts, path, ground);
     for (const bridge of TAMBOTOCO_BRIDGES) stoneBridge(caveParts, bridge, ground);
     this.addPhase(PHASE_CAVE, caveParts);
 
@@ -157,7 +178,7 @@ export class AylluSite {
     const inticancha: Parts = [];
     pavedPlaza(inticancha, plaza.x, plaza.z, TAMBOTOCO_PLAZA_RADIUS, ground);
     const plazaPath = TAMBOTOCO_PATHS.find((p) => p.since === 'inticancha');
-    if (plazaPath) stonePath(inticancha, plazaPath, ground);
+    if (plazaPath && !trodden) stonePath(inticancha, plazaPath, ground);
     for (const cancha of TAMBOTOCO_CANCHAS) {
       canchaPlot(inticancha, cancha.dx, cancha.dz, plaza, ground);
     }
@@ -219,6 +240,22 @@ export class AylluSite {
       normalMap: textured ? detail.normalMap : null,
       normalScale: new THREE.Vector2(detail.normalScale, detail.normalScale),
     });
+    const natural = isNaturalLook() ? NATURAL_SETS[family] : undefined;
+    const set = natural && getGeneratedMaterial(natural.set);
+    if (natural && set) {
+      material.map = set.diffuse;
+      material.color.setScalar(natural.lift);
+      if (set.normal) {
+        material.normalMap = set.normal;
+        material.normalScale.setScalar(0.8);
+      }
+      if (family === 'earth') {
+        const earth = new THREE.Color(naturalFootpath());
+        const { r, g, b } = AYLLU.packedEarth;
+        material.color.setRGB(earth.r / r, earth.g / g, earth.b / b);
+        breakTiles(material);
+      }
+    }
     this.materials.set(family, material);
     return material;
   }
@@ -308,6 +345,27 @@ export class AylluSite {
       entry.group.visible = phaseOrder(this.plan, entry.phase) <= phaseOrder(this.plan, this.phase);
     }
     this.huacaRoot.visible = standsAt(PHASE_SHRINE, this.phase, this.plan);
+    this.wearGround();
+  }
+
+  /** The paths, and the skirts of the plaza and the canchas, so no floor ends in a ruled line on the grass. */
+  private wearGround(): void {
+    if (!this.trodden) return;
+    const traced = standsAt(PHASE_INTICANCHA, this.phase, this.plan);
+    const half = { x: AYLLU_CANCHA_SIZE.w / 2, z: AYLLU_CANCHA_SIZE.d / 2 };
+    this.trodden.set('ayllu_ground', [
+      ...TAMBOTOCO_PATHS.filter((p) => standsAt(p.since, this.phase, this.plan)).map((p) =>
+        pathStroke(p.points, p.width * 1.7, 0.9),
+      ),
+      ...(traced
+        ? [
+            discStroke(TAMBOTOCO_INTICANCHA, TAMBOTOCO_PLAZA_RADIUS, 2.6, 0.9),
+            ...TAMBOTOCO_CANCHAS.map(({ dx, dz }) =>
+              boxStroke('trodden', { x: dx, z: dz }, half, canchaYaw(dx, dz), 1.8, 0.85),
+            ),
+          ]
+        : []),
+    ]);
   }
 
   /**

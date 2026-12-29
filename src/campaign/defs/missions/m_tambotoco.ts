@@ -420,6 +420,12 @@ export const mTambotoco: MissionDef = {
       },
     ],
   },
+  atmosphere: {
+    fogDensity: 0.0012,
+    sunWarmth: 0.96,
+    skyTint: '#c9d0d2',
+    naturalLight: { bounce: '#8a8468', ground: { trodden: '#8f7b5c', tilled: '#6c5a3d' } },
+  },
   timeOfDay: 'morning',
   // 0.5 is noon in Sky; 0.34 is a low mid-morning sun (~31°) from the east. The cave ring, the eaves
   // and the walls cast; the late phases drop flat earth/rock to keep the draw-call cap.

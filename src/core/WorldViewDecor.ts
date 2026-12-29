@@ -1176,6 +1176,7 @@ export class WorldViewDecor {
           (x, z) => this.game.terrain.getHeight(x, z),
           site.y ?? 0,
           def.phases ?? { phases: ['cave'], initial: 'cave' },
+          this.game.terrain.trodden,
         );
         ayllu.setPhase(this.game.sitePhase);
         // The site is fogged like every other cultural layer: the cave stays explored by the opening

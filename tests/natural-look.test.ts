@@ -46,14 +46,14 @@ describe('natural light', () => {
     expect(wallSet('stone')).toBe('wall_caral');
   });
 
-  it('retints the pre-Inca roofs and leaves the Inca and Killke ones alone', () => {
+  it('retints the highland roofs only while it is on', () => {
     const names = ['MAT-Arch_ChavinThatch', 'MAT-Arch_WariThatch', 'MAT-Arch_IncaThatch', 'MAT-Arch_KillkeThatch'];
     const before = names.map(thatchTint);
     setNaturalLook(true);
     const after = names.map(thatchTint);
-    expect(after[0]).not.toBe(before[0]);
-    expect(after[1]).not.toBe(before[1]);
-    expect(after.slice(2)).toEqual(before.slice(2));
+    for (const [i, name] of names.entries()) expect(after[i], name).not.toBe(before[i]);
+    setNaturalLook(false);
+    expect(names.map(thatchTint)).toEqual(before);
   });
 
   it('keeps a dark ridge darker than its roof, both nearly neutral', () => {

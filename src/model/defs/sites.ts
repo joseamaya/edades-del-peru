@@ -1981,6 +1981,7 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       shading: { cavity: 1, rockSlope: 1, wetBank: 1, meadow: 1, broadTone: 1 },
       // The rock meshes take the layered-rock photo, a red sandstone: less red reads as the hills' grey stone.
       rockTint: [0.84, 1.0, 0.96],
+      grade: { saturation: 0.9, balance: [0.98, 1.0, 0.9] },
       flatNormals: false,
       suppressSnow: true,
       valleyHaze: true,
