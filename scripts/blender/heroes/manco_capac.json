@@ -5,10 +5,11 @@
   "mesh_name": "GEO-AyarManco_Body",
   "material_name": "MAT-AyarManco",
   "base": {
-    "glb": "art-src/heroes/hero_base_m.glb",
+    "glb": "art-src/heroes/hero_base_m_hi.glb",
     "body": "Body_m",
     "hair": "Hair_m",
-    "drop_prefixes": ["attire_", "Icosphere"]
+    "drop_prefixes": ["attire_", "Icosphere"],
+    "weld": true
   },
   "sheet": {
     "size": [1536, 1024],
@@ -51,7 +52,8 @@
     "hand_scale": 0.7,
     "arm_z_old": 1.418,
     "arm_y": 0.052,
-    "trapezius_drop": 0.8
+    "trapezius_drop": 0.8,
+    "head_shift_y": -0.05
   },
   "stance": {
     "arm_down": 80.0,
@@ -71,43 +73,119 @@
     "allowed_rows": {
       "torso.front": [150, 380],
       "torso.side": [200, 380],
-      "arm_l.front": [220, 500],
-      "arm_r.front": [220, 500],
-      "arm_l.side": [260, 480],
-      "arm_r.side": [260, 480],
+      "arm_l.front": [325, 478],
+      "arm_r.front": [325, 478],
+      "arm_l.side": [260, 463],
+      "arm_r.side": [260, 463],
       "leg_l.front": [690, 900],
       "leg_r.front": [690, 900],
       "leg_l.side": [690, 900],
       "leg_r.side": [690, 900]
     },
-    "leg_scale": 1.0
+    "leg_scale": 1.0,
+    "arm_side_by_skin": true,
+    "profile_rows": [82, 158],
+    "face": {
+      "rows": [
+        [51.6, 43],
+        [95, 91.5],
+        [117.3, 114],
+        [125.6, 128],
+        [148.4, 156]
+      ],
+      "depth": [
+        [532.5, 523],
+        [580, 562],
+        [635, 636]
+      ]
+    },
+    "profile_crown": 46
   },
-  "hair_cap_flatten": 0.012,
   "garments": [
     {
-      "type": "coat_skirt",
+      "type": "tunic",
       "name": "uncu",
-      "rows": [385, 686],
-      "segments": 40,
-      "front_gap": [0.0, 0.0, 1.0],
-      "side_trim_px": 0,
-      "thigh_share": 0.42
+      "neck": 52,
+      "neck_rows": [185, 214, 190],
+      "hem_row": 686,
+      "front": [
+        [206, 97, 325],
+        [228, 99, 322],
+        [242, 105, 316],
+        [256, 110, 311],
+        [284, 116, 305],
+        [312, 119, 302],
+        [340, 121, 299],
+        [380, 121, 300],
+        [420, 115, 307],
+        [460, 111, 311],
+        [500, 105, 316],
+        [540, 97, 325],
+        [580, 89, 332],
+        [620, 82, 338],
+        [660, 77, 342],
+        [686, 75, 345]
+      ],
+      "side": [
+        [200, 506, 583],
+        [214, 489, 596],
+        [228, 483, 606],
+        [242, 479, 614],
+        [256, 477, 619],
+        [284, 477, 626],
+        [312, 480, 628],
+        [340, 484, 630],
+        [380, 487, 634],
+        [420, 487, 636],
+        [460, 483, 640],
+        [500, 479, 642],
+        [540, 476, 645],
+        [580, 474, 648],
+        [620, 470, 652],
+        [660, 466, 657],
+        [686, 465, 660]
+      ],
+      "armhole": [320, 25],
+      "neck_round": true
     },
     {
-      "type": "hair_curtain",
-      "z": [1.82, 1.5],
-      "rings": 12,
-      "segments": 22,
-      "half_width": [
-        [1.5, 0.138],
-        [1.62, 0.142],
-        [1.72, 0.128],
-        [1.82, 0.105]
-      ]
+      "type": "mane",
+      "name": "melena",
+      "rings": [
+        [37, 3, 572, 580, 0],
+        [40, 22, 552, 600, 0],
+        [46, 34, 535, 612, 0],
+        [54, 43, 525, 616, 0],
+        [62, 47, 520, 618, 0],
+        [68, 48, 517, 618, 0],
+        [74, 49, 516, 612, 30],
+        [84, 49, 516, 600, 36],
+        [100, 54, 512, 588, 39],
+        [120, 60, 503, 572, 41],
+        [140, 64, 497, 566, 38],
+        [160, 70, 497, 565, 34],
+        [176, 72, 497, 560, 33],
+        [190, 68, 499, 552, 35]
+      ],
+      "rows": 38,
+      "clear_neck": true,
+      "closed": true
+    },
+    {
+      "type": "headband",
+      "name": "vincha",
+      "rows_front": [51, 68],
+      "rows_side": [63, 83],
+      "rows_back": [78, 99],
+      "half": 48,
+      "back": 516,
+      "front": 621,
+      "even": true
     }
   ],
   "uv": {
-    "head_density": 2.4
+    "head_density": 3.2,
+    "roll_parts": true
   },
   "bake": {
     "size": 2048,
@@ -127,13 +205,64 @@
         [1378.0, 315.0]
       ],
       "crop": [1095, 100, 1530, 700],
-      "gain": 8.0
+      "gain": 8.0,
+      "wrap": 0.045,
+      "match": true
     },
-    "part_view_gain": {
-      "arm": {
-        "side": 0.0,
-        "side_l": 0.0
+    "part_view_gain": {},
+    "ship_size": 2048,
+    "materials": {
+      "skin": {
+        "sat": [0.36, 0.72],
+        "min": 112,
+        "grey": 0.14,
+        "hue": [0.2, 0.53]
+      },
+      "hair": {
+        "max": 80,
+        "red": 26
+      },
+      "band": {
+        "max": 255
+      },
+      "cloth_rows": [180, 694]
+    },
+    "piece_material": {
+      "body": "skin",
+      "melena": "hair",
+      "vincha": "band"
+    },
+    "cloth": {
+      "uncu": {
+        "weave": {
+          "crop": [1158, 768, 1262, 842],
+          "strength": 0.6,
+          "px_per_m": 1500
+        },
+        "pattern": {
+          "kind": "check",
+          "width": 35.5,
+          "at_row": 258,
+          "rows": [175, 210, 240, 275, 310, 347, 383, 419, 457, 494, 530, 566, 602, 639, 675],
+          "pair": ["ochre", "brown"],
+          "first": 1,
+          "colors": {
+            "ochre": [216, 248, 240, 270],
+            "brown": [182, 248, 205, 270]
+          },
+          "trim": [
+            ["hem", 4, "brown"],
+            ["arm", 4, "brown"],
+            ["neck", 3, "brown"]
+          ]
+        }
       }
+    },
+    "fill": "space",
+    "loose_hair": {
+      "row": 100,
+      "x": 0.05
     }
-  }
+  },
+  "hide_body_rows": [345, 680]
 }

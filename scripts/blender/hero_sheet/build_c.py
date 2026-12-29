@@ -55,10 +55,17 @@ def main():
         z_hi, z_lo = ((cam.by - row) / cam.s for row in hidden)
         under = core & (co[:, 2] < z_hi) & (co[:, 2] > z_lo)
         body_polys = [f for f in body_polys if not under[f].all()]
+    # the same for the tops of the arms under a shawl: a raised arm came out through it
+    sleeves = CFG.get('hide_arm_rows')
+    if sleeves is not None:
+        cam = cameras()['front']
+        z_hi, z_lo = ((cam.by - row) / cam.s for row in sleeves)
+        under = ~core & ~head_sel & (co[:, 2] < z_hi) & (co[:, 2] > z_lo)
+        body_polys = [f for f in body_polys if not under[f].all()]
     pieces = [('body', co, body_polys, W)]
     if not any(spec['type'] == 'mane' for spec in CFG.get('garments', [])):
         pieces.append(('haircap', hco, hair_polys, b['hw']))
-    ctx = dict(co=co, normals=closeup.vertex_normals(co, b['tris']), w=W, bi=bi, nb=nb, core=core, head=head_sel)
+    ctx = dict(co=co, normals=closeup.vertex_normals(co, b['tris']), w=W, bi=bi, nb=nb, core=core, head=head_sel, cloth=[])
     for spec in CFG.get('garments', []):
         if spec['type'] in closeup.BUILDERS:
             pieces.append(closeup.build(spec, ctx))

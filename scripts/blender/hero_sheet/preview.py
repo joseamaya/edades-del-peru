@@ -85,6 +85,12 @@ def main():
     cam.rotation_euler = (math.radians(90), 0, a)
     scene.render.filepath = f'{OUT}_head_q.png'
     bpy.ops.render.render(write_still=True)
+    # from above, as the game's camera sees it: the crown shows
+    tilt = math.radians(50)
+    cam.location = (0, -5 * math.sin(tilt), 1.66 + 5 * math.cos(tilt))
+    cam.rotation_euler = (tilt, 0, 0)
+    scene.render.filepath = f'{OUT}_top.png'
+    bpy.ops.render.render(write_still=True)
 
 
 if __name__ == '__main__':

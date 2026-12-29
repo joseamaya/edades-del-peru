@@ -15,7 +15,7 @@ from scipy.spatial import cKDTree
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from calib import cameras  # noqa: E402
-from cloth import unrolled, weave  # noqa: E402
+from cloth import unrolled, weave, woven  # noqa: E402
 from views import SHEET_H, SHEET_W, VIEWS, rasterize  # noqa: E402
 
 from config import CFG, SHEET, WORK as D  # noqa: E402
@@ -88,7 +88,10 @@ def material_masks(sheet, masks):
     sat = 1 - px.min(2) / np.maximum(top, 1)
     lo, hi = rule['skin']['sat']
     skin = (sat > lo) & (sat < hi) & (top > rule['skin']['min'])
-    skin = ndi.binary_opening(ndi.median_filter(skin.astype(np.uint8), 7) > 0, iterations=2)
+    if 'hue' in rule['skin']:  # (green - blue) / (red - blue): tells skin from an ochre cloth
+        hue = (px[..., 1] - px[..., 2]) / np.maximum(px[..., 0] - px[..., 2], 1)
+        skin &= (hue > rule['skin']['hue'][0]) & (hue < rule['skin']['hue'][1])
+    skin = ndi.binary_opening(ndi.median_filter(skin.astype(np.uint8), 7) > 0, iterations=rule['skin'].get('open', 2))
     hair = (top < rule['hair']['max']) & (px[..., 0] - px[..., 2] < rule['hair']['red'])
     rows = np.zeros(skin.shape, bool)
     rows[rule['cloth_rows'][0] : rule['cloth_rows'][1]] = True
@@ -96,12 +99,16 @@ def material_masks(sheet, masks):
     for view, mask in masks.items():
         inside = ndi.binary_erosion(mask, iterations=2)
         cloth = ndi.binary_erosion(inside & rows & ~ndi.binary_dilation(skin, iterations=2) & ~hair, iterations=1)
+        band = inside & ~skin & ~hair & (top < rule.get('band', {}).get('max', 150))
+        if rule.get('band', {}).get('cool'):  # a blue or green band: no brown of the hairline at its edge
+            band &= px[..., 0] < np.maximum(px[..., 1], px[..., 2])
         out[view] = {
             'cloth': cloth,
-            'skin': inside & (~rows | ndi.binary_erosion(skin, iterations=2)),
+            'skin': inside & (sat >= rule['skin'].get('grey', 0)) & (~rows | ndi.binary_erosion(skin, iterations=2)),
             'hair': ndi.binary_erosion(mask, iterations=4) & hair,
             'strands': hair,
-            'band': inside & ~skin & ~hair & (top < 150),
+            'band': band,
+            'any': inside,
         }
     return out
 
@@ -180,13 +187,26 @@ def main():
             under_hair &= pos[:, 2] > (cams['front'].by - CFG['bake']['materials']['cloth_rows'][0] - 60) / cams['front'].s
             under_hair |= (tex_piece == 0) & (head_w > 0.5) & (nrm[:, 1] > 0.3)
             strands = ndi.binary_dilation(materials[view]['strands'], iterations=9)
-            w = np.where(under_hair & strands[mi[:, 1], mi[:, 0]], 0.0, w)
+            if _CL.get('match'):  # a soft edge: a hard one shows on the cheek
+                soft = ndi.gaussian_filter(strands.astype(np.float32), 5)[mi[:, 1], mi[:, 0]]
+                cover = np.clip((np.abs(pos[:, 0]) - CFG['bake']['loose_hair']['x']) / 0.015, 0, 1)
+                cover = np.where(nrm[:, 1] > 0.3, 1, cover)
+                w = np.where(under_hair, w * (1 - cover * np.clip(1.6 * soft, 0, 1)), w)
+            else:
+                w = np.where(under_hair & strands[mi[:, 1], mi[:, 0]], 0.0, w)
         for piece_name, material in paint.items() if materials else []:
             of_piece = tex_piece == piece_names.index(piece_name)
             if piece_name == 'body':
                 of_piece &= head_w < 0.5  # the face keeps the whole picture: brows, lips, hairline
             w = np.where(of_piece & ~materials[view][material][mi[:, 1], mi[:, 0]], 0.0, w)
         col = bilinear(sheet, txy[:, 0], txy[:, 1])
+        if _CL.get('match') and name != 'front' and name != 'back':
+            # the panels are not lit alike: the profile takes the close-up's tone where the two meet
+            both = (tex_piece == 0) & (head_w > 0.8) & (w > 0.05) & (wc > 0.05) & (col.max(1) > 0.4) & (close_col.max(1) > 0.4)
+            if both.sum() > 200:
+                tone = np.median(close_col[both] / col[both], axis=0)
+                print('tone', name, np.round(tone, 2))
+                col = col * (1 + (tone - 1) * np.where(tex_piece == 0, np.clip(head_w * 1.5, 0, 1), 0)[:, None])
         acc += col * w[:, None]
         wsum += w
         best[name] = w
@@ -194,20 +214,31 @@ def main():
         if name == 'front':
             close_xy = CLOSE_TO + CLOSE_K * (txy - CLOSE_FROM)
             ci = np.clip(close_xy.astype(int), 0, [SHEET_W - 1, SHEET_H - 1])
-            cmask = ndi.binary_erosion(masks['close'], iterations=3)[ci[:, 1], ci[:, 0]]
+            cmask = ndi.binary_erosion(masks['close'], iterations=9 if _CL.get('wrap') else 3)[ci[:, 1], ci[:, 0]]
             x0, y0, x1, y1 = CLOSE_CROP
             in_crop = (close_xy[:, 0] > x0) & (close_xy[:, 0] < x1) & (close_xy[:, 1] > y0) & (close_xy[:, 1] < y1)
-            wc = np.clip((facing - 0.2) / 0.8, 0, 1) ** 1.5 * np.clip((head_w - 0.4) / 0.4, 0, 1)
+            least = 0.08 if _CL.get('wrap') else 0.2
+            wc = np.clip((facing - least) / (1 - least), 0, 1) ** 1.5 * np.clip((head_w - 0.4) / 0.4, 0, 1)
             wc = wc * visible * cmask * in_crop * CLOSE_GAIN
             if materials and 'loose_hair' in CFG['bake']:
                 strands = ndi.binary_dilation(materials['close']['strands'], iterations=10)
-                wc = np.where(under_hair & strands[ci[:, 1], ci[:, 0]], 0.0, wc)
+                if _CL.get('match'):
+                    soft = ndi.gaussian_filter(strands.astype(np.float32), 12)[ci[:, 1], ci[:, 0]]
+                    wc = np.where(under_hair, wc * (1 - cover * np.clip(1.6 * soft, 0, 1)), wc)
+                else:
+                    wc = np.where(under_hair & strands[ci[:, 1], ci[:, 0]], 0.0, wc)
             if materials:
                 for piece_name in paint:
                     if piece_name != 'body':
                         ok = materials['close'][paint[piece_name]][ci[:, 1], ci[:, 0]]
                         wc = np.where((tex_piece == piece_names.index(piece_name)) & ~ok, 0.0, wc)
-            acc += bilinear(sheet, close_xy[:, 0], close_xy[:, 1]) * wc[:, None]
+            if _CL.get('wrap'):
+                # under the nose and the lip no view looks: the face carries on with the close-up's own pixels
+                fold = (tex_piece == 0) & (head_w > 0.6) & (nrm[:, 1] < 0.35) & cmask & in_crop
+                fold &= np.abs(pos[:, 0]) < _CL['wrap']
+                wc = np.where(fold, np.maximum(wc, 0.5), wc)
+            close_col = bilinear(sheet, close_xy[:, 0], close_xy[:, 1])
+            acc += close_col * wc[:, None]
             wsum += wc
             print('close', 'weighted', int((wc > 0).sum()))
 
@@ -234,8 +265,13 @@ def main():
         if band:
             down = cams['front'].by - grid[:-1, 0, 2] * cams['front'].s
             band = [float(np.interp(r, down, np.arange(rows_n - 1))) / (rows_n - 1) for r in band]
-        picture = unrolled(np.concatenate([grid, grid[:, :1]], 1), sheet, {v: m['cloth'] for v, m in materials.items()},
-                           bilinear, period=spec.get('period', 0), side_band=band)
+        ring = np.concatenate([grid, grid[:, :1]], 1)
+        if 'pattern' in spec:
+            picture = woven(ring[:-1], sheet, spec['pattern'])  # the last row is the hem's turn
+            picture = np.concatenate([picture, picture[-1:].repeat(len(picture) // (rows_n - 1), 0)])
+        else:
+            picture = unrolled(ring, sheet, {v: m['cloth'] for v, m in materials.items()},
+                               bilinear, period=spec.get('period', 0), side_band=band)
         Image.fromarray((np.clip(picture, 0, 1) * 255).astype(np.uint8)).save(D + f'debug/cloth_{name}.png')
         sel = tex_piece == k
         uv = (uvd['param'][t[sel]] * bary[sel][:, :, None]).sum(1)

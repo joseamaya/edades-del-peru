@@ -6,6 +6,7 @@ reliable ratio. Parts blend by skin weight, so joints stay smooth.
 """
 
 import numpy as np
+from scipy.interpolate import PchipInterpolator
 
 from calib import cameras
 from config import CFG
@@ -117,8 +118,35 @@ def fit_view(view, cam, co, tris, part_w, sheet_mask, arm_mask=None):
     return maps, xy
 
 
-def fit_profile(co, tris, W, bone_names, masks, rows):
-    """Bring the face's profile to the sheet's, row by row: the nose, the lips and the chin move, the cheeks hardly."""
+def fit_face(co, W, bone_names, spec):
+    """Register the head by its landmarks, before anything is painted on it.
+
+    `rows` is [[row on the posed mesh, row on the sheet], ...] for the crown, eyes, nose base, mouth and chin (front
+    panel); `depth` the same with the side panel's columns for the back of the skull, the ear and the nose tip;
+    `wide` scales the head across. A painted eyebrow off its bone reads as two eyebrows in close-up.
+    """
+    front, side = cameras()['front'], cameras()['side']
+    head = W[:, list(bone_names).index('Head')]
+
+    def along(pairs, values):
+        a, b = np.array(sorted(pairs), float).T
+        curve = PchipInterpolator(a, b)
+        inside = np.clip(values, a[0], a[-1])
+        return curve(inside) + (values - inside)
+
+    out = co.astype(np.float64).copy()
+    row, col = front.by - co[:, 2] * front.s, side.cx - co[:, 1] * side.s
+    out[:, 2] += head * (row - along(spec['rows'], row)) / front.s
+    out[:, 1] += head * (col - along(spec['depth'], col)) / side.s
+    out[:, 0] *= 1 + head * (spec.get('wide', 1.0) - 1)
+    return out
+
+
+def fit_profile(co, tris, W, bone_names, masks, rows, crown=None):
+    """Bring the face's profile to the sheet's, row by row: the nose, the lips and the chin move, the cheeks hardly.
+
+    From row `crown` down to the profile the sheet shows hair, not skin: a forehead that sticks out is drawn in under it.
+    """
     cam = cameras()['side']
     head = W[:, list(bone_names).index('Head')]
     xy, depth = cam.project(co)
@@ -130,10 +158,18 @@ def fit_profile(co, tris, W, bone_names, masks, rows):
     # the profile's steps (nose to lip, lip to chin) belong to the middle of the face; off it only their trend is
     # followed, or each step runs across the cheek as a crease
     delta = np.nan_to_num(ref - hi)
+    if crown is not None:
+        above = (span >= crown) & (span < rows[0]) & ~np.isnan(hi) & ~np.isnan(ref)
+        delta = np.where(above, np.minimum(delta - 8, 0), delta)
+        valid = valid | above
     fade = np.exp(-np.maximum(np.maximum(rows[0] - span, span - rows[1] + 1), 0) / 6.0)
     sharp, trend = smooth(delta, valid, 9) * fade, smooth(smooth(delta, valid, 31), valid | True, 15) * fade
     middle = np.exp(-((co[:, 0] / 0.016) ** 2))
     r = np.clip(np.round(xy[:, 1]).astype(int), 0, SHEET_H - 1)
+    if crown is not None:
+        middle = np.where(r < rows[0], 1.0, middle)
+        fade = np.exp(-np.maximum(np.maximum(crown - span, span - rows[1] + 1), 0) / 6.0)
+        sharp, trend = smooth(delta, valid, 9) * fade, smooth(smooth(delta, valid, 31), valid | True, 15) * fade
     ear = cam.cx - cam.s * co[head > 0.9][:, 1].mean()
     reach = np.clip((xy[:, 0] - ear) / np.maximum(np.nan_to_num(hi, nan=ear + 60)[r] - ear, 20), 0, 1)
     out = co.copy()
@@ -142,6 +178,8 @@ def fit_profile(co, tris, W, bone_names, masks, rows):
 
 
 def apply_fit(co, tris, W, bone_names, masks, arm_mask=None):
+    if 'face' in CFG['fit']:
+        co = fit_face(co, W, bone_names, CFG['fit']['face'])
     cams = cameras()
     part_w = part_weights(W, bone_names)
     out = co.copy().astype(np.float64)
@@ -175,5 +213,5 @@ def apply_fit(co, tris, W, bone_names, masks, arm_mask=None):
     out += disp
     profile = CFG['fit'].get('profile_rows')
     if profile:
-        out = fit_profile(out, tris, W, bone_names, masks, profile)
+        out = fit_profile(out, tris, W, bone_names, masks, profile, CFG['fit'].get('profile_crown'))
     return out.astype(np.float32), report

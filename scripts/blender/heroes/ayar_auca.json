@@ -5,10 +5,11 @@
   "mesh_name": "GEO-AyarAuca_Body",
   "material_name": "MAT-AyarAuca",
   "base": {
-    "glb": "art-src/heroes/hero_base_m.glb",
+    "glb": "art-src/heroes/hero_base_m_hi.glb",
     "body": "Body_m",
     "hair": "Hair_m",
-    "drop_prefixes": ["attire_", "Icosphere"]
+    "drop_prefixes": ["attire_", "Icosphere"],
+    "weld": true
   },
   "sheet": {
     "size": [1536, 1024],
@@ -51,7 +52,8 @@
     "hand_scale": 0.7,
     "arm_z_old": 1.418,
     "arm_y": 0.052,
-    "trapezius_drop": 0.8
+    "trapezius_drop": 0.8,
+    "head_shift_y": -0.05
   },
   "stance": {
     "arm_down": 80.0,
@@ -71,37 +73,132 @@
     "allowed_rows": {
       "torso.front": [168, 387],
       "torso.side": [216, 387],
-      "arm_l.front": [235, 501],
-      "arm_r.front": [235, 501],
-      "arm_l.side": [273, 482],
-      "arm_r.side": [273, 482],
+      "arm_l.front": [325, 470],
+      "arm_r.front": [325, 470],
+      "arm_l.side": [273, 455],
+      "arm_r.side": [273, 455],
       "leg_l.front": [682, 882],
       "leg_r.front": [682, 882],
       "leg_l.side": [682, 882],
       "leg_r.side": [682, 882]
     },
-    "leg_scale": 1.0
+    "leg_scale": 1.0,
+    "arm_side_by_skin": true,
+    "profile_rows": [97, 170],
+    "face": {
+      "rows": [
+        [74.5, 56],
+        [114, 107.4],
+        [134, 130],
+        [145, 146],
+        [167, 169]
+      ],
+      "depth": [
+        [503, 488],
+        [551, 522.5],
+        [598, 597]
+      ],
+      "wide": 1.05
+    },
+    "profile_crown": 59
   },
   "garments": [
     {
-      "type": "coat_skirt",
+      "type": "tunic",
       "name": "uncu",
-      "rows": [370, 628],
-      "segments": 40,
-      "front_gap": [0.0, 0.0, 1.0],
-      "side_trim_px": 0,
-      "thigh_share": 0.42,
-      "top_blend_px": 80
+      "neck": 50,
+      "neck_rows": [189, 212, 188],
+      "hem_row": 632,
+      "front": [
+        [208, 116, 309],
+        [228, 121, 305],
+        [242, 122, 304],
+        [270, 126, 300],
+        [298, 130, 297],
+        [326, 130, 298],
+        [380, 128, 300],
+        [420, 125, 303],
+        [460, 119, 306],
+        [500, 114, 312],
+        [540, 109, 316],
+        [580, 102, 322],
+        [632, 97, 327]
+      ],
+      "side": [
+        [203, 472, 550],
+        [214, 463, 562],
+        [228, 457, 570],
+        [242, 452, 578],
+        [270, 450, 590],
+        [298, 453, 595],
+        [340, 458, 598],
+        [380, 461, 601],
+        [420, 460, 604],
+        [460, 458, 607],
+        [500, 455, 611],
+        [540, 452, 615],
+        [580, 449, 619],
+        [632, 445, 623]
+      ],
+      "armhole": [320, 25],
+      "neck_round": true
+    },
+    {
+      "type": "mane",
+      "name": "melena",
+      "rings": [
+        [50, 3, 530, 545, 0],
+        [52, 20, 514, 560, 0],
+        [58, 31, 498, 572, 0],
+        [66, 38, 490, 580, 0],
+        [76, 43, 485, 586, 0],
+        [86, 44, 482, 586, 0],
+        [100, 44, 482, 580, 0],
+        [120, 43, 483, 570, 0],
+        [140, 38, 489, 560, 0],
+        [157, 31, 497, 545, 0]
+      ],
+      "open_degrees": [
+        [50, 0],
+        [86, 0],
+        [92, 52],
+        [100, 72],
+        [106, 100],
+        [118, 118],
+        [157, 120]
+      ],
+      "gathered": true,
+      "relief": 0.012,
+      "jag_px": 5,
+      "locks": 21,
+      "rows": 30,
+      "clear_neck": true,
+      "closed": true
+    },
+    {
+      "type": "headband",
+      "name": "vincha",
+      "rows_front": [66, 87],
+      "rows_side": [80, 103],
+      "rows_back": [97, 121],
+      "half": 48,
+      "back": 478,
+      "front": 592,
+      "even": true
     },
     {
       "type": "bun",
-      "center_row": 62,
-      "radius_px": 24,
-      "back_px": 12
+      "center_row": 46,
+      "radius_px": 23,
+      "back_px": 31,
+      "closed": true,
+      "rings": 10,
+      "segments": 18
     }
   ],
   "uv": {
-    "head_density": 2.4
+    "head_density": 3.2,
+    "roll_parts": true
   },
   "bake": {
     "size": 2048,
@@ -121,15 +218,87 @@
         [1338.6, 355.6]
       ],
       "crop": [1060, 115, 1530, 640],
-      "gain": 8.0
+      "gain": 8.0,
+      "wrap": 0.045,
+      "match": true
     },
-    "part_view_gain": {
-      "arm": {
-        "side": 0.0,
-        "side_l": 0.0
+    "part_view_gain": {},
+    "ship_size": 2048,
+    "materials": {
+      "skin": {
+        "sat": [0.42, 0.78],
+        "min": 112,
+        "grey": 0.14,
+        "hue": [0.2, 0.56]
+      },
+      "hair": {
+        "max": 72,
+        "red": 26
+      },
+      "band": {
+        "max": 175,
+        "cool": true
+      },
+      "cloth_rows": [185, 656]
+    },
+    "piece_material": {
+      "body": "skin",
+      "melena": "hair",
+      "vincha": "band",
+      "bun": "hair"
+    },
+    "cloth": {
+      "uncu": {
+        "weave": {
+          "crop": [1245, 748, 1330, 792],
+          "strength": 0.6,
+          "px_per_m": 1440
+        },
+        "pattern": {
+          "kind": "zigzag",
+          "width": 52,
+          "at_row": 260,
+          "rise": 10,
+          "ground": "cream",
+          "bands": [
+            [233, 268, "dark"],
+            [299, 338, "light"],
+            [373, 409, "dark"],
+            [444, 479, "light"],
+            [513, 548, "dark"],
+            [578, 611, "light"]
+          ],
+          "colors": {
+            "cream": [195, 275, 225, 285],
+            "dark": [200, 238, 225, 254],
+            "light": [195, 310, 230, 326]
+          }
+        }
+      },
+      "vincha": {
+        "pattern": {
+          "kind": "plain",
+          "ground": "g",
+          "colors": {
+            "g": [200, 238, 225, 254]
+          },
+          "border": {
+            "line": [
+              [1283, 287],
+              [1345, 293]
+            ],
+            "height": 54,
+            "scale": 3.03,
+            "fit": true
+          }
+        }
       }
+    },
+    "fill": "space",
+    "loose_hair": {
+      "row": 112,
+      "x": 0.05
     }
   },
-  "hair_cap_cut": 0.1,
-  "hide_body_rows": [420, 606]
+  "hide_body_rows": [346, 626]
 }

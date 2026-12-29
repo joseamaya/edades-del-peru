@@ -5,10 +5,11 @@
   "mesh_name": "GEO-MamaHuaco_Body",
   "material_name": "MAT-MamaHuaco",
   "base": {
-    "glb": "art-src/heroes/hero_base_f.glb",
+    "glb": "art-src/heroes/hero_base_f_hi.glb",
     "body": "Body_f",
     "hair": "Hair_f",
-    "drop_prefixes": ["Eyes_", "Eyebrows_", "Icosphere"]
+    "drop_prefixes": ["Eyes_", "Eyebrows_", "Icosphere"],
+    "weld": true
   },
   "sheet": {
     "size": [1536, 1024],
@@ -52,7 +53,8 @@
     "arm_z_old": 1.418,
     "arm_y": 0.052,
     "trapezius_drop": 0.8,
-    "jaw_widen": 1.3
+    "jaw_widen": 1.3,
+    "head_shift_y": -0.05
   },
   "stance": {
     "arm_down": 80.0,
@@ -75,34 +77,195 @@
       "leg_l.side": [790, 900],
       "leg_r.side": [790, 900]
     },
-    "leg_scale": 1.0
+    "leg_scale": 1.0,
+    "arm_side_by_skin": true,
+    "profile_rows": [93, 172],
+    "face": {
+      "rows": [
+        [49, 50],
+        [100.5, 102.5],
+        [122, 125],
+        [134, 138],
+        [158, 166]
+      ],
+      "depth": [
+        [536, 513],
+        [586, 556],
+        [634, 627]
+      ],
+      "wide": 0.92
+    },
+    "profile_crown": 53
   },
-  "hair_cap_flatten": 0.012,
   "garments": [
     {
-      "type": "coat_skirt",
+      "type": "tunic",
       "name": "anacu",
-      "rows": [400, 772],
-      "segments": 40,
-      "front_gap": [0.0, 0.0, 1.0],
-      "side_trim_px": 0,
-      "thigh_share": 0.85
+      "neck": 35,
+      "neck_rows": [184, 236, 178],
+      "hem_row": 772,
+      "front": [
+        [208, 154, 264],
+        [230, 138, 280],
+        [260, 128, 290],
+        [300, 125, 294],
+        [340, 131, 290],
+        [360, 133, 288],
+        [374, 137, 284],
+        [396, 135, 286],
+        [418, 133, 289],
+        [440, 122, 299],
+        [470, 111, 313],
+        [520, 98, 325],
+        [570, 89, 333],
+        [620, 81, 338],
+        [670, 74, 344],
+        [720, 67, 351],
+        [772, 61, 357]
+      ],
+      "side": [
+        [205, 503, 586],
+        [230, 499, 604],
+        [260, 498, 619],
+        [300, 498, 633],
+        [340, 500, 632],
+        [360, 503, 629],
+        [374, 508, 625],
+        [396, 508, 625],
+        [418, 506, 626],
+        [440, 490, 630],
+        [470, 478, 636],
+        [520, 474, 641],
+        [570, 471, 645],
+        [620, 466, 649],
+        [670, 460, 653],
+        [720, 455, 656],
+        [772, 451, 658]
+      ],
+      "armhole": [320, 20],
+      "waist_rows": [418, 500],
+      "hem_wave": 0.006,
+      "thigh_share": 0.6
     },
     {
-      "type": "cape",
+      "type": "sash",
+      "name": "chumpi",
+      "rows": [370, 418],
+      "front": [
+        [135, 286],
+        [131, 291]
+      ],
+      "side": [
+        [506, 627],
+        [504, 628]
+      ]
+    },
+    {
+      "type": "shawl",
       "name": "lliclla",
-      "rows": [186, 300],
-      "segments": 36
+      "neck": [
+        [0, 226, 0, 606],
+        [25, 216, 14, 600],
+        [50, 202, 32, 588],
+        [75, 192, 46, 570],
+        [100, 186, 52, 546],
+        [140, 190, 42, 516],
+        [180, 200, 0, 502]
+      ],
+      "hem": [
+        [0, 240],
+        [30, 249],
+        [60, 270],
+        [85, 298],
+        [100, 303],
+        [130, 307],
+        [160, 311],
+        [180, 313]
+      ],
+      "front": [
+        [176, 172, 246],
+        [190, 150, 268],
+        [204, 124, 294],
+        [218, 104, 314],
+        [240, 90, 330],
+        [270, 79, 340],
+        [300, 73, 346],
+        [330, 72, 347]
+      ],
+      "side": [
+        [176, 506, 570],
+        [190, 500, 580],
+        [210, 493, 594],
+        [230, 488, 606],
+        [250, 484, 617],
+        [280, 480, 625],
+        [310, 478, 632],
+        [330, 477, 634]
+      ]
+    },
+    {
+      "type": "pin",
+      "name": "tupu",
+      "center": [211.5, 231],
+      "radius": 12.5
+    },
+    {
+      "type": "mane",
+      "name": "melena",
+      "clear_neck": true,
+      "closed": true,
+      "rings": [
+        [44, 3, 556, 566, 0],
+        [47, 22, 538, 588, 0],
+        [55, 34, 520, 603, 0],
+        [65, 42, 511, 609, 0],
+        [75, 46, 508, 610, 0],
+        [88, 47, 507, 609, 0],
+        [110, 47, 507, 600, 0],
+        [135, 45, 511, 590, 0],
+        [155, 39, 519, 570, 0],
+        [167, 34, 526, 555, 0]
+      ],
+      "open_degrees": [
+        [44, 0],
+        [78, 0],
+        [88, 40],
+        [104, 62],
+        [112, 90],
+        [122, 110],
+        [140, 116],
+        [167, 122]
+      ],
+      "gathered": true,
+      "relief": 0.012,
+      "jag_px": 5,
+      "locks": 21,
+      "rows": 32
+    },
+    {
+      "type": "headband",
+      "name": "vincha",
+      "even": true,
+      "rows_front": [60, 79],
+      "rows_side": [75, 96],
+      "rows_back": [86, 112],
+      "half": 49,
+      "back": 504,
+      "front": 616
     },
     {
       "type": "bun",
-      "center_row": 55,
-      "radius_px": 29,
-      "back_px": 38
+      "closed": true,
+      "rings": 10,
+      "segments": 18,
+      "center_row": 53,
+      "radius_px": 25,
+      "back_px": 42
     }
   ],
   "uv": {
-    "head_density": 2.4
+    "head_density": 3.2,
+    "roll_parts": true
   },
   "bake": {
     "size": 2048,
@@ -122,15 +285,118 @@
         [1381.0, 338.0]
       ],
       "crop": [1100, 20, 1530, 640],
-      "gain": 8.0
+      "gain": 8.0,
+      "wrap": 0.045,
+      "match": true
     },
-    "part_view_gain": {
-      "arm": {
-        "side": 0.0,
-        "side_l": 0.0
+    "part_view_gain": {},
+    "ship_size": 2048,
+    "fill": "space",
+    "loose_hair": {
+      "row": 80,
+      "x": 0.062
+    },
+    "piece_material": {
+      "body": "skin",
+      "melena": "hair",
+      "tupu": "any",
+      "bun": "hair"
+    },
+    "materials": {
+      "skin": {
+        "sat": [0.36, 0.74],
+        "min": 112,
+        "open": 5,
+        "grey": 0.14,
+        "hue": [0.2, 0.56]
+      },
+      "cloth_rows": [176, 790],
+      "hair": {
+        "max": 95,
+        "red": 30
+      },
+      "band": {
+        "max": 255
+      }
+    },
+    "cloth": {
+      "anacu": {
+        "weave": {
+          "crop": [1265, 880, 1355, 970],
+          "strength": 0.5,
+          "px_per_m": 1500
+        },
+        "pattern": {
+          "kind": "stripes",
+          "width": 36,
+          "at_row": 300,
+          "pair": ["red", "wine"],
+          "centred": true,
+          "colors": {
+            "red": [202, 290, 220, 335],
+            "wine": [234, 300, 256, 340]
+          },
+          "trim": [["neck", 9, "wine"]]
+        }
+      },
+      "chumpi": {
+        "pattern": {
+          "kind": "plain",
+          "ground": "g",
+          "colors": {
+            "g": [196, 398, 200, 402]
+          },
+          "border": {
+            "line": [
+              [194.5, 418.5],
+              [212.5, 418.5]
+            ],
+            "height": 47.5,
+            "fit": true
+          }
+        }
+      },
+      "vincha": {
+        "pattern": {
+          "kind": "plain",
+          "ground": "g",
+          "colors": {
+            "g": [196, 398, 200, 402]
+          },
+          "border": {
+            "line": [
+              [1316, 248],
+              [1354, 250.5]
+            ],
+            "height": 48,
+            "scale": 3.16,
+            "fit": true
+          }
+        }
+      },
+      "lliclla": {
+        "weave": {
+          "crop": [1110, 690, 1200, 760],
+          "strength": 0.5,
+          "px_per_m": 1500
+        },
+        "pattern": {
+          "kind": "plain",
+          "ground": "cream",
+          "colors": {
+            "cream": [850, 215, 920, 250]
+          },
+          "border": {
+            "line": [
+              [834, 310],
+              [850.5, 312.5]
+            ],
+            "height": 42
+          }
+        }
       }
     }
   },
-  "hair_cap_cut": 0.1,
-  "hide_body_rows": [430, 740]
+  "hide_body_rows": [350, 740],
+  "hide_arm_rows": [190, 282]
 }

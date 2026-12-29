@@ -27,6 +27,7 @@ and mark the old one `Superseded by NNNN`. Statuses: `Proposed` (waiting for the
 | 0014 | [Vegetation and prop kits get their own `dist/` cap](./0014-dist-budget-vegetation.md)                    | Proposed    |
 | 0015 | [A 48 MB `dist/` budget for the sheet heroes of Tambotoco](./0015-dist-budget-48mb.md)                    | Proposed    |
 | 0016 | [A 56 MB `dist/` budget for the campaign scenes](./0016-dist-budget-56mb.md)                              | Proposed    |
+| 0017 | [A 14 MB character cap for the heroes built for close-ups](./0017-dist-budget-close-up-heroes.md)         | Proposed    |
 
 ## Writing a new record
 

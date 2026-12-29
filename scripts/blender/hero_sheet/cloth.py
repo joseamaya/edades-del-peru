@@ -7,6 +7,7 @@ continued from the same column of cloth, above or below it (`period` keeps a rep
 
 import numpy as np
 from scipy import ndimage as ndi
+from scipy.spatial import cKDTree
 
 from calib import cameras
 from views import SHEET_H, SHEET_W
@@ -115,3 +116,153 @@ def weave(sheet, crop, strength):
     tile = np.concatenate([ratio, ratio[::-1]], 0)
     tile = np.concatenate([tile, tile[:, ::-1]], 1)
     return 1 + (np.clip(tile, 0.6, 1.5) - 1) * strength
+
+
+def triangle(t):
+    """A zigzag of period 1: 1 at whole numbers (a peak), -1 halfway."""
+    return 4 * np.abs((t % 1) - 0.5) - 1
+
+
+def edge_distance(points, spread=0.004):
+    """Distance of every grid point to the garment's armhole edges, where the two columns of a cut part."""
+    rows, cols = points.shape[:2]
+    gap = np.linalg.norm(points[:, 1:] - points[:, :-1], axis=2)
+    edge = []
+    for j in (cols // 4, 3 * cols // 4):
+        near = range(j - 3, j + 3)
+        cut = max(near, key=lambda k: gap[:, k].max())
+        opened = gap[:, cut] > np.median(gap[:, cut - 3 : cut + 4]) + spread
+        edge += [points[opened, cut], points[opened, cut + 1]]
+    edge = np.concatenate(edge)
+    if not len(edge):
+        return np.full((rows, cols), 1.0)
+    return cKDTree(edge).query(points.reshape(-1, 3))[0].reshape(rows, cols)
+
+
+def strip(sheet, spec):
+    """Half a motif of a woven border, straightened: `line` is its lower edge on the sheet, two points, and `height`
+    its width in pixels (`scale`: how much larger the close-up is, when it is read there). Laid out with its mirror image it repeats without a join."""
+    (x0, y0), (x1, y1) = spec['line']
+    length, height, k = float(np.hypot(x1 - x0, y1 - y0)), spec['height'], 4
+    along, up = np.meshgrid(np.linspace(0, 1, round(length * k)), np.linspace(height, 0, round(height * k)))
+    ux, uy = (y1 - y0) / length, -(x1 - x0) / length
+    x, y = x0 + (x1 - x0) * along + ux * up, y0 + (y1 - y0) * along + uy * up
+    half = np.stack([ndi.map_coordinates(sheet[..., c], [y - 0.5, x - 0.5], order=3) for c in range(3)], 2)
+    half = np.clip(ndi.gaussian_filter(half, (1.2, 1.2, 0)), 0, 1)
+    return np.concatenate([half, half[:, ::-1]], 1), 2 * length / spec.get('scale', 1)
+
+
+def woven(points, sheet, spec, size=(1024, 2048), seed=5):
+    """The garment's picture woven afresh round the body, for a pattern an arm hides at the sides.
+
+    The motif's rows, widths and colours are the sheet's; it closes round the body with a whole number of repeats.
+    `spec`: `kind` (check, zigzag, stripes or plain), `width` (one cell in sheet pixels, at `at_row`), `colors` (name ->
+    [x0, y0, x1, y1], a clean patch of the sheet), and
+    - check: `rows` (the boundaries), `pair` (colours), `first` (which of the pair sits just right of the front's
+      middle below rows[0]), `centred` (a cell, not a boundary, in the middle);
+    - zigzag: `bands` [[top, bottom, colour], ...], `ground`, `rise` (half the zigzag's height); a peak at the middle;
+    - stripes: `pair`, `centred`;
+    - plain: `ground`.
+    `border`: see `strip`; it follows the hem, or fills the whole piece with `fit`. `steps` cuts a zigzag into stairs.
+    `trim`: [[neck | hem | arm, width in pixels, colour], ...].
+    """
+    cam = cameras()['front']
+    h, w = size
+    rng = np.random.default_rng(seed)
+    colors = {k: np.median(sheet[y0:y1, x0:x1].reshape(-1, 3), axis=0) for k, (x0, y0, x1, y1) in spec['colors'].items()}
+    # where the cloth is, in sheet pixels: height below the chest, length of cloth over the shoulders
+    height = cam.by - points[..., 2] * cam.s
+    down = np.linalg.norm(np.diff(points, axis=0), axis=2) * cam.s
+    chest = spec.get('chest_row', 250)
+    rows = height.copy()
+    for j in range(points.shape[1]):
+        i0 = int(np.argmax(height[:, j] >= chest))
+        rows[:i0, j] = height[i0, j] - np.cumsum(down[:i0, j][::-1])[::-1]
+    # length round the body, each half on its own so that the back's middle stays in the middle
+    step = np.linalg.norm(np.diff(points, axis=1), axis=2)
+    arc = np.concatenate([np.zeros((len(points), 1)), np.cumsum(step, axis=1)], 1)
+    mid = points.shape[1] // 2
+    girth = arc[:, -1:] * cam.s
+    turn = np.where(np.arange(points.shape[1]) <= mid, arc / arc[:, mid : mid + 1],
+                    1 + (arc - arc[:, mid : mid + 1]) / (arc[:, -1:] - arc[:, mid : mid + 1])) / 2
+    # one count for the whole garment; the cells widen with the cloth, as on the sheet
+    at = int(np.argmin(np.abs(height[:, 0] - spec.get('at_row', chest))))
+    pairs = 1 if spec['kind'] == 'zigzag' else 2
+    count = pairs * max(1, round(float(girth[at, 0]) / spec.get('width', 40) / pairs))
+    print('WOVEN', spec['kind'], 'girth', round(float(girth[at, 0])), 'cells', count)
+    # over the shoulders the columns run straight on, as the loom left them, instead of closing in on the neck
+    turn = turn * count
+    line = int(np.argmin(np.abs(height[:, 0] - chest)))
+    x = points[..., 0] * cam.s
+    for j in range(points.shape[1]):
+        front, right = j <= mid // 2 or j >= mid + mid // 2, j <= mid
+        half = slice(0, mid // 2 + 1) if front else slice(mid // 2 + 1, mid + 1)
+        px, cells = np.abs(x[line, half]), turn[line, half]
+        away = cells if front else count / 2 - cells  # cells from the middle of this side
+        order = np.argsort(px)
+        i0 = int(np.argmax(height[:, j] >= chest))
+        here = np.abs(x[:i0, j])
+        n = np.interp(here, px[order], away[order]) + np.maximum(here - px.max(), 0) / spec.get('width', 40)
+        n = n if front else count / 2 - n
+        n = n if right else count - n
+        blend = np.clip((chest - height[:i0, j]) / 25, 0, 1)
+        turn[:i0, j] += (n - turn[:i0, j]) * blend
+    v, u = np.meshgrid(np.linspace(0, points.shape[0] - 1, h), np.linspace(0, points.shape[1] - 1, w), indexing='ij')
+
+    def fine(field):
+        return ndi.map_coordinates(field, [v, u], order=1)
+
+    def noise(scale):
+        n = ndi.gaussian_filter(rng.standard_normal((h, w)), scale, mode=('nearest', 'wrap'))
+        return n / n.std()
+
+    row = fine(rows) + noise(3) * 0.3
+    cell = fine(turn) + noise(3) * 0.007
+    tone = np.ones((h, w))
+    if spec['kind'] == 'plain':
+        out = np.broadcast_to(colors[spec['ground']], (h, w, 3)).copy()
+    elif spec['kind'] == 'zigzag':
+        wave = triangle(cell)
+        if 'steps' in spec:
+            wave = np.round(wave * spec['steps']) / spec['steps']
+        y = row + wave * spec['rise']
+        out = np.broadcast_to(colors[spec['ground']], (h, w, 3)).copy()
+        for top, bottom, name in spec['bands']:
+            out[(y >= top) & (y < bottom)] = colors[name]
+    else:
+        col = np.floor(cell + (0.5 if spec.get('centred') else 0)).astype(int) % count
+        line = np.searchsorted(spec['rows'], row) if spec['kind'] == 'check' else np.ones((h, w), int)
+        odd = (col + line + 1 + spec.get('first', 0)) % 2
+        out = np.where(odd[..., None] == 0, colors[spec['pair'][0]], colors[spec['pair'][1]])
+        if spec['kind'] == 'check':
+            tone = 1 + rng.uniform(-0.05, 0.05, (64, count))[line % 64, col]
+    run = np.cumsum(np.concatenate([np.zeros((1, down.shape[1])), down]), 0)
+    out = ndi.gaussian_filter(out, (0.8, 0.8, 0), mode=('nearest', 'wrap', 'nearest'))
+    if 'border' in spec:
+        tile, length = strip(sheet, spec['border'])
+        repeats = max(1, round(float(girth[-1, 0]) / length))
+        print('BORDER', repeats, 'motifs')
+        at_hem = np.linspace(0, points.shape[1] - 1, w * 2)
+        hem = np.stack([np.interp(at_hem, np.arange(points.shape[1]), points[-1, :, k]) for k in range(3)], 1)
+        hem = ndi.gaussian_filter1d(hem, w / 45, axis=0, mode='wrap')  # its small waves would tear the motif
+        hem_turn = np.interp(at_hem, np.arange(points.shape[1]), turn[-1]) / count
+        if spec['border'].get('fit'):
+            across = fine(run[-1:] - run) / fine(np.broadcast_to(run[-1:], run.shape))
+            around = np.interp(u, at_hem, hem_turn)
+        else:  # square to the hem, wherever the cloth's own columns lead
+            place = np.stack([fine(points[..., k]) for k in range(3)], 2).reshape(-1, 3)
+            away, near = cKDTree(hem).query(place, workers=-1)
+            across = away.reshape(h, w) * cam.s / spec['border']['height']
+            around = hem_turn[near].reshape(h, w)
+        around = (around * repeats) % 1
+        ty, tx = (1 - np.clip(across, 0, 1)) * (tile.shape[0] - 1), around * tile.shape[1]
+        picture = np.stack([ndi.map_coordinates(tile[..., c], [ty, tx], order=1, mode='grid-wrap') for c in range(3)], 2)
+        out = np.where((across < 1)[..., None] | bool(spec['border'].get('fit')), picture, out)
+    for edge, width, name in spec.get('trim', []):
+        if edge == 'arm':
+            near = fine(edge_distance(points)) * cam.s
+        else:
+            near = fine(run if edge == 'neck' else run[-1:] - run)
+        out[near < width] = colors[name]
+    out = ndi.gaussian_filter(out, (0.6, 0.6, 0), mode=('nearest', 'wrap', 'nearest'))
+    return out * (tone * (1 + 0.035 * noise(28) + 0.02 * noise(5)))[..., None]
