@@ -20,12 +20,14 @@ import {
   ENVIRONMENT_EVENTS,
   nightSkyHour,
   rainLevel,
+  mistLevel,
   snowLevel,
   tremor,
   waterLevelOffset,
   type EnvironmentEventId,
 } from './environment';
 import { Rain } from '../rendering/Rain';
+import { Mist } from '../rendering/Mist';
 import { Snow } from '../rendering/Snow';
 import { RoyalLitter } from '../rendering/RoyalLitter';
 import { HazardLayer } from '../rendering/HazardLayer';
@@ -385,6 +387,7 @@ export class Game {
   /** Rain curtain, built by the first storm. */
   private rain: Rain | null = null;
   private snow: Snow | null = null;
+  private mist: Mist | null = null;
   /** Flood, silt and dunes over the mission's `hazards`; fields that wither; families that walk away. */
   hazardLayer: HazardLayer | null = null;
   royalLitter: RoyalLitter | null = null;
@@ -2107,7 +2110,9 @@ export class Game {
     else if (event === 'wet_season') this.applyWetSeason(level);
     else if (event === 'el_nino' || event === 'clearing') this.applyStorm();
     else if (event === 'snowfall' || event === 'snow_ends') this.applySnow();
-    else if (event.startsWith('dunes')) this.applyDunes();
+    else if (event.startsWith('camanchaca')) {
+      if (!this.headless) this.sky.setOvercast(mistLevel(this.environment) * 0.7);
+    } else if (event.startsWith('dunes')) this.applyDunes();
     // Night and dawn only move the sky's hour; a loaded save lands on the same hour.
     else if (event === 'nightfall' || event === 'dawn' || event === 'daylight') {
       if (!this.headless) this.sky.setTimeOfDay(nightSkyHour(this.baseSkyHour, this.environment));
@@ -2158,6 +2163,12 @@ export class Game {
       this.snow ??= new Snow(this.scene);
       const at = this.camera.getTarget();
       this.snow.update(snow, at.x, this.terrain.getHeight(at.x, at.z), at.z, time);
+    }
+    const mist = mistLevel(this.environment);
+    if (mist > 0 || this.mist) {
+      this.mist ??= new Mist(this.scene);
+      const at = this.camera.getTarget();
+      this.mist.update(mist, at.x, at.z, time, (x, z) => this.terrain.getHeight(x, z));
     }
     const level = rainLevel(this.environment);
     if (level <= 0 && !this.rain) return;
@@ -3323,6 +3334,8 @@ export class Game {
     this.rain = null;
     this.snow?.dispose();
     this.snow = null;
+    this.mist?.dispose();
+    this.mist = null;
     this.hazardLayer?.dispose();
     this.hazardLayer = null;
     this.royalLitter?.dispose();

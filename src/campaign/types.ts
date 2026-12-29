@@ -1012,6 +1012,8 @@ export type MissionMarker = { from?: string; until?: string } & (
   | { kind: 'warships'; at: readonly { x: number; z: number; yaw: number }[] }
   /** A railway, on trestles where the ground falls away. */
   | { kind: 'rails'; path: readonly { x: number; z: number }[] }
+  /** A trickle of water over the ground, narrow enough to step over. */
+  | { kind: 'brook'; path: readonly { x: number; z: number }[]; width: number }
   | { kind: 'olives'; at: readonly { x: number; z: number }[] }
   /** The same trees cut down and left lying with their boughs. */
   | { kind: 'felled'; at: readonly { x: number; z: number }[] }

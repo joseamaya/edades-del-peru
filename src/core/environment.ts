@@ -27,6 +27,9 @@ export const ENVIRONMENT_EVENTS = {
   /** A night snowfall of the puna: flakes over the field and a white ground, until `snow_ends` melts it. */
   snowfall: { labelKey: 'hud.environment.snowfall', duration: 18 },
   snow_ends: { labelKey: 'hud.environment.snowEnds', duration: 40, quiet: true },
+  /** The thick morning fog of the coast desert, and the sun that burns it off. */
+  camanchaca: { labelKey: 'hud.environment.camanchaca', duration: 1, quiet: true },
+  camanchaca_lifts: { labelKey: 'hud.environment.camanchacaLifts', duration: 90, quiet: true },
   /** The end of an `el_nino`: the rain thins out and the river falls back to its bed. */
   clearing: { labelKey: 'hud.environment.clearing', duration: 15 },
   /** The mud the flood leaves on the low ground (`model/defs/hazards.ts`), and how it dries and cracks. */
@@ -100,6 +103,12 @@ export function rainLevel(environment: Record<string, number>): number {
 export function snowLevel(environment: Record<string, number>): number {
   const fall = Math.max(0, Math.min(1, environment.snowfall ?? 0));
   return fall * (1 - Math.max(0, Math.min(1, environment.snow_ends ?? 0)));
+}
+
+/** How thick the morning fog lies now (0..1): a `camanchaca` as far as `camanchaca_lifts` has not burnt it off. */
+export function mistLevel(environment: Record<string, number>): number {
+  const fog = Math.max(0, Math.min(1, environment.camanchaca ?? 0));
+  return fog * (1 - Math.max(0, Math.min(1, environment.camanchaca_lifts ?? 0)));
 }
 
 /** Water-plane offset for the current environment; a full drought wins over any flood still on. */

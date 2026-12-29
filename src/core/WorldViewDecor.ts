@@ -87,11 +87,6 @@ import {
   REAL_FELIPE_REPUBLIC_WORKS_LAYOUT,
 } from '../model/defs/realFelipeWorks';
 import {
-  TARAPACA_CREWS,
-  TARAPACA_CUSCO_WORKS_LAYOUT,
-  TARAPACA_INDEPENDENCE_WORKS_LAYOUT,
-} from '../model/defs/tarapacaWorks';
-import {
   MIRAFLORES_CREWS,
   MIRAFLORES_CUSCO_WORKS_LAYOUT,
   MIRAFLORES_REPUBLIC_WORKS_LAYOUT,
@@ -705,37 +700,6 @@ export class WorldViewDecor {
               dwell: [4, 9] as [number, number],
               dwellClip: 'idle' as const,
               visibleDistance: 120,
-            }),
-          ]);
-        }
-      }
-      if (def.id === 'tarapaca_site' && def.phases) {
-        // Tarapacá also draws the army's works by phase: the rancho and the retreat's loads (Cusco kit), the
-        // rancho's tents and wall (Independence kit).
-        spawnKitCity('cusco_city', 'cusco', TARAPACA_CUSCO_WORKS_LAYOUT, def.phases, (city) => {
-          this.game.cuscoCity = city;
-        });
-        spawnKitCity('independence_city', 'independence', TARAPACA_INDEPENDENCE_WORKS_LAYOUT, def.phases, (city) => {
-          this.game.independenceCity = city;
-        });
-        if (!this.game.headless) {
-          const heightAt = (x: number, z: number) => this.game.terrain.getHeight(x, z);
-          // The rabonas and the soldiers carry the rations and make up the loads of the retreat.
-          const cast = (index: number): CrewCast => ({
-            asset: HUMAN_BASE_ASSET_ID,
-            variant: index % 3 === 1 ? 'inca_worker_f' : 'republica_soldier_m',
-          });
-          const crew = (spec: (typeof TARAPACA_CREWS)[keyof typeof TARAPACA_CREWS], options = {}) =>
-            new SiteCrew(this.game.scene, heightAt, spec.route, spec.stations, {
-              countForPhase: (phase) => spec.phases[phase] ?? 0,
-              cast,
-              laneWidth: WORK_LANES,
-              ...options,
-            });
-          this.spawnSiteCrews(current, [
-            crew(TARAPACA_CREWS.rancho, { label: { title: 'Rabonas y soldados', detalle: 'Llevan el rancho' } }),
-            crew(TARAPACA_CREWS.convoy, {
-              label: { title: 'Rabonas y soldados', detalle: 'Arman las cargas de la retirada' },
             }),
           ]);
         }
@@ -2403,10 +2367,10 @@ export class WorldViewDecor {
       query,
       this.game.missionDef?.fauna?.weights,
     );
+    const suppressedProps = this.game.siteDef?.environs?.suppressPropIds ?? [];
+    placements = placements.filter((p) => !suppressedProps.includes(p.id));
     if (this.game.siteDef?.environs?.valley === 'caral') {
       const base = this.game.caralValleyBase ?? this.game.playerCenter(0);
-      const suppressedProps = new Set(this.game.siteDef.environs.suppressPropIds ?? []);
-      placements = placements.filter((p) => !suppressedProps.has(p.id));
       // The reeds standing where a cane brake or reed bed is are that bed's plants: the fibre node draws them.
       const beds = this.caralReedBeds(base);
       placements.push(

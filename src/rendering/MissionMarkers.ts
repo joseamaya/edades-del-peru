@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { MissionMarker } from '../campaign/types';
 import {
+  brookGeometry,
   cratesGeometry,
   felledGeometry,
   flagGeometry,
@@ -96,6 +97,7 @@ export class MissionMarkers {
       else if (def.kind === 'sap') this.buildSap(group, def);
       else if (def.kind === 'warships') this.buildWarships(group, def);
       else if (def.kind === 'rails') this.buildPainted(group, railsGeometry(def.path, groundAt));
+      else if (def.kind === 'brook') this.buildBrook(group, def);
       else if (def.kind === 'olives') this.buildPainted(group, olivesGeometry(def.at, groundAt));
       else if (def.kind === 'felled') this.buildPainted(group, felledGeometry(def.at, groundAt));
       else if (def.kind === 'sown') this.buildPainted(group, sownGeometry(def.plots, groundAt)).castShadow = false;
@@ -159,6 +161,28 @@ export class MissionMarkers {
     mesh.castShadow = mesh.receiveShadow = true;
     group.add(mesh);
     return mesh;
+  }
+
+  private buildBrook(group: THREE.Group, def: Extract<MissionMarker, { kind: 'brook' }>): void {
+    const water = this.material(
+      new THREE.MeshStandardMaterial({
+        color: 0x6b7563,
+        roughness: 0.32,
+        transparent: true,
+        opacity: 0.88,
+      }),
+    );
+    // The wet, green margin the water keeps alive.
+    const margin = this.material(
+      new THREE.MeshStandardMaterial({ color: 0x55602f, roughness: 1, transparent: true, opacity: 0.55 }),
+    );
+    const banks = new THREE.Mesh(this.geometry(brookGeometry(def.path, def.width * 2.3, this.groundAt)), margin);
+    banks.position.y = -0.04;
+    banks.receiveShadow = true;
+    group.add(banks);
+    const mesh = new THREE.Mesh(this.geometry(brookGeometry(def.path, def.width, this.groundAt)), water);
+    mesh.receiveShadow = true;
+    group.add(mesh);
   }
 
   private buildWarships(group: THREE.Group, def: Extract<MissionMarker, { kind: 'warships' }>): void {
