@@ -368,6 +368,16 @@ export const m6bGuerraCivil: MissionDef = {
         { ...norm({ x: QUIPAIPAN_QOLLQAS.x - 4, z: QUIPAIPAN_QOLLQAS.z }), rx: 0.035, rz: 0.05 },
         { ...norm({ x: QUIPAIPAN_QUIUIPAY.x, z: QUIPAIPAN_QUIUIPAY.z + 6 }), rx: 0.055, rz: 0.055 },
       ],
+      // The camp's houses, the city with Sacsayhuamán, and the bridge with both its heads: no tree in a house, no rock on the logs.
+      cleared: [
+        { ...norm(QUIPAIPAN_CAMP), rx: 9 / QUIPAIPAN_MAP_SIZE, rz: 9 / QUIPAIPAN_MAP_SIZE },
+        {
+          ...norm({ x: QUIPAIPAN_CUSCO.x, z: QUIPAIPAN_CUSCO.z - 1 }),
+          rx: 58 / QUIPAIPAN_MAP_SIZE,
+          rz: 56 / QUIPAIPAN_MAP_SIZE,
+        },
+        { ...norm(QUIPAIPAN_BRIDGE), rx: 5 / QUIPAIPAN_MAP_SIZE, rz: 16 / QUIPAIPAN_MAP_SIZE },
+      ],
       buildKeepout: [
         { ...norm(QUIPAIPAN_FIELD), rx: 0.07, rz: 0.06 },
         { ...norm({ x: QUIPAIPAN_QOLLQAS.x - 4, z: QUIPAIPAN_QOLLQAS.z }), rx: 0.03, rz: 0.045 },
@@ -375,8 +385,14 @@ export const m6bGuerraCivil: MissionDef = {
       ],
     },
   },
-  mapOverrides: { culturalLandscape: null },
-  atmosphere: { fogDensity: 0.001, sunWarmth: 1.0, skyTint: '#c9d2d4' },
+  // Nothing is gathered on this march, and no source puts mines here: the scatter leaves them out.
+  mapOverrides: { culturalLandscape: null, resources: { noMines: true } },
+  atmosphere: {
+    fogDensity: 0.001,
+    sunWarmth: 1.0,
+    skyTint: '#c9d2d4',
+    naturalLight: { bounce: '#8a8468', ground: { trodden: '#8f7752', tilled: '#6c5a3d' } },
+  },
   timeOfDay: 'morning',
   startingEra: Era.TAHUANTINSUYO,
   // An army on the march, fed from the storehouses of the road: nothing is gathered, raised or trained.

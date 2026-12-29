@@ -106,6 +106,8 @@ export interface NaturalGround {
   pale?: string;
   /** Generated set of the walls the people here laid; mud-set fieldstone when left out. */
   masonry?: 'wall_caral' | 'wall_pirca';
+  /** Share of their colour the coast kit's earth walls keep (all when left out). */
+  adobe?: number;
 }
 
 export interface HistoricalMapProfile {

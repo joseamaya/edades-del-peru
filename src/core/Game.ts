@@ -1097,7 +1097,7 @@ export class Game {
   /** Water, plantings, roads, buildings and resources: ground something already covers. */
   private isGroundTaken(x: number, z: number): boolean {
     if (this.terrain.isWater(x, z) || this.terrain.getCanal(x, z) > 0.1) return true;
-    if (this.inPlantedTerrace(x, z)) return true;
+    if (this.inPlantedTerrace(x, z) || this.isCleared(x, z)) return true;
     for (const approach of this.caralValleyPlan?.approaches ?? []) {
       if (distanceToPath(x, z, approach.points) <= approach.width / 2 + 0.6) return true;
     }
@@ -1357,12 +1357,19 @@ export class Game {
   }
 
   /**
-   * Nodes the map rolls and then leaves out: mines where the mission has none, and what fell in Wari's planted
-   * andenes, which are walkable and so no blockers. Dropped after the scatter: the rest keeps its place.
+   * Nodes the map rolls and then leaves out: mines where the mission has none, what fell on ground the mission
+   * clears (`MissionSite.cleared`), and what fell in Wari's planted andenes, which are walkable and so no blockers. Dropped after the scatter: the rest keeps its place.
    */
   leavesOut(node: ResourceNode): boolean {
     if (node.kind === 'mine' && this.mapProfile.resources.noMines) return true;
-    return this.inPlantedTerrace(node.pos.x, node.pos.z);
+    return this.isCleared(node.pos.x, node.pos.z) || this.inPlantedTerrace(node.pos.x, node.pos.z);
+  }
+
+  isCleared(x: number, z: number): boolean {
+    const size = this.settings.mapSize;
+    return (this.missionLayout?.site?.cleared ?? []).some(
+      (r) => Math.abs(x - r.x * size) <= r.rx * size && Math.abs(z - r.z * size) <= r.rz * size,
+    );
   }
 
   inPlantedTerrace(x: number, z: number): boolean {
