@@ -33,14 +33,19 @@ test('the Chavín campaign rival shares its rig and Paracas infantry keeps its o
       const mesh = unit?.rig?.root.getObjectByName(name);
       return !!mesh && mesh.visible;
     };
+    // The dress by rank (Chavín) and the shared Andean outfit (Paracas) each name their own mantle.
+    const mantle = (unit: any) =>
+      ['attire_mantle', 'attire_andean_manta']
+        .map((name) => unit?.rig?.root.getObjectByName(name))
+        .find((mesh: any) => mesh?.visible);
     const describe = (unit: any) => ({
       variant: unit?.rig?.variantId ?? null,
       tool: visible(unit, 'attire_tool'),
       carry: visible(unit, 'attire_carry'),
-      manta: visible(unit, 'attire_andean_manta'),
+      manta: !!mantle(unit),
       // The manta is a fitted shell, not a cylinder with a `height` parameter: measure its bounds.
       mantaHeight: (() => {
-        const geometry = unit?.rig?.root.getObjectByName('attire_andean_manta')?.geometry;
+        const geometry = mantle(unit)?.geometry;
         if (!geometry) return null;
         geometry.computeBoundingBox();
         return geometry.boundingBox.max.y - geometry.boundingBox.min.y;
@@ -101,7 +106,8 @@ test('the Chavín campaign rival shares its rig and Paracas infantry keeps its o
   expect(out.worker.variant).toMatch(/^chavin_worker_[fm]$/);
   expect(out.worker.tool).toBe(true);
   expect(out.worker.carry).toBe(false);
-  expect(out.worker.manta).toBe(true);
+  // Working people wear undyed cotton with no mantle over it.
+  expect(out.worker.manta).toBe(false);
   expect(out.worker.macana).toBe(false);
 
   expect(out.scout.variant).toMatch(/^chavin_scout_[fm]$/);
