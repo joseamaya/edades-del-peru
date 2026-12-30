@@ -86,6 +86,26 @@ El apodo «brujo de los Andes» se usa solo como título; no se ha hallado su or
 No se han consultado directamente las _Memorias_ de Cáceres ni los libros de Mallon, Manrique y Bulnes: se citan a través
 de las páginas de abajo.
 
+## Cierre de la campaña y del juego
+
+`REPUBLICA_ENDING` cuenta Huamachuco y Ancón; `SERIES_ENDING`, Tacna y la despedida. Solo habla el narrador.
+
+| Afirmación | Certeza | Base |
+| --- | --- | --- |
+| Huamachuco: suben al Sazón, sin cartuchos ni bayonetas, y carga la caballería | Documentado | Wikipedia, «Batalla de Huamachuco» |
+| Leoncio Prado, herido en una pierna y fusilado el 15 de julio de 1883 | Documentado | Wikipedia, «Leoncio Prado». Quién dio la orden no está claro, y el juego no lo dice |
+| Ancón, 20 de octubre de 1883: Tarapacá, y Tacna y Arica por diez años | Documentado | Texto del tratado, arts. 2 y 3 |
+| Guerra civil entre Cáceres e Iglesias (1884–1885) | Documentado | Solo se nombra |
+| Tacna, 28 de julio de 1901: bandera bendecida y llevada en silencio | Documentado | Relato de Federico Barreto, en RPP y Wikipedia. Que el silencio fuera condición del intendente lo dice RPP |
+| Tacna vuelve al Perú el 28 de agosto de 1929 | Documentado | Tratado de Lima; acta de entrega |
+| Fecha de salida de las tropas chilenas en 1883–1884 | Sin fuente | El juego no la da |
+| Las imágenes: la calle de Tacna y la costa de Ancón son Arica; el Sazón es San Juan Cruz | Licencia del juego | Recreaciones con los mapas de la campaña |
+| La ropa de los tacneños y la frase de despedida | **Invención del juego** | Este dossier |
+
+- [Procesión de la bandera](https://rpp.pe/lima/actualidad/tacna-y-la-historia-de-la-procesion-de-la-bandera-noticia-720475) ·
+  [Tratado de Ancón](https://en.wikipedia.org/wiki/Treaty_of_Anc%C3%B3n) ·
+  [Entrega de Tacna](https://en.wikipedia.org/wiki/Handover_of_Tacna).
+
 ## Fuentes
 
 - Linares, [Combate de Sierralumi](http://elinaresm.blogspot.com/2014/03/combate-de-sierralumi.html) y

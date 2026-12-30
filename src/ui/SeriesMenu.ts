@@ -9,6 +9,7 @@ import {
 } from '../campaign/defs/campaigns';
 import type { CampaignId } from '../campaign/defs/campaigns';
 import {
+  isCampaignFinished,
   isMissionCompleted,
   missionGate,
   nextSeriesMission,
@@ -52,6 +53,8 @@ export interface CampaignPathActions {
   readonly selected?: CampaignId;
   onPlay(missionId: string): void;
   onPrologue(campaignId: CampaignId): void;
+  onEnding(campaignId: CampaignId): void;
+  onSeriesEnding(): void;
   onBack(): void;
 }
 
@@ -354,6 +357,22 @@ export function renderCampaignPath(overlay: HTMLElement, a: CampaignPathActions)
       <ol class="ed-senda-missions"></ol>
     `;
     detail.querySelector('[data-action="prologue"]')!.addEventListener('click', () => a.onPrologue(campaign.id));
+    // The closing scenes tell how the campaign ends, so they wait for its last mission.
+    if (campaign.ending && isCampaignFinished(a.progress, campaign)) {
+      const story = detail.querySelector('.story') as HTMLElement;
+      const scene = (action: string, label: string, play: () => void): void => {
+        const button = document.createElement('button');
+        button.className = 'ed-ghostbtn';
+        button.type = 'button';
+        button.dataset.action = action;
+        button.textContent = label;
+        button.addEventListener('click', play);
+        story.append(' ', button);
+      };
+      scene('ending', t('hud.menu.campaignHub.ending', { campaign: campaign.title }), () => a.onEnding(campaign.id));
+      if (campaign === CAMPAIGNS.at(-1))
+        scene('series-ending', t('hud.menu.campaignHub.seriesEnding'), () => a.onSeriesEnding());
+    }
     const list = detail.querySelector('.ed-senda-missions') as HTMLElement;
     campaignSteps(campaign).forEach((step, n) => {
       if (step.kind === 'planned') {
@@ -410,6 +429,56 @@ export function renderCampaignPath(overlay: HTMLElement, a: CampaignPathActions)
     });
   }
   select(selected);
+}
+
+export interface SeriesFinaleActions {
+  readonly progress: CampaignProgress;
+  onPlay(missionId: string): void;
+  onBack(): void;
+}
+
+/** The last screen of the game: the whole path, with the missions won and the ones still waiting. */
+export function renderSeriesFinale(overlay: HTMLElement, a: SeriesFinaleActions): void {
+  ensureStyles();
+  overlay.classList.add('ed-epic');
+  backdrop(overlay);
+  const path = seriesMissions();
+  const done = path.filter((m) => isMissionCompleted(a.progress, m.missionId)).length;
+  const panel = document.createElement('div');
+  panel.className = 'ed-finale';
+  panel.innerHTML = `
+    <div class="ed-menu-kicker">${t('hud.menu.finale.kicker')}</div>
+    <h2>${t('hud.menu.finale.title')}</h2>
+    <p class="sub">${t(done === path.length ? 'hud.menu.finale.all' : 'hud.menu.finale.some', { done, total: path.length })}</p>
+    <div class="ed-finale-path"></div>
+    <button class="ed-primary" type="button" data-action="back">${t('hud.victory.backCampaigns')}</button>
+  `;
+  overlay.appendChild(panel);
+  const list = panel.querySelector('.ed-finale-path') as HTMLElement;
+  for (const campaign of CAMPAIGNS.filter(campaignIsReleased)) {
+    const column = document.createElement('section');
+    column.style.setProperty('--campaign-accent', campaign.accent);
+    column.innerHTML = `<h3>${esc(campaign.title)}</h3><div class="era">${esc(campaign.era)}</div>`;
+    for (const id of campaign.releasedMissionIds) {
+      const won = isMissionCompleted(a.progress, id);
+      const open = missionGate(a.progress, id).open;
+      const row = document.createElement(won || !open ? 'div' : 'button');
+      row.className = `ed-finale-mission ${won ? 'done' : 'missing'}`;
+      row.dataset.mission = id;
+      row.innerHTML = `<span aria-hidden="true">${won ? '✓' : '○'}</span> <b>${esc(missionTitle(id))}</b><small>${t(
+        won ? 'hud.menu.finale.done' : 'hud.menu.finale.missing',
+      )}</small>`;
+      if (row instanceof HTMLButtonElement) {
+        row.type = 'button';
+        row.addEventListener('click', () => a.onPlay(id));
+      }
+      column.appendChild(row);
+    }
+    list.appendChild(column);
+  }
+  const back = panel.querySelector('[data-action="back"]') as HTMLButtonElement;
+  back.addEventListener('click', a.onBack);
+  back.focus({ preventScroll: true });
 }
 
 let styled = false;
@@ -490,6 +559,20 @@ const CSS = /* css */ `
   .ed-epic .ed-campaign-card h3 { color: #f0dfb7; }
   .ed-epic .ed-campaign-card p { color: var(--text-dim); font-size: 12px; line-height: 1.5; }
   .ed-epic .ed-campaign-card .card-meta { font-size: 10.5px; letter-spacing: .3px; line-height: 1.45; }
+
+  .ed-finale { position: relative; z-index: 1; box-sizing: border-box; width: min(1180px, 94vw); max-height: 96vh; overflow: auto; padding: clamp(14px, 3vh, 34px); text-align: center; animation: ed-epic-rise .9s ease-out both; }
+  .ed-finale h2 { margin: 6px 0; color: #f3e5bb; font-size: clamp(32px, 4.4vw, 54px); text-shadow: 0 4px 24px rgba(0,0,0,.8); }
+  .ed-finale .sub { margin: 0 0 22px; color: #d8d0bd; font-size: 15px; }
+  .ed-finale-path { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 24px; text-align: left; }
+  .ed-finale-path section { padding: 14px; border: 1px solid rgba(232,195,106,.22); border-top: 3px solid var(--campaign-accent, var(--gold)); border-radius: 8px; background: rgba(10,13,18,.86); }
+  .ed-finale-path h3 { margin: 0; color: #f0dfb7; font-size: 18px; }
+  .ed-finale-path .era { margin: 3px 0 10px; color: var(--gold-dim); font-size: 11px; letter-spacing: 1px; }
+  .ed-finale-mission { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 0 6px; box-sizing: border-box; width: 100%; padding: 7px 6px; border: 0; border-radius: 4px; background: none; color: #cfc2a3; font: inherit; font-size: 13px; text-align: left; }
+  .ed-finale-mission b { font-weight: 600; }
+  .ed-finale-mission small { grid-column: 2; color: var(--text-dim); font-size: 11px; }
+  .ed-finale-mission.done span { color: var(--gold); }
+  button.ed-finale-mission { cursor: pointer; pointer-events: auto; }
+  button.ed-finale-mission:hover, button.ed-finale-mission:focus-visible { background: rgba(232,195,106,.14); color: #f3e5bb; }
 
   .ed-senda-detail { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(16px, 2.4vw, 34px); padding: clamp(16px, 2.4vw, 28px); border: 1px solid rgba(232,195,106,.24); border-top: 3px solid var(--campaign-accent, var(--gold)); border-radius: 8px; background: linear-gradient(180deg, rgba(12,15,20,.92), rgba(8,10,14,.88)); backdrop-filter: blur(6px); animation: ed-epic-rise .5s ease-out both; }
   .ed-senda-detail .era { color: var(--campaign-accent, var(--gold)); font-size: 11px; letter-spacing: 2.4px; text-transform: uppercase; }

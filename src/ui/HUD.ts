@@ -41,6 +41,7 @@ import { artFigureHtml, includeUnreviewedArt } from './ArtFigure';
 import { getEducational } from '../campaign/defs/educational';
 import {
   CAMPAIGNS,
+  CAMPAIGN_SERIES_TITLE,
   getCampaignForMission,
   campaignRoman,
   nextReleasedMission,
@@ -48,7 +49,7 @@ import {
   romanNumeral,
   type CampaignId,
 } from '../campaign/defs/campaigns';
-import { SERIES_INTRO } from '../campaign/defs/cinematics';
+import { SERIES_ENDING, SERIES_INTRO, type CinematicBeat } from '../campaign/defs/cinematics';
 import { briefingMapFor } from '../campaign/defs/briefingMaps';
 import { CAMPAIGN_ONLY } from '../core/release';
 import { markMissionComplete, parseCampaignProgress } from '../campaign/progress';
@@ -57,7 +58,7 @@ import { CinematicPlayer } from './CinematicPlayer';
 import { CinemaIntro } from './CinemaIntro';
 import { CAMPAIGN_ART, MENU_BACKDROP, MISSION_ART, OUTDATED_INTRO_RENDERS } from './menuArt';
 import { renderBriefing } from './MissionBriefing';
-import { decorateTitleScreen, renderCampaignPath, renderMainMenu } from './SeriesMenu';
+import { decorateTitleScreen, renderCampaignPath, renderMainMenu, renderSeriesFinale } from './SeriesMenu';
 import { publicAsset } from '../util/publicAsset';
 import type { CityWorkshopState } from '../campaign/City';
 import type { HomeBuiltNeed, HomeNeed, HomeProvider } from '../campaign/CityHomes';
@@ -2492,7 +2493,13 @@ export class HUD {
         this.game.resetGame();
       });
     } else if (victory && campaign) {
-      const hub = this.el('button', 'ed-primary', row);
+      if (chapterEnd && campaign.ending) {
+        const ending = this.el('button', 'ed-primary', row);
+        ending.textContent = t('hud.victory.ending');
+        ending.dataset.ending = campaign.id;
+        ending.addEventListener('click', () => this.playCampaignEnding(campaign.id));
+      }
+      const hub = this.el('button', chapterEnd && campaign.ending ? 'ed-ghostbtn' : 'ed-primary', row);
       hub.textContent = t('hud.victory.backCampaigns');
       hub.addEventListener('click', () => {
         this.setMenuOpen(true);
@@ -4726,6 +4733,8 @@ export class HUD {
       selected,
       onPlay: (id) => this.launchMission(id),
       onPrologue: (id) => this.showCampaignIntroReplay(id),
+      onEnding: (id) => this.playCampaignEnding(id),
+      onSeriesEnding: () => this.playSeriesEnding(),
       onBack: () => this.showMainMenu(),
     });
   }
@@ -4753,6 +4762,43 @@ export class HUD {
       }),
       finalLabel: t('hud.menu.campaignHub.introReplay'),
       onDone: () => this.showCampaignHub(campaign.id),
+    });
+  }
+
+  /** The closing scenes of a campaign; the last campaign's lead into the farewell of the game. */
+  private playCampaignEnding(id: CampaignId): void {
+    const campaign = CAMPAIGNS.find((c) => c.id === id);
+    if (!campaign?.ending) {
+      this.showCampaignHub(id);
+      return;
+    }
+    const last = campaign === CAMPAIGNS.at(-1);
+    this.playScenes(
+      campaign.ending,
+      campaign.title,
+      t(last ? 'hud.menu.finale.continue' : 'hud.menu.campaignHub.introReplay'),
+      () => (last ? this.playSeriesEnding() : this.showCampaignHub(id)),
+    );
+  }
+
+  private playSeriesEnding(): void {
+    this.playScenes(SERIES_ENDING, CAMPAIGN_SERIES_TITLE, t('hud.menu.finale.open'), () => this.showSeriesFinale());
+  }
+
+  private playScenes(beats: CinematicBeat[], series: string, finalLabel: string, onDone: () => void): void {
+    this.clearOverlays();
+    this.setMenuOpen(true);
+    this.game.audio.cinematicSting();
+    new CinemaIntro(this.root, { beats, series, finalLabel, onDone });
+  }
+
+  private showSeriesFinale(): void {
+    this.clearOverlays();
+    this.setMenuOpen(true);
+    renderSeriesFinale(this.el('div', 'ed-overlay'), {
+      progress: this.readCampaignProgress(),
+      onPlay: (id) => this.launchMission(id),
+      onBack: () => this.showCampaignHub(CAMPAIGNS.at(-1)!.id),
     });
   }
 

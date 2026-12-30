@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   CAMPAIGNS,
@@ -14,8 +15,11 @@ import {
   romanNumeral,
 } from '../src/campaign/defs/campaigns';
 import {
+  INCA_ENDING,
   INDEPENDENCIA_PROLOGUE,
   INCA_PROLOGUE,
+  REPUBLICA_ENDING,
+  SERIES_ENDING,
   SERIES_INTRO,
   PREINCA_PROLOGUE,
   REPUBLICA_PROLOGUE,
@@ -26,6 +30,7 @@ import { MISSIONS } from '../src/campaign/defs/campaign';
 import { HistoricalPeriod } from '../src/core/types';
 import {
   completedMissions,
+  isCampaignFinished,
   markMissionComplete,
   missionGate,
   nextSeriesMission,
@@ -199,13 +204,33 @@ describe('campaign series', () => {
     expect(INCA_PROLOGUE).toHaveLength(5);
     expect(INCA_PROLOGUE[0].kicker).toContain('LEYENDA');
     expect(VIRREINATO_PROLOGUE).toHaveLength(7);
-    expect(VIRREINATO_PROLOGUE[0].source).toBe('docs/historia/campanas/guerra_civil_inca.md');
+    expect(VIRREINATO_PROLOGUE[0].kicker).toBe('CUSCO · 1533');
     expect(VIRREINATO_PROLOGUE.at(-1)?.source).toBe('docs/historia/campanas/tupac_amaru.md');
     expect(INDEPENDENCIA_PROLOGUE).toHaveLength(4);
     expect(INDEPENDENCIA_PROLOGUE.at(-1)?.kicker).toContain('1824–1826');
     expect(REPUBLICA_PROLOGUE).toHaveLength(4);
     expect(REPUBLICA_PROLOGUE[0].kicker).toContain('TARAPACÁ');
     expect(REPUBLICA_PROLOGUE.some((beat) => beat.text.includes('1866'))).toBe(false);
+  });
+});
+
+describe('campaign endings', () => {
+  it('closes El Tahuantinsuyo, La República and the game with scenes that can be read in time', () => {
+    expect(getCampaign('inca')?.ending).toBe(INCA_ENDING);
+    expect(getCampaign('republica')?.ending).toBe(REPUBLICA_ENDING);
+    for (const beat of [...INCA_ENDING, ...REPUBLICA_ENDING, ...SERIES_ENDING]) {
+      expect(beat.text.trim()).not.toBe('');
+      expect(beat.seconds, beat.title).toBeGreaterThanOrEqual(Math.ceil(beat.text.split(/\s+/).length / 3));
+      expect(fs.existsSync(beat.source!), beat.source).toBe(true);
+      expect(fs.statSync(`public/${beat.image}`).size, beat.image).toBeLessThanOrEqual(160 * 1024);
+    }
+  });
+
+  it('waits for the last mission of the campaign', () => {
+    const inca = getCampaign('inca')!;
+    const early = markMissionComplete(parseCampaignProgress(null), 'inca', 'm_tambotoco');
+    expect(isCampaignFinished(early, inca)).toBe(false);
+    expect(isCampaignFinished(markMissionComplete(early, 'inca', 'm6b_guerra_civil'), inca)).toBe(true);
   });
 });
 

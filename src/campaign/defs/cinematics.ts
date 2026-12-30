@@ -157,9 +157,9 @@ export const INCA_PROLOGUE: CinematicBeat[] = [
 /** Prologue for the third released campaign, El Virreinato. */
 export const VIRREINATO_PROLOGUE: CinematicBeat[] = [
   {
-    kicker: 'CAJAMARCA · 1532',
-    title: 'El Inca capturado',
-    text: 'Tras la victoria de Atahualpa en la guerra civil, Francisco Pizarro llega a Cajamarca. La captura del Inca abre la conquista del Tahuantinsuyo; desde su prisión, Atahualpa ordena la muerte de Huáscar.',
+    kicker: 'CUSCO · 1533',
+    title: 'Un Inca para los conquistadores',
+    text: 'Preso Atahualpa en Cajamarca y ejecutado al año siguiente, Francisco Pizarro entra en el Cusco y reconoce como Inca a Manco. Necesita un aliado; Manco no tardará en alzarse contra él.',
     seconds: 8,
     source: 'docs/historia/campanas/guerra_civil_inca.md',
   },
@@ -267,5 +267,145 @@ export const REPUBLICA_PROLOGUE: CinematicBeat[] = [
     text: 'En la sierra central, la resistencia se organiza en montoneras y columnas móviles. Andrés A. Cáceres sostiene una campaña de desgaste hasta Huamachuco, en la sierra norte, en 1883.',
     seconds: 10,
     source: 'docs/historia/propuestas/independencia-republica.md',
+  },
+];
+
+/** Closes El Tahuantinsuyo: Cajamarca told as the massacre it was, never played as a battle. */
+export const INCA_ENDING: CinematicBeat[] = [
+  {
+    kicker: 'CAJAMARCA · NOVIEMBRE DE 1532',
+    title: 'El vencedor',
+    text: 'La guerra ha terminado en el Cusco y Huáscar está preso. Atahualpa acampa con su ejército junto a Cajamarca. De la costa ha subido un grupo de extranjeros, y él acepta ir a verlos a la plaza.',
+    seconds: 15,
+    source: 'docs/historia/campanas/guerra_civil_inca.md',
+    image: 'media/cusco-inca/cierre-campamento.webp',
+  },
+  {
+    kicker: 'CAJAMARCA · 16 DE NOVIEMBRE DE 1532',
+    title: 'La plaza',
+    text: 'Entra al caer la tarde, en su litera, con miles de servidores casi todos desarmados. El ejército se queda fuera. Nadie sale a recibirlo: los españoles esperan escondidos en los edificios, con sus caballos y sus cañones.',
+    seconds: 15,
+    source: 'docs/historia/campanas/guerra_civil_inca.md',
+    image: 'media/cusco-inca/cierre-plaza.webp',
+  },
+  {
+    kicker: 'CAJAMARCA · ESA MISMA TARDE',
+    title: 'La emboscada',
+    text: 'No es una batalla. En poco más de media hora, los españoles matan a miles de personas que apenas pueden huir o defenderse. Jerez, secretario de Pizarro, contó dos mil muertos en la plaza. Atahualpa queda prisionero.',
+    seconds: 15,
+    source: 'docs/historia/campanas/guerra_civil_inca.md',
+    image: 'media/cusco-inca/cierre-emboscada.webp',
+  },
+  {
+    kicker: 'ANTAMARCA Y CAJAMARCA · 1533',
+    title: 'Sin sus dos Incas',
+    text: 'Desde su prisión, Atahualpa manda matar a Huáscar; según Sarmiento, muere en Antamarca, junto al río Yanamayu. Atahualpa paga su rescate en oro y plata, y los españoles lo ejecutan igual.',
+    seconds: 13,
+    source: 'docs/historia/campanas/guerra_civil_inca.md',
+    image: 'media/cusco-inca/cierre-yanamayu.webp',
+  },
+];
+
+/** Closes La República: the last pitched battle of the Breña and the peace that followed. */
+export const REPUBLICA_ENDING: CinematicBeat[] = [
+  {
+    kicker: 'SIERRA NORTE · 1883',
+    title: 'Hacia Huamachuco',
+    text: 'La Breña sigue un año más. Miguel Iglesias negocia la paz con Chile, y Cáceres lleva lo que queda de su ejército a la sierra norte, contra la división chilena que lo sostiene.',
+    seconds: 13,
+    source: 'docs/historia/campanas/brena.md',
+    image: 'media/brena/cierre-marcha.webp',
+  },
+  {
+    kicker: 'HUAMACHUCO · 10 DE JULIO DE 1883',
+    title: 'El cerro Sazón',
+    text: 'Sus hombres suben hacia las líneas chilenas hasta que se acaban los cartuchos. No llevan bayoneta y pelean a culatazos. Entonces la caballería chilena carga, y la línea se rompe.',
+    seconds: 12,
+    source: 'docs/historia/campanas/brena.md',
+    image: 'media/brena/cierre-sazon.webp',
+  },
+  {
+    kicker: 'HUAMACHUCO · JULIO DE 1883',
+    title: 'Los que no volvieron',
+    text: 'Mueren cientos de peruanos, y a muchos heridos y prisioneros los matan después. A Leoncio Prado, herido en una pierna, lo fusilan el día 15. Cáceres se abre paso y escapa hacia Ayacucho.',
+    seconds: 13,
+    source: 'docs/historia/campanas/brena.md',
+    image: 'media/brena/cierre-retirada.webp',
+  },
+  {
+    kicker: 'ANCÓN · 20 DE OCTUBRE DE 1883',
+    title: 'La paz',
+    text: 'Por el tratado, Tarapacá pasa a Chile. Tacna y Arica quedan diez años bajo administración chilena, y luego debe decidir un plebiscito que nunca se hará. En el Perú, Cáceres e Iglesias se enfrentarán todavía en una guerra civil.',
+    seconds: 15,
+    source: 'docs/historia/campanas/brena.md',
+    image: 'media/arica/cierre-paz.webp',
+  },
+];
+
+/** The farewell of the game, after the closing of La República: Tacna, and one look back at each campaign. */
+export const SERIES_ENDING: CinematicBeat[] = [
+  {
+    kicker: 'TACNA · 28 DE JULIO DE 1901',
+    title: 'Una bandera en silencio',
+    text: 'Tacna lleva más de veinte años en manos de Chile. El intendente permite bendecir una bandera peruana, a condición de que nadie se manifieste. La gente la acompaña por las calles sin decir una palabra.',
+    seconds: 14,
+    source: 'docs/historia/campanas/brena.md',
+    image: 'media/arica/cierre-procesion.webp',
+  },
+  {
+    kicker: 'TACNA · 28 DE AGOSTO DE 1929',
+    title: 'El regreso',
+    text: 'El Tratado de Lima reparte lo que el plebiscito no decidió: Arica queda en Chile y Tacna vuelve al Perú. Han pasado cuarenta y nueve años desde que la ocuparon.',
+    seconds: 12,
+    source: 'docs/historia/campanas/brena.md',
+    image: 'media/arica/cierre-regreso.webp',
+  },
+  {
+    kicker: '3000 A.C. — 1000 D.C.',
+    title: 'Las primeras ciudades',
+    text: 'Caral, Chavín, Moche y Wari levantaron ciudades, templos y caminos mucho antes de que hubiera incas.',
+    seconds: 8,
+    source: 'docs/historia/periodizacion.md',
+    image: 'media/caral/cine-aspero.webp',
+  },
+  {
+    kicker: 'LEYENDA — 1532',
+    title: 'El Tahuantinsuyo',
+    text: 'Un pueblo del valle del Cusco llegó a gobernar los Andes, y se partió en una guerra entre hermanos.',
+    seconds: 9,
+    source: 'docs/historia/campanas/guerra_civil_inca.md',
+    image: 'media/cusco-inca/cine-cusco.webp',
+  },
+  {
+    kicker: '1532 — 1781',
+    title: 'El Virreinato',
+    text: 'Los incas perdieron el Cusco y Vilcabamba. Dos siglos después, los Andes volvieron a alzarse con Túpac Amaru.',
+    seconds: 8,
+    source: 'docs/historia/campanas/tupac_amaru.md',
+    image: 'media/cusco-1536/cine-ciudad.webp',
+  },
+  {
+    kicker: '1814 — 1826',
+    title: 'La Independencia',
+    text: 'Costó doce años, y la pelearon también arrieros, montoneras y pueblos enteros.',
+    seconds: 6,
+    source: 'docs/historia/campanas/independencia.md',
+    image: 'media/lima-1821/cine-lima.webp',
+  },
+  {
+    kicker: '1879 — 1883',
+    title: 'La República',
+    text: 'El Perú perdió la guerra. En la quebrada, en el morro y en la sierra hubo quien no se rindió.',
+    seconds: 9,
+    source: 'docs/historia/campanas/brena.md',
+    image: 'media/brena/cine-valle.webp',
+  },
+  {
+    kicker: 'LA SENDA DEL SOL',
+    title: 'Cinco mil años',
+    text: 'Ninguna de estas historias empezó ni terminó con una batalla. Las hicieron quienes sembraron, construyeron y defendieron esta tierra, y casi ninguno dejó su nombre. Gracias por recorrerla con ellos.',
+    seconds: 12,
+    source: 'docs/historia/periodizacion.md',
+    image: 'media/menu/caral-dawn.webp',
   },
 ];

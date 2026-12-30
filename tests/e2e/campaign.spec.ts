@@ -154,6 +154,33 @@ test('every campaign mission shows its educational epilogue on victory', async (
   }
 });
 
+test('the last mission leads into the closing scenes, the farewell and the path walked', async ({ page }) => {
+  await page.goto('/?mission=m_brena&seed=777&fog=0&low=1&noloop=1&intro=0');
+  await page.waitForFunction(() => (window as unknown as { game?: any }).game?.mission !== undefined, null, {
+    timeout: 30_000,
+  });
+  await page.evaluate(() => (window as unknown as { game: any }).game.showVictory(0));
+  await page.getByRole('button', { name: /Ver el cierre de la campaña/ }).click();
+  const film = page.locator('.ed-cine');
+  await expect(film).toContainText('Hacia Huamachuco');
+  await film.getByRole('button', { name: 'Saltar' }).click();
+  await expect(film).toContainText('Una bandera en silencio');
+  await film.getByRole('button', { name: 'Saltar' }).click();
+  const finale = page.locator('.ed-finale');
+  await expect(finale).toContainText('Has ganado 1 de 20 misiones');
+  await expect(finale.locator('.ed-finale-mission')).toHaveCount(20);
+  await expect(finale.locator('.ed-finale-mission.done')).toHaveAttribute('data-mission', 'm_brena');
+  await finale.getByRole('button', { name: /campañas/i }).click();
+  // Won once, the scenes stay in the campaign path; an unfinished campaign keeps its ending to itself.
+  const hub = page.locator('.ed-campaign-panel');
+  await expect(hub.locator('[data-action="series-ending"]')).toBeVisible();
+  await hub.getByRole('tab', { name: /El Tahuantinsuyo/ }).click();
+  await expect(hub.locator('[data-action="ending"]')).toHaveCount(0);
+  await hub.getByRole('tab', { name: /La República/ }).click();
+  await hub.locator('[data-action="ending"]').click();
+  await expect(film).toContainText('Hacia Huamachuco');
+});
+
 test('a documented resistance ends with its label and no kill tally', async ({ page }) => {
   await page.goto('/?mission=m9_guerra_pacifico&seed=777&fog=0&low=1&noloop=1');
   await page.waitForFunction(() => (window as unknown as { game?: unknown }).game !== undefined, null, {
