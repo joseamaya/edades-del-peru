@@ -57,7 +57,8 @@ import { MANTARO_HEIGHTFIELD } from './mantaroHeightmap';
 import { MIRAFLORES_PHASE_PLAN, mirafloresWorksBlockers } from './mirafloresWorks';
 import { MIRAFLORES_HEIGHTFIELD } from './mirafloresHeightmap';
 import { MIRAFLORES_REDOUBTS, MIRAFLORES_SIZE, MIRAFLORES_VILLAGE } from './mirafloresValley';
-import { AYACUCHO_PHASE_PLAN, QUINUA_VIVAC, RANCAS_CAMP, RANCAS_VIVERES, ayacuchoWorksBlockers } from './ayacuchoWorks';
+import { INDEPENDENCE_WORKS_PHASES, QUINUA_CHURCH, QUINUA_TENTS, independenceWorksBlockers } from './independenceWorks';
+import { INDEPENDENCE_PLACES, INDEPENDENCE_SIZE } from './independenceValley';
 import { TUPAC_CHURCH, TUPAC_PHASE_PLAN, TUPAC_VIVERES, tupacWorksBlockers } from './tupacWorks';
 import { REBELLION, TUPAC_COMBAPATA, TUPAC_CUSCO, TUPAC_PILPINTO, TUPAC_SANGARARA, TUPAC_SIZE } from './tupacValley';
 import { TUPAC_HEIGHTFIELD } from './tupacHeightmap';
@@ -145,18 +146,11 @@ import {
   CHIMU_ROCKS,
 } from './chimuHeightmap';
 import { CHIMU_COAST, CHIMU_FORDS, CHIMU_FORTRESS, CHIMU_MAP_SIZE, CHIMU_RIVER } from './chimuSite';
-import {
-  INDEPENDENCE_GROUND,
-  INDEPENDENCE_GROUND_SIZE,
-  INDEPENDENCE_HEIGHTMAP,
-  INDEPENDENCE_HEIGHTMAP_SIZE,
-  INDEPENDENCE_HEIGHTMAP_WORLD_SIZE,
-} from './independenceHeightmap';
+import { INDEPENDENCE_HEIGHTFIELD } from './independenceHeightmap';
 import { ARICA_HEIGHTFIELD } from './aricaHeightmap';
 import { CALLAO_HEIGHTFIELD } from './callaoHeightmap';
 import { aricaLength } from './aricaSite';
 import { cuscoIncaLength, cuscoIncaPoint } from './cuscoIncaSite';
-import { independenceLength } from './independenceSite';
 import { JUNTA_HEIGHTFIELD } from './juntaHeightmap';
 import {
   TAMBOTOCO_GROUND,
@@ -185,13 +179,7 @@ import {
   realFelipeCityBlockers,
   tarapacaCityBlockers,
 } from './republicCity';
-import {
-  BRENA_CITY_ANCHOR,
-  INDEPENDENCE_CHAPEL_ANCHOR,
-  INDEPENDENCE_CITY_ANCHOR,
-  brenaCityBlockers,
-  independenceCityBlockers,
-} from './independenceCity';
+import { BRENA_CITY_ANCHOR, brenaCityBlockers } from './independenceCity';
 import {
   MOCHE_ADOBE_YARD,
   MOCHE_CITY_ANCHOR,
@@ -1279,56 +1267,45 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
   },
   independence_site: {
     id: 'independence_site',
-    label: 'Capilla y campamento de la pampa de Ayacucho',
+    environs: { suppressPropIds: ['cactus'] },
+    label: 'De Rancas a la pampa de Quinua',
     modelName: 'independence_site',
     hideModel: true,
     style: 'independence',
-    scale: independenceLength(0.65),
-    origin: INDEPENDENCE_CITY_ANCHOR,
-    anchor: INDEPENDENCE_CITY_ANCHOR,
-    cameraHeight: independenceLength(54),
+    scale: 0.87,
+    origin: INDEPENDENCE_PLACES.quinua,
+    anchor: INDEPENDENCE_PLACES.quinua,
+    cameraHeight: 56,
     framing: 'site-biased',
-    heightField: {
-      size: INDEPENDENCE_HEIGHTMAP_SIZE,
-      worldSize: INDEPENDENCE_HEIGHTMAP_WORLD_SIZE,
-      heights: INDEPENDENCE_HEIGHTMAP,
-      ground: { size: INDEPENDENCE_GROUND_SIZE, weights: INDEPENDENCE_GROUND },
-    },
+    heightField: INDEPENDENCE_HEIGHTFIELD,
     pathCellSize: 1,
-    // The army's works by act: the rations, the review camp at Rancas (Act I's work turn), the bivouac's
-    // firewood on the pampa (Act III) and the bivouac standing (Act III's work turn).
-    phases: AYACUCHO_PHASE_PLAN,
+    // The review camp, the empty road and the two camps of the last night.
+    phases: INDEPENDENCE_WORKS_PHASES,
     heritageProxies: [
-      {
-        id: 'independence_chapel',
-        x: INDEPENDENCE_CHAPEL_ANCHOR.x,
-        z: INDEPENDENCE_CHAPEL_ANCHOR.z,
-        w: 14.8,
-        d: 9.3,
-        h: 11.6,
-      },
-      { id: 'rancas_viveres', ...RANCAS_VIVERES, w: 6.6, d: 5.6, h: 2.5 },
-      { id: 'quinua_vivac', ...QUINUA_VIVAC, w: 5.6, d: 6.6, h: 2.5 },
+      { id: 'independence_chapel', ...QUINUA_CHURCH, w: 11, d: 7.4, h: 10 },
+      { id: 'rancas_viveres', ...INDEPENDENCE_PLACES.cobertizo, w: 9.6, d: 5.4, h: 3.6 },
+      { id: 'quinua_vivac', ...QUINUA_TENTS, w: 4, d: 24, h: 2.6 },
     ],
-    heritageSince: { quinua_vivac: 'vivac_obras' },
-    blockers: [...independenceCityBlockers(), ...ayacuchoWorksBlockers()],
+    heritageSince: { quinua_vivac: 'vivac' },
+    blockers: independenceWorksBlockers(),
     simulationCollision: true,
-    blockerPadding: independenceLength(0.5),
-    buildKeepout: [
-      { x: 0.702, z: 0.63, rx: 0.065, rz: 0.065 },
-      { x: RANCAS_VIVERES.x / 256, z: RANCAS_VIVERES.z / 256, rx: 0.02, rz: 0.022 },
-      { x: RANCAS_CAMP.x / 256, z: RANCAS_CAMP.z / 256, rx: 0.06, rz: 0.06 },
-      { x: (QUINUA_VIVAC.x - 3) / 256, z: QUINUA_VIVAC.z / 256, rx: 0.035, rz: 0.04 },
-    ],
-    wallCollision: {
-      meshPatterns: [],
-      maxStartYAboveBase: independenceLength(1.2),
-    },
-    walkableCorridor: { width: independenceLength(8) },
+    blockerPadding: 0.5,
+    buildKeepout: [INDEPENDENCE_PLACES.quinua, INDEPENDENCE_PLACES.rancas].map((p) => ({
+      x: p.x / INDEPENDENCE_SIZE,
+      z: p.z / INDEPENDENCE_SIZE,
+      rx: 0.07,
+      rz: 0.07,
+    })),
+    wallCollision: { meshPatterns: [], maxStartYAboveBase: 1.2 },
+    walkableCorridor: { width: 8 },
     terrain: {
       ...DEFAULT_SITE_TERRAIN,
       flatNormals: true,
       suppressSnow: true,
+      palette: 'altiplano',
+      // August to December: the ichu is straw.
+      grade: { saturation: 0.72, balance: [1.05, 0.98, 1.1] },
+      water: { deep: '#1c3a44', shallow: '#4f7a74', sheen: 0.12, foam: 0.08, fog: 0.22, refraction: 0.15 },
     },
   },
   arica_site: {
@@ -1462,7 +1439,7 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     modelName: 'independence_site',
     hideModel: true,
     style: 'independence',
-    scale: independenceLength(0.65),
+    scale: 0.87,
     origin: BRENA_CITY_ANCHOR,
     anchor: BRENA_CITY_ANCHOR,
     cameraHeight: 56,

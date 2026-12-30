@@ -51,9 +51,10 @@ import type { BuildingKind, CombatStance, Order, OrderTarget, UnitKind } from '.
  * 106: Los reductos in five acts on its own plain, with cartridges that run out;
  * 107: La quebrada in five acts on its own valley, with its two decisions;
  * 108: El brujo de los Andes in five acts on its own valley, with its two decisions;
- * 109: La Defensa de Arica in five acts on its own plaza, with guns aimed by hand).
+ * 109: La Defensa de Arica in five acts on its own plaza, with guns aimed by hand;
+ * 110: La Independencia in five acts on its own map, with its charge from behind and its ravine).
  */
-export const REPLAY_VERSION = 109;
+export const REPLAY_VERSION = 110;
 
 /** Stable localStorage key (see AGENTS: keep storage keys stable). */
 const STORAGE_KEY = 'peru-replay';

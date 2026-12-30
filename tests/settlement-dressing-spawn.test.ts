@@ -34,6 +34,6 @@ describe('dressing profile at base spawn', () => {
   });
 
   it('dresses both patriot and royalist seats of the independence campaign', () => {
-    expect(mission('m8_independencia').dressingProfiles).toEqual(['republican', 'colonial']);
+    expect(mission('m_real_felipe').dressingProfiles).toEqual(['republican', 'colonial']);
   });
 });

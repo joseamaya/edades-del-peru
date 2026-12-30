@@ -13,19 +13,19 @@ describe('republic campaign contract', () => {
     expect(COMMANDERS.caceres.accent).toBeTruthy();
   });
 
-  it('puts the Junín label on the pampa and gives the charge twelve riders', () => {
+  it('puts the Junín label on the pampa and outnumbers its first line', () => {
     const m8 = mission('m8_independencia');
     const label = m8.layout!.labels!.find((entry) => entry.text === 'Pampa de Junín')!;
-    // The camp is at 0.35; the hold is 32 m east of it.
     expect(label.x).toBeGreaterThan(0.42);
-    const charge = m8.triggers.find((tr) => tr.id === 't_wave_1')!;
+    // Canterac comes at them with all his cavalry, and with nothing else.
+    const charge = m8.triggers.find((tr) => tr.id === 't_canterac')!;
     const wave = charge.effects.find((fx) => fx.type === 'wave');
     if (wave?.type !== 'wave') throw new Error('missing Junín charge');
-    expect(wave.units).toEqual([
-      { kind: UnitKind.REALISTA_DRAGON, count: 8 },
-      { kind: UnitKind.CAVALRY, count: 4 },
-    ]);
-    const junin = m8.triggers.find((tr) => tr.id === 't_junin')!;
-    expect(junin.effects.some((fx) => fx.type === 'withdraw')).toBe(true);
+    expect(wave.units.map((u) => u.kind)).toEqual([UnitKind.REALISTA_DRAGON, UnitKind.CAVALRY]);
+    expect(wave.tactic?.kind).toBe('charge');
+    const riders = wave.units.reduce((sum, u) => sum + u.count, 0);
+    // More of them than of the squadrons caught in the strait.
+    const front = m8.start.units!.reduce((sum, u) => sum + u.count, 0) - 9;
+    expect(riders).toBeGreaterThan(front);
   });
 });

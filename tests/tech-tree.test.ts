@@ -83,17 +83,7 @@ describe('tech tree', () => {
     }
 
     const junin = techTreeData(match('m8_independencia'))[0]!;
-    for (const kind of [BuildingKind.BARRACKS, BuildingKind.ARSENAL, BuildingKind.FACTORY, BuildingKind.INSTITUTE]) {
-      expect(
-        junin.buildings.map((b) => b.id),
-        `m8 ${kind}`,
-      ).not.toContain(kind);
-    }
-    expect(junin.units.map((unit) => unit.id)).toContain(UnitKind.CAVALRY);
-    expect(junin.techs.map((tech) => tech.id)).toContain('shock_cavalry');
-    // A campaign army opens no irrigation canals.
-    expect(junin.techs.map((tech) => tech.id)).not.toContain('irrigation_canal');
-    expect(junin.techs.map((tech) => tech.id)).not.toContain('rifle_drill');
+    expect([junin.buildings, junin.units, junin.techs]).toEqual([[], [], []]);
 
     const tarapaca = techTreeData(match('m_tarapaca'))[0]!;
     expect(tarapaca.buildings).toEqual([]);

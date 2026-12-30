@@ -581,13 +581,13 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
   },
   independence_chapel: {
     id: 'independence_chapel',
-    name: 'Capilla y campamento de campaña',
+    name: 'Iglesia de Quinua',
     sector: 'Independencia',
-    role: 'Puesto de mando y campamento de campaña',
+    role: 'El pueblo a espaldas del ejército de Sucre',
     summary:
-      'La campaña de la sierra combinó columnas, campamentos y puestos de mando. La capilla y el campamento son una abstracción de ese paisaje militar; no representan una iglesia específica de Junín o Ayacucho.',
-    confidence: 'contexto documentado; planta y remates plausibles',
-    citation: 'Dossier de la Independencia · Basadre',
+      'Quinua queda al oeste de la pampa donde se dio la batalla del 9 de diciembre de 1824. El ejército de Sucre llegó el día 6 y formó con el pueblo a la espalda. La posición está documentada; la iglesia, la plaza y las casas usan una tipología de la sierra colonial y no reproducen el pueblo de 1824.',
+    confidence: 'pueblo y posición documentados; planta y remates plausibles',
+    citation: 'Miller 1829, tomo 2; Dossier de La Independencia',
     sources: ['docs/historia/campanas/independencia.md', 'docs/historia/arquitectura.md'],
   },
   arica_battery: {
@@ -768,24 +768,24 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
   },
   rancas_viveres: {
     id: 'rancas_viveres',
-    name: 'Raciones del Ejército Unido',
+    name: 'Cobertizo del camino',
     sector: 'Independencia',
-    role: 'Los víveres con que el ejército sube a la pampa de Junín',
+    role: 'Cebada y maíz para los caballos, a trechos de la marcha',
     summary:
-      'En julio de 1824 Bolívar reunió en la sierra central el Ejército Unido, peruanos y grancolombianos con jefes y soldados rioplatenses, chilenos y británicos, y lo pasó en revista en la pampa de Rancas, cerca de Pasco, el 2 de agosto, cuatro días antes de Junín. Su abastecimiento dependía de lo que las provincias del norte y los pueblos de la sierra pudieran reunir. Esta ramada con sus fardos es una abstracción del acopio.',
-    confidence: 'revista y campaña documentadas; la ramada es una abstracción',
-    citation: 'Basadre, Historia de la República del Perú; Sherwell 1924, Antonio José de Sucre',
+      'Antes de cruzar los Andes, Sucre mandó levantar cobertizos a lo largo del camino, y Miller escondió víveres y forraje en galerías de minas agotadas. Los caballos se herraron con hierro sacado en gran parte de fusiles fundidos. El 2 de agosto de 1824 Bolívar pasó revista a unos 9.000 hombres entre Rancas y Pasco. El sistema está documentado; la forma y el lugar de este cobertizo son inferidos.',
+    confidence: 'depósitos, herraje y revista documentados; forma y lugar inferidos',
+    citation: 'Miller 1829, tomo 2, pp. 147-155',
     sources: ['docs/historia/campanas/independencia.md'],
   },
   quinua_vivac: {
     id: 'quinua_vivac',
-    name: 'Vivac de la pampa de Quinua',
+    name: 'Campamento de Sucre',
     sector: 'Independencia',
-    role: 'La noche del ejército de Sucre antes de Ayacucho',
+    role: 'La noche del 8 de diciembre de 1824',
     summary:
-      'A comienzos de diciembre de 1824 el ejército de Sucre acampó en la pampa de la Quinua, a 3300 metros, frente a los realistas que ocupaban el cerro Condorcunca; la batalla se dio allí el 9 de diciembre. Las noches de la puna son frías y el ejército necesitaba leña. La posición está documentada; este vivac con su leña y sus tiendas es una reconstrucción inferida.',
-    confidence: 'campamento en la pampa documentado; el vivac es inferido',
-    citation: 'Basadre; Batalla de Ayacucho; Dossier de La Independencia',
+      'Los realistas ocupaban el Condorcunca a tiro de fusil. Para que no bajaran a oscuras, Sucre mandó al pie del cerro las bandas de dos batallones y una compañía, que tocaron y dispararon durante la noche. La posición y la estratagema están documentadas; el número de tiendas y su orden son inferidos.',
+    confidence: 'posición y estratagema documentadas; tiendas inferidas',
+    citation: 'Miller 1829, tomo 2; Dossier de La Independencia',
     sources: ['docs/historia/campanas/independencia.md'],
   },
   bellavista_bateria: {

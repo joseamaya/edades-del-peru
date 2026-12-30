@@ -260,8 +260,7 @@ describe('campaign educational content', () => {
     const effectKinds = (mission: (typeof MISSIONS)[number], type: 'wave' | 'reinforce'): UnitKind[] =>
       mission.triggers.flatMap((t) => t.effects).flatMap((e) => (e.type === type ? e.units.map((u) => u.kind) : []));
     const waveKinds = (mission: (typeof MISSIONS)[number]): UnitKind[] => effectKinds(mission, 'wave');
-    const reinforceKinds = (mission: (typeof MISSIONS)[number]): UnitKind[] => effectKinds(mission, 'reinforce');
-    expect(reinforceKinds(m8)).toContain(UnitKind.PATRIOTA_MONTONERA);
+    expect(waveKinds(m8)).toContain(UnitKind.PATRIOTA_MONTONERA);
     // The gunners of the Morro.
     expect(waveKinds(m9)).toContain(UnitKind.REPUBLICA_DEFENSOR);
     expect(waveKinds(m7)).toContain(UnitKind.REALISTA_DRAGON);
@@ -464,7 +463,7 @@ describe('campaign educational content', () => {
       ['m_cusco_1536', 6],
       ['m_vilcabamba', 4],
       ['m_lima_1821', 4],
-      ['m8_independencia', 4],
+      ['m8_independencia', 5],
       ['m_real_felipe', 4],
       ['m9_guerra_pacifico', 5],
       ['m_tarapaca', 5],
@@ -722,90 +721,26 @@ describe('campaign educational content', () => {
     }
   });
 
-  it('m8 has Junín and Ayacucho as two hold phases', () => {
+  it('m8 goes from Rancas to Junín, Corpahuaico and the pampa of Quinua', () => {
     const m8 = MISSIONS.find((m) => m.id === 'm8_independencia')!;
-    const junin = m8.objectives.find((o) => o.id === 'obj_junin');
-    const ayacucho = m8.objectives.find((o) => o.id === 'obj_ayacucho');
-    expect(junin?.kind).toBe('hold');
-    expect(junin?.unitKind).toBe(UnitKind.CAVALRY);
-    expect(ayacucho?.kind).toBe('hold');
-    expect(ayacucho?.hidden).toBe(true);
-    // Bolívar commanded at Junín and Sucre's infantry did not fight there: the protected rider is Miller,
-    // who took over the cavalry when Necochea fell, and Sucre is not a horseman in the charge.
-    expect(m8.commanders).toEqual(['bolivar', 'sucre']);
-    const miller = m8.start.units?.find((u) => u.tag === 'miller');
-    expect(miller?.kind).toBe(UnitKind.CAVALRY);
-    expect(m8.start.units?.some((u) => u.tag === 'sucre')).toBe(false);
-    expect(m8.objectives.some((o) => o.kind === 'protect' && o.entityTag === 'miller')).toBe(true);
+    expect(m8.commanders).toEqual(['bolivar', 'sucre', 'miller']);
     expect(m8.modelMission).toBe(true);
-    expect(m8.narrator).toBe('Simón Bolívar');
-    expect(m8.map.size).toBe(256);
+    expect(m8.map.size).toBe(320);
     expect(m8.unitSpeedScale).toBe(0.75);
-    expect(m8.intro?.length).toBe(3);
+    // Junín was a cavalry action: only riders open the mission, and Sucre is not one of them.
+    expect(new Set(m8.start.units?.map((u) => u.kind))).toEqual(new Set([UnitKind.CAVALRY]));
+    expect(m8.start.units?.some((u) => u.tag === 'sucre')).toBe(false);
     // Cinema intro: two distinct in-engine stills around the campaign map.
     const stills = (m8.intro ?? []).flatMap((beat) => (beat.image ? [beat.image] : []));
     expect(new Set(stills).size, 'two distinct intro captures').toBe(2);
     expect(stills.every((image) => image.startsWith('media/independencia/'))).toBe(true);
     expect(m8.intro?.filter((beat) => beat.map).length).toBe(1);
     expect(m8.epilogueImage).toContain('media/independencia/');
-    const marcha = m8.objectives.find((o) => o.id === 'obj_marcha')!;
-    expect(marcha.kind).toBe('reach');
-    expect(marcha.requires).toBe('obj_junin');
-    expect(marcha.radius).toBeCloseTo(10.667, 3);
-    expect(marcha.pos?.ref).toBe('enemy');
-    // Junín and Ayacucho must be two fields, not one: each anchors to its own side of the campaign.
-    expect(junin!.pos?.ref, 'Junín is the patriot approach').toBe('player');
-    expect(ayacucho!.pos?.ref, 'Ayacucho is the field under the royalist camp').toBe('enemy');
     // Ayacucho lies south-east of Junín (+x east, +z south).
-    const base = m8.layout!.base!;
-    const royalist = m8.layout!.enemyBase!;
-    expect(royalist.x).toBeGreaterThan(base.x);
-    expect(royalist.z).toBeGreaterThan(base.z);
-    // The patriots waited on the pampa and the royalists came down to attack: the hold sits west of the
-    // royalist camp and a royalist wave marches onto it when the act opens (after the bivouac, Act IV).
-    expect(ayacucho!.pos!.dx).toBeLessThan(0);
-    const attack = m8.triggers.find((t) => t.id === 't_acto4')!.effects.find((e) => e.type === 'wave');
-    expect(attack?.type).toBe('wave');
-    if (attack?.type === 'wave') expect(attack.pos).toEqual(ayacucho!.pos);
-    expect(marcha.pos!.ref).toBe('enemy');
-    // The royalist charge must defend the Junín hold it is named after, not a point of its own.
-    const juninWave = m8.triggers.find((t) => t.id === 't_wave_1')!.effects.find((e) => e.type === 'wave');
-    expect(juninWave?.type).toBe('wave');
-    if (juninWave?.type === 'wave') expect(juninWave.pos).toEqual(junin!.pos);
-    expect(ayacucho?.requires).toBe('a3_vivac');
-    expect(junin?.radius).toBeCloseTo(18.667, 3);
-    expect(ayacucho?.radius).toBeCloseTo(24, 3);
-    expect(ayacucho?.time).toBe(180);
+    expect(m8.layout!.enemyBase!.x).toBeGreaterThan(m8.layout!.base!.x);
+    expect(m8.layout!.enemyBase!.z).toBeGreaterThan(m8.layout!.base!.z);
     const actTitles = m8.triggers.flatMap((t) => t.effects.flatMap((e) => (e.type === 'act' ? [e.title] : [])));
-    expect(actTitles).toEqual(['Junín', 'La marcha', 'Ayacucho']);
-  });
-
-  it('keeps Junín cavalry-only and joins the infantry for Ayacucho', () => {
-    const m8 = MISSIONS.find((m) => m.id === 'm8_independencia')!;
-    // Junín was a cavalry action with no firearms: no infantry, artillery or montoneras open the mission.
-    const openingKinds = m8.start.units?.map((u) => u.kind) ?? [];
-    expect(openingKinds).not.toContain(UnitKind.SOLDIER);
-    expect(openingKinds).not.toContain(UnitKind.RIFLEMAN);
-    expect(openingKinds).not.toContain(UnitKind.ARTILLERY);
-    expect(openingKinds).not.toContain(UnitKind.PATRIOTA_MONTONERA);
-    expect(openingKinds.filter((k) => k === UnitKind.CAVALRY).length).toBeGreaterThanOrEqual(1);
-    // The royalist charge is cavalry too; the infantry only appears at Ayacucho.
-    const juninWave = m8.triggers
-      .flatMap((t) => t.effects)
-      .find((e) => e.type === 'wave' && e.units.some((u) => u.kind === UnitKind.REALISTA_DRAGON));
-    expect(juninWave?.type).toBe('wave');
-    if (juninWave?.type === 'wave') {
-      expect(juninWave.units.map((u) => u.kind)).not.toContain(UnitKind.SOLDIER);
-      expect(juninWave.units.map((u) => u.kind)).not.toContain(UnitKind.ARTILLERY);
-    }
-    // The infantry, montoneras and artillery join after the hold, for the march and Ayacucho.
-    const joined = m8.triggers
-      .find((t) => t.id === 't_junin')!
-      .effects.filter((e) => e.type === 'reinforce')
-      .flatMap((e) => (e.type === 'reinforce' ? e.units.map((u) => u.kind) : []));
-    expect(joined).toEqual(
-      expect.arrayContaining([UnitKind.RIFLEMAN, UnitKind.PATRIOTA_MONTONERA, UnitKind.ARTILLERY]),
-    );
+    expect([...new Set(actTitles)]).toEqual(['Junín', 'La retirada', 'La noche de las bandas', 'Ayacucho']);
   });
 
   it('hold objectives declare a position, radius and positive time', () => {
@@ -855,12 +790,9 @@ describe('campaign educational content', () => {
       expect(m.allowedTechs, `${id} cavalry`).not.toContain('shock_cavalry');
       expect(m.allowedTechs, `${id} evangelization`).not.toContain('evangelization');
     }
-    // Junín is a cavalry camp: no infantry/artillery buildings.
+    // La Independencia is an army on the march: nothing is built, trained or studied.
     const junin = mission('m8_independencia');
-    for (const kind of [BuildingKind.BARRACKS, BuildingKind.ARSENAL, BuildingKind.FACTORY, BuildingKind.INSTITUTE]) {
-      expect(junin.allowedBuildings, `m8 ${kind}`).not.toContain(kind);
-    }
-    expect(junin.allowedBuildings, 'm8 stable').toContain(BuildingKind.STABLE);
+    expect([junin.allowedUnits, junin.allowedBuildings, junin.allowedTechs]).toEqual([[], [], []]);
     // Tarapacá is a fixed field battle: no production and no research.
     const tarapaca = mission('m_tarapaca');
     expect(tarapaca.allowedUnits).toEqual([]);

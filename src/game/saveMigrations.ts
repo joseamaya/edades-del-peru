@@ -434,6 +434,13 @@ const STEPS: Record<number, Step> = {
     if (settings?.missionId === 'm9_guerra_pacifico') return null;
     return { ...save, version: 65 };
   },
+  // v65 → v66 rebuilt La Independencia into five acts on its own 320 m map: a mid-mission save points at objectives
+  // and ground that no longer exist.
+  65: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm8_independencia') return null;
+    return { ...save, version: 66 };
+  },
 };
 
 export type MigrationResult =

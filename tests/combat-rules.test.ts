@@ -76,7 +76,7 @@ describe('flank and rear', () => {
   };
 
   it('strikes harder from behind in the game', () => {
-    game = headlessMission('m8_independencia');
+    game = headlessMission('m_lima');
     step(game, 1);
     const front = blowFrom(false);
     const rear = blowFrom(true);
@@ -85,7 +85,7 @@ describe('flank and rear', () => {
   });
 
   it('never takes a named commander from behind: his guard closes round him', () => {
-    game = headlessMission('m8_independencia');
+    game = headlessMission('m_lima');
     step(game, 1);
     expect(blowFrom(true, 'commander') / blowFrom(false, 'commander')).toBeCloseTo(1, 1);
   });
@@ -93,7 +93,7 @@ describe('flank and rear', () => {
 
 describe('the charge', () => {
   it("lands a rider's first blow after a gallop harder, and only the first", () => {
-    game = headlessMission('m8_independencia');
+    game = headlessMission('m_lima');
     step(game, 1);
     const g = game;
     const c = g.playerCenter(1);
