@@ -9,7 +9,7 @@ import { TerrainRocks } from './terrainRocks';
 import { buildReliefAttribute } from './terrainRelief';
 import { decodeAuthoredRocks } from '../model/defs/authoredTerrain';
 import { buildTerrainSplat, TERRAIN_SPLAT_SIZE, type TerrainSplat } from './terrainSplat';
-import { SKIRT_RINGS, skirtRing, skirtSea, skirtWave } from './terrainSkirt';
+import { BORDER_REACH, SKIRT_RINGS, buildBorderGrid, skirtLift, skirtSea, skirtWave } from './terrainSkirt';
 import { TerrainData } from '../sim/TerrainData';
 import type { GroundCoverWeights } from '../model/defs/groundCover';
 import { smoothstep, type Polyline } from '../util/math';
@@ -47,6 +47,9 @@ const MARSH_RIM = 7;
  * Biome vertex colors (grass/soil/sand/rock/snow) and a shader
  * that adds fractal detail, slope-based AO and texture splatting.
  */
+/** Segments of the far apron along each side of the map. */
+const SKIRT_SEGMENTS = 32;
+
 export class Terrain {
   readonly size: number;
   readonly resolution: number; // vertices per side
@@ -71,6 +74,8 @@ export class Terrain {
   /** LOD block size in cells; 1 (no LOD) when the resolution is not a multiple of TERRAIN_LOD_BLOCK. */
   private lodBlock = TERRAIN_LOD_BLOCK;
   private skirt: THREE.Mesh | null = null;
+  /** The ground past the border, in the terrain's own material. */
+  private border!: THREE.Mesh;
 
   private textures: GroundTextures;
   /** Ground materials as texture arrays: five base layers and four per-site variants (terrainLayers.ts). */
@@ -110,7 +115,7 @@ export class Terrain {
 
   /** The map's canopy tint (palette `foliage`), handed to the tree instancer. */
   get foliageTint(): [number, number, number] {
-    return this.siteTerrain?.foliage ?? this.palette.foliage ?? [1, 1, 1];
+    return this.palette.foliage ?? [1, 1, 1];
   }
 
   constructor(
@@ -179,6 +184,7 @@ export class Terrain {
       : null;
     this.mesh = this.buildMesh();
     this.group.add(this.mesh);
+    this.buildBorder();
     this.buildSkirt();
     const rocks = style && site?.heightField ? decodeAuthoredRocks(site.heightField) : [];
     if (rocks.length > 0) {
@@ -196,104 +202,94 @@ export class Terrain {
   }
 
   /**
-   * Low-detail terrain apron around the playable map. The camera may look
-   * slightly past the edge (0 A.D.-style focus clamp); this keeps the sky from
-   * showing there without adding any gameplay surface.
+   * The ground past the border: the relief and the paint just inside go on, mirrored, under the terrain's own shader, so
+   * whoever looks at the map's edge sees the same land and not a flat plane beside it.
+   */
+  private buildBorder(): void {
+    const { geometry, material } = this.mesh;
+    const grid = buildBorderGrid(this.size, this.resolution, (i) => this.heightMap[i]! < this.waterLevel);
+    const count = grid.source.length;
+    const from = (name: string) => geometry.getAttribute(name) as THREE.BufferAttribute;
+    const position = new Float32Array(count * 3);
+    const normal = new Float32Array(count * 3);
+    const color = new Float32Array(count * 3);
+    const uv = new Float32Array(count * 2);
+    const relief = new Float32Array(count * 2);
+    for (let i = 0; i < count; i++) {
+      const src = grid.source[i]!;
+      const x = grid.ground[i * 2]!;
+      const z = grid.ground[i * 2 + 1]!;
+      position.set([x, from('position').getY(src), z], i * 3);
+      normal.set(
+        [
+          from('normal').getX(src) * grid.flip[i * 2]!,
+          from('normal').getY(src),
+          from('normal').getZ(src) * grid.flip[i * 2 + 1]!,
+        ],
+        i * 3,
+      );
+      color.set([from('color').getX(src), from('color').getY(src), from('color').getZ(src)], i * 3);
+      uv.set([x * 0.1, z * 0.1], i * 2);
+      relief.set([from('relief').getX(src), from('relief').getY(src)], i * 2);
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(position, 3));
+    geo.setAttribute('normal', new THREE.BufferAttribute(normal, 3));
+    geo.setAttribute('color', new THREE.BufferAttribute(color, 3));
+    geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    geo.setAttribute('relief', new THREE.BufferAttribute(relief, 2));
+    geo.setIndex(new THREE.BufferAttribute(grid.index, 1));
+    this.border = new THREE.Mesh(geo, material);
+    this.border.receiveShadow = true;
+    this.border.renderOrder = TERRAIN_RENDER_ORDER;
+    this.group.add(this.border);
+  }
+
+  /**
+   * Low-detail terrain apron round the map, from where the bordering ground has melted into the haze out to the horizon.
+   * The camera may look slightly past the edge (0 A.D.-style focus clamp); this keeps the sky from showing there without
+   * adding any gameplay surface.
    */
   private buildSkirt(): void {
     const width = this.size * 4;
-    const n = this.resolution + 1;
-    const color = this.mesh.geometry.getAttribute('color') as THREE.BufferAttribute;
+    const uniforms = (this.mesh.material as THREE.ShaderMaterial).uniforms;
+    const fog = uniforms.fogColor!.value as THREE.Color;
+    const haze = fog.clone().multiplyScalar(0.66).lerp(new THREE.Color(0x5a5248), 0.45);
+    (uniforms.borderHaze!.value as THREE.Color).copy(haze);
+    const coastal = !this.profile.water.inland;
+    const along = Array.from({ length: SKIRT_SEGMENTS + 1 }, (_, i) => (i / SKIRT_SEGMENTS) * this.size);
+    // It starts a little inside the bordering ground's last ring and below it: the overlap hides the seam.
+    const rings = [0, ...SKIRT_RINGS].map((t) => BORDER_REACH - 2 + t * width);
+    const axis = [...rings.map((m) => -m).reverse(), ...along, ...rings.map((m) => this.size + m)];
+    const inMap = (v: number): number => Math.min(this.size, Math.max(0, v));
     const positions: number[] = [];
     const colors: number[] = [];
     const indices: number[] = [];
-    const fog = (this.mesh.material as THREE.ShaderMaterial).uniforms.fogColor.value as THREE.Color;
-    const haze = fog.clone().multiplyScalar(0.66).lerp(new THREE.Color(0x5a5248), 0.45);
-    const coastal = !this.profile.water.inland;
-    const ts = [0, ...SKIRT_RINGS];
-    const rings = ts.length;
-    const coords = ts.map((t) => t * width);
-    const sides: {
-      inner: (i: number) => number;
-      x: (i: number) => number;
-      z: (i: number) => number;
-      dx: number;
-      dz: number;
-    }[] = [
-      { inner: (i) => i, x: (i) => (i / this.resolution) * this.size, z: () => 0, dx: 0, dz: -1 },
-      {
-        inner: (i) => this.resolution * n + i,
-        x: (i) => (i / this.resolution) * this.size,
-        z: () => this.size,
-        dx: 0,
-        dz: 1,
-      },
-      { inner: (i) => i * n, x: () => 0, z: (i) => (i / this.resolution) * this.size, dx: -1, dz: 0 },
-      {
-        inner: (i) => i * n + this.resolution,
-        x: () => this.size,
-        z: (i) => (i / this.resolution) * this.size,
-        dx: 1,
-        dz: 0,
-      },
-    ];
-
-    for (const side of sides) {
-      const base = positions.length / 3;
-      for (let i = 0; i <= this.resolution; i++) {
-        const src = side.inner(i);
-        const x = side.x(i);
-        const z = side.z(i);
-        const y = this.mesh.geometry.getAttribute('position').getY(src);
-        const edge = new THREE.Color(color.getX(src), color.getY(src), color.getZ(src));
-        const sea = skirtSea(x, coastal);
-        const wave = skirtWave(x, z);
-        for (const t of ts) {
-          const { lift, blend } = skirtRing(t, wave, sea);
-          positions.push(x + side.dx * width * t, y + lift, z + side.dz * width * t);
-          const c = edge.clone().lerp(haze, blend);
-          const shade = 0.94 + 0.06 * (wave * 0.5 + 0.5);
-          colors.push(c.r * shade, c.g * shade, c.b * shade);
-        }
-      }
-      for (let i = 0; i < this.resolution; i++) {
-        for (let r = 0; r < rings - 1; r++) {
-          const a = base + i * rings + r;
-          const b = base + (i + 1) * rings + r;
-          indices.push(a, b, a + 1, a + 1, b, b + 1);
-        }
+    for (const z of axis) {
+      for (const x of axis) {
+        const past = Math.max(-x, x - this.size, -z, z - this.size);
+        const t = Math.max(0, (past - BORDER_REACH + 2) / width);
+        const sea = skirtSea(inMap(x), coastal);
+        const wave = skirtWave(inMap(x), inMap(z));
+        const edge = this.data.getHeight(inMap(x), inMap(z));
+        const reach = BORDER_REACH - 2;
+        const inward = (v: number): number =>
+          v < 0 ? Math.min(-v, reach) : v > this.size ? this.size - Math.min(v - this.size, reach) : v;
+        const base = edge < this.waterLevel ? edge : this.data.getHeight(inward(x), inward(z));
+        positions.push(x, base - 0.5 + skirtLift(t, wave, sea), z);
+        const shade = 1 - 0.06 * (0.5 - wave * 0.5) * Math.min(1, t * 20);
+        colors.push(haze.r * shade, haze.g * shade, haze.b * shade);
       }
     }
-
-    // Diagonal corner patches connect the two side strips. Coordinates are the same ring offsets on
-    // both axes, so the axis vertices match the side strips and there is no seam.
-    const corners = [
-      { src: 0, x: 0, z: 0, dx: -1, dz: -1 },
-      { src: this.resolution, x: this.size, z: 0, dx: 1, dz: -1 },
-      { src: this.resolution * n, x: 0, z: this.size, dx: -1, dz: 1 },
-      { src: this.resolution * n + this.resolution, x: this.size, z: this.size, dx: 1, dz: 1 },
-    ];
-    for (const c of corners) {
-      const base = positions.length / 3;
-      const y = this.mesh.geometry.getAttribute('position').getY(c.src);
-      const edge = new THREE.Color(color.getX(c.src), color.getY(c.src), color.getZ(c.src));
-      const sea = skirtSea(c.x, coastal);
-      const wave = skirtWave(c.x, c.z);
-      for (const a of coords) {
-        for (const b of coords) {
-          const { lift, blend } = skirtRing(Math.max(a, b) / width, wave, sea);
-          positions.push(c.x + c.dx * a, y + lift, c.z + c.dz * b);
-          const col = edge.clone().lerp(haze, blend);
-          const shade = 0.94 + 0.06 * (wave * 0.5 + 0.5);
-          colors.push(col.r * shade, col.g * shade, col.b * shade);
-        }
-      }
-      for (let i = 0; i < coords.length - 1; i++) {
-        for (let j = 0; j < coords.length - 1; j++) {
-          const a = base + i * rings + j;
-          const b = base + (i + 1) * rings + j;
-          indices.push(a, b, a + 1, a + 1, b, b + 1);
-        }
+    const n = axis.length;
+    const first = rings.length - 1;
+    const last = n - rings.length;
+    for (let j = 0; j < n - 1; j++) {
+      for (let i = 0; i < n - 1; i++) {
+        // The map and its bordering ground fill the middle.
+        if (i >= first && i < last && j >= first && j < last) continue;
+        const a = j * n + i;
+        indices.push(a, a + n, a + 1, a + 1, a + n, a + n + 1);
       }
     }
 
@@ -319,8 +315,7 @@ export class Terrain {
         }`,
       );
     };
-    const u = (this.mesh.material as THREE.ShaderMaterial).uniforms;
-    applyFow(mat, { fowMap: u.fowMap!, fowEnabled: u.fowEnabled!, mapSize: u.mapSize! });
+    applyFow(mat, { fowMap: uniforms.fowMap!, fowEnabled: uniforms.fowEnabled!, mapSize: uniforms.mapSize! });
     this.skirt = new THREE.Mesh(geo, mat);
     this.skirt.receiveShadow = false;
     this.skirt.castShadow = false;
@@ -566,6 +561,7 @@ export class Terrain {
       cloudShadow: { value: 1.0 },
       cameraPos: { value: new THREE.Vector3() },
       mapSize: { value: this.size },
+      borderHaze: { value: new THREE.Color() },
       fowMap: { value: null as THREE.Texture | null },
       fowEnabled: { value: 0 },
       terrainNoise: { value: getTerrainNoiseTexture() },
@@ -652,6 +648,7 @@ export class Terrain {
         uniform float cloudShadow;
         uniform vec3 cameraPos;
         uniform float mapSize;
+        uniform vec3 borderHaze;
         uniform sampler2D fowMap;
         uniform float fowEnabled;
         uniform float snowLine;
@@ -723,6 +720,10 @@ ${FOW_DIM_GLSL}
           // Fog of war glued to the relief: unexplored black, explored dimmed, visible clear. It comes first
           // because unexplored ground is black whatever lies there, and early in a battle it fills half the screen.
           float fogDim = fowEnabled > 0.5 ? fowDim(texture(fowMap, vWorldPos.xz / mapSize).r) : 1.0;
+          // Past the border the known world ends: beside explored ground it goes dark within a few metres.
+          vec2 beyond = max(-vWorldPos.xz, vWorldPos.xz - mapSize);
+          float past = max(0.0, max(beyond.x, beyond.y));
+          if (fowEnabled > 0.5) fogDim *= 1.0 - smoothstep(0.0, 14.0, past);
           if (fogDim <= 0.0) {
             gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0);
             return;
@@ -738,7 +739,8 @@ ${FOW_DIM_GLSL}
 
           // CPU splatmap: grass, dirt, sand and rock, each split into its base material and the site's
           // variant (variantMap). Snow stays procedural so it follows the heightfield.
-          vec2 splatUv = clamp(vWorldPos.xz / mapSize, vec2(0.001), vec2(0.999));
+          // Past the border the paint goes on mirrored, like the relief.
+          vec2 splatUv = clamp(1.0 - abs(1.0 - abs(vWorldPos.xz / mapSize)), vec2(0.001), vec2(0.999));
           vec4 splat = texture2D(splatMap, splatUv);
           vec4 variant = texture2D(variantMap, splatUv);
           float snowAmt = (1.0 - suppressSnow) * smoothstep(snowLine - 4.0, snowLine + 0.5, vHeight);
@@ -976,13 +978,9 @@ ${FOW_DIM_GLSL}
           float dist = distance(cameraPos, vWorldPos);
           float fogAmt = 1.0 - exp(-fogDensity * fogDensity * dist * dist * 2.2);
 
-          // map edge fade toward the fog color
-          float halfSize = mapSize * 0.5;
-          vec2 edge = vec2(abs(vWorldPos.x - halfSize), abs(vWorldPos.z - halfSize));
-          float edgeAmt = smoothstep(mapSize * 0.47, mapSize * 0.5, max(edge.x, edge.y));
           float lomaMask = smoothstep(10.0, 20.0, vHeight);
           float fogCap = 0.30 + fogCapBoost * lomaMask;
-          vec3 outCol = mix(lit, fogColor, clamp(max(fogAmt, edgeAmt), 0.0, fogCap));
+          vec3 outCol = mix(lit, fogColor, clamp(fogAmt, 0.0, fogCap));
           // Season grade: the drought bleaches the ground warm and flat, the flood cools it.
           outCol = mix(outCol, outCol * vec3(1.07, 0.99, 0.84), seasonDry);
           outCol = mix(outCol, outCol * vec3(0.97, 1.03, 0.97), seasonWet);
@@ -991,6 +989,9 @@ ${FOW_DIM_GLSL}
           float valleyMask = (1.0 - smoothstep(waterLevel + 1.0, waterLevel + 6.0, vHeight)) * (1.0 - smoothstep(0.08, 0.42, slope));
           float valleyHazeAmt = valleyHaze * valleyMask;
           outCol = mix(outCol, fogColor, valleyHazeAmt * 0.09);
+
+          // The land past the border melts into the apron's haze.
+          outCol = mix(outCol, borderHaze, smoothstep(8.0, ${(BORDER_REACH - 4).toFixed(1)}, past));
 
           outCol *= fogDim;
 
@@ -1421,6 +1422,7 @@ ${FOW_DIM_GLSL}
 
   dispose(): void {
     this.mesh.geometry.dispose();
+    this.border.geometry.dispose();
     (this.mesh.material as THREE.Material).dispose();
     if (this.skirt) {
       this.skirt.geometry.dispose();

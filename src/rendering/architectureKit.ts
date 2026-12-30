@@ -288,36 +288,20 @@ export const ARCH_SURFACES: Record<
   'MAT-Arch_IncaCedar': { set: 'wood', tint: 0x8a5c40, normal: 0.7 },
   // The Haukaypata sand faces the sky: at Cusco's low sun the documented tan read as grey-blue ground, so it
   // is lifted like the colonial paving.
-  'MAT-Arch_IncaSand': {
-    set: 'plaster_detail',
-    normal: 0.4,
-    keepColor: true,
-    lift: 1.25,
-    natural: { lift: 0.72 },
-  },
+  'MAT-Arch_IncaSand': { set: 'plaster_detail', normal: 0.4, keepColor: true, lift: 1.25, natural: { lift: 0.88 } },
   // Colonial: lime plaster and adobe keep their documented paint. The photographed tile is a saturated
   // red (#b24541); a warm multiply cannot raise its green enough, so the runtime also rotates the hue 12°
   // towards orange, then pulls it halfway to luma. The roofs read as fired terracotta instead of pink
   // under the cool sky. The plaza floor has its own light paving set; the stone is lifted so the kerb and
   // the fountain do not read black.
   'MAT-Arch_ColonialPlaster': { set: 'plaster_detail', normal: 0.6, keepColor: true },
-  'MAT-Arch_ColonialAdobe': {
-    set: 'plaster_detail',
-    normal: 0.9,
-    keepColor: true,
-    natural: { set: 'plaster_hand', tint: 0xb09a78, saturation: 0.72, worn: { under: 0x927a58, amount: 0.25 } },
-  },
+  'MAT-Arch_ColonialAdobe': { set: 'plaster_detail', normal: 0.9, keepColor: true },
   'MAT-Arch_ColonialTile': TILE_SURFACE,
   'MAT-Arch_ColonialWood': { set: 'wood', tint: 0x7a5c46, normal: 0.7 },
   'MAT-Arch_ColonialStone': { set: 'wall_cutstone', tint: 0xd8d2c2, normal: 0.8, lift: 1.25 },
   'MAT-Arch_ColonialPaving': { set: 'ground_plaza', tint: 0xf0e6d6, normal: 0.5, lift: 1.25 },
   // The mats of cane of the first roofs, bleached by the sun.
-  'MAT-Arch_ColonialMat': {
-    set: 'roof_thatch',
-    tint: 0xd6c39c,
-    normal: 0.8,
-    natural: { tint: 0xdcd6bc, saturation: 0.7 },
-  },
+  'MAT-Arch_ColonialMat': { set: 'roof_thatch', tint: 0xd6c39c, normal: 0.8, natural: { tint: 0xe6dcc6 } },
   'MAT-Arch_ColonialDark': { set: 'plaster_detail', normal: 0.6, keepColor: true },
   // Republican: the fort's brick and stone, the quebrada's adobe and earth roofs, the timber of the
   // pier and the paved aprons. The photographed brick is dark, so the runtime lifts and warms it; the
