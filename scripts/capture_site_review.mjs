@@ -73,10 +73,10 @@ const MISSIONS = [
   {
     id: 'm_vilcabamba',
     added: NEW_GENERATION,
-    object: 'chanca_site',
+    object: 'cusco_inca_site',
     phase: null,
-    height: 36,
-    note: 'procedural: el GLB de Chanca no se dibuja (hideModel), fuerte de Vilcabamba',
+    height: 48,
+    note: 'procedural: el ushnu del GLB está oculto (hideModel), ciudad, fuerte y bohío propios de 320 m',
   },
   {
     id: 'm_cusco_1536',

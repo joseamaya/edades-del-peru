@@ -10,6 +10,7 @@ import { tarapacaBot } from '../tarapaca-bot';
 import { aricaBot } from '../arica-bot';
 import { cusco1536Bot } from '../cusco-1536-bot';
 import { lima1535Bot } from '../lima-1535-bot';
+import { vilcabamba1572Bot } from '../vilcabamba-1572-bot';
 import { independenciaBot } from '../independencia-bot';
 import { brenaBot } from '../brena-bot';
 import { installHeritageClick, type HeritageClickWindow } from './heritage';
@@ -3009,14 +3010,13 @@ test('plays La Ciudad de los Reyes in five acts, from the cords of the plaza to 
   expect(errors).toEqual([]);
 });
 
-test('plays El último Inca in four acts: the galgas, Huayna Pucará, the cargo and the evacuation, the flight', async ({
-  page,
-}) => {
+test('plays El último Inca in five acts, from the forest of Cuyauchaca to the fire by the river', async ({ page }) => {
   test.setTimeout(600_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await installCampaignBot(page);
-  await installHeritageClick(page);
+  // Both answers of every choice are played headless in vilcabamba-1572-played.test.ts with this same player.
+  await page.addInitScript({ content: `window.__vilcabamba1572Bot = ${vilcabamba1572Bot.toString()};` });
   await page.goto('/?mission=m_vilcabamba&seed=777&fog=0&low=1&noloop=1&intro=0');
   await page.waitForFunction(() => (window as unknown as { game?: any }).game?.mission !== undefined, null, {
     timeout: 30_000,
@@ -3027,217 +3027,52 @@ test('plays El último Inca in four acts: the galgas, Huayna Pucará, the cargo 
 
   const out = await page.evaluate(() => {
     const g = (window as unknown as { game: any }).game;
-    const bot = (window as unknown as CampaignBotWindow).__campaignBot;
+    const run = (window as unknown as CampaignBotWindow).__campaignBot;
     g.loop.stop();
     if (g.getPaused()) g.togglePause();
-    const m = g.mission;
-    const curi = [...g.units.values()].find((u: any) => u.owner === 0 && u.tag === 'curi_paucar') as any;
-    const center = [...g.buildings.values()].find((b: any) => b.owner === 0 && b.kind === 'center') as any;
-    const workers = [...g.units.values()].filter((u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead) as any[];
-    if (!curi || !center || workers.length < 3) return { setup: false, workers: workers.length };
-    const ids = (list: any[]) => list.filter((u) => u && !u.dead).map((u) => u.id);
-    // Only a small crew climbs to the exposed crest; the rest keep gathering, so one bad fight
-    // cannot leave the court with no workers at all.
-    const crew = () => workers.filter((u) => !u.dead).slice(0, 3);
-    const res = () => g.players[0].resources;
-    // Curi Paucar marches with the army but stays in its rear: his presence at the ford rallies the rear guard.
-    const army = () =>
-      [...g.units.values()]
-        .filter((u: any) => u.owner === 0 && !u.dead && u.kind !== 'worker' && u.kind !== 'scout' && u !== curi)
-        .map((u: any) => u.id);
-    const point = (id: string) => {
-      const anchor = m.getObjectiveAnchor(id) as { x: number; z: number } | null;
-      return anchor!;
+    const pressed: string[] = [];
+    const press = (id: string) => {
+      const button = document.querySelector<HTMLElement>(`#ed-signals [data-signal="${id}"]`);
+      if (!button) return;
+      pressed.push(id);
+      button.click();
     };
-    const attackMove = (unitIds: number[], target: { x: number; z: number }) => {
-      if (unitIds.length)
-        g.executeCommand({ kind: 'order', unitIds, order: { kind: 'attack_move', target }, clear: true }, false);
-    };
-    const marks: Record<string, number> = {};
-    const runUntil = (objectiveId: string, cap: number, each?: () => void, step = 2) => {
-      let waited = 0;
-      while (bot.state(objectiveId) !== 'completed' && waited < cap && !bot.ended()) {
-        each?.();
-        bot.run(step);
-        waited += step;
-      }
-      marks[objectiveId] = Math.round(bot.time());
-      return bot.state(objectiveId);
-    };
-    const mine = (resource: string, near: { x: number; z: number }) => {
-      for (const u of workers) {
-        if (!u || u.dead) continue;
-        // A worker carrying a load finishes its delivery; anyone else is reassigned, so the next
-        // stockUp (wood after stone, food after wood) actually changes what the crew gathers.
-        if (u.carryCountNow() > 0) continue;
-        const node = ([...g.resourceNodes.values()] as any[])
-          .filter((n) => !n.dead && !n.depleted && n.resource === resource)
-          .sort(
-            (a, b) => Math.hypot(a.pos.x - near.x, a.pos.z - near.z) - Math.hypot(b.pos.x - near.x, b.pos.z - near.z),
-          )[0];
-        if (node)
-          g.executeCommand(
-            { kind: 'order', unitIds: [u.id], order: { kind: 'gather', entityId: node.id }, clear: true },
-            false,
-          );
-      }
-    };
-    const stockUp = (resource: string, amount: number, cap: number, near: { x: number; z: number }) => {
-      let wait = 0;
-      while (res()[resource] < amount && wait < cap && !bot.ended()) {
-        mine(resource, near);
-        bot.run(3);
-        wait += 3;
-      }
-      return { wait, have: Math.round(res()[resource]) };
-    };
-    const phases: Record<string, string> = { start: g.sitePhase };
-    const camp = point('a1_piedra');
-    const galgas = point('a1_galgas_obras');
-    const fort = point('a2_huayna');
-    const access = point('a2_acceso');
-
-    // Act I: the quarry supplies the depot, and the crest crew raises the parapet in two paid turns.
-    const stoneI = stockUp('stone', 300, 480, camp);
-    const woodI = stockUp('wood', 60, 240, camp);
-    bot.move(ids(crew()), galgas.x, galgas.z);
-    attackMove(army(), galgas);
-    bot.move([curi.id], galgas.x - 6, galgas.z + 6);
-    bot.run(2);
-    bot.visit('vilcabamba_galgas', 'Alzar el parapeto');
-    const obrasI = runUntil(
-      'a1_galgas_obras',
-      150,
-      () => {
-        bot.move(ids(crew()), galgas.x, galgas.z);
-        attackMove(army(), galgas);
-      },
-      3,
+    const player = (window as any).__vilcabamba1572Bot(
+      g,
+      { forest: 'largo', rock: 'todo', fort: 'resistir', first: 'gente', loads: 'dejar' },
+      press,
     );
-    bot.visit('vilcabamba_galgas', 'Subir las galgas');
-    const galgasDone = runUntil(
-      'a1_galgas',
-      150,
-      () => {
-        bot.move(ids(crew()), galgas.x, galgas.z);
-        attackMove(army(), { x: galgas.x, z: galgas.z - 6 });
-      },
-      3,
-    );
-    phases.galgas = g.sitePhase;
-
-    // Act II: clear the access, release the boulders, hold the pucará, withdraw to the south gate.
-    attackMove(army(), access);
-    const acceso = runUntil('a2_acceso', 180, () => attackMove(army(), access), 3);
-    bot.move(ids(crew()), galgas.x, galgas.z);
-    const soltar = runUntil('a2_soltar', 120, () => bot.move(ids(crew()), galgas.x, galgas.z), 3);
-    attackMove(army(), fort);
-    const huayna = runUntil('a2_huayna', 300, () => attackMove(army(), fort), 4);
-    const gate = point('a2_repliegue');
-    bot.move([...army(), curi.id], gate.x, gate.z);
-    const repliegue = runUntil('a2_repliegue', 120, () => bot.move(army(), gate.x, gate.z), 3);
-    phases.carga = g.sitePhase;
-
-    // Act III: the depot feeds the court's cargo, the porters close it, and the column forms at the way out.
-    const fardos = point('a3_fardos_obras');
-    const foodIII = stockUp('food', 420, 540, camp);
-    const woodIII = stockUp('wood', 100, 240, camp);
-    bot.move(ids(crew()), fardos.x, fardos.z);
-    attackMove(army(), fardos);
-    bot.move([curi.id], fardos.x - 4, fardos.z + 6);
-    bot.visit('vilcabamba_fardos', 'Atar los fardos');
-    const fardos1 = runUntil(
-      'a3_fardos_obras',
-      150,
-      () => {
-        bot.move(ids(crew()), fardos.x, fardos.z);
-        attackMove(army(), { x: fardos.x + 4, z: fardos.z - 4 });
-      },
-      3,
-    );
-    bot.visit('vilcabamba_fardos', 'Cerrar la carga');
-    const fardos2 = runUntil(
-      'a3_fardos',
-      150,
-      () => {
-        bot.move(ids(crew()), fardos.x, fardos.z);
-        attackMove(army(), { x: fardos.x + 4, z: fardos.z - 4 });
-      },
-      3,
-    );
-    phases.fardos = g.sitePhase;
-    const exit = point('a3_evacua');
-    const evacua = runUntil('a3_evacua', 150, () => bot.move([curi.id, ...army()], exit.x, exit.z), 4);
-
-    // Act IV: cross the ford, regroup, and bring the court into the lower Urubamba. The captain stays
-    // at the court's seat: he is a commander, not a line soldier, and the optional protect goal exists
-    // precisely so his loss would not end the mission.
-    bot.move([curi.id], center.pos.x, center.pos.z + 4);
-    const ford = point('a4_vado');
-    attackMove(army(), ford);
-    const vado = runUntil('a4_vado', 300, () => attackMove(army(), ford), 4);
-    const rally = point('a4_reagrupa');
-    bot.move(army(), rally.x, rally.z);
-    const reagrupa = runUntil('a4_reagrupa', 180, () => bot.move(army(), rally.x, rally.z), 4);
-    const escape = point('a4_huida');
-    bot.move(army(), escape.x, escape.z);
-    const huida = runUntil('a4_huida', 240, () => bot.move(army(), escape.x, escape.z), 4);
-    bot.run(3);
+    const phases = new Set<string>();
+    for (let t = 0; t < 1800 && !run.ended(); t += 2) {
+      player.think();
+      run.run(2);
+      phases.add(g.sitePhase);
+    }
     return {
-      setup: true,
-      stoneI,
-      woodI,
-      obrasI,
-      galgasDone,
-      acceso,
-      soltar,
-      huayna,
-      repliegue,
-      foodIII,
-      woodIII,
-      fardos1,
-      fardos2,
-      evacua,
-      vado,
-      reagrupa,
-      huida,
-      phases,
-      marks,
-      curiAlive: !curi.dead,
-      minutes: Math.round(bot.time() / 6) / 10,
-      mapSize: g.settings.mapSize,
-      site: g.siteDef?.id,
-      objectives: Object.fromEntries(m.def.objectives.map((o: any) => [o.id, m.getObjectiveState(o.id)])),
-      won: m.won as boolean | null,
+      won: g.mission.won as boolean | null,
+      minutes: Math.round(run.time() / 6) / 10,
+      pressed,
+      phases: [...phases],
+      taken: player.state('a5_prenden') as string,
+      out: [1, 2, 3, 4, 5, 6].filter((n) => player.state(`a4_sale_${n}`) === 'completed').length,
+      left: player.men().length as number,
+      mapSize: g.settings.mapSize as number,
+      open: g.mission.def.objectives.map((o: any) => o.id).filter((id: string) => player.state(id) === 'activo'),
     };
   });
   const why = JSON.stringify(out);
-  test.info().annotations.push({ type: 'vilcabamba-bot', description: why });
-  expect(out.setup, why).toBe(true);
-  expect(out.obrasI, why).toBe('completed');
-  expect(out.galgasDone, why).toBe('completed');
-  expect(out.phases?.galgas, 'the galgas stand after the second work turn').toBe('galgas');
-  expect(out.acceso, why).toBe('completed');
-  expect(out.soltar, why).toBe('completed');
-  expect(out.huayna, why).toBe('completed');
-  expect(out.repliegue, why).toBe('completed');
-  expect(out.phases?.carga, 'the cargo ramada stands when Act III opens').toBe('carga');
-  expect(out.fardos1, why).toBe('completed');
-  expect(out.fardos2, why).toBe('completed');
-  expect(out.phases?.fardos, 'the loads are ready after the second cargo turn').toBe('fardos');
-  expect(out.evacua, why).toBe('completed');
-  expect(out.vado, why).toBe('completed');
-  expect(out.reagrupa, why).toBe('completed');
-  expect(out.huida, why).toBe('completed');
-  // The protect goal is optional: the captain's loss costs the ford reinforcement, not the court.
-  // A victory closes the open goals, so a living captain ends as completed (or still active mid-run).
-  if (out.curiAlive) expect(['activo', 'completed'], why).toContain(out.objectives?.obj_curi);
-  else expect(out.objectives?.obj_curi, why).toBe('failed');
-  // Pacing lock: the four acts stay inside the model-mission band, 9–20 simulated minutes.
-  expect(out.minutes, why).toBeGreaterThanOrEqual(9);
-  expect(out.minutes, why).toBeLessThanOrEqual(20);
-  expect(out.mapSize, 'the model mission runs on 320 m').toBe(320);
-  expect(out.site).toBe('vilcabamba_site');
+  test.info().annotations.push({ type: 'vilcabamba-1572-bot', description: why });
   expect(out.won, why).toBe(true);
+  // Every decision is a button on the HUD.
+  expect(out.pressed, why).toEqual(
+    expect.arrayContaining(['a1_ahora', 'a1_retirada', 'a2_suelta_1', 'a3_resistir', 'a4_primero_gente', 'a5_dejar']),
+  );
+  expect(out.phases, why).toEqual(['ciudad', 'sueltas', 'cenizas']);
+  // The people got away; the Inca is taken whatever the player did.
+  expect(out.out, why).toBeGreaterThanOrEqual(4);
+  expect(out.taken, why).toBe('completed');
+  expect(out.mapSize).toBe(320);
+  expect(out.minutes, why).toBeGreaterThan(8.5);
+  expect(out.minutes, why).toBeLessThan(16);
   expect(errors).toEqual([]);
 });

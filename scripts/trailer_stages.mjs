@@ -95,17 +95,16 @@ export const SHOTS = {
     mission: 'm_vilcabamba',
     time: 0.27,
     warmup: 2.6,
-    // Act II of the mission: the court has left and the refuge's longhouses burn as Arbieto's column comes
-    // down the Cusco road.
+    // Act IV: the stores and the house of the Sun burn as Arbieto's column comes in by the road of the river.
     missionFires: true,
-    rows: [{ kind: 'soldier', owner: 1, count: 12, at: [196, 74], to: [186, 88], order: 'move' }],
+    rows: [{ kind: 'soldier', owner: 1, count: 12, at: [176, 200], to: [152, 199], order: 'move' }],
     eye: [
-      [166, 5, 113],
-      [170, 6, 109],
+      [122, 6, 214],
+      [127, 7, 211],
     ],
     look: [
-      [184, 3, 94],
-      [186, 3, 91],
+      [140, 4, 186],
+      [143, 4, 188],
     ],
     fov: 44,
   },

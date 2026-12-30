@@ -237,7 +237,7 @@ const BUDGETS = {
   // the visual-only canopy bands cost structure but no new asset: measured 680,044 / 499 with 644 trees
   // (244 gatherable + 400 decorative). The Inca household dressing (#679) adds four LOD draws: kit
   // 1,552 / 4, so the 6-call cap leaves two. The cap is raised for the selva pilot only (roadmap §10).
-  m_vilcabamba: { sceneTriangles: 700_000, sceneDrawCalls: 540, kitTriangles: 5_000, kitDrawCalls: 6 },
+  m_vilcabamba: { sceneTriangles: 630_000, sceneDrawCalls: 140, kitTriangles: 5_000, kitDrawCalls: 6 },
   // Late views of the seven D3 missions: each fields its own roster at the site (14 opening troops against
   // 14 of the kinds its enemy waves bring; `ROSTER_LATE_MISSIONS`). Two SwiftShader passes on 2026-12-01
   // read within 0.5 % (scene tris / calls, kit tris / calls); the scene caps keep ~5 % tris and ~8 % calls,
@@ -264,7 +264,7 @@ const BUDGETS = {
   // (2026-12-06), the `fardos` phase with the galgas, the cargo and the court's porters: 532,341 / 399 (main
   // 512,919 / 360); the call cap moved from 400 to 440. The x-ray silhouettes of units behind tree crowns
   // (2026-12-08, one body draw per hidden unit): 555,718 / 441 against 538,822 / 419 without; cap 440 -> 470.
-  m_vilcabamba_late: { sceneTriangles: 820_000, sceneDrawCalls: 470, kitTriangles: 5_000, kitDrawCalls: 6 },
+  m_vilcabamba_late: { sceneTriangles: 630_000, sceneDrawCalls: 230, kitTriangles: 5_000, kitDrawCalls: 6 },
   // Cusco 1536: 856,952 / 437, kit 78,100 / 10. Four acts (2026-12-06), the `pircas` phase with the qollqas and
   // the barricades standing: 793,708 / 461 (main 756,135 / 436).
   // 2026-12-07 (`--gpu`, period battles rollout): the doubled garrison stands in this view; measured 827,192 / 505.
@@ -328,11 +328,8 @@ const BUDGETS = {
   m_lima_battle: { sceneTriangles: 735_000, sceneDrawCalls: 285, kitTriangles: 68_000, kitDrawCalls: 26 },
   // m_cusco_1536, Hernando on the plain of Ollantaytambo (2026-12-29, `--gpu`): 474,399 / 57, kit 14,280 / 2.
   m_cusco_1536_battle: { sceneTriangles: 540_000, sceneDrawCalls: 90, kitTriangles: 18_000, kitDrawCalls: 4 },
-  // m_vilcabamba: ~480-500k / ~290-294 across runs, measured on 2026-12-14 after the 320 m rebuild (structural counts,
-  // software renderer). The draw cap moved 295 → 310: the redesigned Act II fights on two fronts
-  // (column and Cañari auxiliaries) and the procedural vegetation varies by ~10 calls between runs,
-  // so the old cap had no headroom.
-  m_vilcabamba_battle: { sceneTriangles: 520_000, sceneDrawCalls: 310, kitTriangles: 2_500, kitDrawCalls: 6 },
+  // m_vilcabamba, the assault on Huayna Pucará (2026-12-30, `--gpu`): 467,910 / 57. Opening 550,191 / 99, late 551,231 / 177.
+  m_vilcabamba_battle: { sceneTriangles: 540_000, sceneDrawCalls: 90, kitTriangles: 2_500, kitDrawCalls: 6 },
   // m7_tupac_amaru, Del Valle before the wall (2026-12-28): 484,977 / 296 with 40,764 / 9 kit.
   m7_tupac_amaru_battle: { sceneTriangles: 520_000, sceneDrawCalls: 320, kitTriangles: 44_000, kitDrawCalls: 11 },
   // Umachiri, the king's infantry in the Llalli (`t_acto5`, `t_cubrir`; 2026-12-28, software): 455,042 / 366, kit
@@ -409,7 +406,8 @@ const BATTLE_STAGES = {
   m_lima: { triggers: ['t_acto4', 't_acto5', 't_cruza'], seconds: 26, focus: { x: 168, z: 160 } },
   // Act V: Hernando's infantry and horsemen on the plain of Ollantaytambo, under the terraces.
   m_cusco_1536: { triggers: ['t_acto5', 't_llegan', 't_caballeria'], seconds: 15, focus: { x: 72, z: 206 } },
-  m_vilcabamba: { triggers: ['t_columna'], seconds: 15 },
+  // Act III: the assault from the heights on the fort.
+  m_vilcabamba: { triggers: ['t_resistir', 't_asalto'], seconds: 15, focus: { x: 238, z: 156 } },
   m7_tupac_amaru: { triggers: ['t_acto5', 't_del_valle'], seconds: 15 },
   m_junta_cusco: { triggers: ['t_acto5', 't_cubrir'], seconds: 15 },
   m_lima_1821: { triggers: ['t_acto4'], seconds: 15 },
@@ -601,8 +599,8 @@ try {
                         ? // From Act II on: what the fire left of the city.
                           'cenizas'
                         : mission === 'm_vilcabamba'
-                          ? // Act III–IV: the galgas stand and the court's loads are ready by the south gate.
-                            'fardos'
+                          ? // Act V: what the fire left of the city.
+                            'cenizas'
                           : mission === 'm7_tupac_amaru'
                             ? // Act V: the church in ruins and the wall of Combapata standing.
                               'muro'
