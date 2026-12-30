@@ -988,82 +988,60 @@ test('saves and loads m6b in the middle of the ambush', async ({ page }) => {
   expect(after).toEqual(before);
 });
 
-test('saves and loads Cusco 1536 while the siege pircas go up', async ({ page }) => {
-  await page.goto('/?mission=m_cusco_1536&seed=777&fog=0&low=1&intro=0');
-  await startMission(page);
-  await page.waitForFunction(
-    () => {
-      const g = (window as unknown as { game?: any }).game;
-      return !!g?.mission && g.units.size > 0;
-    },
-    null,
-    { timeout: 20_000 },
-  );
+test('saves and loads Cusco 1536 at Ollantaytambo, with the plain under water', async ({ page }) => {
+  const ready = () => {
+    const g = (window as unknown as { game?: any }).game;
+    return !!g?.mission && g.units.size > 0;
+  };
   const snapshot = () => {
     const g = (window as unknown as { game: any }).game;
+    const m = g.mission;
     return {
       phase: g.sitePhase as string,
-      sacsay: g.mission.getObjectiveState('a2_sacsay'),
-      repliegue: g.mission.getObjectiveState('a2_repliegue'),
-      acopio: g.mission.getObjectiveState('a3_acopio'),
-      pircas: g.mission.getObjectiveState('a3_pircas'),
-      progress: g.mission.getObjectiveProgress('a3_pircas'),
-      cerco: g.mission.getObjectiveState('a3_cerco'),
-      tutorialStep: g.tutorial?.toSave().stepId ?? null,
+      water: Math.round((g.environment.plain_flood ?? 0) * 100),
+      choice: [m.getObjectiveState('a4_mitad'), m.getObjectiveState('a4_casi')],
+      gates: m.getObjectiveState('a5_agua'),
+      manco: [...g.units.values()].filter((u: any) => u.tag === 'manco_a_caballo' && !u.dead).length,
+      horse: [...g.units.values()].filter((u: any) => u.owner === 1 && u.kind === 'cavalry' && !u.dead).length,
     };
   };
+  await page.goto('/?mission=m_cusco_1536&seed=777&fog=0&low=1&intro=0');
+  await startMission(page);
+  await page.waitForFunction(ready, null, { timeout: 20_000 });
   const before = await page.evaluate((snap) => {
     const g = (window as unknown as { game: any }).game;
     g.loop.stop();
     if (g.getPaused()) g.togglePause();
-    // Acts I–II are played in campaign-playtest: mark them done so the save lands in Act III, when the
-    // fortress has been lost and the barricades are traced.
-    for (const id of [
-      'a1_deposito',
-      'a1_explorar',
-      'a1_maiz',
-      'a1_materiales',
-      'a1_qollqas',
-      'a2_marcha',
-      'a2_sacsay',
-      'a2_repliegue',
-    ])
-      g.mission.objState.set(id, 'completed');
-    // The pirca work turn is under way with part of its timer and materials spent: the save must
-    // round-trip the partial hold, not just a pending objective.
-    g.mission.objState.set('a3_acopio', 'completed');
-    g.mission.objState.set('a3_pircas', 'activo');
-    g.mission.holdTimers.set('a3_pircas', 12);
-    const dt = 1 / 60;
-    let t = 0;
-    for (let i = 0; i < Math.ceil(4 / dt) && !g.mission.ended; i++) {
-      document.querySelector<HTMLElement>('.ed-mission-card')?.click();
-      g.update(dt, t);
-      t += dt;
-    }
+    const m = g.mission;
+    let t = 0.1;
+    const play = (seconds: number) => {
+      for (let i = 0; i < seconds * 60 && !m.ended; i++) {
+        document.querySelector<HTMLElement>('.ed-mission-card')?.click();
+        g.update(1 / 60, (t += 1 / 60));
+      }
+    };
+    // The siege is played in campaign-playtest.
+    g.setSitePhase('cenizas');
+    m.objState.set('a4_mitad', 'completed');
+    m.objState.set('a4_casi', 'failed');
+    m.runTrigger('t_acto5');
+    for (const id of ['t_llegan', 't_caballeria']) m.runTrigger(id);
+    m.objState.set('a5_agua', 'activo');
+    play(2);
+    m.signal('a5_agua');
+    play(12);
     g.saveMatch();
     return new Function(`return (${snap})()`)();
   }, snapshot.toString());
-  expect(before.phase).toBe('pircas_obras');
-  expect(before.sacsay).toBe('completed');
-  expect(before.repliegue).toBe('completed');
-  expect(before.acopio).toBe('completed');
-  expect(before.pircas).toBe('activo');
-  expect(before.progress.current, 'the partial work turn is saved').toBeGreaterThan(0);
-  expect(before.cerco).toBe('pendiente');
+  expect(before.phase).toBe('cenizas');
+  expect(before.gates).toBe('completed');
+  expect(before.water, 'the plain is covered').toBe(100);
+  expect(before.horse).toBeGreaterThan(5);
 
   await page.goto('/?load=1');
-  await page.waitForFunction(
-    () => {
-      const g = (window as unknown as { game?: any }).game;
-      return !!g?.mission && g.units.size > 0;
-    },
-    null,
-    { timeout: 45_000 },
-  );
+  await page.waitForFunction(ready, null, { timeout: 45_000 });
   const after = await page.evaluate((snap) => {
-    const g = (window as unknown as { game: any }).game;
-    g.loop.stop();
+    (window as unknown as { game: any }).game.loop.stop();
     return new Function(`return (${snap})()`)();
   }, snapshot.toString());
   expect(after).toEqual(before);
