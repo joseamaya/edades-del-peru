@@ -19,7 +19,7 @@ export interface WorldLabel {
   /** Measured box, cached so the centring offsets stay whole pixels. */
   width: number;
   height: number;
-  /** Labels in the same group are spread vertically when their boxes overlap (the hero party). */
+  /** Labels in the same group are spread vertically when their boxes overlap (the characters). */
   readonly group: string | null;
 }
 

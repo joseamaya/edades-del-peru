@@ -111,7 +111,7 @@ import {
   type HotkeyAction,
 } from '../core/hotkeys';
 import { DialogueQueue } from './dialogueQueue';
-import { bonusOfTheAct, ACT_TITLE, latestAct, objectiveTitles, splitGoalTitle } from './objectiveTitle';
+import { bonusOfTheAct, ACT_TITLE, latestAct, namesWait, objectiveTitles, splitGoalTitle } from './objectiveTitle';
 import {
   BANNER_GOALS,
   bannerSeconds,
@@ -1779,11 +1779,10 @@ export class HUD {
     // tracker never falls back to an old bonus goal, and without a clock unless the def asks for one.
     const all = mis.activeObjectives;
     // Keeping the hero alive stands for the whole mission: it does not hide the clock of a fight to come.
-    const open = all.filter(({ def, state }) => def.kind !== 'wait' && !def.optional && state === 'activo');
-    const working = open.some(({ def }) => def.kind !== 'protect');
-    const named = (def: ObjectiveDef): boolean =>
-      def.countdown === 'always' || (def.countdown ? !working : !open.length);
-    const items = all.filter(({ def, state }) => def.kind !== 'wait' || (state === 'activo' && named(def)));
+    const open = all
+      .filter(({ def, state }) => def.kind !== 'wait' && !def.optional && state === 'activo')
+      .map(({ def }) => def);
+    const items = all.filter(({ def, state }) => def.kind !== 'wait' || (state === 'activo' && namesWait(def, open)));
     const titles = objectiveTitles(items.map(({ def, state }) => ({ ...def, state })));
     const rows = items.map((item, i) => ({
       def: item.def,
@@ -1848,6 +1847,9 @@ export class HUD {
       return `<div class="obj ${cls}"${focus}><span class="mark">${mark}</span><div class="txt"><span class="ttl">${escapeHtml(goal)}</span>${extra}${row.progress && (row.progress.format === 'time' || row.progress.target > 1) ? this.objectiveBar(row.progress) : ''}${row.state === 'activo' && row.progress ? this.objectiveNeeds(row.progress) : ''}</div></div>`;
     };
     const isBonus = (row: (typeof rows)[number]): boolean => !!row.def.optional && row.def.kind !== 'wait';
+    // A beat named only because nothing but «keep him alive» is open.
+    const isBeat = (row: (typeof rows)[number]): boolean =>
+      row.def.kind === 'wait' && !row.def.countdown && open.length > 0;
     const main = current.filter((row) => !isBonus(row));
     const bonus = current.filter(isBonus);
     // One goal always shows its details: the player's pick, else the main one with the ring, else the first main
@@ -1859,8 +1861,10 @@ export class HUD {
       picked ??
       (ringed && !isBonus(ringed) ? ringed : undefined) ??
       // «Keep him alive» stands all mission long: it leads only while there is nothing to go and do.
-      main.find((row) => row.state === 'activo' && row.def.kind !== 'protect') ??
+      // Nor does a beat of the story without a clock cover a bonus goal there is still time for.
+      main.find((row) => row.state === 'activo' && row.def.kind !== 'protect' && !isBeat(row)) ??
       bonusOfTheAct(bonus, rows) ??
+      main.find((row) => row.state === 'activo' && isBeat(row)) ??
       (main.some((row) => row.state === 'activo') ? ringed : undefined) ??
       main.find((row) => row.state === 'activo') ??
       main[0] ??
@@ -1870,7 +1874,8 @@ export class HUD {
     const openChoice = (row: (typeof rows)[number]): boolean =>
       row.def.group !== undefined && current.some((other) => other !== row && other.def.group === row.def.group);
     // Never folded away: a running clock (Yahuar Pampa's assault opens when it ends), a goal with a deadline
-    // (both countdowns have to be read) and the roads of an open choice.
+    // (both countdowns have to be read), an order given in the middle of a fight (`tracked`) and the roads of an open
+    // choice.
     const ticking = (row: (typeof rows)[number]): boolean =>
       row.state === 'activo' &&
       row.progress !== null &&
@@ -1878,6 +1883,7 @@ export class HUD {
         row.def.kind === 'survive' ||
         row.def.kind === 'starve' ||
         row.def.countdown === 'always' ||
+        row.def.tracked === true ||
         row.progress.secondsLeft !== undefined);
     // Every main goal the player can work on now is in sight, in mission order so a click never shuffles the
     // list; the standing «keep him alive» ones close it. Later goals and the optional ones wait under a fold.

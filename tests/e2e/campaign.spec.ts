@@ -1478,3 +1478,63 @@ test('the objectives panel keeps the act in play and drops the «o» of a closed
   expect(read.night.tracker).not.toContain('o Aprovecha la noche');
   expect(read.between.act).toBe('Acto V');
 });
+
+test('the tracker names an order given in mid-battle and the homage of Minchancaman', async ({ page }) => {
+  const trackerWith = async (mission: string, active: string[]) => {
+    await page.goto(`/?mission=${mission}&seed=777&fog=0&low=1&noloop=1&intro=0`);
+    await page.waitForFunction(() => (window as any).game?.mission !== undefined, null, { timeout: 60_000 });
+    return page.evaluate((ids) => {
+      const g = (window as any).game;
+      g.loop.stop();
+      document.querySelectorAll('.ed-overlay').forEach((el) => el.remove());
+      for (const o of g.mission.def.objectives)
+        g.mission.objState.set(o.id, ids.includes(o.id) ? 'activo' : 'completed');
+      g.hud.refreshObjectives();
+      return [...document.querySelectorAll('#ed-obj-tracker .line .ttl')].map((el) => el.textContent);
+    }, active);
+  };
+  expect(await trackerWith('m6_chimu_inca', ['obj_comandante', 'a5_homenaje'])).toEqual([
+    'Minchancaman se postra ante el príncipe',
+  ]);
+  const lords = ['obj_quizquiz', 'obj_chalcuchimac'];
+  expect(await trackerWith('m6b_guerra_civil', [...lords, 'a2_dia', 'a2_pajonal'])).toEqual([
+    'Resiste en Huanacu-pampa hasta la puesta del sol',
+    'Retrocede al pajonal',
+  ]);
+  // A bonus goal still open is what there is to do, before the beat that closes the campaign.
+  expect((await trackerWith('m6b_guerra_civil', [...lords, 'a5_fin', 'a5_recorrido']))[0]).toBe(
+    'Recorre Quiuipay y el ushnu del Cusco',
+  );
+});
+
+test('the names of a friend and an enemy side by side do not cover each other', async ({ page }) => {
+  await page.goto('/?mission=m6b_guerra_civil&seed=777&fog=0&low=1&noloop=1&intro=0');
+  await page.waitForFunction(() => (window as any).game?.mission !== undefined, null, { timeout: 60_000 });
+  await page.evaluate(() => {
+    const g = (window as any).game;
+    g.mission.runTrigger('t_dia_socorro');
+    const by = (tag: string) => [...g.units.values()].find((u: any) => u.tag === tag) as any;
+    const [ours, theirs] = [by('chalcuchimac'), by('titu_atauchi')];
+    theirs.pos.x = ours.pos.x + 1;
+    theirs.pos.z = ours.pos.z;
+    // He came from higher ground, and the match is stopped: the height is not read again.
+    theirs.pos.y = ours.pos.y;
+    g.camera.moveTo(ours.pos.x, ours.pos.z, true);
+    g.camera.desiredZoom = g.camera.zoom = 30;
+    for (let i = 0; i < 40; i++) g.camera.update(0.05);
+    g.camera.camera.updateMatrixWorld(true);
+  });
+  const [a, b] = await page.evaluate(() => {
+    const g = (window as any).game;
+    g.characterLabels.sync(g.units.values(), g.camera, g.fow, false);
+    g.worldLabels.project(g.camera.camera);
+    return ['chalcuchimac', 'titu_atauchi'].map((id) => {
+      const r = document.querySelector(`[data-character="${id}"]`)!.getBoundingClientRect();
+      return { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
+    });
+  });
+  expect(a!.right - a!.left).toBeGreaterThan(0);
+  expect(b!.right - b!.left).toBeGreaterThan(0);
+  expect(a!.left < b!.right && a!.right > b!.left, 'they stand side by side').toBe(true);
+  expect(a!.top >= b!.bottom || b!.top >= a!.bottom).toBe(true);
+});

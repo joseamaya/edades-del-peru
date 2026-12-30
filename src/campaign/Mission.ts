@@ -872,7 +872,7 @@ export class Mission {
       }
       if (o.kind !== 'hold' || this.objState.get(o.id) !== 'activo') continue;
       if (!o.pos && !o.workAt) continue;
-      const need = o.minUnits ?? 1;
+      const need = this.holdNeed(o);
       const crew = o.workAt ? 0 : this.holdCrewCount(o);
       // A workshop turn needs no crew on the ground: the finished workshop is the workplace.
       const held = o.workAt ? this.ownsFinished(o.workAt.buildingKind) : crew >= need && this.holdLeadPresent(o);
@@ -943,7 +943,7 @@ export class Mission {
         if (ready) wait = TASK_WAIT;
       } else if (active) {
         // A watch any unit can keep holds only the hands it is short of.
-        if (!o.workAt && this.holdsFor(u, o) && this.holdCrewCount(o) <= (o.minUnits ?? 1)) return Infinity;
+        if (!o.workAt && this.holdsFor(u, o) && this.holdCrewCount(o) <= this.holdNeed(o)) return Infinity;
       } else if (
         Object.entries(o.consume?.materials ?? {}).every(([k, v]) => stock[k as keyof Resources] >= (v ?? 0))
       ) {
@@ -987,6 +987,15 @@ export class Mission {
       if (this.holdsFor(u, o) && distance2D(u.pos.x, u.pos.z, tp.x, tp.z) <= radius) crew++;
     }
     return crew;
+  }
+
+  /** How many a hold asks for: `minUnits`, or its share of the men still alive when that is more. */
+  private holdNeed(o: ObjectiveDef): number {
+    const least = o.minUnits ?? 1;
+    if (!o.crewShare) return least;
+    let alive = 0;
+    for (const u of this.game.units.values()) if (this.holdsFor(u, o)) alive++;
+    return Math.max(least, Math.ceil(alive * o.crewShare));
   }
 
   /** Whether a unit counts toward a hold: the player's, alive, and of its unit kind when it names one. */
@@ -1735,12 +1744,16 @@ export class Mission {
           .forEach((b) => b.takeDamage(b.maxHp * 100));
         break;
       }
-      case 'rest':
+      case 'rest': {
+        const at = fx.pos ? this.resolvePoint(fx.pos) : null;
         for (const unit of this.game.units.values()) {
           if (unit.owner !== (fx.owner ?? 0) || unit.dead) continue;
-          if (!fx.entityTag || unit.tag === fx.entityTag) unit.hp = unit.maxHp;
+          if (fx.entityTag && unit.tag !== fx.entityTag) continue;
+          if (at && distance2D(unit.pos.x, unit.pos.z, at.x, at.z) > (fx.radius ?? 8)) continue;
+          unit.hp = unit.maxHp;
         }
         break;
+      }
       case 'dialogue':
         this.triggerDialogue(fx.text, fx.duration ?? 5, fx.speaker, fx.urgent);
         break;
@@ -2371,7 +2384,7 @@ export class Mission {
           format: 'time',
         };
       case 'hold': {
-        const need = o.minUnits ?? 1;
+        const need = this.holdNeed(o);
         return {
           current: this.holdTimers.get(o.id) ?? 0,
           target: o.time ?? 0,

@@ -44,6 +44,22 @@ export function latestAct(titles: string[]): string | undefined {
 }
 
 /**
+ * Whether a `wait` beat is named among the goals. Always when it asks for its clock (`countdown`: unless a goal is
+ * being worked on, `always` even then). A plain beat of the story, only while there is nothing to go and do: with no
+ * main goal open, or with none but «keep him alive», which stands all mission long. In that last case the optional
+ * ones stay unsaid: they are the script's own timers.
+ */
+export function namesWait(
+  wait: { countdown?: boolean | 'always'; optional?: boolean },
+  open: readonly { kind: string }[],
+): boolean {
+  if (wait.countdown === 'always') return true;
+  const working = open.some((goal) => goal.kind !== 'protect');
+  if (working) return false;
+  return !!wait.countdown || !open.length || !wait.optional;
+}
+
+/**
  * The bonus goal the player can work on now, for when the main ones only say «keep him alive». One left open in an
  * earlier act does not count: it is old news, not what to do next.
  */

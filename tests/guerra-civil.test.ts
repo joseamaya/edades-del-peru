@@ -72,6 +72,9 @@ function play(plan: Plan) {
   let done = new Set<string>();
   let peak = 0;
   let afterDay = 0;
+  /** How long the army took to fall back to the dry grass, and what share of it was there. */
+  let fallBack = 0;
+  let gathered = 0;
   const once = (id: string, act: () => void) => {
     if (done.has(id)) return;
     done = done.add(id);
@@ -95,6 +98,13 @@ function play(plan: Plan) {
       afterDay = army().length;
       const near = foes().filter((u) => !u.routed && distance2D(u.pos.x, u.pos.z, 170, 242) < 40);
       peak = Math.max(peak, near.length);
+      if (state('a2_pajonal') === 'activo') {
+        fallBack++;
+        const fighters = army();
+        gathered =
+          fighters.filter((u) => distance2D(u.pos.x, u.pos.z, QUIPAIPAN_FIELD.x - 26, QUIPAIPAN_FIELD.z) <= 20).length /
+          fighters.length;
+      }
       // Meets whoever comes close, all together, and falls back to the line between two attacks.
       const back = state('a2_pajonal') !== 'pendiente';
       const post = { x: QUIPAIPAN_FIELD.x - (back ? 26 : 6), z: QUIPAIPAN_FIELD.z };
@@ -225,6 +235,8 @@ function play(plan: Plan) {
     column,
     peak,
     afterDay,
+    fallBack,
+    gathered,
   };
 }
 
@@ -301,7 +313,7 @@ describe('La Guerra Civil: the script', () => {
     expect(waves.find((w) => tags(w).includes('guardia'))!.units).toEqual([
       { kind: UnitKind.INCA_WARRIOR, count: 8, tag: 'guardia' },
     ]);
-    expect(goal('a2_pajonal').optional).toBe(true);
+    expect(goal('a2_pajonal')).toMatchObject({ optional: true, tracked: true });
   });
 
   it('hides the men on the crests only until each of the two words is given', () => {
@@ -336,6 +348,9 @@ describe('La Guerra Civil: played', { timeout: 120_000 }, () => {
     expect(r.afterDay).toBeGreaterThan(15);
     expect(r.afterDay).toBeLessThan(60);
     expect(r.peak, 'two bodies in the fight at once').toBeGreaterThanOrEqual(14);
+    expect(r.state('a2_pajonal')).toBe('completed');
+    expect(r.fallBack, 'the order takes a while to obey').toBeGreaterThanOrEqual(8);
+    expect(r.gathered, 'the army is there, not only the few who were near').toBeGreaterThan(0.55);
     expect(r.left).toBeGreaterThan(25);
     expect(r.seconds).toBeGreaterThan(700);
   });
