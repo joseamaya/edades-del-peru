@@ -184,15 +184,32 @@ export class BattleGroups {
   }
 
   /**
-   * Call these men off the attack: they leave their formed group and the pressing wave that would send them back
-   * to it. A wave that does not press keeps its morale: it is only sent elsewhere.
+   * Call these men off the attack and send them to `to`: they leave their formed group and the pressing wave that
+   * would send them back to it. A company called off together is still a body: standing, it counts its losses from
+   * here; broken, it runs on and rallies at `to`. A man or two, such as a beaten captain, are no body to break. A
+   * wave that does not press is only sent elsewhere.
    */
-  callOff(ids: readonly number[]): void {
+  callOff(ids: readonly number[], to: { x: number; z: number }): void {
     const gone = new Set(ids);
     for (const g of this.groups) g.members = g.members.filter((m) => !gone.has(m.id));
     this.groups = this.groups.filter((g) => g.members.length > 0);
-    for (const b of this.bodies) if (b.goal) b.ids = b.ids.filter((id) => !gone.has(id));
-    this.bodies = this.bodies.filter((b) => b.ids.length > 0);
+    const called: WaveBodySave[] = [];
+    for (const b of this.bodies) {
+      if (!b.goal) continue;
+      const men = b.ids.filter((id) => gone.has(id));
+      if (men.length === 0) continue;
+      b.ids = b.ids.filter((id) => !gone.has(id));
+      if (men.length < ROUT_MIN) continue;
+      const home = b.routedFor === null ? b.home : to;
+      called.push({
+        owner: b.owner,
+        ids: men,
+        start: men.length,
+        home: { x: home.x, z: home.z },
+        routedFor: b.routedFor,
+      });
+    }
+    this.bodies = [...this.bodies.filter((b) => b.ids.length > 0), ...called];
   }
 
   /** March the body to its halt line; false when none of its men is left. */
