@@ -35,7 +35,7 @@ import {
 } from './naturalCloth';
 import { applyPaintedCloth, designGround } from './paintedCloth';
 import { isNaturalLook } from './naturalLook';
-import { coversHair, earDiscs, headwearPieces, woundHeadcloth, necklacePieces } from './preincaHeadwear';
+import { coversHair, earDiscs, featheredBand, headwearPieces, woundHeadcloth, necklacePieces } from './preincaHeadwear';
 import { incaLooks } from '../model/defs/incaDress';
 import { preincaLooks, type DressLook } from '../model/defs/preincaDress';
 import {
@@ -298,7 +298,6 @@ export function earSpoolGeometry(): THREE.BufferGeometry | null {
   return mergePieces(spools);
 }
 
-/** A shallow domed round shield (rodela) with a raised rim; the lathe axis is +Y. */
 /**
  * A sling held at rest, built hanging from its grip at the origin: two cords (the retained one in the fibre
  * colour, the release one in the accent band of the braid) down to a woven pouch holding a stone.
@@ -325,6 +324,49 @@ export function andeanSlingPieces(accent: THREE.Color): [THREE.BufferGeometry, T
   ];
 }
 
+/** A long bow of chonta palm held upright at its middle, its cord on the archer's side. */
+export function bowPieces(): [THREE.BufferGeometry, THREE.Color][] {
+  const wood = new THREE.Color(0x4a3020);
+  const reach = 0.62;
+  const sag = 0.2;
+  // The stave bends away from the cord: an arc of a wide circle through both tips.
+  const radius = (reach * reach + sag * sag) / (2 * sag);
+  const sweep = 2 * Math.asin(reach / radius);
+  const stave = new THREE.TorusGeometry(radius, 0.014, 5, 14, sweep)
+    .rotateZ(-sweep / 2)
+    .translate(-radius, 0, 0)
+    .rotateY(-Math.PI / 2);
+  const cord = new THREE.CylinderGeometry(0.004, 0.004, reach * 2, 3).translate(0, 0, -sag);
+  const grip = new THREE.CylinderGeometry(0.021, 0.021, 0.13, 6);
+  return [
+    [stave, wood],
+    [cord, new THREE.Color(0xd8c8a0)],
+    [grip, new THREE.Color(0x9a7a4e)],
+  ];
+}
+
+/** Cane arrows tied in a sheaf across the back, their feathers over the right shoulder. */
+function arrowSheafPieces(feather: THREE.Color): [THREE.BufferGeometry, THREE.Color][] {
+  const cane = new THREE.Color(0xb39a62);
+  const pieces: [THREE.BufferGeometry, THREE.Color][] = [];
+  for (let i = 0; i < 6; i++) {
+    const x = ((i % 3) - 1) * 0.026;
+    const z = i < 3 ? 0 : -0.026;
+    const lift = (i % 2) * 0.04;
+    pieces.push([new THREE.CylinderGeometry(0.006, 0.006, 0.92, 4).translate(x, lift, z), cane]);
+    pieces.push([
+      new THREE.BoxGeometry(0.03, 0.12, 0.004).translate(x, 0.38 + lift, z),
+      i % 3 === 1 ? new THREE.Color(0xe8dcc0) : feather,
+    ]);
+  }
+  pieces.push([
+    new THREE.CylinderGeometry(0.045, 0.045, 0.05, 7).translate(0, -0.12, -0.013),
+    new THREE.Color(0x6b4a2f),
+  ]);
+  for (const [geometry] of pieces) geometry.rotateZ(-0.55).translate(0, 0.04, 0);
+  return pieces;
+}
+
 /** The porra of the shared warrior, a quarter larger as every hero's: its shaft stands along +Y from the grip. */
 export function andeanMacanaPieces(wood: THREE.Color, stone: THREE.Color): [THREE.BufferGeometry, THREE.Color][] {
   const plaque = starPlate(0.105, 0.05, 6, 0.05).rotateX(-Math.PI / 2);
@@ -337,6 +379,7 @@ export function andeanMacanaPieces(wood: THREE.Color, stone: THREE.Color): [THRE
   return pieces;
 }
 
+/** A shallow domed round shield (rodela) with a raised rim; the lathe axis is +Y. */
 function rodela(): THREE.BufferGeometry {
   // Points run rim-to-centre so the lathe winding faces outward; the reverse order culls the face.
   return latheProfile(
@@ -642,12 +685,14 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
         ? headwearPieces(fit, look)
         : spec?.woundHeadcloth && palette
           ? woundHeadcloth(fit, palette.secondary, palette.accent)
-          : null;
+          : spec?.feathers
+            ? featheredBand(fit, bandColor.getHex())
+            : null;
     const pieces: [THREE.BufferGeometry, THREE.Color][] = helmeted ? [] : (headwear ?? [[bandGeometry, bandColor]]);
     if (headwear) bandGeometry.dispose();
     if (look && headwear && coversHair(look)) show(male ? 'Hair_m' : 'Hair_f', false);
     if (look?.ears !== undefined) pieces.push(...earDiscs(look.ears, EAR_FIT));
-    if (spec && role === 'ranged' && !helmeted) {
+    if (spec && role === 'ranged' && !helmeted && !spec.bow) {
       // A slinger wound his spare warak'a round the head, as Andean slingers still do: the cords run down
       // from the band behind the ear to the pouch hanging at the nape. At the game camera the hanging
       // pouch is what tells a slinger from the infantry beside him.
@@ -1163,7 +1208,15 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
         weapon = andeanWeaponGrip(rig, grip);
       }
     }
-    if (role === 'ranged' && hand) {
+    if (role === 'ranged' && spec.bow) {
+      const held = mergeColoredGeometry(bowPieces());
+      if (held && boneL) attach('hand_l', addMesh(held, vertexMaterial(0.85), 'attire_andean_bow'), boneL);
+      const sheaf = mergeColoredGeometry(arrowSheafPieces(new THREE.Color(palette.accent)));
+      if (sheaf && spine) {
+        const at = new THREE.Vector3(spine.x, spine.y, spine.z - 0.17);
+        attach('spine_03', addMesh(sheaf, vertexMaterial(0.9), 'attire_andean_arrows'), at);
+      }
+    } else if (role === 'ranged' && hand) {
       // The warak'a hangs from the hand at rest: two thin braided cords down to a woven pouch with its stone.
       // A flat ring at the hand read as a floating hoop from the RTS camera.
       const slingGeometry = mergeColoredGeometry(andeanSlingPieces(new THREE.Color(palette.accent)));

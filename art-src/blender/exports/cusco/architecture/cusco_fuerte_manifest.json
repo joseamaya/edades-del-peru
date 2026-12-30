@@ -1,0 +1,83 @@
+{
+  "asset_id": "cusco_fuerte",
+  "source_scene": "scenes/cusco_architecture_kit.blend",
+  "script": "scripts/blender/build_cusco_architecture_kit.py",
+  "scale": 1.0,
+  "up": "Y",
+  "front": "+Z",
+  "pivot": "footprint centre at ground level",
+  "collision": "layoutBlockers(CUSCO_CITY_LAYOUT, CUSCO_KIT_FOOTPRINTS) in src/model/defs/cuscoCity.ts",
+  "confidence": "inferred",
+  "sources": [
+    "docs/historia/civilizaciones/inca.md",
+    "docs/historia/campanas/vilcabamba.md"
+  ],
+  "license": "project-owned procedural geometry (no third-party asset)",
+  "budget": {
+    "LOD0": 5000,
+    "LOD1": 1500
+  },
+  "reviewed": false,
+  "lods": {
+    "LOD0": {
+      "triangles": 2460,
+      "draw_calls": 5,
+      "materials": [
+        "MAT-Arch_IncaAshlar",
+        "MAT-Arch_IncaEarth",
+        "MAT-Arch_IncaJoint",
+        "MAT-Arch_IncaMegalith",
+        "MAT-Arch_IncaThatch"
+      ],
+      "bounds": {
+        "min": [
+          -9.074,
+          -5.58,
+          0.0
+        ],
+        "max": [
+          9.071,
+          7.036,
+          2.3
+        ],
+        "size": [
+          18.145,
+          12.616,
+          2.3
+        ]
+      },
+      "file": "cusco_fuerte_lod0.glb",
+      "bytes": 216772
+    },
+    "LOD1": {
+      "triangles": 604,
+      "draw_calls": 5,
+      "materials": [
+        "MAT-Arch_IncaAshlar",
+        "MAT-Arch_IncaEarth",
+        "MAT-Arch_IncaJoint",
+        "MAT-Arch_IncaMegalith",
+        "MAT-Arch_IncaThatch"
+      ],
+      "bounds": {
+        "min": [
+          -8.859,
+          -5.536,
+          0.0
+        ],
+        "max": [
+          8.859,
+          6.786,
+          2.3
+        ],
+        "size": [
+          17.718,
+          12.322,
+          2.3
+        ]
+      },
+      "file": "cusco_fuerte_lod1.glb",
+      "bytes": 57360
+    }
+  }
+}

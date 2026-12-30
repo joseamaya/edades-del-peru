@@ -440,6 +440,12 @@ export class Mission {
     return this.unitsInside(o) > 0;
   }
 
+  /** How long a `wait` lasts: its own time and what the goals already met have added to it. */
+  private waitTime(o: ObjectiveDef): number {
+    const won = (o.moreTime ?? []).filter((m) => this.objState.get(m.id) === 'completed');
+    return won.reduce((sum, m) => sum + m.seconds, o.time ?? 0);
+  }
+
   /** Hostile units standing inside an objective's radius (a contested reconquest is not taken). */
   private enemiesInside(o: ObjectiveDef): number {
     const tp = this.objectivePoint(o);
@@ -1241,7 +1247,7 @@ export class Mission {
         return this.timer >= (o.time ?? 0) ? 'win' : 'ok';
       case 'wait':
         // A beat measured from activation, not from the mission start.
-        return this.timer - (this.activatedAt.get(o.id) ?? 0) >= (o.time ?? 0) ? 'win' : 'ok';
+        return this.timer - (this.activatedAt.get(o.id) ?? 0) >= this.waitTime(o) ? 'win' : 'ok';
       case 'reach': {
         if (!o.pos) return 'ok';
         if (!this.reached(o)) return 'ok';
@@ -2353,8 +2359,8 @@ export class Mission {
         return { current: this.countNetwork(o), target: o.count ?? o.nodes?.length ?? 0, format: 'count' };
       case 'wait':
         return {
-          current: Math.min(this.timer - (this.activatedAt.get(o.id) ?? 0), o.time ?? 0),
-          target: o.time ?? 0,
+          current: Math.min(this.timer - (this.activatedAt.get(o.id) ?? 0), this.waitTime(o)),
+          target: this.waitTime(o),
           format: 'time',
         };
       case 'survive':

@@ -56,7 +56,7 @@ export type HeritageBuildingId =
   | 'sacsayhuaman'
   | 'ollantaytambo'
   | 'vilcabamba_galgas'
-  | 'vilcabamba_fardos'
+  | 'vilcabamba_casa_inca'
   | 'tupac_viveres'
   | 'tupac_obraje'
   | 'tupac_muro'
@@ -694,22 +694,22 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     id: 'vilcabamba_galgas',
     name: 'Galgas de Huayna Pucará',
     sector: 'Virreinato',
-    role: 'Piedras listas en la cresta para echarlas sobre la columna',
+    role: 'Piedras listas en la cuchilla para echarlas sobre la columna',
     summary:
-      'En 1572 los defensores de Huayna Pucará esperaron a la expedición de Arbieto con piedras grandes preparadas en lo alto para despeñarlas sobre el camino; un informante reveló la emboscada y la expedición siguió adelante. La práctica está en las crónicas y en los partes de la expedición; este parapeto de pirca con sus montones de galgas detrás es una reconstrucción inferida, y su lugar junto al refugio, una compresión del mapa.',
-    confidence: 'práctica documentada; parapeto y sitio inferidos',
-    citation: 'Hemming, La conquista de los incas; Bauer et al. 2016, Voices from Vilcabamba',
+      'En junio de 1572 los capitanes incas prepararon en lo alto de una cuchilla piedras grandes con palancas, para soltarlas sobre el camino angosto que bordea el río. No llegaron a caer sobre la columna. Puma Inga reveló el plan, y unos 150 soldados subieron por detrás hasta quedar encima de los defensores, que se retiraron al fuerte. La forma de estos montones es del juego.',
+    confidence: 'plan y desenlace documentados; forma de los montones, interpretada',
+    citation: 'Murúa, Historia general del Perú, caps. 79 a 84',
     sources: ['docs/historia/campanas/vilcabamba.md'],
   },
-  vilcabamba_fardos: {
-    id: 'vilcabamba_fardos',
-    name: 'Fardos de la corte',
+  vilcabamba_casa_inca: {
+    id: 'vilcabamba_casa_inca',
+    name: 'Casa del Inca en Vilcabamba',
     sector: 'Virreinato',
-    role: 'La carga con que la corte deja Vilcabamba',
+    role: 'Residencia de los últimos Incas',
     summary:
-      'La corte y los habitantes abandonaron Vilcabamba la noche antes de que llegara la expedición, llevándose lo que podían cargar y prendiendo fuego al resto: los españoles la encontraron desierta y humeante el 24 de junio de 1572. La ramada con sus fardos y cántaros es una abstracción de esa carga.',
-    confidence: 'evacuación documentada; la carga es una abstracción',
-    citation: 'Murúa, Historia general del Perú; parte de Arbieto, en Bauer et al. 2016',
+      'Murúa cuenta que el Inca tenía en Vilcabamba una casa de dos pisos, cubierta de tejas y pintada, con puertas de cedro oloroso. El resto de la ciudad era de casas de paja, con la traza del Cusco. En Espíritu Pampa, el sitio que hoy se identifica con Vilcabamba, se han hallado tejas de tradición española. La planta y las medidas de esta casa son del juego.',
+    confidence: 'casa, tejas y pinturas documentadas; planta y medidas, inferidas',
+    citation: 'Murúa, Historia general del Perú, caps. 79 a 84; hallazgos de Espíritu Pampa',
     sources: ['docs/historia/campanas/vilcabamba.md'],
   },
   tupac_viveres: {

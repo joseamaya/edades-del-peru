@@ -23,11 +23,6 @@ describe('dressing profile at base spawn', () => {
     expect(mission('m7_tupac_amaru').dressingProfiles[0]).toBe('rebel');
   });
 
-  it('keeps the Inca household at Vilcabamba, with the enemy camp set', () => {
-    mission('m_vilcabamba');
-    expect(game!.dressingProfiles).toEqual(['inca', 'colonial']);
-  });
-
   it('dresses both patriot and royalist seats of the independence campaign', () => {
     expect(mission('m_real_felipe').dressingProfiles).toEqual(['republican', 'colonial']);
   });

@@ -443,7 +443,7 @@ export const BRIEFING_MAPS: Record<string, BriefingMap> = {
       { label: 'Vitcos', lat: -13.1, lon: -72.95, side: 'player' },
       { label: 'Cusco', ...CUSCO, side: 'enemy' },
     ],
-    // Hurtado de Arbieto's expedition from the Cusco by the Chuquichaca bridge (June 1572).
+    // Hurtado de Arbieto's expedition from the Cusco by the Chuquichaca bridge (May and June 1572).
     routes: [
       {
         side: 'enemy',

@@ -66,6 +66,13 @@ describe('dialogue speakers', () => {
       'Paucar Huaman',
       'Titu Cusi Gualpa',
       'Hernando Pizarro',
+      // El último Inca: people the sources name who have no portrait.
+      'Colla Topa',
+      'Paucar Unya',
+      'Puma Inga',
+      'Hualpa Yupanqui',
+      'Ispaca',
+      'Martín García de Loyola',
       // La Independencia: officers and a viceroy the sources name who have no portrait.
       'Mariano Necochea',
       'José María Córdova',

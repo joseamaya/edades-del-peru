@@ -453,6 +453,12 @@ const STEPS: Record<number, Step> = {
     if (settings?.missionId === 'm_lima') return null;
     return { ...save, version: 68 };
   },
+  // El último Inca in five acts on its own road, from Cuyauchaca to the river: ground, goals and people are new.
+  68: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm_vilcabamba') return null;
+    return { ...save, version: 69 };
+  },
 };
 
 export type MigrationResult =

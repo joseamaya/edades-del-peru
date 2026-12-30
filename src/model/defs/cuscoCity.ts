@@ -66,6 +66,9 @@ export const CUSCO_KIT_FOOTPRINTS: Partial<Record<string, ArchFootprint>> = {
   wasi: { minX: -4.5, maxX: 4.5, minZ: -2.5, maxZ: 2.5 },
   wasi_row: { minX: -14.7, maxX: 14.7, minZ: -2.5, maxZ: 2.5 },
   kancha_wall: { minX: -6, maxX: 6, minZ: -0.6, maxZ: 0.6 },
+  // The parapet and the heaps behind it (model -Z).
+  galgas_works: { minX: -6, maxX: 6, minZ: -2.3, maxZ: 0.5 },
+  galgas: { minX: -6, maxX: 6, minZ: -2.3, maxZ: 0.5 },
   // The terraces run from the back of the fill (Blender y +5) to the first salient (y -10.5).
   sacsay_round: { minX: -7, maxX: 7, minZ: -5, maxZ: 10.5 },
   sacsay_square: { minX: -7, maxX: 7, minZ: -5, maxZ: 10.5 },

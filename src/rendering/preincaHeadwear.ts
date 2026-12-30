@@ -174,6 +174,25 @@ export function woundHeadcloth(skull: Skull, color: number, edge: number): Piece
   ];
 }
 
+/** The forest peoples of Antisuyu: a woven band with macaw feathers standing round the front (Guaman Poma's drawing). */
+export function featheredBand(skull: Skull, color: number): Pieces {
+  const y = skull.brow + (skull.crown - skull.brow) * 0.5;
+  const feathers = [color, 0xc79a34, color, 0x3c5f7a].map((hex) => new THREE.Color(hex));
+  const pieces: Pieces = [[ring(skull, skull.radius * 1.12, 0.02, y), new THREE.Color(0xcdb88e)]];
+  for (let i = -4; i <= 4; i++) {
+    const theta = i * 0.3;
+    const plume = new THREE.ConeGeometry(0.022, 0.19 - Math.abs(i) * 0.012, 4)
+      .scale(1, 1, 0.4)
+      .translate(0, 0.09, 0)
+      .rotateX(0.22)
+      .translate(0, 0, skull.radius * 1.14)
+      .rotateY(theta)
+      .translate(0, y, skull.centreZ);
+    pieces.push([plume, feathers[(i + 4) % 4]!]);
+  }
+  return pieces;
+}
+
 /** Inca: a bowl of wood down to the eyes over a thick lining of cotton (Xerez). Its outline is the game's. */
 function woodHelmet(skull: Skull): Pieces {
   const wood = new THREE.Color(0x6e4c30);

@@ -1,0 +1,85 @@
+{
+  "asset_id": "cusco_casa_inca",
+  "source_scene": "scenes/cusco_architecture_kit.blend",
+  "script": "scripts/blender/build_cusco_architecture_kit.py",
+  "scale": 1.0,
+  "up": "Y",
+  "front": "+Z",
+  "pivot": "footprint centre at ground level",
+  "collision": "layoutBlockers(CUSCO_CITY_LAYOUT, CUSCO_KIT_FOOTPRINTS) in src/model/defs/cuscoCity.ts",
+  "confidence": "inferred",
+  "sources": [
+    "docs/historia/civilizaciones/inca.md",
+    "docs/historia/campanas/vilcabamba.md"
+  ],
+  "license": "project-owned procedural geometry (no third-party asset)",
+  "budget": {
+    "LOD0": 12000,
+    "LOD1": 3600
+  },
+  "reviewed": false,
+  "lods": {
+    "LOD0": {
+      "triangles": 4920,
+      "draw_calls": 6,
+      "materials": [
+        "MAT-Arch_IncaAshlar",
+        "MAT-Arch_IncaCedar",
+        "MAT-Arch_IncaChar",
+        "MAT-Arch_IncaPaint",
+        "MAT-Arch_IncaSand",
+        "MAT-Arch_IncaTile"
+      ],
+      "bounds": {
+        "min": [
+          -9.01,
+          -5.3,
+          0.0
+        ],
+        "max": [
+          9.0,
+          4.55,
+          7.76
+        ],
+        "size": [
+          18.01,
+          9.85,
+          7.76
+        ]
+      },
+      "file": "cusco_casa_inca_lod0.glb",
+      "bytes": 416156
+    },
+    "LOD1": {
+      "triangles": 900,
+      "draw_calls": 6,
+      "materials": [
+        "MAT-Arch_IncaAshlar",
+        "MAT-Arch_IncaCedar",
+        "MAT-Arch_IncaChar",
+        "MAT-Arch_IncaPaint",
+        "MAT-Arch_IncaSand",
+        "MAT-Arch_IncaTile"
+      ],
+      "bounds": {
+        "min": [
+          -9.0,
+          -5.3,
+          0.0
+        ],
+        "max": [
+          9.0,
+          4.55,
+          7.76
+        ],
+        "size": [
+          18.0,
+          9.85,
+          7.76
+        ]
+      },
+      "file": "cusco_casa_inca_lod1.glb",
+      "bytes": 81688
+    }
+  }
+}

@@ -908,15 +908,13 @@ re-encoded as Vorbis 112 kbps, 44.1 kHz stereo. Licence: <https://creativecommon
 
 - **Location**: `public/media/{cusco-1536,vilcabamba}/intro-*.webp` (960×540 WebP, world labels hidden).
 - **Source**: captured from the game itself. The Cusco set (eight stills, 2026-12-29, five acts on the new 320 m map) comes from
-  `node scripts/capture_cinema.mjs --mission=m_cusco_1536`; the Vilcabamba set from
-  `node scripts/capture_virreinato_arc.mjs --mission=m_vilcabamba`.
+  `node scripts/capture_cinema.mjs --mission=m_cusco_1536`; the Vilcabamba set
+  (seven stills, 2026-12-30, five acts on its own map) from `node scripts/capture_cinema.mjs --mission=m_vilcabamba`.
 - **Runtime**: `m_cusco_1536` uses `intro-{ciudad,engano,torres,siembra,ollantaytambo,epilogo}` (`ciudad` is the briefing, the
   next four the cards of Acts II to V) and `cine-{ciudad,fortaleza}`; `m_vilcabamba` uses
-  `intro-{galgas,pucara,fardos,epilogo}` (`galgas` is Act I's card over the parapet going up on the ridge, captured
-  in the `huayna` phase; `fardos` is Act III's, the court's cargo being made up by the refuge, in the `carga` phase;
-  the escape-road `intro-captura` card was retired with the four-act rework).
-- **Content**: project-owned game renders (the reused `cusco_inca_site` and `chanca_site` compositions,
-  procedural units and camps). Vilcabamba is a labelled abstraction; the images are recreations of the
+  `cine-{ciudad,fuerte}` in the briefing, `intro-{pena,pucara,evacuacion,rio}` on the cards of Acts II to V and `intro-epilogo`.
+- **Content**: project-owned game renders (the Cusco kit's compositions, units and camps).
+  Vilcabamba is a labelled abstraction; the images are recreations of the
   game's own scenes, never historical photographs.
 - **Review**: no human art-review gate applies to in-engine captures; the reused site GLBs keep their own
   review status (#343).
@@ -1084,16 +1082,15 @@ re-encoded as Vorbis 112 kbps, 44.1 kHz stereo. Licence: <https://creativecommon
   `docs/historia/campanas/cusco_1536.md`. Art review pending. `pirca` and `pirca_works` are no longer placed in this mission.
   The 22 game copies are meshopt-compressed (`yarn art:models`). To stay under the building cap, the remaining uncompressed
   `killke_*` pieces and `caral_house_aspero` and `caral_huaca_idolos*` were compressed the same day: same shapes, no visible change.
-- **m_vilcabamba works** (`vilcabamba_site`, beside the Wari kit's refuge): `galgas_works` and `galgas` (12 m of
-  dry fieldstone parapet with boulders heaped behind it, held by stakes and cross-logs; half-raised with the first
-  boulders, then readied) and `fardos_works` and `fardos` (a thatched ramada with cloth bundles, aríbalos and
-  loads lined up with their carrying frames; half-made, then ready). `inferred`: the galgas of Huayna Pucará and
-  the court's flight with what it could carry are documented (Hemming, The Conquest of the Incas; Bauer et al. 2016), not their form.
-  Placed by `src/model/defs/vilcabambaWorks.ts` and swapped by the site's phases; the eight files add 185,396 B.
-  The mission heightfield levels a terrace under the parapet and a pad under the ramada
-  (`scripts/build_geographic_heightmaps.py`, `VILCABAMBA_GALGAS` / `VILCABAMBA_FARDOS`). Manifests cite
-  `docs/historia/campanas/vilcabamba.md`. Art review pending.
-- **m7_tupac_amaru works** (`colonial_site`): the same `fardos_works` / `fardos` as the provisions ramada at
+- **m_vilcabamba city** (`vilcabamba_site`, 2026-12-30): `casa_inca`, `casa_sol`, `casa_sol_burnt`, `deposito`, `deposito_burnt`, `buhios`,
+  `fuerte`, `bohio_manari` and `balsa`, built by the same script and placed by `src/model/defs/vilcabamba1572Works.ts`, with `galgas`
+  (12 m of dry fieldstone parapet with boulders behind it, held by stakes and cross-logs). Documented (Murúa): the plan of the Cusco,
+  the Inca's house of two floors under tiles with cedar doors, the thatched houses, the stone and mud fort with its heaps of stones
+  and levers, the longhouse with twenty doors and the rafts. Inferred: every size and plan, and the painted band of the Inca's
+  house. The eighteen game copies are meshopt-compressed. Manifests cite `docs/historia/campanas/vilcabamba.md`. Art review pending.
+- **Archer of the forest** (`antis` culture of the Andean rig, 2026-12-30): bow, arrow sheaf and feathered band drawn in code
+  (`workerAttire.ts`, `preincaHeadwear.ts`). See `docs/historia/atuendos.md`.
+- **m7_tupac_amaru works** (`colonial_site`): `fardos` (a thatched ramada with cloth bundles, aríbalos and loads) as the provisions ramada at
   Tungasuca, and two `pirca_works` / `pirca` runs as the siege line on the eastern edge of the city's terrace,
   either side of a 5 m gate. `inferred`: Micaela Bastidas's provisioning and the rebel camp above Cusco are
   documented (Stavig 1999; Walker 2014), not their form. Placed by `src/model/defs/tupacWorks.ts` and swapped

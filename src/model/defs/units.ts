@@ -1267,6 +1267,14 @@ export function projectileFor(kind: UnitKind, era: Era): ProjectileKind {
   return base.projectile;
 }
 
+/** Contingents that carry a bow though their unit is a slinger (`MISSION_TAG_CULTURE` dresses them). */
+const BOWMEN_TAGS: ReadonlySet<string> = new Set(['flecheros']);
+
+/** What a man lets fly: his weapon's projectile, or an arrow for a contingent of bowmen. */
+export function shotOf(projectile: ProjectileKind, tag: string): ProjectileKind {
+  return BOWMEN_TAGS.has(tag) ? 'arrow' : projectile;
+}
+
 /** Gunpowder and artillery flash at the muzzle; arrows and sling stones do not. */
 export function projectileHasMuzzleFlash(kind: ProjectileKind): boolean {
   return kind !== 'arrow' && kind !== 'sling_stone' && kind !== 'none';

@@ -80,14 +80,6 @@ QUIPAIPAN_Y = 5.0
 LIMA_Y = 5.6
 ARICA_SITE = (179.7333, 97.3333)  # aricaPoint(134.8, 73)
 CALLAO_Y = 4.0
-CHANCA_SITE = (179.84, 97.28)  # chancaPoint(112.4, 60.8)
-VILCABAMBA_Y = 5.0
-# The court's works (src/model/defs/vilcabambaWorks.ts): the galgas parapet on the slope north of the refuge,
-# levelled as a terrace cut into it, and the cargo ramada by the south gate.
-VILCABAMBA_GALGAS = (172.0, 77.0)
-VILCABAMBA_GALGAS_Y = 9.0
-VILCABAMBA_FARDOS = (164.0, 122.0)
-VILCABAMBA_FARDOS_Y = 6.2
 
 Height = Callable[[float, float], float]
 Paint = Callable[[Height, float, float], tuple[float, float, float, float]]
@@ -156,35 +148,6 @@ def paint_coastal_city(
     grass = free * 0.9 * green
     dirt = free * 0.7 * urban * (1.0 - green)
     sand = free * max(0.8 * beach, 0.55 * (1.0 - green))
-    return normalize((grass, dirt, sand, rock))
-
-
-def urubamba_x(z: float) -> float:
-    """Chontabamba/Urubamba centreline on the 320 m field: a wide meander around x=140."""
-    return 140.0 + 8.0 * math.sin(z * 0.022 + 0.4) + 3.0 * math.sin(z * 0.05 + 1.3)
-
-
-# The two crossings of the 320 m mission: the garrison's road to the pucará and the court's escape
-# road. The mission's roads cross the river inside these reaches; tests pin the crossing against them.
-VILCABAMBA_FORDS = ((140.0, 14.0), (178.0, 14.0))
-
-
-def paint_cloud_forest(h: Height, x: float, z: float) -> tuple[float, float, float, float]:
-    """Cloud-forest valley: green walls, a bare gravel floor and the wet Urubamba banks.
-
-    The valley floor and the river bar are kept open (`treeless` fires on sand > 0.45 and on marsh), so
-    the painted green — and therefore the groves, which grow where `grass > 0.6` — sits on the slopes
-    where a closed canopy can read as the valley wall.
-    """
-    elevation = h(x, z)
-    slope = slope_at(h, x, z)
-    rock = max(smooth(0.30, 0.55, slope), smooth(13.0, 17.0, elevation))
-    floor = 1.0 - smooth(5.0, 6.4, elevation)
-    bank = max(math.exp(-((x - urubamba_x(z)) / 12.0) ** 2), 1.0 - smooth(2.3, 3.2, elevation))
-    free = 1.0 - rock
-    grass = free * (1.0 - floor) * 0.94
-    sand = free * max(0.8 * bank, 0.22 * floor * (1.0 - bank))
-    dirt = max(0.0, 1.0 - rock - grass - sand)
     return normalize((grass, dirt, sand, rock))
 
 
@@ -544,47 +507,6 @@ def paint_tarapaca(h: Height, x: float, z: float) -> tuple[float, float, float, 
     return normalize((grass * (1.0 - rock), max(0.0, rest - sand), sand, rock))
 
 
-def vilcabamba(x: float, z: float) -> float:
-    """Cloud-forest valley at 320 m: the refuge terrace, the pucará spur and the long escape corridor.
-
-    The historical core (refuge, Huayna Pucará's galgas, the court's ramada) keeps its authored
-    positions; the map grows around it instead of stretching it. The south-west stays low for the
-    withdrawal and the north-east keeps the expedition's approach.
-    """
-    h = 5.0 + 0.3 * noise(x, z, 2.1)
-    # West wall (opening into the south-west escape corridor) and east wall behind the approach.
-    # Long wavelengths keep every cell under MAX_WALKABLE_SLOPE while the valley reads enclosed.
-    h += 11.0 * smooth(74, 22, x) * (1.0 - smooth(190, 250, z))
-    h += 10.0 * (0.5 + 0.5 * math.sin(x * 0.024 + 1.1)) * smooth(250, 300, x)
-    h += 2.0 * (0.5 + 0.5 * math.sin(z * 0.022 + 0.3))
-    # The pucará spur: high ground west of the expedition's road, where the galgas terrace is cut.
-    h += 4.2 * (1.0 - smooth(0.0, 1.0, math.hypot((x - 168.0) / 44.0, (z - 84.0) / 34.0)))
-    # The road from the expedition's camp is cut into the spur, so the crest stands above the men who
-    # climb it. The cut fades out inside the refuge's pad, which keeps its own level.
-    road = math.exp(-((segment_distance(x, z, (210.0, 60.0), (176.0, 84.0)) / 10.0) ** 2))
-    h -= 2.6 * road * smooth(0.0, 1.0, math.hypot((x - 180.0) / 18.0, (z - 97.0) / 18.0))
-    # Rims: the valley closes north and south, but the south-west stays low for the withdrawal.
-    h += smooth(300, 320, z) * (6.0 + 3.0 * smooth(120, 200, x))
-    h += smooth(0, 22, 22 - z) * 6.0 + smooth(0, 20, 20 - x) * 5.0
-    # The river: a wet channel with two shallow fords where the mission roads cross. It widens
-    # downstream, where the Chontabamba reaches the Urubamba the court follows.
-    cx = urubamba_x(z)
-    shoulder = math.exp(-((x - cx) / 24.0) ** 2)
-    h = h * (1.0 - shoulder) + 3.9 * shoulder
-    width = 7.0 + 3.0 * smooth(150, 230, z)
-    channel = math.exp(-((x - cx) / width) ** 2)
-    ford = max(smooth(hw + 3.0, hw - 5.0, abs(z - fz)) for fz, hw in VILCABAMBA_FORDS)
-    bed = 0.7 + 1.2 * ford
-    h = h * (1.0 - channel) + bed * channel
-    h = site_pad(max(0.9, h), x, z, CHANCA_SITE, VILCABAMBA_Y)
-    # The works' pads go over the site pad: the galgas terrace sits on the spur's rim.
-    for (px, pz), y, (hx, hz) in ((VILCABAMBA_GALGAS, VILCABAMBA_GALGAS_Y, (8.0, 4.5)),
-                                  (VILCABAMBA_FARDOS, VILCABAMBA_FARDOS_Y, (5.0, 5.0))):
-        pad = (1.0 - smooth(hx, hx + 5.0, abs(x - px))) * (1.0 - smooth(hz, hz + 4.0, abs(z - pz)))
-        h = h * (1.0 - pad) + y * pad
-    return h
-
-
 # The Mantaro valley of 1882 on its own 320 m map (src/model/defs/brenaValley.ts holds the same places).
 MANTARO = (
     (0.0, 88.0), (36.0, 94.0), (74.0, 112.0), (104.0, 140.0), (120.0, 164.0), (129.0, 194.0),
@@ -913,20 +835,6 @@ FIELDS = (
         (),
     ),
     Field('tarapaca', 321, tarapaca, paint_tarapaca, 'heightmapCodec', (), world=320.0),
-    Field(
-        'vilcabamba',
-        321,
-        vilcabamba,
-        paint_cloud_forest,
-        'heightmapCodec',
-        (),
-        world=320.0,
-        inline_river=tuple((round(urubamba_x(z), 1), float(z)) for z in range(0, 321, 4)),
-        inline_half_width=12.0,
-        # The garrison road and the escape road cross the Chontabamba at their own fords; the
-        # channel stays continuous and the valley is still one walkable component.
-        fords=VILCABAMBA_FORDS,
-    ),
     Field(
         'mantaro',
         321,

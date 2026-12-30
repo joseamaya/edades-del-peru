@@ -1,5 +1,5 @@
 {
-  "asset_id": "cusco_fardos_works",
+  "asset_id": "cusco_deposito_burnt",
   "source_scene": "scenes/cusco_architecture_kit.blend",
   "script": "scripts/blender/build_cusco_architecture_kit.py",
   "scale": 1.0,
@@ -14,70 +14,66 @@
   ],
   "license": "project-owned procedural geometry (no third-party asset)",
   "budget": {
-    "LOD0": 5000,
-    "LOD1": 1500
+    "LOD0": 12000,
+    "LOD1": 3600
   },
   "reviewed": false,
   "lods": {
     "LOD0": {
-      "triangles": 224,
-      "draw_calls": 5,
+      "triangles": 2878,
+      "draw_calls": 3,
       "materials": [
-        "MAT-Arch_IncaAdobe",
+        "MAT-Arch_IncaChar",
         "MAT-Arch_IncaEarth",
-        "MAT-Arch_IncaJoint",
-        "MAT-Arch_IncaSand",
-        "MAT-Arch_IncaThatch"
+        "MAT-Arch_IncaMegalith"
       ],
       "bounds": {
         "min": [
-          -3.3,
-          -3.3,
+          -8.7,
+          -3.2,
           0.0
         ],
         "max": [
-          3.3,
-          2.3,
-          2.5
+          8.7,
+          3.2,
+          3.5
         ],
         "size": [
-          6.6,
-          5.6,
-          2.5
+          17.4,
+          6.4,
+          3.5
         ]
       },
-      "file": "cusco_fardos_works_lod0.glb",
-      "bytes": 24216
+      "file": "cusco_deposito_burnt_lod0.glb",
+      "bytes": 245952
     },
     "LOD1": {
-      "triangles": 168,
-      "draw_calls": 5,
+      "triangles": 810,
+      "draw_calls": 3,
       "materials": [
-        "MAT-Arch_IncaAdobe",
+        "MAT-Arch_IncaChar",
         "MAT-Arch_IncaEarth",
-        "MAT-Arch_IncaJoint",
-        "MAT-Arch_IncaSand",
-        "MAT-Arch_IncaThatch"
+        "MAT-Arch_IncaMegalith"
       ],
       "bounds": {
         "min": [
-          -3.3,
-          -3.3,
+          -8.7,
+          -3.2,
           0.0
         ],
         "max": [
-          3.3,
-          2.3,
-          2.5
+          8.7,
+          3.2,
+          3.5
         ],
         "size": [
-          6.6,
-          5.6,
-          2.5
+          17.4,
+          6.4,
+          3.5
         ]
       },
-      "file": "cusco_fardos_works_lod1.glb",
-      "bytes": 19876
+      "file": "cusco_deposito_burnt_lod1.glb",
+      "bytes": 70956
     }
   }
 }

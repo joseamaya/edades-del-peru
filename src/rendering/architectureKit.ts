@@ -277,6 +277,15 @@ export const ARCH_SURFACES: Record<
   'MAT-Arch_IncaEarth': { set: 'plaster_detail', normal: 0.9, keepColor: true },
   // What the fire of 1536 leaves: soot on the adobe, charred beams and ash.
   'MAT-Arch_IncaChar': { set: 'plaster_detail', normal: 0.9, keepColor: true },
+  // Vilcabamba: the tiles, the painted plaster and the cedar of the Inca's house.
+  'MAT-Arch_IncaTile': TILE_SURFACE,
+  'MAT-Arch_IncaPaint': {
+    set: 'plaster_detail',
+    normal: 0.6,
+    keepColor: true,
+    natural: { set: 'plaster_hand', worn: { under: 0xb79a72, amount: 0.3 } },
+  },
+  'MAT-Arch_IncaCedar': { set: 'wood', tint: 0x8a5c40, normal: 0.7 },
   // The Haukaypata sand faces the sky: at Cusco's low sun the documented tan read as grey-blue ground, so it
   // is lifted like the colonial paving.
   'MAT-Arch_IncaSand': { set: 'plaster_detail', normal: 0.4, keepColor: true, lift: 1.25, natural: { lift: 0.88 } },

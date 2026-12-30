@@ -1,4 +1,3 @@
-import { VILCABAMBA_PHASE_PLAN, vilcabambaWorksBlockers } from '../src/model/defs/vilcabambaWorks';
 import { YAHUAR_PHASE_PLAN, yahuarCuscoBlockers } from '../src/model/defs/yahuarCusco';
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
@@ -17,12 +16,8 @@ import {
   WARI_PHASE_PLAN,
   WARI_STONE_YARD,
   WARI_TEMPLE_D,
-  VILCABAMBA_REFUGE_ANCHOR,
-  VILCABAMBA_REFUGE_LAYOUT,
   WARI_KIT_FOOTPRINTS,
-  VILCABAMBA_REFUGE_FIRES,
   chancaCityBlockers,
-  vilcabambaRefugeBlockers,
   wariCityBlockers,
 } from '../src/model/defs/wariChancaCity';
 import { MISSIONS } from '../src/campaign/defs/campaign';
@@ -155,7 +150,7 @@ describe('wari architecture kit', () => {
   });
 
   it('places every layout asset from the kit', () => {
-    for (const layout of [WARI_CITY_LAYOUT, CHANCA_CITY_LAYOUT, VILCABAMBA_REFUGE_LAYOUT]) {
+    for (const layout of [WARI_CITY_LAYOUT, CHANCA_CITY_LAYOUT]) {
       for (const placement of layout) {
         expect(names, `${placement.asset} in the kit`).toContain(placement.asset);
       }
@@ -202,13 +197,10 @@ describe('highland layouts', () => {
     expect(blockersCover(at('patio_groups'), WARI_STONE_YARD.x, WARI_STONE_YARD.z)).toBe(false);
   });
 
-  it('runs the Moraduchayuq rebuild with the acts; the Chanca camp follows Yahuar Pampa and Vilcabamba the court works', () => {
+  it('runs the Moraduchayuq rebuild with the acts; the Chanca camp follows Yahuar Pampa', () => {
     expect(WARI_PHASE_PLAN.phases).toEqual(['capital', 'patio_works', 'patio_groups', 'in_use', 'frontier', 'late']);
     expect(AUTHORED_SITES.wari_site.phases).toBe(WARI_PHASE_PLAN);
     expect(AUTHORED_SITES.chanca_site.phases).toBe(YAHUAR_PHASE_PLAN);
-    // The refuge itself stays one composition; the phases are the court's works (`vilcabambaWorks.ts`).
-    expect(AUTHORED_SITES.vilcabamba_site.phases).toBe(VILCABAMBA_PHASE_PLAN);
-    expect(VILCABAMBA_REFUGE_LAYOUT.every((p) => !p.since && !p.until)).toBe(true);
     const compound = WARI_CITY_LAYOUT.find((p) => p.asset === 'patio_foundation')!;
     expect(compound.phaseAssets).toEqual({ patio_groups: 'patio_group' });
     expect(WARI_CITY_LAYOUT.find((p) => p.asset === 'sunken_temple')?.until).toBe('patio_works');
@@ -249,7 +241,7 @@ describe('highland layouts', () => {
   });
 
   it('leaves ≥2 m between buildings; the refuge walls and tower meet at their corners', () => {
-    for (const layout of [WARI_CITY_LAYOUT, VILCABAMBA_REFUGE_LAYOUT]) {
+    for (const layout of [WARI_CITY_LAYOUT]) {
       const solid = layoutBlockers(
         layout.filter((placement) => !placement.lift),
         WARI_KIT_FOOTPRINTS,
@@ -284,30 +276,6 @@ describe('highland layouts', () => {
     }
   });
 
-  it('keeps the authored fires on the longhouses, not on the fabric', () => {
-    expect(VILCABAMBA_REFUGE_FIRES).toHaveLength(
-      VILCABAMBA_REFUGE_LAYOUT.filter((placement) => placement.asset === 'room').length,
-    );
-    for (const fire of VILCABAMBA_REFUGE_FIRES) {
-      const { dx, dz } = fire.pos;
-      expect(VILCABAMBA_REFUGE_LAYOUT.some((p) => p.asset === 'room' && p.x === dx && p.z === dz)).toBe(true);
-    }
-  });
-
-  it('draws the Vilcabamba refuge with its south gate open', () => {
-    const blockers = vilcabambaRefugeBlockers();
-    const a = VILCABAMBA_REFUGE_ANCHOR;
-    expect(blockers).toHaveLength(9);
-    expect(blockersCover(blockers, a.x, a.z - 11), 'north wall').toBe(true);
-    expect(blockersCover(blockers, a.x - 10.5, a.z), 'west wall').toBe(true);
-    expect(blockersCover(blockers, a.x - 4.6, a.z - 5), 'longhouse').toBe(true);
-    expect(blockersCover(blockers, a.x, a.z + 2), 'plaza').toBe(false);
-    expect(blockersCover(blockers, a.x + 10.5, a.z - 2), 'east wall').toBe(true);
-    expect(blockersCover(blockers, a.x - 8.2, a.z + 9), 'south-west wall').toBe(true);
-    expect(blockersCover(blockers, a.x + 8.2, a.z + 9), 'south-east wall').toBe(true);
-    expect(blockersCover(blockers, a.x, a.z + 9), 'south gate').toBe(false);
-  });
-
   it('is the collision each site uses, the urban fabric included', () => {
     expect(AUTHORED_SITES.wari_site.blockers).toEqual([...wariCityBlockers(), ...citySkirtBlockers('wari_site')]);
     expect(AUTHORED_SITES.chanca_site.blockers).toEqual([
@@ -315,12 +283,7 @@ describe('highland layouts', () => {
       ...yahuarCuscoBlockers(),
       ...citySkirtBlockers('chanca_site'),
     ]);
-    expect(AUTHORED_SITES.vilcabamba_site.blockers).toEqual([
-      ...vilcabambaRefugeBlockers(),
-      ...vilcabambaWorksBlockers(),
-      ...citySkirtBlockers('vilcabamba_site'),
-    ]);
-    for (const id of ['wari_site', 'chanca_site', 'vilcabamba_site'] as const) {
+    for (const id of ['wari_site', 'chanca_site'] as const) {
       expect(AUTHORED_SITES[id].simulationCollision, id).toBe(true);
       expect(AUTHORED_SITES[id].style, id).toBe('wari');
       expect(AUTHORED_SITES[id].hideModel, id).toBe(true);

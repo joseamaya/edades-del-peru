@@ -461,7 +461,7 @@ describe('campaign educational content', () => {
   it('chapter IV has briefings and guided tutorials', () => {
     for (const [id, steps] of [
       ['m_cusco_1536', 5],
-      ['m_vilcabamba', 4],
+      ['m_vilcabamba', 5],
       ['m_lima_1821', 4],
       ['m8_independencia', 5],
       ['m_real_felipe', 4],
@@ -779,17 +779,9 @@ describe('campaign educational content', () => {
     expect(
       mission('m6_chimu_inca').start.units?.some((u) => u.kind === UnitKind.INCA_WARRIOR && u.tag === 'tupac_yupanqui'),
     ).toBe(true);
-    // Vilcabamba keeps an Inca sling line and its own techs; no Spanish market.
-    for (const id of ['m_vilcabamba']) {
-      const m = mission(id);
-      expect(m.allowedUnits, `${id} slingers`).toContain(UnitKind.INCA_SLINGER);
-      expect(m.allowedUnits, `${id} archers`).not.toContain(UnitKind.RIFLEMAN);
-      expect(m.allowedBuildings, `${id} market`).not.toContain(BuildingKind.MARKET);
-      expect(m.allowedBuildings, `${id} institute`).toContain(BuildingKind.INSTITUTE);
-      expect(m.allowedTechs, `${id} quipus`).toContain('quipus_watchers');
-      expect(m.allowedTechs, `${id} cavalry`).not.toContain('shock_cavalry');
-      expect(m.allowedTechs, `${id} evangelization`).not.toContain('evangelization');
-    }
+    // El último Inca: no one is trained and nothing is built.
+    const vilcabamba = mission('m_vilcabamba');
+    expect([vilcabamba.allowedUnits, vilcabamba.allowedBuildings, vilcabamba.allowedTechs]).toEqual([[], [], []]);
     // Cusco en llamas is fought with the men Villac Umu and Manco have.
     const cusco = mission('m_cusco_1536');
     expect([cusco.allowedUnits, cusco.allowedBuildings, cusco.allowedTechs]).toEqual([[], [], []]);

@@ -41,10 +41,10 @@ describe('mission site landmarks', () => {
       expect(site.style, siteId).toBe('republic');
       expect(site.simulationCollision, siteId).toBe(true);
     }
-    // Vilcabamba draws its refuge from the highland kit's domestic pieces.
+    // Vilcabamba draws its own city from the Cusco kit.
     const vilcabamba = getAuthoredSite('vilcabamba_site')!;
     expect(vilcabamba.hideModel).toBe(true);
-    expect(vilcabamba.style).toBe('wari');
+    expect(vilcabamba.modelName).toBe('cusco_inca_site');
     expect(vilcabamba.simulationCollision).toBe(true);
   });
 

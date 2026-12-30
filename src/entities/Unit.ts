@@ -16,6 +16,7 @@ import {
 import {
   getUnitStats,
   projectileHasMuzzleFlash,
+  shotOf,
   unitClassFor,
   UnitStats,
   DamageClass,
@@ -1894,7 +1895,7 @@ export class Unit {
   }
 
   private fireAt(target: any, time: number): void {
-    const pKind = this.stats.projectile;
+    const pKind = shotOf(this.stats.projectile, this.tag ?? '');
     const from = { x: this.pos.x, y: this.pos.y + 0.8, z: this.pos.z };
     const to = { x: target.pos.x, y: target.pos.y + 0.5, z: target.pos.z };
     const arc =

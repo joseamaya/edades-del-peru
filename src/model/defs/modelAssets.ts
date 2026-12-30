@@ -287,6 +287,9 @@ export const RIG_VARIANT_CLIPS: Partial<Record<RigVariant, Partial<Record<RigCli
   ...MOUNTED_VARIANT_CLIPS,
   ...SIEGE_VARIANT_CLIPS,
   ...VEHICLE_VARIANT_CLIPS,
+  // A bowman draws and looses: the rig's aiming clip reads as that, the slinger's throw does not.
+  antis_ranged_f: { ...ANDEAN_CLIP_OVERRIDES.ranged, attack: 'Rifle_Shoot' },
+  antis_ranged_m: { ...ANDEAN_CLIP_OVERRIDES.ranged, attack: 'Rifle_Shoot' },
   // Caral's worker keeps the felling swing as its attack and shares the Andean crew's build swing.
   caral_worker_f: { ...ANDEAN_CLIP_OVERRIDES.worker, attack: 'TreeChopping_Loop' },
   caral_worker_m: { ...ANDEAN_CLIP_OVERRIDES.worker, attack: 'TreeChopping_Loop' },
@@ -457,6 +460,8 @@ const MISSION_TAG_CULTURE: Readonly<Record<string, Readonly<Record<string, Andea
     parten_cuismancu: 'yungas',
     parten_chuquimancu: 'yungas',
   },
+  // The bowmen across the river at Huayna Pucará and, later, the Manaríes who hid the Inca.
+  m_vilcabamba: { flecheros: 'antis', manaries: 'antis' },
 };
 
 /** Missions that dress the Inca age by rank (`incaDress.ts`). */

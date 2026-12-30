@@ -58,5 +58,5 @@ Sources, disagreements and the nine agreed licences: [`cusco_1536.md`](../histor
 ## Open items
 
 1. A human playtest.
-2. The jungle archers of Ollantaytambo have no model of their own and do not appear.
+2. The jungle archers of Ollantaytambo do not appear. Since 2026-12-30 there is a model for them (`antis`, `m_vilcabamba`).
 3. Art review of the eleven new kit pieces (`reviewed: false` in their manifests).

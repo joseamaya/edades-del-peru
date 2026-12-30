@@ -1,61 +1,105 @@
 # Campaña — El último Inca (1572)
 
 - **Periodo**: Virreinato (P6).
-- **Fechas clave**: abril de 1572 (Toledo declara la guerra) – 24 de junio de 1572 (ocupación de
-  Vilcabamba) – 24 de septiembre de 1572 (ejecución de Túpac Amaru I en el Cusco).
-- **Lugar**: Vilcabamba, Huayna Pucará y el bajo Urubamba (selva alta).
-- **Bandos**: **Corte de Vilcabamba** (Estado neoinca) vs **Expedición de Toledo** (virreinato).
-- **Comandantes**:
-  - Neoincas: **Túpac Amaru I**, capitanes como **Curi Paucar**.
-  - Virreinato: **Francisco de Toledo**, **Martín Hurtado de Arbieto**, **Martín García Óñez de Loyola**
-    (captura del Inca); aliados cañaris y chachapoyas, mestizos y nobles incas del Cusco (Bauer); la columna de
-    Arias de Sotelo se les unió en Pampaconas.
-- **Contexto histórico**: tras la muerte de Titu Cusi (1571) y el asesinato del enviado Atilano de Anaya,
-  Toledo declaró la guerra al Estado neoinca. La expedición entró en la selva y combatió en Huayna Pucará.
-  El 24 de junio de 1572 la expedición entró en Vilcabamba y la encontró desierta y humeante: la corte y sus
-  habitantes la habían incendiado la noche anterior antes de huir. En las semanas siguientes los españoles
-  capturaron a la mayoría de la corte; García Óñez de Loyola persiguió a Túpac Amaru I y a su tío Huallpa
-  Yupanqui río abajo hasta más allá de Momorí y los capturó. Se le ejecutó en el Cusco el 24 de septiembre.
-- **Hitos**: guerra de 1572; Huayna Pucará; la corte incendia y abandona Vilcabamba; ocupación por la
-  expedición; captura de la corte y del Inca; ejecución en el Cusco.
-- **Desenlace documentado**: fin del Estado neoinca. La resistencia armada termina; la memoria de
-  Vilcabamba permanece.
-- **Mapa**: `jungle`, de 320 m, con un transecto comprimido Vilcabamba → Huayna Pucará → bajo Urubamba → camino a Cusco. El cauce junto al refugio se rotula **río Chontabamba** (Espíritu Pampa está junto a este afluente, a unos 1.450 m); aguas abajo se rotula el **Urubamba** y la zona de huida como **bajo Urubamba**. Dos vados cruzan el cauce: el de la guarnición y el de la retirada. Compresión declarada: Huayna Pucará, en realidad un poblado de cresta sobre el camino de Pampaconas a unos dos días de Vilcabamba, se dibuja junto al refugio, y la entrada española está al noreste aunque la expedición venía de Vitcos y Pampaconas, desde el sureste. El mapa no es una planta arqueológica.
-- **En el juego**: cuatro actos. La corte reúne piedra y madera en su **depósito**, y desde las fichas de las galgas y de los fardos llama obras que consumen esos materiales por fases (`huayna` → `galgas_obras` → `galgas` → `carga` → `fardos_obras` → `fardos`). No hay entregas directas a las tarjetas. En Huayna Pucará el jugador despeja el acceso, suelta las galgas sobre la columna (golpe real, sin física simulada), sostiene la cresta y el recinto y se repliega a la puerta sur. Después guarda los víveres de la corte, prepara los fardos, forma la columna en la salida (el refugio arde al salir la corte), cruza el vado, reagrupa y alcanza el bajo Urubamba. La victoria cuenta la retirada; la captura y ejecución de Túpac Amaru I se cuentan en el epílogo, fuera de pantalla; no se premia la violencia. La corte de Vilcabamba mantiene **honderos**, telar y quipus; no hay mercados, caballería ni doctrina española. La expedición es la **hueste indiana** (sin uniforme regimental: morrión, espada y arcabuz), no los «realistas» de 1810–1824, y sus oleadas llevan **aliados andinos** (cañaris).
+- **Fechas clave**: fines de mayo de 1572 (combate del bosque de Cuyauchaca); **24 de junio de 1572** (la expedición entra en
+  Vilcabamba); **24 de septiembre de 1572** (ejecución de Túpac Amaru I en el Cusco).
+- **Lugar**: el camino de Vitcos a Vilcabamba y el río de los manaríes, en la selva alta.
+- **Bandos**: la **gente de Vilcabamba** contra la **expedición de Martín Hurtado de Arbieto**: unos 250 españoles, cerca de
+  1.500 indígenas de los alrededores del Cusco al mando de Francisco Cayo Topa y 500 cañaris y mitimaes con Francisco Chilche.
+- **Personajes**: **Túpac Amaru I** y su esposa; los capitanes **Curi Paucar**, **Colla Topa** y **Paucar Unya**; **Puma Inga**;
+  **Hualpa Yupanqui**; **Ispaca**, cacique de los manaríes; **Martín García de Loyola**.
+- **Contexto**: en 1571 muere Titu Cusi y le sucede Túpac Amaru. En 1572 los incas matan al enviado Atilano de Anaya y el virrey
+  Toledo declara la guerra.
+- **Desenlace documentado**: la expedición encuentra la ciudad vacía y humeante. Las capturas llegan después, lejos de allí. A
+  Loyola le lleva semanas alcanzar al Inca, al que hallan de noche junto a una hoguera con su esposa y Hualpa Yupanqui.
+- **En el juego**: cinco actos. Sembrar púas y emboscar a la vanguardia en el bosque; estorbar a la columna en la peña rajada;
+  resistir en Huayna Pucará o salvar a su guarnición; sacar de la ciudad a las familias la última noche; bajar por el río con
+  el Inca. No se junta ni se produce nada. **Ganar es que la gente escape.** Al Inca lo capturan siempre. La ejecución se cuenta
+  en el epílogo y no se muestra.
+
+## Licencias del juego (aprobadas el 30 de diciembre de 2026)
+
+1. **Escala.** Decenas de figuras por los cientos o miles de las fuentes.
+2. **Tiempo.** De mayo al final de la persecución, con saltos.
+3. **Lugar.** Muchas leguas de camino en un solo mapa de 320 m.
+4. **Trampas.** Las púas y los lazos constan. Elegir en qué sendas van es del juego.
+5. **Retrasar a la columna.** El hostigamiento consta; que ganara horas para la evacuación, no. **Es la invención más importante.**
+6. **Huayna Pucará.** Las galgas no destruyen al ejército: si se sueltan, caen en un camino vacío. Resistir o irse es decisión del
+   juego.
+7. **La última noche.** Constan la huida, las cargas y el incendio. El orden, las cantidades y el manejo de los cargadores son del
+   juego.
+8. **La huida.** Consta que el Inca esperaba a su esposa y la ayudaba con la carga. Las etapas y la elección de qué dejar son del
+   juego.
+9. **Detalles.** Los diálogos, las cantidades, las recompensas y la forma exacta de los edificios.
+
+También son del juego: el puente colgante por el que se retiran los flecheros; los segundos que da cada retraso; que quemar los
+depósitos demore a Loyola; los guardianes que acompañan al ídolo y el maíz que cura a los heridos; que los manaríes se lleven a las
+últimas familias; y la ropa y la corona de plumas de los flecheros (ver `atuendos.md`).
 
 ## Tabla de certeza
 
 | Elemento | Estado | Fuente / nota |
 | --- | --- | --- |
-| Guerra de 1572 | Documentado | Correspondencia de Toledo; Hemming. |
-| Huayna Pucará | Documentado | Crónicas y bibliografía; la ubicación exacta se discute. |
-| Ocupación de Vilcabamba (24 jun 1572) | Documentado | Bauer et al. 2016; Vilcabamba la Vieja se identifica con Espíritu Pampa. |
-| Captura de la corte y de Túpac Amaru I | Documentado | La mayoría de la corte fue capturada; García Óñez de Loyola alcanzó al Inca más allá de Momorí (Bauer et al. 2016). |
-| Ejecución en el Cusco (24 sep 1572) | Documentado | Bibliografía; el proceso es debatido. |
-| Discurso final del Inca | Tradición | Baltasar de Ocampo (1610), autor tardío; no se escenifica como cita textual. |
-| Curi Paucar | Documentado | Capitán neoinca citado en la bibliografía; su representación es una abstracción. |
-| Galgas de Huayna Pucará | Documentado (práctica) | Los defensores esperaron a la expedición con piedras listas para despeñarlas sobre el camino (Hemming; Bauer et al. 2016). El parapeto y los montones del juego son inferidos; el golpe sobre la columna es una abstracción jugable del despeñadero, no una simulación física. |
-| Carga de la corte | Abstracción | La corte se llevó lo que podía cargar (Murúa; parte de Arbieto). La ramada con fardos y cántaros, y la comida que el jugador guarda y consume en el depósito, son una abstracción. |
-| Diálogos del juego | Recreación / narración | No hay citas documentadas de las palabras de la corte en este episodio: las personas históricas no hablan en la misión y la narración describe los hechos. |
-| Quema de Vilcabamba | Documentado (corte) | La corte y los habitantes la incendiaron al abandonarla; la expedición la encontró humeante (Murúa y el parte de Arbieto, en Bauer et al. 2016). El fuego sigue a la evacuación del jugador. |
-| Aliados andinos de la expedición | Documentado (composición) / abstracción (aspecto) | Cañaris y nobles del Cusco. La hueste los despliega con el rig inca de «Aliado andino», color de facción enemiga y se nombran en la narración de las oleadas: cañaris como auxiliares y nobles del Cusco en la línea de asalto. No llevan uniforme español. |
-| Río del refugio | Documentado | Chontabamba, afluente del Urubamba. |
-| Posición de Huayna Pucará y de la entrada española | Abstracción | Comprimidas junto al refugio; véase **Mapa**. |
-| Cifras de tropas | Aproximado | Las fuentes varían; no se muestran como dato duro. |
-| Legalidad del proceso | Debatido | La historiografía discute la razón de Estado y el reproche de Felipe II. |
-| Vilcabamba y la selva | Abstracción | El sitio se dibuja como refugio bajo de ceja de selva (casas de tapial y paja, muro perimetral, torre del Huayna Pucará); no es Espíritu Pampa ni una planta arqueológica. |
+| Púas de palma y lazos de bejuco en Cuyauchaca | Documentado | Murúa. Sus sitios en el mapa son del juego. |
+| Loyola con la vanguardia y quinientos aliados en tres grupos | Documentado | Murúa. |
+| Un guerrero muy alto abraza a Loyola y Currillo lo mata | Documentado | Murúa no da el nombre del guerrero. |
+| Dos horas y media de combate y retirada al monte | Documentado | Murúa. |
+| La peña rajada de Chuquillusca, que se pasa a gatas | Documentado | Murúa. |
+| Un verso y una culebrina pequeña contra los hostigadores | Documentado | Murúa. |
+| Cañaris que se separan de los arcabuces y vuelven heridos | Documentado | Murúa. |
+| Puma Inga sale de paz y revela el fuerte | Documentado | Murúa; Bauer *et al.* (2016) recogen que un informante reveló la posición. |
+| Fuerte de piedra y barro, galgas con palancas y flecheros al otro lado del río | Documentado | Murúa. La planta del fuerte es una reconstrucción. |
+| Subida por los altos y asalto con artillería | Documentado | Murúa. |
+| Falsa alarma nocturna contra el campo español en Machu Pucará | Documentado | Murúa. |
+| Entrada a pie el 24 de junio a las diez de la mañana | Documentado | Murúa. |
+| Depósitos y casa del Sol quemados por los propios incas | Documentado | Murúa; Bauer *et al.* (2016) hablan de ruinas humeantes. |
+| Ciudad a la traza del Cusco, buhíos de paja, casa del Inca con dos pisos, tejas y cedro | Documentado | Murúa. En Espíritu Pampa hay tejas de tradición española. El tamaño y la planta son del juego. |
+| Maíz, coca, algodón y ají en Marcanay y la ciudad | Documentado | Murúa. |
+| Ídolo de oro del Sol | Documentado | Murúa: lo halló después Martín de Meneses. |
+| Bohío de los manaríes con veinte puertas | Documentado | Murúa. |
+| Captura de noche, junto a una hoguera, por dos soldados mestizos | Documentado | Murúa. |
+| Ejecución el 24 de septiembre de 1572 | Documentado | La legalidad del proceso se discute. |
+| Diálogos | Recreación | No hay citas textuales de estas personas en estos momentos. |
+
+## Donde las fuentes no coinciden
+
+- **La caída del fuerte.** Por la subida a los altos, con la artillería de apoyo (Murúa), o por la artillería (Wikipedia). Se
+  sigue a Murúa.
+- **El día del fuerte.** Murúa dice un lunes, que no encaja bien con la entrada del 24 de junio. El juego dice «víspera de la
+  entrada», sin día exacto.
+- **La lucha con Loyola.** Con un guerrero sin nombre en Cuyauchaca (Murúa) o con el capitán Hualpa cerca del puente de
+  Chuquichaca (Ocampo). Se sigue a Murúa.
+- **La fecha de Cuyauchaca.** Tercer día de Pascua de Espíritu Santo (Murúa), hacia el 27 de mayo; otras cuentas dicen el 1 de
+  junio. El juego dice «fines de mayo».
+- **Quién quería la paz.** Según Puma Inga, el Inca la quería y sus capitanes la impedían. El juego lo cuenta como palabras de
+  Puma Inga, no como un hecho.
+
+Murúa escribe desde el lado español y llama traidor a Curi Paucar. La misión usa sus hechos, no sus juicios.
+
+## Solo en la ficha
+
+- Quispe Titu fue capturado días después de la entrada, con su esposa a punto de dar a luz.
+- A los capitanes los castigaron en el Cusco: Curi Paucar fue ahorcado, y a Colla Topa y Paucar Unya les cortaron las manos.
+- El sarampión detuvo trece días a la expedición en Pampaconas.
+- El discurso final del Inca es una tradición tardía (Ocampo, 1610). No se escenifica.
 
 ## Fuentes
 
-- Titu Cusi Yupanqui, *Relación de la conquista del Perú* (1570).
-- Baltasar de Ocampo, *Descripción de la provincia de Vilcabamba* (1610).
-- Martín de Murúa, *Historia general del Perú*.
-- Correspondencia de Francisco de Toledo (Archivo General de Indias), citada por Hemming.
-- Hemming, J. *La conquista de los incas*.
-- Lee, V. *Forgotten Vilcabamba* (2000).
-- Guillén Guillén, E. *La guerra de reconquista inka* (1994).
-- Bauer, B. S., Halac-Higashimori, M. y Cantarutti, G. E. *Voices from Vilcabamba: Accounts Chronicling the
-  Fall of the Inca Empire*. University Press of Colorado, 2016, cap. 1.
-- Wikipedia: [Túpac Amaru I](https://es.wikipedia.org/wiki/T%C3%BApac_Amaru_I) ·
-  [Incas de Vilcabamba](https://es.wikipedia.org/wiki/Incas_de_Vilcabamba).
+Leídas directamente:
+
+- [Martín de Murúa, *Historia general del Perú*](https://www.biblioteca-antologica.org/es/wp-content/uploads/2018/03/MURUA-Historia-General-del-Per%C3%BA.pdf),
+  capítulos 79 a 83 y partes de 84 y 85.
+- [Bauer, Halac-Higashimori y Cantarutti, *Voices from Vilcabamba* (2016), muestra](https://upcolorado.com/media/acfupload/9781607324263_sample.pdf),
+  la parte de 1572.
+
+Leídas a través de un resumen: [Baltasar de Ocampo (1610)](https://archive.org/stream/historyofincas00sarm/historyofincas00sarm_djvu.txt),
+en parte; [Túpac Amaru I](https://es.wikipedia.org/wiki/T%C3%BApac_Amaru_I),
+[Incas de Vilcabamba](https://es.wikipedia.org/wiki/Incas_de_Vilcabamba), [Túpac Amaru](https://en.wikipedia.org/wiki/T%C3%BApac_Amaru),
+[Vilcabamba](https://en.wikipedia.org/wiki/Vilcabamba,_Peru) y [Espíritu Pampa](https://es.wikipedia.org/wiki/Esp%C3%ADritu_Pampa) (Wikipedia);
+[El Comercio](https://elcomercio.pe/eldominical/actualidad/vilcabamba-ciudad-salio-bosque-400358-noticia/) y
+[El Ojo Crítico](https://elojocritico.info/en-busca-de-vilcabamba/).
+
+Pendientes de leer: el resto de Bauer *et al.*; Hemming, *The Conquest of the Incas* (1970); las cartas de Toledo y de Hurtado de
+Arbieto.
+
 - Investigación previa: [`docs/historia/propuestas/virreinato.md`](../propuestas/virreinato.md).

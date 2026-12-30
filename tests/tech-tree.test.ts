@@ -68,19 +68,8 @@ describe('tech tree', () => {
       };
     };
 
-    for (const missionId of ['m_vilcabamba']) {
-      const inca = techTreeData(match(missionId))[0]!;
-      const units = inca.units.map((unit) => unit.id);
-      expect(units, `${missionId} units`).toEqual(
-        expect.arrayContaining([UnitKind.INCA_WARRIOR, UnitKind.INCA_SLINGER]),
-      );
-      expect(units, `${missionId} archers`).not.toContain(UnitKind.RIFLEMAN);
-      const techs = inca.techs.map((tech) => tech.id);
-      expect(techs, `${missionId} techs`).toEqual(expect.arrayContaining(['andean_loom', 'quipus_watchers']));
-      for (const id of ['shock_cavalry', 'siege_engines', 'evangelization']) {
-        expect(techs, `${missionId} ${id}`).not.toContain(id);
-      }
-    }
+    const vilcabamba = techTreeData(match('m_vilcabamba'))[0]!;
+    expect([vilcabamba.buildings, vilcabamba.units, vilcabamba.techs]).toEqual([[], [], []]);
 
     const junin = techTreeData(match('m8_independencia'))[0]!;
     expect([junin.buildings, junin.units, junin.techs]).toEqual([[], [], []]);
