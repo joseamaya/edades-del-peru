@@ -1926,7 +1926,8 @@ test('plays m6b in five acts through the HUD: the road, Huanacu-pampa, the night
       }
       if (on('a1_linea')) return line(field, -18);
       if (on('a2_dia')) {
-        const post = { x: field.x - 6, z: field.z };
+        // Quizquiz orders the army back to the dry grass in the afternoon.
+        const post = on('a2_pajonal') ? spot('a2_pajonal') : { x: field.x - 6, z: field.z };
         const near = (u: any) => Math.hypot(u.pos.x - post.x, u.pos.z - post.z);
         const foe = all()
           .filter((u) => u.owner === 1 && !u.dead && u.targetable && !u.routed && near(u) < 38)

@@ -328,14 +328,16 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
     context:
       'La guerra civil inca enfrentó a los partidarios de Huáscar, en el Cusco, con los de Atahualpa, en Quito. ' +
       'La misión sigue a Sarmiento de Gamboa (1572): Chalcuchímac y Quizquiz dejan el camino real en Curahuasi y ' +
-      'bajan por Cotabamba; los collas de Arampa Yupanqui matan a Tomay Rima; Huáscar gana el día en ' +
+      'bajan por Cotabamba; los collas de Arampa Yupanqui matan a Tomay Rima; Huáscar, con otras dos divisiones, gana el día en ' +
       'Huanacu-pampa y prende fuego al pajonal; a la mañana siguiente Tupac Atao y luego Huáscar caen en la ' +
       'quebrada; Chalcuchímac va en la litera hasta el ejército del Cusco, que huye hacia el puente; y los ' +
       'ayllus se sientan en Quiuipay rodeados de gente armada. Las crónicas no coinciden: Santa Cruz ' +
       'Pachacuti cuenta una batalla de varios días y sitúa la captura en Utcu-pampa, a la puesta del sol. De él ' +
       'vienen aquí el viento fuerte y el presagio de los dos sebos. ' +
       'Son invención del juego: poder elegir entre socorrer a Tomay Rima o formar, y entre mandar espías o ' +
-      'dormir; los fugitivos que avisan a Huáscar; y elegir el momento de la cortina. El número de soldados y ' +
+      'dormir; que las compañías de Huáscar esperen a la vista y entren por turnos, la hora del ataque de Huanca Auqui y ' +
+      'la guardia de ocho hombres en su tienda; que la gente del ejército cocine en los corros; ' +
+      'los fugitivos que avisan a Huáscar; y elegir el momento de la cortina. El número de soldados y ' +
       'los tiempos son simbólicos. El mapa reúne en un solo valle lugares separados por decenas de kilómetros. ' +
       'La historiografía moderna llama a la batalla Quipaipan. Atahualpa seguía la campaña desde Huamachuco y ' +
       'Cajamarca, donde los españoles lo capturaron ese mismo año.',
