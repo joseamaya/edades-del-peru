@@ -58,7 +58,8 @@ describe('Yahuar Pampa Cusco', () => {
     expect(at('coricancha_halls', 'recintos')).toBe(true);
     expect(at('coricancha_halls', 'coricancha')).toBe(false);
     expect(at('coricancha', 'coricancha')).toBe(true);
-    expect(at('plaza', 'recintos')).toBe(true);
+    // The court before the gateway is trodden ground (`ESPLANADES`), not a floor laid over it.
+    expect(YAHUAR_PHASE_PLAN.phases.some((phase) => at('plaza', phase))).toBe(false);
     // Never two House-of-the-Sun states at once.
     for (const phase of YAHUAR_PHASE_PLAN.phases) {
       const states = ['coricancha_plan', 'stone_yard', 'coricancha_works', 'coricancha_halls', 'coricancha'].filter(

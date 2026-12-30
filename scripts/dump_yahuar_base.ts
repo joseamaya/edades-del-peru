@@ -16,6 +16,7 @@ import {
   YAHUAR_SITE_GROUND,
   YAHUAR_SITE_HEIGHTMAP,
   yahuarProtection,
+  yahuarValeWeight,
   yahuarWestWeight,
 } from '../src/model/defs/yahuarRelief';
 
@@ -64,7 +65,10 @@ const west: number[] = [];
 for (let iz = 0; iz < n; iz++) {
   for (let ix = 0; ix < n; ix++) {
     protect.push(Math.round(yahuarProtection(ix * cell, iz * cell) * 1000) / 1000);
-    west.push(Math.round(yahuarWestWeight(ix * cell, iz * cell) * 1000) / 1000);
+    west.push(
+      Math.round(Math.max(yahuarWestWeight(ix * cell, iz * cell), yahuarValeWeight(ix * cell, iz * cell)) * 1000) /
+        1000,
+    );
   }
 }
 

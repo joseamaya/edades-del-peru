@@ -54,9 +54,10 @@ import type { BuildingKind, CombatStance, Order, OrderTarget, UnitKind } from '.
  * 109: La Defensa de Arica in five acts on its own plaza, with guns aimed by hand;
  * 110: La Independencia in five acts on its own map, with its charge from behind and its ravine;
  * 111: Cusco en llamas in five acts, from the burning city to the flooded plain of Ollantaytambo;
- * 112: La Ciudad de los Reyes in five acts, from the founding of 1535 to the siege in its streets).
+ * 112: La Ciudad de los Reyes in five acts, from the founding of 1535 to the siege in its streets;
+ * 113: Tambotoco's acequia on falling ground, the vale under Carmenca and the cleared coast road).
  */
-export const REPLAY_VERSION = 112;
+export const REPLAY_VERSION = 113;
 
 /** Stable localStorage key (see AGENTS: keep storage keys stable). */
 const STORAGE_KEY = 'peru-replay';

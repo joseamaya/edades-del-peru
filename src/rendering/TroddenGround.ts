@@ -138,6 +138,9 @@ export function pieceStrokes(
 ): GroundStroke[] {
   if (asset === 'terrace') return [boxStroke('tilled', at, half, yaw, 1.8, 0.9)];
   if (BARE_FOOT.test(asset)) return [boxStroke('trodden', at, half, yaw, 0.9, 0.5)];
+  // A walled court is worn from wall to wall, and before its gateway.
+  if (asset === 'quiuipay')
+    return [boxStroke('trodden', at, { x: half.x - 4, z: half.z - 4 }, yaw, 3.2, 0.85), ...yardStrokes(at, half, yaw)];
   // People come to a plaza from every side.
   if (asset.includes('circular')) return [discStroke(at, Math.min(half.x, half.z), 3.2, 0.85)];
   if (asset.includes('plaza')) return [boxStroke('trodden', at, half, yaw, 3.2, 0.85)];

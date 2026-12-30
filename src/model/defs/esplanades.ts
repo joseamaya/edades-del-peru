@@ -2,6 +2,7 @@ import { RNG } from '../../util/rng';
 import { distanceToPath } from '../../util/math';
 import type { GroundCoverPlacement } from './groundCover';
 import type { AuthoredSiteId } from './sites';
+import { YAHUAR_COURT, YAHUAR_INTICANCHA_GATE } from './yahuarCusco';
 
 /** A polyline on the map (m) and the breadth of ground it takes. */
 export interface GroundReach {
@@ -37,6 +38,22 @@ export const CHIMU_COAST_ROAD: readonly (readonly [number, number])[] = Array.fr
 });
 
 export const ESPLANADES: Partial<Record<AuthoredSiteId, Esplanade>> = {
+  // The court before the House of the Sun: the level ground between the plaza and its gateway, trodden by those who come.
+  chanca_site: {
+    tracks: [
+      {
+        points: [
+          [YAHUAR_INTICANCHA_GATE.x, YAHUAR_COURT.z - 4],
+          [YAHUAR_COURT.x, YAHUAR_COURT.z],
+          [YAHUAR_INTICANCHA_GATE.x, YAHUAR_COURT.z + 4],
+        ],
+        width: 9,
+        strength: 0.8,
+      },
+    ],
+    stony: [],
+    pale: [],
+  },
   chimu_site: { tracks: [], roads: [{ points: CHIMU_COAST_ROAD, width: 5.5, strength: 0.65 }], stony: [], pale: [] },
   // The dry terrace: the axis between the two great circular plazas through the fair, and ways to the lesser buildings.
   caral_site: {
