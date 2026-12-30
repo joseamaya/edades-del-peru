@@ -886,6 +886,9 @@ as an open battlefield.
 
 #### 20. `m_vilcabamba` — El último Inca
 
+> **Superseded (2026-12-30):** the mission has its own road and valley (`vilcabamba1572Heightmap.ts`): forest, ledge over the river,
+> half moon, city and the river of the manaríes. The text below is the original audit.
+
 **A. Identity.** The ceja de selva: steep mountains, the Urubamba river, dense cloud forest, Vilcabamba and
 Huayna Pucará. **[DOC]** The dossier already says the current Chanca reuse is an abstraction, not Espíritu
 Pampa.
