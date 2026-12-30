@@ -141,6 +141,18 @@ describe('Yahuar Pampa relief', () => {
     expect(routes).toBeGreaterThanOrEqual(3);
   });
 
+  it('brings the west of the pampa down on a gentle bank, with no pit below the valley floor', () => {
+    for (let x = 62; x <= 136; x += 2) {
+      for (let z = 158; z <= 222; z += 2) {
+        expect(height(x, z), `floor at ${x}, ${z}`).toBeGreaterThan(2.9);
+        expect(slope(x, z), `bank at ${x}, ${z}`).toBeLessThan(0.3);
+      }
+    }
+    // The high ground and the valley keep their levels.
+    expect(height(122, 180)).toBeGreaterThan(4.7);
+    expect(height(74, 200)).toBeLessThan(3.5);
+  });
+
   it('cuts the hills in walkable andenes and floods nothing', () => {
     const water = 2.2;
     let steep = 0;

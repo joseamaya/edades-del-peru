@@ -3,6 +3,7 @@ import {
   cropGeometry,
   fieldBorderGeometry,
   fieldGeometry,
+  looseEnds,
   roadGeometry,
   SETTLEMENT_OFFSET,
 } from '../src/rendering/SettlementOverlay';
@@ -27,6 +28,17 @@ describe('settlement overlay geometry', () => {
     assertOnTerrain(geo!);
     // sub-sampled: one cross-section per ~2-unit step
     expect(geo!.getAttribute('position').count).toBeGreaterThan(4);
+  });
+
+  it('narrows a road to nothing where no other goes on from it', () => {
+    const first = { from: { x: 0, z: 0 }, to: { x: 20, z: 0 } };
+    const second = { from: { x: 20, z: 0 }, to: { x: 20, z: 20 } };
+    expect(looseEnds(first, [first, second])).toEqual({ from: true, to: false });
+    const pos = roadGeometry(first, height, 2, looseEnds(first, [first, second]))!.getAttribute('position');
+    const widthAt = (i: number) => Math.abs(pos.getZ(2 * i) - pos.getZ(2 * i + 1));
+    expect(widthAt(0)).toBeCloseTo(0, 5);
+    expect(widthAt(1)).toBeLessThan(widthAt(2));
+    expect(widthAt(pos.count / 2 - 1)).toBeCloseTo(2, 5);
   });
 
   it('makes a field conform to the terrain on every vertex', () => {

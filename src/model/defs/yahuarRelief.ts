@@ -86,6 +86,48 @@ function andenWeight(x: number, z: number): number {
   return Math.max(sacsay, carmenca);
 }
 
+/**
+ * The west of the pampa. The Chanca field raises it on two rectangular terraces, with a dip below the valley floor
+ * in the corner between them, which reads as a square pit. Here the high ground comes down to the valley on one long bank with a
+ * wandering edge. The levels at both ends stay the field's.
+ */
+const WEST_FLOOR = 3.1;
+export function yahuarWestWeight(x: number, z: number): number {
+  return band(x, 50, 60, 104, 118) * band(z, 146, 158, 192, 208);
+}
+/** Where the field is read for (x, z), so its straight borders wander. */
+function wander(x: number, z: number): { x: number; z: number } {
+  return {
+    x: x + 7 + 6 * Math.sin(z * 0.1 + 0.7) + 2.5 * Math.sin(z * 0.23 + x * 0.07),
+    z: z + 6 * Math.sin(x * 0.085 + 2) + 2.5 * Math.sin(x * 0.21 + z * 0.05),
+  };
+}
+/** The bell-weighted mean of `read` round (x, z), about 8 m wide. */
+function eased(read: (x: number, z: number) => number, x: number, z: number): number {
+  let sum = 0;
+  let total = 0;
+  for (let dz = -16; dz <= 16; dz += 4) {
+    for (let dx = -16; dx <= 16; dx += 4) {
+      const w = Math.exp(-(dx * dx + dz * dz) / 128);
+      sum += w * read(x + dx, z + dz);
+      total += w;
+    }
+  }
+  return sum / total;
+}
+/** The Chanca field with its western terraces eased into a bank. */
+function settled(field: (x: number, z: number) => number) {
+  return (x: number, z: number): number => {
+    const h = field(x, z);
+    const w = yahuarWestWeight(x, z);
+    if (w <= 0) return h;
+    const p = wander(x, z);
+    const bank = eased((ax, az) => Math.max(WEST_FLOOR, field(ax, az)), p.x, p.z);
+    const swell = 0.12 * Math.sin(x * 0.19 + z * 0.11) * Math.sin(z * 0.16 - x * 0.06 + 1);
+    return h + (bank + swell - h) * w;
+  };
+}
+
 /** Areas the relief leaves as they are: the Chanca camp, the plaza and the Inticancha. */
 const SHIELDS: readonly Pad[] = [
   // The pucará, its hamlet and the approach from the camp.
@@ -153,7 +195,7 @@ function bilinear(grid: Float32Array, n: number, worldSize: number) {
 }
 
 function buildHeightmap(): Float32Array {
-  const field = bilinear(CHANCA_SITE_HEIGHTMAP, N, YAHUAR_MAP_SIZE);
+  const field = settled(bilinear(CHANCA_SITE_HEIGHTMAP, N, YAHUAR_MAP_SIZE));
   const pads = kanchaPads(field);
   const out = new Float32Array(N * N);
   for (let iz = 0; iz < N; iz++) {
@@ -214,14 +256,26 @@ function protectionPads(): Pad[] {
 function buildGround(): Uint8Array {
   const out = CHANCA_SITE_GROUND.slice();
   const height = bilinear(YAHUAR_SITE_HEIGHTMAP, N, YAHUAR_MAP_SIZE);
-  const field = bilinear(CHANCA_SITE_HEIGHTMAP, N, YAHUAR_MAP_SIZE);
+  const field = settled(bilinear(CHANCA_SITE_HEIGHTMAP, N, YAHUAR_MAP_SIZE));
   const pads = kanchaPads(field);
   const g = CHANCA_GROUND_SIZE;
   const texel = YAHUAR_MAP_SIZE / g;
+  const cellOf = (v: number) => Math.min(g - 1, Math.max(0, Math.floor(v / texel)));
+  const paintAt = (x: number, z: number, k: number) => CHANCA_SITE_GROUND[(cellOf(z) * g + cellOf(x)) * 4 + k]!;
   for (let iz = 0; iz < g; iz++) {
     for (let ix = 0; ix < g; ix++) {
       const x = (ix + 0.5) * texel;
       const z = (iz + 0.5) * texel;
+      const west = yahuarWestWeight(x, z);
+      if (west > 0) {
+        // The terraces' paint has the same straight borders: it takes the bank's.
+        const p = wander(x, z);
+        const i = (iz * g + ix) * 4;
+        for (let k = 0; k < 4; k++) {
+          const own = CHANCA_SITE_GROUND[i + k]!;
+          out[i + k] = Math.round(own + (eased((ax, az) => paintAt(ax, az, k), p.x, p.z) - own) * west);
+        }
+      }
       const raised = Math.abs(height(x, z) - field(x, z));
       const change = clamp01(raised / 1.5);
       const platform = Math.max(0, ...pads.map((p) => padWeight({ ...p, margin: 1.5 }, x, z)));

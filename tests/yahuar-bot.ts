@@ -100,6 +100,9 @@ export function yahuarBot(g: any, plan: YahuarPlan, press: (id: string) => void)
     const away = Math.hypot(x - at.x, z - at.z) || 1;
     walk([c], { x: x + ((x - at.x) / away) * back, z: z + ((z - at.z) / away) * back }, 3);
   };
+  /** Behind the plaza's edge, out of the slings' reach. */
+  const REAR = { x: 178, z: 188 };
+  const hurt = () => cusi() && cusi().hp < cusi().maxHp * 0.3;
   const log: Record<string, number> = {};
   const strength: Record<string, number> = {};
   let ticks = 0;
@@ -178,12 +181,20 @@ export function yahuarBot(g: any, plan: YahuarPlan, press: (id: string) => void)
           }
         rest = fighters();
       } else rest = fighters();
-      const foe = nearest(image, 16);
+      // He has to stand by it: if he is hurt, only once nobody is left who can reach him from afar.
+      const foe = nearest(image, hurt() ? 34 : 16);
       if (foe) {
-        lead(image);
+        if (hurt()) walk([cusi()], REAR);
+        else lead(image);
         return fight(rest, { x: foe.pos.x, z: foe.pos.z });
       }
       return walk([cusi(), ...rest], image, 5);
+    }
+    if (on('a3_huida')) {
+      // The host breaks round the image: the men see it off while the prince, if hurt, keeps out of the press.
+      if (hurt()) walk([cusi()], REAR);
+      const foe = nearest(spot('a3_imagen'), hurt() ? 34 : 16);
+      return void (foe && fight(fighters(), { x: foe.pos.x, z: foe.pos.z }));
     }
     if (on('a3_persigue')) return walk([cusi(), ...fighters()], spot('a3_persigue'), 5);
     if (on('a4_marcha')) {

@@ -13,6 +13,8 @@ export function buildRibbon(
   points: { x: number; z: number }[],
   width: number,
   getHeight: (x: number, z: number) => number,
+  /** Share of the width at each point (default 1): a track that dies out narrows to nothing. */
+  taper?: (index: number) => number,
 ): THREE.BufferGeometry | null {
   if (points.length < 2) return null;
   const n = points.length;
@@ -29,9 +31,10 @@ export function buildRibbon(
     const len = Math.hypot(dx, dz) || 1;
     dx /= len;
     dz /= len;
-    // offset magnitude is always `half`, so the strip cannot fold on itself
-    const px = -dz * half;
-    const pz = dx * half;
+    // offset magnitude is never over `half`, so the strip cannot fold on itself
+    const reach = half * (taper?.(i) ?? 1);
+    const px = -dz * reach;
+    const pz = dx * reach;
     if (i > 0) along += Math.hypot(p.x - points[i - 1].x, p.z - points[i - 1].z);
     const lx = p.x + px;
     const lz = p.z + pz;

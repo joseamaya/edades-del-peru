@@ -46,9 +46,9 @@ describe('esplanades', () => {
       const earths = mission!.atmosphere!.naturalLight!.ground!;
       if (plan.stony.length) expect(earths.stony, site).toBeDefined();
       if (plan.pale.length) expect(earths.pale, site).toBeDefined();
-      for (const { points } of [...plan.tracks, ...plan.stony, ...plan.pale]) {
+      for (const { points } of [...plan.tracks, ...(plan.roads ?? []), ...plan.stony, ...plan.pale]) {
         expect(points.length).toBeGreaterThan(1);
-        for (const v of points.flat()) expect(v > 0 && v < 320).toBe(true);
+        for (const v of points.flat()) expect(v > 0 && v < mission!.map!.size!).toBe(true);
       }
     }
   });

@@ -260,9 +260,21 @@ export const TAMBOTOCO_PATHS: readonly AylluPath[] = [
     width: 1.3,
     points: [
       { x: 258, z: 100 },
-      { x: 266, z: 94 },
-      { x: 274, z: 88 },
-      { x: 280, z: 84 },
+      { x: 266, z: 95 },
+      { x: 273, z: 93.5 },
+      { x: 277, z: 91 },
+      { x: 279.5, z: 85 },
+    ],
+  },
+  {
+    // The valley road's last steps, between the storehouse and the ramada to the hamlet's yard.
+    since: 'cave',
+    width: 2.2,
+    points: [
+      { x: 275, z: 96.8 },
+      { x: 277.4, z: 94 },
+      { x: 277, z: 90.5 },
+      { x: 279.5, z: 85 },
     ],
   },
   {

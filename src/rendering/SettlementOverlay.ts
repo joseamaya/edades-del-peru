@@ -10,6 +10,8 @@ import { distanceToSegment } from '../util/math';
 const ROAD_WIDTH = 1.4;
 /** Length of a road sub-segment; the ribbon samples the terrain at each vertex. */
 const ROAD_STEP = 2;
+/** Metres over which a road narrows to nothing at an end that leads into open ground. */
+const ROAD_FADE = 8;
 /** Field grid cell size; the field mesh follows the terrain at each vertex. */
 const FIELD_STEP = 2;
 /** Small lift above the terrain so the surfaces do not z-fight with the ground. */
@@ -58,7 +60,7 @@ export class SettlementOverlay {
     this.add(
       'roads',
       plan.roads
-        .map((r) => roadGeometry(r, terrain.getHeight.bind(terrain), this.roadWidth * 0.18))
+        .map((r) => roadGeometry(r, terrain.getHeight.bind(terrain), this.roadWidth * 0.18, looseEnds(r, plan.roads)))
         .filter((g): g is THREE.BufferGeometry => g !== null),
       roadMat,
     );
@@ -131,8 +133,24 @@ export function roadGeometry(
   road: SettlementRoad,
   getHeight: (x: number, z: number) => number,
   width = ROAD_WIDTH,
+  loose: { from: boolean; to: boolean } = { from: false, to: false },
 ): THREE.BufferGeometry | null {
-  return buildRibbon(subdivide(road.from, road.to, ROAD_STEP), width, (x, z) => getHeight(x, z) + SETTLEMENT_OFFSET);
+  const points = subdivide(road.from, road.to, ROAD_STEP);
+  const last = points.length - 1;
+  const fade = Math.max(1, Math.min(last / 2, ROAD_FADE / ROAD_STEP));
+  return buildRibbon(
+    points,
+    width,
+    (x, z) => getHeight(x, z) + SETTLEMENT_OFFSET,
+    (i) => Math.min(1, loose.from ? i / fade : 1, loose.to ? (last - i) / fade : 1),
+  );
+}
+
+/** Which ends of a road no other road of the plan carries on from: there it dies out instead of being cut. */
+export function looseEnds(road: SettlementRoad, roads: readonly SettlementRoad[]): { from: boolean; to: boolean } {
+  const alone = (p: { x: number; z: number }) =>
+    !roads.some((r) => r !== road && distanceToSegment(p.x, p.z, r.from, r.to) < 0.5);
+  return { from: alone(road.from), to: alone(road.to) };
 }
 
 /** A field grid tilted to the terrain: every vertex sits on the ground + offset. */
