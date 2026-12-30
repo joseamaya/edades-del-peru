@@ -8,6 +8,9 @@ import type { SiteBlocker } from './sites';
  * had many made «para dormir en los lugares desiertos» (ch. LX); at Cajamarca in 1532 the tents were of cotton, the
  * leader's in the middle and the men's lances stuck in the ground outside them (Xerez). Inferred or the game's: the
  * shape and size of the tents (the Chanca camp's), their light cloth, their number, and the messes round a hearth.
+ *
+ * The people of the camp (`fieldCampPeople`) are porters and women, never soldiers: both carried the army's loads from
+ * tambo to tambo (Cieza, Señorío, ch. XXIII). That they cook at these hearths is the game's.
  */
 export interface FieldTent {
   x: number;
@@ -19,7 +22,8 @@ export interface FieldCamp {
   tents: readonly FieldTent[];
   /** The leader's larger tent, where no building of the player stands for it. */
   chief?: FieldTent;
-  hearths: readonly { x: number; z: number }[];
+  /** `side` is where the mess's tents stand (`Mess.side`): the other side is open. */
+  hearths: readonly { x: number; z: number; side: number }[];
 }
 
 export interface Mess {
@@ -35,7 +39,7 @@ const TENT_STEP = 0.85;
 
 /** Lays out a camp round `centre`: each mess is an arc of tents, their doors to its hearth. */
 export function fieldCamp(centre: { x: number; z: number }, messes: readonly Mess[], chief?: FieldTent): FieldCamp {
-  const hearths = messes.map(({ dx, dz }) => ({ x: centre.x + dx, z: centre.z + dz }));
+  const hearths = messes.map(({ dx, dz, side }) => ({ x: centre.x + dx, z: centre.z + dz, side }));
   const tents = messes.flatMap((mess, index) =>
     Array.from({ length: mess.tents }, (_, k): FieldTent => {
       // Pitched by hand: no two stand quite alike.
@@ -65,4 +69,18 @@ export function fieldCampBlockers(camp: FieldCamp, since?: string): SiteBlocker[
     };
   };
   return [...camp.tents.map((tent) => block(tent, CAMP_TENT)), ...(camp.chief ? [block(camp.chief, CHIEFS_TENT)] : [])];
+}
+
+/** How far from the fire its cooks sit, and how far apart round it (radians). */
+const COOK_REACH = 1.55;
+const COOKS_APART = 1.25;
+
+/** Two people at each fire, on the open side of the mess, facing it. */
+export function fieldCampPeople(camp: FieldCamp): { x: number; z: number; yaw: number }[] {
+  return camp.hearths.flatMap(({ x, z, side }) =>
+    [-0.5, 0.5].map((k) => {
+      const angle = side + Math.PI + k * COOKS_APART;
+      return { x: x + Math.sin(angle) * COOK_REACH, z: z + Math.cos(angle) * COOK_REACH, yaw: angle + Math.PI };
+    }),
+  );
 }

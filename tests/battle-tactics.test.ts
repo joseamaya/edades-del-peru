@@ -241,6 +241,52 @@ describe('period tactics: play', { timeout: 60_000 }, () => {
     expect(g.mission!.battleGroups.moraleOf(wave[wave.length - 1].id)).toBe('routed');
   });
 
+  it('keeps a body in reserve until its word, through save and load, or until it is attacked in earnest', () => {
+    const g = boot('m6b_guerra_civil');
+    clearPlayer(g);
+    const men = fire(g, 't_dia_formado');
+    const of = (tag: string) => men.filter((u) => u.tag === tag);
+    const groups = g.mission!.battleGroups;
+    const [reserve, flank] = [of('reserva'), of('flanco')];
+    const stood = reserve.map((u) => ({ x: u.pos.x, z: u.pos.z }));
+    step(g, 12);
+    expect(groups.phaseOf(reserve[0]!.id)).toBe('wait');
+    reserve.forEach((u, i) => expect(Math.hypot(u.pos.x - stood[i]!.x, u.pos.z - stood[i]!.z)).toBeLessThan(2));
+
+    groups.applySave(JSON.parse(JSON.stringify(groups.toSave())));
+    expect(groups.phaseOf(reserve[0]!.id)).toBe('wait');
+    expect(groups.phaseOf(flank[0]!.id)).toBe('wait');
+    groups.release(flank[0]!.id);
+    expect(groups.phaseOf(flank[0]!.id), 'the word is given to one body').toBe('march');
+    expect(groups.phaseOf(reserve[0]!.id)).toBe('wait');
+
+    // One man struck is a skirmish; a third of them is an attack.
+    reserve[0]!.takeDamage(1, -1);
+    step(g, 1);
+    expect(groups.phaseOf(reserve[1]!.id)).toBe('wait');
+    for (const u of reserve.slice(0, Math.ceil(reserve.length / 3))) u.takeDamage(1, -1);
+    step(g, 1);
+    expect(groups.phaseOf(reserve[1]!.id)).toBeNull();
+    expect(reserve.some((u) => u.orderQueue.length > 0)).toBe(true);
+  });
+
+  it('brings a beaten captain back to Huáscar even when a last blow falls on his way', () => {
+    const g = boot('m6b_guerra_civil');
+    clearPlayer(g);
+    const titu = fire(g, 't_dia_formado').find((u) => u.tag === 'titu_atauchi')!;
+    const lord = [...g.units.values()].find((u) => u.tag === 'huascar')!;
+    const away = () => Math.hypot(titu.pos.x - lord.pos.x, titu.pos.z - lord.pos.z);
+    step(g, 14);
+    const start = away();
+    titu.hp = titu.maxHp * 0.3;
+    step(g, 1);
+    titu.takeDamage(999, -1);
+    expect(titu.beaten).toBe(true);
+    step(g, 40);
+    expect(start).toBeGreaterThan(20);
+    expect(away()).toBeLessThan(12);
+  });
+
   it('keeps the wing and the riders through save and load', () => {
     const g = boot('m_cusco_1536');
     fire(g, 't_maiz_0');

@@ -27,13 +27,13 @@ November 1532.
 
 ## Acts
 
-| Act                        | Player action                                                                                                                          | Source                   |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
-| I · El camino de Cotabamba | Feed the army at the qollqas, march, take the ford. **Choice:** help Tomay Rima or form on the plateau                                 | Sarmiento LXIV           |
-| II · Huanacu-pampa         | Hold the plateau for a day (300 s, four bodies in turn, the Collas on the flank if nobody went); leave before the fire reaches the men | Sarmiento LXIV           |
-| III · La noche             | The omen. **Choice:** spies or sleep. Hide the army on both crests before dawn                                                         | Sarmiento LXV; Pachacuti |
-| IV · La quebrada           | «¡Ahora!», «¡Cerrad la quebrada!», close the mouth with Quizquiz, take Huáscar with Chalcuchímac, drop the curtain, reach the bridge   | Sarmiento LXV            |
-| V · Quiuipay               | Occupy the houses, climb Yauina, send the pardon, stand round the seated ayllus                                                        | Sarmiento LXV–LXVI       |
+| Act                        | Player action                                                                                                                                                             | Source                   |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
+| I · El camino de Cotabamba | Feed the army at the qollqas, march, take the ford. **Choice:** help Tomay Rima or form on the plateau                                                                    | Sarmiento LXIV           |
+| II · Huanacu-pampa         | Hold the plateau for a day (195 s) against Huáscar's divisions, which stand in view and go in by turns; fall back to the dry grass; leave before the fire reaches the men | Sarmiento LXIV           |
+| III · La noche             | The omen. **Choice:** spies or sleep. Hide the army on both crests before dawn                                                                                            | Sarmiento LXV; Pachacuti |
+| IV · La quebrada           | «¡Ahora!», «¡Cerrad la quebrada!», close the mouth with Quizquiz, take Huáscar with Chalcuchímac, drop the curtain, reach the bridge                                      | Sarmiento LXV            |
+| V · Quiuipay               | Occupy the houses, climb Yauina, send the pardon, stand round the seated ayllus                                                                                           | Sarmiento LXV–LXVI       |
 
 What each word costs, from the headless bot (men left at the end):
 
@@ -51,9 +51,10 @@ What each word costs, from the headless bot (men left at the end):
 Engine pieces, all data-driven (`src/campaign/types.ts`):
 
 - **`signal` objectives:** a button on the HUD; two in one `group` are an either/or choice.
+- **`waits` / `advance`:** a formed body that stands in reserve until its word, or until it is attacked in earnest.
 - **`covers`:** ground where the player's men lie unseen and hold their fire. One cover walks with the litter.
 - **`lookouts`:** ground seen from the heights through the fog of war, so each word is given by eye.
-- **`fates`:** `untouchable` (Huáscar) and `captive` (Tupac Atao, Titu Atauchi).
+- **`fates`:** `untouchable` (Huáscar) and `captive` (Tupac Atao, Titu Atauchi, Huanca Auqui).
 - **`burn` hazard:** a grass fire whose front moves with the wind and hurts either side.
 - **`layout.litter`** with an heir, a canopy and a curtain; **`layout.assembly`** for people who sit.
 - **`hold.keepsTime`:** leaving the ground stops the clock instead of starting it over.

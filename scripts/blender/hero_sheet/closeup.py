@@ -288,8 +288,10 @@ def row_z(cam, row):
     return (cam.by - row) / cam.s
 
 
-def headband(ctx, rows_front, rows_side, rows_back, half, back, front, segments=56, power=0.92, thickness=0.007, even=False):
-    """A woven band round the head: a closed strip with a rounded section, lower at the nape than at the brow."""
+def headband(ctx, rows_front, rows_side, rows_back, half, back, front, segments=56, power=0.92, thickness=0.007, even=False,
+             ropes=0):
+    """A woven band round the head: a closed strip with a rounded section, lower at the nape than at the brow.
+    `ropes` rounds it into that many turns of a plaited cord, one over the other (a llautu)."""
     fc, sc = cameras()['front'], cameras()['side']
     phi = np.arange(segments) / segments * TAU
     s, c = np.sin(phi), -np.cos(phi)
@@ -298,6 +300,10 @@ def headband(ctx, rows_front, rows_side, rows_back, half, back, front, segments=
     top, bottom = (np.array(rows_side) + (end - rows_side) * (c**2)[:, None]).T
     head = ctx['head']
     section = ((0.0, -1.0), (0.04, 0.35), (0.25, 0.9), (0.5, 1.0), (0.75, 0.9), (0.96, 0.35), (1.0, -1.0))
+    if ropes:
+        turns = np.linspace(0, 1, ropes * 4 + 1)
+        section = [(t, 0.2 + 0.8 * abs(np.sin(np.pi * ropes * t))) for t in turns]
+        section = [(0.0, -1.0), *section, (1.0, -1.0)]
     grid = []
     for down, out in section:
         grow = thickness * out
@@ -419,12 +425,14 @@ def surface_y(points, co, front, reach=0.018):
     return out
 
 
-def shawl(ctx, neck, hem, front, side, segments=88, rows=26, squareness=0.8, clearance=0.014, arm_share=0.9, ease=0, arm_follow=None):
+def shawl(ctx, neck, hem, front, side, segments=88, rows=26, squareness=0.8, clearance=0.014, arm_share=0.9, ease=0, arm_follow=None,
+          iron=0):
     """A lliclla pinned at the breast: one ring from the collar to the hem, over the shoulders and upper arms.
 
     `ease` evens the cloth out that many times over the shoulders, where it would cling to the arm's muscles.
     `arm_follow` = [near, far], distances from the middle: from one to the other the cloth passes to the arm under it, which
     otherwise came out behind the hem when it swung back.
+    `iron` smooths the finished cloth that many times, its two edges too: they came out ragged on a V neck.
     `neck` is [[degrees from the front, row, distance from the middle, column in the side panel], ...], `hem` is
     [[degrees, row], ...]; `front` and `side` are the cloth's edges, as in `tunic`.
     """
@@ -474,6 +482,15 @@ def shawl(ctx, neck, hem, front, side, segments=88, rows=26, squareness=0.8, cle
         lie = surface_y(verts, co[under], front=True) - clearance * 0.7
         verts[:, 1] += np.where(np.isnan(lie), 0, np.minimum(lie - verts[:, 1], 0)) * (hold > 0.05)
     verts = push_out(verts, co[under], normals[under], clearance * 0.5, limit=0.01, passes=2)
+    for _ in range(iron):
+        grid = verts.reshape(rows, segments, 3)
+        round_ = (np.roll(grid, 1, 1) + np.roll(grid, -1, 1)) / 2
+        even = round_.copy()
+        even[1:-1] = (round_[1:-1] * 2 + grid[:-2] + grid[2:]) / 4
+        verts = (grid + (even - grid) * 0.5).reshape(-1, 3)
+        verts = push_out(verts, co[under], normals[under], clearance * 0.35, limit=0.004, passes=1)
+    if iron:  # the last word is the tunic's: its corners showed through as specks
+        verts = push_out(verts, co[under], normals[under], clearance * 0.5, limit=0.01, passes=3)
     ends = verts[-segments:].copy()  # the hem turns in, as on the tunic
     middle = ends[:, :2].mean(0)
     ends[:, :2] = middle + (ends[:, :2] - middle) * 0.975
@@ -554,7 +571,99 @@ def braid(ctx, path, knots=11, segments=14, rows=66):
     return np.array(grid).reshape(-1, 3), (rows, segments, True), w
 
 
-BUILDERS = {'tunic': tunic, 'mane': mane, 'headband': headband, 'turban': turban, 'sash': sash, 'shawl': shawl, 'pin': pin, 'braid': braid}
+def follow(ctx, verts, layer=-1):
+    """Skin weights of the garment `layer` under a piece laid on it."""
+    under, _, weights = ctx['cloth'][layer]
+    dist, near = cKDTree(under).query(verts, k=8)
+    share = 1 / np.maximum(dist, 0.01) ** 2
+    w = (weights[near] * share[..., None]).sum(1)
+    return w / w.sum(1, keepdims=True)
+
+
+def knot(ctx, center, size, depth=0.024, wraps=2, segments=28, rows=15):
+    """The knot of a mantle tied at the breast, a rounded lump with a turn of cloth over it. `center` is [column, row] in
+    the front panel and `size` its half width and half height there."""
+    fc = cameras()['front']
+    x, z = (center[0] - fc.cx) / fc.s, row_z(fc, center[1])
+    worn = dressed(ctx)[0]
+    y = np.nanmin(surface_y(np.array([[x, 0, z]]), worn, front=True, reach=size[0] / fc.s))
+    phi = np.arange(segments) / segments * TAU
+    grid = []
+    for t in np.linspace(0.03, np.pi - 0.03, rows):
+        r = np.sin(t) ** 0.8 * (1 + 0.06 * np.sin(wraps * 2 * t + np.sin(phi) * 1.5))
+        grid.append(np.stack([x + size[0] / fc.s * r * np.sin(phi), y - depth * 0.2 - depth * r * np.cos(phi),
+                              np.full(segments, z + size[1] / fc.s * np.cos(t))], 1))
+    verts = np.array(grid).reshape(-1, 3)
+    w = follow(ctx, np.array([[x, y, z]]))
+    return verts, (rows, segments, True), np.repeat(w, len(verts), 0)
+
+
+def tail(ctx, path, thickness=0.009, segments=14, rows=22):
+    """One end of a tied mantle, hanging over the clothes built before it. `path` is [[row, column, half width], ...] in
+    the front panel, from the knot to the tip."""
+    fc = cameras()['front']
+    row = np.linspace(path[0][0], path[-1][0], rows)
+    col, half = table(path, row)
+    x, half, z = (col - fc.cx) / fc.s, half / fc.s, row_z(fc, row)
+    lie = surface_y(np.stack([x, x * 0, z], 1), dressed(ctx)[0], front=True)
+    lie = np.interp(row, row[~np.isnan(lie)], lie[~np.isnan(lie)]) - thickness * 1.1
+    for _ in range(12):
+        lie[1:-1] = np.minimum(lie[1:-1], (lie[:-2] + lie[2:]) / 2)
+    phi = np.arange(segments) / segments * TAU
+    s, c = np.sin(phi), -np.cos(phi)
+    plump = thickness * np.clip(half / half.max(), 0.15, 1)
+    fold = 1 - 0.35 * np.exp(-((s / 0.25) ** 2)) * (c < 0)  # a crease down the middle
+    grid = [np.stack([x[i] + half[i] * s, lie[i] + plump[i] * c * fold, np.full(segments, z[i])], 1) for i in range(rows)]
+    verts = np.array(grid).reshape(-1, 3)
+    return verts, (rows, segments, True), follow(ctx, verts, 0)
+
+
+def ear_disc(ctx, center, column, radius, turn=38.0, depth=0.007, segments=32):
+    """A gold ear disc at the lobe: `center` is [column, row] in the front panel, `column` its middle in the side panel;
+    `turn` is how far its face looks forward from straight out."""
+    fc, sc = cameras()['front'], cameras()['side']
+    x = (center[0] - fc.cx) / fc.s
+    middle = np.array([x, -(column - sc.cx) / sc.s, row_z(fc, center[1])])
+    a = np.radians(turn)
+    out = np.array([np.sign(x) * np.cos(a), -np.sin(a), 0])
+    across = np.array([-out[1], out[0], 0])
+    phi = np.arange(segments) / segments * TAU
+    r = radius / fc.s
+    profile = ((0.03, 1.5), (0.22, 1.35), (0.3, 0.9), (0.62, 0.75), (0.7, 1.0), (0.86, 0.95), (0.97, 0.6), (1.0, 0.1),
+               (0.94, -0.6), (0.25, -0.8), (0.2, -2.2))
+    grid = [middle + (np.sin(phi)[:, None] * across + np.cos(phi)[:, None] * [0, 0, 1]) * r * k + out * depth * d
+            for k, d in profile]
+    verts = np.array(grid).reshape(-1, 3)
+    w = np.zeros((len(verts), ctx['nb']), np.float32)
+    w[:, ctx['bi']['Head']] = 1
+    return verts, (len(profile), segments, True), w
+
+
+def tassel(ctx, path, segments=22, rows=26, strands=11, seed=7):
+    """A tassel hanging from the headband: `path` is [[row, column in the front panel, column in the side panel, radius],
+    ...]. It ends in uneven threads."""
+    fc, sc = cameras()['front'], cameras()['side']
+    row = np.linspace(path[0][0], path[-1][0], rows)
+    col, back, radius = table(path, row)
+    phi = np.arange(segments) / segments * TAU
+    t = np.linspace(0, 1, rows)
+    jag = np.random.default_rng(seed).uniform(0, 5, segments)
+    grid = []
+    for i in range(rows):
+        r = radius[i] / fc.s * (1 + 0.12 * smoothstep(t[i] * 3) * np.sin(strands * phi))
+        grid.append(np.stack([(col[i] - fc.cx) / fc.s + r * np.sin(phi), -(back[i] - sc.cx) / sc.s - r * np.cos(phi),
+                              row_z(fc, row[i] - jag * t[i] ** 4)], 1))
+    end = grid[-1].copy()
+    end[:, :2] = end[:, :2].mean(0) + (end[:, :2] - end[:, :2].mean(0)) * 0.1
+    end[:, 2] += 0.006
+    verts = np.array(grid + [end]).reshape(-1, 3)
+    w = np.zeros((len(verts), ctx['nb']), np.float32)
+    w[:, ctx['bi']['Head']] = 1
+    return verts, (rows + 1, segments, True), w
+
+
+BUILDERS = {'tunic': tunic, 'mane': mane, 'headband': headband, 'turban': turban, 'sash': sash, 'shawl': shawl, 'pin': pin, 'braid': braid,
+            'knot': knot, 'tail': tail, 'ear_disc': ear_disc, 'tassel': tassel}
 CLOTH = ('tunic', 'sash', 'shawl')
 
 

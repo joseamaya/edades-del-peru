@@ -31,7 +31,15 @@ import {
 import { limitShadowCasters } from './shadowCasters';
 import { nobleHeadPieces } from './nobleDress';
 import { isNaturalLook } from './naturalLook';
-import { HEAD_FIT, andeanSlingPieces, earSpoolGeometry, incaNobleHeadPieces } from './workerAttire';
+import {
+  HEAD_FIT,
+  MACANA_REST,
+  MACANA_SWING,
+  andeanMacanaPieces,
+  andeanSlingPieces,
+  earSpoolGeometry,
+  incaNobleHeadPieces,
+} from './workerAttire';
 import { dyeHeroCloth, heroClothTone, heroPatternTexture } from './heroCloth';
 import { heroGarmentPieces } from './heroGarments';
 import { clamp } from '../util/math';
@@ -603,6 +611,8 @@ export class UnitView {
       propPieces.push([new THREE.CylinderGeometry(0.05, 0.05, 0.06, 6).translate(0, -0.68, 0), dark]);
     } else if (commander.weapon === 'sling') {
       propPieces.push(...andeanSlingPieces(accent));
+    } else if (commander.weapon === 'macana') {
+      propPieces.push(...andeanMacanaPieces(wood, stone));
     } else if (commander.weapon === 'digging') {
       propPieces.push([new THREE.CylinderGeometry(0.028, 0.034, 1.3, 6).translate(0, -0.35, 0), wood]);
       propPieces.push([new THREE.ConeGeometry(0.055, 0.22, 5).rotateX(Math.PI).translate(0, -1.0, 0), stone]);
@@ -614,6 +624,9 @@ export class UnitView {
       tools.enableShadows(mesh);
       tools.attach('hand_r', mesh, hand);
       if (root && commander.weapon === 'staff') this.heroStaff = uprightStaff(root, mesh);
+      if (root && commander.weapon === 'macana') {
+        this.heroStaff = uprightStaff(root, mesh, MACANA_REST, MACANA_SWING);
+      }
     }
     const attackClip = commander.weapon === 'sling' ? 'OverhandThrow' : 'Sword_Regular_A';
     this.rig?.setClipOverride('attack', attackClip);
@@ -883,12 +896,17 @@ type UprightStaff = (state: RigClipState) => void;
 /**
  * Re-aim a staff after each clip frame so it stays plumb while its bearer stands or walks. Fixed to the wrist
  * it followed the arm's swing, and on every step it lay across the air in front of him. In a blow the clip
- * owns it.
+ * owns it. `rest` leans it from plumb and `swing` is how it lies in the hand during the blow (a macana).
  */
-export function uprightStaff(root: THREE.Object3D, staff: THREE.Object3D): UprightStaff | null {
+export function uprightStaff(
+  root: THREE.Object3D,
+  staff: THREE.Object3D,
+  rest?: THREE.Quaternion,
+  swing?: THREE.Quaternion,
+): UprightStaff | null {
   const hand = staff.parent;
   if (!hand) return null;
-  const held = staff.quaternion.clone();
+  const held = (swing ?? staff.quaternion).clone();
   const matrix = new THREE.Matrix4();
   const position = new THREE.Vector3();
   const rotation = new THREE.Quaternion();
@@ -900,6 +918,7 @@ export function uprightStaff(root: THREE.Object3D, staff: THREE.Object3D): Uprig
     }
     boneToRoot(root, hand, matrix).decompose(position, rotation, scale);
     staff.quaternion.copy(rotation.invert());
+    if (rest) staff.quaternion.multiply(rest);
   };
 }
 

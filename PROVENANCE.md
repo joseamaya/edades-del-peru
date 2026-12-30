@@ -1749,6 +1749,30 @@ docs/art/character-visual-pilot.md §19"`. No Blender
   - **Review**: both are mythic figures (`abstraction`): the faces are representations and the Killke women's dress a
     presentation reconstruction (`docs/historia/atuendos.md`). The hanging end of Ipacura's belt on the sheet is left
     out. The digging stick is the runtime hero prop.
+- **`cusi_yupanqui_hero.glb` (m5_yahuar_pampa), `tupac_yupanqui_hero.glb` (m6_chimu_inca) and `quizquiz_hero.glb`
+  (m6b_guerra_civil)**: since 2026-12-30, built for close-ups by `scripts/blender/hero_sheet/` with
+  `scripts/blender/heroes/cusi_yupanqui.json`, `tupac_yupanqui.json` and `quizquiz.json` (`HERO_SHEET=… yarn
+  models:cusi-yupanqui`, `models:tupac-yupanqui`, `models:quizquiz`) over `art-src/heroes/hero_base_m_hi.glb` (the CC0
+  Quaternius male body, 65-bone skeleton and six clips). The garments (`closeup.py`: a one-piece cream uncu, a mantle
+  knotted at the breast, a llautu, gold ear discs and short hair) and everything else are **project-authored**.
+  - **Reference sheets**: one front/side/back/close-up character sheet each, generated in the author's ChatGPT
+    account (OpenAI's terms assign the output to the user) from the prompts in `docs/art/hero-sheet-prompts.md`.
+    They are **not in the repo**. Each baked colour atlas is derived from its sheet.
+  - `cusi_yupanqui_hero.glb` (Cusi Yupanqui): SHA-256 `46e05d58cb26982a7991e4c477dad60cdaddb53174d4e3a326d5728b3126da0d`
+    (1,197,300 bytes); 1 skinned mesh (`GEO-CusiYupanqui_Body`, 36,363 triangles), 6 clips, 2048² JPEG.
+    With a brick-red mantle, a red and cream tocapu band and the lesser yellow and red tassel at the right temple.
+    Silhouette IoU: front 0.92, side 0.94, back 0.88.
+  - `tupac_yupanqui_hero.glb` (Túpac Yupanqui): SHA-256 `e006fe971f385d720aec6559dba5efa6ba9f4b79ab21bd9bae84c87d0ca62151`
+    (1,149,584 bytes); 1 skinned mesh (`GEO-TupacYupanqui_Body`, 36,338 triangles), 6 clips, 2048² JPEG.
+    With a blue mantle, a tocapu band between dark stripes and the lesser tassel at the right temple.
+    Silhouette IoU: front 0.90, side 0.92, back 0.85.
+  - `quizquiz_hero.glb` (Quizquiz): SHA-256 `edb8bd92f388502d69c7ac1435a553243362c705f17a3b4f7c6183a9734056d6`
+    (1,151,420 bytes); 1 skinned mesh (`GEO-Quizquiz_Body`, 35,940 triangles), 6 clips, 2048² JPEG.
+    With a dark green mantle and a green and ochre tocapu band, with no tassel.
+    Silhouette IoU: front 0.90, side 0.92, back 0.89.
+  - **Review**: `abstraction`. No portrait of any of them is attested: the faces and ages are representations. The dress
+    follows the nobles' rank in `docs/historia/atuendos.md` (section 2ter); the drawing of the tocapus, the mantles'
+    colours, length and knot, and who wears the lesser tassel are the game's. The macana is the runtime hero prop.
 - **`ayar_cachi_hero.glb`, `ayar_uchu_hero.glb` and `ayar_auca_hero.glb` (Ayar Cachi, Ayar Uchu and Ayar Auca,
   m_tambotoco)**: since 2026-12-21, built like `manco_capac_hero.glb` by `scripts/blender/hero_sheet/` with
   `scripts/blender/heroes/ayar_cachi.json`, `ayar_uchu.json` and `ayar_auca.json` (`HERO_SHEET=… yarn

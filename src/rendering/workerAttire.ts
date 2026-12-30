@@ -367,6 +367,18 @@ function arrowSheafPieces(feather: THREE.Color): [THREE.BufferGeometry, THREE.Co
   return pieces;
 }
 
+/** The porra of the shared warrior, a quarter larger as every hero's: its shaft stands along +Y from the grip. */
+export function andeanMacanaPieces(wood: THREE.Color, stone: THREE.Color): [THREE.BufferGeometry, THREE.Color][] {
+  const plaque = starPlate(0.105, 0.05, 6, 0.05).rotateX(-Math.PI / 2);
+  const pieces: [THREE.BufferGeometry, THREE.Color][] = [
+    [new THREE.CylinderGeometry(0.018, 0.022, 0.62, 8).translate(0, 0.25, 0), wood],
+    [plaque.clone().translate(0, 0.56, 0), stone],
+    [plaque.rotateX(Math.PI / 2).translate(0, 0.56, 0), stone],
+  ];
+  for (const [geometry] of pieces) geometry.scale(1.25, 1.25, 1.25);
+  return pieces;
+}
+
 /** A shallow domed round shield (rodela) with a raised rim; the lathe axis is +Y. */
 function rodela(): THREE.BufferGeometry {
   // Points run rim-to-centre so the lathe winding faces outward; the reverse order culls the face.
@@ -411,6 +423,16 @@ const WORKER_DYNAMIC_PARTS = [
  */
 const ANDEAN_REST_AIM = new THREE.Vector3(-0.42, 0.9, 0.1).normalize();
 const ANDEAN_REST_UP = new THREE.Vector3(0.1, 0, 1).normalize();
+/** The rest pose of that porra: head up and out of the face, as the shared warrior carries it (`andeanWeaponGrip`). */
+export const MACANA_REST: THREE.Quaternion = new THREE.Quaternion().setFromUnitVectors(
+  new THREE.Vector3(0, 1, 0),
+  ANDEAN_REST_AIM,
+);
+/** In a blow the shaft runs along the hand's -Z, out of the fist. */
+export const MACANA_SWING: THREE.Quaternion = new THREE.Quaternion().setFromUnitVectors(
+  new THREE.Vector3(0, 1, 0),
+  new THREE.Vector3(0, 0, -1),
+);
 
 interface AndeanWeaponGrip {
   update(task: RigClipState): void;

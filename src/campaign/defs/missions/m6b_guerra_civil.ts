@@ -31,6 +31,10 @@ import {
  * bridge and the ayllus seated at Quiuipay. Every place is a world point of `quipaipanCamp.ts`; the map folds some
  * seventy kilometres of road into one valley.
  *
+ * Huáscar's three divisions are Sarmiento's (ch. LXIV): the Collas of Arampa Yupanqui, Huanca Auqui against a flank,
+ * and his own. That they stand waiting in view and go in by turns, the hour of the flank attack and the guard of eight
+ * at his tent are the game's.
+ *
  * Invention: the two choices (help Tomay Rima or form the line; send spies or let the army sleep), the fugitives who
  * warn Huáscar when the ambush is sprung too soon, and the player choosing the moment of the curtain. Abstraction:
  * the figures and the clocks. The omen of the two lumps of fat and the strong wind come from Santa Cruz Pachacuti,
@@ -57,6 +61,10 @@ const NIGHT_CAMP = at(QUIPAIPAN_RAVINE, -14, 0);
 const PLAIN_HOST = at(QUIPAIPAN_FIELD, 22, 4);
 /** The south end of the narrow bridge, on Huanacu-pampa's side. */
 const BRIDGE_SOUTH = at(QUIPAIPAN_BRIDGE, 0, 16);
+/** Where the army falls back to on the plateau: the dry grass with the ford behind it (Sarmiento, ch. LXIV). */
+const PAJONAL = at(QUIPAIPAN_FIELD, -26, 0);
+/** Huanca Auqui's division waits north of the line, by the river, to come in on its side. */
+const FLANK_HOST = at(QUIPAIPAN_FIELD, 46, -40);
 /** Where a rearguard stands, clear of the crush on the bridge itself. */
 const REARGUARD = at(QUIPAIPAN_BRIDGE, 0, 28);
 /** Where the routed Cusco host runs to: the valley north of the bridge, on the road to the city. */
@@ -93,19 +101,29 @@ const host = (tag: string, warriors: number, soldiers: number, slingers: number)
   { kind: UnitKind.INCA_SLINGER, count: slingers, tag },
 ];
 
-/** A body that comes on over the plateau until the day ends. */
-const dayWave = (units: ReturnType<typeof host>, dx: number, dz: number): TriggerEffect => ({
+/** A captain of Huáscar's at the head of his men. */
+const captain = (tag: string) => ({ kind: UnitKind.INCA_WARRIOR, count: 1, tag });
+type Offset = { dx: number; dz: number };
+/** A body that comes on over the plateau until the day ends; one that `waits` stands in view until its word. */
+const dayWave = (
+  units: ReturnType<typeof host>,
+  spawn: Offset,
+  options: { waits?: boolean; target?: Offset } = {},
+): TriggerEffect => ({
   type: 'wave',
   owner: 1,
   units,
   formation: 'host',
-  tactic: { kind: 'barrage', seconds: 9, standoff: 22 },
-  spawn: at(QUIPAIPAN_HUASCAR, dx, dz),
-  pos: at(QUIPAIPAN_FIELD),
-  target: at(QUIPAIPAN_FIELD),
+  tactic: { kind: 'barrage', seconds: 20, standoff: 24 },
+  spawn,
+  pos: options.target ?? at(QUIPAIPAN_FIELD),
+  target: options.target ?? at(QUIPAIPAN_FIELD),
   radius: 8,
   press: true,
+  ...(options.waits ? { waits: true } : {}),
 });
+/** Everyone of Huáscar's who fights the first day, captains included. */
+const DAY_HOST = ['cusco_dia', 'titu_atauchi', 'tupac_atao', 'flanco', 'huanca_auqui', 'segunda', 'reserva'] as const;
 
 /** The day at Huanacu-pampa opens, however Tomay Rima's company was answered. */
 const OPEN_DAY: TriggerEffect[] = [
@@ -116,11 +134,12 @@ const OPEN_DAY: TriggerEffect[] = [
     title: 'El primer día',
     speaker: 'Crónica',
     image: 'media/cusco-inca/intro-quipaipan.webp',
-    text: 'Huáscar mira desde lo alto. Titu Atauchi y Tupac Atao atacan de frente con la gente del Cusco. La batalla dura de la mañana a la puesta del sol.',
+    text: 'Huáscar mira desde lo alto. Titu Atauchi y Tupac Atao atacan de frente; las demás compañías esperan formadas en el llano. La batalla dura de la mañana a la puesta del sol.',
   },
   objective('a2_dia', 'activate'),
   objective('a2_ola2', 'activate'),
   objective('a2_ola3', 'activate'),
+  objective('a2_repliegue', 'activate'),
   objective('a2_ola4', 'activate'),
   {
     type: 'wave',
@@ -131,7 +150,23 @@ const OPEN_DAY: TriggerEffect[] = [
     radius: 1,
     objective: 'position',
   },
-  dayWave(host('cusco_dia', 2, 12, 6), -20, -6),
+  // His guard keeps his tent all day and the next.
+  {
+    type: 'wave',
+    owner: 1,
+    units: [{ kind: UnitKind.INCA_WARRIOR, count: 8, tag: 'guardia' }],
+    formation: 'line',
+    tactic: { kind: 'hold_works' },
+    spawn: at(QUIPAIPAN_HUASCAR, 4, 0),
+    pos: at(QUIPAIPAN_HUASCAR, 4, 0),
+    radius: 4,
+    objective: 'position',
+  },
+  dayWave([captain('titu_atauchi'), ...host('cusco_dia', 0, 11, 5)], at(QUIPAIPAN_HUASCAR, -13, 2)),
+  dayWave([captain('tupac_atao'), ...host('cusco_dia', 0, 8, 4)], at(QUIPAIPAN_HUASCAR, -24, -18), { waits: true }),
+  dayWave([captain('huanca_auqui'), ...host('flanco', 0, 9, 4)], FLANK_HOST, { waits: true }),
+  dayWave(host('segunda', 0, 8, 4), at(QUIPAIPAN_HUASCAR, -22, 20), { waits: true }),
+  dayWave(host('reserva', 2, 13, 7), at(QUIPAIPAN_HUASCAR, 8, -16), { waits: true, target: PAJONAL }),
 ];
 
 /** The men scattered by the battle and the fire find their companies again. */
@@ -240,6 +275,7 @@ export const m6bGuerraCivil: MissionDef = {
     'arampa_yupanqui',
     'tupac_atao',
     'titu_atauchi',
+    'huanca_auqui',
   ],
   title: 'La Guerra Civil',
   subtitle: 'Cusco–Quito · c. 1529–1532',
@@ -453,7 +489,7 @@ export const m6bGuerraCivil: MissionDef = {
     // The camp has no tower any more; matches saved before 2026-12-30 still hold one.
     [BuildingKind.FORTRESS]: 'Pucará',
   },
-  fates: { huascar: 'untouchable', tupac_atao: 'captive', titu_atauchi: 'captive' },
+  fates: { huascar: 'untouchable', tupac_atao: 'captive', titu_atauchi: 'captive', huanca_auqui: 'captive' },
   covers: [
     // The crests of the two flanks, from the night until each of the two words is given.
     ...[
@@ -470,6 +506,8 @@ export const m6bGuerraCivil: MissionDef = {
   ],
   // From the crests the bottom of the ravine and the ford are in plain view: the words are given by eye.
   lookouts: [
+    // The plateau is open grass: whoever stands on it sees the companies that wait before Huáscar's tents.
+    { pos: at(QUIPAIPAN_HUASCAR, -24), radius: 46, from: 125, opens: 'a1_linea', closes: 'a2_dia' },
     { pos: at(QUIPAIPAN_RAVINE), radius: 26, from: 45, opens: 'a3_presagio', closes: 'a4_huascar' },
     { pos: at(QUIPAIPAN_FORD, -8), radius: 28, from: 60, opens: 'a3_presagio', closes: 'a4_huascar' },
   ],
@@ -564,21 +602,36 @@ export const m6bGuerraCivil: MissionDef = {
     },
     // --- Act II: the day at Huanacu-pampa (Sarmiento ch. LXIV) ---
     {
+      id: 'a2_pajonal',
+      kind: 'hold',
+      pos: PAJONAL,
+      radius: 20,
+      minUnits: 8,
+      fighters: true,
+      time: 5,
+      hidden: true,
+      optional: true,
+      title: 'Acto II · Retrocede al pajonal: reúne al ejército ante el vado',
+      reward: 'Los heridos se curan y el vado queda cerca',
+    },
+    {
       id: 'a2_dia',
       kind: 'hold',
       pos: at(QUIPAIPAN_FIELD),
       radius: 44,
       minUnits: 8,
       fighters: true,
-      time: 300,
+      time: 195,
       keepsTime: true,
       hidden: true,
       title: 'Acto II · Resiste en Huanacu-pampa hasta la puesta del sol',
     },
     { id: 'a2_flanco', kind: 'wait', time: 36, hidden: true, optional: true, title: 'Los collas llegan por el flanco' },
-    { id: 'a2_ola2', kind: 'wait', time: 85, hidden: true, optional: true, title: 'Llega Titu Atauchi' },
-    { id: 'a2_ola3', kind: 'wait', time: 160, hidden: true, optional: true, title: 'Vuelven a la carga' },
-    { id: 'a2_ola4', kind: 'wait', time: 232, hidden: true, optional: true, title: 'El último empuje del día' },
+    { id: 'a2_ola1', kind: 'wait', time: 22, hidden: true, optional: true, title: 'Entra Tupac Atao' },
+    { id: 'a2_ola2', kind: 'wait', time: 52, hidden: true, optional: true, title: 'Huanca Auqui entra por el flanco' },
+    { id: 'a2_ola3', kind: 'wait', time: 84, hidden: true, optional: true, title: 'Vuelven a la carga' },
+    { id: 'a2_repliegue', kind: 'wait', time: 112, hidden: true, optional: true, title: 'Los del Cusco empujan' },
+    { id: 'a2_ola4', kind: 'wait', time: 126, hidden: true, optional: true, title: 'El último empuje del día' },
     { id: 'a2_viento', kind: 'wait', time: 13, hidden: true, optional: true, title: 'Se levanta el viento' },
     {
       id: 'a2_retirada',
@@ -996,7 +1049,7 @@ export const m6bGuerraCivil: MissionDef = {
       condition: { type: 'objective', objectiveId: 'a1_linea', state: 'completed' },
       // A road not taken counts as met, so the other choice is what rules this one out.
       unlessAny: ['a1_formar'],
-      effects: OPEN_DAY,
+      effects: [...OPEN_DAY, objective('a2_ola1', 'activate')],
     },
     {
       id: 't_dia_formado',
@@ -1014,27 +1067,77 @@ export const m6bGuerraCivil: MissionDef = {
       ],
     },
     {
+      id: 't_ola1',
+      condition: { type: 'objective', objectiveId: 'a2_ola1', state: 'completed' },
+      effects: [{ type: 'advance', entityTag: 'tupac_atao' }],
+    },
+    {
       id: 't_ola2',
       condition: { type: 'objective', objectiveId: 'a2_ola2', state: 'completed' },
       effects: [
-        dayWave([{ kind: UnitKind.INCA_WARRIOR, count: 1, tag: 'titu_dia' }, ...host('cusco_dia', 1, 8, 4)], -16, -26),
-        line('quizquiz', '—Titu Atauchi trae gente fresca. ¡Cerrad la línea!'),
+        // Sarmiento ch. LXIV: Huáscar orders Huanca Auqui's division against one of the enemy's flanks.
+        { type: 'advance', entityTag: 'flanco' },
+        { type: 'advance', entityTag: 'huanca_auqui' },
+        line('quizquiz', '—¡Huanca Auqui viene por el costado del río! ¡Volved ese flanco!', 5, true),
       ],
     },
     {
       id: 't_ola3',
       condition: { type: 'objective', objectiveId: 'a2_ola3', state: 'completed' },
       effects: [
-        dayWave(host('cusco_dia', 1, 9, 4), -22, 10),
+        // Held back while the Collas came in on the flank, if nobody went to the ravine.
+        { type: 'advance', entityTag: 'tupac_atao' },
         line('Crónica', 'Pasa el mediodía. Los del Cusco se turnan; los de Atahualpa son siempre los mismos.'),
       ],
     },
     {
+      // With the Collas already in the fight, this company stays by Huáscar.
+      id: 't_segunda',
+      condition: { type: 'objective', objectiveId: 'a2_ola3', state: 'completed' },
+      unlessAny: ['a1_formar'],
+      effects: [{ type: 'advance', entityTag: 'segunda' }],
+    },
+    {
+      // Sarmiento ch. LXIV: Atahualpa's men are pushed back to the tall dry grass. The order is the game's.
+      id: 't_repliegue',
+      condition: { type: 'objective', objectiveId: 'a2_repliegue', state: 'completed' },
+      effects: [
+        objective('a2_pajonal', 'activate'),
+        line(
+          'quizquiz',
+          '—¡Nos empujan! Retroceded al pajonal, con el vado a la espalda. ¡Sin romper la línea!',
+          6,
+          true,
+        ),
+      ],
+    },
+    {
+      id: 't_pajonal',
+      condition: { type: 'objective', objectiveId: 'a2_pajonal', state: 'completed' },
+      effects: [
+        { type: 'rest', owner: 0 },
+        line('Crónica', 'La línea se rehace en el pajonal. Los hombres beben del río y se atan las heridas.'),
+      ],
+    },
+    // Beaten that day, no captain is lost: the story needs them on the next. A last blow on the way strikes the order
+    // from him, so it is given again to the one who falls.
+    ...(['tupac_atao', 'titu_atauchi', 'huanca_auqui'] as const).flatMap((tag) =>
+      [
+        { id: `t_se_retira_${tag}`, below: 0.35 },
+        { id: `t_se_levanta_${tag}`, below: 0.05 },
+      ].map(({ id, below }): TriggerDef => ({
+        id,
+        condition: { type: 'entity_hurt', entityTag: tag, below },
+        unlessAny: ['a2_dia'],
+        effects: [{ type: 'withdraw', owner: 1, entityTag: tag, pos: at(QUIPAIPAN_HUASCAR, -4, 4) }],
+      })),
+    ),
+    {
       id: 't_ola4',
       condition: { type: 'objective', objectiveId: 'a2_ola4', state: 'completed' },
       effects: [
-        dayWave(host('cusco_dia', 3, 9, 5), -14, 8),
-        line('chalcuchimac', '—El sol baja y siguen viniendo. ¡Aguantad hasta la noche!'),
+        { type: 'advance', entityTag: 'reserva' },
+        line('chalcuchimac', '—Huáscar manda a los suyos. El sol baja: ¡aguantad hasta la noche!'),
       ],
     },
     {
@@ -1045,8 +1148,13 @@ export const m6bGuerraCivil: MissionDef = {
       effects: [
         objective('a2_viento', 'activate'),
         objective('a2_retirada', 'activate'),
-        { type: 'withdraw', owner: 1, entityTag: 'cusco_dia', pos: at(QUIPAIPAN_HUASCAR) },
-        { type: 'withdraw', owner: 1, entityTag: 'titu_dia', pos: at(QUIPAIPAN_HUASCAR) },
+        objective('a2_pajonal', 'fail'),
+        ...DAY_HOST.map((entityTag): TriggerEffect => ({
+          type: 'withdraw',
+          owner: 1,
+          entityTag,
+          pos: at(QUIPAIPAN_HUASCAR),
+        })),
         { type: 'withdraw', owner: 1, entityTag: 'collas', pos: at(QUIPAIPAN_HUASCAR) },
         { type: 'withdraw', owner: 1, entityTag: 'arampa_yupanqui', pos: at(QUIPAIPAN_HUASCAR) },
         line(
@@ -1075,8 +1183,13 @@ export const m6bGuerraCivil: MissionDef = {
           image: 'media/cusco-inca/intro-noche.webp',
           text: 'El primer día es de Huáscar, que no cruza el río. En la quebrada, los generales queman dos trozos de sebo, uno por cada Inca, y miran cuál se apaga antes.',
         },
-        { type: 'withdraw', owner: 1, entityTag: 'cusco_dia', pos: at(QUIPAIPAN_HUASCAR), disband: true },
-        { type: 'withdraw', owner: 1, entityTag: 'titu_dia', pos: at(QUIPAIPAN_HUASCAR), disband: true },
+        ...DAY_HOST.map((entityTag): TriggerEffect => ({
+          type: 'withdraw',
+          owner: 1,
+          entityTag,
+          pos: at(QUIPAIPAN_HUASCAR),
+          disband: true,
+        })),
         { type: 'withdraw', owner: 1, entityTag: 'collas', pos: at(QUIPAIPAN_HUASCAR), disband: true },
         { type: 'withdraw', owner: 1, entityTag: 'exploradores', pos: at(QUIPAIPAN_HUASCAR), disband: true },
         { type: 'withdraw', owner: 1, entityTag: 'arampa_yupanqui', pos: at(QUIPAIPAN_HUASCAR), disband: true },

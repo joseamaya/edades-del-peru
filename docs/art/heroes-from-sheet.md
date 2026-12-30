@@ -163,7 +163,7 @@ Work files go to `review/hero_sheet/<hero_id>/` (gitignored), or `HERO_WORK`.
 
 - Silhouette IoU at stage C: front ≥ 0.9, side and back ≥ 0.85.
 - GLB ≤ 0.8 MB (Túpac: 0.61 MB, 7.2k triangles, one 1024² JPEG); `yarn dist:check` passes: the
-  per-hero cap is 1.5 MB and all rigged characters share 14 MB (ADRs 0013 and 0017).
+  per-hero cap is 1.5 MB and all rigged characters share 20 MB (ADRs 0013 and 0019).
 - `npx vitest run tests/model-assets.test.ts` passes.
 - In-game captures of the mission: close-up from five angles, the walk cycle and the RTS framing, no
   console errors.
@@ -251,6 +251,18 @@ Uchu and Mama Huaco). Ayar Manco, Ayar Uchu, Ayar Auca, Mama Ocllo and Mama Huac
   if the chin stays short of its landmark, aim it a few pixels lower.
 - `bake.soft_skin`: the views fade into each other near the cloth, and skin no view sees takes a broad mean.
   `bake.arm_from_row` leaves the mantle's shadow out of the arms.
+- For the Inca captains (Cusi Yupanqui, Túpac Yupanqui, Quizquiz): a mantle tied at the breast is a `shawl` with a long
+  back, plus a `knot` and two `tail` pieces; `shawl.iron` evens its V neck. `ear_disc`, `tassel` and
+  `headband.ropes` (a llautu's cord) complete the dress. Short hair is a `mane` with `gathered` and `open_degrees`
+  that opens it behind the ears.
+- `proportions.trapezius_reach` lowers the base's steep neck under a mantle, and `fit.neck_side` brings the neck's back
+  forward with the head; without them the collar stood on the shoulders like a yoke.
+- `hide_under` (`{"piece": "manto", "margin": 0.055, "arm_margin": 0.018}`) drops the body and the tunic under a mantle, which a running or
+  striking hero pushed through it.
+- `bake.materials.dyed` is the cloth of one colour, for a mantle over another's tunic. `bake.off_skin` keeps the picture
+  of a jewel or a tassel off the cheek behind it.
+- `pattern.inlay` weaves a tocapu band between two rows, `border.upper` straightens a band the sheet draws curved
+  (`"mirror": false` keeps a cord's twist) and `kind: "fringe"` paints a tassel's threads.
 - `uv.roll_parts`: the face, the neck and each limb unroll as one island.
 - `bake.materials` and `piece_material`: a piece only takes sheet pixels of its own material, so skin does not land on
   cloth. `loose_hair`: hair drawn over the jaw stays off the skin. `fill: "space"`: unseen skin takes the nearest

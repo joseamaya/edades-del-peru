@@ -21,6 +21,7 @@ import {
   andeanPalette,
   andeanRoleForVariant,
 } from '../src/model/defs/andeanCharacters';
+import { commanderById } from '../src/model/defs/commanders';
 import { getPeriod } from '../src/model/defs/periods';
 import { unitTrainableInPeriod } from '../src/model/defs/units';
 import { MOUNTED_SPECS } from '../src/model/defs/mountedCharacters';
@@ -287,6 +288,25 @@ describe('rigged model assets', () => {
         asset,
       );
       expect(modelAssetIdsForMatch(HistoricalPeriod.LATE_INTERMEDIATE, [CivId.INCA_KILLKE])).not.toContain(asset);
+    }
+  });
+
+  it('gives the captains of the Inca missions their sheet-built rigs, each in his own mission', () => {
+    for (const [tag, mission] of [
+      ['cusi_yupanqui', 'm5_yahuar_pampa'],
+      ['tupac_yupanqui', 'm6_chimu_inca'],
+      ['quizquiz', 'm6b_guerra_civil'],
+    ] as const) {
+      const asset = `${tag}_hero`;
+      const choice = (missionId?: string) =>
+        unitModelAsset(UnitKind.INCA_WARRIOR, Era.TAHUANTINSUYO, CivId.INCA, 9, 'male', tag, missionId);
+      expect(choice(mission)).toEqual({ asset, variant: asset });
+      expect(choice()?.asset).toBe('human_base');
+      expect(commanderById(tag)).toMatchObject({ hero: true, weapon: 'macana', gender: 'male' });
+      const file = fileURLToPath(new URL(`../src/assets/models/${asset}.glb`, import.meta.url));
+      expect(fs.statSync(file).size).toBeLessThan(1_500_000);
+      expect(modelAssetIdsForMatch(HistoricalPeriod.LATE_HORIZON, [CivId.INCA], mission)).toContain(asset);
+      expect(modelAssetIdsForMatch(HistoricalPeriod.LATE_HORIZON, [CivId.INCA])).not.toContain(asset);
     }
   });
 

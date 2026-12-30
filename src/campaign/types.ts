@@ -712,6 +712,11 @@ export type TriggerEffect =
        * attack again. For missions with the enemy AI's attacks off, where nobody else would order it.
        */
       press?: boolean;
+      /**
+       * A body in reserve: it stands formed at its spawn until an `advance` names it or the enemy comes upon it, and
+       * only then plays its tactic. Needs `formation` and a tactic of `BattleGroups`.
+       */
+      waits?: boolean;
       /** No warning on screen: a column that slips in, people who come in peace. */
       quiet?: boolean;
     }
@@ -728,6 +733,8 @@ export type TriggerEffect =
       /** `hold_works`: a garrison that holds its places on the position in a defensive stance; needs `formation`. */
       tactic?: Extract<WaveTactic, { kind: 'hold_works' }>;
     }
+  /** The word for the waiting bodies (`waits`) that hold a unit of this tag: they march with their tactic. */
+  | { type: 'advance'; entityTag: string }
   /**
    * Retire a side's units: those within `radius` of `from` (all of them when `from` is omitted) march
    * to `pos`. A charge that breaks off, a sortie recalled behind the walls.

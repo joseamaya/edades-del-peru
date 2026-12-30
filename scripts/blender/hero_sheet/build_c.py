@@ -4,6 +4,7 @@ import os
 import sys
 
 import numpy as np
+from scipy.spatial import cKDTree
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from calib import cameras  # noqa: E402
@@ -19,6 +20,28 @@ def polys_of(counts, loops):
     for c in counts:
         out.append(list(loops[i:i + c]))
         i += c
+    return out
+
+
+def drop_under(pieces, cover, margin, arm_margin, arm_cols, reach=0.07):
+    """Drop the faces of the body and its tunic that lie under the piece `cover`, further than `margin` from its collar
+    and its hem: no clip can push through a mantle what is not there. The arms, which swing back against the cloth, go
+    nearer to its hem (`arm_margin`)."""
+    names = [p[0] for p in pieces]
+    cloth, (rows, cols) = pieces[names.index(cover)][1], pieces[names.index(cover)][5]
+    from_edge = cKDTree(np.concatenate([cloth[:cols], cloth[-cols:]])).query(cloth)[0]
+    out = []
+    for name, co, faces, w, *grid in pieces:
+        if name in names[: names.index(cover)]:
+            dist, near = cKDTree(cloth).query(co)
+            arm = w[:, arm_cols].sum(1) > 0.35
+            under = (dist < np.where(arm, reach + 0.04, reach)) & (from_edge[near] > np.where(arm, arm_margin, margin))
+            keep = np.array([not under[list(f)].all() for f in faces])
+            if grid:
+                corner = np.repeat(keep, [len(f) for f in faces])
+                grid = [np.asarray(grid[0]).reshape(-1, 2)[corner], *grid[1:]]
+            faces = [f for f, k in zip(faces, keep) if k]
+        out.append((name, co, faces, w, *grid))
     return out
 
 
@@ -71,6 +94,10 @@ def main():
             pieces.append(closeup.build(spec, ctx))
             continue
         pieces.append(build_garment(spec, co, masks, bi, nb, core, co[head_sel], W))
+
+    if 'hide_under' in CFG:
+        rule = CFG['hide_under']
+        pieces = drop_under(pieces, rule['piece'], rule['margin'], rule.get('arm_margin', rule['margin']), arm_bones)
 
     allc, allp, allw, pid, params, off = [], [], [], [], [], 0
     for k, (name, c, faces, w, *grid) in enumerate(pieces):

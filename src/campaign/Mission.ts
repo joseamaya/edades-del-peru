@@ -1504,6 +1504,7 @@ export class Mission {
         fx.type === 'wave' &&
         fx.owner === 1 &&
         !fx.quiet &&
+        !fx.waits &&
         (fx.objective === undefined || fx.objective === 'base')
       ) {
         this.game.hud.showToast('⚠ ¡Oleada enemiga en camino!', 'warning');
@@ -1591,7 +1592,7 @@ export class Mission {
       // The halt line never falls behind the spawn: a short approach halts half way.
       const tactic = fx.tactic;
       const standoff = Math.min(tactic.standoff, march / 2);
-      this.battleGroups.add(fx.owner, objective, fwd, { ...tactic, standoff }, members);
+      this.battleGroups.add(fx.owner, objective, fwd, { ...tactic, standoff }, members, fx.waits);
       return;
     }
     // A force told to hold (`objective: 'position'`) forms its ranks on that position; a wave marches its
@@ -1696,11 +1697,15 @@ export class Mission {
           .forEach((u) => this.leaveRanks(u, fx.as, to));
         break;
       }
+      case 'advance':
+        for (const unit of this.byTag(fx.entityTag)) this.battleGroups.release(unit.id);
+        break;
       case 'withdraw': {
         const to = this.resolvePoint(fx.pos);
         const from = fx.from ? this.resolvePoint(fx.from) : null;
         const radius = fx.radius ?? Infinity;
         const routed: number[] = [];
+        const called: number[] = [];
         for (const unit of this.game.units.values()) {
           if (unit.owner !== fx.owner || unit.dead) continue;
           if (fx.entityTag && unit.tag !== fx.entityTag) continue;
@@ -1708,10 +1713,12 @@ export class Mission {
           if (fx.disband) this.game.dismissUnit(unit.id);
           else if (fx.rout) routed.push(unit.id);
           else {
+            called.push(unit.id);
             unit.issueOrder({ kind: OrderKind.MOVE, target: { x: to.x, z: to.z } });
             if (fx.pace !== undefined) unit.moveSpeedLimit = fx.pace;
           }
         }
+        this.battleGroups.callOff(called);
         if (routed.length) this.battleGroups.routTo(fx.owner, routed, to);
         // A person sent away is not a person lost: the goal that guards them waits for their return.
         if (fx.disband && fx.owner === 0 && fx.entityTag && this.countAlive(fx.entityTag) === 0)

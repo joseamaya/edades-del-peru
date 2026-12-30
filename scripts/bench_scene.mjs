@@ -177,7 +177,10 @@ const BUDGETS = {
   // 2026-12-24 (`--gpu`, La Guerra del Norte): the prince opens the war with 36 real fighters, the first host stands
   // across the ford and the map holds four green valleys, so the crops and groves of Paramonga fill the view.
   // Measured 632,044 / 557 with a 104,280 / 30 kit; re-recorded ~5 % / ~7 % over.
-  m6_chimu_inca: { sceneTriangles: 665_000, sceneDrawCalls: 595, kitTriangles: 110_000, kitDrawCalls: 32 },
+  // 2026-12-30 (`--gpu`, after the Inca art passes: Chan Chan's sectors, dress by rank, tents, sourced plants):
+  // measured 918,542-921,974 / 329 with a 43,956 / 48 kit. Raised ~5 % / ~8 % over because the frame holds on an
+  // integrated GPU (UHD 770, quiet machine): 22.0 ms p50 at medium and 27.6 ms at high, against the 30 FPS target.
+  m6_chimu_inca: { sceneTriangles: 970_000, sceneDrawCalls: 595, kitTriangles: 110_000, kitDrawCalls: 52 },
   // Inca civil war opening: the Quito camp and Quipaipan. Measured 689,709 / 418; over the 600k target.
   // This row was a 0/0 placeholder: the pampa keeps primitive broad/needle trees, but the Inca household
   // dressing (#679) draws at the measured frame as 1,552 tris / 4 calls (four LOD draws, no shadow pass).
@@ -319,7 +322,8 @@ const BUDGETS = {
   // m3_moche_recuay: 403,280 / 327, 34 rigs.
   m3_moche_recuay_battle: { sceneTriangles: 510_000, sceneDrawCalls: 440, kitTriangles: 100_000, kitDrawCalls: 12 },
   // m6_chimu_inca: 603,069 / 441, 60 rigs.
-  m6_chimu_inca_battle: { sceneTriangles: 650_000, sceneDrawCalls: 480, kitTriangles: 98_000, kitDrawCalls: 16 },
+  // 2026-12-30: 631,194 / 179 with a 28,840 / 28 kit; 20.1 ms p50 at medium. Only the kit draws are re-recorded.
+  m6_chimu_inca_battle: { sceneTriangles: 650_000, sceneDrawCalls: 480, kitTriangles: 98_000, kitDrawCalls: 31 },
   // m6b_guerra_civil: 853,544 / 475, 83 rigs.
   // 2026-12-27 (software, five acts): the opening of the day at Huanacu-pampa; measured 842,442 / 745, ~7 % over.
   // The Andean trees since 2026-12-30: kit 30,668 / 8 measured.
@@ -362,7 +366,8 @@ const BUDGETS = {
   // 2026-12-07 (`--gpu`, period battles rollout): the doubled garrison stands in this view; measured 654,944 / 539.
   // ~5 draws per added rig (no instancing); re-recorded ~7 % over.
   // 2026-12-24 (`--gpu`, the surrender in the valley of Chimu): 675,216 / 451 with a 55,368 / 22 kit.
-  m6_chimu_inca_late: { sceneTriangles: 700_000, sceneDrawCalls: 580, kitTriangles: 85_000, kitDrawCalls: 24 },
+  // 2026-12-30: 754,512 / 277 with a 44,452 / 32 kit; 18.6 ms p50 at medium. ~5 % / ~9 % over.
+  m6_chimu_inca_late: { sceneTriangles: 795_000, sceneDrawCalls: 580, kitTriangles: 85_000, kitDrawCalls: 35 },
   // The battle of Quipaipan: measured ~967k / 673 before the mission-scoped arroyo and field. The late scene
   // includes the 0.5 s opening garrison (`t_guarnicion`); the probe disables the intro guard so the settle
   // updates advance the mission and it is always present. Idle runs measure 1,011,049 / 722 (five runs);
