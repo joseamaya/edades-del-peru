@@ -521,6 +521,7 @@ export const m8Independencia: MissionDef = {
     // By night, their fires and the foot of the hill.
     { pos: { dx: 246, dz: 238 }, radius: 48, from: 400, opens: 'a4_tur', closes: 'a5_manana' },
     { pos: { dx: 240, dz: 234 }, radius: 104, from: 400, opens: 'a5_manana', closes: 'a5_fin' },
+    { pos: at(P.pie), radius: 60, from: 400, opens: 'a5_fin', closes: 'a5_paz' },
   ],
   fires: [{ objectiveId: 'a0_campana', pos: at(P.herreria, 5, 2), count: 2, height: 0.3, until: 'a2_sale' }],
   markers: [

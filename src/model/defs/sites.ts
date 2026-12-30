@@ -1305,7 +1305,7 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       palette: 'altiplano',
       // August to December: the ichu is straw.
       grade: { saturation: 0.72, balance: [1.05, 0.98, 1.1] },
-      water: { deep: '#1c3a44', shallow: '#4f7a74', sheen: 0.12, foam: 0.08, fog: 0.22, refraction: 0.15 },
+      water: { deep: '#1c3a44', shallow: '#4f7a74', sheen: 0.06, foam: 0, fog: 0.22, refraction: 0.15 },
     },
   },
   arica_site: {
