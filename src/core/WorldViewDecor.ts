@@ -164,6 +164,19 @@ const TOWN_CROWD = 2;
 /** Width (m) of the road a town crowd walks abreast on; a work crew keeps a narrow file to its heap. */
 const TOWN_LANES = 3;
 const WORK_LANES = 1.2;
+/** The people of an army's camp: cooks at the hearths, the rest bringing food to them. */
+const campPeople = (cooks: number, title: string): SiteCrewOptions => ({
+  workersFor: () => cooks,
+  craft: 'pot',
+  load: 'food',
+  cast: (index) => ({ asset: HUMAN_BASE_ASSET_ID, variant: index % 3 === 0 ? 'inca_worker_m' : 'inca_worker_f' }),
+  speed: 0.95,
+  dwell: [3, 6],
+  dwellClip: 'idle',
+  visibleDistance: 75,
+  laneWidth: WORK_LANES,
+  label: { title, detalle: 'Llevan las cargas del ejército y cocinan' },
+});
 /** A crew's figures in a phase, multiplied for a town crowd (`factor`, `TOWN_CROWD` by default). */
 const crowdFor =
   (phases: Record<string, number>, factor = TOWN_CROWD) =>
@@ -850,6 +863,9 @@ export class WorldViewDecor {
             cast: villager,
             label: { title: 'Gente de Huarmey', detalle: 'Volvieron a su pueblo y a sus chacras' },
           }),
+          ...[CHIMU_CREWS.princeCamp, CHIMU_CREWS.alliesCamp, CHIMU_CREWS.santaCamp].map((camp) =>
+            crew(camp, campPeople(camp.stations.length, 'Cargadores y mujeres del ejército')),
+          ),
           crew(CHIMU_CREWS.acequia, {
             cast: diggers,
             visibleDistance: 120,
@@ -1246,8 +1262,13 @@ export class WorldViewDecor {
         this.spawnSiteCrews(current, [
           crew(QUIPAIPAN_CREWS.porters, {
             label: { title: 'Cargadores del ejército de Atahualpa', detalle: 'Llenan las qollqas' },
+            load: 'food' as const,
             laneWidth: WORK_LANES,
           }),
+          crew(
+            QUIPAIPAN_CREWS.camp,
+            campPeople(QUIPAIPAN_CREWS.camp.stations.length, 'Cargadores y mujeres del ejército'),
+          ),
           crew(QUIPAIPAN_CREWS.guard, {
             label: { title: 'Guardia de Atahualpa', detalle: 'Vigila el campamento' },
             workersFor: () => 0,

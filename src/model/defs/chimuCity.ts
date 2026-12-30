@@ -1,6 +1,13 @@
 import { layoutBlockers, type ArchPlacement } from './architectureKit';
-import { CHIMU_CAPTIVES, CHIMU_FORTRESS, CHIMU_TENTS } from './chimuSite';
-import { fieldCampBlockers } from './fieldCamp';
+import {
+  CHIMU_CAPTIVES,
+  CHIMU_FORTRESS,
+  CHIMU_TENTS,
+  CHIMU_CAMP,
+  CHIMU_ALLIES_CAMP,
+  CHIMU_SANTA_CAMP,
+} from './chimuSite';
+import { fieldCampBlockers, fieldCampPeople } from './fieldCamp';
 import { MOCHE_KIT_FOOTPRINTS } from './mocheCity';
 import type { SitePhasePlan } from './sitePhases';
 import type { SiteBlocker } from './sites';
@@ -214,6 +221,31 @@ export const CHIMU_CREWS = {
       { x: 168, z: 87, yaw: Math.PI },
     ],
     phases: { rendicion: 8, fortaleza: 6 },
+  },
+  // The army's three camps, each peopled while the army is by it.
+  princeCamp: {
+    route: [
+      { x: CHIMU_CAMP.x + 6, z: CHIMU_CAMP.z + 8 },
+      { x: CHIMU_CAMP.x + 17.5, z: CHIMU_CAMP.z + 13 },
+    ],
+    stations: fieldCampPeople(CHIMU_TENTS.prince),
+    phases: { chimor: 7 },
+  },
+  alliesCamp: {
+    route: [
+      { x: CHIMU_ALLIES_CAMP.x + 9, z: CHIMU_ALLIES_CAMP.z + 7 },
+      { x: CHIMU_ALLIES_CAMP.x + 8, z: CHIMU_ALLIES_CAMP.z - 10.5 },
+    ],
+    stations: fieldCampPeople(CHIMU_TENTS.allies),
+    phases: { cautivos: 7, llevados: 7, libres: 7 },
+  },
+  santaCamp: {
+    route: [
+      { x: CHIMU_SANTA_CAMP.x + 6, z: CHIMU_SANTA_CAMP.z - 9 },
+      { x: CHIMU_SANTA_CAMP.x + 12.5, z: CHIMU_SANTA_CAMP.z + 1 },
+    ],
+    stations: fieldCampPeople(CHIMU_TENTS.santa),
+    phases: { llevados: 7, libres: 7, rendicion: 7 },
   },
 } as const satisfies Record<string, CrewSpec>;
 
