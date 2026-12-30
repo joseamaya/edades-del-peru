@@ -1,7 +1,7 @@
 import { layoutBlockers, type ArchPlacement } from './architectureKit';
 import { BRENA_PLACES } from './brenaValley';
+import { CUSCO_KIT_FOOTPRINTS } from './cuscoCity';
 import type { SitePhasePlan } from './sitePhases';
-import { VILCABAMBA_WORKS_FOOTPRINTS } from './vilcabambaWorks';
 
 /**
  * El brujo de los Andes (`m_brena`): what changes in the valley between March and July 1882.
@@ -29,5 +29,5 @@ export const BRENA_CUSCO_WORKS_LAYOUT: readonly ArchPlacement[] = [
 ];
 
 export function brenaWorksBlockers() {
-  return layoutBlockers(BRENA_CUSCO_WORKS_LAYOUT, VILCABAMBA_WORKS_FOOTPRINTS);
+  return layoutBlockers(BRENA_CUSCO_WORKS_LAYOUT, CUSCO_KIT_FOOTPRINTS);
 }

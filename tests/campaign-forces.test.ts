@@ -11,14 +11,7 @@ import { headlessMission } from './headless';
  * third-act test measures the AI's units against the player's hold; base-less battles (Tarapacá, La Independencia, Arica, Cusco en llamas, La Ciudad de los Reyes, the
  * civil war's two days at Huanacu-pampa and the ravine) are out because they have no centre or houses to keep and are pinned by their own tests.
  */
-const SCRIPTED_ENEMY = [
-  'm3_moche_recuay',
-  'm5_yahuar_pampa',
-  'm6_chimu_inca',
-  'm_vilcabamba',
-  'm_real_felipe',
-  'm_lima_1821',
-] as const;
+const SCRIPTED_ENEMY = ['m3_moche_recuay', 'm5_yahuar_pampa', 'm6_chimu_inca', 'm_real_felipe', 'm_lima_1821'] as const;
 
 describe('campaign force contract', () => {
   it("leaves room to train over every mission's starting army", () => {

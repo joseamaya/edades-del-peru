@@ -507,6 +507,8 @@ export interface ObjectiveDef {
   /** Further objectives that must all be completed before this one can activate (a gate on several works). */
   requiresAll?: string[];
   time?: number;
+  /** For a `wait`: each of these goals already completed makes it last longer (the hours a delay won). */
+  moreTime?: readonly { id: string; seconds: number }[];
   /** For a `hold`: leaving the ground stops its clock instead of starting it over (a day of battle). */
   keepsTime?: boolean;
   /** For a `signal`: what its button says, and one line on what giving it means. With `pos`, its ring is drawn. */

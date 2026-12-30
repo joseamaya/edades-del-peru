@@ -27,6 +27,8 @@ export const ANDEAN_CULTURES = [
   'aliados_andinos',
   // Mission-only: the men of the valleys of Pachacámac and Runahuánac who march with the Inca (La Guerra del Norte).
   'yungas',
+  // Mission-only: the «chunchos» with bows whom the chronicle puts beside the Inca at Huayna Pucará (1572).
+  'antis',
 ] as const;
 /**
  * `villager` is never a unit: the townspeople, pilgrims and onlookers of the presentation crews (`SiteCrew`), in
@@ -53,6 +55,10 @@ export interface AndeanSpec {
   pectoral: boolean;
   facePaint: boolean;
   shoulderSash: boolean;
+  /** A bow and a sheaf of arrows in place of the sling. */
+  bow?: boolean;
+  /** A band with upright feathers. */
+  feathers?: boolean;
   /** A cotton roll wound round the head instead of the band (`woundHeadcloth`). */
   woundHeadcloth?: boolean;
   /**
@@ -88,6 +94,7 @@ const ANDEAN_CIV: Record<AndeanCulture, CivId> = {
   inca_cusco: CivId.INCA,
   aliados_andinos: CivId.HUESTE_INDIANA,
   yungas: CivId.INCA,
+  antis: CivId.INCA,
 };
 
 /**
@@ -104,6 +111,8 @@ const ANDEAN_PALETTE_OVERRIDES: Partial<Record<AndeanCulture, { primary: string;
     // The coast wove cotton: undyed cloth and ochre, apart from the Inca's red and from Chimu's green
     // colours. The cotton is Cieza's (LXI); the ochre is not documented for either valley.
     yungas: { primary: '#e6dcc2', secondary: '#b5702c', accent: '#f0e8d4' },
+    // The forest peoples: cotton dyed brown with bark, and macaw feathers. The colours are the game's.
+    antis: { primary: '#8c6240', secondary: '#74502f', accent: '#b8402a' },
   };
 
 /** Cultures with a civ of their own, as opposed to a mission side such as `inca_cusco`. */
@@ -275,6 +284,9 @@ export const ANDEAN_SPECS: Record<AndeanCulture, AndeanSpec> = {
   aliados_andinos: { ...GENERAL_ANDEAN_SPEC, shoulderSash: true },
   // Cieza (LXI, LXII, LXX): coast people wore cotton shirts and long mantles, and a headdress told each valley.
   yungas: { ...GENERAL_ANDEAN_SPEC, manta: 'long', woundHeadcloth: true },
+  // Murúa names bowmen of the forest and no more of their dress; the long tunic, the feathers and the bow follow what
+  // Guaman Poma draws for the people of Antisuyu.
+  antis: { ...GENERAL_ANDEAN_SPEC, belt: false, shield: false, bow: true, feathers: true },
   inca_cusco: {
     metal: null,
     helmet: false,

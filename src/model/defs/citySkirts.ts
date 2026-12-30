@@ -73,17 +73,6 @@ export const CITY_SKIRTS = {
       { asset: 'adobe_row', x: 192.8, z: 77, rotY: Math.PI, scale: ONE },
     ],
   },
-  vilcabamba_site: {
-    kit: 'wari',
-    placements: [
-      { asset: 'room_row', x: 197.25, z: 97, rotY: Math.PI / 2, scale: ONE },
-      { asset: 'room_row', x: 208.65, z: 97, rotY: -Math.PI / 2, scale: ONE },
-      { asset: 'room_row', x: 197.25, z: 126.7, rotY: Math.PI / 2, scale: ONE },
-      { asset: 'room_row', x: 208.65, z: 126.7, rotY: -Math.PI / 2, scale: ONE },
-      { asset: 'room_row', x: 220.05, z: 97, rotY: Math.PI / 2, scale: ONE },
-      { asset: 'room_row', x: 231.45, z: 97, rotY: -Math.PI / 2, scale: ONE },
-    ],
-  },
   wari_site: {
     kit: 'wari',
     placements: [

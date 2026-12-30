@@ -9,7 +9,7 @@ import { preserveAlphaCoverage } from './alphaCoverage';
 export type { TreeVariant };
 export { KIT_LOD0_RADIUS, KIT_LOD0_RADIUS_LOW } from './vegetationKit';
 
-const MAX = 700;
+const MAX = 1200;
 const VARIANTS: TreeVariant[] = ['broad', 'needle', 'frond', 'algarrobo', 'molle', 'sauce', 'pacay'];
 const ZERO = new THREE.Matrix4().makeScale(0, 0, 0);
 const _m = new THREE.Matrix4();

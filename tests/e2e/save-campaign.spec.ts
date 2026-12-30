@@ -973,25 +973,22 @@ test('saves and loads Cusco 1536 at Ollantaytambo, with the plain under water', 
   expect(after).toEqual(before);
 });
 
-test('saves and loads Vilcabamba while the court makes up its cargo', async ({ page }) => {
+test('saves and loads El último Inca on its last night, with the time won still on the clock', async ({ page }) => {
+  const ready = () => {
+    const g = (window as unknown as { game?: any }).game;
+    return !!g?.mission && g.units.size > 0;
+  };
   await page.goto('/?mission=m_vilcabamba&seed=777&fog=0&low=1&intro=0');
   await startMission(page);
-  await page.waitForFunction(
-    () => {
-      const g = (window as unknown as { game?: any }).game;
-      return !!g?.mission && g.units.size > 0;
-    },
-    null,
-    { timeout: 20_000 },
-  );
+  await page.waitForFunction(ready, null, { timeout: 20_000 });
   const snapshot = () => {
     const g = (window as unknown as { game: any }).game;
+    const m = g.mission;
     return {
       phase: g.sitePhase as string,
-      huayna: g.mission.getObjectiveState('a2_huayna'),
-      viveres: g.mission.getObjectiveState('a3_viveres'),
-      progress: g.mission.getObjectiveProgress('a3_viveres'),
-      evacua: g.mission.getObjectiveState('a3_evacua'),
+      states: Object.fromEntries(m.def.objectives.map((o: any) => [o.id, m.getObjectiveState(o.id)])),
+      night: m.getObjectiveProgress('a4_noche'),
+      people: [...g.units.values()].filter((u: any) => u.kind === 'worker').length,
       tutorialStep: g.tutorial?.toSave().stepId ?? null,
     };
   };
@@ -999,45 +996,27 @@ test('saves and loads Vilcabamba while the court makes up its cargo', async ({ p
     const g = (window as unknown as { game: any }).game;
     g.loop.stop();
     if (g.getPaused()) g.togglePause();
-    // Acts I–II (the galgas, Huayna Pucará) are played in campaign-playtest: mark them done so the save lands in
-    // Act III, with the galgas standing and the court's cargo waiting for the depot.
-    for (const id of [
-      'a1_piedra',
-      'a1_galgas_obras',
-      'a1_galgas',
-      'a2_acceso',
-      'a2_soltar',
-      'a2_huayna',
-      'a2_repliegue',
-    ])
-      g.mission.objState.set(id, 'completed');
-    const dt = 1 / 60;
+    // Acts I to III are played in campaign-playtest: the save lands on the last night, with one stretch won.
+    for (const o of g.mission.def.objectives)
+      if (/^a[123]_/.test(o.id)) g.mission.objState.set(o.id, o.optional ? 'failed' : 'completed');
+    for (const id of ['a1_tramo_1', 'a3_baja']) g.mission.objState.set(id, 'completed');
     let t = 0;
-    for (let i = 0; i < Math.ceil(4 / dt) && !g.mission.ended; i++) {
+    for (let i = 0; i < 360 && !g.mission.ended; i++) {
       document.querySelector<HTMLElement>('.ed-mission-card')?.click();
-      g.update(dt, t);
-      t += dt;
+      g.update(1 / 60, (t += 1 / 60));
     }
     g.saveMatch();
     return new Function(`return (${snap})()`)();
   }, snapshot.toString());
-  expect(before.phase).toBe('carga');
-  expect(before.huayna).toBe('completed');
-  expect(before.viveres).toBe('activo');
-  expect(before.evacua).toBe('pendiente');
+  expect(before.states.a4_noche).toBe('activo');
+  // 80 seconds and the 15 of the stretch.
+  expect(JSON.stringify(before.night)).toContain('95');
+  expect(before.people).toBeGreaterThan(10);
 
   await page.goto('/?load=1');
-  await page.waitForFunction(
-    () => {
-      const g = (window as unknown as { game?: any }).game;
-      return !!g?.mission && g.units.size > 0;
-    },
-    null,
-    { timeout: 45_000 },
-  );
+  await page.waitForFunction(ready, null, { timeout: 45_000 });
   const after = await page.evaluate((snap) => {
-    const g = (window as unknown as { game: any }).game;
-    g.loop.stop();
+    (window as unknown as { game: any }).game.loop.stop();
     return new Function(`return (${snap})()`)();
   }, snapshot.toString());
   expect(after).toEqual(before);
@@ -1456,112 +1435,5 @@ test('saves and loads the later campaign missions', async ({ context }) => {
     expect(after, `${id} save round-trip`).toEqual(before);
     await expect(page.getByRole('button', { name: /COMENZAR MISIÓN/ })).toHaveCount(0);
     await page.close();
-  }
-});
-
-test('saves and loads Vilcabamba in each of its four acts', async ({ page }) => {
-  test.setTimeout(240_000);
-  const cases = [
-    { act: 'I', phase: 'huayna', done: [] as string[], active: 'a1_piedra', timer: null as string | null },
-    {
-      act: 'II',
-      phase: 'galgas',
-      done: ['a1_piedra', 'a1_galgas_obras', 'a1_galgas'],
-      active: 'a2_acceso',
-      timer: null,
-    },
-    {
-      act: 'III',
-      phase: 'carga',
-      done: [
-        'a1_piedra',
-        'a1_galgas_obras',
-        'a1_galgas',
-        'a2_acceso',
-        'a2_soltar',
-        'a2_huayna',
-        'a2_repliegue',
-        'a3_viveres',
-      ],
-      active: 'a3_fardos_obras',
-      timer: 'a3_fardos_obras',
-    },
-    {
-      act: 'IV',
-      phase: 'fardos',
-      done: [
-        'a1_piedra',
-        'a1_galgas_obras',
-        'a1_galgas',
-        'a2_acceso',
-        'a2_soltar',
-        'a2_huayna',
-        'a2_repliegue',
-        'a3_viveres',
-        'a3_fardos_obras',
-        'a3_fardos',
-        'a3_evacua',
-      ],
-      active: 'a4_vado',
-      timer: null,
-    },
-  ];
-  const snapshot = () => {
-    const g = (window as unknown as { game: any }).game;
-    const m = g.mission;
-    return {
-      phase: g.sitePhase as string,
-      states: Object.fromEntries(
-        ['a1_piedra', 'a2_acceso', 'a3_viveres', 'a4_vado', 'a3_fardos_obras'].map((id) => [
-          id,
-          m.getObjectiveState(id),
-        ]),
-      ),
-      progress: m.getObjectiveProgress('a3_fardos_obras'),
-    };
-  };
-  for (const item of cases) {
-    await page.goto('/?mission=m_vilcabamba&seed=777&fog=0&low=1&intro=0');
-    await startMission(page);
-    await page.waitForFunction(
-      () => {
-        const g = (window as unknown as { game?: any }).game;
-        return !!g?.mission && g.units.size > 0;
-      },
-      null,
-      { timeout: 20_000 },
-    );
-    const before = await page.evaluate(
-      ({ item, snap }) => {
-        const g = (window as unknown as { game: any }).game;
-        g.loop.stop();
-        if (g.getPaused()) g.togglePause();
-        g.setSitePhase(item.phase);
-        for (const id of item.done) g.mission.objState.set(id, 'completed');
-        g.mission.objState.set(item.active, 'activo');
-        if (item.timer) g.mission.holdTimers.set(item.timer, 7.5);
-        g.saveMatch();
-        return { act: item.act, ...new Function(`return (${snap})()`)() };
-      },
-      { item, snap: snapshot.toString() },
-    );
-    await page.goto('/?load=1');
-    await page.waitForFunction(
-      () => {
-        const g = (window as unknown as { game?: any }).game;
-        return !!g?.mission && g.units.size > 0;
-      },
-      null,
-      { timeout: 45_000 },
-    );
-    const after = await page.evaluate(
-      ({ item, snap }) => {
-        const g = (window as unknown as { game: any }).game;
-        g.loop.stop();
-        return { act: item.act, ...new Function(`return (${snap})()`)() };
-      },
-      { item, snap: snapshot.toString() },
-    );
-    expect(after, `act ${item.act}`).toEqual(before);
   }
 });

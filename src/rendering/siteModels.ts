@@ -46,8 +46,8 @@ const SITE_MODEL_URLS: Partial<Record<AuthoredSiteId, { lod0: string; lod1: stri
   lima_site: { lod0: colonialLod0Url, lod1: colonialLod1Url },
   lima_1821_site: { lod0: colonialLod0Url, lod1: colonialLod1Url },
   miraflores_site: { lod0: colonialLod0Url, lod1: colonialLod1Url },
-  // Vilcabamba sets `hideModel` and draws its own low refuge; the Chanca GLB stays as a fallback.
-  vilcabamba_site: { lod0: chancaLod0Url, lod1: chancaLod1Url },
+  // Vilcabamba sets `hideModel` and draws its own city from the Cusco kit.
+  vilcabamba_site: { lod0: cuscoLod0Url, lod1: cuscoLod1Url },
 };
 
 /** Load the campaign site; LOD1 is the RTS default, `?lod=0` previews the master when the bundle ships it. */

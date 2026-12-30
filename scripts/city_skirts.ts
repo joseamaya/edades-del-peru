@@ -7,7 +7,6 @@
  * uses it; `tests/city-skirts.test.ts` fails when the committed file no longer matches the plan.
  */
 import { QUIPAIPAN_CUSCO, quipaipanCityBlockers, quipaipanWorksBlockers } from '../src/model/defs/quipaipanCamp';
-import { vilcabambaWorksBlockers } from '../src/model/defs/vilcabambaWorks';
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -19,11 +18,9 @@ import { COLONIAL_KIT_FOOTPRINTS, colonialCityBlockers } from '../src/model/defs
 import {
   CHANCA_CITY_ANCHOR,
   CHANCA_CITY_LAYOUT,
-  VILCABAMBA_REFUGE_ANCHOR,
   WARI_CITY_ANCHOR,
   WARI_KIT_FOOTPRINTS,
   chancaCityBlockers,
-  vilcabambaRefugeBlockers,
   wariCityBlockers,
 } from '../src/model/defs/wariChancaCity';
 import { LIMA_1821_CITY } from '../src/model/defs/lima1821Valley';
@@ -175,15 +172,6 @@ export const PLANS: readonly SitePlan[] = [
     // behind it and the whole field in front stay open.
     contiguity: 40,
     keepFree: [{ x: 160, z: 235, w: 320, d: 190 }],
-  },
-  {
-    id: 'vilcabamba_site',
-    kit: 'wari',
-    anchor: VILCABAMBA_REFUGE_ANCHOR,
-    baseBlockers: [...vilcabambaRefugeBlockers(), ...vilcabambaWorksBlockers()],
-    target: 3,
-    // A cloud-forest refuge: the houses stand back from the road, like Miraflores.
-    contiguity: 30,
   },
   {
     id: 'wari_site',
