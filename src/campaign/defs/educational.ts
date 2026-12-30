@@ -442,7 +442,8 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
       'la sentencia: Túpac Amaru II y Micaela Bastidas fueron ejecutados en la plaza del Cusco el 18 de mayo de ' +
       '1781, con su hijo Hipólito, la cacica Tomasa Tito Condemayta y varios capitanes. Diego Cristóbal siguió ' +
       'la guerra hasta el indulto de enero de 1782; fue apresado y ejecutado en 1783. El Virreinato abolió el ' +
-      'reparto y los corregimientos, y la Gran Rebelión quedó como antecedente central de la independencia.',
+      'reparto y los corregimientos, y la Gran Rebelión quedó como antecedente central de la independencia. ' +
+      'Las raciones, los desertores de cada noche y las salidas de la ciudad son cuentas del juego.',
     sources: [
       { text: "O'Phelan Godoy, S. (2021). La gran rebelión de Túpac Amaru II y la temprana independencia del Perú." },
       { text: 'Serulnikov, S. (2010). Revolution in the Andes: The Age of Túpac Amaru.' },
@@ -475,7 +476,8 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
     epilogue:
       'Umachiri fue una derrota: murieron más de mil rebeldes. Mariano Melgar fue fusilado al día siguiente; Pumacahua fue ' +
       'ejecutado en Sicuani el 17 o 18 de marzo, y los hermanos Angulo y Béjar, en el Cusco, el 29 de mayo de 1815. ' +
-      'Salvar a parte de la gente no cambia ese desenlace. Cuántos escaparon no se sabe: ese recuento es del juego.',
+      'Salvar a parte de la gente no cambia ese desenlace. Cuántos escaparon no se sabe: ese recuento es del juego, igual ' +
+      'que los plazos de la carrera por los vados y que las balsas de Ramírez puedan deshacerse a cañonazos.',
     sources: [
       {
         text: 'Wikipedia: Rebelión del Cuzco de 1814',
@@ -504,7 +506,8 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
       'Lima proclama la independencia y el Callao capitula en septiembre de 1821. La capital cambia de bando, pero la ' +
       'guerra continúa en la sierra. Los historiadores discuten si fue una independencia «concedida» o ' +
       '«conseguida» (Bonilla y Spalding, 1972, y las respuestas posteriores), y ya entonces se discutió si San Martín ' +
-      'debió atacar a Canterac: Cochrane y Las Heras lo pidieron. El juego no zanja ninguno de los dos debates.',
+      'debió atacar a Canterac: Cochrane y Las Heras lo pidieron. El juego no zanja ninguno de los dos debates. ' +
+      'Las partidas que salen de Lima a por comida y que el cerco pueda romperse en septiembre son del juego.',
     sources: [
       { text: 'García Camba, Memorias para la historia de las armas españolas en el Perú (1846), t. I' },
       { text: 'Hall, Extracts from a Journal (1824)' },
@@ -586,7 +589,7 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
       'El Real Felipe se entrega el 23 de enero de 1826. La guerra de independencia termina en el Perú, pero el costo ' +
       'civil del sitio es parte de la historia: miles de personas refugiadas murieron por hambre y enfermedad, y las ' +
       'fuentes no coinciden en cuántas. La resistencia de Rodil y el sufrimiento del Callao se recuerdan sin ' +
-      'convertirlos en una gesta.',
+      'convertirlos en una gesta. Rodil estorbó las obras del sitio con salidas; que lleguen hasta Salom es del juego.',
     sources: [
       {
         text: 'Rodríguez Aldana, «Resistencia, hambre y capitulación», Tiempos de América, 21 (2025)',

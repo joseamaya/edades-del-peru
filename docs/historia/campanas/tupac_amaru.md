@@ -61,9 +61,14 @@ Aprobadas por el autor del proyecto en diciembre de 2026. Ninguna debe presentar
   salida de Diego Cristóbal es inventado, igual que los jinetes que le salen al paso.
 - **Acomayo, Acos y Pomacanchi** como pueblos que reciben las telas son del juego, y también los diálogos, las
   cantidades, los plazos y la forma exacta de cada lugar.
+- **Relojes del enemigo** (acordados en diciembre de 2026). Son del juego la ración por hombre, que la gente de Paruro
+  pase el puente y llegue a Tungasuca si nadie lo defiende, el número de salidas del Cusco y de desertores por noche, y
+  el plazo del muro de Combapata. Constan las deserciones, la falta de víveres y que Del Valle llegó con cinco cañones.
 
 ## Dudas abiertas
 
+- **Combate del cerro Picchu** (hacia el 8 de enero de 1781): solo se ha visto en páginas divulgativas. No se ha
+  encontrado el documento, así que el juego no le da fecha, duración ni nombres: las salidas de la ciudad son genéricas.
 - La ejecución de Arriaga se fecha el 9 o el 10 de noviembre.
 - El cerco empieza el 2 o el 4 de enero, según la fuente.
 - El libro de Walker se cita por referencias de otros autores; no se ha consultado directamente.

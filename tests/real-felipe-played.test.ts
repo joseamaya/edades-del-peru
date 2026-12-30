@@ -3,6 +3,7 @@ import { setAutoStart } from '../src/core/Game';
 import { REAL_FELIPE_LANDING } from '../src/model/defs/realFelipeWorks';
 import { SANTA_ROSA_ANCHOR } from '../src/model/defs/republicCity';
 import { headlessMission } from './headless';
+import { trial } from './trial';
 import { felipeBot, type FelipePlan } from './real-felipe-bot';
 
 let game: any = null;
@@ -100,4 +101,29 @@ describe('El último bastión, played', () => {
       }
     }
   });
+});
+
+describe('the enemy does not wait', () => {
+  const player = (game: any) =>
+    felipeBot(
+      game,
+      { cut: true, families: true },
+      (id) => game.mission.signal(id),
+      (id) => game.deliverToHeritage(id),
+    );
+
+  it('gives a slow player time to win', () => {
+    const { won, goals } = trial('m_real_felipe', player, { delay: 25 });
+    expect(won, goals).toBe(true);
+  }, 120_000);
+
+  it.each(['a2_fajinas', 'a3_zapa1'])(
+    'is lost by whoever lets go at %s',
+    (stop) => {
+      const { ended, won, menAtStop } = trial('m_real_felipe', player, { stop });
+      expect(menAtStop).toBeGreaterThan(20);
+      expect({ ended, won }).toEqual({ ended: true, won: false });
+    },
+    120_000,
+  );
 });

@@ -11,6 +11,8 @@ export interface JuntaPlan {
   careless?: boolean;
   /** Act IV: leave the guns behind. */
   noGuns?: boolean;
+  /** Act IV: the guns go for Ramírez's rafts before they climb the knoll. */
+  rafts?: boolean;
 }
 
 export function juntaBot(g: any, plan: JuntaPlan, press: (id: string) => void, handOver: (id: string) => void) {
@@ -133,7 +135,8 @@ export function juntaBot(g: any, plan: JuntaPlan, press: (id: string) => void, h
       if (chief) go(army, { x: Math.round(chief.pos.x), z: Math.round(chief.pos.z) }, 'attack_move', 2);
     }
     const loma = { x: 224, z: 210 };
-    if (done('a3_moscoso') && !plan.noGuns && !done('a4_canones') && !on('a5_formar'))
+    if (on('a4_balsas') && plan.rafts) go(tagged('vivorones'), spot('a4_balsas'), 'move', 4);
+    else if (done('a3_moscoso') && !plan.noGuns && !done('a4_canones') && !on('a5_formar'))
       go(tagged('vivorones'), loma, 'move', 4);
     if (on('a4_llano')) go([...army, ...lord, ...tagged('melgar')], spot('a4_llano'), 'attack_move', 10);
     if (on('a4_llalli')) go(army, spot('a4_llalli'), 'attack_move', 11);

@@ -51,6 +51,10 @@
 - **Diálogos**: escritos para el juego (Salom, Rodil, Puller, Riera, Illingworth y «Oficiales del sitio», sin nombre).
 - **Lugares**: el zigzag de la zanja, las dos baterías, el collado, el desembarco y la planta del Santa Rosa son
   aproximados. El asalto de los botes se ve al anochecer; fue de noche. No hay combate naval.
+- **Salidas de Rodil** (acordadas en diciembre de 2026). Consta que estorbó las excavaciones, que voluntarios realistas de
+  Anastasio salían de la plaza y que unos doscientos parapetados rechazaron a 120 hombres del Caracas el 4 de enero de
+  1826. Es del juego que salga a plazo fijo, que ciegue la zanja o queme la leña de la batería si nadie las defiende, que
+  esos parapetados esperen fuera del Santa Rosa, y que una salida sin oposición llegue hasta Salom en Bellavista.
 
 ## Tabla de certeza
 
