@@ -41,13 +41,15 @@ const EXPECTED: Record<string, string> = {
   // Rebuilt natively on 320 m: the army's road, the stream and the sierra, the Cotabamba with its ford and
   // narrow bridge round Huanacu-pampa, the ravine, and the Cusco valley with Quiuipay.
   quipaipan: 'ede107d1f0e1abe16a184d61925681f8e44e82dc32a61c19ea09d4a7c30568da',
-  // Rebuilt on the 320 m transect: the cave in the south-west, the valley in the north-east.
-  tambotoco: '7fb149f41c386e3d14dfea54b98ee0e97bce831dbbeadb4e6b35d3049beff93c',
+  // Rebuilt on the 320 m transect: the cave in the south-west, the valley in the north-east. The
+  // acequia's trace falls all the way from the stream to the fields.
+  tambotoco: '6324ca0533057406d94c8213cede35be47330134e4278c8510402324d23dde12',
   // Fractal relief and droplet erosion on the puna rims; the pads, the routes, the canal and the quarries keep
   // their authored shape, and the quebradas' beds stay above the water (no pond between capital and Conchopata).
   wari: 'af693ed149bdcaea3da7f97c6582c2233a1dc23a3d54b6ecd51c7a38b133b2aa',
-  // The west of the pampa comes down on one bank instead of two rectangular terraces with a pit between them.
-  yahuar: '32b1fdd7166785ae2afc4f8cc2c1a065094856df6dfa04affc7832b358c75c7e',
+  // The west of the pampa comes down on one bank instead of two rectangular terraces with a pit between them,
+  // and the notch between Carmenca and the upper town is an open vale.
+  yahuar: '33779067eb48992c16db74cb35e5d304aed367d4cf71dd298fb8339377056e8a',
 };
 
 const FIELDS: Record<string, Float32Array> = {

@@ -1064,8 +1064,8 @@ def quiuipay(mats, lod):
     a house on the side where the prisoner was kept. Assumed: the whole plan; Sarmiento only says they
     camped there with Huáscar."""
     kit = Kit(mats, lod, 121)
+    # The court is the ground itself, trodden (`TroddenGround.ts`): a floor here showed as a slab with sawn edges.
     hx, hy = camp_enclosure(kit, (QUIUIPAY_WALL,) * 4)
-    kit.box(0.0, -1.0, 0.0, 12.0, 8.0, 0.1, 'earth', top_key='sand')
     ak.merge_kit(kit, turned(hall_kit(mats, lod, 14.0, 5.6, 3), 0.0, (0.0, hy - 3.9, 0.0)))
     ak.merge_kit(kit, turned(hall_kit(mats, lod, 8.0, 5.0, 1), -math.pi / 2, (hx - 3.6, -1.8, 0.0)))
     return kit

@@ -154,11 +154,21 @@ const COURT_PAD: Pad = {
   height: 4.75,
 };
 
+/**
+ * The dip between Carmenca's spur and the upper town. The andenes of both hills met there in a notch shaped like an
+ * arrowhead: the ground is one gentle vale instead, open to the plaza.
+ */
+export function yahuarValeWeight(x: number, z: number): number {
+  return band(x, 166, 176, 186, 196) * band(z, 134, 144, 172, 182);
+}
+
 function sculpted(field: (x: number, z: number) => number, x: number, z: number): number {
   const shield = Math.max(...SHIELDS.map((p) => padWeight(p, x, z)), padWeight(INTICANCHA_PAD, x, z));
   let h = field(x, z) + relief(x, z) * (1 - shield);
-  const steps = andenWeight(x, z) * (1 - shield);
+  const vale = yahuarValeWeight(x, z);
+  const steps = andenWeight(x, z) * (1 - shield) * (1 - vale);
   if (steps > 0) h += (andenes(h) - h) * steps;
+  if (vale > 0) h += (eased((ax, az) => field(ax, az) + relief(ax, az), x, z) - h) * vale * (1 - shield);
   return h;
 }
 
@@ -282,7 +292,7 @@ function buildGround(): Uint8Array {
       if (change <= 0 && platform <= 0) continue;
       const d = 2;
       const grade = Math.hypot(height(x + d, z) - height(x - d, z), height(x, z + d) - height(x, z - d)) / (2 * d);
-      const andes = andenWeight(x, z);
+      const andes = andenWeight(x, z) * (1 - yahuarValeWeight(x, z));
       // Only the steep natural hillsides show rock; the andenes' risers are bare earth between grassed treads.
       const rock = smoothstep(0.6, 0.95, grade) * (1 - andes);
       const riser = smoothstep(0.3, 0.55, grade) * andes;

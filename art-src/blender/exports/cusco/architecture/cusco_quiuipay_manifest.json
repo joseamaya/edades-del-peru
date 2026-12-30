@@ -20,14 +20,12 @@
   "reviewed": false,
   "lods": {
     "LOD0": {
-      "triangles": 9228,
-      "draw_calls": 6,
+      "triangles": 9218,
+      "draw_calls": 4,
       "materials": [
         "MAT-Arch_IncaAdobe",
         "MAT-Arch_IncaAshlar",
-        "MAT-Arch_IncaEarth",
         "MAT-Arch_IncaJoint",
-        "MAT-Arch_IncaSand",
         "MAT-Arch_IncaThatch"
       ],
       "bounds": {
@@ -48,17 +46,15 @@
         ]
       },
       "file": "cusco_quiuipay_lod0.glb",
-      "bytes": 792148
+      "bytes": 789240
     },
     "LOD1": {
-      "triangles": 2284,
-      "draw_calls": 6,
+      "triangles": 2274,
+      "draw_calls": 4,
       "materials": [
         "MAT-Arch_IncaAdobe",
         "MAT-Arch_IncaAshlar",
-        "MAT-Arch_IncaEarth",
         "MAT-Arch_IncaJoint",
-        "MAT-Arch_IncaSand",
         "MAT-Arch_IncaThatch"
       ],
       "bounds": {
@@ -79,7 +75,7 @@
         ]
       },
       "file": "cusco_quiuipay_lod1.glb",
-      "bytes": 196552
+      "bytes": 193640
     }
   }
 }

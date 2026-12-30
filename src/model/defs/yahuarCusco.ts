@@ -211,17 +211,6 @@ export const YAHUAR_CUSCO_LAYOUT: readonly ArchPlacement[] = [
     until: 'coricancha',
   },
   { asset: 'coricancha', ...YAHUAR_INTICANCHA, rotY: FACE_WEST, scale: ONE, since: 'coricancha' },
-  // The court before the gateway, laid when the new House of the Sun is in use.
-  {
-    asset: 'plaza',
-    x: YAHUAR_COURT.x,
-    z: YAHUAR_COURT.z,
-    rotY: 0,
-    scale: [YAHUAR_COURT.w / 38, 1, YAHUAR_COURT.d / 30],
-    // The floor is 0.14 m thick: sunk into its levelled ground, so people walk on it and not in it.
-    lift: -0.11,
-    since: 'recintos',
-  },
 ];
 
 /**

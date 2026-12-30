@@ -11,7 +11,7 @@ authored heights. Vilcabamba keeps the Chanca field untouched.
 A full run reshapes every hill, because the erosion depends on the mission's points. After changing one platform,
 `--patch=minX,minZ,maxX,maxZ` (world metres) rewrites only the protected heights inside that rectangle; the hills,
 the paint and the rocks stay byte for byte. `--west` rewrites the heights and the paint of the pampa's western
-bank (`yahuarWestWeight`) and leaves everything else.
+bank (`yahuarWestWeight`) and of the vale under Carmenca (`yahuarValeWeight`), and leaves everything else.
 """
 
 from __future__ import annotations
@@ -87,7 +87,7 @@ def trodden_paint(weights: np.ndarray, trodden: np.ndarray) -> np.ndarray:
 
 
 def west() -> None:
-    """Lay the western bank over the committed field: its heights and its paint."""
+    """Lay the western bank and the vale under Carmenca over the committed field: their heights and their paint."""
     weight = np.array(BASE['west']).reshape(N, N)
     old = np.array(BASE['committed'], dtype=np.float64).reshape(N, N)
     new = np.array(BASE['heights']).reshape(N, N) * 1000.0
@@ -116,7 +116,7 @@ def west() -> None:
     if heights != 1 or grounds != 1:
         raise SystemExit('data blocks not found')
     OUT.write_text(text)
-    print(f'west bank: {int((values != old).sum())} heights, {int((ground != before).any(axis=-1).sum())} texels')
+    print(f'west bank and vale: {int((values != old).sum())} heights, {int((ground != before).any(axis=-1).sum())} texels')
 
 
 for arg in sys.argv[1:]:

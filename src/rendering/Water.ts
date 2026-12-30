@@ -480,15 +480,19 @@ export class Water {
     if (palette.river) this.setRiver(palette.river);
   }
 
-  /** A flowing river: its flow map, its own colours and its ripple speed (the sea keeps its waves). */
-  /** The current shallow and deep water colours (the site palette), for water drawn outside this mesh. */
+  /**
+   * The shallow and deep colours of the map's fresh water, for water drawn outside this mesh: the river's own where
+   * the site has one, since its palette is then the sea's.
+   */
   colors(): { shallow: THREE.Color; deep: THREE.Color } {
+    const river = this.uniforms.useRiver!.value > 0;
     return {
-      shallow: (this.uniforms.shallowColor.value as THREE.Color).clone(),
-      deep: (this.uniforms.depthColor.value as THREE.Color).clone(),
+      shallow: (this.uniforms[river ? 'riverShallow' : 'shallowColor']!.value as THREE.Color).clone(),
+      deep: (this.uniforms[river ? 'riverDeep' : 'depthColor']!.value as THREE.Color).clone(),
     };
   }
 
+  /** A flowing river: its flow map, its own colours and its ripple speed (the sea keeps its waves). */
   private setRiver(river: RiverWaterStyle): void {
     const size = this.uniforms.mapSize!.value as number;
     this.flowTexture.dispose();

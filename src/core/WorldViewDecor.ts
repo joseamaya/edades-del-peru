@@ -1820,7 +1820,7 @@ export class WorldViewDecor {
       metalness: 0,
       transparent: true,
       vertexColors: true,
-      map: canalFlowTexture(),
+      map: canalFlowTexture('u'),
       normalMap: ripple,
       normalScale: new THREE.Vector2(0.85, 0.85),
     });

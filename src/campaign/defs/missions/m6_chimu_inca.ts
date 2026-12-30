@@ -26,6 +26,7 @@ import {
   CHIMU_VALLEY,
   CHIMU_VALLEY_SOUTH,
 } from '../../../model/defs/chimuSite';
+import { CHIMU_COAST_ROAD } from '../../../model/defs/esplanades';
 import { CHIMU_CITY_ANCHOR, CHIMU_VILLAGES } from '../../../model/defs/chimuCity';
 
 type Ground = Readonly<{ x: number; z: number }>;
@@ -240,6 +241,8 @@ export const m6ChimuInca: MissionDef = {
       // The prince's camp: no tree over its tents. The first bushes and the stones stand from 9.5 m out.
       cleared: [
         ellipse({ ...CHIMU_CAMP, rx: 9, rz: 9 }),
+        // The coast road is walked every day: nothing grows on it.
+        ...CHIMU_COAST_ROAD.map(([x, z]) => ellipse({ x, z, rx: 4.5, rz: 5.5 })),
         ...Object.values(CHIMU_TENTS).flatMap(({ hearths }) => hearths.map((h) => ellipse({ ...h, rx: 11, rz: 11 }))),
       ],
       buildKeepout: [

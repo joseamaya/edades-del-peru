@@ -129,11 +129,6 @@ export const TAMBOTOCO_INTICANCHA_HUTS: readonly AylluHut[] = TAMBOTOCO_CANCHAS.
   }));
 });
 
-export const TAMBOTOCO_TERRACES = [
-  { x: 244, z: 136, w: 18, d: 1.1, ry: 0.06 },
-  { x: 288, z: 114, w: 17, d: 1.1, ry: -0.08 },
-] as const;
-
 /** The hamlets' plots: the crops of Cusco's harvest feast (Cieza, II, ch. XXX). Which hamlet sowed what is not known. */
 const HAMLET_CROPS: readonly CropId[] = ['potato', 'quinoa', 'potato', 'quinoa', 'potato', 'maize'];
 /** Huanaypata, where the newcomers' sowing gave a fine crop of maize (Sarmiento, ch. XIII). */
@@ -213,8 +208,25 @@ export interface AylluBridge {
   readonly d: number;
 }
 
-/** The east footpath crosses the acequia on a small stone slab bridge: over the ditch and square to it. */
-export const TAMBOTOCO_BRIDGES: readonly AylluBridge[] = [{ x: 273.5, z: 119.4, yaw: 0.93, w: 2.3, d: 5 }];
+/**
+ * The stream above its river: down the ravine from Huanacaure's flank to where its bed lies under the water. The
+ * acequia leaves it on the way.
+ */
+export const TAMBOTOCO_HEADWATER = [
+  { x: 199, z: 150 },
+  { x: 202, z: 146 },
+  { x: 208, z: 138 },
+  { x: 214, z: 130 },
+  { x: 220, z: 122 },
+  { x: 226, z: 112 },
+  { x: 229.5, z: 106 },
+] as const;
+
+/** The footpaths cross the acequia on small stone slab bridges: over the ditch and square to it. */
+export const TAMBOTOCO_BRIDGES: readonly AylluBridge[] = [
+  { x: 273.5, z: 119.4, yaw: 0.93, w: 2.3, d: 5 },
+  { x: 226, z: 130.1, yaw: -0.36, w: 2.3, d: 5 },
+];
 
 export const TAMBOTOCO_FIELDS: readonly AylluField[] = [
   // Both Inticancha fields lie on the acequia's banks, one on each side and clear of its ditch, so the water
@@ -241,7 +253,9 @@ export const TAMBOTOCO_PATHS: readonly AylluPath[] = [
       { x: 180, z: 156 },
       { x: 196, z: 140 },
       { x: 214, z: 132 },
-      { x: 232, z: 126 },
+      { x: 225, z: 133 },
+      { x: 227.2, z: 127 },
+      { x: 232, z: 125 },
       { x: 240, z: 122 },
     ],
   },

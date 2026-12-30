@@ -20,6 +20,7 @@ import {
   railsGeometry,
   sownGeometry,
   springGeometry,
+  streamGeometry,
   stretcherGeometry,
   warshipGeometry,
 } from './warScenery';
@@ -129,6 +130,7 @@ export class MissionMarkers {
         group.position.set(def.at.x, groundAt(def.at.x, def.at.z), def.at.z);
         group.rotation.y = def.yaw;
       } else if (def.kind === 'rails') this.buildPainted(group, railsGeometry(def.path, groundAt));
+      else if (def.kind === 'brook' && def.look === 'stream') this.buildStream(group, def);
       else if (def.kind === 'brook') this.buildBrook(group, def);
       else if (def.kind === 'olives') this.buildPainted(group, olivesGeometry(def.at, groundAt));
       else if (def.kind === 'felled') this.buildPainted(group, felledGeometry(def.at, groundAt));
@@ -223,6 +225,16 @@ export class MissionMarkers {
     mesh.castShadow = mesh.receiveShadow = true;
     group.add(mesh);
     return mesh;
+  }
+
+  /** A stream with the look of a spring's water: streaks drawn downstream, over its damp margin. */
+  private buildStream(group: THREE.Group, def: Extract<MissionMarker, { kind: 'brook' }>): void {
+    this.flowingWater(
+      group,
+      streamGeometry(def.path, def.width, this.groundAt, 0.9),
+      streamGeometry(def.path, def.width, this.groundAt),
+      'stream_water',
+    );
   }
 
   private buildBrook(group: THREE.Group, def: Extract<MissionMarker, { kind: 'brook' }>): void {
@@ -596,7 +608,21 @@ export class MissionMarkers {
       def.pos.z - Math.cos(yaw) * 1.8,
     );
     stones.into(group, this, new THREE.MeshStandardMaterial({ color: 0x8a8172, roughness: 0.95, flatShading: true }));
-    // The damp margin the water keeps alive, then the water itself.
+    this.flowingWater(
+      group,
+      springGeometry(def.pos, yaw, this.groundAt, 0.55),
+      springGeometry(def.pos, yaw, this.groundAt),
+      'spring_water',
+    );
+  }
+
+  /** The damp margin the water keeps alive, then the water itself. */
+  private flowingWater(
+    group: THREE.Group,
+    damp: THREE.BufferGeometry,
+    sheet: THREE.BufferGeometry,
+    name: string,
+  ): void {
     const wet = new THREE.MeshStandardMaterial({
       color: 0x4c5232,
       roughness: 1,
@@ -605,10 +631,10 @@ export class MissionMarkers {
       opacity: 0.7,
       depthWrite: false,
     });
-    const margin = new THREE.Mesh(this.geometry(springGeometry(def.pos, yaw, this.groundAt, 0.55)), this.material(wet));
+    const margin = new THREE.Mesh(this.geometry(damp), this.material(wet));
     margin.receiveShadow = true;
     margin.renderOrder = 1;
-    const flow = (this.flow = canalFlowTexture());
+    const flow = (this.flow ??= canalFlowTexture());
     flow.repeat.set(0.55, 0.3);
     const surface = new THREE.MeshStandardMaterial({
       color: 0x74826f,
@@ -620,8 +646,8 @@ export class MissionMarkers {
       bumpMap: flow,
       bumpScale: 1.2,
     });
-    const water = new THREE.Mesh(this.geometry(springGeometry(def.pos, yaw, this.groundAt)), this.material(surface));
-    water.name = 'spring_water';
+    const water = new THREE.Mesh(this.geometry(sheet), this.material(surface));
+    water.name = name;
     water.receiveShadow = true;
     water.renderOrder = 2;
     group.add(margin, water);
