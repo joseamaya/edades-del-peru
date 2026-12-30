@@ -214,6 +214,17 @@ function prepareMaterial(material: THREE.Material): boolean {
   return leaf;
 }
 
+/**
+ * The leaves in the shadow map. Its texels are wide, so the cards are sampled several mip levels up, where most of the
+ * averaged alpha falls under `alphaTest`: without the coverage fix the crown drops out and the tree casts bare boughs.
+ * The renderer copies the map and the threshold from the leaf's own material.
+ */
+export function leafShadowMaterial(): THREE.MeshDepthMaterial {
+  const material = new THREE.MeshDepthMaterial();
+  preserveAlphaCoverage(material);
+  return material;
+}
+
 /** Bake every mesh of a loaded GLB into one geometry per material. */
 export function partsFromScene(root: THREE.Object3D): KitPart[] {
   root.updateMatrixWorld(true);
