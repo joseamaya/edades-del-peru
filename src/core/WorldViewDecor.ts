@@ -35,7 +35,7 @@ import {
   CARAL_CITY_LAYOUT,
 } from '../model/defs/caralCity';
 import { CHAVIN_CITY_LAYOUT, CHAVIN_CREWS, CHAVIN_PHASE_PLAN } from '../model/defs/chavinCity';
-import { LIMA_1535_LAYOUT, LIMA_1535_PHASE_PLAN } from '../model/defs/lima1535Works';
+import { LIMA_1535_CREWS, LIMA_1535_LAYOUT, LIMA_1535_PHASE_PLAN } from '../model/defs/lima1535Works';
 import { CUSCO_1536_LAYOUT, CUSCO_1536_PHASE_PLAN } from '../model/defs/cusco1536Works';
 import {
   TUPAC_CREWS,
@@ -97,7 +97,7 @@ import { standsIn, type SitePhasePlan } from '../model/defs/sitePhases';
 import { fishingApproach, type Obstacle } from '../game/Pathfinding';
 import { loadDecorModel } from '../rendering/decorModels';
 import { SiteCrew, type CrewCast, type SiteCrewOptions } from '../rendering/SiteCrew';
-import { HUMAN_BASE_ASSET_ID } from '../model/defs/modelAssets';
+import { MOUNTED_RIG_ASSET_ID, HUMAN_BASE_ASSET_ID } from '../model/defs/modelAssets';
 import { buildCanalGeometry, canalFlowTexture, canalFoamTexture, type CanalMeshGeometry } from '../rendering/canal';
 import { MaterialTex } from '../rendering/Textures';
 import { DEFAULT_CANAL_WIDTH } from '../model/defs/canal';
@@ -1159,6 +1159,81 @@ export class WorldViewDecor {
       spawnKitCity('lima_city', 'colonial', LIMA_1535_LAYOUT, LIMA_1535_PHASE_PLAN, (city) => {
         this.game.colonialCity = city;
       });
+      if (!this.game.headless) {
+        const heightAt = (x: number, z: number) => this.game.terrain.getHeight(x, z);
+        const person = (variant: CrewCast['variant'], load?: CrewCast['load']): CrewCast => ({
+          asset: HUMAN_BASE_ASSET_ID,
+          variant,
+          load,
+        });
+        const valley = (index: number) => person(index % 3 === 1 ? 'inca_worker_f' : 'inca_worker_m');
+        const crew = (spec: (typeof LIMA_1535_CREWS)[keyof typeof LIMA_1535_CREWS], options: SiteCrewOptions) =>
+          new SiteCrew(this.game.scene, heightAt, spec.route, spec.stations, {
+            countForPhase: (phase) => spec.phases[phase] ?? 0,
+            cast: valley,
+            visibleDistance: 120,
+            ...options,
+          });
+        const standing: SiteCrewOptions = { workersFor: (target) => target, carry: false, stationClip: 'idle' };
+        const loads = [
+          person('africano_worker_m', 'grass'),
+          person('inca_worker_f', 'wood'),
+          person('africano_worker_m', 'wood'),
+          person('inca_worker_m', 'grass'),
+        ];
+        const hearers = [
+          person('realistas_scout_m'),
+          person('realistas_worker_m'),
+          person('inca_worker_m'),
+          person('inca_worker_f'),
+          person('realistas_worker_m'),
+          person('africano_worker_f'),
+          person('realistas_scout_m'),
+        ];
+        this.spawnSiteCrews(current, [
+          crew(LIMA_1535_CREWS.adobes, {
+            workersFor: () => 2,
+            load: 'adobe',
+            laneWidth: WORK_LANES,
+            label: { title: 'Gente del valle', detalle: 'Hacen adobes y los llevan a las casas de los vecinos' },
+          }),
+          crew(LIMA_1535_CREWS.walls, {
+            workersFor: (target) => target,
+            label: { title: 'Gente del valle', detalle: 'Levantan los cercos de los solares' },
+          }),
+          crew(LIMA_1535_CREWS.carriers, {
+            cast: (index) => loads[index % loads.length]!,
+            workersFor: () => 0,
+            laneWidth: WORK_LANES,
+            dwell: [3, 5],
+            dwellClip: 'idle',
+            label: { title: 'Cargadores', detalle: 'Gente del valle y africanos esclavizados, con leña y hierba' },
+          }),
+          crew(LIMA_1535_CREWS.crier, {
+            ...standing,
+            cast: (index) => hearers[index % hearers.length]!,
+            label: { title: 'Pregón junto al rollo', detalle: 'Se leen las ordenanzas del cabildo' },
+          }),
+          crew(LIMA_1535_CREWS.friars, {
+            workersFor: () => 0,
+            carry: false,
+            cast: () => person('realistas_missionary_m'),
+            speed: 0.7,
+            dwell: [5, 8],
+            dwellClip: 'idle',
+            laneWidth: WORK_LANES,
+            label: { title: 'Religiosos', detalle: 'Llegaron con los primeros pobladores' },
+          }),
+          crew(LIMA_1535_CREWS.horses, {
+            ...standing,
+            cast: () => ({ asset: MOUNTED_RIG_ASSET_ID, variant: 'mounted_riderless' }),
+            label: {
+              title: 'Caballos de la hueste',
+              detalle: 'Ensillados y a mano, junto a la plaza',
+            },
+          }),
+        ]);
+      }
     }
     if (def.id === 'cusco_inca_site') {
       // Cusco en llamas: the city, Sacsayhuamán and Ollantaytambo are all pieces of the kit, burnt by phase.

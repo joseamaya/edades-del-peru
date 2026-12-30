@@ -1,0 +1,79 @@
+{
+  "asset_id": "colonial_picota",
+  "source_scene": "scenes/colonial_architecture_kit.blend",
+  "script": "scripts/blender/build_colonial_architecture_kit.py",
+  "scale": 1.0,
+  "up": "Y",
+  "front": "+Z",
+  "pivot": "footprint centre at ground level",
+  "collision": "colonialCityBlockers(anchor) in src/model/defs/colonialCity.ts",
+  "confidence": "documented",
+  "sources": [
+    "docs/historia/arquitectura.md",
+    "docs/design/colonial-site.md",
+    "docs/historia/campanas/lima.md",
+    "docs/historia/campanas/lima_1821.md",
+    "docs/historia/campanas/junta_cusco.md",
+    "docs/historia/campanas/miraflores.md"
+  ],
+  "license": "project-owned procedural geometry (no third-party asset)",
+  "budget": {
+    "LOD0": 5000,
+    "LOD1": 1500
+  },
+  "reviewed": false,
+  "lods": {
+    "LOD0": {
+      "triangles": 167,
+      "draw_calls": 1,
+      "materials": [
+        "MAT-Arch_ColonialWood"
+      ],
+      "bounds": {
+        "min": [
+          -0.553,
+          -0.489,
+          0.0
+        ],
+        "max": [
+          0.558,
+          0.58,
+          4.06
+        ],
+        "size": [
+          1.111,
+          1.069,
+          4.06
+        ]
+      },
+      "file": "colonial_picota_lod0.glb",
+      "bytes": 15604
+    },
+    "LOD1": {
+      "triangles": 28,
+      "draw_calls": 1,
+      "materials": [
+        "MAT-Arch_ColonialWood"
+      ],
+      "bounds": {
+        "min": [
+          -0.396,
+          -0.328,
+          0.0
+        ],
+        "max": [
+          0.365,
+          0.341,
+          4.06
+        ],
+        "size": [
+          0.76,
+          0.669,
+          4.06
+        ]
+      },
+      "file": "colonial_picota_lod1.glb",
+      "bytes": 3756
+    }
+  }
+}

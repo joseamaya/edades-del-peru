@@ -16,7 +16,8 @@ estudio de la arquitectura colonial*; Gutiérrez, *Arquitectura virreinal*):
 - Plaza. Documented: an open, paved square with a fountain. Assumed: paving pattern and kerb.
 - Fountain. Documented: the colonial plaza fountain (the Lima pileta). Assumed: basin and column profile.
 - Patio wall. Documented: adobe/quincha walls with a stone coping. Assumed: height and length.
-- The founding of Lima (`rancho`, `solar`, `iglesia`, `almacen`, `caballeriza`, `casa_curaca`, `traza`): see the block
+- The founding of Lima (`rancho`, `solar`, `iglesia`, `almacen`, `caballeriza`, `casa_curaca`, `traza`, `picota`,
+  `adobera`, `amarradero`): see the block
   that builds them. No tile, no paving and no fountain: those came later.
 
 Game-safe output follows the Caral/Cusco kits: Principled BSDF only, flat colours, irregularity in geometry
@@ -625,6 +626,87 @@ def traza(mats, lod):
     return kit
 
 
+def picota(mats, lod):
+    """The rollo in the middle of the square: one rough trunk, its bark gone and its top hewn, wedged with stakes."""
+    kit = Kit(mats, lod, 371)
+    rng = random.Random(371)
+    sides = 9 if lod == 0 else 6
+    levels = (0.0, 0.5, 1.3, 2.2, 3.1, 3.9) if lod == 0 else (0.0, 1.8, 3.9)
+
+    def section(z):
+        radius = 0.36 - 0.026 * z
+        lean = 0.02 * z
+        return [(lean + radius * (1 + rng.uniform(-0.1, 0.1)) * math.cos(2 * math.pi * i / sides),
+                 0.05 * math.sin(z * 1.4) + radius * (1 + rng.uniform(-0.1, 0.1)) * math.sin(2 * math.pi * i / sides), z)
+                for i in range(sides)]
+
+    def trunk():
+        rings = [[kit.bm.verts.new(p) for p in section(z)] for z in levels]
+        for low, high in zip(rings, rings[1:]):
+            for i in range(sides):
+                j = (i + 1) % sides
+                f = kit.bm.faces.new((low[i], low[j], high[j], high[i]))
+                f.material_index = kit.mat('wood')
+        # The top is cut with an axe, higher on one side.
+        for i, v in enumerate(rings[-1]):
+            v.co.z += 0.16 * math.cos(2 * math.pi * i / sides)
+        f = kit.bm.faces.new(rings[-1])
+        f.material_index = kit.mat('wood')
+    kit.shell(trunk)
+    if lod == 0:
+        # The stubs of two boughs, and the stakes driven in round the foot.
+        kit.box(0.36, 0.0, 2.5, 0.34, 0.15, 0.15, 'wood')
+        kit.box(-0.3, 0.06, 1.7, 0.26, 0.13, 0.13, 'wood')
+        for i in range(5):
+            a = 2 * math.pi * i / 5 + 0.3
+            kit.box(0.5 * math.cos(a), 0.5 * math.sin(a), 0.0, 0.16, 0.16, 0.34 + 0.05 * (i % 3), 'wood')
+    return kit
+
+
+def adobera(mats, lod):
+    """Where the adobes of the first houses are made: a pit of wet mud, rows drying on the ground, the dry ones stacked
+    and a shade of mats. The moulded adobes carry no maker's marks: those are of the huacas."""
+    kit = Kit(mats, lod, 381)
+    rng = random.Random(381)
+    kit.box(-5.0, 1.4, 0.0, 3.0, 2.6, 0.08, 'dark')
+    for x, y, w, d in ((-5.0, 2.85, 3.6, 0.36), (-5.0, -0.05, 3.6, 0.36), (-6.65, 1.4, 0.36, 2.6), (-3.35, 1.4, 0.36, 2.6)):
+        kit.box(x, y, 0.0, w, d, 0.26, 'adobe')
+    for r in range(7):
+        y = -4.2 + r * 0.78
+        if lod == 0:
+            for i in range(10):
+                if (r * 7 + i * 3) % 11 == 0:
+                    continue
+                kit.box(-1.6 + i * 0.72 + rng.uniform(-0.03, 0.03), y + rng.uniform(-0.03, 0.03), 0.0, 0.52, 0.3, 0.13, 'adobe')
+        else:
+            kit.box(1.64, y, 0.0, 7.0, 0.3, 0.13, 'adobe')
+    for x, y, layers in ((1.0, 3.4, 6), (3.0, 3.5, 4), (5.0, 3.3, 7)):
+        for k in range(layers if lod == 0 else 1):
+            h = 0.14 if lod == 0 else 0.14 * layers
+            for j in range(2 if lod == 0 else 1):
+                kit.box(x + rng.uniform(-0.04, 0.04), y + ((j - 0.5) * 0.56 if lod == 0 else 0.0), k * 0.14,
+                        1.4 - 0.04 * k, 0.52 if lod == 0 else 1.1, h - 0.01, 'adobe')
+    mat_roof(kit, -5.0, -3.0, 3.2, 2.4, 2.0)
+    for x in (-6.4, -3.6):
+        for y in (-4.0, -2.0):
+            kit.box(x, y, 0.0, 0.13, 0.13, 2.05, 'wood')
+    if lod == 0:
+        jars(kit, ((-2.7, 2.6), (-2.6, 1.9)))
+    return kit
+
+
+def amarradero(mats, lod):
+    """A rail between posts to tie horses to, and the heap of cut grass they are fed."""
+    kit = Kit(mats, lod, 391)
+    for x in (-3.4, 0.0, 3.4):
+        kit.box(x, 0.0, 0.0, 0.2, 0.2, 1.35, 'wood')
+    kit.box(0.0, 0.0, 1.05, 7.4, 0.14, 0.14, 'wood')
+    for i, x in enumerate((-2.2, 0.2, 2.3)):
+        for k in range(3 if lod == 0 else 1):
+            kit.box(x + 0.12 * k, 0.55 + 0.05 * (i % 2), 0.12 * k, 1.1 - 0.26 * k, 0.6 - 0.14 * k, 0.13, 'mat')
+    return kit
+
+
 ASSETS = {
     'catedral': catedral,
     'cabildo': cabildo,
@@ -641,6 +723,9 @@ ASSETS = {
     'caballeriza': caballeriza,
     'casa_curaca': casa_curaca,
     'traza': traza,
+    'picota': picota,
+    'adobera': adobera,
+    'amarradero': amarradero,
 }
 
 CONFIDENCE = {
@@ -659,6 +744,10 @@ CONFIDENCE = {
     'caballeriza': 'inferred',
     'casa_curaca': 'inferred',
     'traza': 'inferred',
+    # The trunk stood in the square from the founding; its shape is assumed. So are the yard and the rail.
+    'picota': 'documented',
+    'adobera': 'inferred',
+    'amarradero': 'inferred',
 }
 
 BUDGET = {'catedral': MONUMENT_BUDGET, 'casona_row': ak.BLOCK_BUDGET}

@@ -1,7 +1,15 @@
 import { Era, CivId, HistoricalPeriod, UnitKind } from '../../../core/types';
 import type { EnvironmentEventId } from '../../../core/environment';
 import { LIMA1535_HEIGHTFIELD } from '../../../model/defs/lima1535Heightmap';
-import { LIMA_1535_ACEQUIAS, LIMA_1535_PLACES, LIMA_1535_SIZE } from '../../../model/defs/lima1535Valley';
+import {
+  LIMA_1535_ACEQUIAS,
+  LIMA_1535_LOT_ACEQUIAS,
+  LIMA_1535_PLACES,
+  LIMA_1535_PLAZA_ACEQUIA,
+  LIMA_1535_PUDDLES,
+  LIMA_1535_SAPLINGS,
+  LIMA_1535_SIZE,
+} from '../../../model/defs/lima1535Valley';
 import { LIMA_1535_SCENERY, LIMA_1535_BUILDS } from '../../../model/defs/lima1535Works';
 import type { MissionDef, MissionGrove, MissionPoint, ObjectiveDef, TriggerDef, TriggerEffect } from '../../types';
 
@@ -565,6 +573,15 @@ export const mLima: MissionDef = {
   ],
   markers: [
     ...LIMA_1535_ACEQUIAS.map((path) => ({ kind: 'brook' as const, path, width: 1.6 })),
+    { kind: 'brook', path: LIMA_1535_PLAZA_ACEQUIA, width: 1.3, until: 'a1_orden' },
+    { kind: 'puddles', at: LIMA_1535_PUDDLES, until: 'a1_orden' },
+    ...LIMA_1535_LOT_ACEQUIAS.map((path, i) => ({
+      kind: 'brook' as const,
+      path,
+      width: i ? 0.7 : 1.3,
+      from: 'a1_orden',
+    })),
+    { kind: 'saplings', at: LIMA_1535_SAPLINGS, from: 'a1_orden' },
     {
       kind: 'sown',
       plots: PLOTS,
@@ -624,6 +641,8 @@ export const mLima: MissionDef = {
       reward: l.reward,
     })),
     wait('a1_duda', 45, 'Acto I · Hay que decidir'),
+    wait('a1_obra_hecha', 6, 'Acto I · La primera obra está en pie'),
+    wait('a1_orden', 10, 'Acto I · El cabildo manda'),
     wait('a1_reposo', 9, 'Acto I · La ciudad empieza'),
     // --- Act II: the relief ---
     ...PARTIES.map((p): ObjectiveDef => ({
@@ -819,8 +838,32 @@ export const mLima: MissionDef = {
     ...LOTS.map((l): TriggerDef => ({
       id: `t_${l.work}`,
       condition: done(l.work),
-      effects: [look(P.plaza, 74), say(TAULI, '—Mi casa ha quedado dentro de vuestra ciudad.', 5), beat('a1_reposo')],
+      effects: [
+        look(P.plaza, 74),
+        say(TAULI, '—Mi casa ha quedado dentro de vuestra ciudad.', 5),
+        beat('a1_obra_hecha'),
+      ],
     })),
+    {
+      id: 't_pregon',
+      condition: done('a1_obra_hecha'),
+      effects: [
+        { type: 'site_phase', phase: 'pregon' },
+        look(P.plaza, 44),
+        tell('Enero de 1536. El cabildo hace pregonar sus ordenanzas.', 4),
+        say('Pregonero', '—¡Que cada vecino cerque su solar y plante árboles! ¡Y que la acequia salga de la plaza!', 6),
+        beat('a1_orden'),
+      ],
+    },
+    {
+      id: 't_orden',
+      condition: done('a1_orden'),
+      effects: [
+        look(P.plaza, 74),
+        tell('El agua ya no cruza la plaza. Pasa de solar en solar, por detrás de las casas.', 7),
+        beat('a1_reposo'),
+      ],
+    },
     // --- Act II ---
     {
       id: 't_acto2',
@@ -836,7 +879,7 @@ export const mLima: MissionDef = {
           kicker: 'Acto II · mediados de 1536',
           title: 'Los socorros',
           image: 'media/lima/intro-socorros.webp',
-          text: 'Ha pasado año y medio. Manco Inca tiene cercado el Cusco, y Pizarro no sabe si sus hermanos viven. Envía una columna tras otra a la sierra. En las quebradas, la gente de Quizu Yupanqui las deja entrar y les cierra la salida.',
+          text: 'Han pasado unos meses. Manco Inca tiene cercado el Cusco, y Pizarro no sabe si sus hermanos viven. Envía una columna tras otra a la sierra. En las quebradas, la gente de Quizu Yupanqui las deja entrar y les cierra la salida.',
         },
         join(at(P.boca, -26, -20), [{ kind: CAVALRY, count: 1, tag: 'pizarro' }], 1),
         ...RESCUED.map((r, i) =>
@@ -965,6 +1008,7 @@ export const mLima: MissionDef = {
       id: 't_acto3',
       condition: done('a2_cuenta'),
       effects: [
+        { type: 'site_phase', phase: 'cerco' },
         clear(1),
         ...riderTags.flatMap((tag) => gone(0, tag)),
         ...RESCUED.flatMap((r) => gone(0, r.tag)),

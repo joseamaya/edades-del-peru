@@ -62,7 +62,9 @@ function glbJson(file: string): Record<string, any> {
 describe('colonial architecture kit', () => {
   it('ships every piece within the §4.2 triangle and material budgets', () => {
     expect(names).toEqual([
+      'adobera',
       'almacen',
+      'amarradero',
       'caballeriza',
       'cabildo',
       'casa_curaca',
@@ -71,6 +73,7 @@ describe('colonial architecture kit', () => {
       'catedral',
       'iglesia',
       'patio_wall',
+      'picota',
       'pileta',
       'plaza',
       'portal',
@@ -143,10 +146,11 @@ describe('fog material program keys', () => {
 });
 
 describe('the founding of Lima', () => {
+  const works = ['adobera', 'amarradero', 'picota', 'traza'];
   const pieces = ['almacen', 'caballeriza', 'casa_curaca', 'iglesia', 'rancho', 'solar'];
 
   it('is adobe under cane mats: no tile, whitewash, paving or stone', () => {
-    for (const name of [...pieces, 'traza'])
+    for (const name of [...pieces, ...works])
       for (const lod of ['LOD0', 'LOD1'] as const)
         for (const late of ['Tile', 'Plaster', 'Paving', 'Stone'])
           expect(manifests.get(name)!.lods[lod].materials, name).not.toContain(`MAT-Arch_Colonial${late}`);
@@ -156,7 +160,7 @@ describe('the founding of Lima', () => {
 
   it('draws only founding pieces, and blocks the ground of each lot and house', () => {
     const drawn = new Set(LIMA_1535_LAYOUT.flatMap((p) => [p.asset, ...Object.values(p.phaseAssets ?? {})]));
-    expect([...drawn].sort()).toEqual([...pieces, 'traza'].sort());
+    expect([...drawn].sort()).toEqual([...pieces, ...works].sort());
     const solid = LIMA_1535_LAYOUT.filter((p) => p.asset !== 'traza');
     expect(lima1535Blockers().length).toBeGreaterThanOrEqual(solid.length);
   });
