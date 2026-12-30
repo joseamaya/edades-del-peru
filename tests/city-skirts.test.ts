@@ -159,10 +159,10 @@ describe('city skirts', () => {
   });
 
   it('knows the ground a house occupies, so scatter can hide what stands there', () => {
-    const blocker = citySkirtBlockers('lima_site')[0]!;
+    const blocker = citySkirtBlockers('lima_1821_site')[0]!;
     // The pad grows the wall outward: four metres off the wall is inside, twenty are outside.
-    expect(insideCitySkirt('lima_site', blocker.x, blocker.z + blocker.d / 2 + 4, 5)).toBe(true);
-    expect(insideCitySkirt('lima_site', blocker.x, blocker.z + blocker.d / 2 + 20, 5)).toBe(false);
+    expect(insideCitySkirt('lima_1821_site', blocker.x, blocker.z + blocker.d / 2 + 4, 5)).toBe(true);
+    expect(insideCitySkirt('lima_1821_site', blocker.x, blocker.z + blocker.d / 2 + 20, 5)).toBe(false);
     expect(insideCitySkirt('caral_site', 0, 0)).toBe(false);
   });
 
@@ -194,16 +194,5 @@ describe('city skirts', () => {
         expect(phases, `${plan.id} ${block.since}`).toContain(block.since);
       }
     }
-  });
-
-  it('opens Lima on the traza and builds the rest with the ciudad phase', () => {
-    const blocks = blocksOf('lima_site');
-    const early = blocks.filter((block) => !block.since);
-    const later = blocks.filter((block) => block.since === 'ciudad');
-    // Two founding solares stand from the opening; the dense fabric waits for the built city.
-    expect(early).toHaveLength(2);
-    expect(later).toHaveLength(blocks.length - 2);
-    const blockers = citySkirtBlockers('lima_site');
-    expect(blockers.filter((blocker) => !blocker.since)).toHaveLength(4);
   });
 });

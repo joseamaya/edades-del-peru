@@ -1,3 +1,4 @@
+import { LIMA_1535_LAYOUT, LIMA_1535_SCENERY } from '../src/model/defs/lima1535Works';
 import { describe, expect, it } from 'vitest';
 import { getMission } from '../src/campaign/defs/campaign';
 import {
@@ -21,6 +22,7 @@ const CITIES = [
     [...CARAL_CITY_LAYOUT, ...CARAL_FAIR_TENTS, ...ASPERO_LAYOUT, ...SUPE_HAMLETS],
   ],
   ['m2_chavin', 'chavin_site', CHAVIN_SCENERY, CHAVIN_CITY_LAYOUT],
+  ['m_lima', 'lima_site', LIMA_1535_SCENERY, LIMA_1535_LAYOUT],
   ['m3_moche_recuay', 'moche_site', MOCHE_SCENERY, MOCHE_CITY_LAYOUT],
   ['m4_wari', 'wari_site', WARI_SCENERY, WARI_CITY_LAYOUT],
 ] as const;

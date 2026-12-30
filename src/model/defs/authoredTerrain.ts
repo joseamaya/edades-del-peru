@@ -24,10 +24,11 @@ export interface AuthoredHeightField {
   /** Optional coastline as the waterline x sampled every `step` metres along z. */
   coast?: { step: number; x: readonly number[] };
   /**
-   * Optional shallow fords over the `river`: z centre and half-width in metres. The bed sits under the
-   * waterline, so the pathfinder must treat these cells as walkable water.
+   * Optional shallow fords over the `river`: centre and half-width in metres, along z, or along x where the river runs
+   * from east to west (the Rímac). The bed sits under the waterline, so the pathfinder must treat these cells as
+   * walkable water.
    */
-  fords?: readonly { z: number; halfWidth: number }[];
+  fords?: readonly (({ z: number; x?: undefined } | { x: number; z?: undefined }) & { halfWidth: number })[];
 }
 
 /** Bilinear lookup of the painted ground weights (grass, dirt, sand, rock; 0..1), or null. */

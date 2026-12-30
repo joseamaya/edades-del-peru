@@ -23,10 +23,6 @@ describe('dressing profile at base spawn', () => {
     expect(mission('m7_tupac_amaru').dressingProfiles[0]).toBe('rebel');
   });
 
-  it('gives the Lima 1536 besiegers a field camp, not an Inca household', () => {
-    expect(mission('m_lima').dressingProfiles).toEqual(['colonial', 'camp']);
-  });
-
   it('keeps the Inca household at Vilcabamba, with the enemy camp set', () => {
     mission('m_vilcabamba');
     expect(game!.dressingProfiles).toEqual(['inca', 'colonial']);

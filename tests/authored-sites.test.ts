@@ -4,7 +4,7 @@ import { ARICA_PLACES } from '../src/model/defs/aricaPlaza';
 import { describe, expect, it } from 'vitest';
 import { MISSIONS } from '../src/campaign/defs/campaign';
 import { tutorialForMission } from '../src/campaign/defs/tutorials';
-import { AUTHORED_SITES, LIMA_SITE_ORIGIN, getAuthoredSite, isLatePeriod } from '../src/model/defs/sites';
+import { AUTHORED_SITES, getAuthoredSite, isLatePeriod } from '../src/model/defs/sites';
 import { sampleAuthoredGround } from '../src/model/defs/authoredTerrain';
 import { MOCHE_COMPOSITION_SCALE, mocheTransectLength } from '../src/model/defs/mocheSite';
 import { WARI_COMPOSITION_SCALE } from '../src/model/defs/wariSite';
@@ -13,10 +13,8 @@ import { CHIMU_SITE_ANCHOR } from '../src/model/defs/chimuCity';
 import { CHIMU_SOWN } from '../src/model/defs/chimuSite';
 import { CUSCO_INCA_COMPOSITION_SCALE } from '../src/model/defs/cuscoIncaSite';
 import { INDEPENDENCE_PLACES } from '../src/model/defs/independenceValley';
-import { COLONIAL_KIT_FOOTPRINTS, colonialLayoutAt } from '../src/model/defs/colonialCity';
-import { LIMA_COLONIAL } from '../src/model/defs/colonialLayout';
+import { LIMA_1535_PLACES } from '../src/model/defs/lima1535Valley';
 import { LIMA_1821_CITY, LIMA_1821_SIZE } from '../src/model/defs/lima1821Valley';
-import { citySkirtBlockers } from '../src/model/defs/cityFabric';
 
 describe('authored campaign sites', () => {
   it('resolves every site referenced by a mission layout', () => {
@@ -154,26 +152,12 @@ describe('authored campaign sites', () => {
     expect(mission.layout?.site?.id).toBe('independence_site');
   });
 
-  it('keeps Lima on its own 256 m coast transect and the Plaza Mayor', () => {
+  it('keeps La Ciudad de los Reyes on its own 320 m valley', () => {
     const site = getAuthoredSite('lima_site')!;
-    expect(site.scale).toBe(0.65);
-    expect(site.anchor).toEqual({ x: 90, z: 150 });
-    expect(site.heightField?.worldSize).toBe(256);
-    expect(site.heightField?.size).toBe(129);
-    expect(site.heightField?.ground?.size).toBe(128);
+    expect(site.anchor).toEqual({ ...LIMA_1535_PLACES.plaza });
+    expect(site.heightField?.worldSize).toBe(320);
     expect(site.heritageProxies.map((p) => p.id)).toEqual(['lima_plaza']);
-    expect(site.style).toBe('colonial');
-    expect(site.phases?.phases).toEqual(['traza', 'obras', 'ciudad']);
-    expect(site.phases?.initial).toBe('traza');
-    expect(site.modelSince).toBe('ciudad');
-    // The kit's plaza frontage and its two residential manzanas go up after Act I's work turn (as works that
-    // already block) and stand in Act II; the procedural houses behind the cathedral are always there.
-    const solid = colonialLayoutAt(LIMA_SITE_ORIGIN, 'ciudad').filter((p) => COLONIAL_KIT_FOOTPRINTS[p.asset]);
-    const skirt = citySkirtBlockers('lima_site');
-    const phased = solid.length + LIMA_COLONIAL.houses.length + skirt.filter((b) => b.since === 'ciudad').length;
-    expect(site.blockers.filter((b) => b.since === 'ciudad' || b.since === 'obras').length).toBe(phased);
-    expect(site.blockers.filter((b) => b.since === 'obras').length).toBe(14);
-    expect(site.blockers.length).toBe(phased + skirt.filter((b) => !b.since).length);
+    expect(site.phases).toEqual({ phases: ['valle', 'traza', 'casas', 'ciudad'], initial: 'valle' });
     const mission = MISSIONS.find((m) => m.id === 'm_lima')!;
     expect(mission.layout?.site?.id).toBe('lima_site');
   });

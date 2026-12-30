@@ -7,7 +7,6 @@ import { CHAVIN_HEIGHTMAP } from '../src/model/defs/chavinHeightmap';
 import { CHIMU_HEIGHTMAP } from '../src/model/defs/chimuHeightmap';
 import { INDEPENDENCE_HEIGHTMAP } from '../src/model/defs/independenceHeightmap';
 import { JUNTA_HEIGHTMAP } from '../src/model/defs/juntaHeightmap';
-import { LIMA_HEIGHTMAP } from '../src/model/defs/limaHeightmap';
 import { MOCHE_HEIGHTMAP } from '../src/model/defs/mocheHeightmap';
 import { QUIPAIPAN_HEIGHTMAP } from '../src/model/defs/quipaipanHeightmap';
 import { TAMBOTOCO_HEIGHTMAP } from '../src/model/defs/tambotocoHeightmap';
@@ -36,7 +35,6 @@ const EXPECTED: Record<string, string> = {
   independence: '434ebf7a5657397147da2f1709675df3d5215a9cc97eda4863e137aba14bf6ec',
   // Rebuilt natively on 320 m: the Cusco, La Apacheta, the pass and one river with its three fords and its marsh.
   junta: 'eb0284c5fa72cf593c686907180aac581b3a7e19744c8c7d9bb2c153de1b5a7b',
-  lima: 'beeb821b5c170a3a3526d2b81817d7a8ed1751365b3a99b7909a206473d26e74',
   // Relief and erosion on Cerro Blanco and the foothills, a gently sloping beach on a curving shore; the
   // terraces, the river with its ford, the quebrada and the Recuay camp keep their heights.
   moche: '96094d2c7857fe357fe5543cee4cbb5bd5962d46d486284a055002b9e822a104',
@@ -60,7 +58,6 @@ const FIELDS: Record<string, Float32Array> = {
   chimu: CHIMU_HEIGHTMAP,
   independence: INDEPENDENCE_HEIGHTMAP,
   junta: JUNTA_HEIGHTMAP,
-  lima: LIMA_HEIGHTMAP,
   moche: MOCHE_HEIGHTMAP,
   quipaipan: QUIPAIPAN_HEIGHTMAP,
   tambotoco: TAMBOTOCO_HEIGHTMAP,

@@ -58,7 +58,7 @@ def noise(x: float, z: float, phase: float = 0.0) -> float:
 
 
 def rimac_z(x: float) -> float:
-    """Rímac centreline, matching scripts/build_lima_heightmap.py so LIMA_RIVER_PATH stays valid."""
+    """Rímac centreline of El cerco de Lima (1821)."""
     return 120.0 + 6.0 * math.sin(x * 0.028 + 0.5)
 
 

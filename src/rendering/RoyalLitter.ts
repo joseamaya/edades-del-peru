@@ -84,8 +84,10 @@ export class RoyalLitter {
     const down = Math.max(Math.min(1, environment.litter_down ?? 0), taken < 1 ? Math.sin(taken * Math.PI) * 0.99 : 0);
     if (this.curtain) this.curtain.scale.y = THREE.MathUtils.lerp(0.1, 1, environment.curtain_falls ?? 0);
     const view = unit && !unit.dead ? unit.unitView : null;
-    // Set down, it stays where it was left; the lord walks on from it.
-    const landed = down >= 1;
+    // Set down, it stays where it was left; the lord walks on from it. One whose lord fell lies there with nobody.
+    const fallen = !!this.def.falls && !view && !!this.left;
+    if (fallen) for (const { rig } of this.bearers) rig.root.visible = false;
+    const landed = down >= 1 || fallen;
     if (landed || !unit || !view) {
       this.group.visible = landed;
       const left = this.left ?? this.def.halt;
@@ -98,7 +100,7 @@ export class RoyalLitter {
       this.group.rotation.y = unit.yaw;
     }
     // Lowered in the first three quarters; then the lord gets up from it.
-    const lowered = THREE.MathUtils.smoothstep(down, 0, 0.7);
+    const lowered = THREE.MathUtils.smoothstep(fallen ? 1 : down, 0, 0.7);
     const bedY = THREE.MathUtils.lerp(SHOULDER, RESTING, lowered);
     this.bed.position.y = bedY;
     if (view && !this.def.image) {

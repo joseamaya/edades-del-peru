@@ -29,12 +29,7 @@ import {
 import { LIMA_1821_CITY } from '../src/model/defs/lima1821Valley';
 import { mirafloresWorksBlockers } from '../src/model/defs/mirafloresWorks';
 import { lima1821WorksBlockers } from '../src/model/defs/lima1821Works';
-import {
-  CUSCO_COLONIAL,
-  LIMA_1821_COLONIAL,
-  LIMA_COLONIAL,
-  colonialHouseBlockers,
-} from '../src/model/defs/colonialLayout';
+import { CUSCO_COLONIAL, LIMA_1821_COLONIAL, colonialHouseBlockers } from '../src/model/defs/colonialLayout';
 import { CUSCO_CITY_BLOCKERS, CUSCO_CITY_PLAZA, CUSCO_KIT_FOOTPRINTS } from '../src/model/defs/cuscoCity';
 import {
   MIRAFLORES_CITY_ANCHOR,
@@ -43,7 +38,7 @@ import {
 } from '../src/model/defs/republicCity';
 import { juntaWorksBlockers } from '../src/model/defs/juntaWorks';
 import { TUPAC_CUSCO } from '../src/model/defs/tupacValley';
-import { AUTHORED_SITES, LIMA_SITE_ORIGIN } from '../src/model/defs/sites';
+import { AUTHORED_SITES } from '../src/model/defs/sites';
 
 export const MAP_SIZE = 256;
 /** Metres kept free at the map edge (the ground gives way to the sea and the hills). */
@@ -93,7 +88,7 @@ export const ROWS: Record<Kit, RowSpec> = {
 };
 
 export type SkirtSiteId =
-  'colonial_site' | 'quipaipan_site' | 'cusco_junta_site' | 'lima_site' | 'lima_1821_site' | 'miraflores_site';
+  'colonial_site' | 'quipaipan_site' | 'cusco_junta_site' | 'lima_1821_site' | 'miraflores_site';
 
 export interface SitePlan {
   id: SkirtSiteId;
@@ -146,30 +141,6 @@ export const PLANS: readonly SitePlan[] = [
     target: 3,
     // The hills close the other three sides: the quarter grows eastward, street behind street.
     contiguity: 53,
-  },
-  {
-    id: 'lima_site',
-    kit: 'colonial',
-    anchor: LIMA_SITE_ORIGIN,
-    baseBlockers: [
-      ...colonialCityBlockers(LIMA_SITE_ORIGIN, 'ciudad'),
-      ...colonialHouseBlockers(LIMA_COLONIAL, 'ciudad'),
-    ],
-    target: 6,
-    // Lima opens on the traced plaza (1535) and is a built city by 1821: two solares stand from the
-    // founding, the rest arrives with the `ciudad` phase.
-    since: 'ciudad',
-    early: 2,
-    // The founding stands on the south bank: the north one and the roads to the sea and to Lurín stay open.
-    keepFree: [
-      { x: 80, z: 52, w: 36, d: 36 },
-      { x: 52, z: 120, w: 36, d: 36 },
-      { x: 68, z: 100, w: 19, d: 46 },
-      ...segmentRects({ x: 80, z: 52 }, { x: 90, z: 150 }, 5.5),
-      ...segmentRects({ x: 90, z: 150 }, { x: 52, z: 120 }, 5.5),
-      ...segmentRects({ x: 90, z: 150 }, { x: 154, z: 206 }, 5.5),
-      ...segmentRects({ x: 90, z: 150 }, { x: 96, z: 96 }, 5.5),
-    ],
   },
   {
     // El cerco de Lima: the built city on its own valley, clear of the fort and of the battery.

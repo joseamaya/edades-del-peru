@@ -39,6 +39,8 @@ import { facing, formationSlots, slotToWorld } from './waveFormation';
 
 /** Seconds between fire emissions. A shared tick keeps a burning skyline cheap and evenly paced. */
 const FIRE_TICK = 0.12;
+/** Seconds stones let go from a slope take to reach the ground below; `RollingRocks` draws them for as long. */
+const ROCKS_ROLL = 1.7;
 /** Seconds between two looks at who lies hidden, and between two bites of a grass fire. */
 const COVER_TICK = 0.2;
 /** Nearer than this a wall is no shelter: the man on the other side reaches over it. */
@@ -518,6 +520,7 @@ export class Mission {
     this.updateSieges(dt);
     this.updateBystanders();
     this.burn(dt);
+    this.updateRocks(dt);
     this.battleGroups.update(dt);
     this.evalObjectives();
     if (this.ended) return;
@@ -705,6 +708,17 @@ export class Mission {
   /** The ground there, or the water over it. */
   private surfaceAt(p: { x: number; z: number }): number {
     return Math.max(this.game.terrain.getHeight(p.x, p.z), this.game.terrain.waterLevel ?? -Infinity);
+  }
+
+  /** Stones on their way down a slope; a save forgets them, and the next ones come soon. */
+  private rolling: { left: number; blow: TriggerEffect }[] = [];
+
+  private updateRocks(dt: number): void {
+    if (!this.rolling.length) return;
+    for (const r of this.rolling) r.left -= dt;
+    const landed = this.rolling.filter((r) => r.left <= 0);
+    this.rolling = this.rolling.filter((r) => r.left > 0);
+    for (const { blow } of landed) this.applyEffect(blow);
   }
 
   private burnTimer = 0;
@@ -1610,6 +1624,12 @@ export class Mission {
     switch (fx.type) {
       case 'strike': {
         const p = this.resolvePoint(fx.pos);
+        if (fx.rocks) {
+          const { rocks, ...blow } = fx;
+          this.rolling.push({ left: ROCKS_ROLL, blow: { ...blow, quiet: true } });
+          this.game.rollRocks?.(this.resolvePoint(rocks), p, fx.radius);
+          break;
+        }
         if (fx.miss) {
           this.fallShort(p);
           break;

@@ -447,6 +447,12 @@ const STEPS: Record<number, Step> = {
     if (settings?.missionId === 'm_cusco_1536') return null;
     return { ...save, version: 67 };
   },
+  // La Ciudad de los Reyes in five acts on its own 320 m valley: neither the ground nor the goals are the same.
+  67: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm_lima') return null;
+    return { ...save, version: 68 };
+  },
 };
 
 export type MigrationResult =

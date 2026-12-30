@@ -2,26 +2,15 @@ import { layoutBlockers, type ArchFootprint, type ArchPlacement } from './archit
 import { SINGLE_PHASE, type SitePhasePlan } from './sitePhases';
 
 /**
- * The colonial city shared by Lima (1535, 1821), Cusco (1780, 1814): the Plaza Mayor with its cathedral,
+ * The colonial city shared by Lima (1821) and Cusco (1780, 1814): the Plaza Mayor with its cathedral,
  * cabildo, portales and balconied houses, plus two residential manzanas, assembled from the colonial
  * architecture kit (`scripts/blender/build_colonial_architecture_kit.py`). One composition, placed at
  * each site's own anchor; the mission docs record what is documented and what is an abstraction.
  */
 export const COLONIAL_PHASE_PLAN: SitePhasePlan = SINGLE_PHASE;
 
-/** The phase in which a colonial mission's city stands (the founding traza is `traza`). */
+/** The phase in which a colonial mission's city stands (Lima 1821, Cusco 1814). */
 export const COLONIAL_CITY_PHASE = 'ciudad';
-
-/** The phase in which a founding city goes up (Lima 1535–1536): its buildings stand as works. */
-export const COLONIAL_WORKS_PHASE = 'obras';
-
-/** The buildings that rise through the works phase, each with its half-raised piece. */
-const WORKS_ASSET: Partial<Record<string, string>> = {
-  catedral: 'catedral_works',
-  portal: 'portal_works',
-  casona: 'casona_works',
-  casona_row: 'casona_row_works',
-};
 
 const ONE: [number, number, number] = [1, 1, 1];
 
@@ -42,37 +31,15 @@ export const COLONIAL_KIT_FOOTPRINTS: Partial<Record<string, ArchFootprint>> = {
   portal: { minX: -5.1, maxX: 5.1, minZ: -2.1, maxZ: 2.1 },
   pileta: { minX: -1.8, maxX: 1.8, minZ: -1.8, maxZ: 1.8 },
   patio_wall: { minX: -5.1, maxX: 5.1, minZ: -0.35, maxZ: 0.35 },
-  // The works keep the finished walls' outline; the scaffolds and the adobe stacks in front stay walkable.
-  catedral_works: { minX: -12.2, maxX: 12.2, minZ: -6.3, maxZ: 6.3 },
-  casona_works: { minX: -4.6, maxX: 4.6, minZ: -4.1, maxZ: 4.1 },
-  casona_row_works: { minX: -14.7, maxX: 14.7, minZ: -4.1, maxZ: 4.1 },
-  portal_works: { minX: -5.1, maxX: 5.1, minZ: -2.1, maxZ: 2.1 },
 };
 
 /** Metres: the plaza's half-depth and the ring of buildings around it (see the kit's manifest bounds). */
 const PLAZA_HALF_Z = 13;
 const RING_X = 18.5;
 
-/**
- * The plaza composition around `anchor`. `since` delays every building to a construction phase (Lima 1535
- * opens on the traced plaza and the city stands in Act II). With `works`, the buildings that have a works
- * piece stand half raised from that phase and are replaced by the finished piece at `since`; the patio walls
- * rise with the works, the paving and the fountain wait for the finished city.
- */
-export function colonialLayoutAt(
-  anchor: { x: number; z: number },
-  since?: string,
-  options: { omit?: readonly string[]; works?: string } = {},
-): readonly ArchPlacement[] {
-  const works = since ? options.works : undefined;
-  const building = (placement: ArchPlacement): ArchPlacement => {
-    if (!since) return placement;
-    const raised = WORKS_ASSET[placement.asset];
-    if (works && raised)
-      return { ...placement, asset: raised, phaseAssets: { [since]: placement.asset }, since: works };
-    if (works && placement.asset === 'patio_wall') return { ...placement, since: works };
-    return { ...placement, since };
-  };
+/** The plaza composition around `anchor`. `since` delays every building to a construction phase. */
+export function colonialLayoutAt(anchor: { x: number; z: number }, since?: string): readonly ArchPlacement[] {
+  const building = (placement: ArchPlacement): ArchPlacement => (since ? { ...placement, since } : placement);
   /** One residential manzana on a side of the plaza: two rows of casonas and the wall that closes it. */
   const manzana = (side: 1 | -1): ArchPlacement[] =>
     [32, 46]
@@ -86,9 +53,7 @@ export function colonialLayoutAt(
         }),
       )
       .concat(building({ asset: 'patio_wall', ...at(anchor, side * 54, 0), rotY: Math.PI / 2, scale: ONE }));
-  const placements = [
-    // In a founding phase the plaza itself is still being laid out: the packed-earth traza and its cords
-    // are drawn by `ColonialLife`, so the paving and the fountain carry the city's `since` too.
+  return [
     building({ asset: 'plaza', ...at(anchor, 0, 0), rotY: 0, scale: ONE, lift: 0.04 }),
     building({ asset: 'pileta', ...at(anchor, 0, 0), rotY: 0, scale: ONE, lift: 0.16 }),
     // The cathedral closes the north side, its front (game +Z) on the plaza.
@@ -116,17 +81,9 @@ export function colonialLayoutAt(
     ...manzana(1),
     ...manzana(-1),
   ];
-  const omit = options.omit;
-  return omit?.length
-    ? placements.filter((placement) => !omit.includes(placement.phaseAssets?.[since ?? ''] ?? placement.asset))
-    : placements;
 }
 
 /** Every building of the composition blocks, from the same placements the renderer bakes. */
-export function colonialCityBlockers(
-  anchor: { x: number; z: number },
-  since?: string,
-  options: { omit?: readonly string[]; works?: string } = {},
-) {
-  return layoutBlockers(colonialLayoutAt(anchor, since, options), COLONIAL_KIT_FOOTPRINTS);
+export function colonialCityBlockers(anchor: { x: number; z: number }, since?: string) {
+  return layoutBlockers(colonialLayoutAt(anchor, since), COLONIAL_KIT_FOOTPRINTS);
 }

@@ -602,8 +602,7 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
     ],
   },
-  // The Viceroyalty campaign’s opener: selection and orders, heritage cards, work turns, placing a building,
-  // deliveries and stances (a player may start the saga here).
+  // The Viceroyalty campaign’s opener: selection and orders first (a player may start the saga here), then the decisions.
   m_lima: {
     advisor: { name: 'Francisco Pizarro', portrait: 'pizarro' },
     steps: [
@@ -614,33 +613,33 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
       {
         id: 'traza',
-        text: 'Los lugares importantes tienen ficha: lleva una unidad a la Plaza Mayor, haz clic sobre ella y usa el botón de su ficha para trazar la ciudad.',
-        check: { type: 'objectiveCompleted', objectiveId: 'a1_traza' },
-      },
-      {
-        id: 'solares',
-        text: 'Un turno de obra reparte los solares: lleva obreros al círculo dorado de la plaza y déjalos allí. Comen de tu reserva mientras trabajan; si la comida se acaba, la obra se detiene.',
-        gateObjective: 'a1_solares',
+        text: 'Lleva a la gente del valle al círculo dorado y déjala allí: tiende los cordeles y levanta las casas sola. No hace falta juntar materiales.',
+        gateObjective: 'a1_traza',
         check: { type: 'objectiveCompleted', objectiveId: 'a1_solares' },
       },
       {
-        id: 'cabildo',
-        text: 'Con obreros seleccionados, elige el cabildo en la barra inferior y haz clic en su solar para colocarlo. Los obreros lo levantan solos.',
-        highlight: buildCard(BuildingKind.MARKET),
-        gateObjective: 'a1_cabildo',
-        check: { type: 'build', buildingKind: BuildingKind.MARKET, baseline: 'markets' },
+        id: 'quebrada',
+        text: 'Las piedras caen siempre en los mismos dos pasos. Espera a que rueden, cruza y limpia la salida con los jinetes. Los supervivientes van a pie: mándalos a la boca de la quebrada.',
+        gateObjective: 'a2_llega',
+        check: { type: 'objectiveCompleted', objectiveId: 'a2_saca' },
       },
       {
-        id: 'entregas',
-        text: 'La ciudad crece con entregas: junta madera y piedra, lleva un obrero a la plaza, haz clic en la ficha de la Plaza Mayor y pulsa «Entregar materiales». Luego un último turno de obra la levanta.',
-        gateObjective: 'a2_madera',
-        check: { type: 'objectiveCompleted', objectiveId: 'a2_obra' },
+        id: 'ate',
+        text: 'Volver es más seguro y Lima tendrá más defensores. Frenar en el paso debilita el primer ataque, pero cuesta jinetes que no recuperarás.',
+        gateObjective: 'a3_avisar',
+        check: { type: 'objectiveCompleted', objectiveId: 'a3_vuelve' },
       },
       {
         id: 'cerco',
-        text: 'Durante el cerco, cambia la postura de tus tropas en su ficha: «Defensivo» las mantiene en la plaza en vez de perseguir a los guerreros de Quizu.',
-        gateObjective: 'a3_cerco',
-        check: { type: 'objectiveCompleted', objectiveId: 'a3_cerco' },
+        text: 'Deja a los de a pie junto a la plaza y usa los caballos para escoltar a los portadores. Cada carga que entra cura a los heridos.',
+        gateObjective: 'a4_plaza',
+        check: { type: 'objectiveCompleted', objectiveId: 'a4_plaza' },
+      },
+      {
+        id: 'calles',
+        text: 'No muevas a los jinetes escondidos. Cuando las andas de Quizu entren en la calle, da la orden: ya no podrá volverse.',
+        gateObjective: 'a5_viene',
+        check: { type: 'objectiveCompleted', objectiveId: 'a5_ahora' },
       },
     ],
   },

@@ -35,6 +35,7 @@ import {
   CARAL_CITY_LAYOUT,
 } from '../model/defs/caralCity';
 import { CHAVIN_CITY_LAYOUT, CHAVIN_CREWS, CHAVIN_PHASE_PLAN } from '../model/defs/chavinCity';
+import { LIMA_1535_LAYOUT, LIMA_1535_PHASE_PLAN } from '../model/defs/lima1535Works';
 import { CUSCO_1536_LAYOUT, CUSCO_1536_PHASE_PLAN } from '../model/defs/cusco1536Works';
 import {
   TUPAC_CREWS,
@@ -66,12 +67,7 @@ import {
   QUIPAIPAN_PHASE_PLAN,
 } from '../model/defs/quipaipanCamp';
 import { logBridge } from '../rendering/logBridge';
-import {
-  COLONIAL_CITY_PHASE,
-  COLONIAL_PHASE_PLAN,
-  COLONIAL_WORKS_PHASE,
-  colonialLayoutAt,
-} from '../model/defs/colonialCity';
+import { COLONIAL_CITY_PHASE, COLONIAL_PHASE_PLAN, colonialLayoutAt } from '../model/defs/colonialCity';
 import { REPUBLIC_LAYOUTS, REPUBLIC_PHASE_PLAN } from '../model/defs/republicCity';
 import { citySkirtPlacements, hasCitySkirt, insideCitySkirt } from '../model/defs/cityFabric';
 import { BRENA_CITY_LAYOUT, INDEPENDENCE_PHASE_PLAN } from '../model/defs/independenceCity';
@@ -459,16 +455,14 @@ export class WorldViewDecor {
     };
 
     if (def.style === 'colonial') {
-      // The kit draws the Plaza Mayor; the procedural life keeps the founding traza, the stalls and the
+      // The kit draws the Plaza Mayor; the procedural life keeps the stalls and the
       // people, and no longer draws the houses the kit replaced.
-      // Only a founding plan (Lima 1535) has a `ciudad` phase; a standing city (Cusco 1780) draws from the start.
+      // A plan may name the `ciudad` phase; a standing city (Cusco 1780) draws from the start.
       const since = def.phases?.phases.includes(COLONIAL_CITY_PHASE) ? COLONIAL_CITY_PHASE : undefined;
-      // A founding plan with a works phase (Lima 1535) raises the buildings before they stand.
-      const works = def.phases?.phases.includes(COLONIAL_WORKS_PHASE) ? COLONIAL_WORKS_PHASE : undefined;
       spawnKitCity(
         'colonial_city',
         'colonial',
-        [...colonialLayoutAt(def.anchor, since, { omit: site.kitOmit, works }), ...skirtFor(def.id)],
+        [...colonialLayoutAt(def.anchor, since), ...skirtFor(def.id)],
         def.phases ?? COLONIAL_PHASE_PLAN,
         (city) => {
           this.game.colonialCity = city;
@@ -481,8 +475,7 @@ export class WorldViewDecor {
           group,
           (x, z) => this.game.terrain.getHeight(x, z),
           site.y ?? 0,
-          // The reserved plots belong to this mission, not to every mission that reuses the layout.
-          site.reservedPlots ? layout : { ...layout, reserved: undefined },
+          layout,
           def.phases,
           // The kit draws the plaza frontage; the procedural houses fill the street behind it.
           true,
@@ -1199,6 +1192,12 @@ export class WorldViewDecor {
         ]);
       }
     }
+    if (def.id === 'lima_site') {
+      // La Ciudad de los Reyes: the founding pieces of the colonial kit, by phase and by the player's works.
+      spawnKitCity('lima_city', 'colonial', LIMA_1535_LAYOUT, LIMA_1535_PHASE_PLAN, (city) => {
+        this.game.colonialCity = city;
+      });
+    }
     if (def.id === 'cusco_inca_site') {
       // Cusco en llamas: the city, Sacsayhuamán and Ollantaytambo are all pieces of the kit, burnt by phase.
       spawnKitCity('cusco_city', 'cusco', CUSCO_1536_LAYOUT, CUSCO_1536_PHASE_PLAN, (city) => {
@@ -1303,7 +1302,6 @@ export class WorldViewDecor {
         // Hidden objects stay raycastable, so the heritage nodes still answer clicks.
         if (cityShown) model.visible = false;
         this.game.siteModel = model;
-        this.game.syncSiteModelVisibility();
       })
       .catch((error: unknown) => {
         console.warn(`[site] failed to load authored ${def.id} site`, error);
@@ -2489,9 +2487,13 @@ export class WorldViewDecor {
     }
     // After the overlays' «wear» paint, so the stone mix is what the path reads as.
     for (const road of roads) {
-      if (!road.stonePath) continue;
+      if (!road.stonePath && !road.trail) continue;
       const points = [this.game.resolveMissionPoint(road.from), this.game.resolveMissionPoint(road.to)];
       const width = road.width ?? 4;
+      if (road.trail) {
+        this.game.terrain.paintTrail(points, width + 3, 0.95);
+        continue;
+      }
       // A wide dirt shoulder first, then a narrower stone core: the stones read as embedded in the
       // path instead of as a stone carpet with a hard cut on both sides.
       this.game.terrain.paintPath(points, width + 2.5, 0.45);

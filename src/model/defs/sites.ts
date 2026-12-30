@@ -161,7 +161,7 @@ import {
 } from './tambotocoHeightmap';
 import { TAMBOTOCO_INTICANCHA, TAMBOTOCO_SHRINE } from './tambotocoLayout';
 import { TAMBOTOCO_PHASE_PLAN, tambotocoBlockers } from './tambotocoCity';
-import { CUSCO_COLONIAL, LIMA_1821_COLONIAL, LIMA_COLONIAL, colonialHouseBlockers } from './colonialLayout';
+import { CUSCO_COLONIAL, LIMA_1821_COLONIAL, colonialHouseBlockers } from './colonialLayout';
 import { LIMA_1821_CITY, LIMA_1821_FORT, LIMA_1821_SIZE } from './lima1821Valley';
 import { LIMA1821_HEIGHTFIELD } from './lima1821Heightmap';
 import { colonialCityBlockers } from './colonialCity';
@@ -206,15 +206,9 @@ import {
   wariCityBlockers,
 } from './wariChancaCity';
 
-import {
-  LIMA_GROUND,
-  LIMA_GROUND_SIZE,
-  LIMA_HEIGHTMAP,
-  LIMA_HEIGHTMAP_SIZE,
-  LIMA_HEIGHTMAP_WORLD_SIZE,
-  LIMA_RIVER_HALF_WIDTH,
-  LIMA_RIVER_PATH,
-} from './limaHeightmap';
+import { LIMA1535_HEIGHTFIELD } from './lima1535Heightmap';
+import { LIMA_1535_PLACES, LIMA_1535_SIZE } from './lima1535Valley';
+import { LIMA_1535_PHASE_PLAN, lima1535Blockers } from './lima1535Works';
 
 export type AuthoredSiteId =
   | 'caral_site'
@@ -449,8 +443,6 @@ export interface AuthoredSiteDef {
   environs?: SiteEnvirons;
   /** Presentation-only living details (fire, smoke, fairground). */
   life?: SiteLife;
-  /** Phase from which the authored GLB stands; omitted means from the opening. */
-  modelSince?: string;
   /**
    * The authored GLB is a labelled abstraction that the mission replaces with a kit or a procedural
    * landmark (Arica, Real Felipe, Tarapacá, Independencia, Breña, Vilcabamba); do not load it.
@@ -484,9 +476,6 @@ const MOCHE_RIVER = {
 
 /** Uniform source-to-game scale for the Ciudades Sagradas Caral remaster. */
 const CARAL_SITE_SCALE = 0.25;
-
-/** Lima's plaza and cabildo: shared by the mission layout and the authored site. */
-export const LIMA_SITE_ORIGIN = LIMA_COLONIAL.center;
 
 /**
  * The Sacred City sits on the east of the Supe-valley transect (scripts/build_caral_heightmap.py): its
@@ -1641,39 +1630,32 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       water: { deep: '#1c3a44', shallow: '#4f7a74', sheen: 0.12, foam: 0.1, fog: 0.22, refraction: 0.15, grid: 64 },
     },
   },
-  // Lima (1535) reuses the colonial plaza/church model on a new 256 m coast transect.
+  // La Ciudad de los Reyes (`m_lima`): the founding of 1535 and the siege of 1536, drawn from `lima1535Works.ts`.
   lima_site: {
     id: 'lima_site',
     label: 'La Ciudad de los Reyes y el Rímac',
     modelName: 'colonial_site',
     hideModel: true,
-    style: 'colonial',
-    modelSince: 'ciudad',
     scale: 0.65,
-    origin: { ...LIMA_SITE_ORIGIN },
-    anchor: { ...LIMA_SITE_ORIGIN },
+    origin: { ...LIMA_1535_PLACES.plaza },
+    anchor: { ...LIMA_1535_PLACES.plaza },
     cameraHeight: 56,
     framing: 'site-biased',
-    heightField: {
-      size: LIMA_HEIGHTMAP_SIZE,
-      worldSize: LIMA_HEIGHTMAP_WORLD_SIZE,
-      heights: LIMA_HEIGHTMAP,
-      ground: { size: LIMA_GROUND_SIZE, weights: LIMA_GROUND },
-      river: { path: LIMA_RIVER_PATH, halfWidth: LIMA_RIVER_HALF_WIDTH },
-    },
+    heightField: LIMA1535_HEIGHTFIELD,
     pathCellSize: 1,
-    // The founding (`m_lima`): the traced plaza, the city going up (Act I's work turn) and the city standing
-    // (Act II's last turn).
-    phases: { phases: ['traza', 'obras', 'ciudad'], initial: 'traza' },
-    heritageProxies: [{ id: 'lima_plaza', x: LIMA_SITE_ORIGIN.x, z: LIMA_SITE_ORIGIN.z, w: 12, d: 10, h: 6 }],
-    blockers: [
-      ...colonialCityBlockers(LIMA_SITE_ORIGIN, 'ciudad', { works: 'obras' }),
-      ...colonialHouseBlockers(LIMA_COLONIAL, 'ciudad'),
-      ...citySkirtBlockers('lima_site'),
-    ],
+    phases: LIMA_1535_PHASE_PLAN,
+    heritageProxies: [{ id: 'lima_plaza', ...LIMA_1535_PLACES.plaza, w: 12, d: 10, h: 3 }],
+    blockers: lima1535Blockers(),
     simulationCollision: true,
     blockerPadding: 0.5,
-    buildKeepout: [{ x: LIMA_SITE_ORIGIN.x / 256, z: LIMA_SITE_ORIGIN.z / 256, rx: 0.1, rz: 0.11 }],
+    buildKeepout: [
+      {
+        x: LIMA_1535_PLACES.plaza.x / LIMA_1535_SIZE,
+        z: LIMA_1535_PLACES.plaza.z / LIMA_1535_SIZE,
+        rx: 0.18,
+        rz: 0.17,
+      },
+    ],
     wallCollision: {
       meshPatterns: [/colonial/i],
       maxStartYAboveBase: 1.2,
@@ -1685,8 +1667,8 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       suppressSnow: true,
       // The Rímac valley: irrigated plots and the river banks stay green, the rest is the pale desert of the
       // coast (the painted ground read as turf); a lighter grade than the central coast's, warm sand.
-      dryGround: { amount: 0.85, sand: 0.9, dirt: 0.3 },
-      grade: { saturation: 0.9, balance: [1.02, 1, 1.2] },
+      dryGround: { amount: 0.35, sand: 0.9, dirt: 0.75 },
+      grade: { saturation: 1.05, balance: [1.02, 1, 1.05] },
       moisture: { valleyHeight: 6.2, valleyRange: 3.2, bankStart: 0.12, bankRange: 0.1 },
       water: { deep: '#0f2a2e', shallow: '#2a5652', sheen: 0.15, foam: 0.12, fog: 0.3, refraction: 0.2 },
     },
