@@ -57,7 +57,7 @@ under cane mats, and Quizu dies in its streets. Sources, disagreements and the e
 ## Performance
 
 `bench_scene.mjs --gpu` on 2026-12-30 (triangles / draw calls): opening 338,363 / 199, late 384,525 / 208, battle
-602,756 / 232. The four-act battle read 663,154 / 360.
+602,756–658,656 / 232–254 over two runs. The four-act battle read 663,154 / 360.
 
 ## Open items
 

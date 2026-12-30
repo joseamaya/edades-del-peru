@@ -522,7 +522,7 @@ and the charge in the streets. Nothing is gathered or trained.
 | Visuals     | Partial: seven new kit pieces await art review.                                                                                       |
 | Persistence | Met: save/load during the siege; `SAVE_VERSION` 68 drops the older saves.                                                             |
 | Tests       | Met: `tests/lima.test.ts`, the played test, the phases E2E and the five-act playtest.                                                 |
-| Performance | Met (2026-12-30, `--gpu`): opening 338,363 / 199, late 384,525 / 208, battle 602,756 / 232.                                           |
+| Performance | Met (2026-12-30, `--gpu`): opening 338,363 / 199, late 384,525 / 208, battle up to 658,656 / 254.                                         |
 
 ## Los hijos de Tambotoco playable status (m_tambotoco)
 

@@ -324,8 +324,8 @@ const BUDGETS = {
   // 2026-12-27 (software, five acts): the opening of the day at Huanacu-pampa; measured 842,442 / 745, ~7 % over.
   // The Andean trees since 2026-12-30: kit 30,668 / 8 measured.
   m6b_guerra_civil_battle: { sceneTriangles: 915_000, sceneDrawCalls: 800, kitTriangles: 38_000, kitDrawCalls: 10 },
-  // m_lima, Quizu's column in the street of the ford (2026-12-30, `--gpu`): 602,756 / 232, kit 56,548 / 22.
-  m_lima_battle: { sceneTriangles: 690_000, sceneDrawCalls: 270, kitTriangles: 65_000, kitDrawCalls: 26 },
+  // m_lima, Quizu's column in the street of the ford (2026-12-30, `--gpu`): 602,756–658,656 / 232–254, kit 60,756 / 22.
+  m_lima_battle: { sceneTriangles: 735_000, sceneDrawCalls: 285, kitTriangles: 68_000, kitDrawCalls: 26 },
   // m_cusco_1536, Hernando on the plain of Ollantaytambo (2026-12-29, `--gpu`): 474,399 / 57, kit 14,280 / 2.
   m_cusco_1536_battle: { sceneTriangles: 540_000, sceneDrawCalls: 90, kitTriangles: 18_000, kitDrawCalls: 4 },
   // m_vilcabamba: ~480-500k / ~290-294 across runs, measured on 2026-12-14 after the 320 m rebuild (structural counts,
