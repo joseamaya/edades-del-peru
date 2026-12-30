@@ -19,13 +19,25 @@ export interface GroundReach {
 export interface Esplanade {
   /** Where people walk between two pieces of the city; a track shows once both its ends stand. */
   tracks: readonly GroundReach[];
+  /** Roads that run through the map whatever stands on it. */
+  roads?: readonly GroundReach[];
   /** Bare ground strewn with small stones. */
   stony: readonly GroundReach[];
   /** Blown sand on the coast, sun-dried grass in the sierra. */
   pale: readonly GroundReach[];
 }
 
+/**
+ * The coast road of La Guerra del Norte, from the camp to the fields of Chimu: the line the ground is levelled
+ * along (`road_x` in scripts/build_chimu_heightmap.py).
+ */
+export const CHIMU_COAST_ROAD: readonly (readonly [number, number])[] = Array.from({ length: 28 }, (_, i) => {
+  const z = 96 + i * 10;
+  return [130 + 5 * Math.sin(z * 0.045), z] as const;
+});
+
 export const ESPLANADES: Partial<Record<AuthoredSiteId, Esplanade>> = {
+  chimu_site: { tracks: [], roads: [{ points: CHIMU_COAST_ROAD, width: 5.5, strength: 0.65 }], stony: [], pale: [] },
   // The dry terrace: the axis between the two great circular plazas through the fair, and ways to the lesser buildings.
   caral_site: {
     tracks: [

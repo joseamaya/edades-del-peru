@@ -133,7 +133,9 @@ class Land:
         for gx, gz, r in GROUNDS:
             grounds = np.maximum(grounds, disc(x, z, gx, gz, r, r + 8))
         # The coast road, from the camp to the fields of Chimu.
-        self.road = 1 - ss(3.0, 5.0, np.abs(x - road_x(z)))
+        # Only a trace: at 2 m a texel the paint reads as a shadow, so the walked line is `CHIMU_COAST_ROAD`.
+        off = np.abs(x - road_x(z) + 3.0 * terrain_lib.fbm(x / 9.0, z / 9.0, 3, seed=293))
+        self.road = (1 - ss(1.2, 4.6, off)) * (0.7 + 0.3 * ss(-0.35, 0.3, terrain_lib.fbm(x / 13.0, z / 13.0, 3, seed=307)))
         self.flat = np.max(np.stack([self.city, self.camp, grounds, 1 - ss(12, 20, np.abs(x - road_x(z)))]), axis=0)
         self.hill = disc(x, z, HILL[0], HILL[1], 15.0, 24.0)
         # The Andean foothills in the east, with a spur of them between each pair of valleys.
@@ -212,7 +214,7 @@ def paint(relief):
     riparian = land.bank * (1 - land.channel) * inland
     green = np.maximum(crop, riparian * 0.8)
     wet = np.maximum(np.maximum(sown, riparian), land.new)
-    terrace = np.maximum(land.trodden * (0.65 + 0.35 * ss(-0.4, 0.4, terrain_lib.fbm(xx / 7.0, zz / 7.0, 3, seed=277))), land.road * 0.8)
+    terrace = np.maximum(land.trodden * (0.65 + 0.35 * ss(-0.4, 0.4, terrain_lib.fbm(xx / 7.0, zz / 7.0, 3, seed=277))), land.road * 0.3)
     beach = 1 - ss(land.c + 2, land.c + 13, xx)
     desert = (1 - beach) * (1 - wet) * (1 - terrace)
     mottle = 0.85 + 0.3 * (0.5 + 0.5 * np.sin(xx * 0.11 + 0.8) * np.sin(zz * 0.09 + 0.4))
