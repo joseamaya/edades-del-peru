@@ -177,6 +177,8 @@ try {
               false,
             );
           }
+          // The camera goes there first: a crowd out of its sight is not posed, and marches through the shot unseen.
+          g.camera.focusOn(shot.center[0] + shot.look[0], shot.center[1] + shot.look[2]);
           // The dress of a unit nobody had yet fielded loads on demand: without a pause it is a bare placeholder.
           await new Promise((done) => setTimeout(done, 2500));
           // A short step turns the troops toward their front, then they halt.

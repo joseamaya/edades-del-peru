@@ -5,7 +5,7 @@ import { launchChromium, withViteServer, cliArg } from './lib.mjs';
 
 /**
  * Capture the Independencia arc's own in-engine intro, briefing, act-card and epilogue images:
- * the bastion for m_real_felipe (its acts and epilogue: capture_cinema.mjs); the rations at Rancas for m8_independencia; the works the
+ * the bastion for m_real_felipe (its acts and epilogue: capture_cinema.mjs); the works the
  * four-act missions raise by deliveries
  * and work turns, at the site phase (`phase`) their card opens on. These are game captures, never
  * historical photographs. El cerco de Lima's are staged with troops: scripts/cinema-shots/independencia.mjs.
@@ -24,15 +24,6 @@ const SHOTS = [
     dir: 'real-felipe',
     id: 'bastion',
     cinematic: { center: [179.7, 97.3], eye: [-22, 9, 12], look: [0, 3, 0], fov: 55, time: 0.55 },
-  },
-  // La Independencia, Act I: the army's rations at the camp on the pampa (`campo`), the soldiers and the
-  // community porters about them.
-  {
-    mission: 'm8_independencia',
-    dir: 'independencia',
-    id: 'rancas',
-    phase: 'campo',
-    cinematic: { center: [66, 98], eye: [22, 12, 20], look: [-2, 1, -4], fov: 50, time: 0.35 },
   },
 ];
 

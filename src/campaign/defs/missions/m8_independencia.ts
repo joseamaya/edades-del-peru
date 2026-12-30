@@ -979,7 +979,7 @@ export const m8Independencia: MissionDef = {
           kicker: 'Acto III · 3 de diciembre de 1824',
           title: 'La retirada',
           pause: true,
-          image: 'media/independencia/intro-marcha.webp',
+          image: 'media/independencia/intro-corpahuaico.webp',
           text: 'Aquella noche el frío de la puna mató a casi todos los heridos de los dos bandos. Los Húsares del Perú se llaman desde entonces Húsares de Junín. En octubre Bolívar vuelve a la costa y deja el ejército a Sucre. La Serna ha reunido en el Cusco a todos los suyos y lleva semanas rodeándolo por los cerros. En los pueblos de Huanta y Huando hay quien pelea por el rey: han matado a enfermos y escoltas. Hoy hay que cruzar la quebrada de Corpahuaico.',
         },
         join(
@@ -1077,7 +1077,7 @@ export const m8Independencia: MissionDef = {
           type: 'act',
           kicker: 'Acto IV · 8 de diciembre de 1824',
           title: 'La noche de las bandas',
-          image: 'media/independencia/intro-rancas.webp',
+          image: 'media/independencia/intro-bandas.webp',
           text: 'La quebrada costó unos doscientos muertos, un cañón y buena parte del parque. Cinco días después no quedan víveres ni camino de vuelta, y los realistas están encima.',
         },
         look(P.quinua, 60),
