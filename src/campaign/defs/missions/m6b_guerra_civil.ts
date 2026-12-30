@@ -166,7 +166,7 @@ const OPEN_DAY: TriggerEffect[] = [
   dayWave([captain('tupac_atao'), ...host('cusco_dia', 0, 8, 4)], at(QUIPAIPAN_HUASCAR, -24, -18), { waits: true }),
   dayWave([captain('huanca_auqui'), ...host('flanco', 0, 9, 4)], FLANK_HOST, { waits: true }),
   dayWave(host('segunda', 0, 8, 4), at(QUIPAIPAN_HUASCAR, -22, 20), { waits: true }),
-  dayWave(host('reserva', 1, 10, 5), at(QUIPAIPAN_HUASCAR, -9, -10), { waits: true, target: PAJONAL }),
+  dayWave(host('reserva', 2, 13, 7), at(QUIPAIPAN_HUASCAR, 8, -16), { waits: true, target: PAJONAL }),
 ];
 
 /** The men scattered by the battle and the fire find their companies again. */
@@ -1119,13 +1119,19 @@ export const m6bGuerraCivil: MissionDef = {
         line('Crónica', 'La línea se rehace en el pajonal. Los hombres beben del río y se atan las heridas.'),
       ],
     },
-    // Beaten that day, neither captain is lost: the story needs both on the next.
-    ...(['tupac_atao', 'titu_atauchi', 'huanca_auqui'] as const).map((tag): TriggerDef => ({
-      id: `t_se_retira_${tag}`,
-      condition: { type: 'entity_hurt', entityTag: tag, below: 0.35 },
-      unlessAny: ['a2_dia'],
-      effects: [{ type: 'withdraw', owner: 1, entityTag: tag, pos: at(QUIPAIPAN_HUASCAR, -4, 4) }],
-    })),
+    // Beaten that day, no captain is lost: the story needs them on the next. A last blow on the way strikes the order
+    // from him, so it is given again to the one who falls.
+    ...(['tupac_atao', 'titu_atauchi', 'huanca_auqui'] as const).flatMap((tag) =>
+      [
+        { id: `t_se_retira_${tag}`, below: 0.35 },
+        { id: `t_se_levanta_${tag}`, below: 0.05 },
+      ].map(({ id, below }): TriggerDef => ({
+        id,
+        condition: { type: 'entity_hurt', entityTag: tag, below },
+        unlessAny: ['a2_dia'],
+        effects: [{ type: 'withdraw', owner: 1, entityTag: tag, pos: at(QUIPAIPAN_HUASCAR, -4, 4) }],
+      })),
+    ),
     {
       id: 't_ola4',
       condition: { type: 'objective', objectiveId: 'a2_ola4', state: 'completed' },

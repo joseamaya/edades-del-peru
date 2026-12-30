@@ -264,10 +264,27 @@ describe('period tactics: play', { timeout: 60_000 }, () => {
     reserve[0]!.takeDamage(1, -1);
     step(g, 1);
     expect(groups.phaseOf(reserve[1]!.id)).toBe('wait');
-    for (const u of reserve.slice(0, 7)) u.takeDamage(1, -1);
+    for (const u of reserve.slice(0, Math.ceil(reserve.length / 3))) u.takeDamage(1, -1);
     step(g, 1);
     expect(groups.phaseOf(reserve[1]!.id)).toBeNull();
     expect(reserve.some((u) => u.orderQueue.length > 0)).toBe(true);
+  });
+
+  it('brings a beaten captain back to Huáscar even when a last blow falls on his way', () => {
+    const g = boot('m6b_guerra_civil');
+    clearPlayer(g);
+    const titu = fire(g, 't_dia_formado').find((u) => u.tag === 'titu_atauchi')!;
+    const lord = [...g.units.values()].find((u) => u.tag === 'huascar')!;
+    const away = () => Math.hypot(titu.pos.x - lord.pos.x, titu.pos.z - lord.pos.z);
+    step(g, 14);
+    const start = away();
+    titu.hp = titu.maxHp * 0.3;
+    step(g, 1);
+    titu.takeDamage(999, -1);
+    expect(titu.beaten).toBe(true);
+    step(g, 40);
+    expect(start).toBeGreaterThan(20);
+    expect(away()).toBeLessThan(12);
   });
 
   it('keeps the wing and the riders through save and load', () => {

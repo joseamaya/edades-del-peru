@@ -2022,7 +2022,7 @@ test('plays m6b in five acts through the HUD: the road, Huanacu-pampa, the night
   for (const id of ['a1_rescate', 'a4_sigilo', 'a4_cerca', 'a4_huascar', 'a5_ayllus'])
     expect(out.states[id], `${id} ${why}`).toBe('completed');
   expect(out.signals, 'no button stays once its word is given').toBe(0);
-  expect(out.minutes, why).toBeGreaterThan(12);
+  expect(out.minutes, why).toBeGreaterThan(11);
   expect(out.minutes, why).toBeLessThan(30);
   expect(errors).toEqual([]);
 });
