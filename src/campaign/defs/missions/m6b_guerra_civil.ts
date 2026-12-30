@@ -1123,25 +1123,28 @@ export const m6bGuerraCivil: MissionDef = {
     },
     ...(
       [
-        ['a3_espias', 'a3_vela'],
-        ['a3_descanso', 'a3_sueno'],
+        ['a3_espias', 'a3_vela', 'a3_descanso'],
+        ['a3_descanso', 'a3_sueno', 'a3_espias'],
       ] as const
-    ).flatMap(([choice, clock]): TriggerDef[] => [
-      {
-        id: `t_escondidos_${choice}`,
-        condition: { type: 'objective', objectiveId: 'a3_flanco_n', state: 'completed' },
-        requiresAll: ['a3_flanco_s', choice],
-        unlessAny: [clock],
-        effects: [objective('a3_alba', 'activate')],
-      },
-      {
-        id: `t_llama_alba_${choice}`,
-        condition: { type: 'objective', objectiveId: 'a3_alba', state: 'completed' },
-        requiresAll: [choice],
-        unlessAny: [clock],
-        effects: [objective(clock, 'complete')],
-      },
-    ]),
+    )
+      // `requiresAll` takes the road not taken as met (one group), so that road is shut by name: with both clocks
+      // rung, dawn broke twice and Tupac Atao's column came in double.
+      .flatMap(([choice, clock, other]): TriggerDef[] => [
+        {
+          id: `t_escondidos_${choice}`,
+          condition: { type: 'objective', objectiveId: 'a3_flanco_n', state: 'completed' },
+          requiresAll: ['a3_flanco_s', choice],
+          unlessAny: [clock, other],
+          effects: [objective('a3_alba', 'activate')],
+        },
+        {
+          id: `t_llama_alba_${choice}`,
+          condition: { type: 'objective', objectiveId: 'a3_alba', state: 'completed' },
+          requiresAll: [choice],
+          unlessAny: [clock, other],
+          effects: [objective(clock, 'complete')],
+        },
+      ]),
     {
       id: 't_alba_espias',
       condition: { type: 'objective', objectiveId: 'a3_vela', state: 'completed' },

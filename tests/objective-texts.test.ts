@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MISSIONS } from '../src/campaign/defs/campaign';
 import { TUTORIALS } from '../src/campaign/defs/tutorials';
-import { latestAct, objectiveTitles, splitGoalTitle } from '../src/ui/objectiveTitle';
+import { bonusOfTheAct, latestAct, objectiveTitles, splitGoalTitle } from '../src/ui/objectiveTitle';
 
 const goals = MISSIONS.flatMap((m) =>
   m.objectives.filter((o) => o.kind !== 'wait').map((o) => ({ ...o, where: `${m.id}/${o.id}` })),
@@ -45,6 +45,15 @@ describe('objective texts', () => {
   it('names the latest act, whatever the order of the goals', () => {
     expect(latestAct(['Acto IV · Vence', 'Acto V · Vuelve', 'Acto I · Visita', 'Mantén con vida'])).toBe('Acto V');
     expect(latestAct(['Mantén con vida'])).toBeUndefined();
+  });
+
+  it('leads with the bonus goal of the act in hand, never with one left behind', () => {
+    const alive = { def: { title: 'Mantén con vida a Quizquiz' }, state: 'activo' as const };
+    const rescue = { def: { title: 'Acto I · Rompe a los collas en la quebradilla' }, state: 'activo' as const };
+    const later = { def: { title: 'Acto II · Resiste' }, state: 'pendiente' as const };
+    expect(bonusOfTheAct([rescue], [alive, rescue, later])).toBe(rescue);
+    expect(bonusOfTheAct([rescue], [alive, rescue, { ...later, state: 'completed' }])).toBeUndefined();
+    expect(bonusOfTheAct([{ ...rescue, state: 'pendiente' }], [alive])).toBeUndefined();
   });
 
   it('asks in the Inticancha hint for the same stock as its goal', () => {

@@ -111,7 +111,7 @@ import {
   type HotkeyAction,
 } from '../core/hotkeys';
 import { DialogueQueue } from './dialogueQueue';
-import { ACT_TITLE, latestAct, objectiveTitles, splitGoalTitle } from './objectiveTitle';
+import { bonusOfTheAct, ACT_TITLE, latestAct, objectiveTitles, splitGoalTitle } from './objectiveTitle';
 import {
   BANNER_GOALS,
   bannerSeconds,
@@ -897,9 +897,10 @@ const CSS = /* css */ `${CITY_PANEL_CSS}${FAREWELL_CSS}
   #ed-hover .h-sub { color: var(--text-dim); margin-top: 2px; }
   #ed-selbox { position: absolute; pointer-events: none; z-index: 55; border: 1px solid rgba(106,208,106,0.9); background: rgba(106,208,106,0.12); display: none; }
 
-  /* Damage numbers, contextual cursor and alerts */
-  #ed-dmg-layer { position: absolute; inset: 0; pointer-events: none; z-index: 58; overflow: hidden; }
+  /* Damage numbers belong to the world: over the map, under every panel, banner and act card. */
+  #ed-dmg-layer { position: absolute; inset: 0; pointer-events: none; z-index: -1; overflow: hidden; }
   .ed-dmg { position: absolute; left: 0; top: 0; font-weight: 800; text-shadow: 0 1px 3px rgba(0,0,0,0.95); pointer-events: none; white-space: nowrap; will-change: transform, opacity; }
+  /* Contextual cursor and alerts */
   #ed-cursor { position: absolute; pointer-events: none; z-index: 62; display: none; font-size: 22px; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.85)); }
   /* Top-left, clear of the objectives/tutorial column: a burst of alerts used to cover the goals. */
   #ed-alerts { position: absolute; top: 56px; left: var(--bar-gap); width: 244px; display: flex; flex-direction: column; gap: 6px; z-index: 57; pointer-events: none; }
@@ -1850,7 +1851,7 @@ export class HUD {
     const main = current.filter((row) => !isBonus(row));
     const bonus = current.filter(isBonus);
     // One goal always shows its details: the player's pick, else the main one with the ring, else the first main
-    // one. A bonus goal leads only when no main goal is left, though it may own the ring.
+    // one. A bonus goal leads only when no main goal is left to work on, though it may own the ring.
     const picked = current.find((row) => row.def.id === this.objPicked && !fresh(row));
     if (!picked) this.objPicked = null;
     const ringed = current.find((row) => row.def.id === focusedId);
@@ -1859,6 +1860,7 @@ export class HUD {
       (ringed && !isBonus(ringed) ? ringed : undefined) ??
       // «Keep him alive» stands all mission long: it leads only while there is nothing to go and do.
       main.find((row) => row.state === 'activo' && row.def.kind !== 'protect') ??
+      bonusOfTheAct(bonus, rows) ??
       (main.some((row) => row.state === 'activo') ? ringed : undefined) ??
       main.find((row) => row.state === 'activo') ??
       main[0] ??
