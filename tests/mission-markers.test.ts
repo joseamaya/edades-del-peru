@@ -33,6 +33,32 @@ describe('mission markers', () => {
     expect(max.z - min.z).toBeGreaterThan(CAMP_TENT.half.d * 2 - 0.01);
   });
 
+  it('lets a spring run as one sheet that follows the slope and flows while the match runs', () => {
+    const slope = (_: number, z: number) => 20 - z * 0.4;
+    const markers = new MissionMarkers(new THREE.Scene(), [{ kind: 'spring', pos: { x: 10, z: 10 } }], slope);
+    const water = markers.group.getObjectByName('spring_water') as THREE.Mesh<
+      THREE.BufferGeometry,
+      THREE.MeshStandardMaterial
+    >;
+    const at = water.geometry.getAttribute('position');
+    const normal = water.geometry.getAttribute('normal');
+    let far = 0;
+    for (let i = 0; i < at.count; i++) {
+      // Never under the ground, and never standing over it beyond the lip of the pool.
+      const over = at.getY(i) - slope(at.getX(i), at.getZ(i));
+      const reach = at.getZ(i) - 10;
+      if (reach > 2.2) expect(over).toBeLessThan(0.1);
+      if (reach > 2.2) expect(over).toBeGreaterThan(0);
+      expect(normal.getY(i)).toBeGreaterThan(0.5);
+      far = Math.max(far, reach);
+    }
+    expect(far).toBeGreaterThan(8);
+    const before = water.material.map!.offset.y;
+    markers.update(0.5, () => undefined);
+    expect(water.material.map!.offset.y).not.toBe(before);
+    markers.dispose();
+  });
+
   it('pitches an army in the field round its hearths, the leader in a larger tent and lances taller than the tents', () => {
     const camp = fieldCamp({ x: 50, z: 50 }, [{ dx: 12, dz: 0, tents: 3, side: Math.PI / 2 }], {
       x: 50,

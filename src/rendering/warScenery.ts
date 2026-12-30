@@ -380,6 +380,68 @@ export function brookGeometry(path: readonly Point[], width: number, ground: Gro
   return brook;
 }
 
+/**
+ * The water of a spring: a round pool, dark in the middle and shallow at the stones, and the runnel that leaves it,
+ * narrowing and thinning out until the ground drinks it. One sheet, UVs in metres with V along the flow, and the depth
+ * in the vertex colours (RGB tint, alpha cover). `spread` widens both, for the wet ground beside the water.
+ */
+export function springGeometry(at: Point, yaw: number, ground: Ground, spread = 0): THREE.BufferGeometry {
+  const position: number[] = [];
+  const uv: number[] = [];
+  const color: number[] = [];
+  const index: number[] = [];
+  const put = (x: number, y: number, z: number, u: number, v: number, tint: number, alpha: number): number => {
+    position.push(x, y, z);
+    uv.push(u, v);
+    color.push(tint, tint, tint, alpha);
+    return position.length / 3 - 1;
+  };
+  const lift = spread ? 0.03 : 0.07;
+  const level = ground(at.x, at.z) + (spread ? 0.05 : 0.2);
+  const SIDES = 28;
+  const radius = 1.5 + spread;
+  const middle = put(at.x, level, at.z, 0, 0, 0.62, 1);
+  for (let i = 0; i <= SIDES; i++) {
+    const a = (i / SIDES) * Math.PI * 2;
+    const [ox, oz] = [Math.sin(a) * radius, Math.cos(a) * radius];
+    // Still water: its streaks lie broad and faint, unlike the runnel's.
+    put(at.x + ox, level, at.z + oz, ox * 0.3, oz * 0.3, 1, spread ? 0 : 0.9);
+    if (i) index.push(middle, middle + i, middle + i + 1);
+  }
+  // Downhill, wandering, from under the stones of the lip.
+  const STEPS = 46;
+  const LENGTH = 9;
+  for (let k = 0; k <= STEPS; k++) {
+    const t = k / STEPS;
+    const along = 0.9 + t * LENGTH;
+    const course = (d: number) => ({
+      x: at.x + Math.sin(yaw) * d + Math.cos(yaw) * Math.sin(d * 0.9) * 0.09 * d,
+      z: at.z + Math.cos(yaw) * d - Math.sin(yaw) * Math.sin(d * 0.9) * 0.09 * d,
+    });
+    const [p, next] = [course(along), course(along + 0.1)];
+    const heading = Math.atan2(next.x - p.x, next.z - p.z);
+    const half = 0.42 * (1 - 0.6 * t) * (0.9 + 0.14 * Math.sin(k * 0.9)) + spread * (1 - 0.5 * t);
+    // It leaves the pool at the pool's level and reaches the ground within the first metre.
+    const spill = Math.max(0, 1 - (t * LENGTH) / 1.1);
+    const alpha = 0.9 * Math.min(1, (1 - t) * 2.6);
+    for (const side of [-1, 0, 1]) {
+      const [x, z] = [p.x + Math.cos(heading) * half * side, p.z - Math.sin(heading) * half * side];
+      const y = Math.max(ground(x, z) + lift, level * spill + (ground(x, z) + lift) * (1 - spill));
+      put(x, y, z, half * side, along, side ? 1 : 0.78, spread && side ? 0 : alpha);
+    }
+    if (!k) continue;
+    const row = position.length / 3 - 6;
+    for (const c of [0, 1]) index.push(row + c, row + c + 3, row + c + 1, row + c + 1, row + c + 3, row + c + 4);
+  }
+  const water = new THREE.BufferGeometry();
+  water.setAttribute('position', new THREE.Float32BufferAttribute(position, 3));
+  water.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  water.setAttribute('color', new THREE.Float32BufferAttribute(color, 4));
+  water.setIndex(index);
+  water.computeVertexNormals();
+  return water;
+}
+
 /** Cables between two pairs of posts, a floor of boughs that sags between them and its hand ropes. */
 export function hangingBridgeGeometry(a: Point, b: Point, ground: Ground): THREE.BufferGeometry {
   const m = new Model();
