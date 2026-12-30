@@ -377,6 +377,8 @@ export const m6bGuerraCivil: MissionDef = {
           rx: 11 / QUIPAIPAN_MAP_SIZE,
           rz: 11 / QUIPAIPAN_MAP_SIZE,
         })),
+        // Huáscar's own tent stands apart from the messes: no grass through its cloth.
+        { ...norm(QUIPAIPAN_TENTS.huascar.chief!), rx: 6 / QUIPAIPAN_MAP_SIZE, rz: 6 / QUIPAIPAN_MAP_SIZE },
         {
           ...norm({ x: QUIPAIPAN_CUSCO.x, z: QUIPAIPAN_CUSCO.z - 1 }),
           rx: 58 / QUIPAIPAN_MAP_SIZE,

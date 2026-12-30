@@ -46,6 +46,10 @@ describe('the tents of the Inca armies in the field', () => {
           things.filter((t) => inside(t, t.pad)).map((t) => t.name),
           name,
         ).toEqual([]);
+        // Neither tree nor grass grows through the cloth.
+        for (const { x, z } of [...camp.tents, ...('chief' in camp && camp.chief ? [camp.chief] : [])])
+          for (const dx of [-2, 0, 2])
+            for (const dz of [-2, 0, 2]) expect(g.isCleared(x + dx, z + dz), `${name} ${x},${z}`).toBe(true);
         // On ground level enough to pitch a tent.
         for (const { x, z } of camp.tents) {
           const heights = [-2, 0, 2].flatMap((dx) => [-2, 0, 2].map((dz) => g.terrain.getHeight(x + dx, z + dz)));
