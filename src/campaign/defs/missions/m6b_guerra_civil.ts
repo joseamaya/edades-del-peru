@@ -287,6 +287,7 @@ export const m6bGuerraCivil: MissionDef = {
     'El ejército de Atahualpa vence: Chalcuchímac saca a Huáscar de su litera en la quebrada, rompe a su ejército con la litera del Inca y hace de las casas de Quiuipay su cuartel. Los ayllus del Cusco salen a reconocer a Atahualpa. Poco después llega Cusi Yupanqui y mata a las mujeres, los hijos y los parientes de Huáscar. Atahualpa, que espera en Cajamarca, tiene el Tahuantinsuyo cuando los españoles ya están en la costa norte.',
   defeat: 'El ejército de Huáscar resiste y el trono del Tahuantinsuyo queda en disputa.',
   period: HistoricalPeriod.LATE_HORIZON,
+  statsPeriod: true,
   tutorial: true,
   modelMission: true,
   narrator: 'Atahualpa',
@@ -556,7 +557,7 @@ export const m6bGuerraCivil: MissionDef = {
       kind: 'signal',
       group: 'tomay',
       hidden: true,
-      title: 'Acto I · Tomay Rima ha caído en una emboscada: corre en su ayuda',
+      title: 'Acto I · Socorre a Tomay Rima: ha caído en una emboscada',
       call: {
         label: 'Socorrer a Tomay Rima',
         hint: 'Salvas a los que resisten; llegas al llano sin tiempo de formar.',
@@ -647,7 +648,14 @@ export const m6bGuerraCivil: MissionDef = {
       title: 'Acto II · Saca a tu gente del fuego: cruza el Cotabamba hacia la quebrada',
     },
     // --- Act III: the night (Sarmiento ch. LXV; the omen, Santa Cruz Pachacuti) ---
-    { id: 'a3_presagio', kind: 'wait', time: 14, hidden: true, optional: true, title: 'Arden los dos sebos' },
+    // Not optional, so the tracker names it: the night has begun and nobody has anything to do yet.
+    {
+      id: 'a3_presagio',
+      kind: 'wait',
+      time: 14,
+      hidden: true,
+      title: 'Acto III · Arden los dos sebos: mira cuál se apaga antes',
+    },
     { id: 'a3_brasa', kind: 'wait', time: 28, hidden: true, optional: true, title: 'Queda el de Atahualpa' },
     {
       id: 'a3_espias',
@@ -707,7 +715,7 @@ export const m6bGuerraCivil: MissionDef = {
       kind: 'signal',
       hidden: true,
       optional: true,
-      title: 'Acto III · Todos escondidos: espera al alba',
+      title: 'Acto III · Espera al alba: todos están escondidos',
       reward: 'La noche pasa enseguida',
       call: { label: 'Esperar al alba', hint: 'Pasa el resto de la noche; Tupac Atao entrará enseguida.' },
     },
@@ -755,7 +763,7 @@ export const m6bGuerraCivil: MissionDef = {
       kind: 'signal',
       hidden: true,
       optional: true,
-      title: 'Acto IV · Todos en los flancos: deja que venga Huáscar',
+      title: 'Acto IV · Deja que venga Huáscar: todos están en los flancos',
       reward: 'La litera llega enseguida, sin esperar al reloj',
       call: { label: 'Que entre Huáscar', hint: 'Su columna llega al vado enseguida. Escóndete antes.' },
     },

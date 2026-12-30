@@ -1501,6 +1501,7 @@ test('the tracker names an order given in mid-battle and the homage of Minchanca
     'Resiste en Huanacu-pampa hasta la puesta del sol',
     'Retrocede al pajonal',
   ]);
+  expect(await trackerWith('m6b_guerra_civil', [...lords, 'a3_presagio', 'a3_brasa'])).toEqual(['Arden los dos sebos']);
   // A bonus goal still open is what there is to do, before the beat that closes the campaign.
   expect((await trackerWith('m6b_guerra_civil', [...lords, 'a5_fin', 'a5_recorrido']))[0]).toBe(
     'Recorre Quiuipay y el ushnu del Cusco',
@@ -1537,4 +1538,17 @@ test('the names of a friend and an enemy side by side do not cover each other', 
   expect(b!.right - b!.left).toBeGreaterThan(0);
   expect(a!.left < b!.right && a!.right > b!.left, 'they stand side by side').toBe(true);
   expect(a!.top >= b!.bottom || b!.top >= a!.bottom).toBe(true);
+  // A blow over a name is not drawn on it, and one beside it is.
+  const shown = await page.evaluate(() => {
+    const g = (window as any).game;
+    const label = [...g.characterLabels.labels.values()].find((l: any) => l.el.dataset.character === 'chalcuchimac');
+    g.hud.damage.clear();
+    g.hud.damage.spawn(label.x, label.y, label.z, 15);
+    g.hud.damage.spawn(label.x + 8, label.y, label.z, 15);
+    g.hud.damage.update(g.camera.camera, 0.01, (x: number, y: number, w: number, h: number) =>
+      g.worldLabels.coversName(x, y, w, h),
+    );
+    return [...document.querySelectorAll<HTMLElement>('.ed-dmg')].map((el) => Number(el.style.opacity) > 0.5);
+  });
+  expect(shown).toEqual([false, true]);
 });

@@ -704,7 +704,7 @@ export const mJuntaCusco: MissionDef = {
       title: 'Acto IV · Adelántate: llega al vado del Umachiri, río arriba, antes que él',
     },
     ford('a4_umachiri', NEAR.umachiri, 'Acto IV · Cierra el vado del Umachiri'),
-    ford('a4_cabeceras', NEAR.cabeceras, 'Acto IV · Ramírez busca paso en las cabeceras: ciérraselo también'),
+    ford('a4_cabeceras', NEAR.cabeceras, 'Acto IV · Cierra a Ramírez el paso de las cabeceras'),
     // --- Act V: Umachiri ---
     {
       id: 'a5_formar',
@@ -774,7 +774,7 @@ export const mJuntaCusco: MissionDef = {
       fighters: true,
       keepsTime: true,
       hidden: true,
-      title: 'Acto V · La línea se rompe: rehazte en los cerros y contraataca',
+      title: 'Acto V · Rehazte en los cerros y contraataca: la línea se rompe',
     },
     {
       id: 'a5_salvar',
@@ -786,7 +786,7 @@ export const mJuntaCusco: MissionDef = {
       fighters: true,
       keepsTime: true,
       hidden: true,
-      title: 'Acto V · Cae la noche: saca al menos a 10 hombres por el camino de Sicuani',
+      title: 'Acto V · Saca al menos a 10 hombres por el camino de Sicuani: cae la noche',
     },
     {
       id: 'bonus_muchos',

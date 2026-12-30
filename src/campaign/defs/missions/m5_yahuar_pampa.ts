@@ -344,6 +344,7 @@ export const m5YahuarPampa: MissionDef = {
     'Cusi Yupanqui vence a los chancas, primero ante el Cusco y luego en Ichupampa, y asume el poder como Pachacútec, el que transforma el mundo. La casa del Sol se levanta de nuevo y comienza el imperio.',
   defeat: 'El Cusco cae ante los chancas y el imperio no llega a nacer.',
   period: HistoricalPeriod.LATE_HORIZON,
+  statsPeriod: true,
   tutorial: true,
   modelMission: true,
   fates: {

@@ -86,7 +86,7 @@ test('the tracker leads with what there is to do, not with keeping the hero aliv
     game.mission.objState.set('a1_sostener', 'activo');
     game.hud.refreshObjectives();
   });
-  await expect(tracker.locator('.line').first()).toContainText('Vuelven por la entrada del valle');
+  await expect(tracker.locator('.line').first()).toContainText('Rechaza a los que vuelven por la entrada del valle');
   await expect(tracker.locator('.others')).toContainText('+1');
   // Between two attacks the only thing to do is the bonus goal with the ring: it goes ahead of him too.
   await page.evaluate(() => {
