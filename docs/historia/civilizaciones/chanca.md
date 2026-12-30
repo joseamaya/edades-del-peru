@@ -8,7 +8,9 @@
 - **Militar**: guerreros; se pintaban el rostro y llevaban la momia de sus antepasados. Hacia **1438**
   (cronología tradicional; el radiocarbono apunta a c. 1400), guiados por los sinchis **Asto Huaraca** y
   **Tomay Huaraca** y con la imagen de **Uscovilca**, atacaron el Cusco desde el oeste (Sarmiento, caps.
-  XXVI–XXVIII; Cieza, *Señorío*, caps. XLIV–XLV).
+  XXVI–XXVIII; Cieza, _Señorío_, caps. XLIV–XLV).
+- **Ropa**: mantas y camisetas de lana, trenzas finas y cordones de lana en la cabeza (Cieza, I, cap. XC; Cobo, XII, 24;
+  ver [`atuendos.md`](../atuendos.md) §2ter).
 - **Personajes** (según crónicas): **Uscovilca** y **Ancovilca** (líderes míticos; Betanzos da a Uscovilca
   como caudillo), los sinchis **Asto Huaraca** y **Tomay Huaraca**. **Hancohuallu** (Anco Huayllu) es el
   caudillo de la versión de Garcilaso, donde el vencedor es el príncipe Viracocha; en Sarmiento, Anco Ayllo es
@@ -21,4 +23,4 @@
 ## Fuentes
 
 - Wikipedia: [Cultura chanca](https://es.wikipedia.org/wiki/Cultura_chanca).
-- Dalen Luna, P. *La problemática chanka: análisis sociopolítico de las sociedades tardías de la sierra centro-sur andina*.
+- Dalen Luna, P. _La problemática chanka: análisis sociopolítico de las sociedades tardías de la sierra centro-sur andina_.

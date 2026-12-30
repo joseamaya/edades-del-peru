@@ -62,7 +62,9 @@ era). Donde un dato no está atestiguado se indica **«no documentado»**; no se
   no respalda esa generalización. Si se conserva en una futura representación de élite, debe citarse y
   etiquetarse según su grado de certeza; la diferenciación actual usa las orejeras y los motivos textiles.
 - **Chincha**: comercio; **no documentado** atuendo.
-- **Chanca**: **pintura facial** («se pintaban el rostro»). Prendas: **no documentado**.
+- **Chanca**: mantas y camisetas de lana, y el pelo largo «entrançado menudamente» con cordones de lana que caen por
+  debajo de la barba (Cieza, I, cap. XC, de Andahuaylas hacia 1548; Cobo, XII, 24, dice lo mismo de las cuerdas). La
+  **pintura facial** viene de la ficha de la cultura, sin crónica localizada. Ver §2ter.
 - **Collas/Lupaca**: señoríos aimaras del altiplano (ganadería, chullpas). Atuendo: **no documentado**.
 - **Huanca**: nación del valle del Mantaro. Atuendo: **no documentado**.
 - **Inca**: ejército con **chasquis**; **uncu** (ajedrezado + canesú rojo, tocapu) sobre taparrabos,
@@ -88,14 +90,15 @@ seres sobrenaturales de Chavín.
 ## 2ter. Las misiones incas: ropa por rango
 
 Yahuar Pampa, La Guerra del Norte y La Guerra Civil visten a incas y chimúes por rango (`src/model/defs/incaDress.ts` y
-`src/rendering/paintedCloth.ts`, solo con `atmosphere.naturalLight`). Los chancas, los aliados yungas y las demás
-partidas conservan sus trajes.
+`src/rendering/paintedCloth.ts`, solo con `atmosphere.naturalLight`), y a los chancas con la ropa de Andahuaylas. Los
+aliados yungas y las demás partidas conservan sus trajes.
 
 | Quién | Lo que dicen las fuentes | Lo que se ve | Inferencia o abstracción |
 |---|---|---|---|
 | **Gente común inca** | Camiseta (uncu) hasta la rodilla y manta cuadrada; tela basta para el común; llautu negro para los vasallos (Garcilaso I.22 y libro V; *leído*). Ropa diaria en pelo de llama de color natural (Museo Chileno de Arte Precolombino; *leído*). Mujeres con vestido largo, faja y manto, el pelo largo y suelto con una cinta como mucho (Garcilaso VIII; *leído*; Encyclopedia.com, *secundaria*) | Uncu de una pieza en lana parda, llautu negro; vestido, faja y manto | Qué tonos naturales se usan |
 | **Guerrero Inca** | Un escuadrón ante la litera de Atahualpa con «librea de colores a manera de escaques»; cascos de madera hasta los ojos con mucho algodón (Xerez; *leído*). Uncus de damero negro y blanco con pecho rojo (Museo Chileno; *leído*) | Damero con pechera roja y casco de madera | Que lo lleven todos: Xerez lo da a un solo escuadrón. La forma del casco |
 | **Honderos incas** | Rodelas de tablillas angostas y jubones colchados de algodón (Xerez; *leído*) | Jubón colchado y rodela | Las costuras y la falda del uncu |
+| **Chancas** | «Andan vestidos con mantas y camisetas de lana»; «cabellos largos entrançados menudamente, puestos vnos cordones de lana que les viene a caer por debaxo de la barba» (Cieza, I, cap. XC, citado en <https://books.openedition.org/ifea/11639>; *leído*). «Liaban la cabeza con unas cuerdas de la lana» (Cobo, XII, 24, en la misma obra; *leído*) | Camiseta y manta de lana, cordones liados a la cabeza que cuelgan bajo la barba, trenzas finas | Que la ropa vista hacia 1548 valga para la guerra, un siglo antes. Los tonos de la lana, el rojo y el ocre de los cordones y la ropa de las mujeres |
 | **Tropa de Huáscar** | Nada distingue a los dos ejércitos | Manto azul sobre la misma ropa; lo llevan también los de Inca Urco | El manto y su color |
 | **Nobles incas** | Llautu de colores de cuatro o cinco vueltas; borla colorada de sien a sien, solo del Inca; borla pequeña amarilla y colorada en la sien derecha para los de sangre real; orejeras; cumbi fino (Garcilaso I.22–23, IV y V; *leído*) | Uncu claro con banda de tocapus, llautu, orejeras y manto del color de cada personaje. Borla roja: Viracocha Inca y Huáscar. Borla menor: Cusi Yupanqui, Túpac Yupanqui, Inca Urco, Apu Mayta y Vicaquirao. Los generales de Atahualpa, sin borla | El dibujo de los tocapus, los colores de los mantos y a quién le toca la borla menor |
 | **Gente común chimú** | Algodón; los hombres con camiseta y paños en la cabeza, las mujeres con ropa larga y ancha «a manera de capuz» (Oviedo y Zárate, a través de Gayoso; *secundaria*). Camisa ancha y corta sobre taparrabo, y turbante (Museo Chileno; *leído*) | Camisa corta, taparrabo con paño delante y tela en la cabeza; túnica larga y suelta | Las crónicas son posteriores a la conquista inca. Los tonos |

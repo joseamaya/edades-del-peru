@@ -116,20 +116,24 @@ const BUDGETS = {
   // did not move on the integrated GPU (p50 23.2/23.2 ms against 23.0/23.3), so the cap goes 500k -> 560k.
   // Same day: Mama Ipacura and Mama Raua too, 551,441 / 214 -> 584,835 / 199. In three alternated pairs on a busy
   // machine the frame was no slower (p50 26.7-31.8 ms against 27.3-42.1), so the cap goes 560k -> 620k.
-  m_tambotoco: { sceneTriangles: 620_000, sceneDrawCalls: 335, kitTriangles: 36_000, kitDrawCalls: 10 },
+  // 2026-12-30: the loose shrub is the kit's chilca and counts here, drawn only in view: kit 33,638 / 8 -> 36,406 / 10,
+  // the scene 619,777 -> 612,705. Kit cap 36k -> 39k.
+  m_tambotoco: { sceneTriangles: 620_000, sceneDrawCalls: 335, kitTriangles: 39_000, kitDrawCalls: 10 },
   // The founded Inticancha at victory. 2026-11-16: 651,452/352 hardware high and 608,204/346 in
   // software, under the unchanged 660k/360 cap (the old hardware run was 808,827/301: the art pass
   // trades triangles for calls but stays inside both counters).
   // 2026-12-13: the late view now frames the 320 m Inticancha, whose highland kit measures 48,342 / 9;
   // the kit cap moves 48k -> 50k for that view, the scene stays far under 660k / 360 (406,381 / 199).
-  m_tambotoco_late: { sceneTriangles: 660_000, sceneDrawCalls: 360, kitTriangles: 50_000, kitDrawCalls: 16 },
+  // 2026-12-30: with the chilca, kit 49,166 / 8 -> 50,550 / 10 and the scene 467,056 -> 458,600. Kit cap 50k -> 54k.
+  m_tambotoco_late: { sceneTriangles: 660_000, sceneDrawCalls: 360, kitTriangles: 54_000, kitDrawCalls: 16 },
   // Lima on its 320 m valley of 1535 (2026-12-30, `--gpu`), ~15 % over: the opening measured 338,363 / 199 (kit
   // 18,672 / 14) and the low city of 1536 384,525 / 208 (kit 36,040 / 22). The colonial city it replaces drew 874k / 627.
   m_lima: { sceneTriangles: 390_000, sceneDrawCalls: 230, kitTriangles: 22_000, kitDrawCalls: 17 },
   m_lima_late: { sceneTriangles: 445_000, sceneDrawCalls: 240, kitTriangles: 42_000, kitDrawCalls: 26 },
   // La Junta's opening on its 320 m valley, by night (2026-12-28, software): 418,674 / 291 with 33,022 / 17 kit,
   // capped ~7 % over. The four-act version drew 700,460.
-  m_junta_cusco: { sceneTriangles: 450_000, sceneDrawCalls: 315, kitTriangles: 36_000, kitDrawCalls: 19 },
+  // 2026-12-30: with the chilca, kit 35,516 / 17 -> 36,900 / 19.
+  m_junta_cusco: { sceneTriangles: 450_000, sceneDrawCalls: 315, kitTriangles: 39_000, kitDrawCalls: 19 },
   // Moche valley opening on the 320 m map (the 256 m transect stretched ×1.25): the canal, the huacas, the
   // works' quarries and the starting column. 2026-12-10 software: 530,520 / 352 (kit 115,228 / 22); the
   // 550k / 125k cap leaves ~4 % / 8 % headroom. The late view measures 501,740 / 429 (kit 113,132 / 10) and

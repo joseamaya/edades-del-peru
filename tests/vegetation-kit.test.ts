@@ -185,7 +185,7 @@ describe('vegetation kit mapping', () => {
   });
 
   it('draws the highland fieldstone boulders instead of the primitive cluster', () => {
-    expect(KIT_PROPS_ANDES).toEqual({ totora: 'totora', carrizo: 'carrizo', rock: 'rock' });
+    expect(KIT_PROPS_ANDES).toEqual({ totora: 'totora', carrizo: 'carrizo', rock: 'rock', shrub: 'chilca' });
     expect(KIT_PROPS).not.toHaveProperty('rock');
   });
 

@@ -204,6 +204,41 @@ function woodHelmet(skull: Skull): Pieces {
   ];
 }
 
+/**
+ * Chanca of Andahuaylas: long hair in fine braids, and woollen cords wound round the head whose ends hang below the
+ * chin (Cieza, I, ch. XC; Cobo, XII, 24).
+ */
+function woundCords(skull: Skull, look: DressLook): Pieces {
+  const wool = new THREE.Color(look.band);
+  const dark = wool.clone().multiplyScalar(0.74);
+  const hair = new THREE.Color(0x1d1713);
+  const y = skull.brow + (skull.crown - skull.brow) * 0.42;
+  const pieces: Pieces = [0, 1, 2].map((turn) => [
+    ring(skull, skull.radius * (1.17 - turn * 0.02), 0.013, y + turn * 0.021, 16),
+    turn % 2 ? dark : wool,
+  ]);
+  /** A cord or braid hanging `drop` from the ring at an angle from the front. */
+  const hang = (theta: number, drop: number, thick: number, lean: number, color: THREE.Color): void => {
+    const r = skull.radius * 1.15;
+    pieces.push([
+      new THREE.CylinderGeometry(thick, thick * 0.8, drop, 5, 1)
+        .translate(0, -drop / 2, 0)
+        .rotateX(-lean)
+        .translate(0, y, r)
+        .rotateY(theta)
+        .scale(1, 1, 1.14)
+        .translate(0, 0, skull.centreZ),
+      color,
+    ]);
+  };
+  for (const side of [-1, 1]) {
+    hang(side * 1.12, 0.27, 0.011, 0.05, wool);
+    hang(side * 1.3, 0.24, 0.011, 0.05, dark);
+    for (let i = 0; i < 4; i++) hang(side * (1.75 + i * 0.36), 0.3 - i * 0.012, 0.014, 0.16, hair);
+  }
+  return pieces;
+}
+
 /** The look's headwear in head-local space; null keeps the woven band. */
 export function headwearPieces(skull: Skull, look: DressLook): Pieces | null {
   if (look.head === 'headcloth') return headcloth(skull, look);
@@ -211,6 +246,7 @@ export function headwearPieces(skull: Skull, look: DressLook): Pieces | null {
   if (look.head === 'forehead') return foreheadBand(skull, look);
   if (look.head === 'corners') return fourCorneredHat(skull);
   if (look.head === 'wood_helmet') return woodHelmet(skull);
+  if (look.head === 'cords') return woundCords(skull, look);
   if (look.head === 'cropped' || look.head === 'bare') return [];
   return null;
 }

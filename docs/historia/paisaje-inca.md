@@ -15,7 +15,8 @@ es licencia. Los recursos, su cantidad y su sitio no cambian con esto: es solo e
 
 - **6. Flora actual**: los registros de plantas silvestres son modernos; se supone que ya crecían allí entonces.
 - **Chilca y molle**: _Baccharis latifolia_ y _Schinus molle_ figuran en la misma flora de Urubamba, lo que respalda
-  el matorral y los árboles de la sierra.
+  el matorral y los árboles de la sierra. La chilca es también el arbusto suelto del campo, en la sierra y en la costa;
+  cada punto concreto es del juego.
 - **Tuna**: no se dibuja. No se pudo aclarar cuándo llegó al Perú la variedad cultivada.
 - **Frijol en la chacra del jugador inca**: se deja como estaba; no se halló una fuente que lo sitúe con el maíz en el
   Cusco. Garcilaso solo lo nombra entre los alimentos, en la edición parcial que se pudo leer.

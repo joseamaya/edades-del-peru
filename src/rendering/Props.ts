@@ -16,6 +16,9 @@ const _q = new THREE.Quaternion();
 const _e = new THREE.Euler();
 const _pos = new THREE.Vector3();
 const _scale = new THREE.Vector3();
+/** Metres round a prop's foot that hold the whole plant, its scale included. */
+const PROP_REACH = 3;
+const _sphere = new THREE.Sphere(new THREE.Vector3(), PROP_REACH);
 const _zero = new THREE.Matrix4().makeScale(0, 0, 0);
 
 /** Instanced terrain props (cacti, totora, rocks, shrubs, riverbank canes) — visual only. */
@@ -25,6 +28,10 @@ export class Props {
   private readonly kitMeshes = new Map<PropId, THREE.InstancedMesh[]>();
   /** Each placed instance's matrix and ground point, so fog can hide it and bring it back. */
   private readonly placed = new Map<PropId, { matrix: THREE.Matrix4; x: number; z: number; shown: boolean }[]>();
+  /** The instances of each view-culled kit now in its buffers, to rewrite them only when that set changes. */
+  private readonly drawn = new Map<PropId, number[]>();
+  private readonly frustum = new THREE.Frustum();
+  private readonly projView = new THREE.Matrix4();
   private disposed = false;
 
   constructor(
@@ -121,10 +128,38 @@ export class Props {
     this.syncKit(id);
   }
 
+  /**
+   * Keep only the props in view in the kits that cast no shadow (the shrub, the dune rosettes): a full plant costs
+   * hundreds of triangles, and drawing every one of the map on every frame was most of the scene's plant budget.
+   */
+  cull(camera: THREE.Camera): void {
+    camera.updateMatrixWorld();
+    this.projView.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+    this.frustum.setFromProjectionMatrix(this.projView);
+    for (const [id, parts] of this.kitMeshes) {
+      const list = this.placed.get(id);
+      if (!list || parts.some((mesh) => mesh.castShadow)) continue;
+      const seen: number[] = [];
+      list.forEach((entry, i) => {
+        _sphere.center.setFromMatrixPosition(entry.matrix);
+        if (entry.shown && this.frustum.intersectsSphere(_sphere)) seen.push(i);
+      });
+      const before = this.drawn.get(id);
+      if (before?.length === seen.length && before.every((n, i) => n === seen[i])) continue;
+      this.drawn.set(id, seen);
+      for (const mesh of parts) {
+        seen.forEach((n, i) => mesh.setMatrixAt(i, list[n]!.matrix));
+        mesh.count = seen.length;
+        mesh.instanceMatrix.needsUpdate = true;
+      }
+    }
+  }
+
   private syncKit(id: PropId): void {
     const base = this.meshes.get(id);
     const parts = this.kitMeshes.get(id);
     if (!base || !parts) return;
+    this.drawn.delete(id);
     for (const mesh of parts) {
       for (let i = 0; i < base.count; i++) {
         base.getMatrixAt(i, _m);

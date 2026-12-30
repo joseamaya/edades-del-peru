@@ -4611,6 +4611,7 @@ export class HUD {
   /** Mission briefing before starting (historical context + objectives + sources). */
   showBriefing(mis: MissionDef, onStart: () => void): void {
     this.game.loop.stop();
+    this.game.runtime.prepareShaders();
     if (!this.game.getPaused()) this.game.togglePause();
     this.clearOverlays();
     const ov = this.el('div', 'ed-overlay');

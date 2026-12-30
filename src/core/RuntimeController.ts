@@ -6,6 +6,7 @@ import { t } from '../i18n';
 import { barterLabel, barterReturn } from '../campaign/barter';
 import { saveToStorage, serializeGame } from '../game/SaveGame';
 import * as THREE from 'three';
+import { updateDrawnMatrices } from '../rendering/drawnMatrices';
 import { isNaturalLook } from '../rendering/naturalLook';
 import { bus } from './EventBus';
 import type { Particles } from '../rendering/Particles';
@@ -83,6 +84,9 @@ export function presetPixelRatio(quality: GameSettings['quality'], devicePixelRa
 /** Samples per side when looking for water in the view, and how far over the level still counts (waves). */
 const WATER_VIEW_STEPS = 32;
 const WATER_VIEW_MARGIN = 0.5;
+
+/** Pause between two looks at the scene for materials without a shader, under the briefing. */
+const SHADER_PREPARE_MS = 1200;
 
 /** Simulation/render loop, save mission and combat plumbing. Transitional host. */
 export class RuntimeController {
@@ -1368,6 +1372,7 @@ export class RuntimeController {
     this.frameShadows();
     this.game.terrain.updateLod(this.game.camera.camera.position);
     this.game.groundCover?.cull(this.game.camera.camera);
+    this.game.props.cull(this.game.camera.camera);
     this.updateSiteWork(d);
     this.game.caralCity?.update(this.game.camera.camera.position);
     this.game.chavinCity?.update(this.game.camera.camera.position);
@@ -1615,7 +1620,7 @@ export class RuntimeController {
     } else {
       // The reflection and the main pass draw the same instant: walk the scene's matrices once for both.
       const { scene } = this.game;
-      scene.updateMatrixWorld();
+      updateDrawnMatrices(scene);
       scene.matrixWorldAutoUpdate = false;
       this.renderWaterRefraction();
       this.game.postfx.render(0.016);
@@ -1623,6 +1628,18 @@ export class RuntimeController {
     }
     // The HTML names follow the camera of the frame just drawn (capture scripts move it by hand).
     this.game.worldLabels?.project(this.game.camera.camera);
+  }
+
+  /**
+   * While the briefing stops the match, and as the models arrive, get their shaders ready (`PostFX.prepareShaders`):
+   * all of them used to be built in the match's first frame.
+   */
+  prepareShaders(): void {
+    window.setTimeout(() => {
+      if (this.game.loop.isRunning || !this.game.hud?.isWorldCovered()) return;
+      this.game.postfx?.prepareShaders(this.game.scene, this.game.camera.camera);
+      this.prepareShaders();
+    }, SHADER_PREPARE_MS);
   }
 
   /**
