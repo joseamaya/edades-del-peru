@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { setAutoStart } from '../src/core/Game';
 import { tupacBot, type TupacPlan } from './tupac-amaru-bot';
 import { headlessMission } from './headless';
+import { trial } from './trial';
 
 let game: any = null;
 
@@ -70,4 +71,29 @@ describe('La Gran Rebelión, played', () => {
       expect(paths.componentAt(p.x, p.z), o.id).toBe(paths.mainComponent());
     }
   });
+});
+
+describe('the enemy does not wait', () => {
+  const player = (game: any) =>
+    tupacBot(
+      game,
+      { wait: true, attack: false },
+      (id) => game.mission.signal(id),
+      (id) => game.deliverToHeritage(id),
+    );
+
+  it('gives a slow player time to win', () => {
+    const { won, goals } = trial('m7_tupac_amaru', player, { delay: 25 });
+    expect(won, goals).toBe(true);
+  }, 120_000);
+
+  it.each(['a3_puente', 'a4_subir'])(
+    'is lost by whoever lets go at %s',
+    (stop) => {
+      const { ended, won, menAtStop } = trial('m7_tupac_amaru', player, { stop });
+      expect(menAtStop).toBeGreaterThan(20);
+      expect({ ended, won }).toEqual({ ended: true, won: false });
+    },
+    120_000,
+  );
 });
