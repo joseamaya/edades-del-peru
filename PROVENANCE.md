@@ -1078,6 +1078,8 @@ re-encoded as Vorbis 112 kbps, 44.1 kHz stereo. Licence: <https://creativecommon
   `src/model/defs/cusco1536Works.ts`. Documented: walled blocks, the round hall, the zig-zag walls to the north, the three towers,
   the terraces and the six monoliths. Inferred: sizes, the plan of the streets, the barricades and the sluices. Manifests cite
   `docs/historia/campanas/cusco_1536.md`. Art review pending. `pirca` and `pirca_works` are no longer placed in this mission.
+  The 22 game copies are meshopt-compressed (`yarn art:models`). To stay under the building cap, the remaining uncompressed
+  `killke_*` pieces and `caral_house_aspero` and `caral_huaca_idolos*` were compressed the same day: same shapes, no visible change.
 - **m_vilcabamba works** (`vilcabamba_site`, beside the Wari kit's refuge): `galgas_works` and `galgas` (12 m of
   dry fieldstone parapet with boulders heaped behind it, held by stakes and cross-logs; half-raised with the first
   boulders, then readied) and `fardos_works` and `fardos` (a thatched ramada with cloth bundles, aríbalos and
