@@ -11,8 +11,13 @@ import { CHANCA_GROUND_SIZE, CHANCA_HEIGHTMAP_SIZE } from '../src/model/defs/cha
 import { YAHUAR_MAP_SIZE } from '../src/model/defs/chancaSite';
 import { AUTHORED_SITES } from '../src/model/defs/sites';
 import { YAHUAR_PIRCA_NODES } from '../src/model/defs/yahuarCusco';
-import { YAHUAR_HEIGHTMAP } from '../src/model/defs/yahuarHeightmap';
-import { YAHUAR_SITE_GROUND, YAHUAR_SITE_HEIGHTMAP, yahuarProtection } from '../src/model/defs/yahuarRelief';
+import { YAHUAR_GROUND, YAHUAR_HEIGHTMAP } from '../src/model/defs/yahuarHeightmap';
+import {
+  YAHUAR_SITE_GROUND,
+  YAHUAR_SITE_HEIGHTMAP,
+  yahuarProtection,
+  yahuarWestWeight,
+} from '../src/model/defs/yahuarRelief';
 
 const mission = m5YahuarPampa;
 const size = YAHUAR_MAP_SIZE;
@@ -55,8 +60,12 @@ walk(layout);
 const n = CHANCA_HEIGHTMAP_SIZE;
 const cell = size / (n - 1);
 const protect: number[] = [];
+const west: number[] = [];
 for (let iz = 0; iz < n; iz++) {
-  for (let ix = 0; ix < n; ix++) protect.push(Math.round(yahuarProtection(ix * cell, iz * cell) * 1000) / 1000);
+  for (let ix = 0; ix < n; ix++) {
+    protect.push(Math.round(yahuarProtection(ix * cell, iz * cell) * 1000) / 1000);
+    west.push(Math.round(yahuarWestWeight(ix * cell, iz * cell) * 1000) / 1000);
+  }
 }
 
 const out = process.argv[2];
@@ -71,6 +80,8 @@ writeFileSync(
     committed: Array.from(YAHUAR_HEIGHTMAP, (h) => Math.round(h * 1000)),
     ground: Array.from(YAHUAR_SITE_GROUND),
     protect,
+    west,
+    committedGround: Array.from(YAHUAR_GROUND),
     points: points.map((p) => [Math.round(p.x * 10) / 10, Math.round(p.z * 10) / 10]),
     routes: routes.map(([a, b, w]) => [a.x, a.z, b.x, b.z, w]),
   }),

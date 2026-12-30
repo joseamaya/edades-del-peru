@@ -10,7 +10,8 @@ authored heights. Vilcabamba keeps the Chanca field untouched.
 
 A full run reshapes every hill, because the erosion depends on the mission's points. After changing one platform,
 `--patch=minX,minZ,maxX,maxZ` (world metres) rewrites only the protected heights inside that rectangle; the hills,
-the paint and the rocks stay byte for byte.
+the paint and the rocks stay byte for byte. `--west` rewrites the heights and the paint of the pampa's western
+bank (`yahuarWestWeight`) and leaves everything else.
 """
 
 from __future__ import annotations
@@ -77,7 +78,51 @@ def patch(rect: str) -> None:
     print(f'patched {changed} heights in {OUT.name}')
 
 
+def trodden_paint(weights: np.ndarray, trodden: np.ndarray) -> np.ndarray:
+    """Patches of trodden earth over (grass, dirt, sand, rock) shares."""
+    out = weights.copy()
+    out[..., 0] *= 1.0 - 0.3 * trodden
+    out[..., 1] += 0.35 * trodden
+    return out / out.sum(axis=-1, keepdims=True)
+
+
+def west() -> None:
+    """Lay the western bank over the committed field: its heights and its paint."""
+    weight = np.array(BASE['west']).reshape(N, N)
+    old = np.array(BASE['committed'], dtype=np.float64).reshape(N, N)
+    new = np.array(BASE['heights']).reshape(N, N) * 1000.0
+    values = np.where(weight > 0, np.round(new), old).astype(int)
+
+    texel = SIZE / GROUND_SIZE
+    axis = (np.arange(GROUND_SIZE) + 0.5) * texel
+    zz, xx = np.meshgrid(axis, axis, indexing='ij')
+    near = np.clip(np.round(axis / CELL).astype(int), 0, N - 1)
+    inside = weight[np.ix_(near, near)] > 0
+    mottle = terrain_lib.smoothstep(-0.2, 0.5, terrain_lib.fbm(xx / 11.0, zz / 11.0, 4, seed=337))
+    painted = trodden_paint(np.array(BASE['ground']).reshape(GROUND_SIZE, GROUND_SIZE, 4) / 255.0, mottle)
+    before = np.array(BASE['committedGround'], dtype=np.uint8).reshape(GROUND_SIZE, GROUND_SIZE, 4)
+    levels = np.clip(np.round(painted * 15) * 17, 0, 255).astype(int)
+    iz, ix = np.indices(inside.shape)
+    top = painted.argmax(axis=-1)
+    levels[iz, ix, top] = np.clip(levels[iz, ix, top] + 255 - levels.sum(axis=-1), 0, 255)
+    ground = np.where(inside[..., None], levels, before).astype(np.uint8)
+
+    text = OUT.read_text()
+    text, heights = re.subn(r"const B64 =\s*'[^']+';", f"const B64 =\n  '{encode([int(v) for v in values.ravel()])}';", text, count=1)
+    paint = base64.b64encode(ground.tobytes()).decode('ascii')
+    text, grounds = re.subn(
+        r"(export const YAHUAR_GROUND = Uint8Array\.from\(\s*atob\(\s*)'[^']+'", lambda m: f"{m.group(1)}'{paint}'", text, count=1
+    )
+    if heights != 1 or grounds != 1:
+        raise SystemExit('data blocks not found')
+    OUT.write_text(text)
+    print(f'west bank: {int((values != old).sum())} heights, {int((ground != before).any(axis=-1).sum())} texels')
+
+
 for arg in sys.argv[1:]:
+    if arg == '--west':
+        west()
+        sys.exit(0)
     if arg.startswith('--patch='):
         patch(arg.split('=', 1)[1])
         sys.exit(0)

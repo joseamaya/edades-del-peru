@@ -48,8 +48,8 @@ const EXPECTED: Record<string, string> = {
   // Fractal relief and droplet erosion on the puna rims; the pads, the routes, the canal and the quarries keep
   // their authored shape, and the quebradas' beds stay above the water (no pond between capital and Conchopata).
   wari: 'af693ed149bdcaea3da7f97c6582c2233a1dc23a3d54b6ecd51c7a38b133b2aa',
-  // The court before the House of the Sun levelled between the plaza and its terrace; nothing else moves.
-  yahuar: '26e4cc09cbd0f5ca4bd5013ecda86cfe0690968bc83a14735d35cca5f14cb89c',
+  // The west of the pampa comes down on one bank instead of two rectangular terraces with a pit between them.
+  yahuar: '32b1fdd7166785ae2afc4f8cc2c1a065094856df6dfa04affc7832b358c75c7e',
 };
 
 const FIELDS: Record<string, Float32Array> = {

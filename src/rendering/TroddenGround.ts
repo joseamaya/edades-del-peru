@@ -152,9 +152,13 @@ const reachStroke = ({ points, width, strength = 0.8 }: GroundReach, kind: Groun
     kind,
   );
 
-/** The stony and pale stretches of a site's open ground. */
-export function esplanadeStrokes({ stony, pale }: Esplanade): GroundStroke[] {
-  return [...stony.map((r) => reachStroke(r, 'stony')), ...pale.map((r) => reachStroke(r, 'pale'))];
+/** The roads and the stony and pale stretches of a site's open ground. */
+export function esplanadeStrokes({ roads = [], stony, pale }: Esplanade): GroundStroke[] {
+  return [
+    ...roads.map((r) => reachStroke(r, 'trodden')),
+    ...stony.map((r) => reachStroke(r, 'stony')),
+    ...pale.map((r) => reachStroke(r, 'pale')),
+  ];
 }
 
 /** How far a track may end from the piece it leads to. */
