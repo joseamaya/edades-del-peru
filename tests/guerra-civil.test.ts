@@ -36,6 +36,7 @@ interface Plan {
 }
 
 const DT = 1 / 20;
+const COLUMN = ['tupac_atao', 'avanzada', 'zaga'];
 let game: Game | null = null;
 afterEach(() => {
   game?.destroy();
@@ -189,10 +190,13 @@ function play(plan: Plan) {
   let tomayBeforeBattle = false;
   let huascarDied = false;
   let litterWaits = true;
+  /** Every man of Tupac Atao's column who ever set foot on the map. */
+  const column = new Map<number, string>();
   let next = 0;
   for (let t = 0; t < 2400 && !m.ended; t += DT) {
     if (g.getPaused()) g.togglePause();
     g.update(DT, t);
+    for (const u of g.units.values()) if (u.tag && COLUMN.includes(u.tag)) column.set(u.id, u.tag);
     huascarDied ||= [...g.units.values()].some((u) => u.tag === 'huascar' && u.dead);
     if (t >= next) {
       next = t + 1;
@@ -202,7 +206,17 @@ function play(plan: Plan) {
       think();
     }
   }
-  return { g, m, state, left: army().length, seconds: m.toSave().timer, tomayBeforeBattle, huascarDied, litterWaits };
+  return {
+    g,
+    m,
+    state,
+    left: army().length,
+    seconds: m.toSave().timer,
+    tomayBeforeBattle,
+    huascarDied,
+    litterWaits,
+    column,
+  };
 }
 
 const mission = MISSIONS.find((m) => m.id === 'm6b_guerra_civil')!;
@@ -260,12 +274,17 @@ describe('La Guerra Civil: the script', () => {
   });
 });
 
+/** One captain and the men the script gives him. */
+const expectOneColumn = (column: Map<number, string>) =>
+  expect(COLUMN.map((tag) => [...column.values()].filter((t) => t === tag).length)).toEqual([1, 11, 6]);
+
 describe('La Guerra Civil: played', { timeout: 120_000 }, () => {
   it('helps Tomay Rima, sends spies and lets the curtain fall when they come out to the litter', () => {
     const r = play({ help: true, spies: true, curtain: 'justo' });
     expect(r.m.won).toBe(true);
     expect(r.tomayBeforeBattle).toBe(true);
     expect(r.huascarDied).toBe(false);
+    expectOneColumn(r.column);
     expect(r.state('a4_listos'), 'uncalled, it comes by the clock').toBe('failed');
     expect(r.litterWaits, 'the vanguard does not shove the litter into the ravine').toBe(true);
     for (const id of ['a1_rescate', 'a4_sigilo', 'a4_cerca']) expect(r.state(id), id).toBe('completed');
@@ -282,6 +301,7 @@ describe('La Guerra Civil: played', { timeout: 120_000 }, () => {
       [...r.g.units.values()].some((u) => u.tag === 'gente_tomay' && !u.dead),
       'his company falls with him',
     ).toBe(false);
+    expectOneColumn(r.column);
     expect(r.state('a2_flanco'), 'the Collas come from the side').toBe('completed');
     expect(r.state('a4_aviso'), 'some of the column got away').toBe('completed');
     expect(r.state('a4_sigilo')).toBe('failed');

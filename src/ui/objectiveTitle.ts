@@ -42,3 +42,15 @@ export function latestAct(titles: string[]): string | undefined {
     .filter((act): act is string => act !== undefined)
     .reduce<string | undefined>((a, b) => (a && ACT_ORDER.indexOf(a) > ACT_ORDER.indexOf(b) ? a : b), undefined);
 }
+
+/**
+ * The bonus goal the player can work on now, for when the main ones only say «keep him alive». One left open in an
+ * earlier act does not count: it is old news, not what to do next.
+ */
+export function bonusOfTheAct<T extends { def: { title: string }; state: ObjState }>(
+  bonus: readonly T[],
+  goals: readonly { def: { title: string }; state: ObjState }[],
+): T | undefined {
+  const act = latestAct(goals.filter((goal) => goal.state !== 'pendiente').map((goal) => goal.def.title));
+  return bonus.find((row) => row.state === 'activo' && ACT_TITLE.exec(row.def.title)?.[1] === act);
+}
