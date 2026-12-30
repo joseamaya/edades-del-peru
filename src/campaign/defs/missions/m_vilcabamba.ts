@@ -110,7 +110,8 @@ const post = (place: MissionPoint, units: Troops, radius = 4): TriggerEffect => 
   quiet: true,
 });
 /** Enemies who come and keep coming. */
-const column = (spawn: MissionPoint, target: MissionPoint, units: Troops): TriggerEffect => ({
+/** `press` keeps a body on its target; one that `walk` sends on goes without, or it would lose its morale with the press. */
+const column = (spawn: MissionPoint, target: MissionPoint, units: Troops, press = true): TriggerEffect => ({
   type: 'wave',
   owner: 1,
   units,
@@ -118,7 +119,7 @@ const column = (spawn: MissionPoint, target: MissionPoint, units: Troops): Trigg
   spawn,
   target,
   formation: 'line',
-  press: true,
+  press,
   quiet: true,
 });
 const look = (p: Place, zoom = 56): TriggerEffect => ({
@@ -899,10 +900,15 @@ export const mVilcabamba: MissionDef = {
         close('a1_listo'),
         ...TRAPS.map((t) => close(t.id, 'fail')),
         ...BODIES.map((b) =>
-          column(at(b.from), at(b.by), [
-            { kind: INCA_WARRIOR, count: 8, tag: b.tag },
-            { kind: MUSKETEER, count: 2, tag: b.tag },
-          ]),
+          column(
+            at(b.from),
+            at(b.by),
+            [
+              { kind: INCA_WARRIOR, count: 8, tag: b.tag },
+              { kind: MUSKETEER, count: 2, tag: b.tag },
+            ],
+            false,
+          ),
         ),
         post(at(P.entrada, 4, 0), [{ kind: SOLDIER, count: 1, tag: 'garcia_loyola' }], 0.5),
         ...['garcia_loyola'].map((tag) => walk(1, tag, at(P.bosque, -12, 0), 2.2)),
@@ -983,8 +989,8 @@ export const mVilcabamba: MissionDef = {
         open('a1_tramo_2'),
         shout(COLLA, '—¡Vienen más arcabuces!', 3),
         column(at(P.sendaMedio), at(P.bosque), [
-          { kind: MUSKETEER, count: 4, tag: 'aliados_medio' },
-          { kind: SOLDIER, count: 4, tag: 'aliados_medio' },
+          { kind: MUSKETEER, count: 3, tag: 'aliados_medio' },
+          { kind: SOLDIER, count: 3, tag: 'aliados_medio' },
         ]),
       ],
     },

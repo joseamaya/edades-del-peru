@@ -54,6 +54,8 @@ describe('El último Inca, played', () => {
       const pending = game.mission.def.objectives.filter((o: { id: string }) => bot.state(o.id) === 'activo');
       expect(game.mission.won, JSON.stringify(pending.map((o: { id: string }) => o.id))).toBe(true);
       expect(minutes).toBeGreaterThan(8);
+      // The second stretch of the forest is a risk, not a lost cause: the first companies break, they do not die to a man.
+      if (plan.forest === 'largo') expect(bot.state('a1_tramo_2')).toBe('completed');
     }, 90_000);
 
   it('is lost by whoever does nothing', () => {
