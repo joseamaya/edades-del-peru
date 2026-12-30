@@ -22,6 +22,9 @@ import mamaRauaHeroUrl from '../assets/models/mama_raua_hero.glb?url';
 import ayarCachiHeroUrl from '../assets/models/ayar_cachi_hero.glb?url';
 import ayarUchuHeroUrl from '../assets/models/ayar_uchu_hero.glb?url';
 import ayarAucaHeroUrl from '../assets/models/ayar_auca_hero.glb?url';
+import cusiYupanquiHeroUrl from '../assets/models/cusi_yupanqui_hero.glb?url';
+import tupacYupanquiHeroUrl from '../assets/models/tupac_yupanqui_hero.glb?url';
+import quizquizHeroUrl from '../assets/models/quizquiz_hero.glb?url';
 import mountedHorseUrl from '../assets/models/mounted_rig.glb?url';
 import siegeRigUrl from '../assets/models/siege_rig.glb?url';
 import vehicleRigUrl from '../assets/models/vehicle_rig.glb?url';
@@ -358,6 +361,78 @@ export const MODEL_ASSET_DEFS: Record<ModelAssetId, ModelAssetDefinition> = {
    */
   ayar_auca_hero: {
     url: ayarAucaHeroUrl,
+    scale: 1,
+    yawOffset: 0,
+    ground: true,
+    groundClearance: 0.01,
+    runReferenceSpeed: 3,
+    shadowSkipMeshes: CARAL_WORKER_SHADOW_SKIP_MESHES,
+    clips: {
+      idle: 'Idle_Loop',
+      walk: 'Walk_Loop',
+      walk_carry: 'Walk_Loop',
+      run: 'Jog_Fwd_Loop',
+      attack: 'Sword_Regular_A',
+    },
+    deathClip: 'Death01',
+    hitClip: 'Hit_Chest',
+  },
+  /**
+   * Cusi Yupanqui for m5_yahuar_pampa: the hero base (shared skeleton and clips) in a noble's uncu with its tocapu band, a
+   * brick-red mantle knotted at the breast, llautu and gold ear discs, built by `scripts/blender/hero_sheet/` from
+   * `scripts/blender/heroes/cusi_yupanqui.json`. The dress follows docs/historia/atuendos.md; the drawing of the tocapus, the
+   * mantle's colour and the face are the game's.
+   */
+  cusi_yupanqui_hero: {
+    url: cusiYupanquiHeroUrl,
+    scale: 1,
+    yawOffset: 0,
+    ground: true,
+    groundClearance: 0.01,
+    runReferenceSpeed: 3,
+    shadowSkipMeshes: CARAL_WORKER_SHADOW_SKIP_MESHES,
+    clips: {
+      idle: 'Idle_Loop',
+      walk: 'Walk_Loop',
+      walk_carry: 'Walk_Loop',
+      run: 'Jog_Fwd_Loop',
+      attack: 'Sword_Regular_A',
+    },
+    deathClip: 'Death01',
+    hitClip: 'Hit_Chest',
+  },
+  /**
+   * Túpac Yupanqui for m6_chimu_inca: the hero base (shared skeleton and clips) in a noble's uncu with its tocapu band, a
+   * blue mantle knotted at the breast, llautu and gold ear discs, built by `scripts/blender/hero_sheet/` from
+   * `scripts/blender/heroes/tupac_yupanqui.json`. The dress follows docs/historia/atuendos.md; the drawing of the tocapus, the
+   * mantle's colour and the face are the game's.
+   */
+  tupac_yupanqui_hero: {
+    url: tupacYupanquiHeroUrl,
+    scale: 1,
+    yawOffset: 0,
+    ground: true,
+    groundClearance: 0.01,
+    runReferenceSpeed: 3,
+    shadowSkipMeshes: CARAL_WORKER_SHADOW_SKIP_MESHES,
+    clips: {
+      idle: 'Idle_Loop',
+      walk: 'Walk_Loop',
+      walk_carry: 'Walk_Loop',
+      run: 'Jog_Fwd_Loop',
+      attack: 'Sword_Regular_A',
+    },
+    deathClip: 'Death01',
+    hitClip: 'Hit_Chest',
+  },
+  /**
+   * Quizquiz for m6b_guerra_civil: the hero base (shared skeleton and clips) in a noble's uncu with its tocapu band, a
+   * green mantle knotted at the breast, llautu and gold ear discs, built by `scripts/blender/hero_sheet/` from
+   * `scripts/blender/heroes/quizquiz.json`. The dress follows docs/historia/atuendos.md; the drawing of the tocapus, the
+   * mantle's colour and the face are the game's.
+   */
+  quizquiz_hero: {
+    url: quizquizHeroUrl,
     scale: 1,
     yawOffset: 0,
     ground: true,

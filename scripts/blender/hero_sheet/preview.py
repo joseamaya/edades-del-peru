@@ -13,6 +13,9 @@ TEX = sys.argv[sys.argv.index('--') + 1] if '--' in sys.argv else D + 'tex_2048.
 OUT = sys.argv[sys.argv.index('--') + 2] if '--' in sys.argv and len(sys.argv) > sys.argv.index('--') + 2 else D + 'debug/preview'
 
 
+SHOTS = [name for name in os.environ.get('SHOTS', '').split(',') if name]  # only these, e.g. SHOTS=front,head_q
+
+
 def build():
     data = np.load(D + 'stage_c.npz')
     co, tris = data['co'], data['tris']
@@ -40,6 +43,12 @@ def build():
     bsdf.inputs['Roughness'].default_value = 0.75
     mesh.materials.append(mat)
     return obj
+
+
+def shoot(scene):
+    name = os.path.basename(scene.render.filepath)[len(os.path.basename(OUT)) + 1:-4]
+    if not SHOTS or name in SHOTS:
+        bpy.ops.render.render(write_still=True)
 
 
 def main():
@@ -72,25 +81,25 @@ def main():
         cam.location = (5 * math.sin(a), -5 * math.cos(a), 0.95)
         cam.rotation_euler = (math.radians(90), 0, a)
         scene.render.filepath = f'{OUT}_{name}.png'
-        bpy.ops.render.render(write_still=True)
+        shoot(scene)
     # close portrait
     cam.data.ortho_scale = 0.55
     cam.location = (0, -5, 1.62)
     cam.rotation_euler = (math.radians(90), 0, 0)
     scene.render.resolution_x, scene.render.resolution_y = 520, 620
     scene.render.filepath = f'{OUT}_head.png'
-    bpy.ops.render.render(write_still=True)
+    shoot(scene)
     a = math.radians(-40)
     cam.location = (5 * math.sin(a), -5 * math.cos(a), 1.62)
     cam.rotation_euler = (math.radians(90), 0, a)
     scene.render.filepath = f'{OUT}_head_q.png'
-    bpy.ops.render.render(write_still=True)
+    shoot(scene)
     # from above, as the game's camera sees it: the crown shows
     tilt = math.radians(50)
     cam.location = (0, -5 * math.sin(tilt), 1.66 + 5 * math.cos(tilt))
     cam.rotation_euler = (tilt, 0, 0)
     scene.render.filepath = f'{OUT}_top.png'
-    bpy.ops.render.render(write_still=True)
+    shoot(scene)
 
 
 if __name__ == '__main__':

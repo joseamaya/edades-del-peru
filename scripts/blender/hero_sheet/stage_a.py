@@ -65,6 +65,8 @@ def xmap(ax):
 
 # Optional: flatten the slope from the neck to the shoulders (the base body's trapezius is heroic).
 TRAP_DROP = _P.get('trapezius_drop', 0.0)
+# [half width where it starts, width of its ramp, height above the shoulder where it ends, height of that fade], metres.
+TRAP_FROM, TRAP_RAMP, TRAP_END, TRAP_FADE = _P.get('trapezius_reach', (0.05, 0.08, 0.18, 0.08))
 
 
 def f_vertical(p):
@@ -73,8 +75,8 @@ def f_vertical(p):
         sh = zmap(ARM_Z_OLD)
         if z > sh:
             d = z - sh
-            across = min(max((abs(p.x) - 0.05) / 0.08, 0.0), 1.0)
-            fade = min(max((0.18 - d) / 0.08, 0.0), 1.0)  # full up to 10 cm above the shoulder, none past 18
+            across = min(max((abs(p.x) - TRAP_FROM) / TRAP_RAMP, 0.0), 1.0)
+            fade = min(max((TRAP_END - d) / TRAP_FADE, 0.0), 1.0)  # full near the shoulder, none past TRAP_END
             z -= TRAP_DROP * across * d * fade
     return Vector((p.x, p.y, z))
 
