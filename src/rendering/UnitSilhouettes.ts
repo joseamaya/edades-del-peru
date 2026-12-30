@@ -34,6 +34,20 @@ function silhouetteMaterial(color: THREE.Color): THREE.MeshBasicMaterial {
   return material;
 }
 
+/** The face and what is handled or put away are no part of the outline. */
+const NOT_OUTLINE = /^(Eyes|Eyebrows)_|^attire_(tool|axe|maul|carry|net)/;
+/** Pieces copied for a dressed outline: the body and what dresses it; each is one extra draw while hidden. */
+const DRESSED_OUTLINE_PIECES = 3;
+
+/** Whether a mesh is part of the dressed figure: not its rings, bars, pick proxy nor a source folded into another. */
+function dresses(mesh: THREE.Mesh, root: THREE.Object3D): boolean {
+  if (!mesh.layers.isEnabled(0) || Array.isArray(mesh.material)) return false;
+  if ((mesh.material as THREE.Material).type === 'MeshBasicMaterial') return false;
+  for (let o: THREE.Object3D | null = mesh; o && o !== root; o = o.parent)
+    if (!o.visible || NOT_OUTLINE.test(o.name)) return false;
+  return true;
+}
+
 function noRaycast(): void {}
 
 function triangles(mesh: THREE.Mesh): number {
@@ -42,27 +56,29 @@ function triangles(mesh: THREE.Mesh): number {
 }
 
 /**
- * The x-ray copy of one unit's outline: its largest shadow caster (`limitShadowCasters` keeps the few meshes
- * that make up the silhouette; the body alone carries it). Each copy is a child of its source with an identity transform, so it
- * follows the pose, the far LOD's visibility and the fog's hiding for free; skinned copies share the source's
- * skeleton. Copies start hidden and draw nothing until `setShown(true)`.
+ * The x-ray copy of one unit's outline. A figure drawn as one piece (`onePiece.ts`) is copied whole, clothes and all.
+ * One drawn in pieces copies its largest shadow caster, the body, for one extra draw per hidden unit; `dressed` adds
+ * the largest pieces that clothe it, for those whose body alone reads as a naked figure. Each copy is a child of its
+ * source with an identity transform, so it follows the pose, the far LOD's visibility and the fog's hiding for free;
+ * skinned copies share the source's skeleton. Copies start hidden and draw nothing until `setShown(true)`.
  */
 export class UnitSilhouette {
   private readonly pairs: { source: THREE.Mesh; copy: THREE.Mesh }[] = [];
   private shown = false;
 
-  constructor(root: THREE.Object3D, color: THREE.Color) {
+  constructor(root: THREE.Object3D, color: THREE.Color, dressed = false) {
     const sources: THREE.Mesh[] = [];
     root.traverse((object) => {
       const mesh = object as THREE.Mesh;
       if (!mesh.isMesh || mesh.userData.silhouette) return;
       // Every model mesh draws after the silhouettes; the selection ring and bars keep their own order.
       if (mesh.renderOrder === 0) mesh.renderOrder = UNIT_RENDER_ORDER;
-      if (mesh.castShadow) sources.push(mesh);
+      if (dressed ? dresses(mesh, root) : mesh.castShadow) sources.push(mesh);
     });
-    // The outline reads from the largest caster alone (the body); one extra draw per hidden unit.
     sources.sort((a, b) => triangles(b) - triangles(a));
-    sources.length = Math.min(sources.length, 1);
+    const whole = sources.find((mesh) => mesh.userData.onePiece);
+    if (whole) sources.splice(0, sources.length, whole);
+    sources.length = Math.min(sources.length, dressed ? DRESSED_OUTLINE_PIECES : 1);
     const material = silhouetteMaterial(color);
     for (const source of sources) {
       let copy: THREE.Mesh;
@@ -74,12 +90,6 @@ export class UnitSilhouette {
         copy = s;
       } else {
         copy = new THREE.Mesh(source.geometry, material);
-      }
-      // A figure drawn as one piece outlines what it casts, its body (`onePiece.ts`).
-      const outline = source.userData.outline as { before(): void; after(): void } | undefined;
-      if (outline) {
-        copy.onBeforeRender = outline.before;
-        copy.onAfterRender = outline.after;
       }
       copy.name = 'silhouette';
       copy.userData.silhouette = true;
