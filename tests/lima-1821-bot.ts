@@ -88,7 +88,7 @@ export function limaBot(g: any, plan: LimaPlan, press: (id: string) => void, pro
       const man = all().find((u) => u.tag === 'salida');
       if (man) go(r, { x: man.pos.x + 9, z: man.pos.z }, 'move', 4);
     }
-    if (on('a5_honores')) go(f, spot('a5_honores'));
+    if (on('a5_honores')) go(army, spot('a5_honores'));
   };
 
   return { think, state, foot, riders };

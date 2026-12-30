@@ -3,6 +3,7 @@ import { setAutoStart } from '../src/core/Game';
 import { LIMA_1821_GATE } from '../src/model/defs/lima1821Valley';
 import { limaBot, type LimaPlan } from './lima-1821-bot';
 import { headlessMission } from './headless';
+import { trial } from './trial';
 
 let game: any = null;
 
@@ -117,4 +118,29 @@ describe('El cerco de Lima, played', () => {
     for (const [i, u] of [wounded, prisoner].entries())
       expect(Math.hypot(u.pos.x - from[i]!.x, u.pos.z - from[i]!.z)).toBeLessThan(4);
   });
+});
+
+describe('the enemy does not wait', () => {
+  const player = (game: any) =>
+    limaBot(
+      game,
+      { risk: false, harass: false },
+      (id) => game.mission.signal(id),
+      () => game.setVisitedHeritage(['lima_plaza']),
+    );
+
+  it('gives a slow player time to win', () => {
+    const { won, goals } = trial('m_lima_1821', player, { delay: 25 });
+    expect(won, goals).toBe(true);
+  }, 120_000);
+
+  it.each(['a5_hambre'])(
+    'is lost by whoever lets go at %s',
+    (stop) => {
+      const { ended, won, menAtStop } = trial('m_lima_1821', player, { stop });
+      expect(menAtStop).toBeGreaterThan(20);
+      expect({ ended, won }).toEqual({ ended: true, won: false });
+    },
+    120_000,
+  );
 });
