@@ -664,11 +664,21 @@ export interface ObjectiveDef {
    * `optional` when missing it costs something (a `failed` trigger) instead of the whole mission.
    */
   deadline?: number;
+  /**
+   * A required goal the mission outlives: failing it costs ground (a trigger on its `over` or `failed` state says what)
+   * and the story goes on. It still reads as a main goal, and victory waits until it is met or lost.
+   */
+  survivable?: boolean;
 }
 
 export type TriggerCond =
   | { type: 'time'; seconds: number }
-  | { type: 'objective'; objectiveId: string; state: 'activate' | 'completed' | 'failed' }
+  /** `over`: met or lost, for a `survivable` goal the story leaves behind either way. */
+  | { type: 'objective'; objectiveId: string; state: 'completed' | 'failed' | 'over' }
+  /** Open now, and for at least `after` seconds: the enemy's own clock while a goal waits to be done. */
+  | { type: 'objective'; objectiveId: string; state: 'activate'; after?: number }
+  /** A besieged place has at least these seconds of food left (an open `starve` goal): the siege is leaking. */
+  | { type: 'stores_above'; objectiveId: string; seconds: number }
   | { type: 'entity_dead'; entityTag: string }
   /** A named unit is alive below this share of its health (0-1): the warning before its loss ends the mission. */
   | { type: 'entity_hurt'; entityTag: string; below: number }
@@ -796,6 +806,8 @@ export type TriggerEffect =
   | { type: 'desert'; count: number; pos: MissionPoint; as: string }
   /** The army eats: every living fighter of the player takes `perHead` of food from the store. */
   | { type: 'ration'; perHead: number }
+  /** Work undone: takes this many seconds off an open goal's clock (a trench the enemy fills in). */
+  | { type: 'setback'; objectiveId: string; seconds: number }
   /**
    * A flood or a dune takes the player's `count` nearest buildings of a kind around `pos` (the chacras by an
    * acequia left open under an El Niño rain, or under the sand).
@@ -1054,6 +1066,8 @@ export type MissionMarker = { from?: string; until?: string } & (
   /** A trickle, or with `look: 'stream'` a stream that rises at the path's start and runs into the site's river. */
   | { kind: 'brook'; path: readonly { x: number; z: number }[]; width: number; look?: 'stream' }
   | { kind: 'olives'; at: readonly { x: number; z: number }[] }
+  /** Rafts of reed bundles drawn up on a bank, their bows along `yaw`. */
+  | { kind: 'rafts'; at: readonly { x: number; z: number; yaw: number }[] }
   /** The same trees cut down and left lying with their boughs. */
   | { kind: 'felled'; at: readonly { x: number; z: number }[] }
   /** Fields sown in rows `yaw` to the map, trodden or not: scenery that stops no one. */

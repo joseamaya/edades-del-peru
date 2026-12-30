@@ -64,6 +64,8 @@ const gone = (owner: 0 | 1, entityTag: string): TriggerEffect => ({
   disband: true,
 });
 const done = (objectiveId: string): TriggerDef['condition'] => ({ type: 'objective', objectiveId, state: 'completed' });
+/** Met or lost: the story goes on either way. */
+const over = (objectiveId: string): TriggerDef['condition'] => ({ type: 'objective', objectiveId, state: 'over' });
 const opened = (objectiveId: string): TriggerDef['condition'] => ({
   type: 'objective',
   objectiveId,
@@ -172,7 +174,15 @@ const NEAR = {
   umachiri: at(P.vadoUmachiri, -15, 0),
   cabeceras: at(P.cabeceras, -17, 0),
 } as const;
-const ford = (id: string, pos: MissionPoint, title: string): ObjectiveDef => ({
+/** Where he has his rafts made, on the far bank below the ford, and where the guns reach them from. */
+const BALSAS = [
+  { x: 160, z: 262.5, yaw: 0.5 },
+  { x: 164.5, z: 261.5, yaw: 0.2 },
+  { x: 169, z: 260.5, yaw: -0.1 },
+] as const;
+const FRENTE_A_BALSAS = { x: 172, z: 238 } as const;
+/** A ford to close before `deadline`: past it Ramírez is over the river, and the battle comes with more men. */
+const ford = (id: string, pos: MissionPoint, deadline: number, title: string): ObjectiveDef => ({
   id,
   kind: 'hold',
   pos,
@@ -182,9 +192,13 @@ const ford = (id: string, pos: MissionPoint, title: string): ObjectiveDef => ({
   fighters: true,
   keepsTime: true,
   clearEnemies: true,
+  deadline,
+  survivable: true,
   hidden: true,
   title,
 });
+/** The goals of the race that let him over the river when they are lost. */
+const FORDS = ['a4_llalli', 'a4_guardia', 'a4_umachiri', 'a4_cabeceras'] as const;
 /** A company of light infantry that tries a ford. */
 const probe = (spawn: MissionPoint, target: MissionPoint, muskets: number, men: number, horse = 0): TriggerEffect =>
   column(spawn, target, [
@@ -481,6 +495,7 @@ export const mJuntaCusco: MissionDef = {
     ...JUNTA_FURNACES.map((p) => ({ objectiveId: 'a2_fundir', pos: at(p, 0, 1.2), height: 0.8, until: 'a3_marcha' })),
   ],
   markers: [
+    { kind: 'rafts', at: BALSAS, from: 'a3_moscoso', until: 'a4_balsas' },
     {
       kind: 'camp',
       from: 'a3_moscoso',
@@ -645,10 +660,12 @@ export const mJuntaCusco: MissionDef = {
       time: 3,
       minUnits: 10,
       fighters: true,
+      deadline: 85,
+      survivable: true,
       hidden: true,
-      title: 'Acto IV · Llega al vado del Llalli: cruza la cordillera por el abra',
+      title: 'Acto IV · Llega al vado del Llalli antes que Ramírez: cruza la cordillera por el abra',
     },
-    ford('a4_llalli', at(LLANO), 'Acto IV · Cierra el vado del Llalli a los cazadores de Ramírez'),
+    ford('a4_llalli', at(LLANO), 110, 'Acto IV · Cierra el vado del Llalli a los cazadores de Ramírez'),
     {
       id: 'a4_guardia',
       kind: 'hold',
@@ -658,6 +675,8 @@ export const mJuntaCusco: MissionDef = {
       minUnits: 5,
       fighters: true,
       keepsTime: true,
+      deadline: 170,
+      survivable: true,
       hidden: true,
       title: 'Acto IV · Deja una guardia en el vado del Llalli: volverán a probarlo',
     },
@@ -668,6 +687,21 @@ export const mJuntaCusco: MissionDef = {
       optional: true,
       hidden: true,
       title: 'Acto IV · Los cazadores vuelven a acercarse al Llalli',
+    },
+    {
+      id: 'a4_balsas',
+      kind: 'hold',
+      pos: at(FRENTE_A_BALSAS),
+      radius: 9,
+      time: 8,
+      minUnits: 2,
+      unitKind: UnitKind.ARTILLERY,
+      keepsTime: true,
+      deadline: 75,
+      optional: true,
+      hidden: true,
+      title: 'Acto IV · Cañonea las balsas de Ramírez: lleva dos cañones a la orilla, aguas abajo del vado',
+      reward: 'Pierde horas: tardará 45 segundos más en llegar al vado del Umachiri',
     },
     {
       id: 'a4_canones',
@@ -687,6 +721,7 @@ export const mJuntaCusco: MissionDef = {
       id: 'a4_pantanos',
       kind: 'wait',
       time: 40,
+      moreTime: [{ id: 'a4_balsas', seconds: 45 }],
       optional: true,
       countdown: true,
       hidden: true,
@@ -700,11 +735,20 @@ export const mJuntaCusco: MissionDef = {
       time: 2,
       minUnits: 8,
       fighters: true,
+      survivable: true,
       hidden: true,
       title: 'Acto IV · Adelántate: llega al vado del Umachiri, río arriba, antes que él',
     },
-    ford('a4_umachiri', NEAR.umachiri, 'Acto IV · Cierra el vado del Umachiri'),
-    ford('a4_cabeceras', NEAR.cabeceras, 'Acto IV · Cierra a Ramírez el paso de las cabeceras'),
+    ford('a4_umachiri', NEAR.umachiri, 110, 'Acto IV · Cierra el vado del Umachiri'),
+    ford('a4_cabeceras', NEAR.cabeceras, 130, 'Acto IV · Cierra a Ramírez el paso de las cabeceras'),
+    {
+      id: 'a4_pasa',
+      kind: 'wait',
+      time: 4,
+      optional: true,
+      hidden: true,
+      title: 'Acto IV · Ramírez encuentra paso',
+    },
     // --- Act V: Umachiri ---
     {
       id: 'a5_formar',
@@ -714,8 +758,18 @@ export const mJuntaCusco: MissionDef = {
       time: 3,
       minUnits: 14,
       fighters: true,
+      deadline: 90,
+      survivable: true,
       hidden: true,
-      title: 'Acto V · Vuelve al Llalli y forma la línea: Ramírez está enfrente',
+      title: 'Acto V · Vuelve al Llalli y forma la línea: Ramírez no va a esperar',
+    },
+    {
+      id: 'a5_decidir',
+      kind: 'wait',
+      time: 45,
+      optional: true,
+      hidden: true,
+      title: 'Acto V · Ramírez baja a la orilla',
     },
     {
       id: 'a5_flancos',
@@ -742,6 +796,8 @@ export const mJuntaCusco: MissionDef = {
       minUnits: 6,
       fighters: true,
       keepsTime: true,
+      deadline: 110,
+      survivable: true,
       hidden: true,
       title: 'Acto V · Aguanta en la ribera: cruzan el Llalli con el agua al pecho',
     },
@@ -773,6 +829,7 @@ export const mJuntaCusco: MissionDef = {
       minUnits: 6,
       fighters: true,
       keepsTime: true,
+      deadline: 170,
       hidden: true,
       title: 'Acto V · Rehazte en los cerros y contraataca: la línea se rompe',
     },
@@ -785,6 +842,7 @@ export const mJuntaCusco: MissionDef = {
       minUnits: 10,
       fighters: true,
       keepsTime: true,
+      deadline: 210,
       hidden: true,
       title: 'Acto V · Saca al menos a 10 hombres por el camino de Sicuani: cae la noche',
     },
@@ -1168,8 +1226,9 @@ export const mJuntaCusco: MissionDef = {
       ],
     },
     {
+      // By his own clock: whoever has not come down to the ford by then finds him already trying it.
       id: 't_llalli',
-      condition: done('a4_llano'),
+      condition: over('a4_llano'),
       effects: [
         walk(1, 'ramirez', FAR.llalli, 3),
         probe(FAR.campamento, at(LLANO), 6, 5),
@@ -1191,8 +1250,25 @@ export const mJuntaCusco: MissionDef = {
         say(PUMACAHUA, '—Una guardia se queda aquí. Los demás, al vado siguiente antes que él.', 7),
         open('a4_guardia'),
         open('a4_tanteo'),
+        open('a4_balsas'),
         open('a4_canones'),
         open('a4_adelanto'),
+      ],
+    },
+    {
+      id: 't_balsas',
+      condition: opened('a4_balsas'),
+      effects: [
+        { type: 'explore', pos: at(BALSAS[1]), radius: 14 },
+        say('Exploradores', '—Aguas abajo están armando balsas. Los cañones llegan de sobra desde esta orilla.', 7),
+      ],
+    },
+    {
+      id: 't_balsas_rotas',
+      condition: done('a4_balsas'),
+      effects: [
+        ...BALSAS.map((b): TriggerEffect => ({ type: 'strike', pos: at(b), radius: 3, damage: 0, miss: true })),
+        say(MELGAR, '—¡Astillas! Tendrá que seguir a pie, río arriba.', 5),
       ],
     },
     {
@@ -1253,13 +1329,35 @@ export const mJuntaCusco: MissionDef = {
       requiresAll: ['a4_umachiri'],
       effects: [probe(FAR.cabeceras, NEAR.cabeceras, 4, 5, 4)],
     },
-    // --- Act V ---
+    // A ford nobody closed is a ford he is over, and the rest of the race is run.
+    ...FORDS.map((id): TriggerDef => ({
+      id: `t_vado_perdido_${id}`,
+      condition: { type: 'objective', objectiveId: id, state: 'failed' },
+      unlessAny: ['a4_pasa'],
+      effects: [open('a4_pasa')],
+    })),
     {
-      id: 't_acto5',
-      condition: done('a4_cabeceras'),
-      requiresAll: ['a4_guardia'],
+      id: 't_pasa',
+      condition: opened('a4_pasa'),
+      effects: [
+        ...[...FORDS, 'a4_adelanto', 'a4_canones', 'a4_balsas'].map((id) => close(id, 'fail')),
+        say('Exploradores', '—¡Ha pasado el río! ¡Ramírez está de este lado con toda su gente!', 5),
+      ],
+    },
+    // --- Act V ---
+    ...(
+      [
+        ['t_acto5', done('a4_cabeceras'), ['a4_guardia'], ['a4_pasa']],
+        ['t_acto5_pasa', done('a4_pasa'), [], []],
+      ] as const
+    ).map(([id, condition, requiresAll, unlessAny]): TriggerDef => ({
+      id,
+      condition,
+      requiresAll: [...requiresAll],
+      unlessAny: [...unlessAny],
       effects: [
         close('a4_canones', 'fail'),
+        close('a4_balsas', 'fail'),
         gone(1, 'ramirez'),
         gone(1, 'ramirez_orozco'),
         gone(1, 'cazadores'),
@@ -1285,6 +1383,16 @@ export const mJuntaCusco: MissionDef = {
         say(PUMACAHUA, '—Quiere que crucemos nosotros. No le demos ese gusto: aquí, en línea, con el río delante.', 8),
         open('a5_formar'),
       ],
+    })),
+    {
+      // He does not wait for a line that never forms.
+      id: 't_sin_formar',
+      condition: { type: 'objective', objectiveId: 'a5_formar', state: 'failed' },
+      effects: [
+        say('Exploradores', '—¡Ya bajan al agua, y aquí no hay línea que los pare!', 5),
+        close('a5_flancos', 'fail'),
+        close('a5_cubrir'),
+      ],
     },
     {
       id: 't_caballeria',
@@ -1297,7 +1405,14 @@ export const mJuntaCusco: MissionDef = {
         ),
         open('a5_flancos'),
         open('a5_cubrir'),
+        open('a5_decidir'),
       ],
+    },
+    {
+      id: 't_sin_decidir',
+      condition: done('a5_decidir'),
+      unlessAny: ['a5_flancos', 'a5_cubrir'],
+      effects: [close('a5_flancos', 'fail'), close('a5_cubrir')],
     },
     {
       id: 't_flancos',
@@ -1354,8 +1469,15 @@ export const mJuntaCusco: MissionDef = {
       effects: [crossing(8, 4)],
     },
     {
+      // Those he brought over the ford that was left open.
+      id: 't_segunda_vado',
+      condition: opened('a5_linea'),
+      requiresAll: ['a4_pasa'],
+      effects: [crossing(8, 4)],
+    },
+    {
       id: 't_linea_rota',
-      condition: done('a5_linea'),
+      condition: over('a5_linea'),
       effects: [
         { type: 'desert', count: 8, pos: at(P.cerros, 0, -26), as: 'dispersos' },
         gone(0, 'melgar'),
@@ -1393,14 +1515,14 @@ export const mJuntaCusco: MissionDef = {
       id: 't_contraataque',
       condition: opened('a5_cerros'),
       repeat: true,
-      cooldown: 16,
-      maxFires: 2,
+      cooldown: 26,
+      maxFires: 5,
       requiresAll: ['a5_linea'],
       unlessAny: ['a5_cerros'],
       effects: [
         column(at(LLANO, 0, -4), at(P.cerros), [
-          { kind: UnitKind.SOLDIER, count: 9, tag: 'infanteria_real' },
-          { kind: UnitKind.MUSKETEER, count: 4, tag: 'infanteria_real' },
+          { kind: UnitKind.SOLDIER, count: 7, tag: 'infanteria_real' },
+          { kind: UnitKind.MUSKETEER, count: 3, tag: 'infanteria_real' },
         ]),
       ],
     },
