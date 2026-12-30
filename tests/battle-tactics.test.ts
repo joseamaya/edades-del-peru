@@ -322,6 +322,21 @@ describe('period tactics: play', { timeout: 60_000 }, () => {
     expect(away()).toBeLessThan(12);
   });
 
+  it('heals at the dry grass only the men who fell back to it', () => {
+    const g = boot('m6b_guerra_civil');
+    const m = g.mission!;
+    const men = [...g.units.values()].filter((u) => u.owner === 0 && u.kind === UnitKind.SOLDIER);
+    const grass = m.resolvePoint(m.def.objectives.find((o) => o.id === 'a2_pajonal')!.pos!);
+    men.forEach((u, i) => {
+      u.hp = 5;
+      u.pos.x = grass.x + (i % 2 ? 60 : 0);
+      u.pos.z = grass.z;
+    });
+    m.runTrigger('t_pajonal');
+    expect(men.length).toBeGreaterThan(10);
+    men.forEach((u, i) => expect(u.hp).toBe(i % 2 ? 5 : u.maxHp));
+  });
+
   it('keeps the wing and the riders through save and load', () => {
     const g = boot('m_cusco_1536');
     fire(g, 't_maiz_0');

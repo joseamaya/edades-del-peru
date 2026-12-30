@@ -9,7 +9,7 @@ import { labelFade } from './MapLabels';
 /**
  * Nameplates over campaign characters. A unit's mission tag doubles as its commander id, so a
  * tagged unit reads as a person on the board instead of an anonymous soldier. Purely visual: HTML
- * over the 3D view, spread apart by the layer when the party walks packed together.
+ * over the 3D view, spread apart by the layer when they stand close, friend and enemy alike.
  */
 export class CharacterLabels {
   readonly labels = new Map<number, WorldLabel>();
@@ -37,7 +37,7 @@ export class CharacterLabels {
         label = this.layer.create(
           commanderLabel(commander),
           unit.owner === 0 ? 'character' : 'character-enemy',
-          `party-${unit.owner}`,
+          'characters',
         );
         label.el.dataset.character = commander.id;
         this.labels.set(unit.id, label);

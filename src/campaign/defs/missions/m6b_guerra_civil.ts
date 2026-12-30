@@ -63,6 +63,7 @@ const PLAIN_HOST = at(QUIPAIPAN_FIELD, 22, 4);
 const BRIDGE_SOUTH = at(QUIPAIPAN_BRIDGE, 0, 16);
 /** Where the army falls back to on the plateau: the dry grass with the ford behind it (Sarmiento, ch. LXIV). */
 const PAJONAL = at(QUIPAIPAN_FIELD, -26, 0);
+const PAJONAL_RADIUS = 20;
 /** Huanca Auqui's division waits north of the line, by the river, to come in on its side. */
 const FLANK_HOST = at(QUIPAIPAN_FIELD, 46, -40);
 /** Where a rearguard stands, clear of the crush on the bridge itself. */
@@ -605,14 +606,16 @@ export const m6bGuerraCivil: MissionDef = {
       id: 'a2_pajonal',
       kind: 'hold',
       pos: PAJONAL,
-      radius: 20,
+      radius: PAJONAL_RADIUS,
       minUnits: 8,
+      crewShare: 0.6,
       fighters: true,
-      time: 5,
+      time: 8,
+      tracked: true,
       hidden: true,
       optional: true,
       title: 'Acto II · Retrocede al pajonal: reúne al ejército ante el vado',
-      reward: 'Los heridos se curan y el vado queda cerca',
+      reward: 'Los heridos que lleguen se curan y el vado queda cerca',
     },
     {
       id: 'a2_dia',
@@ -1115,7 +1118,7 @@ export const m6bGuerraCivil: MissionDef = {
       id: 't_pajonal',
       condition: { type: 'objective', objectiveId: 'a2_pajonal', state: 'completed' },
       effects: [
-        { type: 'rest', owner: 0 },
+        { type: 'rest', owner: 0, pos: PAJONAL, radius: PAJONAL_RADIUS },
         line('Crónica', 'La línea se rehace en el pajonal. Los hombres beben del río y se atan las heridas.'),
       ],
     },

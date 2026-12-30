@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MISSIONS } from '../src/campaign/defs/campaign';
 import { TUTORIALS } from '../src/campaign/defs/tutorials';
-import { bonusOfTheAct, latestAct, objectiveTitles, splitGoalTitle } from '../src/ui/objectiveTitle';
+import { bonusOfTheAct, latestAct, namesWait, objectiveTitles, splitGoalTitle } from '../src/ui/objectiveTitle';
 
 const goals = MISSIONS.flatMap((m) =>
   m.objectives.filter((o) => o.kind !== 'wait').map((o) => ({ ...o, where: `${m.id}/${o.id}` })),
@@ -18,6 +18,19 @@ describe('objective texts', () => {
 
   it('keeps every goal short enough to read at a glance', () => {
     expect(goals.filter((o) => splitGoalTitle(o.title).goal.length > 52).map((o) => o.where)).toEqual([]);
+  });
+
+  it('names a beat of the story while nothing but «keep him alive» is open', () => {
+    const alive = { kind: 'protect' };
+    const fight = { kind: 'hold' };
+    expect(namesWait({}, [])).toBe(true);
+    expect(namesWait({}, [alive]), 'Minchancaman kneels').toBe(true);
+    expect(namesWait({}, [alive, fight])).toBe(false);
+    expect(namesWait({ optional: true }, [alive]), 'a timer of the script').toBe(false);
+    expect(namesWait({ optional: true }, [])).toBe(true);
+    expect(namesWait({ optional: true, countdown: true }, [alive])).toBe(true);
+    expect(namesWait({ countdown: true }, [fight])).toBe(false);
+    expect(namesWait({ countdown: 'always' }, [fight])).toBe(true);
   });
 
   it('says what every optional goal gives', () => {

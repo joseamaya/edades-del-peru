@@ -525,6 +525,13 @@ export interface ObjectiveDef {
    */
   minUnits?: number;
   /**
+   * For a `hold`: this share (0-1) of the qualifying units still alive must stand inside, and never fewer than
+   * `minUnits`. An order to the whole army, met by the army that is left and not by the few who were near.
+   */
+  crewShare?: number;
+  /** An optional goal the tracker names beside the main one: an order given in the middle of a fight. */
+  tracked?: boolean;
+  /**
    * For a `hold`: only hands taken off their trade count, standing there or on their way. Fields and trees inside
    * the circle would otherwise finish it with whoever already works them.
    */
@@ -797,8 +804,9 @@ export type TriggerEffect =
   | { type: 'flood'; pos: MissionPoint; radius: number; buildingKind: BuildingKind; count: number }
   /**
    * Time passes between two acts: a side's wounded recover, or only those of a tag. Fire it with an act card.
+   * With `pos` and `radius` only the ones who stand there: a line that falls back and binds its wounds.
    */
-  | { type: 'rest'; owner?: 0 | 1; entityTag?: string }
+  | { type: 'rest'; owner?: 0 | 1; entityTag?: string; pos?: MissionPoint; radius?: number }
   /** `urgent` puts the line on screen at once, over whatever was being told: a quake, a raid on its way. */
   | { type: 'dialogue'; text: string; duration?: number; speaker?: string; urgent?: boolean }
   /**
