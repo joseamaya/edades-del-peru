@@ -196,7 +196,8 @@ const BUDGETS = {
   // ~597 calls at the opening (739k tris); re-recorded from 595, as the 256 m caps were before.
   // 2026-12-27 (software, five acts): the whole army stands at the opening, 64 real fighters with no workers;
   // measured 744,471 / 815. ~5 draws per added rig (no instancing); calls re-recorded ~7 % over.
-  m6b_guerra_civil: { sceneTriangles: 930_000, sceneDrawCalls: 870, kitTriangles: 2_500, kitDrawCalls: 6 },
+  // The Andean trees since 2026-12-30: kit 33,694 / 15 measured.
+  m6b_guerra_civil: { sceneTriangles: 930_000, sceneDrawCalls: 870, kitTriangles: 42_000, kitDrawCalls: 18 },
   // La Independencia on its own 320 m map, five acts (2026-12-29, `--gpu`): opening 510,816 / 346, kit 12,600 / 2.
   m8_independencia: { sceneTriangles: 560_000, sceneDrawCalls: 390, kitTriangles: 15_000, kitDrawCalls: 4 },
   // Cusco 1536 opening: its own basin/Sacsayhuamán field, the city, the camp and the highland kit.
@@ -326,7 +327,8 @@ const BUDGETS = {
   m6_chimu_inca_battle: { sceneTriangles: 650_000, sceneDrawCalls: 480, kitTriangles: 98_000, kitDrawCalls: 16 },
   // m6b_guerra_civil: 853,544 / 475, 83 rigs.
   // 2026-12-27 (software, five acts): the opening of the day at Huanacu-pampa; measured 842,442 / 745, ~7 % over.
-  m6b_guerra_civil_battle: { sceneTriangles: 915_000, sceneDrawCalls: 800, kitTriangles: 2_500, kitDrawCalls: 6 },
+  // The Andean trees since 2026-12-30: kit 30,668 / 8 measured.
+  m6b_guerra_civil_battle: { sceneTriangles: 915_000, sceneDrawCalls: 800, kitTriangles: 38_000, kitDrawCalls: 10 },
   // m_lima: 723,093 / 466, 62 rigs.
   m_lima_battle: { sceneTriangles: 775_000, sceneDrawCalls: 505, kitTriangles: 105_000, kitDrawCalls: 24 },
   // m_cusco_1536, Hernando on the plain of Ollantaytambo (2026-12-29, `--gpu`): 474,399 / 57, kit 14,280 / 2.
@@ -378,7 +380,8 @@ const BUDGETS = {
   // 836,032 / 451 (`--gpu`; main 838,786 / 550) and 790,852 / 447 in software. Ratcheted to 920k / 500.
   // 2026-12-07 (`--gpu`, period battles rollout): the doubled garrison stands in this view; measured 886,478 / 531.
   // ~5 draws per added rig (no instancing); re-recorded ~7 % over.
-  m6b_guerra_civil_late: { sceneTriangles: 920_000, sceneDrawCalls: 570, kitTriangles: 2_500, kitDrawCalls: 6 },
+  // The Andean trees since 2026-12-30: kit 56,424 / 8 measured.
+  m6b_guerra_civil_late: { sceneTriangles: 920_000, sceneDrawCalls: 570, kitTriangles: 70_000, kitDrawCalls: 10 },
   // Quinua with the tents pitched (2026-12-29, `--gpu`): 356,018 / 226.
   m8_independencia_late: { sceneTriangles: 400_000, sceneDrawCalls: 260, kitTriangles: 15_000, kitDrawCalls: 4 },
   // Act V with the wall of Combapata standing (2026-12-28): 422,116 / 240 with 46,776 / 6 kit.

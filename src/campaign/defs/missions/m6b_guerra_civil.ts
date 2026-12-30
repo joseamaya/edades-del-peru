@@ -377,6 +377,12 @@ export const m6bGuerraCivil: MissionDef = {
           rx: 11 / QUIPAIPAN_MAP_SIZE,
           rz: 11 / QUIPAIPAN_MAP_SIZE,
         })),
+        // Where the captains' army stands at the opening: no crown hides the men.
+        {
+          ...norm({ x: QUIPAIPAN_CAMP.x + 13, z: QUIPAIPAN_CAMP.z + 11 }),
+          rx: 15 / QUIPAIPAN_MAP_SIZE,
+          rz: 14 / QUIPAIPAN_MAP_SIZE,
+        },
         // Huáscar's own tent stands apart from the messes: no grass through its cloth.
         { ...norm(QUIPAIPAN_TENTS.huascar.chief!), rx: 6 / QUIPAIPAN_MAP_SIZE, rz: 6 / QUIPAIPAN_MAP_SIZE },
         {
@@ -394,7 +400,13 @@ export const m6bGuerraCivil: MissionDef = {
     },
   },
   // Nothing is gathered on this march, and no source puts mines here: the scatter leaves them out.
-  mapOverrides: { culturalLandscape: null, resources: { noMines: true } },
+  mapOverrides: {
+    culturalLandscape: null,
+    resources: { noMines: true },
+    // The same high country as Yahuar Pampa, and its trees: molle and willow instead of the generic broadleaf.
+    vegetationKit: 'andes',
+    vegetation: { variants: { molle: 0.6, sauce: 0.4, pacay: 0, broad: 0, needle: 0 } },
+  },
   atmosphere: {
     fogDensity: 0.001,
     sunWarmth: 1.0,
