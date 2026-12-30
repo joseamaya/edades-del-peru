@@ -56,7 +56,8 @@
 5. **Cañón o mulas.** En Corpahuaico se perdió uno de los dos cañones y buena parte del parque; elegir es del juego.
 6. **La reserva de Lara** se coloca la noche anterior. En la batalla reforzó la izquierda cuando hizo falta.
 7. **La señal de Córdova** la da quien juega. La orden fue de Sucre.
-8. **Los diálogos** son inventados, salvo «paso de vencedores» y la arenga de Sucre, que recogen las fuentes.
+8. **Los diálogos** son inventados, salvo la proclama de Rancas, la arenga de Sucre y el «paso de vencedores» de Córdova, que recogen
+   las fuentes.
 
 También son del juego: los tiempos de cada resistencia, el número de hombres de cada unidad, la casa y los muros de la pampa, y el
 trazado de Quinua.

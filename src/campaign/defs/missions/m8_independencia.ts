@@ -494,6 +494,8 @@ export const m8Independencia: MissionDef = {
     { tag: 'tur_rey' },
     { tag: 'infanteria_real' },
     { tag: 'canterac' },
+    // He watches from the summit until he is taken.
+    { tag: 'la_serna' },
     // The king's guns fire by the script, so that taking them is what silences them.
     { tag: 'piezas_real' },
     { tag: 'canones_valdes' },
@@ -581,7 +583,12 @@ export const m8Independencia: MissionDef = {
       call: r.call,
     })),
     // --- Act II: Junín ---
-    stand('a2_salir', at(P.salida, 6, 0), 14, 10, 1, 'Acto II · Saca a la caballería al llano: 10 jinetes'),
+    {
+      // Whoever lingers in the strait meets Canterac there: it costs the ground, not the mission.
+      ...stand('a2_salir', at(P.salida, 6, 0), 14, 10, 1, 'Acto II · Saca a la caballería al llano: 10 jinetes'),
+      optional: true,
+      reward: 'Canterac os encontrará en el llano y no en el paso',
+    },
     wait('a2_reloj', 34, 'Acto II · Canterac los ha visto'),
     wait('a2_choque', 7, 'Acto II · Lanza contra lanza'),
     wait('a2_tarde', 20, 'Acto II · Los alcanzan en el pantano'),
@@ -645,6 +652,7 @@ export const m8Independencia: MissionDef = {
     wait('a3_ultimos', 26, 'Acto III · Los últimos bajan a la quebrada'),
     // --- Act IV: the night of the 8th ---
     stand('a4_quinua', at(P.quinua, 18, 0), 18, 8, 2, 'Acto IV · Marcha a la pampa de Quinua: 8 hombres'),
+    wait('a3_duda', 30, 'Acto III · Lara espera una respuesta'),
     wait('a4_tur', 15, 'Acto IV · Dos hermanos entre las dos líneas'),
     {
       ...stand(
@@ -673,6 +681,8 @@ export const m8Independencia: MissionDef = {
       id: 'a5_cordova',
       kind: 'signal',
       hidden: true,
+      optional: true,
+      reward: 'El enemigo no llega a formar en la pampa',
       title: 'Acto V · Lanza a Córdova cuando haya bajado la mitad',
       call: {
         label: '¡Paso de vencedores!',
@@ -1024,7 +1034,15 @@ export const m8Independencia: MissionDef = {
       effects: [
         say(LARA, '—Hay tiempo para una sola cosa: el segundo cañón o las mulas con la munición. ¿Cuál?', 8),
         ...LOADS.map((l) => open(l.id)),
+        beat('a3_duda'),
       ],
+    },
+    // The rearguard cannot wait for an answer.
+    {
+      id: 't_duda',
+      condition: done('a3_duda'),
+      unlessAny: LOADS.map((l) => l.id),
+      effects: [say(LARA, '—No hay más tiempo. ¡Las mulas primero!', 4), close('a3_parque')],
     },
     {
       id: 't_valdes',
@@ -1066,7 +1084,6 @@ export const m8Independencia: MissionDef = {
       effects: [
         close('a3_ceja', 'fail'),
         close('a3_cruza', 'fail'),
-        ...LOADS.map((l) => close(l.id, 'fail')),
         close('a3_noche'),
         clear(1),
         // Whoever is still on the other side does not come back.

@@ -54,6 +54,17 @@ describe('La Independencia in five acts', () => {
     expect(JSON.stringify(trigger('t_carga_pronto').effects)).toContain('reserva');
   });
 
+  it('never loses the mission by failing a goal from the script', () => {
+    for (const t of m.triggers)
+      for (const e of t.effects)
+        if (e.type === 'objective' && e.state === 'fail') {
+          const o = goal(e.objectiveId);
+          // A choice may close its other branch: the one just taken keeps the group.
+          const taken = t.condition.type === 'objective' ? goal(t.condition.objectiveId) : null;
+          expect(o.optional === true || (!!o.group && o.group === taken?.group), `${t.id}: ${o.id}`).toBe(true);
+        }
+  });
+
   it('makes each choice cost the other', () => {
     for (const [a, b] of [
       ['a1_suarez', 'a1_bruix'],

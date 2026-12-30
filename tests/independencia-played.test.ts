@@ -59,6 +59,22 @@ describe('La Independencia, played', () => {
     expect(right).toBeGreaterThan(late + 2);
   }, 180_000);
 
+  it('goes on for whoever lingers in the strait until Canterac comes', () => {
+    const { bot } = play({ reserve: 'suarez', load: 'canon', camp: 'izquierda', linger: true });
+    expect(bot.state('a2_salir')).toBe('failed');
+    expect(bot.state('a2_caballeria')).toBe('completed');
+    expect(game.mission.won).toBe(true);
+  }, 90_000);
+
+  it('goes on when nobody chooses the load or sends Córdova: Lara takes the mules', () => {
+    const { bot, minutes, left } = play({ reserve: 'suarez', load: 'canon', camp: 'centro', mute: true });
+    const at = JSON.stringify({ minutes, left, won: game.mission.won });
+    expect([bot.state('a3_canon'), bot.state('a3_parque')], at).toEqual(['failed', 'completed']);
+    expect(bot.state('a5_manana'), at).toBe('completed');
+    expect(bot.state('a5_centro'), at).toBe('completed');
+    expect(game.mission.won, at).toBe(true);
+  }, 90_000);
+
   it('is lost by whoever leaves the army on the wrong side of the ravine', () => {
     play({ reserve: 'suarez', load: 'canon', camp: 'centro', bare: true });
     expect(game.mission.ended).toBe(true);

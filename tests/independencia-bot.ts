@@ -13,6 +13,10 @@ export interface IndependenciaPlan {
   timing?: 'soon' | 'late';
   /** Marches, but never gives an order that decides anything: no charge by Córdova, no crossing of the ravine. */
   bare?: boolean;
+  /** Stays in the strait of Junín until Canterac comes. */
+  linger?: boolean;
+  /** Decides nothing that can be left undecided: neither load is chosen, Córdova is never sent. */
+  mute?: boolean;
 }
 
 export function independenciaBot(g: any, plan: IndependenciaPlan, press: (id: string) => void) {
@@ -59,7 +63,7 @@ export function independenciaBot(g: any, plan: IndependenciaPlan, press: (id: st
     if (on('a1_revista')) go(mine(), spot('a1_revista'), 'move', 11);
     if (on(`a1_${plan.reserve}`)) press(`a1_${plan.reserve}`);
     // --- II
-    if (on('a2_salir')) go(mine(), spot('a2_salir'), 'move', 9);
+    if (on('a2_salir') && !plan.linger) go(mine(), spot('a2_salir'), 'move', 9);
     order('a2_carga', 'a2_rebasa', 'a2_tarde');
     if (on('a2_caballeria')) {
       hunt(on('a2_necochea') && !plan.bare ? mine().filter((u) => u.tag !== 'reserva') : mine(), 'caballeria_real');
@@ -73,8 +77,8 @@ export function independenciaBot(g: any, plan: IndependenciaPlan, press: (id: st
             );
     }
     // --- III
-    if (on('a3_canon') && plan.load === 'canon') press('a3_canon');
-    if (on('a3_parque') && plan.load === 'parque') press('a3_parque');
+    if (on('a3_canon') && !plan.mute && plan.load === 'canon') press('a3_canon');
+    if (on('a3_parque') && !plan.mute && plan.load === 'parque') press('a3_parque');
     if (!plan.bare && done('a2_noche') && !done('a3_noche')) {
       const rear = tagged('rifles', 'vargas', 'lara');
       const over = { x: 138, z: 250 };
@@ -88,7 +92,7 @@ export function independenciaBot(g: any, plan: IndependenciaPlan, press: (id: st
     if (on(`a4_${plan.camp}`)) press(`a4_${plan.camp}`);
     // --- V
     if (!plan.bare && done('a5_manana') && !done('a5_fin')) {
-      order('a5_cordova', 'a5_bajan', 'a5_formados');
+      if (!plan.mute) order('a5_cordova', 'a5_bajan', 'a5_formados');
       const left = tagged('division_la_mar', 'la_mar', 'husares_junin', 'miller');
       const lara = tagged('vencedores', 'lara');
       const near = done('a5_izquierda') ? [] : plan.camp === 'izquierda' ? [...left, ...lara] : left;
@@ -99,7 +103,7 @@ export function independenciaBot(g: any, plan: IndependenciaPlan, press: (id: st
       else if (on('a5_virrey')) {
         if (on('a5_canones')) go(main, spot('a5_canones'), 'attack_move', 6);
         else go(main, spot('a5_virrey'), 'attack_move', 6);
-      }
+      } else if (!done('a5_izquierda')) go(main, spot('a5_izquierda'), 'attack_move', 10);
     }
   };
 
