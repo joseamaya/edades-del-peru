@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { MissionMarker } from '../campaign/types';
+import { CAMP_CLOTH, CAMP_TENT, tentCloth, tentDoor, tentFlap } from '../model/campTent';
 import {
   brookGeometry,
   cratesGeometry,
@@ -665,11 +666,13 @@ export class MissionMarkers {
 
   private buildCamp(group: THREE.Group, def: Extract<MissionMarker, { kind: 'camp' }>): void {
     const hides = new Pieces();
+    const doors = new Pieces();
     const logs = new Pieces();
     const embers = new Pieces();
     def.at.forEach((p, i) => {
       const y = this.groundAt(p.x, p.z);
-      hides.add(new THREE.ConeGeometry(1.7, 2, 4, 1, true).rotateY(i * 1.1), p.x, y + 0.95, p.z);
+      if (def.cloth) this.pitchTent(hides, doors, logs, p, i * 1.1);
+      else hides.add(new THREE.ConeGeometry(1.7, 2, 4, 1, true).rotateY(i * 1.1), p.x, y + 0.95, p.z);
       if (i % 2) return;
       const x = p.x + 2.6;
       const z = p.z + 1.2;
@@ -681,10 +684,29 @@ export class MissionMarkers {
     hides.into(
       group,
       this,
-      new THREE.MeshStandardMaterial({ color: 0x9a7f5b, roughness: 1, side: THREE.DoubleSide, flatShading: true }),
+      new THREE.MeshStandardMaterial({
+        color: def.cloth ? CAMP_CLOTH : 0x9a7f5b,
+        roughness: 1,
+        side: THREE.DoubleSide,
+        flatShading: !def.cloth,
+      }),
     );
+    if (def.cloth) doors.into(group, this, new THREE.MeshStandardMaterial({ color: 0x241b15, roughness: 1 }));
     logs.into(group, this, new THREE.MeshStandardMaterial({ color: 0x33261b, roughness: 1 }));
     embers.into(group, this, new THREE.MeshStandardMaterial({ color: 0xff8a3a, emissive: 0xd9561a }));
+  }
+
+  /** One ridge tent, the soldiers' tent of the camp's buildings: cloth, door and the two poles that hold it. */
+  private pitchTent(cloth: Pieces, doors: Pieces, wood: Pieces, p: { x: number; z: number }, yaw: number): void {
+    const y = this.groundAt(p.x, p.z);
+    cloth.add(tentCloth(CAMP_TENT).rotateY(yaw), p.x, y, p.z);
+    cloth.add(tentFlap(CAMP_TENT).rotateY(yaw), p.x, y, p.z);
+    doors.add(tentDoor(CAMP_TENT).rotateY(yaw), p.x, y, p.z);
+    const height = CAMP_TENT.ridge + 0.25;
+    for (const end of [-1, 1]) {
+      const pole = new THREE.CylinderGeometry(0.05, 0.05, height, 5);
+      wood.add(pole.translate(0, height / 2, end * (CAMP_TENT.half.d + 0.06)).rotateY(yaw), p.x, y, p.z);
+    }
   }
 
   /** Keep a geometry or a material for `dispose`. */

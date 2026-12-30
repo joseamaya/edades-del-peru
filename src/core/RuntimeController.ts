@@ -37,6 +37,8 @@ import { CANAL_SLAB_RAISE } from '../rendering/canal';
 import { playerColor } from '../rendering/playerColor';
 import { waterLevelOffset } from './environment';
 import { SHADOW_MAP_SIZE, viewFootprint } from '../rendering/shadowFrame';
+import { HistoricalPeriod } from './types';
+import { commanderById } from '../model/defs/commanders';
 import { OccluderGrid, UnitSilhouette, mayBeOccluded } from '../rendering/UnitSilhouettes';
 
 export interface DeathFx {
@@ -1007,7 +1009,10 @@ export class RuntimeController {
       if (!s) {
         const owner = this.game.players[u.owner];
         if (!owner) continue;
-        s = new UnitSilhouette(view.view.group, playerColor(owner.colorHex));
+        // Named characters, and the bare-chested people of Tambotoco's time, are drawn in pieces and read as naked
+        // without their clothes. The other crowds are one piece, or keep the body alone: one draw each.
+        const dressed = this.game.settings.period === HistoricalPeriod.LATE_INTERMEDIATE || !!commanderById(u.tag);
+        s = new UnitSilhouette(view.view.group, playerColor(owner.colorHex), dressed);
         this.silhouettes.set(u.id, s);
       }
       s.setShown(true);

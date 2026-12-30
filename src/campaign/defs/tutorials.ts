@@ -815,33 +815,38 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
     ],
   },
-  // The army's rations and the bivouac's firewood carried by deliveries and work turns, a cavalry-only hold,
-  // and following a unit with the camera on a long march. Bolívar commanded at Junín and led the march south;
-  // Sucre's infantry did not fight in the charge.
+  // Parties sent out, a charge given in time, a rearguard that has to leave, and noise in the dark.
   m8_independencia: {
-    advisor: { name: 'Simón Bolívar', portrait: 'bolivar' },
+    advisor: { name: 'Guillermo Miller', portrait: 'miller' },
     steps: [
       {
-        id: 'viveres',
-        text: 'Un ejército come antes de marchar: recoge comida con los obreros, llévalos a las raciones del campamento y usa «Entregar materiales» en su ficha. Después déjalos allí para que levanten el campamento de la revista.',
-        check: { type: 'objectiveCompleted', objectiveId: 'a1_revista' },
+        id: 'partidas',
+        text: 'Reparte la caballería: un escuadrón a la mina y otro al cobertizo, los dos a la vez. Cuando vuelvan, todos a la herrería.',
+        check: { type: 'objectiveCompleted', objectiveId: 'a1_herraje' },
       },
       {
-        id: 'charge',
-        text: 'Junín es solo de caballería y sin disparos: la carga realista se resiste sosteniendo el círculo, no persiguiendo. Pon la caballería en «Defensivo» para que no se disperse.',
-        check: { type: 'objectiveCompleted', objectiveId: 'obj_junin' },
+        id: 'carga',
+        text: 'La primera línea se romperá: no hay sitio para desplegarla. Guarda la orden «¡A la carga!» hasta que los perseguidores entren en el pantano y den la espalda a la loma. Quien se lleva a Necochea va despacio: tres jinetes lo alcanzan.',
+        gateObjective: 'a2_carga',
+        check: { type: 'objectiveCompleted', objectiveId: 'a2_carga' },
       },
       {
-        id: 'march',
-        text: 'Para la marcha a Ayacucho, sigue a tu columna con {key:followUnit}: la cámara acompaña a la unidad seleccionada hasta que vuelvas a pulsarla.',
-        gateObjective: 'obj_marcha',
-        check: { type: 'objectiveCompleted', objectiveId: 'obj_marcha' },
+        id: 'quebrada',
+        text: 'Manda ya al otro lado a La Mar y a Córdova. Los Rifles y el Vargas se quedan en el borde hasta que pase la carga y cruzan los últimos: quien siga aquí al anochecer se pierde.',
+        gateObjective: 'a3_cruza',
+        check: { type: 'objectiveCompleted', objectiveId: 'a3_tarde' },
       },
       {
-        id: 'vivac',
-        text: 'Los obreros marchan con el ejército: corta leña en la pampa, llévala al vivac y entrégala en su ficha. Mientras lo levantan, deja infantería delante en postura «Defensivo»: los realistas hostigan el campamento.',
-        gateObjective: 'a3_lena',
-        check: { type: 'objectiveCompleted', objectiveId: 'a3_vivac' },
+        id: 'bandas',
+        text: 'Lleva a los músicos y a una compañía hasta el pie del cerro y mantenlos en el círculo. Los tiradores realistas bajarán a mirar: no los persigas cuesta arriba.',
+        gateObjective: 'a4_ruido',
+        check: { type: 'objectiveCompleted', objectiveId: 'a4_ruido' },
+      },
+      {
+        id: 'cordova',
+        text: 'Arriba, los cartuchos: hoy se gastan. Sostén la izquierda contra Valdés y espera a que haya bajado la mitad del enemigo para lanzar a Córdova. Sus cañones no callan hasta que los tomes.',
+        gateObjective: 'a5_cordova',
+        check: { type: 'objectiveCompleted', objectiveId: 'a5_cordova' },
       },
     ],
   },

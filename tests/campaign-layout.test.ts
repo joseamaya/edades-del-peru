@@ -72,7 +72,7 @@ describe('campaign authored geography', () => {
     expect(byId('m_tarapaca').layout?.site?.id).toBe('tarapaca_site');
     expect(byId('m_miraflores').layout?.site?.id).toBe('miraflores_site');
     expect(byId('m_brena').layout?.site?.id).toBe('brena_site');
-    expect(byId('m8_independencia').layout?.terrain?.flats?.length).toBeGreaterThan(0);
+    expect(byId('m8_independencia').layout?.site?.id).toBe('independence_site');
   });
 
   it('places later enemy openings at their authored sites, away from the player base', () => {

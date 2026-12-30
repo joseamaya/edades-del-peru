@@ -859,22 +859,17 @@ re-encoded as Vorbis 112 kbps, 44.1 kHz stereo. Licence: <https://creativecommon
 - **Review**: no human art-review gate applies to in-engine captures; the reused Cusco GLB keeps its own
   review status in `src/art/manifest.json` (#343).
 
-### Independencia (m8) intro and epilogue images (in-engine recreations)
+### Independencia (m8) intro, chapter and epilogue images (in-engine recreations)
 
-- **Location**: `public/media/independencia/intro-{lima,junin,marcha,ayacucho,epilogo,rancas}.webp` (960x540, WebP q58).
-- **Source**: captured from the game itself by `scripts/capture_independencia_intro.mjs` on the 256 m
-  Junín–Ayacucho transect: the Lima campaign camp, Junín and the Ayacucho chapel, plus a dusk epilogue.
-  Rendered without the HUD or character nameplates at 1600x900 and resized with `sharp`. Regenerate with
-  `node scripts/capture_independencia_intro.mjs` (one with `--only=ID`) after art changes. The Act I card
-  `intro-rancas` (2026-12-07: the army's rations at the camp, an inferred abstraction of the provisioning
-  before the review at Rancas) comes from `node scripts/capture_independencia_arc.mjs --mission=m8_independencia`.
-- **Runtime**: the briefing and the campaign path's mission list use `intro-lima`; the three intro beats and the act
-  cards use the Lima, Junín and Ayacucho captures; the victory epilogue uses `intro-epilogo`.
-- **Content**: project-owned game renders (authored Junín–Ayacucho heightfield, the Independence kit's
-  chapel and camp, and the procedural camps). Recreations of the game's own scenes: never historical
-  photographs, and not Blender renders (so not in `src/art/manifest.json`).
-- **Review**: no human art-review gate applies to in-engine captures; the kit manifests record the
-  documented/assumed split, and the captures are not presented as photographs.
+- **Location**: `public/media/independencia/intro-{junin,corpahuaico,bandas,ayacucho,epilogo}.webp` and
+  `cine-{junin,ayacucho}.webp` (1920x1080 WebP, 2026-12-29).
+- **Source**: captured from the game itself on the mission's 320 m map by
+  `node scripts/capture_cinema.mjs --mission=m8_independencia [--only=ID] --gpu`.
+- **Runtime**: `cine-junin` and `cine-ayacucho` open the mission, and `cine-ayacucho` is its menu card; the `intro-*` are the cards of
+  Acts II to V and the epilogue.
+- **Content**: project-owned game renders with staged troops (the Independence kit, authored relief). Recreations of the game's own
+  scenes: never historical photographs, and not Blender renders (so not in `src/art/manifest.json`).
+- **Review**: no human art-review gate applies to in-engine captures.
 
 ### La quebrada intro, chapter and epilogue images (in-engine recreations)
 
@@ -1133,11 +1128,10 @@ re-encoded as Vorbis 112 kbps, 44.1 kHz stereo. Licence: <https://creativecommon
   the earth bank profile. Sources: `docs/historia/arquitectura.md`,
   `docs/design/{independence-site,independencia-model-mission,brena-model-mission}.md`,
   `docs/historia/campanas/{independencia,brena}.md`.
-- **Runtime**: `src/model/defs/independenceCity.ts` places the Ayacucho and Breña compositions and derives
-  each site's pathfinding blockers from the same placements (`layoutBlockers`); `WorldViewDecor` bakes them
+- **Runtime**: `src/model/defs/independenceCity.ts` (Breña) and `independenceWorks.ts` (La Independencia) place the
+  compositions, and each site's pathfinding blockers derive from the same placements (`layoutBlockers`); `WorldViewDecor` bakes them
   with `ArchitectureCity`. Both site definitions set `hideModel` and `simulationCollision`, so the headless
-  match blocks the same pieces. The m8 camp keeps its east-west lane open for the Junín–Ayacucho march and
-  the 10.7 m walkable corridor.
+  match blocks the same pieces.
 - **Evidence**: `docs/media/independence-kit-before-after.webp` (two rows, Ayacucho and Breña, before and
   after the kit, same mission, seed, camera and light); produced with the `yarn shot` commands in
   `docs/design/independence-site.md` and `scripts/independence_sites_sheet.mjs`.

@@ -28,7 +28,7 @@ describe('culture and era building labels', () => {
     }
     expect(name('m3_moche_recuay', BuildingKind.FORTRESS)).toBe('Fortaleza');
     expect(name('m_lima', BuildingKind.FORTRESS)).toBe('Fortaleza');
-    for (const id of ['m_lima_1821', 'm8_independencia', 'm_real_felipe', 'm_tarapaca']) {
+    for (const id of ['m_lima_1821', 'm_real_felipe', 'm_tarapaca']) {
       expect(name(id, BuildingKind.FORTRESS)).toBe('Fortín');
     }
     expect(name('m_lima', BuildingKind.FORTRESS)).toBe('Fortaleza');

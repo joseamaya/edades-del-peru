@@ -490,32 +490,49 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
   },
   m8_independencia: {
     briefing:
-      'Sierra del Perú, 1824. Tras la proclamación de Lima, la campaña final se decide en dos encuentros: ' +
-      'Junín (6 de agosto), donde manda Bolívar, y Ayacucho (9 de diciembre), donde el ejército de Sucre sella ' +
-      'la independencia.',
+      'Sierra del Perú, de agosto a diciembre de 1824. El ejército que Bolívar ha rehecho en el norte sale a buscar ' +
+      'al del virrey La Serna. Lo llevas de Rancas a Junín, por la quebrada de Corpahuaico, y hasta la pampa de Quinua.',
     context:
-      'San Martín proclamó la independencia en Lima el 28 de julio de 1821. La campaña continuó en la sierra. ' +
-      'En Junín (6 de agosto de 1824), con Bolívar al mando, solo combatió la caballería, a lanza y sable: la ' +
-      'dirigió Necochea y, cuando cayó herido, Miller; la carga por el flanco de los Húsares del Perú de Isidoro ' +
-      'Suárez decidió la acción frente a Canterac. Sucre mandaba la infantería, que no llegó a combatir. En ' +
-      'Ayacucho (9 de diciembre de 1824), sin Bolívar, Sucre esperó en la pampa de la Quinua; los realistas de La ' +
-      'Serna y Canterac bajaron del cerro Condorcunca a atacar y fueron derrotados. La Serna cayó herido y ' +
-      'prisionero, y Canterac firmó la capitulación ese mismo día. El Callao resistió hasta 1826.',
+      'San Martín proclamó la independencia en Lima el 28 de julio de 1821, pero la guerra siguió en la sierra. En ' +
+      'Junín (6 de agosto de 1824) solo combatió la caballería, a lanza y sable: la patriota salía de un paso estrecho ' +
+      'cuando Canterac la arrolló, y un escuadrón peruano al mando de Isidoro Suárez, que había quedado atrás, cargó a ' +
+      'los perseguidores por la espalda. Una tradición muy repetida cuenta que el mayor José Andrés Rázuri le dio esa ' +
+      'orden como si viniera de La Mar; el parte oficial de la batalla no la menciona y los historiadores la discuten. ' +
+      'Las fuentes tampoco acuerdan las bajas realistas: 259 según el parte, 364 según Miller. Bolívar dejó el ejército ' +
+      'en octubre y Sucre siguió al mando. El 3 de diciembre los realistas cayeron sobre su retaguardia en Corpahuaico; ' +
+      'en esos días gente de Huanta, Huando y otros pueblos, partidaria del rey, mató a más de cien enfermos y a sus ' +
+      'escoltas. El 9 de diciembre, en la pampa de la Quinua, unos 5.800 patriotas vencieron a entre 7.000 y 9.300 ' +
+      'realistas, muchos de ellos nacidos en el Perú. La capitulación lleva fecha del 9; un relato la da por firmada ' +
+      'al día siguiente en Huamanga. El Callao resistió hasta enero de 1826.',
     didYouKnow:
-      'La ciudad de Ayacucho se llamaba Huamanga en 1824: Bolívar le dio el nombre de la batalla por decreto ' +
-      'del 15 de febrero de 1825. La batalla se libró a unos 37 km, en la pampa de la Quinua.',
+      'Para herrar los caballos en las cuatro patas, el ejército fundió casi todas las armas de fuego de su caballería. ' +
+      'La ciudad de Ayacucho se llamaba Huamanga en 1824: Bolívar le dio el nombre de la batalla por decreto del 15 de ' +
+      'febrero de 1825.',
     epilogue:
-      'La victoria de Ayacucho selló la independencia; el Callao resistió hasta 1826. La campaña del juego ' +
-      'representa sus dos encuentros como posiciones que deben sostenerse, no como una batalla única.',
+      'El juego junta en un mapa cuatro lugares separados por cientos de kilómetros, y cuatro meses en una partida; cada ' +
+      'hombre en pantalla representa a más de cien. Son invención del juego: elegir qué escuadrón espera en Junín y ' +
+      'cuándo carga, escoger entre el cañón y las mulas de munición (en Corpahuaico se perdió un cañón y también ' +
+      'parte de las mulas y del parque), decidir la víspera dónde estará la reserva de Lara, que en realidad acudió ' +
+      'durante el combate, y dar la señal a Córdova, que fue orden de Sucre. Los diálogos son inventados, salvo la ' +
+      'proclama de Rancas y las frases de Sucre y de Córdova que recogen las crónicas. El número de cañones ' +
+      'realistas en Ayacucho varía entre 11 y 15 según la fuente. Otro relato muy conocido cuenta que oficiales de los ' +
+      'dos bandos se saludaron antes de la batalla.',
     sources: [
+      {
+        text: 'Miller, J. Memoirs of General Miller, tomo 2 (1829).',
+        url: 'https://archive.org/stream/memoirsofgeneral02milliala/memoirsofgeneral02milliala_djvu.txt',
+      },
+      {
+        text: 'Parte oficial de la batalla de Junín (1824).',
+        url: 'https://es.wikisource.org/wiki/Parte_oficial_de_la_batalla_de_Jun%C3%ADn',
+      },
       { text: 'Wikipedia: Batalla de Junín', url: 'https://es.wikipedia.org/wiki/Batalla_de_Jun%C3%ADn' },
+      { text: 'Wikipedia: Batalla de Corpahuaico', url: 'https://es.wikipedia.org/wiki/Batalla_de_Corpahuaico' },
       { text: 'Wikipedia: Batalla de Ayacucho', url: 'https://es.wikipedia.org/wiki/Batalla_de_Ayacucho' },
       {
         text: 'Wikipedia: Capitulación de Ayacucho',
         url: 'https://es.wikipedia.org/wiki/Capitulaci%C3%B3n_de_Ayacucho',
       },
-      { text: 'Sherwell, G. A. Antonio José de Sucre (1924), cap. VII.' },
-      { text: 'Wikipedia: Independencia del Perú', url: 'https://es.wikipedia.org/wiki/Independencia_del_Per%C3%BA' },
       { text: 'Basadre, J. Historia de la República del Perú.' },
     ],
   },

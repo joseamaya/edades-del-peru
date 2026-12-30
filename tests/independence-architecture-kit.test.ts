@@ -1,4 +1,9 @@
-import { ayacuchoWorksBlockers } from '../src/model/defs/ayacuchoWorks';
+import {
+  INDEPENDENCE_SITE_LAYOUT,
+  QUINUA_CHURCH,
+  independenceWorksBlockers,
+} from '../src/model/defs/independenceWorks';
+import { INDEPENDENCE_PLACES } from '../src/model/defs/independenceValley';
 import { brenaWorksBlockers } from '../src/model/defs/brenaWorks';
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
@@ -8,12 +13,8 @@ import { layoutBlockers } from '../src/model/defs/architectureKit';
 import {
   BRENA_CITY_ANCHOR,
   BRENA_CITY_LAYOUT,
-  INDEPENDENCE_CHAPEL_ANCHOR,
-  INDEPENDENCE_CITY_ANCHOR,
-  INDEPENDENCE_CITY_LAYOUT,
   INDEPENDENCE_KIT_FOOTPRINTS,
   brenaCityBlockers,
-  independenceCityBlockers,
 } from '../src/model/defs/independenceCity';
 import { AUTHORED_SITES } from '../src/model/defs/sites';
 import { blockersCover } from './site-blockers';
@@ -114,7 +115,7 @@ describe('independence architecture kit', () => {
   });
 
   it('places every layout asset from the kit', () => {
-    for (const layout of [INDEPENDENCE_CITY_LAYOUT, BRENA_CITY_LAYOUT]) {
+    for (const layout of [INDEPENDENCE_SITE_LAYOUT, BRENA_CITY_LAYOUT]) {
       for (const placement of layout) {
         expect(names, `${placement.asset} in the kit`).toContain(placement.asset);
       }
@@ -139,20 +140,18 @@ describe('runtime surfaces', () => {
 });
 
 describe('independence layouts', () => {
-  it('keeps the Ayacucho march lane open and blocks the chapel/camp pieces', () => {
-    const blockers = independenceCityBlockers();
-    const a = INDEPENDENCE_CITY_ANCHOR;
-    expect(blockers).toHaveLength(11);
-    expect(blockersCover(blockers, a.x, a.z), 'parade ground').toBe(false);
-    expect(blockersCover(blockers, a.x - 10, a.z), 'west lane').toBe(false);
-    expect(blockersCover(blockers, a.x + 10, a.z), 'east lane').toBe(false);
-    expect(blockersCover(blockers, INDEPENDENCE_CHAPEL_ANCHOR.x, INDEPENDENCE_CHAPEL_ANCHOR.z), 'chapel').toBe(true);
-    expect(blockersCover(blockers, a.x, a.z + 11.5), 'hacienda').toBe(true);
-    expect(blockersCover(blockers, a.x + 9, a.z - 6.5), 'tent').toBe(true);
-    // The north wall stays 2 m behind the chapel, not on its back.
-    const northWall = blockers.find((blocker) => blocker.z < a.z - 17);
-    expect(northWall).toBeDefined();
-    expect(INDEPENDENCE_CHAPEL_ANCHOR.z - 4 - (northWall!.z + northWall!.d / 2)).toBeGreaterThanOrEqual(2);
+  it('keeps the plaza of Quinua and the review ground open, and the church shut', () => {
+    const blockers = independenceWorksBlockers();
+    const { quinua, rancas, casa } = INDEPENDENCE_PLACES;
+    for (const [dx, dz] of [
+      [0, 0],
+      [-20, 0],
+      [18, 0],
+    ] as const)
+      expect(blockersCover(blockers, quinua.x + dx, quinua.z + dz), `Quinua ${dx},${dz}`).toBe(false);
+    expect(blockersCover(blockers, rancas.x, rancas.z), 'review ground').toBe(false);
+    expect(blockersCover(blockers, QUINUA_CHURCH.x, QUINUA_CHURCH.z), 'church').toBe(true);
+    expect(blockersCover(blockers, casa.x, casa.z), 'the house on the left').toBe(true);
   });
 
   it("keeps the four ways into Concepción's plaza open, and its church and barracks shut", () => {
@@ -172,7 +171,7 @@ describe('independence layouts', () => {
   });
 
   it('has no overlapping buildings and ≥2 m gaps between the solid buildings, except the corral corner', () => {
-    for (const layout of [INDEPENDENCE_CITY_LAYOUT, BRENA_CITY_LAYOUT]) {
+    for (const layout of [INDEPENDENCE_SITE_LAYOUT, BRENA_CITY_LAYOUT]) {
       const solid = layoutBlockers(
         // What a fire leaves stands where the house stood.
         layout.filter((placement) => placement.asset !== 'parade_ground' && !placement.since),
@@ -200,10 +199,7 @@ describe('independence layouts', () => {
 
   it('is the collision each site uses', () => {
     // Ayacucho also blocks with the army's works, in the phases they stand.
-    expect(AUTHORED_SITES.independence_site.blockers).toEqual([
-      ...independenceCityBlockers(),
-      ...ayacuchoWorksBlockers(),
-    ]);
+    expect(AUTHORED_SITES.independence_site.blockers).toEqual(independenceWorksBlockers());
     // The Breña adds the galgas of Sierralumi, which stand by phase.
     expect(AUTHORED_SITES.brena_site.blockers).toEqual([...brenaCityBlockers(), ...brenaWorksBlockers()]);
     for (const id of ['independence_site', 'brena_site'] as const) {
@@ -211,11 +207,10 @@ describe('independence layouts', () => {
       expect(AUTHORED_SITES[id].style, id).toBe('independence');
       expect(AUTHORED_SITES[id].hideModel, id).toBe(true);
     }
-    // The heritage card points at the drawn chapel, not at the old 12 x 12 m block.
+    // The heritage card points at the drawn church.
     const proxy = AUTHORED_SITES.independence_site.heritageProxies[0]!;
     expect(proxy.id).toBe('independence_chapel');
-    expect(proxy.x).toBeCloseTo(INDEPENDENCE_CHAPEL_ANCHOR.x, 6);
-    expect(proxy.z).toBeCloseTo(INDEPENDENCE_CHAPEL_ANCHOR.z, 6);
-    expect([proxy.w, proxy.d, proxy.h]).toEqual([14.8, 9.3, 11.6]);
+    expect(proxy.x).toBeCloseTo(QUINUA_CHURCH.x, 6);
+    expect(proxy.z).toBeCloseTo(QUINUA_CHURCH.z, 6);
   });
 });

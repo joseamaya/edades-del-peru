@@ -74,12 +74,12 @@ import {
 } from '../model/defs/colonialCity';
 import { REPUBLIC_LAYOUTS, REPUBLIC_PHASE_PLAN } from '../model/defs/republicCity';
 import { citySkirtPlacements, hasCitySkirt, insideCitySkirt } from '../model/defs/cityFabric';
-import { INDEPENDENCE_LAYOUTS, INDEPENDENCE_PHASE_PLAN } from '../model/defs/independenceCity';
+import { BRENA_CITY_LAYOUT, INDEPENDENCE_PHASE_PLAN } from '../model/defs/independenceCity';
 import {
-  AYACUCHO_CREWS,
-  AYACUCHO_CUSCO_WORKS_LAYOUT,
-  AYACUCHO_INDEPENDENCE_WORKS_LAYOUT,
-} from '../model/defs/ayacuchoWorks';
+  INDEPENDENCE_CREWS,
+  INDEPENDENCE_SITE_LAYOUT,
+  INDEPENDENCE_STORES_LAYOUT,
+} from '../model/defs/independenceWorks';
 import {
   REAL_FELIPE_CREWS,
   REAL_FELIPE_CUSCO_WORKS_LAYOUT,
@@ -680,58 +680,50 @@ export class WorldViewDecor {
       }
     }
     if (def.style === 'independence') {
-      // Ayacucho's chapel/camp and Breña's sierra camp share the Independence kit; the composition is
-      // chosen by id, and the same layout owns its blockers.
-      const layout = INDEPENDENCE_LAYOUTS[def.id as keyof typeof INDEPENDENCE_LAYOUTS];
-      // Ayacucho also draws the army's works by phase: the review camp and the bivouac (Independence kit),
-      // the rations and the firewood (Cusco kit).
+      const heightAt = (x: number, z: number) => this.game.terrain.getHeight(x, z);
+      // La Independencia and La Breña share the Independence kit; each lays its own places.
       const works = def.id === 'independence_site';
       // The Breña draws the galgas of Sierralumi by phase.
       const brena = def.id === 'brena_site' && def.phases;
-      if (layout) {
-        const places = works ? [...layout, ...AYACUCHO_INDEPENDENCE_WORKS_LAYOUT] : layout;
-        spawnKitCity('independence_city', 'independence', places, def.phases ?? INDEPENDENCE_PHASE_PLAN, (city) => {
+      const plan = def.phases ?? INDEPENDENCE_PHASE_PLAN;
+      spawnKitCity(
+        'independence_city',
+        'independence',
+        works ? INDEPENDENCE_SITE_LAYOUT : BRENA_CITY_LAYOUT,
+        plan,
+        (city) => {
           this.game.independenceCity = city;
-        });
-      }
-      if (works && def.phases) {
-        spawnKitCity('cusco_city', 'cusco', AYACUCHO_CUSCO_WORKS_LAYOUT, def.phases, (city) => {
+        },
+      );
+      if (works) {
+        spawnKitCity('cusco_city', 'cusco', INDEPENDENCE_STORES_LAYOUT, plan, (city) => {
           this.game.cuscoCity = city;
         });
         if (!this.game.headless) {
-          const heightAt = (x: number, z: number) => this.game.terrain.getHeight(x, z);
-          // Community porters bring the rations; the army's soldiers drill on the review ground and stack the
-          // bivouac's firewood.
           const porter = (index: number): CrewCast => ({
             asset: HUMAN_BASE_ASSET_ID,
             variant: index % 2 === 0 ? 'inca_worker_m' : 'inca_worker_f',
           });
-          const soldier = (): CrewCast => ({ asset: HUMAN_BASE_ASSET_ID, variant: 'patriotas_soldier_m' });
-          const crew = (spec: (typeof AYACUCHO_CREWS)[keyof typeof AYACUCHO_CREWS], options = {}) =>
+          const crew = (spec: (typeof INDEPENDENCE_CREWS)[keyof typeof INDEPENDENCE_CREWS], options = {}) =>
             new SiteCrew(this.game.scene, heightAt, spec.route, spec.stations, {
               countForPhase: (phase) => spec.phases[phase] ?? 0,
               cast: porter,
               ...options,
             });
           this.spawnSiteCrews(current, [
-            crew(AYACUCHO_CREWS.porters, {
-              label: { title: 'Cargadores de las comunidades', detalle: 'Traen las raciones al ejército' },
+            crew(INDEPENDENCE_CREWS.porters, {
+              label: { title: 'Cargadores de las comunidades', detalle: 'Traen cebada y maíz al cobertizo' },
               laneWidth: WORK_LANES,
             }),
-            crew(AYACUCHO_CREWS.drill, {
-              label: { title: 'Soldados del Ejército Unido', detalle: 'Hacen la instrucción' },
+            crew(INDEPENDENCE_CREWS.drill, {
+              label: { title: 'Infantería del Ejército Unido', detalle: 'Hace la instrucción' },
               workersFor: () => 0,
-              cast: soldier,
+              cast: (): CrewCast => ({ asset: HUMAN_BASE_ASSET_ID, variant: 'patriotas_soldier_m' }),
               carry: false,
               speed: 0.9,
               dwell: [3, 6] as [number, number],
               dwellClip: 'idle' as const,
               visibleDistance: 120,
-            }),
-            crew(AYACUCHO_CREWS.bivouac, {
-              cast: soldier,
-              label: { title: 'Soldados del Ejército Unido', detalle: 'Apilan la leña del vivac' },
-              laneWidth: WORK_LANES,
             }),
           ]);
         }

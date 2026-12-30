@@ -14,6 +14,7 @@ import {
   VEGETATION_PACKS,
   partsFromScene,
   type VegetationKitId,
+  leafShadowMaterial,
 } from '../src/rendering/vegetationKit';
 import {
   KIT_LOD0_RADIUS,
@@ -323,6 +324,14 @@ describe.each(ANDES_IDS)('%s andes kit GLB', (id) => {
         expect(mat.transparent).toBe(false);
       }
     }
+  });
+});
+
+describe('leaf shadows', () => {
+  it('keep the coverage of the leaves in the shadow map, so a leafy crown never casts bare boughs', () => {
+    const shader = { uniforms: {}, vertexShader: '', fragmentShader: THREE.ShaderLib.depth.fragmentShader };
+    leafShadowMaterial().onBeforeCompile(shader as never, null as never);
+    expect(shader.fragmentShader).not.toBe(THREE.ShaderLib.depth.fragmentShader);
   });
 });
 

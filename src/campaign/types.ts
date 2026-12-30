@@ -1002,8 +1002,8 @@ export type MissionMarker = { from?: string; until?: string } & (
   | { kind: 'stakes'; at: readonly { x: number; z: number }[]; yaw: number }
   /** Pits under a cover of brush and earth. */
   | { kind: 'pits'; at: readonly { x: number; z: number }[] }
-  /** A host's night camp: tents round their fires. */
-  | { kind: 'camp'; at: readonly { x: number; z: number }[] }
+  /** A host's night camp: shelters round their fires. `cloth`: the ridge tents its buildings take (`model/campTent.ts`). */
+  | { kind: 'camp'; at: readonly { x: number; z: number }[]; cloth?: boolean }
   /** Rowing boats full of men, crossing in `seconds` from the open water to the beach and drawn up there. */
   | { kind: 'boats'; at: readonly { x: number; z: number }[]; to: { x: number; z: number }; seconds: number }
   /** A wall of adobe crowned with thorn boughs. Its blockers are the site's own. */

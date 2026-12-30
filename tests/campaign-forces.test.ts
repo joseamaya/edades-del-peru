@@ -8,7 +8,7 @@ import { headlessMission } from './headless';
 /**
  * Missions whose enemy is a scripted force or a garrison that keeps a town: they keep their centre and
  * houses but must not run the generic peasant economy (no opening crew, sawmill or mill). Tambotoco stays out because its
- * third-act test measures the AI's units against the player's hold; base-less battles (Tarapacá, Arica, the
+ * third-act test measures the AI's units against the player's hold; base-less battles (Tarapacá, La Independencia, Arica, the
  * civil war's two days at Huanacu-pampa and the ravine) are out because they have no centre or houses to keep and are pinned by their own tests; m_lima (the
  * 1535 besieging camp) is the deliberate control that keeps its economy.
  */
@@ -20,7 +20,6 @@ const SCRIPTED_ENEMY = [
   'm_vilcabamba',
   'm_real_felipe',
   'm_lima_1821',
-  'm8_independencia',
 ] as const;
 
 describe('campaign force contract', () => {

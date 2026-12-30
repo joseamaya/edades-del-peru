@@ -1,151 +1,47 @@
-# La Independencia model mission
+# La Independencia 1824 — model mission
 
-Design and status of `m8_independencia`, the closing mission of La Independencia. It follows the
-model-mission pattern ([`model-mission-pattern.md`](./model-mission-pattern.md)) and the campaign quality
-bar ([`campaign-quality-bar.md`](./campaign-quality-bar.md)). The historical facts and their certainty live
-in [`docs/historia/campanas/independencia.md`](../historia/campanas/independencia.md); this document only
-references them.
+**Mission:** `m8_independencia` · **Campaign:** La Independencia · **Period:** Independence (1824) ·
+**Status:** rewritten in five acts on its own 320 m map (2026-12-29); pending the human playtest.
 
-## The historical problem
-
-San Martín proclaimed independence in Lima in 1821. The final campaign was fought in the highlands. At Junín
-(6 August 1824), under Bolívar, only the cavalry fought (Necochea, then Miller when Necochea fell; Suárez's
-Húsares del Perú broke Canterac's horse with a flank charge); Sucre's infantry did not reach the field. At
-Ayacucho (9 December 1824), with Bolívar in Lima, Sucre's army waited on the pampa of Quinua and the royalists
-came down from the Condorcunca to attack; Canterac signed the capitulation that day. The mission's mechanic
-is the two-pampa arc: resist the Junín charge, march south-east, and hold the Ayacucho pampa against the
-royalist attack while Miller lives.
+An army that wins by letting go at the right moment. Nothing is trained, built or gathered: every man lost on the way is missing
+on the pampa of Quinua. Sources, certainty and the eight agreed licences:
+[`docs/historia/campanas/independencia.md`](../historia/campanas/independencia.md).
 
 ## Acts
 
-Four acts, like the Caral model: each opens on a plaque (Act III on a full card, `pause`), its objectives stay hidden until the act
-opens, and the army's works are site phases of `independence_site` (`src/model/defs/ayacuchoWorks.ts`:
-`campo` → `revista` → `vivac_obras` → `vivac`).
+1. **Rancas.** Barley out of a mine and maize out of a shed, at the same time; the horses shod with melted guns; the review. Decision:
+   which squadron waits behind the hillock (`a1_suarez`, 8 men, or `a1_bruix`, 6).
+2. **Junín.** The line comes out of the strait and is broken whatever is done. `a2_carga` sends in the reserve: it strikes the pursuers from
+   behind if they are already in the marsh. Whoever carries Necochea off goes slowly, and can be caught.
+3. **Corpahuaico.** The rearguard holds the lip while the gun **or** the ammunition mules cross (`a3_canon` / `a3_parque`), and whoever is
+   still on the west side at nightfall is lost.
+4. **The night of the bands.** The Tur brothers; Lara's reserve to the left or the centre (`a4_izquierda` / `a4_centro`); the bands
+   under fire at the foot of the hill.
+5. **Ayacucho.** The left holds against Valdés; `a5_cordova` when half of the king's men are down the slope. Then the guns, the viceroy
+   and Canterac. Cartridges are counted, and what crossed the ravine is what there is.
 
-| Act                      | Card                  | Player action                                                                                                                                         | Historical idea                                                                                |
-| ------------------------ | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| I · La revista de Rancas | `intro-rancas` (12 s) | Carry 400 food to the army's rations, then hold workers 35 s (a work turn that eats 1.5 food/s): the review camp, tents round a parade ground, stands | Bolívar reviewed the united army at Rancas on 2 August 1824; an army eats before it marches    |
-| II · Junín               | `intro-junin`         | Hold Junín 120 s with the patriot cavalry, Miller protected; the royalist charge comes with the act                                                   | The cavalry action opens the final campaign; no firearms                                       |
-| III · La marcha          | `intro-marcha`        | March to the Ayacucho pampa with Sucre's infantry; carry 500 wood to the bivouac and hold workers 35 s while royalist skirmishers harass it           | The campaign moves south-east; Sucre's army camps on the pampa of Quinua under the Condorcunca |
-| IV · Ayacucho            | `intro-ayacucho`      | Hold the pampa 180 s as the royalist army (24 men, in line, firing by ranks) comes down from its camp; Lara's reserve (8 rifles) joins the line       | The victory seals independence and ends Spanish power                                          |
+## Map and site
 
-Optional (from Act IV): counter-attack and take the royalist camp. The epilogue narrates the end of Spanish
-power. The review camp and the bivouac are inferred abstractions, drawn with the Independence kit (tents,
-parade ground, a low wall) and the Cusco kit's loads, with presentation-only crews (community porters,
-soldiers drilling, soldiers at the firewood). Their heritage proxies are `rancas_viveres` and
-`quinua_vivac` (pickable from `vivac_obras`).
-
-## Map
-
-A 256 m transect generated by
-[`scripts/build_independence_heightmap.py`](../../scripts/build_independence_heightmap.py), sampling the
-former 192 m composition 4/3 larger:
-
-- **Patriot camp and the Junín pampa** (north-west).
-- **The campaign route** to the **Ayacucho pampa** and the royalist camp under the Condorcunca heights
-  (south-east). Ayacucho lies ~220 km south-east of Junín; the composition was authored with Ayacucho to the
-  north-east, so the generator samples it mirrored north-south (`mirror()` in the script).
-- **Andean ridges and the dry quebrada** frame the high pampas.
-
-Painted ground uses `INDEPENDENCE_GROUND` (pampa grass, terrace dirt, quebrada sand, ridge rock) sampled at
-128 × 128 over 256 m. The worker crosses in ≈2:22 (`unitSpeedScale: 0.75`), inside the model-mission band.
-The horizontal composition scales 4/3 (start offsets, hold radii and wave centres included; each royalist
-column now enters from its own side and marches to Junín or Ayacucho; Junín sits on its own pampa ~43 m east of the patriot camp and about 100 m from Ayacucho (the hold asks for three riders there, so no cavalryman starts inside it; the cavalry opens at Junín and the infantry/artillery reinforcement joins when the hold is completed),
-so the march between the two fields is a real displacement). The heightfield
-keeps the 192 m vertical amplitude, so slopes read gentler; the site GLB scales uniformly with the terrace.
-Both are presentation trade-offs, not a survey.
-
-## Site
-
-`independence_site` (anchor `(179.7, 161.3)`, camera height 72) draws the royalist chapel and camp
-from the Independence kit ([`independence-site.md`](./independence-site.md)): the 14 × 8 m chapel with its
-bell tower, the hacienda, four tents, the low boundary walls and the well around a packed parade ground. The
-**east–west lane stays open** (about 8.5 m clear between the padded tent blockers) because the
-Junín–Ayacucho march and the site's 10.7 m walkable corridor cross it. The chapel, hacienda, tents, walls and
-well block from the same layout (`independenceCityBlockers`) and
-the headless match sees them; the chapel's heritage proxy matches the drawn piece. The site has **no
-construction phases**: the chapel and camp are in use, not a monument the player builds; the exception is
-recorded here and in the quality bar.
-
-## Economy and units
-
-- Junín is cavalry-only, as documented: no riflemen, montoneras or artillery take part in the charge. The
-  player roster is workers, cavalry and scouts; the patriot riflemen, montoneras and artillery are scripted
-  reinforcements that join for the march and Ayacucho. The camp builds economy, a stable, a fortín and
-  defences; no barracks, arsenal, artillery workshop or academy. Against royalist cavalry, dragoons and the
-  Ayacucho garrison. This is 1824: firearms and horses are period-correct.
-- Miller (who took over the cavalry at Junín and stayed with the army) is the protected named rider; Sucre
-  is not a horseman in the charge. The royalist camp is an optional counter-attack target, not the goal.
-- Commanders: **Bolívar** (Junín, advisor and narrator) and **Sucre** (Ayacucho lines carry his name).
-
-- The royalist army is a **scripted force**: `enemy.economy: false` and `start.enemyOpeningUnits: false`
-  keep its centre and houses but stop the peasant economy, sawmill and mill. Its pressure is the Junín
-  charge, the Ayacucho garrison at its camp and its attack down onto the patriot hold; `attacks: false`
-  leaves the offensive to those authored waves. Both waves are sized to their 90 s holds: with the scripted
-  AI no part of the garrison marches on the camp, and the original counts made the final hold a wipe in the
-  real-order playtest. The Junín charge is smaller too because its survivors can reinforce Ayacucho when the
-  base is threatened; leaving it at seven kept the final hold unwinnable.
-
-## Opening and closing
-
-- Cinema intro (`introStyle: 'cinema'`, see `src/ui/CinemaIntro.ts`): the Ayacucho pampa and its chapel
-  (`cine-ayacucho`, push-in); a campaign map painted from this terrain that resolves the mission's own points
-  (`INDEPENDENCE_JUNIN`, `INDEPENDENCE_MARCH`, both wave entries) from the layout anchors: the cavalry to
-  Junín, the royalist charge, the march to Ayacucho (dashed) and the Ayacucho column; the patriot cavalry on
-  the Junín pampa facing the dragoons (`cine-junin`, pan). It does not tell the surrender. Stills:
-  `node scripts/capture_cinema.mjs --mission=m8_independencia [--only=cine-junin]` (shots in
-  `scripts/cinema-shots/independencia.mjs`); offline captures, so the triangle cap does not apply.
-- The three act cards and the epilogue are captured in engine by
-  [`scripts/capture_independencia_intro.mjs`](../../scripts/capture_independencia_intro.mjs): the Lima
-  campaign camp, Junín, the march and Ayacucho, plus a dusk epilogue.
-- `MISSION_ART` (`m8_independencia` → `media/independencia/intro-lima.webp`) and the briefing use the Lima
-  capture; the Act II card uses the march capture.
-- Victory: the Ayacucho pampa is held and Miller lives. The epilogue (`media/independencia/intro-epilogo.webp`)
-  narrates the royalist surrender and the end of Spanish power. Defeat: Miller dies or the army is lost.
-- The published stills (`cine-*`, `intro-*`) were captured before the north-south mirror; the shot files
-  already use the mirrored coordinates, so a recapture matches the new layout.
-
-## Tutorial
-
-The non-blocking steps cover the rations and the review camp (`viveres`), the Junín charge, the march and
-the bivouac (`vivac`); the historical context stays in the briefing, the chapter cards and the Codex.
-
-## Tests and evidence
-
-- Data: `tests/campaign.test.ts`, `tests/campaign-layout.test.ts`, `tests/authored-sites.test.ts`.
-- Scale: `tests/campaign-scale.test.ts` enforces 256 m, 128² painted ground and the crossing band.
-- Unit: `tests/independencia-acts.test.ts` (the four acts, the deliveries and work turns, the phases, the
-  hidden objectives, the charge on the act, the guarded work turn, the formed Ayacucho attack, the tutorial).
-- E2E: the four-act bot in `campaign-playtest.spec.ts` gathers and carries the food and the wood, raises the
-  review camp and the bivouac and holds Junín and Ayacucho with real orders (no health cheats),
-  `campaign-completable.spec.ts`, `save-campaign.spec.ts` (mid-Ayacucho save/load, with the bivouac phase) and
-  `hud-layout.spec.ts`.
-- Bench: `scripts/bench_scene.mjs` measures the opening (567,865 tris / 603 calls; under the 625k first-pass
-  cap and over the 200-call target) and Ayacucho (808,151 / 959); `yarn bench:check`. The 2026-11-16 pass moved
-  the shadow map to PCF and kept only each rig's silhouette in the shadow pass.
-- Evidence: `yarn record --mission=m8_independencia --mode=clip` and the intro/epilogue captures.
-- Save compatibility: `SAVE_VERSION` 12 rejects v11 m8 saves (their 192 m coordinates cannot be carried
-  over); `REPLAY_VERSION` 39. `SAVE_VERSION` 24 rejects v23 m8 saves (the four acts' objectives); `REPLAY_VERSION` 77.
-
-## Pacing
-
-The real-command bot plays the four acts in about 9.4 minutes of simulated time (2026-12-07; the 9–20 minute
-lock of the four-act missions), and the E2E runs it in under a minute of wall-clock. A human playtest is still needed to measure the 20–30 min path; the
-model pattern's 30–40 min band is not claimed.
+- 320 m, relief `independence` in `scripts/build_geographic_heightmaps.py`, places in
+  [`independenceValley.ts`](../../src/model/defs/independenceValley.ts); the drawn site is in [`independence-site.md`](./independence-site.md).
+- Montoneros ring the royalists, so each act's field is seen through the fog (`lookouts`); on the night of the 8th only the foot of
+  the hill is.
+- The royalist batteries are bystanders that fire by the script: a real piece took a squad with each shot, and silencing them is
+  the goal `a5_canones`.
 
 ## Balance
 
-The royalist side is set to `normal` difficulty and aggression 1.0, and the Ayacucho hold is 180 s (90 s until
-the four acts, 2026-12-07). These are
-game-balance settings, not historical claims: with the 4/3 map and the scripted waves, the real-command
-playtest could not keep the line alive for 120 s. The documented outcome (the royalist surrender) and the
-units are unchanged.
+The automatic player ([`independencia-bot.ts`](../../tests/independencia-bot.ts)) wins in about seven and a half minutes without
+hesitating, with 49 to 55 men left when both orders are given on time, fewer when they are given too soon or too late, and loses in
+under five if it only stands. The mission falls below seven fighters on the pampa.
 
-## Open items
+## Tests and evidence
 
-1. Human art review of the mission's in-engine art: done on 2026-11-23 (site view approved); the in-engine
-   captures are
-   recorded in PROVENANCE and are not a Blender-render claim.
-2. Real-GPU performance measured on the reference iGPU (the call counts are over art-direction §11's
-   target): [`../development/site-view-performance.md`](../development/site-view-performance.md).
-3. A human playtest to measure the full path.
+- `tests/independencia-played.test.ts` (four combinations of the three decisions, the two orders too soon and too late, and the
+  player who does nothing), `tests/independencia-acts.test.ts`, `tests/independence-architecture-kit.test.ts`.
+- Browser: the five-act playtest in `tests/e2e/campaign-playtest.spec.ts`, which gives every order from the HUD, and a save in the
+  ravine. Save 66 and replay 110 reject older matches of this mission.
+- Stills: `node scripts/capture_cinema.mjs --mission=m8_independencia [--only=ID,ID] --gpu`.
+- `bench_scene.mjs --gpu` (2026-12-29): opening 510,816 triangles / 346 calls, late 356,018 / 226, battle
+  223,756 / 70.
+- Open: human playtest.

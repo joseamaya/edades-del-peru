@@ -209,10 +209,10 @@ export interface AylluBridge {
 export const TAMBOTOCO_BRIDGES: readonly AylluBridge[] = [{ x: 276, z: 120, yaw: 2.18, w: 2.3, d: 4.2 }];
 
 export const TAMBOTOCO_FIELDS: readonly AylluField[] = [
-  // Both Inticancha fields lie on the acequia's bank, so the water the ayllus take is the water
-  // that feeds them (the reach is measured from the trace).
-  { x: 250, z: 128, w: 12, d: 8, rows: 6 },
-  { x: 268, z: 126, w: 12, d: 8, rows: 6, irrigated: true },
+  // Both Inticancha fields lie on the acequia's banks, one on each side and clear of its ditch, so the water
+  // the ayllus take is the water that feeds them (the reach is measured from the trace).
+  { x: 251.5, z: 124.5, w: 10, d: 6, rows: 5 },
+  { x: 262, z: 138, w: 12, d: 8, rows: 6, irrigated: true },
 ];
 
 /** Footpaths that tie the hamlets, the shrine and Inticancha together (visual only). */

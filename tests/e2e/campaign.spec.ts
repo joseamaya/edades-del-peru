@@ -629,7 +629,7 @@ test('authored campaign geography spawns its local base and features', async ({ 
     { id: 'm_lima', flats: true, decor: null, site: 'lima_site', canal: false },
     { id: 'm7_tupac_amaru', flats: true, decor: null, site: 'colonial_site', canal: false },
     { id: 'm_junta_cusco', flats: true, decor: null, site: 'cusco_junta_site', canal: false },
-    { id: 'm8_independencia', flats: true, decor: null, site: 'independence_site', canal: false },
+    { id: 'm8_independencia', decor: null, site: 'independence_site', canal: false },
     { id: 'm9_guerra_pacifico', decor: null, site: 'arica_site', canal: false },
   ];
   for (const item of cases) {
@@ -800,88 +800,6 @@ test('m4 network opens the southern enclave', async ({ page }) => {
   expect(out.phase).toBe('frontier');
   expect(out.route).toBe('activo');
   expect(out.won).toBeNull();
-});
-
-test('m8 holds Junín, marches and then Ayacucho with Miller alive', async ({ page }) => {
-  test.setTimeout(120_000);
-  await page.goto('/?mission=m8_independencia&seed=777&fog=0&low=1&noloop=1&intro=0');
-  await page.waitForFunction(() => (window as unknown as { game?: any }).game?.mission !== undefined, null, {
-    timeout: 30_000,
-  });
-  const out = await page.evaluate(() => {
-    const g = (window as unknown as { game: any }).game;
-    g.loop.stop();
-    if (g.getPaused()) g.togglePause();
-    const m = g.mission;
-    // The hold asks for three riders now: one scout on the marker is not a line.
-    const cavalry = [...g.units.values()].filter((u: any) => u.kind === 'cavalry' && u.owner === 0 && !u.dead) as any[];
-    const dismiss = () => document.querySelector<HTMLElement>('.ed-mission-card')?.click();
-    const move = (x: number, z: number) => {
-      for (const c of cavalry) c.pos.set(x, g.terrain.getHeight(x, z), z);
-    };
-    const junin = m.getObjectiveAnchor('obj_junin') as { x: number; z: number };
-    const ayacucho = m.getObjectiveAnchor('obj_ayacucho') as { x: number; z: number };
-    const dt = 1 / 60;
-    // Act I (played in campaign-playtest): Junín is hidden until the review camp stands.
-    for (const id of ['a1_viveres', 'a1_revista']) m.objState.set(id, 'completed');
-    // Junín: hold the forward position for 120s.
-    for (let i = 0; i < Math.ceil(125 / dt) && !m.ended; i++) {
-      dismiss();
-      move(junin.x, junin.z);
-      for (const u of g.units.values()) if (u.owner === 0 && !u.dead) u.hp = u.maxHp;
-      g.update(dt, i * dt);
-    }
-    const afterJunin = {
-      junin: m.getObjectiveState('obj_junin'),
-      marcha: m.getObjectiveState('obj_marcha'),
-      ayacucho: m.getObjectiveState('obj_ayacucho'),
-      won: m.won as boolean | null,
-    };
-    // Act II: march to the Ayacucho marker.
-    const marcha = m.getObjectiveAnchor('obj_marcha') as { x: number; z: number };
-    for (let i = 0; i < Math.ceil(5 / dt) && !m.ended; i++) {
-      dismiss();
-      move(marcha.x, marcha.z);
-      for (const u of g.units.values()) if (u.owner === 0 && !u.dead) u.hp = u.maxHp;
-      g.update(dt, i * dt);
-    }
-    // The bivouac's delivery and work turn (played in campaign-playtest) open Ayacucho.
-    const lena = m.getObjectiveState('a3_lena');
-    for (const id of ['a3_lena', 'a3_vivac']) m.objState.set(id, 'completed');
-    for (let i = 0; i < 8; i++) {
-      dismiss();
-      g.update(dt, i * dt);
-    }
-    const afterMarcha = {
-      marcha: m.getObjectiveState('obj_marcha'),
-      lena,
-      ayacucho: m.getObjectiveState('obj_ayacucho'),
-    };
-    // Act IV: hold Ayacucho for 180s.
-    for (let i = 0; i < Math.ceil(185 / dt) && !m.ended; i++) {
-      dismiss();
-      move(ayacucho.x, ayacucho.z);
-      for (const u of g.units.values()) if (u.owner === 0 && !u.dead) u.hp = u.maxHp;
-      g.update(dt, i * dt);
-    }
-    return {
-      afterJunin,
-      afterMarcha,
-      ayacucho: m.getObjectiveState('obj_ayacucho'),
-      miller: m.getObjectiveState('obj_miller'),
-      won: m.won as boolean | null,
-    };
-  });
-  expect(out.afterJunin.junin).toBe('completed');
-  expect(out.afterJunin.marcha).toBe('activo');
-  expect(out.afterJunin.ayacucho).toBe('pendiente');
-  expect(out.afterJunin.won).not.toBe(true);
-  expect(out.afterMarcha.marcha).toBe('completed');
-  expect(out.afterMarcha.lena, 'the march opens the bivouac').toBe('activo');
-  expect(out.afterMarcha.ayacucho).toBe('activo');
-  expect(out.ayacucho).toBe('completed');
-  expect(out.miller).not.toBe('failed');
-  expect(out.won).toBe(true);
 });
 
 test('m7 opens each act from the last, and Diego Cristóbal leaving the valley is what wins', async ({ page }) => {

@@ -55,6 +55,14 @@ describe('dialogue speakers', () => {
       'Montemira',
       'Las Heras',
       'Cochrane',
+      // La Independencia: officers and a viceroy the sources name who have no portrait.
+      'Mariano Necochea',
+      'José María Córdova',
+      'Jacinto Lara',
+      'Arturo Sandes',
+      'José de La Mar',
+      'José de La Serna',
+      'José de Canterac',
       // El último bastión: its narrator, the unnamed officers who asked for the refugees, and three people the
       // sources name who have no portrait.
       'Sitio del Callao',

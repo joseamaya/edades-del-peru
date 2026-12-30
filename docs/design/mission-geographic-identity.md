@@ -821,6 +821,10 @@ river. **[DOC]**
 
 #### 18. `m8_independencia` — Junín y Ayacucho
 
+> **Done (2026-12-29).** The mission has its own 320 m relief with the lake of Reyes, the marsh of Junín, the ravine of
+> Corpahuaico and the pampa of Quinua under the Condorcunca: [`independence-site.md`](./independence-site.md). What follows is
+> the earlier analysis.
+
 **A. Identity.** Two high pampas, Junín and Ayacucho, linked by the campaign route; cavalry country.
 **[DOC/ABS]** The battles and places are documented; the wet/dry contrast is a presentation proposal, not a
 claim.
@@ -973,7 +977,7 @@ These are the decisions that cannot be closed by code or art review alone:
 | Miraflores redoubt line | Current map is Lima’s plain | Historical + military-geography review |
 | Cusco 1536 and Sacsayhuamán | Current site is shared with Quipaipan | Historical + urban-geography review |
 | Quipaipan location | Debated; keep the pampa abstraction | Historical review |
-| Junín wetland/lake | Not in the current dossier | Historical + geographic review |
+| Junín wetland/lake | Drawn since 2026-12-29 (Miller: the squadrons came out between the hills and a marsh) | Closed |
 | Tinta/Sangarará | Current site is Cusco’s church | Historical review |
 | Mantaro/Huamachuco route | Current site is Junín/Ayacucho | Historical + geographic review |
 | Arica Morro | Current map has no Morro | Geographic review |

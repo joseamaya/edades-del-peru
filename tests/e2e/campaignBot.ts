@@ -63,9 +63,18 @@ export async function installCampaignBot(page: Page): Promise<void> {
         if (!g?.mission) return;
         if (g.getPaused()) g.togglePause();
         const dt = 1 / 60;
-        for (let i = 0; i < Math.ceil(seconds / dt) && !g.mission.ended; i++) {
+        // The match steps at 60 Hz and is drawn at 15, as the game loop does on a slow machine: posing everyone
+        // at every step was most of a playtest's time.
+        const stepsPerFrame = 4;
+        const steps = Math.ceil(seconds / dt);
+        let drawn = 0;
+        for (let i = 1; i <= steps && !g.mission.ended; i++) {
           document.querySelector<HTMLElement>('.ed-mission-card')?.click();
-          g.update(dt, time);
+          const running = g.runtime.step(dt, time);
+          if (i - drawn === stepsPerFrame || i === steps || g.mission.ended) {
+            g.present((i - drawn) * dt, time, running);
+            drawn = i;
+          }
           time += dt;
         }
       },
@@ -153,5 +162,15 @@ export async function installCampaignBot(page: Page): Promise<void> {
       },
     };
     (window as unknown as CampaignBotWindow).__campaignBot = bot;
+    // Only the bot steps the match. The briefing's button starts the real-time loop, and the steps it took before the
+    // test stopped it (3 to 108 of them) made every run a different match.
+    document.addEventListener(
+      'click',
+      () => {
+        const loop = game()?.loop;
+        if (loop) loop.start = () => {};
+      },
+      { capture: true },
+    );
   });
 }

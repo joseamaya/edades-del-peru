@@ -754,6 +754,95 @@ def paint_arica(h: Height, x: float, z: float) -> tuple[float, float, float, flo
     return normalize((grass, dirt, sand, rock + 0.15 * high))
 
 
+# La Independencia on its own 320 m map (src/model/defs/independenceValley.ts holds the same places).
+# Flattened grounds: (x, z, height, full radius).
+INDEPENDENCE_PADS = (
+    (62.0, 34.0, 6.6, 20.0), (40.0, 48.0, 6.6, 8.0), (24.0, 92.0, 7.0, 7.0), (118.0, 22.0, 6.2, 9.0),
+    (44.0, 122.0, 5.6, 9.0), (104.0, 122.0, 5.2, 9.0), (144.0, 120.0, 5.2, 26.0), (98.0, 146.0, 5.2, 8.0),
+    (214.0, 116.0, 5.6, 14.0), (40.0, 254.0, 9.0, 16.0), (86.0, 250.0, 9.0, 8.0), (138.0, 250.0, 8.6, 11.0),
+    (26.0, 302.0, 10.0, 9.0), (176.0, 238.0, 8.2, 16.0), (226.0, 176.0, 8.6, 10.0), (282.0, 256.0, 13.0, 4.5),
+)  # fmt: skip
+CORPAHUAICO = ((122.0, 178.0), (117.0, 214.0), (109.0, 250.0), (111.0, 292.0), (118.0, 320.0))
+CORPAHUAICO_CROSSINGS = ((109.0, 250.0), (111.0, 292.0))
+QUINUA_NORTH = ((184.0, 200.0), (222.0, 194.0), (262.0, 192.0), (296.0, 186.0))
+QUINUA_SOUTH = ((186.0, 282.0), (228.0, 285.0), (266.0, 284.0), (300.0, 290.0))
+QUINUA_CROSSING = (222.0, 194.0)
+RANCAS_LAKE = (122.0, 64.0, 40.0, 22.0)
+JUNIN_MARSH = (90.0, 103.0)
+
+
+def ravine(h: float, x: float, z: float, path: tuple[tuple[float, float], ...], floor: float, crossings: tuple[tuple[float, float], ...]) -> float:
+    """A cut with walls too steep to walk, except where a way goes down and up again."""
+    d = path_distance(x, z, path)
+    way = max(1.0 - smooth(4.5, 9.0, abs(z - cz) if abs(path[0][0] - path[-1][0]) < 40.0 else abs(x - cx)) for cx, cz in crossings) if crossings else 0.0
+    sheer = 1.0 - smooth(3.0, 8.5, d)
+    gentle = 1.0 - max(0.0, min(1.0, (d - 2.0) / 16.0))
+    m = sheer * (1.0 - way) + gentle * way
+    return h * (1.0 - m) + min(h, floor) * m
+
+
+def independence(x: float, z: float) -> float:
+    """The puna of Junin with its lake, a cordillera, the ravine of Corpahuaico and the pampa of Quinua."""
+    h = 5.4 + 0.35 * noise(x * 0.8, z * 0.8, 2.3)
+    south = smooth(166.0, 196.0, z)
+    h += 3.0 * south
+    # The cordillera between the north and the south; the road goes through a gap in the west.
+    spine = 172.0 - 18.0 * smooth(150.0, 226.0, x) + 4.0 * math.sin(x * 0.05)
+    gap = 1.0 - smooth(6.0, 16.0, abs(x - 34.0))
+    h += (1.0 - smooth(4.0, 22.0, abs(z - spine))) * (1.0 - gap) * (11.0 + 2.6 * math.sin(x * 0.09 + 1.0))
+    # Hills either side of the strait, the height Bolivar watched from and the hillock that hides the reserve.
+    h += 6.0 * (1.0 - smooth(0.0, 1.0, math.hypot((x - 58.0) / 22.0, (z - 146.0) / 14.0)))
+    h += 5.0 * (1.0 - smooth(0.0, 1.0, math.hypot((x - 118.0) / 14.0, (z - 142.0) / 10.0)))
+    h += 5.5 * (1.0 - smooth(0.0, 1.0, math.hypot((x - 58.0) / 18.0, (z - 98.0) / 13.0)))
+    # Around the mine.
+    h += smooth(26.0, 4.0, x) * (8.0 + 1.6 * math.sin(z * 0.08)) * (1.0 - smooth(108.0, 128.0, z) * (1.0 - south))
+    h += smooth(16.0, 0.0, z) * (6.0 + 1.6 * math.sin(x * 0.08))
+    h += smooth(262.0, 306.0, x) * (1.0 - smooth(82.0, 104.0, z)) * 9.0
+    # The Condorcunca: one even slope over the pampa, a man can walk down it.
+    foot = 266.0 + 1.5 * math.sin(z * 0.07)
+    if z > 176.0:
+        climb = max(0.0, min(1.0, (x - foot) / 44.0))
+        h += climb * 14.5 * smooth(176.0, 204.0, z) + 5.0 * smooth(310.0, 320.0, x)
+    # The pampa itself is level.
+    flat = (1.0 - smooth(34.0, 42.0, abs(x - 228.0))) * (1.0 - smooth(34.0, 44.0, abs(z - 239.0)))
+    h = h * (1.0 - flat) + (8.3 + 0.12 * noise(x, z, 0.4)) * flat
+    for px, pz, y, r in INDEPENDENCE_PADS:
+        m = 1.0 - smooth(r, r + 9.0, math.hypot(x - px, z - pz))
+        h = h * (1.0 - m) + y * m
+    h = ravine(h, x, z, CORPAHUAICO, 3.6, CORPAHUAICO_CROSSINGS) if z > 176.0 else h
+    if x > 180.0:
+        # Shallower as they climb the hill.
+        rise = 9.0 * smooth(256.0, 300.0, x)
+        h = ravine(h, x, z, QUINUA_NORTH, 3.8 + rise, (QUINUA_CROSSING,))
+        h = ravine(h, x, z, QUINUA_SOUTH, 3.8 + rise, ())
+        # The gully at the foot of the hill, shallow enough to step into.
+        gully = (1.0 - smooth(1.5, 5.0, abs(x - 263.0))) * (1.0 - smooth(32.0, 42.0, abs(z - 238.0)))
+        h -= 0.9 * gully
+    # The lake, and the marsh that spills from it towards the strait.
+    lake = math.hypot((x - RANCAS_LAKE[0]) / RANCAS_LAKE[2], (z - RANCAS_LAKE[1]) / RANCAS_LAKE[3])
+    m = 1.0 - smooth(0.82, 1.18, lake + 0.05 * math.sin(x * 0.21) + 0.04 * math.sin(z * 0.33))
+    h = h * (1.0 - m) + 1.0 * m
+    marsh = 1.0 - smooth(9.0, 17.0, math.hypot((x - JUNIN_MARSH[0]) * 0.9, z - JUNIN_MARSH[1]))
+    h = h * (1.0 - marsh) + (2.5 + 0.9 * noise(x * 2.6, z * 2.6, 0.7)) * marsh
+    return max(0.3, h)
+
+
+def paint_independence(h: Height, x: float, z: float) -> tuple[float, float, float, float]:
+    """Pale ichu on the puna, wet earth round the lake, rock on the walls, and the dry short grass of Quinua."""
+    elevation = h(x, z)
+    slope = slope_at(h, x, z)
+    rock = max(smooth(0.34, 0.6, slope), 0.5 * smooth(14.0, 19.0, elevation))
+    wet = 1.0 - smooth(WATER + 0.2, WATER + 1.7, elevation)
+    camps = ((62.0, 34.0, 20.0), (40.0, 48.0, 9.0), (118.0, 22.0, 8.0), (44.0, 122.0, 10.0), (40.0, 254.0, 14.0), (86.0, 250.0, 9.0), (138.0, 250.0, 10.0), (176.0, 238.0, 18.0), (222.0, 238.0, 14.0))
+    worn = max(1.0 - smooth(0.4 * r, 1.4 * r, math.hypot(x - cx, z - cz)) for cx, cz, r in camps)
+    dry = 0.3 * smooth(170.0, 200.0, z)
+    free = 1.0 - rock
+    sand = free * 0.5 * wet
+    grass = free * (1.0 - 0.5 * wet) * (1.0 - 0.75 * worn) * (0.95 - dry) * mottle(x, z)
+    dirt = max(0.0, 1.0 - rock - sand - grass)
+    return normalize((grass, dirt, sand, rock))
+
+
 @dataclass(frozen=True)
 class Field:
     name: str
@@ -812,6 +901,7 @@ FIELDS = (
         inline_half_width=5.0,
         fords=tuple((z, half) for _, z, half in JUNTA_BARS),
     ),
+    Field('independence', 321, independence, paint_independence, 'heightmapCodec', (), world=320.0),
     Field('arica', 321, arica, paint_arica, 'heightmapCodec', (), world=320.0),
     Field('miraflores', 161, miraflores, paint_miraflores, 'heightmapCodec', (), world=320.0),
     Field(

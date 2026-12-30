@@ -212,31 +212,111 @@ export const INDEPENDENCIA_SHOTS = [
     ],
   },
   {
+    // The 320 m valley of `src/model/defs/independenceValley.ts`: Junín in the north, Quinua in the south-east.
     mission: 'm8_independencia',
     dir: 'independencia',
     shots: [
       {
-        id: 'cine-ayacucho',
-        // The pampa of Ayacucho and the royalist camp under the Condorcunca (the field is mirrored north-south
-        // so Ayacucho lies south-east of Junín; these stills were captured before the mirror).
-        center: [180, 161],
-        eye: [-40, 40, -34],
-        look: [4, 0, 4],
-        fov: 48,
-        time: 0.3,
-        stage: [],
+        id: 'cine-junin',
+        // The first line on the plain and the king's horse coming at the gallop. Nobody carries a firearm.
+        center: [132, 120],
+        eye: [-17, 6, 15],
+        look: [6, 1, -3],
+        fov: 46,
+        time: 0.6,
+        empty: true,
+        march: 14,
+        stage: [
+          { kind: 'cavalry', owner: 0, from: [118, 110], to: [118, 130], count: 14, rows: 2, face: [160, 120] },
+          { kind: 'realista_dragon', owner: 1, from: [152, 106], to: [152, 134], count: 20, rows: 2, face: [110, 120] },
+        ],
       },
       {
-        id: 'cine-junin',
-        // The patriot cavalry formed on the Junín pampa, facing the royalist charge from the south-east.
-        center: [132, 95],
-        eye: [30, 18, -26],
-        look: [-6, 0, 4],
-        fov: 42,
-        time: 0.42,
+        id: 'cine-ayacucho',
+        // The pampa of Quinua from behind the patriot line, with the Condorcunca over it.
+        center: [226, 238],
+        eye: [-22, 7, 12],
+        look: [20, 3, -4],
+        fov: 50,
+        time: 0.44,
+        phase: 'vivac',
+        empty: true,
         stage: [
-          { kind: 'cavalry', owner: 0, from: [128, 104], to: [128, 88], count: 8, rows: 2, face: [160, 86] },
-          { kind: 'realista_dragon', owner: 1, from: [146, 100], to: [150, 86], count: 6, rows: 2, face: [124, 96] },
+          { kind: 'rifleman', owner: 0, from: [222, 222], to: [222, 254], count: 32, rows: 2, face: [260, 238] },
+          { kind: 'cavalry', owner: 0, from: [212, 226], to: [212, 236], count: 6, rows: 1, face: [260, 238] },
+          { kind: 'soldier', owner: 1, from: [272, 218], to: [272, 258], count: 36, rows: 3, face: [240, 238] },
+        ],
+      },
+      {
+        id: 'intro-junin',
+        // Act II: the strait between the hills and the marsh, which lets out one file at a time.
+        center: [82, 122],
+        eye: [-12, 6, 14],
+        look: [4, 1, -3],
+        fov: 48,
+        time: 0.58,
+        empty: true,
+        march: 20,
+        stage: [{ kind: 'cavalry', owner: 0, from: [92, 121], to: [62, 123], count: 18, rows: 2, face: [120, 121] }],
+      },
+      {
+        id: 'intro-corpahuaico',
+        // Act III: the rearguard on the west lip and the army already down in the ravine.
+        center: [100, 250],
+        eye: [-16, 9, 17],
+        look: [2, -1, -4],
+        fov: 50,
+        time: 0.6,
+        phase: 'sierra',
+        empty: true,
+        stage: [
+          { kind: 'rifleman', owner: 0, from: [82, 240], to: [82, 260], count: 13, rows: 1, face: [50, 250] },
+          { kind: 'rifleman', owner: 0, from: [98, 250], to: [122, 250], count: 18, rows: 2, face: [140, 250] },
+          { kind: 'artillery', owner: 0, from: [90, 249], to: [91, 249], count: 1, rows: 1, face: [140, 250] },
+        ],
+      },
+      {
+        id: 'intro-bandas',
+        // Act IV: two battalions and the bands at the foot of the hill, by the light of the bivouac.
+        center: [240, 238],
+        eye: [-19, 7, 13],
+        look: [8, 2, -3],
+        fov: 50,
+        time: 0.26,
+        phase: 'vivac',
+        done: ['a4_quinua', 'a4_tur'],
+        empty: true,
+        stage: [{ kind: 'rifleman', owner: 0, from: [238, 230], to: [238, 246], count: 18, rows: 2, face: [262, 238] }],
+      },
+      {
+        id: 'intro-ayacucho',
+        // Act V: Córdova's division at the foot of the Condorcunca as the king's battalions come down.
+        center: [250, 238],
+        eye: [-16, 5, 11],
+        look: [10, 3, -3],
+        fov: 50,
+        time: 0.46,
+        phase: 'vivac',
+        empty: true,
+        march: 8,
+        stage: [
+          { kind: 'rifleman', owner: 0, from: [246, 230], to: [246, 248], count: 24, rows: 2, face: [270, 238] },
+          { kind: 'soldier', owner: 1, from: [272, 224], to: [272, 252], count: 26, rows: 2, face: [250, 238] },
+        ],
+      },
+      {
+        id: 'intro-epilogo',
+        // The village at nightfall: the field is quiet and the army is back at its tents.
+        center: [180, 238],
+        eye: [32, 13, 18],
+        look: [-6, 2, -4],
+        fov: 48,
+        time: 0.73,
+        phase: 'vivac',
+        empty: true,
+        stage: [
+          { kind: 'rifleman', owner: 0, from: [192, 244], to: [200, 238], count: 9, rows: 2, face: [178, 238] },
+          { kind: 'soldier', owner: 1, from: [198, 248], to: [206, 242], count: 9, rows: 3, face: [178, 238] },
         ],
       },
     ],

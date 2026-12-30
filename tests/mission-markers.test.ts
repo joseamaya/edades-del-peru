@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import type { MissionMarker } from '../src/campaign/types';
+import { CAMP_TENT } from '../src/model/campTent';
 import { MissionMarkers } from '../src/rendering/MissionMarkers';
 
 const MARKERS: MissionMarker[] = [
@@ -16,6 +17,21 @@ function setup(states: Record<string, string>) {
 }
 
 describe('mission markers', () => {
+  it('pitches the ridge tents of the camp where the mission asks for cloth, and the plain shelters elsewhere', () => {
+    const at = [{ x: 10, z: 10 }];
+    const build = (cloth?: boolean) =>
+      new MissionMarkers(new THREE.Scene(), [{ kind: 'camp', at, cloth }], () => 3).group.children[0] as THREE.Group;
+    const box = (group: THREE.Group) => new THREE.Box3().setFromObject(group.children[0]!);
+    const tents = build(true);
+    // Cloth, doors, wood and embers; the plain shelters have no door.
+    expect(tents.children).toHaveLength(4);
+    expect(build().children).toHaveLength(3);
+    const { min, max } = box(tents);
+    expect(min.y).toBeGreaterThanOrEqual(2.99);
+    expect(max.y).toBeCloseTo(3 + CAMP_TENT.ridge, 1);
+    expect(max.z - min.z).toBeGreaterThan(CAMP_TENT.half.d * 2 - 0.01);
+  });
+
   it('stands the war scenery on its goals, and carries the flag with its bearer', () => {
     const spot = { x: 10, z: 10 };
     const defs: MissionMarker[] = [

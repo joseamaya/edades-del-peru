@@ -3,7 +3,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { MaterialTex } from './Textures';
 import { applyGeneratedPbr } from './Biomes';
 import type { TreeVariant } from '../model/defs/profiles';
-import { KIT_LOD0_RADIUS, KIT_LOD0_RADIUS_LOW, type KitModel } from './vegetationKit';
+import { KIT_LOD0_RADIUS, KIT_LOD0_RADIUS_LOW, leafShadowMaterial, type KitModel } from './vegetationKit';
 import { preserveAlphaCoverage } from './alphaCoverage';
 
 export type { TreeVariant };
@@ -408,6 +408,7 @@ export class TreeInstances {
         mesh.frustumCulled = false;
         mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
         if (part.leaf) {
+          mesh.customDepthMaterial = leafShadowMaterial();
           mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 3).fill(1), 3);
           mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
         }

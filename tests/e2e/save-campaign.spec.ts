@@ -1139,69 +1139,67 @@ test('saves and loads Vilcabamba while the court makes up its cargo', async ({ p
   expect(after).toEqual(before);
 });
 
-test('saves and loads m8 mid-Ayacucho', async ({ page }) => {
+test('saves and loads m8 in the ravine, with the load on its way over', async ({ page }) => {
+  const ready = () => {
+    const g = (window as unknown as { game?: any }).game;
+    return !!g?.mission && g.units.size > 0;
+  };
+  const snapshot = () => {
+    const g = (window as unknown as { game: any }).game;
+    const m = g.mission;
+    return {
+      ledge: m.getObjectiveProgress('a3_ceja'),
+      dusk: m.getObjectiveProgress('a3_tarde'),
+      choice: [m.getObjectiveState('a3_canon'), m.getObjectiveState('a3_parque')],
+      charge: m.getObjectiveState('a2_caballeria'),
+      gun: [...g.units.values()].filter((u: any) => u.tag === 'canon' && u.bystander).length,
+      phase: g.sitePhase as string,
+    };
+  };
   await page.goto('/?mission=m8_independencia&seed=777&fog=0&low=1&intro=0');
   await startMission(page);
-  await page.waitForFunction(
-    () => {
-      const g = (window as unknown as { game?: any }).game;
-      return !!g?.mission && g.units.size > 0;
-    },
-    null,
-    { timeout: 20_000 },
-  );
-  const before = await page.evaluate(() => {
+  await page.waitForFunction(ready, null, { timeout: 20_000 });
+  const before = await page.evaluate((snap) => {
     const g = (window as unknown as { game: any }).game;
     g.loop.stop();
     if (g.getPaused()) g.togglePause();
     const m = g.mission;
-    // Acts I–III (played in campaign-playtest): the rations, the review camp, Junín, the march and the bivouac.
-    for (const id of ['a1_viveres', 'a1_revista', 'obj_junin', 'obj_marcha', 'a3_lena', 'a3_vivac'])
-      m.objState.set(id, 'completed');
-    g.setSitePhase('vivac');
-    m.objState.set('obj_ayacucho', 'activo');
-    const anchor = m.getObjectiveAnchor('obj_ayacucho') as { x: number; z: number };
-    const army = [...g.units.values()].filter((u: any) => u.owner === 0 && !u.dead).slice(0, 8) as any[];
-    for (const u of army) u.pos.set(anchor.x, g.terrain.getHeight(anchor.x, anchor.z), anchor.z);
-    const dt = 1 / 60;
     let t = 0.1;
-    for (let i = 0; i < Math.ceil(5 / dt) && !m.ended; i++) {
-      document.querySelector<HTMLElement>('.ed-mission-card')?.click();
-      for (const u of army) u.pos.set(anchor.x, g.terrain.getHeight(anchor.x, anchor.z), anchor.z);
-      g.update(dt, t);
-      t += dt;
-    }
-    g.saveMatch();
-    return {
-      ayacucho: g.mission.getObjectiveProgress('obj_ayacucho'),
-      junin: m.getObjectiveState('obj_junin'),
-      phase: g.sitePhase as string,
-      tutorialStep: g.tutorial?.toSave().stepId ?? null,
+    const play = (seconds: number) => {
+      for (let i = 0; i < seconds * 60 && !m.ended; i++) {
+        document.querySelector<HTMLElement>('.ed-mission-card')?.click();
+        g.update(1 / 60, (t += 1 / 60));
+      }
     };
-  });
-  expect(before.ayacucho?.current ?? 0).toBeGreaterThan(2);
-  expect(before.junin).toBe('completed');
-  expect(before.phase, 'the bivouac stands').toBe('vivac');
+    // Acts I and II are played in campaign-playtest.
+    for (const id of [
+      'a1_socavon',
+      'a1_cobertizo',
+      'a1_herraje',
+      'a1_revista',
+      'a1_suarez',
+      'a2_salir',
+      'a2_caballeria',
+    ])
+      m.objState.set(id, 'completed');
+    g.setSitePhase('sierra');
+    m.objState.set('a2_noche', 'completed');
+    play(3);
+    m.signal('a3_canon');
+    play(8);
+    g.saveMatch();
+    return new Function(`return (${snap})()`)();
+  }, snapshot.toString());
+  expect(before.choice).toEqual(['completed', 'failed']);
+  expect(before.ledge?.current ?? 0).toBeGreaterThan(2);
+  expect(before.gun, 'the gun takes no orders').toBe(1);
 
   await page.goto('/?load=1');
-  await page.waitForFunction(
-    () => {
-      const g = (window as unknown as { game?: any }).game;
-      return !!g?.mission && g.units.size > 0;
-    },
-    null,
-    { timeout: 20_000 },
-  );
-  const after = await page.evaluate(() => {
-    const g = (window as unknown as { game: any }).game;
-    g.loop.stop();
-    return {
-      ayacucho: g.mission.getObjectiveProgress('obj_ayacucho'),
-      junin: g.mission.getObjectiveState('obj_junin'),
-      phase: g.sitePhase as string,
-      tutorialStep: g.tutorial?.toSave().stepId ?? null,
-    };
-  });
+  await page.waitForFunction(ready, null, { timeout: 20_000 });
+  const after = await page.evaluate((snap) => {
+    (window as unknown as { game: any }).game.loop.stop();
+    return new Function(`return (${snap})()`)();
+  }, snapshot.toString());
   expect(after).toEqual(before);
 });
 

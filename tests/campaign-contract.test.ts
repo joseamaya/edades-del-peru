@@ -73,6 +73,8 @@ const DEFENDED_START_HOLDS = new Set([
   'm_miraflores:a3_linea',
   'm_miraflores:a4_aguantar',
   'm_miraflores:a5_cubrir',
+  // The review closes the act: it opens once the riders come back from the mine, the shed and the smithy.
+  'm8_independencia:a1_revista',
 ]);
 
 describe('campaign mission contract', () => {
