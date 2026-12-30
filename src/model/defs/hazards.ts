@@ -17,6 +17,10 @@ export interface FloodPatch extends HazardArea {
   kind: 'flood';
   /** The water comes in through the canal and this branch, so a closed gate keeps it out; without it, it is run-off. */
   branch?: number;
+  /** The water comes with this event instead of the rain (a plain flooded on purpose), as fast as the event runs. */
+  event?: EnvironmentEventId;
+  /** Share of its pace a horse keeps in the water once it is up; people on foot wade through. */
+  mires?: number;
   /** The water leaves silt that can be sown (`silt`, `silt_dry`, `flood_crop`, `flood_harvest`). */
   silt?: boolean;
 }
@@ -80,6 +84,24 @@ export function burnAt(patch: BurnPatch, mapSize: number, level: number, x: numb
 export const SAND_YIELD_LOSS = 0.8;
 
 type Environment = Readonly<Record<string, number>>;
+
+/** Share of its pace a horse keeps at a point: 1 on dry ground, down to a patch's `mires` once the water is up. */
+export function mireAt(
+  patches: readonly HazardPatch[] | undefined,
+  mapSize: number,
+  environment: Environment,
+  x: number,
+  z: number,
+): number {
+  let pace = 1;
+  for (const p of patches ?? []) {
+    if (p.kind !== 'flood' || !p.event || p.mires === undefined) continue;
+    const level = environment[p.event] ?? 0;
+    if (level < 0.12 || Math.hypot((x / mapSize - p.x) / p.rx, (z / mapSize - p.z) / p.rz) >= 0.94) continue;
+    pace = Math.min(pace, 1 - (1 - p.mires) * Math.min(1, level * 2));
+  }
+  return pace;
+}
 
 const clamp01 = (v: number): number => Math.max(0, Math.min(1, v));
 const smooth = (a: number, b: number, v: number): number => {

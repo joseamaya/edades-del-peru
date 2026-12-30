@@ -8,7 +8,7 @@ import { headlessMission } from './headless';
 /**
  * Missions whose enemy is a scripted force or a garrison that keeps a town: they keep their centre and
  * houses but must not run the generic peasant economy (no opening crew, sawmill or mill). Tambotoco stays out because its
- * third-act test measures the AI's units against the player's hold; base-less battles (Tarapacá, La Independencia, Arica, the
+ * third-act test measures the AI's units against the player's hold; base-less battles (Tarapacá, La Independencia, Arica, Cusco en llamas, the
  * civil war's two days at Huanacu-pampa and the ravine) are out because they have no centre or houses to keep and are pinned by their own tests; m_lima (the
  * 1535 besieging camp) is the deliberate control that keeps its economy.
  */
@@ -16,7 +16,6 @@ const SCRIPTED_ENEMY = [
   'm3_moche_recuay',
   'm5_yahuar_pampa',
   'm6_chimu_inca',
-  'm_cusco_1536',
   'm_vilcabamba',
   'm_real_felipe',
   'm_lima_1821',
@@ -59,7 +58,7 @@ describe('campaign force contract', () => {
   });
 
   it('anchors the opening frame on the army, not on the base', () => {
-    // The four missions whose troops stood in a corner: the army is well away from the centre building.
+    // Missions whose troops stood in a corner: the army is well away from the centre building.
     for (const id of ['m_lima', 'm_lima_1821', 'm_real_felipe', 'm_cusco_1536']) {
       const game = headlessMission(id);
       try {
@@ -97,7 +96,7 @@ describe('campaign force contract', () => {
         expect(crew(UnitKind.SCOUT), `${id} still fields the generic enemy scout`).toHaveLength(0);
         const def = MISSIONS.find((m) => m.id === id)!;
         expect(def.enemy.economy, `${id} runs a generic enemy economy`).toBe(false);
-        // Chimú and Cusco 1536 must not let launchAttack override their held garrisons. Moche keeps its
+        // Chimú must not let launchAttack override their held garrisons. Moche keeps its
         // camp without an AI offensive: its Recuay frontier is an optional authored episode.
         // Yahuar Pampa's columns are authored waves, so its Act I works and the Act IV rebuild are not raided.
         expect(def.enemy.attacks, `${id} must hold its garrison`).toBe(false);

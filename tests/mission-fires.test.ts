@@ -1,3 +1,4 @@
+import { CUSCO_1536_PLACES } from '../src/model/defs/cusco1536Valley';
 import { describe, expect, it } from 'vitest';
 import { MISSIONS } from '../src/campaign/defs/campaign';
 import { CUSCO_CITY_FIRES, CUSCO_CITY_LAYOUT } from '../src/model/defs/cuscoCity';
@@ -6,10 +7,14 @@ import { VILCABAMBA_REFUGE_FIRES, VILCABAMBA_REFUGE_LAYOUT } from '../src/model/
 const mission = (id: string) => MISSIONS.find((m) => m.id === id)!;
 
 describe('documented mission fires', () => {
-  it('lights the Cusco roofs when Sacsayhuamán falls', () => {
+  it('burns the Cusco by quarters, and leaves the refuge standing', () => {
     const fires = mission('m_cusco_1536').fires ?? [];
-    expect(fires.length).toBeGreaterThan(0);
-    expect(fires.every((fire) => fire.objectiveId === 'a2_sacsay')).toBe(true);
+    const roofs = fires.filter((f) => f.height > 1);
+    expect(new Set(roofs.map((f) => f.objectiveId))).toEqual(
+      new Set(['a1_quema_colcampata', 'a1_quema_coracora', 'a1_arde']),
+    );
+    const { suntur } = CUSCO_1536_PLACES;
+    for (const f of roofs) expect(Math.hypot(f.pos.dx - suntur.x, f.pos.dz - suntur.z)).toBeGreaterThan(12);
   });
 
   it('burns the Vilcabamba refuge during the evacuation', () => {
@@ -26,10 +31,6 @@ describe('Cusco fire placement', () => {
       expect(placed.has(`${fire.pos.dx.toFixed(2)},${fire.pos.dz.toFixed(2)}`)).toBe(true);
       expect(fire.height).toBeGreaterThanOrEqual(4);
     }
-  });
-
-  it('is the list the mission lights', () => {
-    expect(mission('m_cusco_1536').fires?.map((fire) => fire.pos)).toEqual(CUSCO_CITY_FIRES.map((fire) => fire.pos));
   });
 });
 

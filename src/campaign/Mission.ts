@@ -1772,6 +1772,7 @@ export class Mission {
       }
       case 'camera': {
         const p = this.resolvePoint(fx.pos);
+        if (fx.yaw !== undefined) this.game.camera.setYaw(fx.yaw);
         if (fx.zoom === undefined && fx.seconds === undefined) this.game.camera.focusOn(p.x, p.z);
         else {
           // `seconds` without `zoom` glides at the current framing.

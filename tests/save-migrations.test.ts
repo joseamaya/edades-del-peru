@@ -350,6 +350,10 @@ describe('save migrations', () => {
     const oldCuscoRebuild = snapshot(42);
     oldCuscoRebuild.settings = { missionId: 'm_cusco_1536' } as never;
     expect(migrateSave(oldCuscoRebuild).status).toBe('too-old');
+    // Cusco en llamas in five acts keeps none of the goals of the siege with its depot.
+    const oldCuscoActs = snapshot(66);
+    oldCuscoActs.settings = { missionId: 'm_cusco_1536' } as never;
+    expect(migrateSave(oldCuscoActs).status).toBe('too-old');
     const controlV42 = snapshot(42);
     controlV42.settings = { missionId: 'skirmish' } as never;
     expect(migrateSave(controlV42).status).toBe('migrated');

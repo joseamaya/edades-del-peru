@@ -441,6 +441,12 @@ const STEPS: Record<number, Step> = {
     if (settings?.missionId === 'm8_independencia') return null;
     return { ...save, version: 66 };
   },
+  // Cusco en llamas in five acts, with Ollantaytambo on its own map: none of the old goals is left.
+  66: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm_cusco_1536') return null;
+    return { ...save, version: 67 };
+  },
 };
 
 export type MigrationResult =

@@ -68,7 +68,7 @@ describe('tech tree', () => {
       };
     };
 
-    for (const missionId of ['m_cusco_1536', 'm_vilcabamba']) {
+    for (const missionId of ['m_vilcabamba']) {
       const inca = techTreeData(match(missionId))[0]!;
       const units = inca.units.map((unit) => unit.id);
       expect(units, `${missionId} units`).toEqual(
@@ -84,6 +84,9 @@ describe('tech tree', () => {
 
     const junin = techTreeData(match('m8_independencia'))[0]!;
     expect([junin.buildings, junin.units, junin.techs]).toEqual([[], [], []]);
+
+    const cusco = techTreeData(match('m_cusco_1536'))[0]!;
+    expect([cusco.buildings, cusco.units, cusco.techs]).toEqual([[], [], []]);
 
     const tarapaca = techTreeData(match('m_tarapaca'))[0]!;
     expect(tarapaca.buildings).toEqual([]);

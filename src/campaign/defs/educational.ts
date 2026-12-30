@@ -694,33 +694,45 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
   },
   m_cusco_1536: {
     briefing:
-      'Cusco, 1536. Manco Inca se alza contra los Pizarro y cerca la ciudad. Los combates se extienden a ' +
-      'Sacsayhuamán; cuando el ejército debe volver a sembrar, el cerco se afloja, y a comienzos de 1537 termina.',
+      'Cusco, mayo de 1536. Manco Inca se ha alzado contra los Pizarro y sus capitanes cercan la ciudad. ' +
+      'La lucha irá de los techos en llamas a las torres de Sacsayhuamán y, ocho meses después, al llano de Ollantaytambo.',
     context:
-      'La rebelión de Manco Inca estalló en 1536. El ejército inca rodeó el Cusco a fines de abril y lanzó el gran asalto el 6 de mayo; los españoles ' +
-      'quedaron encerrados en dos edificios de la plaza, con miles de auxiliares cañaris, chachapoyas y de otros ' +
-      'pueblos. La lucha por Sacsayhuamán fue un momento clave: hacia mediados de mayo la salida de Juan Pizarro, herido ' +
-      'de muerte por una pedrada, recuperó la fortaleza, y un orejón, al que la tradición llama Titu Cusi Gualpa, resistió en las torres ' +
-      'hasta el final. Para frenar a los caballos, los sitiadores cavaron hoyos, anegaron los campos y cerraron ' +
-      'los accesos con barreras de piedra; el ejército comía de sus depósitos y cosechas. ' +
-      'El cerco siguió desde las alturas; en agosto buena parte del ejército volvió a sus ' +
-      'tierras para la siembra y el asedio se aflojó. Manco, con su cuartel en Ollantaytambo, sostuvo la ' +
-      'presión hasta comienzos de 1537. La resistencia continuó en Vilcabamba. La «aparición» de Santiago es ' +
-      'hagiografía colonial, no un hecho militar.',
+      'El gran asalto empezó el 6 de mayo de 1536. Los sitiadores bajaron desde Sacsayhuamán, tomaron los barrios altos ' +
+      'y lanzaron con sus hondas piedras calientes envueltas en algodón. Los techos de paja ardieron durante días. ' +
+      'Unos 190 españoles resistieron junto a la plaza con muchos aliados cañaris, chachapoyas y huancas. Hacia mediados ' +
+      'de mayo Juan Pizarro salió como si huyera hacia Lima, rodeó la fortaleza y la asaltó de noche. Una pedrada en la ' +
+      'cabeza lo mató días después. El sumo sacerdote Villac Umu salió de las torres a pedir refuerzos a Manco, que ' +
+      'dirigía la guerra desde Calca. Un noble inca defendió la última torre hasta el final. Los documentos que cita ' +
+      'Hemming lo llaman Titu Cusi Gualpa; la tradición le da el nombre de Cahuide. Durante el cerco los españoles ' +
+      'mutilaron y mataron a prisioneros y a mujeres que acompañaban al ejército de Manco, para que los hombres se ' +
+      'volvieran a casa. El juego no lo muestra. En agosto buena parte del ejército se fue a sembrar. En enero de 1537 ' +
+      'Hernando Pizarro atacó Ollantaytambo: Manco inundó el llano, peleó a caballo y lo obligó a retirarse de noche. ' +
+      'El juego junta el Cusco y Ollantaytambo, separados por unos 60 km, en un mismo mapa, y pone decenas de hombres ' +
+      'donde hubo miles. Son del juego las decisiones: perseguir o no a los jinetes, cuántos salen con Villac Umu, cuántos ' +
+      'van a sembrar y cuándo se suelta el agua. La «aparición» de Santiago que cuentan los cronistas es un relato ' +
+      'religioso, no un hecho militar.',
     didYouKnow:
-      'El cerco del Cusco no se rompió solo por las armas: el ejército inca necesitaba volver a sembrar para ' +
-      'no perder su base económica.',
+      'Suntur Huasi, el edificio redondo donde se refugiaban los españoles, no ardió. Ellos lo contaron como un milagro. ' +
+      'Titu Cusi Yupanqui, hijo de Manco, dejó otra explicación: había hombres arriba apagando el fuego.',
     epilogue:
-      'Manco no toma el Cusco, pero conserva el ejército y la resistencia. En Ollantaytambo rechaza el ataque de ' +
-      'Hernando Pizarro, y en abril de 1537 Almagro, de vuelta de Chile, arrebata la ciudad a los Pizarro. ' +
-      'La resistencia sigue en Vilcabamba.',
+      'Manco gana en Ollantaytambo, pero no recupera el Cusco. En la primavera europea de 1537 Diego de Almagro vuelve de ' +
+      'Chile y toma la ciudad; las fuentes no coinciden en el mes en que acabó el cerco. Entre dos ejércitos españoles, ' +
+      'Manco se retira a Vilcabamba. Allí sus hijos resistirán hasta 1572.',
     sources: [
+      {
+        text: 'Prescott, History of the Conquest of Peru, libro III, cap. X',
+        url: 'https://www.gutenberg.org/cache/epub/1209/pg1209.txt',
+      },
+      { text: 'Sitio del Cuzco (Wikipedia)', url: 'https://es.wikipedia.org/wiki/Sitio_del_Cuzco' },
       {
         text: 'Batalla de Sacsayhuamán (Wikipedia)',
         url: 'https://es.wikipedia.org/wiki/Batalla_de_Sacsayhuam%C3%A1n',
       },
-      { text: 'Manco Inca (Wikipedia)', url: 'https://es.wikipedia.org/wiki/Manco_Inca' },
-      { text: 'Hemming, La conquista de los incas' },
+      {
+        text: 'Batalla de Ollantaytambo (Wikipedia)',
+        url: 'https://es.wikipedia.org/wiki/Batalla_de_Ollantaytambo',
+      },
+      { text: 'Hemming, La conquista de los incas, cap. 10 y 11' },
     ],
   },
   m_vilcabamba: {

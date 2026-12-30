@@ -60,21 +60,6 @@ export const CITY_SKIRTS = {
       { asset: 'casona_row', x: 140.6, z: 222.8, rotY: Math.PI, scale: ONE },
     ],
   },
-  cusco_inca_site: {
-    kit: 'cusco',
-    placements: [
-      { asset: 'wasi_row', x: 190.15, z: 209.53, rotY: Math.PI / 2, scale: ONE },
-      { asset: 'wasi_row', x: 201.15, z: 209.53, rotY: -Math.PI / 2, scale: ONE },
-      { asset: 'wasi_row', x: 166.4, z: 226.23, rotY: 0, scale: ONE },
-      { asset: 'wasi_row', x: 166.4, z: 237.23, rotY: Math.PI, scale: ONE },
-      { asset: 'wasi_row', x: 212.15, z: 209.53, rotY: Math.PI / 2, scale: ONE },
-      { asset: 'wasi_row', x: 223.15, z: 209.53, rotY: -Math.PI / 2, scale: ONE },
-      { asset: 'wasi_row', x: 131, z: 226.23, rotY: 0, scale: ONE },
-      { asset: 'wasi_row', x: 131, z: 237.23, rotY: Math.PI, scale: ONE },
-      { asset: 'wasi_row', x: 166.4, z: 97.5, rotY: 0, scale: ONE },
-      { asset: 'wasi_row', x: 166.4, z: 108.5, rotY: Math.PI, scale: ONE },
-    ],
-  },
   quipaipan_site: {
     kit: 'cusco',
     placements: [

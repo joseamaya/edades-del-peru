@@ -52,8 +52,9 @@ export type HeritageBuildingId =
   | 'tambotoco_acequia'
   | 'tambotoco_inticancha'
   | 'lima_plaza'
-  | 'cusco_qollqas'
-  | 'cusco_pircas'
+  | 'suntur_huasi'
+  | 'sacsayhuaman'
+  | 'ollantaytambo'
   | 'vilcabamba_galgas'
   | 'vilcabamba_fardos'
   | 'tupac_viveres'
@@ -656,26 +657,37 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     citation: 'Dossier de La Ciudad de los Reyes · actas de fundación y crónicas',
     sources: ['docs/historia/campanas/lima.md', 'docs/historia/arquitectura.md'],
   },
-  cusco_qollqas: {
-    id: 'cusco_qollqas',
-    name: 'Qollqas del ejército de Manco',
+  suntur_huasi: {
+    id: 'suntur_huasi',
+    name: 'Suntur Huasi y Hatun Cancha',
     sector: 'Virreinato',
-    role: 'Depósitos que sostienen el cerco del Cusco',
+    role: 'Refugio de los españoles durante el cerco',
     summary:
-      'En 1536 Manco Inca reunió en el valle un ejército que debía comer durante meses: el cerco se sostuvo con el maíz de los depósitos y de las cosechas, y en agosto buena parte de los guerreros volvió a sus tierras para sembrar. Las qollqas en hileras sobre terrazas están documentadas en los caminos incas; esta hilera junto al campamento es representativa y su lugar, una abstracción.',
-    confidence: 'práctica documentada; hilera y sitio abstraídos',
-    citation: 'LeVine 1992, Inka Storage Systems; Hemming, La conquista de los incas, cap. 10',
-    sources: ['docs/historia/campanas/cusco_1536.md', 'docs/historia/civilizaciones/inca.md'],
+      'Suntur Huasi era un edificio redondo y alto, de techo cónico, junto a la plaza. A su lado estaba Hatun Cancha, un gran recinto cerrado con una sola puerta. Allí se encerraron en mayo de 1536 los españoles, sus aliados andinos y mucha gente de servicio, mientras ardía la ciudad. El techo de Suntur Huasi no se quemó. Los cronistas españoles lo contaron como un milagro. Según Titu Cusi Yupanqui, hijo de Manco, había hombres sobre el techo apagando el fuego. En ese lugar se levantó después la iglesia del Triunfo.',
+    confidence: 'edificios y refugio documentados; planta y medidas inferidas',
+    citation: 'Titu Cusi Yupanqui, 1570; Garcilaso, Comentarios reales; Hemming, La conquista de los incas, cap. 10',
+    sources: ['docs/historia/campanas/cusco_1536.md'],
   },
-  cusco_pircas: {
-    id: 'cusco_pircas',
-    name: 'Pircas y hoyos del cerco',
+  sacsayhuaman: {
+    id: 'sacsayhuaman',
+    name: 'Sacsayhuamán',
     sector: 'Virreinato',
-    role: 'Obras contra los caballos en los accesos a la ciudad',
+    role: 'Fortaleza sobre la ciudad',
     summary:
-      'Para frenar a la caballería, los sitiadores cavaron hoyos, anegaron los campos y cerraron los accesos con barreras de piedra. Las crónicas cuentan la práctica, no un plano: estos dos tramos de pirca con sus hoyos delante, a ambos lados del camino de la campiña, son una reconstrucción inferida.',
-    confidence: 'práctica documentada en general; trazado y forma inferidos',
-    citation: 'Hemming, La conquista de los incas, cap. 10; Relación del sitio del Cuzco',
+      'Tres murallas en zigzag, de piedras enormes, miran a la explanada del norte. Del lado de la ciudad la defendía la pendiente. En la cumbre se alzaban tres torres: Muyuq Marca, redonda, y Sallaq Marca y Paucar Marca, cuadradas. De ellas quedan los cimientos, porque sus piedras se usaron para construir la ciudad colonial. En el juego la muralla mide la mitad de alto que la real y tiene dos puertas.',
+    confidence: 'murallas y cimientos conservados; alzado de las torres inferido',
+    citation: 'Hemming, La conquista de los incas, cap. 10; Valcárcel, excavaciones de 1934',
+    sources: ['docs/historia/campanas/cusco_1536.md', 'docs/historia/arquitectura.md'],
+  },
+  ollantaytambo: {
+    id: 'ollantaytambo',
+    name: 'Ollantaytambo',
+    sector: 'Virreinato',
+    role: 'Fortaleza de Manco Inca en el valle',
+    summary:
+      'A unos 60 km del Cusco, andenes empinados suben hasta un templo que quedó sin terminar, con seis grandes monolitos en pie. Manco Inca lo fortificó y en enero de 1537 rechazó allí a Hernando Pizarro. Durante el combate hizo soltar el agua sobre el llano y los caballos se hundieron hasta la cincha. El juego comprime el lugar: seis andenes, una escalera y dos canales con sus compuertas, cuyo trazado es inventado.',
+    confidence: 'andenes, templo y batalla documentados; canales y medidas del juego',
+    citation: 'Protzen, Inca Architecture and Construction at Ollantaytambo; Prescott, libro III, cap. X',
     sources: ['docs/historia/campanas/cusco_1536.md'],
   },
   vilcabamba_galgas: {

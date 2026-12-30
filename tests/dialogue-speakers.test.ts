@@ -55,6 +55,11 @@ describe('dialogue speakers', () => {
       'Montemira',
       'Las Heras',
       'Cochrane',
+      // Cusco en llamas: captains of both sides the sources name who have no portrait.
+      'Villac Umu',
+      'Paucar Huaman',
+      'Titu Cusi Gualpa',
+      'Hernando Pizarro',
       // La Independencia: officers and a viceroy the sources name who have no portrait.
       'Mariano Necochea',
       'José María Córdova',

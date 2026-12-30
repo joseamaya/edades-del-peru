@@ -20,8 +20,10 @@ export const MOUNTED_RIDER_VARIANTS: Record<MountedRigVariant, RigVariant> = {
   mounted_chile: 'chile_soldier_m',
   mounted_rebelde: 'rebelde_soldier_m',
   // The montonero rides in the patriot civilian's shirt, breeches and felt hat; the poncho and lance are
-  // added on the seat (`dressMontonero`).
+  // added on the seat (`dressLancer`).
   mounted_montonera: 'patriotas_scout_m',
+  // Unku and headband; only the lance is added.
+  mounted_inca: 'inca_worker_m',
 };
 
 /**
@@ -105,7 +107,8 @@ export function dressMounted(rig: RigInstance, variant: RigVariant): RigVariantH
 
   const rider = seatRider(rig, MOUNTED_RIDER_VARIANTS[variant]);
   if (!rider) return { dispose };
-  if (variant === 'mounted_montonera') dressMontonero(tools, rider.root);
+  if (variant === 'mounted_montonera' || variant === 'mounted_inca')
+    dressLancer(tools, rider.root, variant === 'mounted_montonera');
 
   return {
     setTask(state: RigClipState) {
@@ -244,9 +247,9 @@ const MONTONERO_PONCHO = 0x8a3a26;
 /**
  * The montonero's kit on the seated civilian rider: a poncho over the shoulders and a long lance with a small
  * red-and-white pennant held upright in the right hand. The pieces take the rider's frame (it sits turned on
- * the mount) and ride on its bones, so the seat and the gallop carry them.
+ * the mount) and ride on its bones, so the seat and the gallop carry them. Manco's horsemen carry the bare lance only.
  */
-function dressMontonero(tools: RigAttireTools, riderRoot: THREE.Object3D): void {
+function dressLancer(tools: RigAttireTools, riderRoot: THREE.Object3D, montonero: boolean): void {
   riderRoot.updateMatrixWorld(true);
   const quaternion = riderRoot.getWorldQuaternion(new THREE.Quaternion());
   const scale = riderRoot.getWorldScale(new THREE.Vector3());
@@ -277,7 +280,7 @@ function dressMontonero(tools: RigAttireTools, riderRoot: THREE.Object3D): void 
       ]);
     }
   }
-  place('spine_03', ponchoParts, 'attire_montonero_poncho');
+  if (montonero) place('spine_03', ponchoParts, 'attire_montonero_poncho');
   const wood = new THREE.Color(0x6b4a2f);
   const steel = new THREE.Color(0xb9c0c6);
   place(
@@ -285,10 +288,14 @@ function dressMontonero(tools: RigAttireTools, riderRoot: THREE.Object3D): void 
     [
       [new THREE.CylinderGeometry(0.016, 0.02, 2.6, 6).translate(0, 0.6, 0), wood],
       [new THREE.ConeGeometry(0.03, 0.22, 6).translate(0, 2.0, 0), steel],
-      [new THREE.BoxGeometry(0.005, 0.1, 0.16).translate(0, 1.8, -0.08), new THREE.Color(0xc8302a)],
-      [new THREE.BoxGeometry(0.006, 0.05, 0.16).translate(0, 1.8, -0.08), new THREE.Color(0xe8e0d0)],
+      ...(montonero
+        ? ([
+            [new THREE.BoxGeometry(0.005, 0.1, 0.16).translate(0, 1.8, -0.08), new THREE.Color(0xc8302a)],
+            [new THREE.BoxGeometry(0.006, 0.05, 0.16).translate(0, 1.8, -0.08), new THREE.Color(0xe8e0d0)],
+          ] as [THREE.BufferGeometry, THREE.Color][])
+        : []),
     ],
-    'attire_montonero_lance',
+    montonero ? 'attire_montonero_lance' : 'attire_inca_lance',
   );
 }
 

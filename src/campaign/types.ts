@@ -828,9 +828,10 @@ export type TriggerEffect =
    * Move the camera; `reveal` (metres) also marks that ground explored for a narrated look at a place.
    * `zoom` frames the authored point (the RTS camera uses it as the shot's subject, terrain height
    * included) and glides over `seconds` instead of cutting; the flight does not hold the mission clock.
-   * Without `zoom` the effect keeps the old instant focus.
+   * Without `zoom` the effect keeps the old instant focus. `yaw` turns the view first (0 looks north), for a
+   * place whose face is on its far side; do it under an act card, never in the middle of a fight.
    */
-  | { type: 'camera'; pos: MissionPoint; reveal?: number; zoom?: number; seconds?: number }
+  | { type: 'camera'; pos: MissionPoint; reveal?: number; zoom?: number; seconds?: number; yaw?: number }
   | { type: 'victory' }
   | { type: 'defeat'; text: string }
   /**
@@ -1040,6 +1041,8 @@ export type MissionMarker = { from?: string; until?: string } & (
   | { kind: 'hanging_bridge'; a: { x: number; z: number }; b: { x: number; z: number } }
   /** Pitched roofs over the flat adobe houses of a kit: straw, or clay tile in the larger towns. */
   | { kind: 'roofs'; tile: boolean; houses: readonly { x: number; z: number; w: number; d: number; yaw: number }[] }
+  /** Scaling ladders against a wall, each from its foot to where it rests `height` metres up. */
+  | { kind: 'ladders'; at: readonly { x: number; z: number; yaw: number }[]; height: number }
   /** A breast-high heap of field stones from `a` to `b`. It stops no one. */
   | { kind: 'pirca'; a: { x: number; z: number }; b: { x: number; z: number } }
   /** A sick man on a stretcher between two bearers, wherever they go; it is gone with either of them. */

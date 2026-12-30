@@ -1,0 +1,79 @@
+{
+  "asset_id": "cusco_barricade",
+  "source_scene": "scenes/cusco_architecture_kit.blend",
+  "script": "scripts/blender/build_cusco_architecture_kit.py",
+  "scale": 1.0,
+  "up": "Y",
+  "front": "+Z",
+  "pivot": "footprint centre at ground level",
+  "collision": "layoutBlockers(CUSCO_CITY_LAYOUT, CUSCO_KIT_FOOTPRINTS) in src/model/defs/cuscoCity.ts",
+  "confidence": "inferred",
+  "sources": [
+    "docs/historia/civilizaciones/inca.md",
+    "docs/historia/campanas/cusco_1536.md"
+  ],
+  "license": "project-owned procedural geometry (no third-party asset)",
+  "budget": {
+    "LOD0": 5000,
+    "LOD1": 1500
+  },
+  "reviewed": false,
+  "lods": {
+    "LOD0": {
+      "triangles": 520,
+      "draw_calls": 3,
+      "materials": [
+        "MAT-Arch_IncaAdobe",
+        "MAT-Arch_IncaAshlar",
+        "MAT-Arch_IncaJoint"
+      ],
+      "bounds": {
+        "min": [
+          -4.154,
+          -1.076,
+          -0.067
+        ],
+        "max": [
+          4.103,
+          0.989,
+          2.101
+        ],
+        "size": [
+          8.257,
+          2.065,
+          2.168
+        ]
+      },
+      "file": "cusco_barricade_lod0.glb",
+      "bytes": 47236
+    },
+    "LOD1": {
+      "triangles": 88,
+      "draw_calls": 3,
+      "materials": [
+        "MAT-Arch_IncaAdobe",
+        "MAT-Arch_IncaAshlar",
+        "MAT-Arch_IncaJoint"
+      ],
+      "bounds": {
+        "min": [
+          -4.154,
+          -1.064,
+          -0.072
+        ],
+        "max": [
+          4.103,
+          0.964,
+          2.186
+        ],
+        "size": [
+          8.257,
+          2.028,
+          2.259
+        ]
+      },
+      "file": "cusco_barricade_lod1.glb",
+      "bytes": 11168
+    }
+  }
+}

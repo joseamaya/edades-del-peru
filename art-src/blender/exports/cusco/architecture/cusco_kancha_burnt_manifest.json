@@ -1,0 +1,83 @@
+{
+  "asset_id": "cusco_kancha_burnt",
+  "source_scene": "scenes/cusco_architecture_kit.blend",
+  "script": "scripts/blender/build_cusco_architecture_kit.py",
+  "scale": 1.0,
+  "up": "Y",
+  "front": "+Z",
+  "pivot": "footprint centre at ground level",
+  "collision": "layoutBlockers(CUSCO_CITY_LAYOUT, CUSCO_KIT_FOOTPRINTS) in src/model/defs/cuscoCity.ts",
+  "confidence": "inferred",
+  "sources": [
+    "docs/historia/civilizaciones/inca.md",
+    "docs/historia/campanas/cusco_1536.md"
+  ],
+  "license": "project-owned procedural geometry (no third-party asset)",
+  "budget": {
+    "LOD0": 12000,
+    "LOD1": 3600
+  },
+  "reviewed": false,
+  "lods": {
+    "LOD0": {
+      "triangles": 2660,
+      "draw_calls": 5,
+      "materials": [
+        "MAT-Arch_IncaAdobe",
+        "MAT-Arch_IncaAshlar",
+        "MAT-Arch_IncaChar",
+        "MAT-Arch_IncaEarth",
+        "MAT-Arch_IncaJoint"
+      ],
+      "bounds": {
+        "min": [
+          -10.57,
+          -8.57,
+          0.0
+        ],
+        "max": [
+          10.57,
+          8.57,
+          4.1
+        ],
+        "size": [
+          21.141,
+          17.141,
+          4.1
+        ]
+      },
+      "file": "cusco_kancha_burnt_lod0.glb",
+      "bytes": 229644
+    },
+    "LOD1": {
+      "triangles": 816,
+      "draw_calls": 5,
+      "materials": [
+        "MAT-Arch_IncaAdobe",
+        "MAT-Arch_IncaAshlar",
+        "MAT-Arch_IncaChar",
+        "MAT-Arch_IncaEarth",
+        "MAT-Arch_IncaJoint"
+      ],
+      "bounds": {
+        "min": [
+          -10.53,
+          -8.53,
+          0.0
+        ],
+        "max": [
+          10.53,
+          8.53,
+          4.1
+        ],
+        "size": [
+          21.06,
+          17.06,
+          4.1
+        ]
+      },
+      "file": "cusco_kancha_burnt_lod1.glb",
+      "bytes": 73428
+    }
+  }
+}

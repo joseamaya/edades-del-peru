@@ -19,7 +19,6 @@ import {
   chavinLength,
   chavinPoint,
 } from './chavinCity';
-import { CUSCO_CITY_BLOCKERS } from './cuscoCity';
 import {
   QUIPAIPAN_CUSCO,
   QUIPAIPAN_FIELD,
@@ -32,12 +31,8 @@ import {
   quipaipanCityBlockers,
   quipaipanWorksBlockers,
 } from './quipaipanCamp';
-import {
-  CUSCO_1536_PHASE_PLAN,
-  CUSCO_1536_PIRCA_GATE,
-  CUSCO_1536_QOLLQAS,
-  cusco1536WorksBlockers,
-} from './cusco1536Works';
+import { CUSCO_1536_PHASE_PLAN, cusco1536Blockers } from './cusco1536Works';
+import { CUSCO_1536_PLACES, CUSCO_1536_SIZE } from './cusco1536Valley';
 import { JUNTA_PHASE_PLAN, juntaWorksBlockers } from './juntaWorks';
 import { JUNTA_CUARTEL, JUNTA_FUNDICION, JUNTA_PLACES, JUNTA_SIZE } from './juntaValley';
 import { LIMA_1821_PHASES, LIMA_1821_SITIO, lima1821WorksBlockers } from './lima1821Works';
@@ -150,7 +145,7 @@ import { INDEPENDENCE_HEIGHTFIELD } from './independenceHeightmap';
 import { ARICA_HEIGHTFIELD } from './aricaHeightmap';
 import { CALLAO_HEIGHTFIELD } from './callaoHeightmap';
 import { aricaLength } from './aricaSite';
-import { cuscoIncaLength, cuscoIncaPoint } from './cuscoIncaSite';
+import { cuscoIncaLength } from './cuscoIncaSite';
 import { JUNTA_HEIGHTFIELD } from './juntaHeightmap';
 import {
   TAMBOTOCO_GROUND,
@@ -1464,58 +1459,33 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
   },
   cusco_inca_site: {
     id: 'cusco_inca_site',
-    label: 'Cusco incaico y Quipaipan',
+    label: 'Cusco, Sacsayhuamán y Ollantaytambo',
     modelName: 'cusco_inca_site',
-    // The 192 m composition is scaled by 4/3 into the 256 m transect; the model, proxies and blockers
-    // scale with it so the ushnu still covers its plaza.
+    // Cusco en llamas (`m_cusco_1536`) hides the shared model and draws its own plan (`cusco1536Works.ts`).
     scale: cuscoIncaLength(0.7),
-    origin: cuscoIncaPoint({ x: 124.8, z: 130.6 }),
-    anchor: cuscoIncaPoint({ x: 124.8, z: 130.6 }),
-    cameraHeight: cuscoIncaLength(58),
+    origin: { ...CUSCO_1536_PLACES.plaza },
+    anchor: { ...CUSCO_1536_PLACES.plaza },
+    cameraHeight: 58,
     framing: 'site-biased',
-    // Cusco en llamas (`m_cusco_1536`) supplies its own field; the city is the shared composition plus Manco's
-    // qollqas and the siege barricades by phase (`cusco1536Works.ts`).
     phases: CUSCO_1536_PHASE_PLAN,
-    heritageSince: { cusco_pircas: 'pircas_obras' },
     pathCellSize: 1,
     heritageProxies: [
-      {
-        id: 'cusco_ushnu',
-        // The drawn ushnu is the 20 x 15 m kit piece at 3/4: its pick volume matches the model, not the
-        // old full-size footprint that stuck ~1 m out and 3 m up.
-        ...cuscoIncaPoint({ x: 124.8, z: 130.6 }),
-        w: cuscoIncaLength(11.4),
-        d: cuscoIncaLength(8.55),
-        h: cuscoIncaLength(3.9),
-      },
-      // The qollqa row faces west (its long side runs north-south); the barricade line runs north-south across
-      // the road, its pits in front.
-      { id: 'cusco_qollqas', ...CUSCO_1536_QOLLQAS, w: 5.6, d: 23.6, h: 4.7 },
-      // The barricade line runs north-south along z, its pits east: the pick volume covers the walls and the
-      // pit field, not a cross-street band.
-      { id: 'cusco_pircas', x: CUSCO_1536_PIRCA_GATE.x + 1.5, z: CUSCO_1536_PIRCA_GATE.z, w: 8, d: 30, h: 1.6 },
+      { id: 'cusco_ushnu', x: CUSCO_1536_PLACES.plaza.x - 4, z: CUSCO_1536_PLACES.plaza.z + 1, w: 11, d: 8.3, h: 3.2 },
+      { id: 'suntur_huasi', ...CUSCO_1536_PLACES.suntur, w: 10, d: 10, h: 10 },
+      { id: 'sacsayhuaman', ...CUSCO_1536_PLACES.muyuq, w: 11, d: 11, h: 8.4 },
+      { id: 'ollantaytambo', ...CUSCO_1536_PLACES.templo, w: 12, d: 3, h: 4.6 },
     ],
-    // Every building of the Blender composition (cuscoCity.ts), from the same layout the renderer bakes.
-    blockers: [...CUSCO_CITY_BLOCKERS, ...cusco1536WorksBlockers(), ...citySkirtBlockers('cusco_inca_site')],
+    blockers: cusco1536Blockers(),
     simulationCollision: true,
     blockerPadding: 0.4,
-    // The 320 m frame of `m_cusco_1536` (which repeats them in its own layout): the city, the qollqa
-    // terrace by the camp and the barricade line. Only this mission runs on the site.
     buildKeepout: [
-      { x: 0.52, z: 0.544, rx: 0.064, rz: 0.054 },
-      { x: 0.263, z: 0.6, rx: 0.024, rz: 0.046 },
-      { x: 0.35, z: 0.588, rx: 0.034, rz: 0.054 },
+      { x: 232 / CUSCO_1536_SIZE, z: 214 / CUSCO_1536_SIZE, rx: 0.2, rz: 0.2 },
+      { x: 231 / CUSCO_1536_SIZE, z: 112 / CUSCO_1536_SIZE, rx: 0.17, rz: 0.08 },
+      { x: 64 / CUSCO_1536_SIZE, z: 164 / CUSCO_1536_SIZE, rx: 0.12, rz: 0.14 },
     ],
-    wallCollision: {
-      meshPatterns: [/cusco/i],
-      maxStartYAboveBase: cuscoIncaLength(1.2),
-    },
-    walkableCorridor: { width: cuscoIncaLength(8) },
-    terrain: {
-      ...DEFAULT_SITE_TERRAIN,
-      flatNormals: true,
-      suppressSnow: true,
-    },
+    wallCollision: { meshPatterns: [/cusco/i], maxStartYAboveBase: cuscoIncaLength(1.2) },
+    walkableCorridor: { width: 8 },
+    terrain: { ...DEFAULT_SITE_TERRAIN, flatNormals: true, suppressSnow: true },
   },
   quipaipan_site: {
     id: 'quipaipan_site',

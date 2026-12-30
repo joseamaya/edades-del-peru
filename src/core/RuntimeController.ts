@@ -1,3 +1,4 @@
+import { mireAt } from '../model/defs/hazards';
 import type { Game } from './Game';
 import type { GameSettings } from './Config';
 import { getHeritageBuilding } from '../model/defs/heritage';
@@ -449,6 +450,7 @@ export class RuntimeController {
       segmentWalkable: (ax, az, bx, bz, owner) => this.game.pathfinder.segmentWalkable(ax, az, bx, bz, owner),
       isWater: (x, z) => this.game.pathfinder.isWaterAt(x, z),
       roadSpeedAt: (x, z) => this.game.roadSpeedAt(x, z),
+      mireAt: (x, z) => mireAt(this.game.missionLayout?.hazards, this.game.settings.mapSize, this.game.environment, x, z),
       nearestWalkable: (x, z, fromX?, fromZ?) => {
         const component =
           fromX === undefined || fromZ === undefined ? 0 : this.game.pathfinder.componentAt(fromX, fromZ);

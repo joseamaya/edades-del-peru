@@ -3,7 +3,7 @@ import { Game, setAutoStart } from '../src/core/Game';
 import { DEFAULT_SETTINGS } from '../src/core/Config';
 import { BuildingKind } from '../src/core/types';
 import { bus } from '../src/core/EventBus';
-import { CUSCO_CITY_PLAZA } from '../src/model/defs/cuscoCity';
+import { CUSCO_1536_PLACES } from '../src/model/defs/cusco1536Valley';
 import { headlessMission } from './headless';
 import { CARAL_CAMP_BLOCKERS, CARAL_CITY_HOUSE_BLOCKERS } from '../src/model/defs/caralCity';
 import { CHAVIN_CITY_BLOCKERS, CHAVIN_PLAZA_CIRCULAR, CHAVIN_PORTADA } from '../src/model/defs/chavinCity';
@@ -274,10 +274,10 @@ describe('headless authored-site collision', () => {
       false,
       true,
     );
-    // The ushnu is the layout's centred piece at the plaza anchor; the plaza floor around it stays open
-    // (the urban fabric starts past the plaza ring, so the square itself is still walkable).
-    expect(game.pathfinder.isWalkable(CUSCO_CITY_PLAZA.x, CUSCO_CITY_PLAZA.z)).toBe(false);
-    expect(game.pathfinder.isWalkable(CUSCO_CITY_PLAZA.x - 9, CUSCO_CITY_PLAZA.z + 7)).toBe(true);
+    // The ushnu stands in the square; the floor around it stays open.
+    const P = CUSCO_1536_PLACES.plaza;
+    expect(game.pathfinder.isWalkable(P.x - 4, P.z + 1)).toBe(false);
+    expect(game.pathfinder.isWalkable(P.x + 8, P.z + 8)).toBe(true);
     game.destroy();
     setAutoStart(true);
   });
