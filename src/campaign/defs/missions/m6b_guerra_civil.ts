@@ -406,7 +406,6 @@ export const m6bGuerraCivil: MissionDef = {
   start: {
     enemyBase: false,
     enemyOpeningUnits: false,
-    buildings: [{ kind: BuildingKind.FORTRESS, dx: 10, dz: -8 }],
     units: [
       { kind: UnitKind.INCA_WARRIOR, dx: 10, dz: 2, count: 1, tag: 'quizquiz' },
       { kind: UnitKind.INCA_WARRIOR, dx: 13, dz: 4, count: 1, tag: 'chalcuchimac' },
@@ -434,6 +433,7 @@ export const m6bGuerraCivil: MissionDef = {
   buildingNames: {
     [BuildingKind.CENTER]: 'Tienda de los capitanes',
     [BuildingKind.HOUSE]: 'Tienda',
+    // The camp has no tower any more; matches saved before 2026-12-30 still hold one.
     [BuildingKind.FORTRESS]: 'Pucará',
   },
   fates: { huascar: 'untouchable', tupac_atao: 'captive', titu_atauchi: 'captive' },

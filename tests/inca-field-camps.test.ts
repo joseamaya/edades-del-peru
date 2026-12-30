@@ -32,6 +32,9 @@ describe('the tents of the Inca armies in the field', () => {
       expect(def.buildingModels?.[BuildingKind.HOUSE]?.type).toBe('camp_tent');
       // The opening base is raised before the mission starts, and already takes its tents.
       expect(g.makeBuildContext(0).buildingModels).toEqual(def.buildingModels);
+      // Nothing of stone among the tents.
+      const kinds = new Set([...g.buildings.values()].filter((b) => b.owner === 0).map((b) => b.kind));
+      expect(kinds).toEqual(new Set([BuildingKind.CENTER, BuildingKind.HOUSE]));
       const things = [
         ...[...g.units.values()].map((o) => ({ name: `unit ${o.kind}`, x: o.pos.x, z: o.pos.z, pad: 0.7 })),
         ...[...g.buildings.values()].map((o) => ({ name: `building ${o.kind}`, x: o.pos.x, z: o.pos.z, pad: 2 })),
