@@ -313,8 +313,8 @@ export const mCusco1536: MissionDef = {
       { from: at(P.colcampata, -10, 4), to: at(P.calleOeste), width: 2.5, stonePath: true },
       { from: at(P.calleOeste, 2, 10), to: at(P.plaza, -20, 0), width: 3, stonePath: true },
       { from: at(P.plaza, 12, 0), to: at(P.puertaHatun), width: 3, stonePath: true },
-      { from: at(P.calleOeste, 0, 10), to: at(P.salidaOeste, -8, -8), width: 3, stonePath: true },
-      { from: at(P.salidaOeste, -8, -8), to: at(P.hondonada, 2, 40), width: 3, stonePath: true },
+      { from: at(P.calleOeste, 0, 10), to: at(P.salidaOeste, 3, -8), width: 3, stonePath: true },
+      { from: at(P.salidaOeste, 3, -8), to: at(P.hondonada, 2, 40), width: 3, stonePath: true },
       { from: at(P.hondonada, 2, 40), to: at(P.hondonada), width: 3, stonePath: true },
       { from: at(P.canaris, 0, -14), to: at(P.calca), width: 3, stonePath: true },
       { from: at(P.canaris, 0, -14), to: at(P.canaris, -2, 26), width: 3, stonePath: true },
@@ -472,7 +472,12 @@ export const mCusco1536: MissionDef = {
     {
       kind: 'ladders',
       height: 6.2,
-      at: [-3.2, 0, 3.2].map((dx) => ({ x: P.muyuq.x + dx, z: P.muyuq.z - 7.2, yaw: SOUTH_VIEW })),
+      // Round the tower's north side, each one leaning on the wall behind it.
+      at: [-0.5, 0, 0.5].map((a) => ({
+        x: P.muyuq.x + Math.sin(a) * 7.2,
+        z: P.muyuq.z - Math.cos(a) * 7.2,
+        yaw: SOUTH_VIEW - a,
+      })),
       from: 'a3_escalas',
       until: 'a3_caida',
     },
@@ -540,7 +545,7 @@ export const mCusco1536: MissionDef = {
       reward: 'Por ahí no pasarán más caballos',
     })),
     stand('a1_refugio', at(P.plaza, 6, 0), 17, 8, 45, 'Acto I · Rodea el refugio desde la plaza: 8 hombres'),
-    wait('a1_noche', 14, 'Acto I · El techo no arde'),
+    wait('a1_noche', 14, 'Acto I · Cae la tarde en la plaza'),
     // --- Act II: the ruse ---
     ...[
       {
@@ -605,7 +610,7 @@ export const mCusco1536: MissionDef = {
         hint: 'Espera a que se amontonen en las rampas. No habrá una segunda carga.',
       },
     },
-    wait('a2_pedrada', 34, 'Acto II · Juan Pizarro pelea sin casco'),
+    wait('a2_pedrada', 34, 'Acto II · El asalto a las puertas'),
     wait('a2_reloj', 120, 'Acto II · Amanece'),
     // --- Act III: the towers ---
     ...PARTIES.map((p): ObjectiveDef => ({
@@ -636,7 +641,7 @@ export const mCusco1536: MissionDef = {
       optional: true,
       reward: 'Hernando pagará cara la torre',
     },
-    wait('a3_final', 62, 'Acto III · Cusi Gualpa se queda solo'),
+    wait('a3_final', 62, 'Acto III · La última torre'),
     wait('a3_silencio', 11, 'Acto III · La torre calla'),
     wait('a3_encerrado', 150, 'Acto III · Se cierra el cerco de las torres'),
     // --- Act IV: the sowing ---

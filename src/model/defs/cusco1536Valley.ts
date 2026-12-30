@@ -39,12 +39,12 @@ export const CUSCO_1536_PLACES = {
   explanada: { x: 231, z: 78 },
   /** The narrow ground the horsemen cross on the road of Chinchaysuyu. */
   hondonada: { x: 147, z: 124 },
-  salidaOeste: { x: 180, z: 198 },
+  salidaOeste: { x: 169, z: 198 },
   /** The cañari line on the road of Calca, and where that road leaves the map. */
   canaris: { x: 302, z: 78 },
   calca: { x: 306, z: 30 },
   // --- the valley south of the city, in August
-  campo: { x: 184, z: 258 },
+  campo: { x: 184, z: 268 },
   rebano: { x: 196, z: 282 },
   qollqas: { x: 294, z: 236 },
   salidaSur: { x: 236, z: 276 },
