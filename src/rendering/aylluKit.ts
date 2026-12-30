@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { mergeVertices, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
+import { cropParts, type CropId } from '../model/preincaCrops';
 import { type AylluField, type AylluPath } from '../model/defs/tambotocoLayout';
 import { smoothstep } from '../util/math';
 import { noise2 } from '../util/noise';
@@ -34,11 +35,7 @@ export const AYLLU = {
   packedEarth: new THREE.Color('#a08a6a'),
   thatch: new THREE.Color('#b49b6a'),
   thatchDark: new THREE.Color('#8c774d'),
-  crop: new THREE.Color('#6f7c3f'),
-  cropDry: new THREE.Color('#8a8258'),
-  // Distinct instances so only the canal-side field gets the wet-material tint; same base hue.
-  cropWet: new THREE.Color('#5f7a3c'),
-  cropWetDry: new THREE.Color('#8a8258'),
+  tilled: new THREE.Color('#6b563d'),
   mouth: new THREE.Color('#120f0c'),
   cloth: new THREE.Color('#a0603c'),
   /** Props: a wood hue carried by the shadow-casting earth family (the `wood` family is shadowless). */
@@ -58,7 +55,7 @@ function lcg(seed: number): () => number {
   };
 }
 
-// Keyed by object identity: crop and cropWet share a hue but must resolve to the dry/wet materials.
+// Keyed by object identity. The plants of a plot carry their own colours and family (`cropRow`).
 const SURFACE_OF = new Map<THREE.Color, SurfaceFamily>([
   [AYLLU.stone, 'stone'],
   [AYLLU.rock, 'rock'],
@@ -68,10 +65,7 @@ const SURFACE_OF = new Map<THREE.Color, SurfaceFamily>([
   [AYLLU.packedEarth, 'earth'],
   [AYLLU.thatch, 'thatch'],
   [AYLLU.thatchDark, 'thatch'],
-  [AYLLU.crop, 'crops'],
-  [AYLLU.cropDry, 'crops'],
-  [AYLLU.cropWet, 'cropsWet'],
-  [AYLLU.cropWetDry, 'cropsWet'],
+  [AYLLU.tilled, 'earth'],
   [AYLLU.mouth, 'wood'],
   [AYLLU.cloth, 'people'],
   [AYLLU.skin, 'people'],
@@ -710,6 +704,46 @@ export function conformedFloor(
   return getHeight(x, z) + lift;
 }
 
+/** Metres between two rows of a plot. */
+const CROP_ROW = 0.95;
+/** Metres between two plants of a row, and how much larger than on a building's plot each one stands. */
+const HAMLET_SOWN: Record<CropId, { step: number; size: number }> = {
+  maize: { step: 0.6, size: 1.45 },
+  quinoa: { step: 0.6, size: 1.5 },
+  potato: { step: 0.7, size: 1.5 },
+  bean: { step: 0.7, size: 1.5 },
+  cotton: { step: 0.8, size: 1.5 },
+  squash: { step: 1, size: 1.5 },
+};
+
+/** One row of a plot, plant by plant, each turned and sized by its place. */
+function cropRow(parts: Parts, f: AylluField, crop: CropId, z: number, getHeight: HeightAt): void {
+  const { step, size } = HAMLET_SOWN[crop];
+  const count = Math.floor((f.w * 0.88) / step);
+  const at = new THREE.Object3D();
+  const plant = cropParts(crop).map((part) => ({ geometry: part.geometry(), tone: new THREE.Color(part.color) }));
+  for (let k = 0; k <= count; k++) {
+    const wave = Math.sin(k * 91.7 + z * 57.3 + f.x * 13.1) * 43758.5453;
+    const t = wave - Math.floor(wave);
+    const x = f.x + (k - count / 2) * step + (t - 0.5) * 0.16;
+    const pz = z + (((t * 7) % 1) - 0.5) * 0.16;
+    at.position.set(x, getHeight(x, pz) + 0.12, pz);
+    at.rotation.y = t * Math.PI * 2;
+    at.scale.setScalar(size * (0.82 + 0.36 * t));
+    at.updateMatrix();
+    for (const { geometry, tone } of plant) {
+      const leaf = geometry.clone().applyMatrix4(at.matrix);
+      const colors = new Float32Array(leaf.getAttribute('position').count * 3);
+      for (let i = 0; i < colors.length; i += 3) tone.toArray(colors, i);
+      leaf.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+      leaf.userData.surface = (f.irrigated ? 'cropsWet' : 'crops') satisfies SurfaceFamily;
+      leaf.userData.plot = `${f.x},${f.z}`;
+      parts.push(leaf);
+    }
+  }
+  for (const { geometry } of plant) geometry.dispose();
+}
+
 /**
  * A stepped, terraced plot: every strip gets a flat top at its own highest ground and a buried stone
  * face, so a field on the valley slope reads as work, not as a floating brown rectangle.
@@ -735,28 +769,12 @@ export function terracedField(parts: Parts, f: AylluField, getHeight: HeightAt):
       segment: 1.2,
     });
     parts.push(paint(face, AYLLU.darkStone));
-    const rows = Math.max(3, f.rows);
+    const rows = Math.max(2, Math.round(depth / CROP_ROW));
     for (let r = 0; r < rows; r++) {
-      const rz = cz + (r - (rows - 1) / 2) * (depth / rows) * 0.86;
-      const top = getHeight(f.x, rz) + 0.08;
-      // A raised earth ridge with a strip of crop on top; the old flat boxes read as painted planks.
-      box(parts, AYLLU.earth, f.x, top + 0.02, rz, f.w * 0.86, 0.14, 0.26);
-      box(
-        parts,
-        r % 2 === 0 ? (f.irrigated ? AYLLU.cropWet : AYLLU.crop) : f.irrigated ? AYLLU.cropWetDry : AYLLU.cropDry,
-        f.x,
-        top + 0.16,
-        rz,
-        f.w * 0.84,
-        0.08,
-        0.2,
-      );
-      for (let c = 0; c < 3; c++) {
-        const cx = f.x + (c / 2 - 0.5) * f.w * 0.7;
-        const cz2 = rz + (c % 2 === 0 ? -0.05 : 0.05);
-        const cy = getHeight(cx, cz2) + 0.06;
-        cone(parts, f.irrigated ? AYLLU.cropWet : AYLLU.crop, cx, cy + 0.18, cz2, 0.18, 0.48 + (c % 2) * 0.12, 5);
-      }
+      const rz = cz + (r - (rows - 1) / 2) * (depth / rows) * 0.9;
+      // The ridge is low earth that follows the slope; what reads from the camera is the plants.
+      conformedFloor(parts, AYLLU.tilled, f.x, rz, f.w * 0.92, 0.42, 0, getHeight, 4, 0.13);
+      cropRow(parts, f, f.crops[(i * rows + r) % f.crops.length]!, rz, getHeight);
     }
     // A shallow irrigation furrow along the uphill edge.
     box(parts, AYLLU.earth, f.x, getHeight(f.x, cz - depth / 2) + 0.04, cz - depth / 2 + 0.2, f.w * 0.9, 0.06, 0.22);

@@ -283,6 +283,9 @@ export const m6ChimuInca: MissionDef = {
     },
   },
   mapOverrides: {
+    // Food shrub and cactus of the north coast (`docs/historia/paisaje-inca.md`).
+    berryShrub: 'pacae',
+    cactus: 'giganton',
     culturalLandscape: null,
     // No mines: the silver slot is prestige goods, which nobody digs up.
     resources: { noMines: true },

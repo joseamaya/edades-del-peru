@@ -5,6 +5,7 @@ import { RNG, cosmeticRandom, weightedPick } from '../util/rng';
 import { MaterialTex } from './Textures';
 import { applyGeneratedPbr } from './Biomes';
 import { TreeInstances, type TreeVariant } from './TreeInstances';
+import { aguaymantoGeometry } from '../model/highlandPlants';
 import { HuntHerd } from './HuntHerd';
 import { clayBank, oreOutcrop } from './groundDeposits';
 import { isNaturalLook } from './naturalLook';
@@ -194,7 +195,8 @@ export class ResourceNodeView {
         this.buildFish(rng);
         break;
       case 'berry':
-        if (this.berryShrub === 'pacae' && this.pacaeMgr) this.buildFruitShrubKit(rng);
+        if (this.berryShrub === 'aguaymanto') this.buildAguaymanto(rng);
+        else if (this.berryShrub === 'pacae' && this.pacaeMgr) this.buildFruitShrubKit(rng);
         else if (this.berryShrub) this.buildFruitShrub(rng, this.view);
         else this.buildBush(rng);
         break;
@@ -561,6 +563,18 @@ export class ResourceNodeView {
       berry.position.set(rng.range(-0.5, 0.5), 0.3 + rng.range(0, 0.4), rng.range(-0.5, 0.5));
       this.add(berry);
     }
+  }
+
+  /** The highland food node: one shared geometry a stand, turned and sized by its place. */
+  private buildAguaymanto(rng: RNG): void {
+    let geometry = geoCache.get('aguaymanto');
+    if (!geometry) geoCache.set('aguaymanto', (geometry = aguaymantoGeometry()));
+    const material = mat('aguaymanto', { roughness: 0.9, metalness: 0 });
+    material.vertexColors = true;
+    const stand = new THREE.Mesh(geometry, material);
+    stand.rotation.y = rng.range(0, Math.PI * 2);
+    stand.scale.setScalar(rng.range(1.1, 1.3));
+    this.add(stand);
   }
 
   /**

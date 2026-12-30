@@ -41,7 +41,7 @@ export const CROP_STEP: Record<CropId, number> = {
 type V3 = readonly [number, number, number];
 
 /** Collects triangles seen from both sides, all lit from above: a leaf has no dark back at the game camera. */
-class Leaves {
+export class Leaves {
   private readonly position: number[] = [];
   private readonly normal: number[] = [];
 
@@ -54,14 +54,22 @@ class Leaves {
     return this;
   }
 
-  /** A blade that rises from `y`, bends at `reach / 2` and droops to its tip. */
-  blade(angle: number, y: number, reach: number, rise: number, width: number, tip: number): this {
+  /** A blade that rises from `y` over `at`, bends at `reach / 2` and droops to its tip. */
+  blade(
+    angle: number,
+    y: number,
+    reach: number,
+    rise: number,
+    width: number,
+    tip: number,
+    [ax, az]: readonly [number, number] = [0, 0],
+  ): this {
     const [dx, dz] = [Math.cos(angle), Math.sin(angle)];
     const [sx, sz] = [-dz * width, dx * width];
-    const [mx, mz] = [dx * reach * 0.5, dz * reach * 0.5];
+    const [mx, mz] = [ax + dx * reach * 0.5, az + dz * reach * 0.5];
     const left: V3 = [mx + sx, y + rise, mz + sz];
     const right: V3 = [mx - sx, y + rise, mz - sz];
-    return this.tri([0, y, 0], left, right).tri(left, [dx * reach, y + tip, dz * reach], right);
+    return this.tri([ax, y, az], left, right).tri(left, [ax + dx * reach, y + tip, az + dz * reach], right);
   }
 
   /** A lozenge around the axis: a boll, a seed head, a fruit. */

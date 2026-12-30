@@ -1,3 +1,5 @@
+import type { CropId } from '../preincaCrops';
+
 /**
  * Authored layout of the Tambotoco ayllu site (legendary Ayar route) on the 320 m transect.
  * The renderer only draws these positions; the mission and the site colliders read the same data,
@@ -132,12 +134,18 @@ export const TAMBOTOCO_TERRACES = [
   { x: 288, z: 114, w: 17, d: 1.1, ry: -0.08 },
 ] as const;
 
+/** The hamlets' plots: the crops of Cusco's harvest feast (Cieza, II, ch. XXX). Which hamlet sowed what is not known. */
+const HAMLET_CROPS: readonly CropId[] = ['potato', 'quinoa', 'potato', 'quinoa', 'potato', 'maize'];
+/** Huanaypata, where the newcomers' sowing gave a fine crop of maize (Sarmiento, ch. XIII). */
+const HUANAYPATA_CROPS: readonly CropId[] = ['maize'];
+
 export interface AylluField {
   readonly x: number;
   readonly z: number;
   readonly w: number;
   readonly d: number;
-  readonly rows: number;
+  /** What each row holds, downhill, over and over. Sources: `docs/historia/paisaje-inca.md`. */
+  readonly crops: readonly CropId[];
   /** Canal-side plot: its crop material shifts wet when the acequia opens. */
   readonly irrigated?: boolean;
 }
@@ -162,7 +170,7 @@ export const TAMBOTOCO_VILLAGES: readonly AylluVillage[] = [
       { x: 240, z: 127, w: 3, d: 2.6, wall: 2.0, smoke: false, kind: 'storehouse' },
       { x: 234, z: 126, w: 3, d: 2.6, wall: 2.0, smoke: false, kind: 'shed', ry: -0.18 },
     ],
-    field: { x: 238, z: 115, w: 8, d: 6, rows: 5 },
+    field: { x: 238, z: 115, w: 8, d: 6, crops: HAMLET_CROPS },
   },
   {
     name: 'sauaseray',
@@ -174,7 +182,7 @@ export const TAMBOTOCO_VILLAGES: readonly AylluVillage[] = [
       { x: 280, z: 89, w: 3, d: 2.6, wall: 2.0, smoke: false, kind: 'storehouse' },
       { x: 274, z: 88, w: 3, d: 2.6, wall: 2.0, smoke: false, kind: 'shed', ry: 0.2 },
     ],
-    field: { x: 286, z: 74, w: 10, d: 7, rows: 5 },
+    field: { x: 286, z: 74, w: 10, d: 7, crops: HAMLET_CROPS },
   },
   {
     name: 'alcabizas',
@@ -186,7 +194,7 @@ export const TAMBOTOCO_VILLAGES: readonly AylluVillage[] = [
       { x: 214, z: 112, w: 3, d: 2.6, wall: 2.0, smoke: false, kind: 'storehouse' },
       { x: 220, z: 114, w: 3, d: 2.6, wall: 2.0, smoke: false, kind: 'shed', ry: -0.22 },
     ],
-    field: { x: 210, z: 96, w: 10, d: 7, rows: 5 },
+    field: { x: 210, z: 96, w: 10, d: 7, crops: HAMLET_CROPS },
   },
 ];
 
@@ -211,8 +219,8 @@ export const TAMBOTOCO_BRIDGES: readonly AylluBridge[] = [{ x: 273.5, z: 119.4, 
 export const TAMBOTOCO_FIELDS: readonly AylluField[] = [
   // Both Inticancha fields lie on the acequia's banks, one on each side and clear of its ditch, so the water
   // the ayllus take is the water that feeds them (the reach is measured from the trace).
-  { x: 251.5, z: 124.5, w: 10, d: 6, rows: 5 },
-  { x: 262, z: 138, w: 12, d: 8, rows: 6, irrigated: true },
+  { x: 251.5, z: 124.5, w: 10, d: 6, crops: HUANAYPATA_CROPS },
+  { x: 262, z: 138, w: 12, d: 8, crops: HUANAYPATA_CROPS, irrigated: true },
 ];
 
 /** Footpaths that tie the hamlets, the shrine and Inticancha together (visual only). */

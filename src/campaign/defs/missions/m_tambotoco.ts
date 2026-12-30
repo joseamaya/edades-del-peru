@@ -249,6 +249,9 @@ export const mTambotoco: MissionDef = {
   fauna: { hunt: 'deer', weights: { alpaca: 0, vicuna: 0 } },
   map: { seed: 1200, type: 'andes', size: TAMBOTOCO_MAP_SIZE },
   mapOverrides: {
+    // Food shrub and cactus of the highlands (`docs/historia/paisaje-inca.md`).
+    berryShrub: 'aguaymanto',
+    cactus: 'cusco',
     culturalLandscape: TAMBOTOCO_LANDSCAPE,
     // Tambotoco is a highland valley (~3,400 m): the andes pack replaces the generic broad/needle trees with
     // molle and keeps the riverbank willow; the pacay grows below ~3,000 m, so it stays out. The puna mix

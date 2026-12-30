@@ -401,6 +401,9 @@ export const m6bGuerraCivil: MissionDef = {
   },
   // Nothing is gathered on this march, and no source puts mines here: the scatter leaves them out.
   mapOverrides: {
+    // Food shrub and cactus of the highlands (`docs/historia/paisaje-inca.md`).
+    berryShrub: 'aguaymanto',
+    cactus: 'cusco',
     culturalLandscape: null,
     resources: { noMines: true },
     // The same high country as Yahuar Pampa, and its trees: molle and willow instead of the generic broadleaf.

@@ -299,14 +299,16 @@ export class AylluSite {
     castShadow: boolean,
     noShadow: ReadonlySet<SurfaceFamily>,
   ): void {
-    const byFamily = new Map<SurfaceFamily, THREE.BufferGeometry[]>();
+    // Each sown plot is a mesh of its own: together their plants would be drawn from anywhere in the valley.
+    const batches = new Map<string, { family: SurfaceFamily; geometries: THREE.BufferGeometry[] }>();
     for (const geometry of parts) {
       const family = (geometry.userData.surface as SurfaceFamily | undefined) ?? 'stone';
-      const bucket = byFamily.get(family);
-      if (bucket) bucket.push(geometry);
-      else byFamily.set(family, [geometry]);
+      const key = `${family}|${(geometry.userData.plot as string | undefined) ?? ''}`;
+      const batch = batches.get(key);
+      if (batch) batch.geometries.push(geometry);
+      else batches.set(key, { family, geometries: [geometry] });
     }
-    for (const [family, geometries] of byFamily) {
+    for (const { family, geometries } of batches.values()) {
       const merged = mergeGeometries(geometries, false);
       geometries.forEach((g) => g.dispose());
       if (!merged) continue;
