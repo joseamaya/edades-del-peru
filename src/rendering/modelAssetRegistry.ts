@@ -25,6 +25,8 @@ import ayarAucaHeroUrl from '../assets/models/ayar_auca_hero.glb?url';
 import cusiYupanquiHeroUrl from '../assets/models/cusi_yupanqui_hero.glb?url';
 import tupacYupanquiHeroUrl from '../assets/models/tupac_yupanqui_hero.glb?url';
 import quizquizHeroUrl from '../assets/models/quizquiz_hero.glb?url';
+import micaelaBastidasHeroUrl from '../assets/models/micaela_bastidas_hero.glb?url';
+import curiPaucarHeroUrl from '../assets/models/curi_paucar_hero.glb?url';
 import mountedHorseUrl from '../assets/models/mounted_rig.glb?url';
 import siegeRigUrl from '../assets/models/siege_rig.glb?url';
 import vehicleRigUrl from '../assets/models/vehicle_rig.glb?url';
@@ -433,6 +435,51 @@ export const MODEL_ASSET_DEFS: Record<ModelAssetId, ModelAssetDefinition> = {
    */
   quizquiz_hero: {
     url: quizquizHeroUrl,
+    scale: 1,
+    yawOffset: 0,
+    ground: true,
+    groundClearance: 0.01,
+    runReferenceSpeed: 3,
+    shadowSkipMeshes: CARAL_WORKER_SHADOW_SKIP_MESHES,
+    clips: {
+      idle: 'Idle_Loop',
+      walk: 'Walk_Loop',
+      walk_carry: 'Walk_Loop',
+      run: 'Jog_Fwd_Loop',
+      attack: 'Sword_Regular_A',
+    },
+    deathClip: 'Death01',
+    hitClip: 'Hit_Chest',
+  },
+  /**
+   * Micaela Bastidas for m7_tupac_amaru: the heroine base (shared skeleton and clips) in a dark woollen skirt, a cream
+   * blouse, a woven chumpi and a lliclla pinned with a tupu, built from `scripts/blender/heroes/micaela_bastidas.json`.
+   * No portrait of her from life is known: the face, the colours and the exact garments are the game's.
+   */
+  micaela_bastidas_hero: {
+    url: micaelaBastidasHeroUrl,
+    scale: 1,
+    yawOffset: 0,
+    ground: true,
+    groundClearance: 0.01,
+    runReferenceSpeed: 3,
+    shadowSkipMeshes: CARAL_WORKER_SHADOW_SKIP_MESHES,
+    clips: {
+      idle: 'Idle_Loop',
+      walk: 'Walk_Loop',
+      walk_carry: 'Walk_Loop',
+      run: 'Jog_Fwd_Loop',
+      attack: 'Sword_Regular_A',
+    },
+    deathClip: 'Death01',
+    hitClip: 'Hit_Chest',
+  },
+  /**
+   * Curi Paucar for m_vilcabamba: the hero base in a checkered uncu with a faded red yoke, a plaited llautu and gold ear
+   * discs, built from `scripts/blender/heroes/curi_paucar.json`. The face, the hair and the colours are the game's.
+   */
+  curi_paucar_hero: {
+    url: curiPaucarHeroUrl,
     scale: 1,
     yawOffset: 0,
     ground: true,

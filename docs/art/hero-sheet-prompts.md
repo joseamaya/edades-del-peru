@@ -166,18 +166,21 @@ lado contrario: en el modelo va en la sien derecha.
 > atadas al tobillo. Sin casco, sin plumas, sin corona, sin borlas, sin flecos sobre la frente, sin collar,
 > sin capa larga.
 
-### Curi Paucar — `m_vilcabamba` (1572)
+### Curi Paucar — `m_vilcabamba` (1572) (hecho)
 
-> Personaje: Curi Paucar, capitán neoinca de Vilcabamba en 1572, hombre andino de unos 35 años, delgado y
-> fibroso, rostro firme, cabello negro corto.
+> Personaje: Curi Paucar, capitán inca de Vilcabamba en 1572, hombre andino de unos 35 años, delgado y
+> fibroso, rostro firme y enjuto, pómulos marcados, sin barba, cabello negro liso hasta la mandíbula.
 >
-> Vestimenta: uncu de lana de camélido hasta las rodillas, más gastado y sencillo que el de la corte, con
-> ajedrezado marrón oscuro y crema y canesú rojo en V desvaído; faja tejida en la cintura. Llawt'u de lana
-> sin borla. Orejeras de oro pequeñas. Sandalias andinas de cuero (usuta), piernas desnudas bajo la túnica.
-> Sin capa ni manto.
+> Vestimenta: uncu de lana, túnica recta de una sola pieza, sin mangas, hasta las rodillas, sin cinturón,
+> gastada por la campaña, con un ajedrezado regular de cuadros grandes marrón oscuro y crema en todo el cuerpo
+> y un canesú liso rojo desvaído en forma de V sobre el pecho y la espalda. En la cabeza, un llautu: cordón
+> trenzado de lana de color ocre y rojo oscuro que da cuatro vueltas ceñidas alrededor de la cabeza como una
+> vincha, sin ninguna borla ni adorno. Orejeras de oro pequeñas en forma de disco. Brazos desnudos, piernas
+> desnudas bajo la túnica, sandalias andinas de cuero (usuta) atadas al tobillo. Sin manto, sin capa, sin
+> casco, sin plumas, sin corona, sin borlas, sin collar, sin bolsa.
 
-La versión gastada es una abstracción de presentación: las fuentes lo citan como capitán, no describen su
-ropa.
+La lámina pintó el canesú de un rojo vivo: en el modelo va más apagado. La versión gastada es una abstracción
+de presentación: las fuentes lo citan como capitán, no describen su ropa.
 
 ## Siglo XVI y Junta del Cusco
 
@@ -271,21 +274,28 @@ Killke pieza por pieza: anacu, lliclla, chumpi y tupu son una **reconstrucción 
 patrón y peinado siguen su ficha en `commanders.ts`. La honda y el palo de cavar los añade el juego en la
 mano; las plumas del tocado de Huaco se dejaron fuera porque las piezas finas sueltas no se ajustan bien.
 
-### Micaela Bastidas — `m7_tupac_amaru` (1780)
+### Micaela Bastidas — `m7_tupac_amaru` (1780) (hecha)
 
-> Personaje: Micaela Bastidas en 1780, esposa de Túpac Amaru II y organizadora de la intendencia de la
-> rebelión, mujer andina de unos 36 años, complexión delgada y firme, rostro sereno y decidido, cabello negro
-> largo recogido en una trenza a la espalda.
+> Personaje: Micaela Bastidas en 1780, esposa de Túpac Amaru II y organizadora de los víveres y la gente de la
+> rebelión, mujer andina de unos 36 años, delgada y firme, rostro sereno y decidido, pómulos marcados, cabello
+> negro largo peinado con raya al medio y recogido en una sola trenza que cae recta por el centro de la
+> espalda.
 >
-> Vestimenta: falda larga y amplia de lana (bayeta) de color oscuro que llega hasta los tobillos, blusa de
-> manga larga de lienzo claro, y una lliclla (manta pequeña tejida con franjas de colores) sobre los hombros,
-> cerrada en el pecho con un tupu (alfiler) de plata. Faja tejida en la cintura. Zapatos sencillos de cuero.
-> Sin sombrero, sin capa larga.
+> Vestimenta de una mujer del Cusco del siglo XVIII: falda larga y amplia de bayeta de lana color marrón muy
+> oscuro, lisa, que cae recta hasta los tobillos y deja ver los zapatos; blusa de lienzo crema de manga larga
+> hasta la muñeca, sin encajes; faja tejida con motivos geométricos ceñida a la cintura; y sobre los hombros
+> una lliclla, manta pequeña de lana rojo púrpura con una franja tejida de colores cerca del borde, que cubre
+> los hombros y la parte alta de la espalda hasta media espalda, cerrada en el pecho con un tupu de plata, sin
+> tapar los antebrazos. Zapatos sencillos de cuero oscuro. Sin sombrero, sin montera, sin capa larga, sin
+> delantal, sin collar, sin aretes, sin armas.
+
+La vista de frente dejó dos mechones que parecían trenzas a los lados: el modelo lleva solo la trenza de la espalda, y
+unos zapatos cerrados sin la costura del empeine.
 
 Es `documented` en `commanders.ts`, pero no hay retrato contemporáneo: sus imágenes conocidas son
 posteriores, así que el rostro es una representación. `atuendos.md` no documenta la ropa de las mujeres en
 1780: falda, lliclla y tupu son una **abstracción plausible** del vestido andino tardocolonial, no un
-atuendo atestiguado de ella. La lliclla debe quedar corta y pegada a los hombros, sin tapar los brazos.
+atuendo atestiguado de ella.
 
 ## Antes de pasar la lámina al pipeline
 

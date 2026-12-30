@@ -22,6 +22,24 @@ def unpose(co, W, pose_m):
     return rest[:, :3]
 
 
+def even_normals(co, tris, soft, rounds):
+    """Vertex normals weighted by the faces' area, evened out `rounds` times where `soft`: the corner of an eye turned
+    its own, and a long cheek triangle carried that down the face as a scratch. The texture holds the face's relief."""
+    face = np.cross(co[tris[:, 1]] - co[tris[:, 0]], co[tris[:, 2]] - co[tris[:, 0]])
+    out = np.zeros_like(co)
+    for k in range(3):
+        np.add.at(out, tris[:, k], face)
+    out /= np.maximum(np.linalg.norm(out, axis=1, keepdims=True), 1e-12)
+    area = np.linalg.norm(face, axis=1)[:, None]
+    for _ in range(rounds):
+        mean = np.zeros_like(co)
+        for k in range(3):
+            np.add.at(mean, tris[:, k], out[tris].sum(1) * area)
+        mean /= np.maximum(np.linalg.norm(mean, axis=1, keepdims=True), 1e-12)
+        out[soft] = mean[soft]
+    return out
+
+
 def limit_weights(W, k=MAX_INFLUENCES):
     W = W.copy()
     if W.shape[1] > k:
@@ -55,6 +73,9 @@ def main():
     loop_uv = corner_uv.reshape(-1, 2)
     uv.data.foreach_set('uv', loop_uv.ravel())
     mesh.polygons.foreach_set('use_smooth', [True] * len(mesh.polygons))
+    if 'even_normals' in CFG:
+        face = (data['piece'] == 0) & (W[:, names.index('Head')] > 0.5)
+        mesh.normals_split_custom_set_from_vertices(even_normals(rest, tris, face, CFG['even_normals']).tolist())
     obj = bpy.data.objects.new(MESH_NAME, mesh)
     bpy.context.scene.collection.objects.link(obj)
 

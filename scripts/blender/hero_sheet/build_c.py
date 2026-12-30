@@ -85,6 +85,10 @@ def main():
         z_hi, z_lo = ((cam.by - row) / cam.s for row in sleeves)
         under = ~core & ~head_sel & (co[:, 2] < z_hi) & (co[:, 2] > z_lo)
         body_polys = [f for f in body_polys if not under[f].all()]
+    if 'hide_feet_row' in CFG:  # the feet inside closed shoes
+        cam = cameras()['front']
+        under = co[:, 2] < (cam.by - CFG['hide_feet_row']) / cam.s
+        body_polys = [f for f in body_polys if not under[f].all()]
     pieces = [('body', co, body_polys, W)]
     if not any(spec['type'] == 'mane' for spec in CFG.get('garments', [])):
         pieces.append(('haircap', hco, hair_polys, b['hw']))

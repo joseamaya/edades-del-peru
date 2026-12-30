@@ -192,13 +192,13 @@ model would be seen. Budget: see the end of section 8.
 | Mission              | Tagged figures                          |
 | -------------------- | --------------------------------------- |
 | `m_tambotoco`        | The eight Ayar siblings (done)          |
-| `m5_yahuar_pampa`    | Cusi Yupanqui                           |
-| `m6_chimu_inca`      | Túpac Yupanqui                          |
-| `m6b_guerra_civil`   | Quizquiz                                |
+| `m5_yahuar_pampa`    | Cusi Yupanqui (done)                    |
+| `m6_chimu_inca`      | Túpac Yupanqui (done)                   |
+| `m6b_guerra_civil`   | Quizquiz (done)                         |
 | `m_lima`             | Pizarro                                 |
 | `m_cusco_1536`       | Manco Inca (done)                       |
-| `m_vilcabamba`       | Curi Paucar                             |
-| `m7_tupac_amaru`     | Túpac Amaru II (done), Micaela Bastidas |
+| `m_vilcabamba`       | Curi Paucar (done)                      |
+| `m7_tupac_amaru`     | Túpac Amaru II, Micaela Bastidas (done) |
 | `m_junta_cusco`      | Pumacahua, Melgar                       |
 | `m_lima_1821`        | San Martín                              |
 | `m_real_felipe`      | Salom                                   |
@@ -255,6 +255,17 @@ Uchu and Mama Huaco). Ayar Manco, Ayar Uchu, Ayar Auca, Mama Ocllo and Mama Huac
   back, plus a `knot` and two `tail` pieces; `shawl.iron` evens its V neck. `ear_disc`, `tassel` and
   `headband.ropes` (a llautu's cord) complete the dress. Short hair is a `mane` with `gathered` and `open_degrees`
   that opens it behind the ears.
+- For Curi Paucar and Micaela Bastidas: `tunic.neck_v` is a neckline of two straight edges (`chest_dip` then takes
+  [front, back]) and `tunic.shoulder` limits how far out the arm's top lifts the cloth; `sleeve` is a loose sleeve down to
+  a gathered cuff, started below the shawl's shoulder; `shoe` is a closed shoe over the bare foot (with `hide_feet_row`);
+  `mane.ears` keeps the ears from pushing the hair out; `pin.follow` moves the pin with the cloth it holds.
+- In the bake: `pattern.yoke` (a V of one colour over the pattern), `pattern.fade` (washes a colour out),
+  `border.narrow` (a border whose width changes round the body), `cloth.<piece>.below` (a skirt of another cloth in the
+  same piece), `materials.tints` (more garments told apart by colour), `hand_blend` and `one_tone` (wrists and ankles
+  without the marks of the cuff and the hem).
+- `even_normals` (rounds): the corner of an eye turned its own normal and a low sun drew it down the cheek as a scratch.
+- Registering the face: draw the mesh and the sheet side by side with a row grid, and read both for the eyes, the nose's
+  base, the mouth and the chin. Keep the sheet's own ears off the cheeks with `off_skin` circles.
 - `proportions.trapezius_reach` lowers the base's steep neck under a mantle, and `fit.neck_side` brings the neck's back
   forward with the head; without them the collar stood on the shoulders like a yoke.
 - `hide_under` (`{"piece": "manto", "margin": 0.055, "arm_margin": 0.018}`) drops the body and the tunic under a mantle, which a running or

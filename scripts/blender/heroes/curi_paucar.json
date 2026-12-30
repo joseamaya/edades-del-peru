@@ -1,0 +1,379 @@
+{
+  "id": "curi_paucar",
+  "title": "Curi Paucar (m_vilcabamba)",
+  "out": "src/assets/models/curi_paucar_hero.glb",
+  "mesh_name": "GEO-CuriPaucar_Body",
+  "material_name": "MAT-CuriPaucar",
+  "base": {
+    "glb": "art-src/heroes/hero_base_m_hi.glb",
+    "body": "Body_m",
+    "hair": "Hair_m",
+    "drop_prefixes": ["attire_", "Icosphere"],
+    "weld": true
+  },
+  "sheet": {
+    "size": [1536, 1024],
+    "panels": {
+      "front": [0, 410],
+      "side": [410, 690],
+      "back": [690, 1070],
+      "close": [1080, 1530]
+    },
+    "floor_row": 955,
+    "background_band": 0.05
+  },
+  "calibration": {
+    "model_top": 1.893,
+    "model_sole": -0.008,
+    "front": [21, 968, 211],
+    "side": [21, 966, 548],
+    "back": [23, 966, 890]
+  },
+  "proportions": {
+    "z_points": [
+      [0, 0],
+      [0.071, 0.08],
+      [0.535, 0.515],
+      [0.944, 0.955],
+      [1.418, 1.457]
+    ],
+    "head_pivot_old": 1.55,
+    "head_pivot_new": 1.6325,
+    "head_scale": 0.85,
+    "head_cranium_from": 0.13,
+    "head_cranium_scale": 0.78,
+    "x_points": [
+      [0, 0],
+      [0.029, 0.029],
+      [0.152, 0.152],
+      [0.392, 0.386],
+      [0.641, 0.625]
+    ],
+    "hand_scale": 0.8,
+    "arm_z_old": 1.418,
+    "arm_y": 0.052,
+    "trapezius_drop": 0.8,
+    "head_shift_y": -0.05,
+    "trapezius_reach": [0.055, 0.05, 0.3, 0.08]
+  },
+  "stance": {
+    "arm_down": 76,
+    "arm_forward": 6.0,
+    "elbow_bend": 8,
+    "leg_spread": 1.2,
+    "toe_out": 14.0,
+    "finger_curl": 9.0,
+    "fist": {
+      "sides": ["r"],
+      "knuckle_x": 0.89,
+      "radius": 0.032,
+      "max_deg": 165
+    }
+  },
+  "fit": {
+    "allowed_rows": {
+      "torso.side": [200, 430],
+      "arm_l.front": [345, 455],
+      "arm_r.front": [345, 455],
+      "arm_l.side": [270, 460],
+      "arm_r.side": [270, 460],
+      "leg_l.front": [690, 866],
+      "leg_l.side": [690, 866],
+      "leg_r.front": [690, 866],
+      "leg_r.side": [690, 866]
+    },
+    "leg_scale": 1.0,
+    "arm_side_by_skin": true,
+    "profile_rows": [72, 142],
+    "face": {
+      "rows": [
+        [38.4, 33],
+        [78.5, 79.5],
+        [100, 104],
+        [108.5, 117],
+        [133, 147.5]
+      ],
+      "depth": [
+        [518, 504],
+        [566.5, 536.5],
+        [628, 614.5]
+      ],
+      "wide": 0.95
+    },
+    "profile_crown": 36,
+    "neck_side": [
+      [146, 512, 580],
+      [160, 505, 574],
+      [175, 496, 570],
+      [188, 488, 574],
+      [200, 484, 580]
+    ],
+    "trunk_side": [
+      [200, 487, 574],
+      [215, 481, 582],
+      [240, 476, 594],
+      [260, 475, 601],
+      [280, 475, 605],
+      [300, 475, 608],
+      [340, 475, 610],
+      [380, 474, 613],
+      [430, 471, 614],
+      [500, 468, 618]
+    ]
+  },
+  "garments": [
+    {
+      "type": "tunic",
+      "name": "uncu",
+      "neck": 50,
+      "clearance": 0.007,
+      "shoulder": 0.15,
+      "neck_rows": [169, 226, 206],
+      "neck_v": true,
+      "chest_dip": [60, 40],
+      "hem_row": 676,
+      "front": [
+        [203, 93, 331],
+        [217, 96, 328],
+        [240, 103, 321],
+        [260, 108, 315],
+        [280, 113, 309],
+        [300, 116, 305],
+        [330, 117, 303],
+        [360, 117, 304],
+        [400, 113, 307],
+        [450, 107, 312],
+        [500, 101, 317],
+        [560, 93, 324],
+        [620, 86, 331],
+        [676, 80, 337]
+      ],
+      "side": [
+        [203, 492, 574],
+        [217, 486, 584],
+        [240, 479, 597],
+        [260, 473, 606],
+        [280, 469, 611],
+        [300, 469, 614],
+        [340, 469, 616],
+        [380, 468, 619],
+        [430, 466, 621],
+        [500, 463, 625],
+        [560, 461, 629],
+        [620, 458, 634],
+        [676, 454, 639]
+      ],
+      "armhole": [308, 25],
+      "thigh_share": 0.78
+    },
+    {
+      "type": "mane",
+      "name": "melena",
+      "closed": true,
+      "clear_neck": true,
+      "relief": 0.02,
+      "jag_px": 6,
+      "locks": 19,
+      "rows": 40,
+      "rings": [
+        [21, 3, 540, 548, 0],
+        [24, 20, 524, 578, 0],
+        [30, 32, 510, 588, 0],
+        [40, 41, 503, 592, 0],
+        [50, 44, 500, 595, 0],
+        [62, 45, 500, 596, 0],
+        [74, 46, 501, 592, 0],
+        [88, 49, 499, 588, 0],
+        [104, 53, 495, 590, 0],
+        [120, 56, 491, 594, 0],
+        [134, 56, 488, 596, 0],
+        [146, 53, 490, 594, 0],
+        [152, 50, 494, 590, 0]
+      ],
+      "open_degrees": [
+        [21, 0],
+        [50, 0],
+        [59, 14],
+        [70, 30],
+        [78, 45],
+        [84, 64],
+        [91, 102],
+        [98, 110],
+        [118, 110],
+        [130, 98],
+        [152, 92]
+      ]
+    },
+    {
+      "type": "headband",
+      "name": "llautu",
+      "even": true,
+      "ropes": 3,
+      "thickness": 0.0085,
+      "segments": 72,
+      "rows_front": [35, 59],
+      "rows_side": [43, 67],
+      "rows_back": [57, 84],
+      "half": 45.5,
+      "back": 500,
+      "front": 600
+    },
+    {
+      "type": "ear_disc",
+      "name": "orejera_der",
+      "center": [177, 109],
+      "column": 540.5,
+      "radius": 8.3
+    },
+    {
+      "type": "ear_disc",
+      "name": "orejera_izq",
+      "center": [251.5, 109],
+      "column": 540.5,
+      "radius": 8.3
+    }
+  ],
+  "uv": {
+    "head_density": 3.2,
+    "roll_parts": true
+  },
+  "bake": {
+    "size": 2048,
+    "view_gain": {
+      "front": 1.0,
+      "back": 1.0,
+      "side": 0.9,
+      "side_l": 0.7
+    },
+    "close": {
+      "front_eyes": [
+        [198, 79.5],
+        [231.3, 79.5]
+      ],
+      "close_eyes": [
+        [1255, 284],
+        [1361, 284]
+      ],
+      "crop": [1090, 75, 1525, 560],
+      "gain": 25.0,
+      "wrap": 0.045,
+      "match": true
+    },
+    "part_view_gain": {},
+    "ship_size": 2048,
+    "materials": {
+      "skin": {
+        "sat": [0.36, 0.74],
+        "min": 95,
+        "open": 3,
+        "grey": 0.14,
+        "hue": [0.2, 0.6]
+      },
+      "hair": {
+        "max": 92,
+        "red": 30
+      },
+      "band": {
+        "max": 255
+      },
+      "cloth_rows": [158, 692]
+    },
+    "piece_material": {
+      "body": "skin",
+      "melena": "hair",
+      "orejera_der": "any",
+      "orejera_izq": "any"
+    },
+    "cloth": {
+      "uncu": {
+        "weave": {
+          "crop": [1262, 740, 1352, 830],
+          "strength": 0.6,
+          "px_per_m": 1560
+        },
+        "pattern": {
+          "kind": "check",
+          "width": 40.5,
+          "at_row": 400,
+          "centred": true,
+          "first": 0,
+          "rows": [178, 217, 257, 291, 331, 372, 412, 453, 494, 536, 577, 621],
+          "pair": ["brown", "cream"],
+          "colors": {
+            "cream": [195, 335, 225, 365],
+            "brown": [195, 377, 225, 407],
+            "red": [190, 230, 235, 270]
+          },
+          "fade": {
+            "red": 0.28
+          },
+          "yoke": {
+            "color": "red",
+            "front": [108, 192, 319],
+            "back": [109, 197, 332]
+          }
+        }
+      },
+      "llautu": {
+        "pattern": {
+          "kind": "plain",
+          "ground": "g",
+          "colors": {
+            "g": [195, 335, 225, 365]
+          },
+          "border": {
+            "line": [
+              [1175, 253],
+              [1200, 239],
+              [1230, 225],
+              [1260, 215],
+              [1285, 211],
+              [1310, 209.5],
+              [1335, 211],
+              [1360, 215],
+              [1390, 223],
+              [1420, 238]
+            ],
+            "upper": [
+              [1175, 180],
+              [1200, 165],
+              [1230, 148],
+              [1260, 137],
+              [1285, 132],
+              [1310, 130],
+              [1335, 131],
+              [1360, 136],
+              [1390, 146],
+              [1420, 160]
+            ],
+            "height": 20,
+            "scale": 3.18,
+            "mirror": false,
+            "fit": true
+          }
+        }
+      }
+    },
+    "fill": "space",
+    "soft_skin": 10,
+    "off_skin": [
+      [172, 109, 11],
+      [252.5, 109, 11],
+      [540.5, 108, 11],
+      [1177, 378, 28],
+      [1437, 376, 28],
+      [1177, 330, 24],
+      [1437, 325, 22],
+      [173.5, 94, 8],
+      [255, 92.5, 8]
+    ],
+    "loose_hair": {
+      "row": 70,
+      "x": 0.042,
+      "reach": 15
+    },
+    "hand_blend": true
+  },
+  "hide_body_rows": [345, 678],
+  "even_normals": 5
+}
