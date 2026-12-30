@@ -47,6 +47,8 @@ export type ModelAssetId =
   | 'manco_inca_hero'
   | 'mama_huaco_hero'
   | 'mama_ocllo_hero'
+  | 'mama_ipacura_hero'
+  | 'mama_raua_hero'
   | 'ayar_cachi_hero'
   | 'ayar_uchu_hero'
   | 'ayar_auca_hero'
@@ -67,6 +69,8 @@ export const MANCO_INCA_HERO_ASSET_ID: ModelAssetId = 'manco_inca_hero';
 /** Mama Huaco and Mama Ocllo for m_tambotoco: the heroine base (same skeleton/clips), anacu and lliclla. */
 export const MAMA_HUACO_HERO_ASSET_ID: ModelAssetId = 'mama_huaco_hero';
 export const MAMA_OCLLO_HERO_ASSET_ID: ModelAssetId = 'mama_ocllo_hero';
+export const MAMA_IPACURA_HERO_ASSET_ID: ModelAssetId = 'mama_ipacura_hero';
+export const MAMA_RAUA_HERO_ASSET_ID: ModelAssetId = 'mama_raua_hero';
 /** Ayar Cachi, Ayar Uchu and Ayar Auca for m_tambotoco: the hero base with each brother's plain uncu. */
 export const AYAR_CACHI_HERO_ASSET_ID: ModelAssetId = 'ayar_cachi_hero';
 export const AYAR_UCHU_HERO_ASSET_ID: ModelAssetId = 'ayar_uchu_hero';
@@ -98,6 +102,8 @@ export type RigVariant =
   | 'manco_capac_hero'
   | 'mama_huaco_hero'
   | 'mama_ocllo_hero'
+  | 'mama_ipacura_hero'
+  | 'mama_raua_hero'
   | 'ayar_cachi_hero'
   | 'ayar_uchu_hero'
   | 'ayar_auca_hero'
@@ -406,6 +412,8 @@ const MISSION_HERO_RIGS: Readonly<Record<string, Readonly<Record<string, RigMode
     manco_capac: { asset: MANCO_CAPAC_HERO_ASSET_ID, variant: 'manco_capac_hero' },
     mama_huaco: { asset: MAMA_HUACO_HERO_ASSET_ID, variant: 'mama_huaco_hero' },
     mama_ocllo: { asset: MAMA_OCLLO_HERO_ASSET_ID, variant: 'mama_ocllo_hero' },
+    mama_ipacura: { asset: MAMA_IPACURA_HERO_ASSET_ID, variant: 'mama_ipacura_hero' },
+    mama_raua: { asset: MAMA_RAUA_HERO_ASSET_ID, variant: 'mama_raua_hero' },
     ayar_cachi: { asset: AYAR_CACHI_HERO_ASSET_ID, variant: 'ayar_cachi_hero' },
     ayar_uchu: { asset: AYAR_UCHU_HERO_ASSET_ID, variant: 'ayar_uchu_hero' },
     ayar_auca: { asset: AYAR_AUCA_HERO_ASSET_ID, variant: 'ayar_auca_hero' },

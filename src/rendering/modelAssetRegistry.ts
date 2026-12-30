@@ -17,6 +17,8 @@ import tupacHeroUrl from '../assets/models/tupac_amaru_hero.glb?url';
 import mancoHeroUrl from '../assets/models/manco_inca_hero.glb?url';
 import mamaHuacoHeroUrl from '../assets/models/mama_huaco_hero.glb?url';
 import mamaOclloHeroUrl from '../assets/models/mama_ocllo_hero.glb?url';
+import mamaIpacuraHeroUrl from '../assets/models/mama_ipacura_hero.glb?url';
+import mamaRauaHeroUrl from '../assets/models/mama_raua_hero.glb?url';
 import ayarCachiHeroUrl from '../assets/models/ayar_cachi_hero.glb?url';
 import ayarUchuHeroUrl from '../assets/models/ayar_uchu_hero.glb?url';
 import ayarAucaHeroUrl from '../assets/models/ayar_auca_hero.glb?url';
@@ -241,6 +243,52 @@ export const MODEL_ASSET_DEFS: Record<ModelAssetId, ModelAssetDefinition> = {
    */
   mama_ocllo_hero: {
     url: mamaOclloHeroUrl,
+    scale: 1,
+    yawOffset: 0,
+    ground: true,
+    groundClearance: 0.01,
+    runReferenceSpeed: 3,
+    shadowSkipMeshes: CARAL_WORKER_SHADOW_SKIP_MESHES,
+    clips: {
+      idle: 'Idle_Loop',
+      walk: 'Walk_Loop',
+      walk_carry: 'Walk_Loop',
+      run: 'Jog_Fwd_Loop',
+      attack: 'Sword_Regular_A',
+    },
+    deathClip: 'Death01',
+    hitClip: 'Hit_Chest',
+  },
+  /**
+   * Mama Ipacura for m_tambotoco: the heroine base (shared skeleton and clips) with her checked anacu, turban and low bun,
+   * built by `scripts/blender/hero_sheet/` from `scripts/blender/heroes/mama_ipacura.json`. The Killke women's dress is a
+   * presentation reconstruction (docs/historia/atuendos.md); the face is a representation, not a portrait.
+   */
+  mama_ipacura_hero: {
+    url: mamaIpacuraHeroUrl,
+    scale: 1,
+    yawOffset: 0,
+    ground: true,
+    groundClearance: 0.01,
+    runReferenceSpeed: 3,
+    shadowSkipMeshes: CARAL_WORKER_SHADOW_SKIP_MESHES,
+    clips: {
+      idle: 'Idle_Loop',
+      walk: 'Walk_Loop',
+      walk_carry: 'Walk_Loop',
+      run: 'Jog_Fwd_Loop',
+      attack: 'Sword_Regular_A',
+    },
+    deathClip: 'Death01',
+    hitClip: 'Hit_Chest',
+  },
+  /**
+   * Mama Raua for m_tambotoco: the heroine base (shared skeleton and clips) with her striped anacu, woven band and long loose hair,
+   * built by `scripts/blender/hero_sheet/` from `scripts/blender/heroes/mama_raua.json`. The Killke women's dress is a
+   * presentation reconstruction (docs/historia/atuendos.md); the face is a representation, not a portrait.
+   */
+  mama_raua_hero: {
+    url: mamaRauaHeroUrl,
     scale: 1,
     yawOffset: 0,
     ground: true,
