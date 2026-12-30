@@ -187,25 +187,24 @@ Work files go to `review/hero_sheet/<hero_id>/` (gitignored), or `HERO_WORK`.
 ## 7. Candidates
 
 Commanders that walk the field as a tagged unit (`tag:` in `src/campaign/defs/missions/`), so a bespoke
-model would be seen. Budget on 2026-12-21, with five sheet heroes: rigged characters 6.40 of 10 MB and `dist`
-43.84 of 48 MB (ADR 0015), so the five remaining Ayar fit and the character cap binds after them.
+model would be seen. Budget: see the end of section 8.
 
-| Mission              | Tagged figures                                                                                             |
-| -------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `m_tambotoco`        | Ayar Manco, Mama Huaco, Mama Ocllo, Ayar Cachi, Ayar Uchu and Ayar Auca (done); Mama Ipacura and Mama Raua |
-| `m5_yahuar_pampa`    | Cusi Yupanqui                                                                                              |
-| `m6_chimu_inca`      | Túpac Yupanqui                                                                                             |
-| `m6b_guerra_civil`   | Quizquiz                                                                                                   |
-| `m_lima`             | Pizarro                                                                                                    |
-| `m_cusco_1536`       | Manco Inca (done)                                                                                          |
-| `m_vilcabamba`       | Curi Paucar                                                                                                |
-| `m7_tupac_amaru`     | Túpac Amaru II (done), Micaela Bastidas                                                                    |
-| `m_junta_cusco`      | Pumacahua, Melgar                                                                                          |
-| `m_lima_1821`        | San Martín                                                                                                 |
-| `m_real_felipe`      | Salom                                                                                                      |
-| `m8_independencia`   | Miller                                                                                                     |
-| `m_miraflores`       | Cáceres                                                                                                    |
-| `m9_guerra_pacifico` | Bolognesi                                                                                                  |
+| Mission              | Tagged figures                          |
+| -------------------- | --------------------------------------- |
+| `m_tambotoco`        | The eight Ayar siblings (done)          |
+| `m5_yahuar_pampa`    | Cusi Yupanqui                           |
+| `m6_chimu_inca`      | Túpac Yupanqui                          |
+| `m6b_guerra_civil`   | Quizquiz                                |
+| `m_lima`             | Pizarro                                 |
+| `m_cusco_1536`       | Manco Inca (done)                       |
+| `m_vilcabamba`       | Curi Paucar                             |
+| `m7_tupac_amaru`     | Túpac Amaru II (done), Micaela Bastidas |
+| `m_junta_cusco`      | Pumacahua, Melgar                       |
+| `m_lima_1821`        | San Martín                              |
+| `m_real_felipe`      | Salom                                   |
+| `m8_independencia`   | Miller                                  |
+| `m_miraflores`       | Cáceres                                 |
+| `m9_guerra_pacifico` | Bolognesi                               |
 
 Pizarro and Pumacahua ride as cavalry in their missions: a hero rig replaces the whole asset, so they need
 rider support (the hero seated on `mounted_rig`) before a bespoke model can ship. Female figures (Micaela Bastidas, the Mama) use `hero_base_f.glb` (section 6). Uniformed officers
@@ -239,6 +238,19 @@ Uchu and Mama Huaco). Ayar Manco, Ayar Uchu, Ayar Auca, Mama Ocllo and Mama Huac
   `mane` takes `open_degrees` (open behind the ears), `gathered` (combed up, for a `bun`), `clear_neck` and `closed` (no
   hole at the crown). `headband` with `even` keeps its section and folds its top edge onto the hair. Look at the
   preview from above (`preview_top.png`): the game's camera sees the crown.
+- `turban` (Mama Ipacura): a cloth wound over the hair, high at the brow and low at the nape. `curve` gives its top and
+  bottom rows from the brow (-1) to the nape (1); `front` and `side` are its outline by rows, so it leans with the skull.
+  It goes after the `mane`. Paint it with the `band` material (`"cool": true` keeps the brown hairline out of a blue one).
+- `mane` with `over_cloth` (Mama Raua): hair down to the waist. It goes after the shawl, lies on it and passes from
+  the head's weights to the back's between the two given rows. Keep the hair's whole section behind the shawl in the
+  side panel, or its edges kink at the hem.
+- `shawl.ease` evens the mantle out where it clung to the shoulder's muscles, and `arm_follow` hands it to the arm
+  under it (the arm came out behind the hem when it swung back); `pin.lean` lays the pin on the breast.
+- `fit.trunk_side`: the trunk's own back and front columns by rows, where a mantle or hanging hair hides them in
+  profile. Without it the base's chest pushed the shawl and the pin forward. The head follows its weights only in part:
+  if the chin stays short of its landmark, aim it a few pixels lower.
+- `bake.soft_skin`: the views fade into each other near the cloth, and skin no view sees takes a broad mean.
+  `bake.arm_from_row` leaves the mantle's shadow out of the arms.
 - `uv.roll_parts`: the face, the neck and each limb unroll as one island.
 - `bake.materials` and `piece_material`: a piece only takes sheet pixels of its own material, so skin does not land on
   cloth. `loose_hair`: hair drawn over the jaw stays off the skin. `fill: "space"`: unseen skin takes the nearest
@@ -251,7 +263,6 @@ Uchu and Mama Huaco). Ayar Manco, Ayar Uchu, Ayar Auca, Mama Ocllo and Mama Huac
 - `bake.close.match` and `bake.close.wrap`: soften the edge between the close-up and the panels and match their tone.
 - `bake.ship_size`: 2048 for these heroes.
 
-Cost: 25,700 to 37,100 triangles and 1.02 to 1.21 MB each, against 7,200 to 9,500 and 0.61. Rigged characters went from
-8.5 to 11.1 MB, under the 14 MB cap of ADR 0017. With the five
-siblings the mission's opening draws 522,129 triangles against 461,581, in the same 217 calls, and its frame time does
-not change on the integrated GPU (p50 23.2-23.2 ms against 23.0-23.3).
+Cost: 25,700 to 37,100 triangles and 1.02 to 1.25 MB each, against 7,200 to 9,500 and 0.61. Rigged characters went from
+8.5 to 13.5 MB, under the 14 MB cap of ADR 0017. With the eight siblings the mission's opening draws 584,835 triangles
+in 199 calls, against 551,441 in 214 without the last two, and the frame is no slower on the integrated GPU.

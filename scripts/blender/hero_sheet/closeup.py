@@ -192,7 +192,7 @@ def tunic(ctx, neck, front, side, hem_row, neck_rows, armhole, chest_dip=34, qua
 
 
 def mane(ctx, rings, segments=64, rows=34, locks=13, relief=0.05, jag_px=12, clearance=0.006, power=0.86, seed=3,
-         open_degrees=None, gathered=False, clear_neck=False, closed=False):
+         open_degrees=None, gathered=False, clear_neck=False, closed=False, over_cloth=None):
     """Loose hair as one shell with volume: closed over the crown, open at the face, hanging in locks.
 
     `rings` is [[row, half_width, back, front, opening], ...]: the hair's half width in the front panel, its back and
@@ -201,13 +201,15 @@ def mane(ctx, rings, segments=64, rows=34, locks=13, relief=0.05, jag_px=12, cle
     it stays on the head and its locks are only a fine relief. `clear_neck` keeps hanging hair off the neck and the shoulders.
     `closed` gathers the first ring until its hole is half a millimetre wide: it showed the skin from above. Not to
     one point: triangles without area have no normal and the crown went dark.
+    `over_cloth` = [first row, row] is for hair longer than the shoulders: between those rows it passes from the head to
+    the back, lies on the clothes built before it and moves with them.
     """
     co, normals, bi = ctx['co'], ctx['normals'], ctx['bi']
     fc, sc = cameras()['front'], cameras()['side']
     rng = np.random.default_rng(seed)
     first, last = rings[0][0], rings[-1][0]
     span = np.linspace(0, 1, rows)
-    row_at = first + (last - first) * span
+    row_at = first + (last - first) * (span**1.6 if over_cloth else span)  # long hair: finer rows at the crown
     half, back, face, opening = table(rings, row_at)
     u = np.linspace(0, 1, segments)
     phase = rng.uniform(0, TAU, 3)
@@ -235,10 +237,29 @@ def mane(ctx, rings, segments=64, rows=34, locks=13, relief=0.05, jag_px=12, cle
         low = np.flatnonzero(verts[:, 2] < row_z(fc, last - 45))
         close = cKDTree(co[rest]).query(verts[low])[0] < 0.04
         verts[low[close]] = push_out(verts[low[close]], co[rest], normals[rest], clearance, limit=0.02)
+    if over_cloth:
+        worn, worn_w = (np.concatenate([layer[k] for layer in ctx['cloth']]) for k in (0, 2))
+        shape = verts.reshape(rows, segments, 3)
+        hang = smoothstep((row_at - over_cloth[0] + 60) / 40)[1:-1, None, None]
+        for _ in range(10):  # the ears and the jaw pushed single strands out
+            mean = (shape[2:, 1:-1] + shape[:-2, 1:-1] + shape[1:-1, 2:] + shape[1:-1, :-2]) / 4
+            shape[1:-1, 1:-1] += (mean - shape[1:-1, 1:-1]) * 0.4 * hang
+            for j in (0, -1):
+                shape[1:-1, j] += ((shape[2:, j] + shape[:-2, j]) / 2 - shape[1:-1, j]) * 0.6 * hang[:, 0]
+        low = row_at > over_cloth[0]
+        rest = shape[low]
+        lie = surface_y(rest.reshape(-1, 3), worn, front=False).reshape(rest.shape[:2]) + 0.012
+        over = np.maximum(np.nan_to_num(lie, nan=-9.0) - rest[..., 1], 0)  # straight back, off the cloth
+        for _ in range(12):  # and hanging free from where the cloth holds it out furthest, with no fold at the hem
+            over[1:-1] = np.maximum(over[1:-1], (over[:-2] + over[2:]) / 2)
+            over[:, 1:-1] = np.maximum(over[:, 1:-1], (over[:, :-2] + over[:, 2:]) / 2)
+        rest[..., 1] += over
+        rest = rest.reshape(-1, 3)
+        verts[np.repeat(low, segments)] = rest
     if closed:
         top = verts[:segments].mean(0)
         verts[:segments] = top + (verts[:segments] - top) * [0.04, 0.04, 0]
-    ctx['hair'] = verts.copy()
+    ctx['hair'], ctx['hair_cols'] = verts.copy(), segments
     # the ends turn in: hair with body, not a sheet
     ends = verts[-segments:].copy()
     middle = ends[:, :2].mean(0)
@@ -249,6 +270,17 @@ def mane(ctx, rings, segments=64, rows=34, locks=13, relief=0.05, jag_px=12, cle
     w[:, bi['Head']] = 1 - 0.55 * loose
     w[:, bi['neck_01']] = 0.35 * loose
     w[:, bi['spine_03']] = 0.2 * loose
+    if over_cloth:
+        arms = [i for n, i in bi.items() if n.startswith(('upperarm', 'lowerarm', 'hand', 'clavicle'))]
+        dist, near = cKDTree(worn).query(verts, k=24)
+        share = 1 / np.maximum(dist, 0.03) ** 2
+        back = (worn_w[near] * share[..., None]).sum(1)
+        back[:, bi['spine_03']] += back[:, arms].sum(1)
+        back[:, arms] = 0
+        back /= back.sum(1, keepdims=True)
+        row = fc.by - verts[:, 2] * fc.s
+        t = smoothstep((row - over_cloth[0]) / (over_cloth[1] - over_cloth[0]))[:, None]
+        w = (w * (1 - t) + back * t).astype(np.float32)
     return verts, (rows + 1, segments, False), w
 
 
@@ -294,6 +326,50 @@ def headband(ctx, rows_front, rows_side, rows_back, half, back, front, segments=
     w = np.zeros((len(verts), ctx['nb']), np.float32)
     w[:, ctx['bi']['Head']] = 1
     return verts, (len(section), segments, True), w
+
+
+def turban(ctx, curve, front, side, segments=80, thickness=0.011, folds=3, relief=0.004, turns=2):
+    """A cloth wound round the head over the hair, high at the brow and low at the nape; the crown stays bare.
+
+    `curve` is [[c, top row, bottom row], ...] with c from -1 at the brow to 1 at the nape; `front` [[row, half width],
+    ...] and `side` [[row, back, front], ...] are its outline by rows, so it leans with the skull instead of standing
+    up like a crown. `folds` rolls of cloth run along it and climb `turns` times round. Needs a `mane` before it.
+    """
+    fc, sc = cameras()['front'], cameras()['side']
+    phi = np.arange(segments) / segments * TAU
+    s, c = np.sin(phi), -np.cos(phi)
+    top, bottom = table(curve, c)
+    grid = []
+    downs = np.linspace(0, 1, 15)
+    for down in downs:
+        r = top + (bottom - top) * down
+        half = table(front, r)[0] / fc.s
+        back, face = table(side, r)
+        y0, y1 = -(face - sc.cx) / sc.s, -(back - sc.cx) / sc.s
+        grid.append(np.stack([half * s, (y0 + y1) / 2 + (y1 - y0) / 2 * c, (fc.by - r) / fc.s], 1))
+    grid = np.array(grid)
+    hair = ctx['hair']
+    cols = ctx['hair_cols']
+    faces = ring_faces(len(hair) // cols, cols, False)
+    normals = vertex_normals(hair, np.concatenate([faces[:, [0, 1, 2]], faces[:, [0, 2, 3]]]))
+    middle = hair.mean(0)
+    if (normals * (hair - middle)).sum() < 0:
+        normals = -normals
+    head = ctx['head']
+    under, under_n = np.concatenate([hair, ctx['co'][head]]), np.concatenate([normals, ctx['normals'][head]])
+    grid = settle(grid, under, under_n, 0.003, (), rounds=5)
+    ring = ring_faces(len(grid), segments, True)
+    out = vertex_normals(grid.reshape(-1, 3), np.concatenate([ring[:, [0, 1, 2]], ring[:, [0, 2, 3]]]))
+    if (out * (grid.reshape(-1, 3) - middle)).sum() < 0:
+        out = -out
+    body = np.sqrt(np.clip(1 - (2 * downs - 1) ** 4, 0, 1))[:, None]
+    roll = np.abs(np.sin(np.pi * (downs[:, None] * folds + turns * phi[None] / TAU)))
+    swell = body * (thickness + relief * (roll - 0.6))
+    swell[[0, -1]] = -0.006  # both edges tuck into the hair
+    verts = grid.reshape(-1, 3) + out * swell.reshape(-1, 1)
+    w = np.zeros((len(verts), ctx['nb']), np.float32)
+    w[:, ctx['bi']['Head']] = 1
+    return verts, (len(grid), segments, True), w
 
 
 def dressed(ctx):
@@ -343,9 +419,12 @@ def surface_y(points, co, front, reach=0.018):
     return out
 
 
-def shawl(ctx, neck, hem, front, side, segments=88, rows=26, squareness=0.8, clearance=0.014, arm_share=0.9):
+def shawl(ctx, neck, hem, front, side, segments=88, rows=26, squareness=0.8, clearance=0.014, arm_share=0.9, ease=0, arm_follow=None):
     """A lliclla pinned at the breast: one ring from the collar to the hem, over the shoulders and upper arms.
 
+    `ease` evens the cloth out that many times over the shoulders, where it would cling to the arm's muscles.
+    `arm_follow` = [near, far], distances from the middle: from one to the other the cloth passes to the arm under it, which
+    otherwise came out behind the hem when it swung back.
     `neck` is [[degrees from the front, row, distance from the middle, column in the side panel], ...], `hem` is
     [[degrees, row], ...]; `front` and `side` are the cloth's edges, as in `tunic`.
     """
@@ -378,6 +457,10 @@ def shawl(ctx, neck, hem, front, side, segments=88, rows=26, squareness=0.8, cle
     for _ in range(4):
         grid = settle(grid, co[under], normals[under], clearance, (), rounds=3)
         grid[..., 2] += (rise - grid[..., 2]) * held
+    for _ in range(ease):
+        mean = (np.roll(grid, 1, 1) + np.roll(grid, -1, 1))[1:-1] + grid[:-2] + grid[2:]
+        grid[1:-1] += (mean / 4 - grid[1:-1]) * (0.6 * (1 - held))[None, :, None]
+        grid = push_out(grid.reshape(-1, 3), co[under], normals[under], clearance * 0.5, limit=0.006, passes=1).reshape(grid.shape)
     verts = push_out(grid.reshape(-1, 3), co[under], normals[under], clearance * 0.8, limit=0.02, passes=2)
     hold = np.tile(held, rows)
     verts[:, 2] += (rise.reshape(-1) - verts[:, 2]) * hold
@@ -399,14 +482,28 @@ def shawl(ctx, neck, hem, front, side, segments=88, rows=26, squareness=0.8, cle
     share = 1 / np.maximum(dist, 0.03) ** 2
     w = (weights[under][near] * share[..., None]).sum(1)
     w[:, lower] = 0
+    if arm_follow:
+        sleeve = np.flatnonzero((ctx['w'][:, arms].sum(1) > 0.6) & (ctx['co'][:, 2] > row_z(fc, low.max() + 40)))
+        off, by = cKDTree(ctx['co'][sleeve]).query(verts, k=16)
+        share = 1 / np.maximum(off, 0.02) ** 2
+        arm_w = (ctx['w'][sleeve][by] * share[..., None]).sum(1)
+        arm_w[:, lower] = 0
+        t = smoothstep((np.abs(verts[:, 0]) * fc.s - arm_follow[0]) / (arm_follow[1] - arm_follow[0]))[:, None]
+        w = w / w.sum(1, keepdims=True) * (1 - t) + arm_w / arm_w.sum(1, keepdims=True) * t
+        w = w.reshape(rows + 1, segments, -1)
+        for _ in range(6):  # no crease where the arm takes over
+            w = (w * 2 + np.roll(w, 1, 1) + np.roll(w, -1, 1)) / 4
+            w[1:-1] = (w[1:-1] * 2 + w[:-2] + w[2:]) / 4
+        w = w.reshape(len(verts), -1)
     held = w[:, arms].sum(1) * (1 - arm_share)  # cloth slides over a raised arm: part of it stays with the trunk
     w[:, arms] *= arm_share
     w[:, bi['spine_03']] += held
     return verts, (rows + 1, segments, True), w / w.sum(1, keepdims=True)
 
 
-def pin(ctx, center, radius, segments=28, depth=0.012):
-    """The round head of the pin that holds the shawl; `center` is [column, row] in the front panel."""
+def pin(ctx, center, radius, segments=28, depth=0.012, lean=False):
+    """The round head of the pin that holds the shawl; `center` is [column, row] in the front panel. `lean` lays it on
+    the slope of the breast instead of upright."""
     fc = cameras()['front']
     x, z = (center[0] - fc.cx) / fc.s, row_z(fc, center[1])
     co = ctx['cloth'][-1][0]
@@ -415,6 +512,14 @@ def pin(ctx, center, radius, segments=28, depth=0.012):
     phi = np.arange(segments) / segments * TAU
     grid = [np.stack([x + np.sin(phi) * radius / fc.s * r, np.full(segments, y - depth * d), z + np.cos(phi) * radius / fc.s * r], 1)
             for r, d in ((0.03, 0.75), (0.18, 0.7), (0.22, 0.45), (0.75, 0.55), (0.9, 0.75), (1.0, 0.5), (1.0, -0.6))]
+    if lean:
+        front = near & (co[:, 1] < y + 0.05)
+        slope, level = np.polyfit(co[front][:, 2] - z, co[front][:, 1], 1)
+        away = np.array([-1.0, slope]) / np.hypot(1, slope)  # (y, z) out of the cloth
+        along = np.array([slope, 1.0]) / np.hypot(1, slope)
+        for ring in grid:
+            out, up = y - ring[:, 1] + 0.004, ring[:, 2] - z
+            ring[:, 1], ring[:, 2] = level + away[0] * out + along[0] * up, z + away[1] * out + along[1] * up
     w = np.zeros((len(grid) * segments, ctx['nb']), np.float32)
     w[:, ctx['bi']['spine_03']] = 1
     return np.array(grid).reshape(-1, 3), (len(grid), segments, True), w
@@ -449,7 +554,7 @@ def braid(ctx, path, knots=11, segments=14, rows=66):
     return np.array(grid).reshape(-1, 3), (rows, segments, True), w
 
 
-BUILDERS = {'tunic': tunic, 'mane': mane, 'headband': headband, 'sash': sash, 'shawl': shawl, 'pin': pin, 'braid': braid}
+BUILDERS = {'tunic': tunic, 'mane': mane, 'headband': headband, 'turban': turban, 'sash': sash, 'shawl': shawl, 'pin': pin, 'braid': braid}
 CLOTH = ('tunic', 'sash', 'shawl')
 
 
