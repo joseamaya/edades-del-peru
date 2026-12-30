@@ -7,7 +7,7 @@ dos líneas propias: **Personaje** y **Vestimenta**, redactadas a partir de
 `src/model/defs/commanders.ts`. Antes de pasarle la lámina al pipeline, revisa los cuatro puntos del final.
 
 Ya hechos: Túpac Amaru II (m7), Manco Inca (`m_cusco_1536`) y, en `m_tambotoco`, Ayar Manco, Mama Huaco,
-Mama Ocllo, Ayar Cachi, Ayar Uchu y Ayar Auca. Con lámina pendiente: Mama Ipacura y Mama Raua.
+Mama Ocllo, Mama Ipacura, Mama Raua, Ayar Cachi, Ayar Uchu y Ayar Auca: los ocho hermanos.
 
 ## Parte fija
 
@@ -79,7 +79,7 @@ Huaco. A la parte fija se le añadió «Estilo realista pintado, sin texto ni r�
 > sandalias andinas de cuero (usuta) atadas al tobillo. Sin orejeras, sin joyas de metal, sin collar, sin
 > plumas, sin manta, sin capa y sin casco.
 
-### Mama Ipacura (lámina pendiente)
+### Mama Ipacura (hecha)
 
 > Personaje: Mama Ipacura, también llamada Mama Cura, una de las cuatro hermanas Ayar en el relato del origen
 > del Cusco, mujer andina adulta de unos 40 años, complexión robusta, rostro redondo y tranquilo, pómulos
@@ -93,7 +93,7 @@ Huaco. A la parte fija se le añadió «Estilo realista pintado, sin texto ni r�
 > como un turbante bajo, que deja ver la frente. Brazos desnudos, sandalias andinas de cuero (usuta) atadas al
 > tobillo. Sin joyas de oro ni plata, sin orejeras, sin plumas, sin capa larga.
 
-### Mama Raua (lámina pendiente)
+### Mama Raua (hecha)
 
 > Personaje: Mama Raua, la más joven de las cuatro hermanas Ayar en el relato del origen del Cusco, mujer
 > andina joven de unos 22 años, complexión delgada, rostro ovalado y atento, pómulos marcados, cabello negro

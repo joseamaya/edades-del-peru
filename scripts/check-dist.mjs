@@ -9,7 +9,8 @@ const DIST = path.join(ROOT, 'dist');
 // Proposed ADR 0015 raises 0013's 44 MB total to 48 MB for the sheet heroes of Tambotoco; the caps are 0013's.
 // Proposed ADR 0016 raises that total to 56 MB for the campaign scenes.
 // Proposed ADR 0017 raises the character cap to 14 MB for the heroes built for close-ups.
-const TOTAL_LIMIT = 56 * 1024 * 1024;
+// Proposed ADR 0018 raises the total to 64 MB once the eight Ayar siblings are built.
+const TOTAL_LIMIT = 64 * 1024 * 1024;
 // Proposed ADR 0013 category caps: kits and characters have separate budgets; heroes have a per-file cap.
 // Proposed ADR 0014 splits the kit cap: buildings and sites keep 12.5 MB, vegetation and props get 2.5 MB.
 const KIT_LIMIT = 12.5 * 1024 * 1024;

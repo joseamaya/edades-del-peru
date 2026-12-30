@@ -1748,6 +1748,25 @@ docs/art/character-visual-pilot.md §19"`. No Blender
   - **Review**: both are mythic figures (`abstraction`): the faces are representations. The Killke women's
     dress is not documented piece by piece (`docs/historia/atuendos.md`); anacu, lliclla, chumpi and a copper
     tupu are a presentation reconstruction. The sling and the digging stick are the runtime hero props.
+- **`mama_ipacura_hero.glb` and `mama_raua_hero.glb` (Mama Ipacura and Mama Raua, m_tambotoco)**: since 2026-12-29,
+  built for close-ups by `scripts/blender/hero_sheet/` with `scripts/blender/heroes/mama_ipacura.json` and
+  `mama_raua.json` (`HERO_SHEET=… yarn models:mama-ipacura`, `yarn models:mama-raua`) over
+  `art-src/heroes/hero_base_f_hi.glb` (the CC0 Quaternius female body, 65-bone skeleton and six clips). The garments
+  (`closeup.py`) and everything else are **project-authored**.
+  - **Reference sheets**: one front/side/back/close-up character sheet each, generated in the author's ChatGPT
+    account (OpenAI's terms assign the output to the user) from the prompts in `docs/art/hero-sheet-prompts.md`.
+    They are **not in the repo**. Each baked colour atlas is derived from its sheet.
+  - `mama_ipacura_hero.glb`: SHA-256 `b2a88dc0abc5ed836d0fda20c8023966577c62d9df65172910e02fd4f977045f`
+    (1,245,296 bytes); 1 skinned mesh (`GEO-MamaIpacura_Body`, 35,018 triangles), 6 clips, 2048² JPEG.
+    A one-piece checked anacu, a woven chumpi, a lliclla with its border, a tupu, a wound headcloth and a low bun.
+    Silhouette IoU: front 0.95, side 0.93, back 0.90.
+  - `mama_raua_hero.glb`: SHA-256 `cc873080082eeddbe8513a9d31fde78bbf8f0683a43de24dcba8084639c68ad4`
+    (1,209,168 bytes); 1 skinned mesh (`GEO-MamaRaua_Body`, 36,382 triangles), 6 clips, 2048² JPEG.
+    A one-piece striped anacu, a woven chumpi, a lliclla with its border, a tupu, a headband and hair down to the waist.
+    Silhouette IoU: front 0.94, side 0.92, back 0.88.
+  - **Review**: both are mythic figures (`abstraction`): the faces are representations and the Killke women's dress a
+    presentation reconstruction (`docs/historia/atuendos.md`). The hanging end of Ipacura's belt on the sheet is left
+    out. The digging stick is the runtime hero prop.
 - **`ayar_cachi_hero.glb`, `ayar_uchu_hero.glb` and `ayar_auca_hero.glb` (Ayar Cachi, Ayar Uchu and Ayar Auca,
   m_tambotoco)**: since 2026-12-21, built like `manco_capac_hero.glb` by `scripts/blender/hero_sheet/` with
   `scripts/blender/heroes/ayar_cachi.json`, `ayar_uchu.json` and `ayar_auca.json` (`HERO_SHEET=… yarn

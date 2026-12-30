@@ -114,7 +114,9 @@ const BUDGETS = {
   // cap had been stale since the 320 m map (26,648 measured before this change, 32,998 after).
   // 2026-12-29: five siblings rebuilt for close-ups (ADR 0017), 461,581 -> 522,129 triangles, same 217 calls. The frame
   // did not move on the integrated GPU (p50 23.2/23.2 ms against 23.0/23.3), so the cap goes 500k -> 560k.
-  m_tambotoco: { sceneTriangles: 560_000, sceneDrawCalls: 335, kitTriangles: 36_000, kitDrawCalls: 10 },
+  // Same day: Mama Ipacura and Mama Raua too, 551,441 / 214 -> 584,835 / 199. In three alternated pairs on a busy
+  // machine the frame was no slower (p50 26.7-31.8 ms against 27.3-42.1), so the cap goes 560k -> 620k.
+  m_tambotoco: { sceneTriangles: 620_000, sceneDrawCalls: 335, kitTriangles: 36_000, kitDrawCalls: 10 },
   // The founded Inticancha at victory. 2026-11-16: 651,452/352 hardware high and 608,204/346 in
   // software, under the unchanged 660k/360 cap (the old hardware run was 808,827/301: the art pass
   // trades triangles for calls but stays inside both counters).
