@@ -162,5 +162,15 @@ export async function installCampaignBot(page: Page): Promise<void> {
       },
     };
     (window as unknown as CampaignBotWindow).__campaignBot = bot;
+    // Only the bot steps the match. The briefing's button starts the real-time loop, and the steps it took before the
+    // test stopped it (3 to 108 of them) made every run a different match.
+    document.addEventListener(
+      'click',
+      () => {
+        const loop = game()?.loop;
+        if (loop) loop.start = () => {};
+      },
+      { capture: true },
+    );
   });
 }
