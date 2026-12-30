@@ -367,7 +367,7 @@ def log(kit, p0, p1, r, key='adobe'):
 
 
 def rough_block(kit, centre, size, yaw, pitch, key):
-    """A block of stone set at an angle, its upper edges worn."""
+    """A block of stone set at an angle, its upper edges worn; the face it rests on is left out."""
     turn = Matrix.Translation(Vector(centre)) @ Matrix.Rotation(yaw, 4, 'Z') @ Matrix.Rotation(pitch, 4, 'X')
     sx, sy, sz = (v / 2 for v in size)
 
@@ -381,7 +381,6 @@ def rough_block(kit, centre, size, yaw, pitch, key):
                 j = (i + 1) % 4
                 kit.bm.faces.new((low[i], low[j], top[j], top[i])).material_index = kit.mat(key)
         kit.bm.faces.new(hi).material_index = kit.mat(key)
-        kit.bm.faces.new(lo).material_index = kit.mat(key)
 
     kit.shell(build)
 
@@ -801,7 +800,7 @@ def coricancha_works(mats, lod):
         toe = max(0.0, foot + 1.6 - y) * ((x - rx) / 2.4) ** 2 * 0.5
         return ramp_top(y) + 0.12 - toe - max(0.0, abs(x - rx) - crown + wander) * 1.15
 
-    earth_bank(kit, rx - 3.7, rx + 3.55, foot - 0.3, head, ramp, step=0.35)
+    earth_bank(kit, rx - 3.7, rx + 3.55, foot - 0.3, head, ramp, step=0.42)
     pitch = math.atan2(rise, head - 1.2 - foot)
     for i in range(5 if lod == 0 else 3):
         y = foot + 0.9 + i * (0.75 if lod == 0 else 1.4)
@@ -821,7 +820,7 @@ def coricancha_works(mats, lod):
         kit.box(x, y, 0.0, rng.uniform(0.9, 1.3), rng.uniform(0.7, 1.0), rng.uniform(0.55, 0.8), 'megalith')
     kit.box(-3.2, -2.6, 0.7, 1.1, 0.9, 0.6, 'megalith')
     earth_bank(kit, -2.4, 2.8, 0.4, 5.2,
-               lambda x, y: 1.05 - 0.62 * math.hypot((x - 0.2) * 0.85, (y - 2.7) * 1.05), step=0.45)
+               lambda x, y: 1.05 - 0.62 * math.hypot((x - 0.2) * 0.85, (y - 2.7) * 1.05), step=0.55)
     for x, y in ((-1.5, 1.6), (1.9, 1.9), (0.6, 4.3), (-0.9, 3.9)):
         rough_block(kit, (x, y, 0.15), (0.6, 0.5, 0.42), rng.uniform(-0.6, 0.6), 0.0, 'ashlar')
     if lod == 0:

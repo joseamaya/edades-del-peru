@@ -20,7 +20,7 @@
   "reviewed": false,
   "lods": {
     "LOD0": {
-      "triangles": 5142,
+      "triangles": 4894,
       "draw_calls": 4,
       "materials": [
         "MAT-Arch_IncaAdobe",
@@ -46,10 +46,10 @@
         ]
       },
       "file": "cusco_coricancha_works_lod0.glb",
-      "bytes": 421484
+      "bytes": 407752
     },
     "LOD1": {
-      "triangles": 1522,
+      "triangles": 1444,
       "draw_calls": 4,
       "materials": [
         "MAT-Arch_IncaAdobe",
@@ -75,7 +75,7 @@
         ]
       },
       "file": "cusco_coricancha_works_lod1.glb",
-      "bytes": 128744
+      "bytes": 124316
     }
   }
 }
