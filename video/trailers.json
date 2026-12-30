@@ -2066,73 +2066,142 @@
       "shots": [
         {
           "name": "gancho",
-          "seconds": 4,
-          "time": 0.36,
-          "phases": [[0, "tambo"]],
-          "fov": 44,
+          "seconds": 3.8,
+          "time": 0.4,
+          "phases": [
+            [0, "huanacaure"],
+            [0.26, "inticancha"],
+            [0.92, "fundada"]
+          ],
+          "fov": 46,
           "clearLens": true,
+          "fauna": true,
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 10,
+              "at": [251, 103],
+              "to": [257, 99],
+              "order": "move"
+            }
+          ],
           "setup": {
             "party": {
               "from": [102, 239],
-              "to": [60, 290]
+              "to": [251, 108],
+              "face": [258, 96]
             },
-            "cast": [
-              {
-                "tag": "ayar_cachi",
-                "at": [145.5, 194.5],
-                "to": [153, 187],
-                "order": "attack_move"
-              }
-            ],
             "effectsAt": [
               {
                 "at": -1,
-                "trigger": "t_haysquisro",
-                "types": ["reinforce"]
+                "trigger": "t_cachi",
+                "types": ["memory"]
               },
               {
-                "at": 1.7,
-                "trigger": "t_honda",
-                "types": ["strike", "environment"]
+                "at": -1,
+                "trigger": "t_uchu",
+                "types": ["memory"]
+              },
+              {
+                "at": -1,
+                "trigger": "t_auca",
+                "types": ["memory"]
               }
-            ],
-            "routAt": {
-              "at": 2.2,
-              "owner": 1,
-              "near": [153, 187],
-              "radius": 20,
-              "to": [176, 160]
-            }
+            ]
           },
-          "shake": {
-            "at": 1.7,
-            "seconds": 1.6,
-            "size": 0.22
-          },
+          "builds": [
+            [0.4, "cancha_s"],
+            [0.52, "cancha_ch"],
+            [0.64, "cancha_q"],
+            [0.76, "cancha_y"]
+          ],
           "eye": [
-            [145.6, 1.9, 199.6],
-            [146.2, 2.0, 199]
+            [240, 5.5, 119],
+            [243.5, 10, 121]
           ],
           "look": [
-            [149.4, 1.9, 190.5],
-            [150, 2.2, 190]
+            [258, 2.5, 97],
+            [259, 1.5, 99]
           ],
           "v": {
             "eye": [
-              [145.2, 2, 200.6],
-              [145.8, 2.1, 200]
+              [238.5, 6.5, 121],
+              [241, 12, 124]
             ],
             "look": [
-              [147.5, 1.8, 190.5],
-              [148.7, 2.1, 190]
+              [257, 2, 98],
+              [257, 1, 99]
             ],
             "fov": 64
-          }
+          },
+          "daylight": 1
+        },
+        {
+          "name": "titulo",
+          "seconds": 4,
+          "time": 0.4,
+          "phases": [[0, "fundada"]],
+          "canal": "open",
+          "fov": 46,
+          "fauna": true,
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 10,
+              "at": [251, 103],
+              "to": [257, 99],
+              "order": "move"
+            }
+          ],
+          "builds": [
+            [0, "cancha_q"],
+            [0, "cancha_ch"],
+            [0, "cancha_s"],
+            [0, "cancha_y"]
+          ],
+          "setup": {
+            "party": {
+              "from": [102, 239],
+              "to": [251, 108],
+              "face": [258, 96]
+            },
+            "effectsAt": [
+              {
+                "at": -1,
+                "trigger": "t_cachi",
+                "types": ["memory"]
+              },
+              {
+                "at": -1,
+                "trigger": "t_uchu",
+                "types": ["memory"]
+              },
+              {
+                "at": -1,
+                "trigger": "t_auca",
+                "types": ["memory"]
+              }
+            ]
+          },
+          "eye": [
+            [284, 10, 118],
+            [276, 13, 124]
+          ],
+          "look": [
+            [256, 5, 99],
+            [256, 5, 99]
+          ],
+          "v": {
+            "keep": true
+          },
+          "daylight": 1
         },
         {
           "name": "hermanos",
-          "seconds": 4,
-          "time": 0.36,
+          "seconds": 3.6,
+          "time": 0.3,
           "phases": [[0, "cave"]],
           "fov": 38,
           "clearLens": true,
@@ -2213,157 +2282,78 @@
           },
           "texts": [
             {
-              "str": "CUENTA LA LEYENDA QUE LOS INCAS SALIERON DE UNA CUEVA",
+              "str": "OCHO HERMANOS FUNDARÁN EL CUSCO",
               "font": "display",
               "size": 60,
-              "y": "h*0.13",
+              "y": "h*0.74",
               "pop": true
             }
-          ]
+          ],
+          "daylight": 0.35
         },
         {
-          "name": "titulo",
-          "seconds": 3,
-          "time": 0.36,
-          "phases": [[0, "tambo"]],
+          "name": "campamento",
+          "seconds": 2.8,
+          "time": 0.42,
+          "hud": true,
+          "phases": [[0, "cave"]],
           "objectives": {
-            "through": "a2_huanacaure"
+            "through": "a1_campamento"
           },
-          "fov": 46,
-          "setup": {
-            "party": {
-              "from": [102, 239],
-              "to": [156, 185],
-              "face": [170, 170]
+          "stock": {
+            "wood": 400,
+            "food": 200
+          },
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 10,
+              "at": [112, 228],
+              "to": [113, 226],
+              "order": "move",
+              "select": true
+            }
+          ],
+          "build": [
+            {
+              "kind": "mill",
+              "at": [110, 225],
+              "search": 10,
+              "from": 0.35,
+              "to": 1.15
             },
-            "completeAt": [
-              {
-                "at": -1,
-                "objective": "a2_tambochacay"
-              }
-            ],
-            "effectsAt": [
-              {
-                "at": -1,
-                "trigger": "t_cachi",
-                "types": ["memory"]
-              }
-            ]
-          },
-          "eye": [
-            [147, 5, 201],
-            [149, 6, 198]
+            {
+              "kind": "house",
+              "at": [116.5, 225.5],
+              "search": 10,
+              "from": 0.35,
+              "to": 1
+            }
           ],
-          "look": [
-            [168, 5.5, 173],
-            [168, 6.5, 173]
-          ],
-          "v": {
-            "keep": true
+          "rts": {
+            "at": [112.5, 226.5],
+            "to": [113, 226],
+            "height": [17, 15]
           },
-          "markers": true
-        },
-        {
-          "name": "camino",
-          "seconds": 2.5,
-          "time": 0.36,
-          "phases": [[0, "tambo"]],
           "texts": [
             {
-              "str": "GUÍA A OCHO HERMANOS",
+              "str": "LEVANTA EL CAMPAMENTO",
               "font": "display",
               "size": 64,
               "y": "h*0.18",
               "pop": true
             }
-          ],
-          "setup": {
-            "party": {
-              "from": [102, 239],
-              "to": [125.78, 221.82],
-              "face": [133.0, 211.0]
-            },
-            "cast": [
-              {
-                "tag": "manco_capac",
-                "at": [133.0, 211.0],
-                "to": [138.0, 203.51],
-                "pace": 1.5
-              },
-              {
-                "tag": "mama_raua",
-                "at": [130.64, 211.83],
-                "to": [135.64, 204.34],
-                "pace": 1.5
-              },
-              {
-                "tag": "ayar_cachi",
-                "at": [133.07, 213.69],
-                "to": [138.06, 206.2],
-                "pace": 1.5
-              },
-              {
-                "tag": "mama_ipacura",
-                "at": [130.64, 214.0],
-                "to": [135.64, 206.51],
-                "pace": 1.5
-              },
-              {
-                "tag": "ayar_uchu",
-                "at": [128.62, 212.88],
-                "to": [133.61, 205.4],
-                "pace": 1.5
-              },
-              {
-                "tag": "ayar_auca",
-                "at": [133.08, 215.74],
-                "to": [138.08, 208.26],
-                "pace": 1.5
-              },
-              {
-                "tag": "mama_huaco",
-                "at": [128.28, 215.55],
-                "to": [133.28, 208.06],
-                "pace": 1.5
-              },
-              {
-                "tag": "mama_ocllo",
-                "at": [130.53, 217.05],
-                "to": [135.52, 209.56],
-                "pace": 1.5
-              }
-            ]
-          },
-          "clearLens": true,
-          "fov": 40,
-          "eye": [
-            [135.36, 2.0, 205.84],
-            [137.94, 2.1, 201.43]
-          ],
-          "look": [
-            [133.08, 1.85, 211.06],
-            [135.43, 1.8, 207.81]
-          ],
-          "v": {
-            "eye": [
-              [135.94, 2.0, 205.51],
-              [139.02, 2.1, 201.07]
-            ],
-            "look": [
-              [133.25, 1.8, 211.17],
-              [135.59, 1.75, 207.92]
-            ],
-            "fov": 52
-          }
+          ]
         },
         {
           "name": "tambo",
-          "seconds": 2,
-          "time": 0.36,
+          "seconds": 2.6,
+          "time": 0.42,
           "hud": true,
           "phases": [
             [0, "cave"],
-            [0.45, "tambo"]
+            [0.4, "tambo"]
           ],
           "objectives": {
             "through": "a1_tambo"
@@ -2371,24 +2361,42 @@
           "setup": {
             "party": {
               "from": [102, 239],
-              "to": [122, 222]
+              "to": [122, 229]
             }
           },
           "rts": {
-            "at": [124, 220],
-            "to": [124, 217],
-            "height": [30, 27]
-          }
+            "at": [125, 218],
+            "to": [125, 217.5],
+            "height": [17, 15]
+          },
+          "texts": [
+            {
+              "str": "LEVANTA EL TAMBO",
+              "font": "display",
+              "size": 64,
+              "y": "h*0.18",
+              "pop": true
+            }
+          ],
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 6,
+              "at": [104.5, 229.8],
+              "to": [104.5, 228.8],
+              "order": "hold",
+              "select": true
+            }
+          ]
         },
         {
-          "name": "cachi",
-          "seconds": 2,
+          "name": "honda",
+          "seconds": 3,
           "time": 0.36,
-          "hud": true,
           "phases": [[0, "tambo"]],
-          "objectives": {
-            "through": "a2_cachi"
-          },
+          "fov": 46,
+          "clearLens": true,
           "setup": {
             "party": {
               "from": [102, 239],
@@ -2397,31 +2405,70 @@
             "cast": [
               {
                 "tag": "ayar_cachi",
-                "at": [97.71, 262.64],
-                "to": [92.6, 256.42],
-                "select": true
+                "at": [145.5, 194.5],
+                "to": [153, 187],
+                "order": "attack_move"
               }
-            ]
+            ],
+            "effectsAt": [
+              {
+                "at": -1,
+                "trigger": "t_haysquisro",
+                "types": ["reinforce"]
+              },
+              {
+                "at": 1,
+                "trigger": "t_honda",
+                "types": ["strike", "environment"]
+              }
+            ],
+            "routAt": {
+              "at": 1.3,
+              "owner": 1,
+              "near": [153, 187],
+              "radius": 20,
+              "to": [176, 160]
+            }
           },
-          "rts": {
-            "at": [92.12, 254.2],
-            "to": [91.12, 253.2],
-            "height": [28, 26]
+          "shake": {
+            "at": 1,
+            "seconds": 1.6,
+            "size": 0.22
+          },
+          "eye": [
+            [153.5, 1.9, 198.5],
+            [152.6, 1.9, 197.2]
+          ],
+          "look": [
+            [149, 1.7, 191],
+            [149.4, 1.8, 190.6]
+          ],
+          "v": {
+            "eye": [
+              [144.6, 1.9, 199.2],
+              [145.2, 2, 198.4]
+            ],
+            "look": [
+              [147.8, 1.8, 190.5],
+              [149, 2.1, 190]
+            ],
+            "fov": 62
           },
           "texts": [
             {
-              "str": "EL MÁS FUERTE ES UN PELIGRO",
+              "str": "ABRE EL PASO CON LA HONDA",
               "font": "display",
               "size": 64,
               "y": "h*0.18",
               "pop": true
             }
-          ]
+          ],
+          "daylight": 0.7
         },
         {
           "name": "encierro",
           "seconds": 3,
-          "time": 0.36,
+          "time": 0.3,
           "phases": [[0, "tambo"]],
           "fov": 42,
           "clearLens": true,
@@ -2453,7 +2500,7 @@
           },
           "eye": [
             [100.72, 2.6, 266.69],
-            [98.4, 2.4, 264.54]
+            [96.1, 2.2, 261.8]
           ],
           "look": [
             [91.14, 2.4, 253.12],
@@ -2461,7 +2508,70 @@
           ],
           "texts": [
             {
-              "str": "¿LO ENCIERRAS?",
+              "str": "¿ENCERRARÁS A TU HERMANO?",
+              "font": "display",
+              "size": 64,
+              "y": "h*0.18",
+              "pop": true
+            }
+          ],
+          "daylight": 0.15
+        },
+        {
+          "name": "huanacaure",
+          "seconds": 2.8,
+          "time": 0.36,
+          "phases": [[0, "tambo"]],
+          "objectives": {
+            "through": "a2_huanacaure"
+          },
+          "fov": 46,
+          "setup": {
+            "party": {
+              "from": [102, 239],
+              "to": [156, 187],
+              "face": [170, 170]
+            },
+            "completeAt": [
+              {
+                "at": -1,
+                "objective": "a2_tambochacay"
+              }
+            ],
+            "effectsAt": [
+              {
+                "at": -1,
+                "trigger": "t_cachi",
+                "types": ["memory"]
+              }
+            ],
+            "ordersAt": [
+              {
+                "at": -1,
+                "owner": 0,
+                "near": [156, 187],
+                "radius": 22,
+                "to": [162.5, 179.5],
+                "order": "move",
+                "workers": true
+              }
+            ]
+          },
+          "eye": [
+            [147, 6, 200],
+            [149, 7, 197.5]
+          ],
+          "look": [
+            [168, 4, 173],
+            [168.5, 4.5, 172.5]
+          ],
+          "v": {
+            "keep": true
+          },
+          "markers": true,
+          "texts": [
+            {
+              "str": "SUBE A HUANACAURE",
               "font": "display",
               "size": 64,
               "y": "h*0.18",
@@ -2470,108 +2580,22 @@
           ]
         },
         {
-          "name": "uchu",
-          "seconds": 4,
-          "time": 0.36,
-          "phases": [[0, "tambo"]],
-          "fov": 44,
-          "clearLens": true,
-          "setup": {
-            "party": {
-              "from": [102, 239],
-              "to": [60, 290]
-            },
-            "cast": [
-              {
-                "tag": "ayar_uchu",
-                "at": [170, 181],
-                "to": [168.9, 174.8]
-              },
-              {
-                "tag": "manco_capac",
-                "at": [166, 182],
-                "face": [170, 177]
-              },
-              {
-                "tag": "mama_huaco",
-                "at": [173.6, 182.4],
-                "face": [170, 177]
-              },
-              {
-                "tag": "mama_ocllo",
-                "at": [175.4, 181.4],
-                "face": [170, 177]
-              },
-              {
-                "tag": "ayar_auca",
-                "at": [164.4, 181],
-                "face": [170, 177]
-              }
-            ],
-            "completeAt": [
-              {
-                "at": -1,
-                "objective": "a2_tambochacay"
-              }
-            ],
-            "memoryAt": {
-              "tag": "ayar_uchu",
-              "at": 2
-            },
-            "effectsAt": [
-              {
-                "at": -1,
-                "trigger": "t_cachi",
-                "types": ["memory"]
-              }
-            ]
-          },
-          "eye": [
-            [168, 3.6, 189],
-            [168.8, 3.4, 187]
-          ],
-          "look": [
-            [170, 4.6, 172],
-            [170, 4.2, 172]
-          ],
-          "texts": [
-            {
-              "str": "NO TODOS LLEGARÁN",
-              "font": "display",
-              "size": 64,
-              "y": "h*0.18",
-              "pop": true
-            }
-          ],
-          "markers": true,
-          "v": {
-            "eye": [
-              [168.6, 3.6, 187.5],
-              [169, 3.4, 185.5]
-            ],
-            "look": [
-              [170.2, 6.2, 172],
-              [170.2, 6, 172]
-            ],
-            "fov": 60
-          }
-        },
-        {
-          "name": "vara",
-          "seconds": 4,
-          "time": 0.4,
+          "name": "lanza",
+          "seconds": 2,
+          "time": 0.42,
           "phases": [[0, "huanacaure"]],
-          "fov": 44,
+          "fov": 52,
           "clearLens": true,
+          "markers": true,
           "setup": {
             "party": {
               "from": [102, 239],
-              "to": [190, 148],
+              "to": [182, 142],
               "face": [229, 128]
             },
             "completeAt": [
               {
-                "at": 0.1,
+                "at": 0.25,
                 "objective": "a3_vara_huanay"
               }
             ],
@@ -2586,72 +2610,169 @@
                 "trigger": "t_uchu",
                 "types": ["memory"]
               }
+            ],
+            "cast": [
+              {
+                "tag": "manco_capac",
+                "at": [188.6, 148.8],
+                "face": [229, 128]
+              }
             ]
           },
           "eye": [
-            [234, 7, 138],
-            [231.65, 2.2, 130.2]
+            [185.2, 2.3, 151.6],
+            [185.8, 2.4, 151.2]
           ],
           "look": [
-            [232, 5, 118],
-            [229.3, 1.3, 127.2]
+            [195, 5.6, 145.5],
+            [206, 8, 139.5]
           ],
+          "v": {
+            "eye": [
+              [185.2, 2.3, 151.6],
+              [185.8, 2.4, 151.2]
+            ],
+            "look": [
+              [195, 5.6, 145.5],
+              [206, 8, 139.5]
+            ],
+            "fov": 66
+          },
           "texts": [
             {
-              "str": "BUSCA LA TIERRA FÉRTIL",
+              "str": "LANZA LA VARA DE ORO",
               "font": "display",
               "size": 64,
               "y": "h*0.18",
               "pop": true
             }
           ],
-          "markers": true,
-          "v": {
-            "eye": [
-              [234, 7, 138],
-              [231.65, 2.2, 130.2]
-            ],
-            "look": [
-              [232, 5, 118],
-              [229.1, 1.4, 127.5]
-            ],
-            "fov": 66
-          }
+          "daylight": 0.8
         },
         {
-          "name": "valle",
-          "seconds": 4,
-          "time": 0.4,
+          "name": "vara",
+          "seconds": 2,
+          "time": 0.42,
           "phases": [[0, "huanacaure"]],
           "fov": 46,
-          "fauna": true,
+          "clearLens": true,
+          "markers": true,
+          "setup": {
+            "party": {
+              "from": [102, 239],
+              "to": [190, 148],
+              "face": [229, 128]
+            },
+            "completeAt": [
+              {
+                "at": -1,
+                "objective": "a3_vara_huanay"
+              }
+            ],
+            "effectsAt": [
+              {
+                "at": -1,
+                "trigger": "t_cachi",
+                "types": ["memory"]
+              },
+              {
+                "at": -1,
+                "trigger": "t_uchu",
+                "types": ["memory"]
+              }
+            ],
+            "settle": 1.7
+          },
           "eye": [
-            [218, 15, 140],
-            [227, 9, 133]
+            [230.9, 1.6, 123.7],
+            [230.4, 1.6, 124.7]
           ],
           "look": [
-            [246, 2, 116],
-            [250, 2.5, 112]
+            [227.5, 4.2, 128.6],
+            [229, 1.5, 128]
+          ],
+          "v": {
+            "eye": [
+              [230.9, 1.6, 123.7],
+              [230.4, 1.6, 124.7]
+            ],
+            "look": [
+              [227.5, 4.2, 128.6],
+              [229, 1.5, 128]
+            ],
+            "fov": 64
+          },
+          "daylight": 0.8
+        },
+        {
+          "name": "toma",
+          "seconds": 3,
+          "time": 0.46,
+          "warmup": 0.1,
+          "hud": true,
+          "phases": [[0, "huanacaure"]],
+          "objectives": {
+            "through": "a4_huallas"
+          },
+          "rows": [
+            {
+              "kind": "soldier",
+              "owner": 0,
+              "count": 14,
+              "at": [235, 133],
+              "to": [241, 123],
+              "order": "attack_move",
+              "select": true
+            }
           ],
           "setup": {
             "party": {
               "from": [102, 239],
-              "to": [60, 290]
+              "to": [229, 135]
             },
             "effectsAt": [
               {
                 "at": -1,
+                "trigger": "t_cachi",
+                "types": ["memory"]
+              },
+              {
+                "at": -1,
+                "trigger": "t_uchu",
+                "types": ["memory"]
+              },
+              {
+                "at": -1,
                 "trigger": "t_auca",
-                "types": ["reinforce"]
+                "types": ["memory", "reinforce"]
               }
-            ]
+            ],
+            "ordersAt": [
+              {
+                "at": -1,
+                "owner": 1,
+                "near": [240, 122],
+                "radius": 16,
+                "to": [236, 130]
+              },
+              {
+                "at": 0,
+                "owner": 0,
+                "near": [229, 135],
+                "radius": 14,
+                "to": [240, 124]
+              }
+            ],
+            "settle": 1.6
           },
-          "v": {
-            "keep": true
+          "rts": {
+            "at": [240, 126],
+            "to": [241, 125.5],
+            "height": [17, 15]
           },
           "texts": [
             {
-              "str": "PERO EL VALLE YA TIENE DUEÑO",
+              "str": "TOMA EL VALLE",
               "font": "display",
               "size": 64,
               "y": "h*0.18",
@@ -2661,8 +2782,8 @@
         },
         {
           "name": "decision",
-          "seconds": 4,
-          "time": 0.42,
+          "seconds": 2.8,
+          "time": 0.5,
           "hud": true,
           "phases": [[0, "huanacaure"]],
           "objectives": {
@@ -2730,7 +2851,7 @@
           },
           "texts": [
             {
-              "str": "¿ATACAS YA O ESPERAS LA COSECHA?",
+              "str": "ATACA YA O ESPERA LA COSECHA",
               "font": "display",
               "size": 64,
               "y": "h*0.18",
@@ -2739,217 +2860,121 @@
           ]
         },
         {
-          "name": "asalto",
-          "seconds": 3.5,
-          "time": 0.42,
-          "warmup": 0.1,
-          "phases": [[0, "huanacaure"]],
-          "fov": 46,
-          "clearLens": true,
-          "rows": [
-            {
-              "kind": "soldier",
-              "owner": 0,
-              "count": 8,
-              "at": [266, 98],
-              "to": [276, 88],
-              "order": "attack_move"
-            }
-          ],
-          "setup": {
-            "party": {
-              "from": [102, 239],
-              "to": [261, 103]
-            },
-            "effectsAt": [
-              {
-                "at": -1,
-                "trigger": "t_cachi",
-                "types": ["memory"]
-              },
-              {
-                "at": -1,
-                "trigger": "t_uchu",
-                "types": ["memory"]
-              },
-              {
-                "at": -1,
-                "trigger": "t_auca",
-                "types": ["memory"]
-              },
-              {
-                "at": -1,
-                "trigger": "t_meses",
-                "types": ["wave", "reinforce"]
-              }
-            ],
-            "ordersAt": [
-              {
-                "at": -1,
-                "owner": 1,
-                "near": [280, 84],
-                "radius": 16,
-                "from": [272, 92],
-                "to": [264, 100]
-              },
-              {
-                "at": 0,
-                "owner": 0,
-                "near": [261, 103],
-                "radius": 16,
-                "to": [274, 90]
-              }
-            ],
-            "settle": 0.8
-          },
-          "eye": [
-            [275.5, 4.6, 105.5],
-            [275, 3.2, 102.8]
-          ],
-          "look": [
-            [270.5, 1.3, 95.5],
-            [271.5, 1.3, 94.5]
-          ],
-          "texts": [
-            {
-              "str": "LUCHA POR LA TIERRA",
-              "font": "display",
-              "size": 64,
-              "y": "h*0.18",
-              "pop": true
-            }
-          ],
-          "v": {
-            "eye": [
-              [277.5, 4.8, 107],
-              [277, 3.6, 104.5]
-            ],
-            "look": [
-              [271, 1.3, 95.5],
-              [271.5, 1.3, 94.5]
-            ],
-            "fov": 62
-          }
-        },
-        {
-          "name": "agua",
-          "seconds": 3.5,
-          "time": 0.42,
-          "warmup": 0.1,
-          "phases": [[0, "fundada"]],
-          "canal": "open",
-          "fov": 46,
-          "clearLens": true,
-          "rows": [
-            {
-              "kind": "soldier",
-              "owner": 0,
-              "count": 8,
-              "at": [216, 119],
-              "to": [209, 109],
-              "order": "attack_move"
-            }
-          ],
-          "setup": {
-            "party": {
-              "from": [102, 239],
-              "to": [219, 122]
-            },
-            "effectsAt": [
-              {
-                "at": -1,
-                "trigger": "t_cachi",
-                "types": ["memory"]
-              },
-              {
-                "at": -1,
-                "trigger": "t_uchu",
-                "types": ["memory"]
-              },
-              {
-                "at": -1,
-                "trigger": "t_auca",
-                "types": ["memory"]
-              },
-              {
-                "at": -1,
-                "trigger": "t_ola3",
-                "types": ["wave"]
-              }
-            ],
-            "ordersAt": [
-              {
-                "at": -1,
-                "owner": 1,
-                "near": [207, 95],
-                "radius": 14,
-                "from": [209, 110],
-                "to": [215, 119]
-              },
-              {
-                "at": 0,
-                "owner": 0,
-                "near": [219, 122],
-                "radius": 14,
-                "to": [209, 110]
-              }
-            ],
-            "settle": 0.8
-          },
-          "eye": [
-            [203, 6, 119],
-            [204.8, 4.4, 118]
-          ],
-          "look": [
-            [212, 1.2, 113.5],
-            [212, 1.2, 113.5]
-          ],
-          "texts": [
-            {
-              "str": "Y POR EL AGUA",
-              "font": "display",
-              "size": 64,
-              "y": "h*0.18",
-              "pop": true
-            }
-          ],
-          "v": {
-            "eye": [
-              [200.5, 6.4, 120.5],
-              [202, 5.4, 119.6]
-            ],
-            "look": [
-              [211.5, 1.6, 113.5],
-              [211.5, 1.6, 113.5]
-            ],
-            "fov": 62
-          }
-        },
-        {
-          "name": "funda",
+          "name": "barrios",
           "seconds": 3,
           "time": 0.5,
-          "phases": [
-            [0, "inticancha"],
-            [0.8, "fundada"]
-          ],
-          "canal": "open",
-          "fov": 44,
-          "fauna": true,
+          "hud": true,
+          "phases": [[0, "inticancha"]],
+          "objectives": {
+            "through": "a5_quinti"
+          },
+          "stock": {
+            "wood": 300,
+            "food": 400
+          },
           "rows": [
             {
               "kind": "worker",
               "owner": 0,
-              "count": 10,
-              "at": [250, 110],
-              "to": [258, 102],
-              "order": "move"
+              "count": 6,
+              "at": [250, 107],
+              "to": [249, 106],
+              "order": "move",
+              "select": true
+            },
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 6,
+              "at": [262, 111],
+              "to": [260, 112],
+              "order": "move",
+              "select": true
             }
+          ],
+          "builds": [
+            [0.12, "cancha_q"],
+            [0.34, "cancha_ch"],
+            [0.54, "cancha_s"],
+            [0.72, "cancha_y"]
           ],
           "setup": {
             "party": {
               "from": [102, 239],
-              "to": [262, 106]
+              "to": [258, 103]
+            },
+            "effectsAt": [
+              {
+                "at": -1,
+                "trigger": "t_cachi",
+                "types": ["memory"]
+              },
+              {
+                "at": -1,
+                "trigger": "t_uchu",
+                "types": ["memory"]
+              },
+              {
+                "at": -1,
+                "trigger": "t_auca",
+                "types": ["memory"]
+              }
+            ]
+          },
+          "rts": {
+            "at": [258, 103],
+            "to": [258, 102],
+            "height": [36, 34]
+          },
+          "texts": [
+            {
+              "str": "LEVANTA LOS CUATRO BARRIOS",
+              "font": "display",
+              "size": 64,
+              "y": "h*0.18",
+              "pop": true
+            }
+          ],
+          "v": {
+            "rts": {
+              "at": [252.5, 103],
+              "to": [264.5, 102],
+              "height": [50, 50]
+            }
+          }
+        },
+        {
+          "name": "acequia",
+          "seconds": 3,
+          "time": 0.5,
+          "phases": [[0, "fundada"]],
+          "canal": "open",
+          "canalAt": 0.35,
+          "objectives": {
+            "through": "a5_acequia"
+          },
+          "fov": 48,
+          "clearLens": true,
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 5,
+              "at": [230, 126.5],
+              "to": [234, 127.5],
+              "order": "move"
+            }
+          ],
+          "builds": [
+            [0, "cancha_q"],
+            [0, "cancha_ch"],
+            [0, "cancha_s"],
+            [0, "cancha_y"]
+          ],
+          "setup": {
+            "party": {
+              "from": [102, 239],
+              "to": [60, 290]
             },
             "effectsAt": [
               {
@@ -2970,36 +2995,134 @@
             ]
           },
           "eye": [
-            [236, 16, 122],
-            [239, 14, 119]
+            [222, 5, 131.5],
+            [224, 4.4, 132.5]
           ],
           "look": [
-            [258, 2, 100],
-            [258, 2, 100]
+            [238, 1, 130],
+            [240, 1, 129]
           ],
-          "v": {
-            "keep": true
-          },
           "texts": [
             {
-              "str": "FUNDA EL CUSCO",
+              "str": "DESVÍA LA ACEQUIA",
               "font": "display",
               "size": 64,
               "y": "h*0.18",
               "pop": true
             }
           ],
+          "daylight": 1
+        },
+        {
+          "name": "climax",
+          "seconds": 5,
+          "time": 0.6,
+          "warmup": 0.1,
+          "phases": [[0, "fundada"]],
+          "canal": "open",
+          "fov": 46,
+          "clearLens": true,
           "builds": [
-            [0.08, "cancha_q"],
-            [0.26, "cancha_ch"],
-            [0.44, "cancha_s"],
-            [0.62, "cancha_y"]
-          ]
+            [0, "cancha_q"],
+            [0, "cancha_ch"],
+            [0, "cancha_s"],
+            [0, "cancha_y"]
+          ],
+          "rows": [
+            {
+              "kind": "soldier",
+              "owner": 0,
+              "count": 14,
+              "at": [220, 121],
+              "to": [211, 110],
+              "order": "attack_move"
+            }
+          ],
+          "setup": {
+            "party": {
+              "from": [102, 239],
+              "to": [222, 123]
+            },
+            "effectsAt": [
+              {
+                "at": -1,
+                "trigger": "t_cachi",
+                "types": ["memory"]
+              },
+              {
+                "at": -1,
+                "trigger": "t_uchu",
+                "types": ["memory"]
+              },
+              {
+                "at": -1,
+                "trigger": "t_auca",
+                "types": ["memory"]
+              },
+              {
+                "at": -1,
+                "trigger": "t_ola2",
+                "types": ["wave"]
+              },
+              {
+                "at": -1,
+                "trigger": "t_ola3",
+                "types": ["wave"]
+              }
+            ],
+            "ordersAt": [
+              {
+                "at": -1,
+                "owner": 1,
+                "near": [207, 95],
+                "radius": 14,
+                "from": [208, 106],
+                "to": [217, 118]
+              },
+              {
+                "at": 0,
+                "owner": 0,
+                "near": [222, 123],
+                "radius": 14,
+                "to": [212, 111]
+              }
+            ],
+            "settle": 2
+          },
+          "eye": [
+            [205, 2.6, 120],
+            [206.3, 3, 118.6]
+          ],
+          "look": [
+            [214, 1.6, 113],
+            [212.3, 1.4, 112.6]
+          ],
+          "texts": [
+            {
+              "str": "¿FUNDARÁS EL CUSCO?",
+              "font": "display",
+              "size": 64,
+              "y": "h*0.18",
+              "pop": true
+            }
+          ],
+          "v": {
+            "eye": [
+              [201.5, 3.4, 122.5],
+              [203.5, 3.8, 121]
+            ],
+            "look": [
+              [213, 1.8, 113.5],
+              [212, 1.5, 113]
+            ],
+            "fov": 60
+          },
+          "daylight": 0.5
         },
         {
           "name": "cierre",
-          "seconds": 5,
-          "time": 0.52,
+          "seconds": 6,
+          "time": 0.5,
           "phases": [[0, "fundada"]],
           "canal": "open",
           "fov": 44,
@@ -3048,7 +3171,8 @@
                 "types": ["memory"]
               }
             ]
-          }
+          },
+          "daylight": 1
         }
       ]
     },
