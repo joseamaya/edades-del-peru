@@ -107,6 +107,7 @@ export class ProjectileView {
   }
 }
 
+// These glows grow as they fade: writing depth, a spent one still hid the burnt ground and the water behind it.
 const trailPool: { mesh: THREE.Mesh; life: number; vel: THREE.Vector3 }[] = [];
 const impactPool: { mesh: THREE.Mesh; life: number }[] = [];
 
@@ -115,7 +116,7 @@ function emitTrail(scene: THREE.Scene, pos: { x: number; y: number; z: number })
   if (!p) {
     const mesh = new THREE.Mesh(
       new THREE.SphereGeometry(0.06, 5, 5),
-      new THREE.MeshBasicMaterial({ color: 0xffaa44, transparent: true, opacity: 0.7 }),
+      new THREE.MeshBasicMaterial({ color: 0xffaa44, transparent: true, opacity: 0.7, depthWrite: false }),
     );
     p = { mesh, life: 0, vel: new THREE.Vector3() };
     scene.add(mesh);
@@ -134,7 +135,7 @@ function emitImpact(scene: THREE.Scene, pos: { x: number; y: number; z: number }
   if (!p) {
     const mesh = new THREE.Mesh(
       new THREE.SphereGeometry(0.5, 8, 8),
-      new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.9 }),
+      new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.9, depthWrite: false }),
     );
     p = { mesh, life: 0 };
     scene.add(mesh);
