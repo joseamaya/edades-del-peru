@@ -81,10 +81,11 @@ const gone = (owner: 0 | 1, entityTag: string): TriggerEffect => ({
   disband: true,
 });
 const done = (objectiveId: string): TriggerDef['condition'] => ({ type: 'objective', objectiveId, state: 'completed' });
-const opened = (objectiveId: string): TriggerDef['condition'] => ({
+const opened = (objectiveId: string, after = 0): TriggerDef['condition'] => ({
   type: 'objective',
   objectiveId,
   state: 'activate',
+  after,
 });
 
 type Troops = { kind: UnitKind; count: number; tag?: string }[];
@@ -118,6 +119,59 @@ const batteryFire = (id: string, from: string, until: string, targets: readonly 
     cooldown: 5 + i * 2,
     effects: [{ type: 'strike', owner: 1, pos: at(place), radius: 6, damage: 30 }],
   }));
+/**
+ * Rodil's own clock on a goal nobody hurries: past `after` seconds his sorties stop at nothing until Salom's tent, one
+ * after another. The first is announced; whoever has men in the way stops it there.
+ */
+const forSalom = (goal: string, after: number): TriggerDef[] => [
+  {
+    id: `t_salom_aviso_${goal}`,
+    condition: opened(goal, after),
+    effects: [
+      {
+        type: 'dialogue',
+        speaker: 'Oficiales del sitio',
+        text: '—¡Nadie los para! ¡Vienen a Bellavista, a por el general!',
+        duration: 7,
+        urgent: true,
+      },
+    ],
+  },
+  {
+    id: `t_salom_salida_${goal}`,
+    condition: opened(goal, after),
+    unlessAny: [goal],
+    unlessAlive: 'a_por_salom',
+    repeat: true,
+    cooldown: 20,
+    effects: [
+      sortie(SOUTH_GATE, at(CAMP), [
+        { kind: UnitKind.SOLDIER, count: 14, tag: 'a_por_salom' },
+        { kind: UnitKind.MUSKETEER, count: 6, tag: 'a_por_salom' },
+        { kind: UnitKind.REALISTA_DRAGON, count: 4, tag: 'a_por_salom' },
+      ]),
+    ],
+  },
+];
+/** Works the enemy stands on are works undone: what was dug or raised for `goal` goes back while he is there. */
+const undone = (goal: string, after: string, place: Place, text: string): TriggerDef[] => [
+  {
+    id: `t_deshecho_aviso_${goal}`,
+    condition: { type: 'enemy_in_area', pos: at(place), radius: 7 },
+    requiresAll: [after],
+    unlessAny: [goal],
+    effects: [{ type: 'dialogue', speaker: 'Puller', text, duration: 6, urgent: true }],
+  },
+  {
+    id: `t_deshecho_${goal}`,
+    condition: { type: 'enemy_in_area', pos: at(place), radius: 7 },
+    requiresAll: [after],
+    unlessAny: [goal],
+    repeat: true,
+    cooldown: 4,
+    effects: [{ type: 'setback', objectiveId: goal, seconds: 5 }],
+  },
+];
 /** Men who hold a place and wait there. */
 const post = (place: Place, units: Troops, radius = 5): TriggerEffect => ({
   type: 'wave',
@@ -718,6 +772,41 @@ export const mRealFelipe: MissionDef = {
       condition: done('a2_fajinas'),
       effects: [say('Salom', '—Ya están las fajinas. Levantad los parapetos.', 5), open('a2_bateria')],
     },
+    // Anastasio's royalist volunteers go for the brushwood the battery is made of.
+    ...(
+      [
+        ['t_anastasio', 'a2_bateria', 5],
+        ['t_anastasio_lena', 'a2_fajinas', 45],
+      ] as const
+    ).map(([id, goal, after]): TriggerDef => ({
+      id,
+      condition: opened(goal, after),
+      unlessAny: ['a2_bateria'],
+      unlessAlive: 'voluntarios',
+      repeat: true,
+      cooldown: 50,
+      effects: [
+        sortie(EAST_GATE, at(REAL_FELIPE_BATTERY_A_REAR), [
+          { kind: UnitKind.SOLDIER, count: 6, tag: 'voluntarios' },
+          { kind: UnitKind.RIFLEMAN, count: 4, tag: 'voluntarios' },
+        ]),
+        say(
+          'Oficiales del sitio',
+          '—¡Los voluntarios de Anastasio! ¡Vienen con teas, a quemar la leña de la batería!',
+          6,
+        ),
+      ],
+    })),
+    ...undone('a2_bateria', 'a2_fajinas', REAL_FELIPE_BATTERY_A_REAR, '—¡Arde la leña! ¡Apartadlos de la obra!'),
+    {
+      id: 't_lena_quemada',
+      condition: { type: 'enemy_in_area', pos: at(REAL_FELIPE_BATTERY_A_REAR), radius: 9 },
+      requiresAll: ['a1_canones'],
+      unlessAny: ['a2_fajinas'],
+      repeat: true,
+      cooldown: 8,
+      effects: [{ type: 'resources', amount: { stone: -20 } }],
+    },
     {
       id: 't_duelo',
       condition: done('a2_bateria'),
@@ -776,33 +865,37 @@ export const mRealFelipe: MissionDef = {
       ],
     },
     {
-      // Rodil comes out against the men who dig, once for each of the first two legs.
+      // Rodil comes out against the trench by his own clock, dug or not, and again while it is unfinished.
       id: 't_salidas_oleadas',
-      condition: { type: 'enemy_in_area', owner: 0, unitKinds: [UnitKind.WORKER], pos: at(LEG_1.mid), radius: 12 },
-      requiresAll: ['a2_duelo'],
+      condition: opened('a3_zapa1', 12),
       unlessAny: ['a3_zapa1'],
+      unlessAlive: 'salida',
+      repeat: true,
+      cooldown: 35,
       effects: [
         sortie(SOUTH_GATE, at(LEG_1.mid), [
-          { kind: UnitKind.SOLDIER, count: 8 },
-          { kind: UnitKind.REALISTA_DRAGON, count: 3 },
-          { kind: UnitKind.RIFLEMAN, count: 3 },
+          { kind: UnitKind.SOLDIER, count: 8, tag: 'salida' },
+          { kind: UnitKind.REALISTA_DRAGON, count: 3, tag: 'salida' },
+          { kind: UnitKind.RIFLEMAN, count: 3, tag: 'salida' },
         ]),
         say('Puller', '—¡Salida! Que nadie suelte la pala: la tropa, delante de la zanja.', 6),
       ],
     },
     {
       id: 't_salida_zapa2',
-      condition: { type: 'enemy_in_area', owner: 0, unitKinds: [UnitKind.WORKER], pos: at(LEG_2.mid), radius: 9 },
-      requiresAll: ['a3_zapa1'],
+      condition: opened('a3_zapa2', 12),
       unlessAny: ['a3_zapa2'],
+      unlessAlive: 'salida',
+      repeat: true,
+      cooldown: 40,
       effects: [
         sortie(SOUTH_GATE, at(LEG_2.mid), [
-          { kind: UnitKind.SOLDIER, count: 8 },
-          { kind: UnitKind.RIFLEMAN, count: 4 },
+          { kind: UnitKind.SOLDIER, count: 8, tag: 'salida' },
+          { kind: UnitKind.RIFLEMAN, count: 4, tag: 'salida' },
         ]),
         sortie(EAST_GATE, at(REAL_FELIPE_BATTERY_B_REAR), [
-          { kind: UnitKind.REALISTA_DRAGON, count: 5 },
-          { kind: UnitKind.MUSKETEER, count: 3 },
+          { kind: UnitKind.REALISTA_DRAGON, count: 5, tag: 'salida' },
+          { kind: UnitKind.MUSKETEER, count: 3, tag: 'salida' },
         ]),
         say('Puller', '—Vienen por dos puertas: a la zanja y a la batería nueva.', 6),
       ],
@@ -840,18 +933,28 @@ export const mRealFelipe: MissionDef = {
     },
     {
       id: 't_salida_zapa3',
-      condition: { type: 'enemy_in_area', owner: 0, unitKinds: [UnitKind.WORKER], pos: at(LEG_3.mid), radius: 9 },
-      requiresAll: ['a3_piezas'],
+      condition: opened('a3_zapa3', 12),
       unlessAny: ['a3_zapa3'],
+      unlessAlive: 'salida',
+      repeat: true,
+      cooldown: 45,
       effects: [
         sortie(SOUTH_GATE, at(LEG_3.mid), [
-          { kind: UnitKind.SOLDIER, count: 12 },
-          { kind: UnitKind.MUSKETEER, count: 5 },
-          { kind: UnitKind.REALISTA_DRAGON, count: 3 },
+          { kind: UnitKind.SOLDIER, count: 12, tag: 'salida' },
+          { kind: UnitKind.MUSKETEER, count: 5, tag: 'salida' },
+          { kind: UnitKind.REALISTA_DRAGON, count: 3, tag: 'salida' },
         ]),
         say('Puller', '—¡Sale todo lo que le queda! Aguantad: este tramo es el último.', 6),
       ],
     },
+    ...undone('a3_zapa1', 'a2_duelo', LEG_1.mid, '—¡Están cegando la zanja! ¡Echadlos o habrá que cavarla otra vez!'),
+    ...undone('a3_zapa2', 'a3_zapa1', LEG_2.mid, '—¡Han entrado en la zanja y la deshacen! ¡La tropa, aquí!'),
+    ...undone('a3_zapa3', 'a3_piezas', LEG_3.mid, '—¡Ciegan el último tramo! ¡Que no quede uno dentro!'),
+    ...forSalom('a1_canones', 170),
+    ...['a2_fajinas', 'a2_bateria', 'a2_duelo', 'a3_zapa1', 'a3_zapa2', 'a3_piezas', 'a3_zapa3'].flatMap((goal) =>
+      forSalom(goal, 160),
+    ),
+    ...['a4_guias', 'a4_corte', 'a4_collado', 'a4_santa_rosa', 'a4_aguantar'].flatMap((goal) => forSalom(goal, 170)),
     {
       id: 't_acto4',
       condition: done('a3_zapa3'),
@@ -923,7 +1026,7 @@ export const mRealFelipe: MissionDef = {
       condition: opened('a4_collado'),
       repeat: true,
       cooldown: 36,
-      maxFires: 2,
+      maxFires: 4,
       effects: [
         sortie(SOUTH_GATE, at(REAL_FELIPE_HUACA), [
           { kind: UnitKind.SOLDIER, count: 10 },
@@ -974,7 +1077,14 @@ export const mRealFelipe: MissionDef = {
           ],
           8,
         ),
+        // The men behind breastworks who had thrown back a hundred and twenty of the Caracas on the 4th.
+        post(
+          { x: SANTA_ROSA_ANCHOR.x + 15, z: SANTA_ROSA_ANCHOR.z + 3 },
+          [{ kind: UnitKind.MUSKETEER, count: 8, tag: 'santa_rosa' }],
+          4,
+        ),
         say('Illingworth', '—¡A tierra! ¡Al castillo!', 5),
+        say('Riera', '—Cuidado con el parapeto de fuera: esos doscientos ya rechazaron al Caracas el día 4.', 7),
         open('a4_santa_rosa'),
       ],
     },
@@ -1019,8 +1129,8 @@ export const mRealFelipe: MissionDef = {
       id: 't_contraataque',
       condition: opened('a4_aguantar'),
       repeat: true,
-      cooldown: 28,
-      maxFires: 2,
+      cooldown: 32,
+      maxFires: 4,
       effects: [
         sortie(SOUTH_GATE, at(SANTA_ROSA_ANCHOR, 6, 4), [
           { kind: UnitKind.SOLDIER, count: 12 },
