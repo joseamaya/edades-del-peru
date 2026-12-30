@@ -38,7 +38,7 @@ la persecución opcional del final.
 | --- | --- | --- |
 | Fundación de Lima (18 de enero de 1535) | Documentado | Acta de fundación; Fundación de Lima (Wikipedia). |
 | Valle habitado y regado, tierras de Taulichusco | Documentado | Fuentes locales; las acequias de Lima son anteriores a la ciudad. |
-| Traza en cuadrícula con plaza | Documentado | Las medidas del mapa son una abstracción. |
+| Traza en cuadrícula con plaza | Documentado | Las medidas del mapa son una abstracción. Que el suelo de la plaza sea tierra pisada es inferido. |
 | Primeras casas de adobe, bajas, con techo de cañas y esteras | Documentado | El Sous Zavala (AGN, 2023). La planta de cada pieza es una reconstrucción. |
 | Iglesia de adobe de una nave, sin torre | Reconstrucción | La primera iglesia fue modesta; su forma exacta no consta. |
 | Columnas de socorro destruidas con piedras en las quebradas | Documentado | Prescott; Sitio de Lima (Wikipedia). |
