@@ -5178,7 +5178,8 @@ export class HUD {
   update(dt: number, time: number): void {
     void time;
     this.updateAcc += dt;
-    this.damage.update(this.game.camera.camera, dt);
+    const names = this.game.worldLabels;
+    this.damage.update(this.game.camera.camera, dt, names ? (x, y, w, h) => names.coversName(x, y, w, h) : undefined);
     const now = performance.now();
     if (this.alertPings.length) this.alertPings = this.alertPings.filter((p) => p.until > now);
     // dialogue with auto-close

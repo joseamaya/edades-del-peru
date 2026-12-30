@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { Era } from '../src/core/types';
 import { MISSIONS } from '../src/campaign/defs/campaign';
 import { TUTORIALS } from '../src/campaign/defs/tutorials';
 import { bonusOfTheAct, latestAct, namesWait, objectiveTitles, splitGoalTitle } from '../src/ui/objectiveTitle';
@@ -31,6 +32,18 @@ describe('objective texts', () => {
     expect(namesWait({ optional: true, countdown: true }, [alive])).toBe(true);
     expect(namesWait({ countdown: true }, [fight])).toBe(false);
     expect(namesWait({ countdown: 'always' }, [fight])).toBe(true);
+  });
+
+  it('opens with the order, not with what the enemy or fate does', () => {
+    // «Objetivo cumplido: Vuelven por Huarmey» read as a defeat.
+    const news = /^(Vuelven|Vienen|Llegan|Cae|Último|Ningún|Todos|La línea|Ramírez|Tomay Rima|Minchancaman|Canterac)\b/;
+    expect(goals.filter((o) => news.test(splitGoalTitle(o.title).goal)).map((o) => o.where)).toEqual([]);
+  });
+
+  it('dates the final summary by the period where the era bears the name of one side', () => {
+    const inca = MISSIONS.filter((m) => m.startingEra === Era.TAHUANTINSUYO);
+    expect(inca.length).toBeGreaterThan(3);
+    expect(inca.filter((m) => !m.statsPeriod).map((m) => m.id)).toEqual([]);
   });
 
   it('says what every optional goal gives', () => {

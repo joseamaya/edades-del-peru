@@ -1100,7 +1100,8 @@ export interface MissionDef {
   periodNote?: string;
   /**
    * Show the historical period instead of the internal era level in the end-of-match stats, for missions
-   * whose `startingEra` is only a technical mapping (Chavín on Regional States, Wari on Tahuantinsuyo).
+   * whose `startingEra` is only a technical mapping (Chavín on Regional States, Wari on Tahuantinsuyo) or bears the
+   * name of one side (the Chimú kingdom read «Reino Chimú · Tahuantinsuyo»).
    */
   statsPeriod?: boolean;
   /** Speaker label for unattributed dialogue; defaults to the commander label. */

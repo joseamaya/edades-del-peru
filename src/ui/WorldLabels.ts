@@ -49,6 +49,8 @@ export class WorldLabelLayer {
   readonly root: HTMLDivElement;
   private readonly labels = new Set<WorldLabel>();
   private readonly tmp = new THREE.Vector3();
+  /** Where the name plates of the characters stand on screen, as of the last frame. */
+  private plates: { x0: number; x1: number; y0: number; y1: number }[] = [];
 
   constructor(parent: HTMLElement = document.body) {
     if (!document.getElementById(STYLE_ID)) {
@@ -107,13 +109,22 @@ export class WorldLabelLayer {
       placed.push({ label, sx: (this.tmp.x * 0.5 + 0.5) * w, sy: (-this.tmp.y * 0.5 + 0.5) * h });
     }
     this.spreadGroups(placed);
+    this.plates = [];
+    const named = !this.root.classList.contains('hidden-characters');
     for (const { label, sx, sy } of placed) {
       // Whole pixels: a fractional translate resamples the glyphs and blurs them again.
       const left = Math.round(sx - label.width / 2);
       const top = Math.round(sy - label.height + label.lift);
       label.el.style.transform = `translate(${left}px, ${top}px)`;
       label.el.style.opacity = label.opacity.toFixed(2);
+      if (named && label.el.dataset.character && label.opacity > 0.3)
+        this.plates.push({ x0: left, x1: left + label.width, y0: top, y1: top + label.height });
     }
+  }
+
+  /** Whether something of this half size, centred there, would cover a character's name. */
+  coversName(x: number, y: number, halfW: number, halfH: number): boolean {
+    return this.plates.some((p) => x + halfW > p.x0 && x - halfW < p.x1 && y + halfH > p.y0 && y - halfH < p.y1);
   }
 
   /** Push overlapping labels of one group upward so a packed party still reads name by name. */

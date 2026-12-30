@@ -152,6 +152,7 @@ export const m6ChimuInca: MissionDef = {
     'Minchancaman se rinde y conserva su señorío. El agua corre hacia tierras nuevas, y en Paramonga se levanta una fortaleza como trofeo.',
   defeat: 'Túpac Yupanqui cae en el norte y el ejército vuelve al Cusco sin haber vencido a Chimor.',
   period: HistoricalPeriod.LATE_HORIZON,
+  statsPeriod: true,
   tutorial: true,
   modelMission: true,
   narrator: 'Túpac Yupanqui',
@@ -456,7 +457,7 @@ export const m6ChimuInca: MissionDef = {
       radius: 100,
       hidden: true,
       requires: 'a1_paso1',
-      title: 'Acto I · Vuelven por la entrada del valle: recházalos',
+      title: 'Acto I · Rechaza a los que vuelven por la entrada del valle',
     },
     { id: 'a1_paso2', kind: 'wait', time: 25, hidden: true, title: 'Otra columna rodea por el este' },
     {
@@ -468,7 +469,7 @@ export const m6ChimuInca: MissionDef = {
       radius: 110,
       hidden: true,
       requires: 'a1_paso2',
-      title: 'Acto I · Vienen por el este: que no rodeen el valle',
+      title: 'Acto I · Cierra el paso por el este: que no rodeen el valle',
     },
     {
       // Time to make good the losses: the only pause of the war long enough to raise a barracks.
@@ -522,7 +523,7 @@ export const m6ChimuInca: MissionDef = {
       radius: 100,
       hidden: true,
       requires: 'a2_paso',
-      title: 'Acto II · Vuelven por Huarmey: recházalos otra vez',
+      title: 'Acto II · Rechaza a los que vuelven por Huarmey',
     },
     {
       // The two ways are walked, not clicked: the prince goes to the captives or to the allies' camp.
@@ -625,7 +626,7 @@ export const m6ChimuInca: MissionDef = {
       radius: 100,
       hidden: true,
       requires: 'a3_paso1',
-      title: 'Acto III · Vuelven al ataque por el camino: recházalos',
+      title: 'Acto III · Rechaza a los que vuelven por el camino',
     },
     {
       id: 'a3_paso2',
@@ -644,7 +645,7 @@ export const m6ChimuInca: MissionDef = {
       radius: 100,
       hidden: true,
       requires: 'a3_paso2',
-      title: 'Acto III · Vienen por los dos vados: resiste',
+      title: 'Acto III · Resiste en los dos vados: vienen por ambos a la vez',
     },
     {
       id: 'a3_paso3',
@@ -663,7 +664,7 @@ export const m6ChimuInca: MissionDef = {
       radius: 100,
       hidden: true,
       requires: 'a3_paso3',
-      title: 'Acto III · Último ataque del Santa, por los dos vados: recházalo',
+      title: 'Acto III · Rechaza el último ataque del Santa: vienen por los dos vados',
     },
     // --- Act IV: the valley of Chimu (Garcilaso, VI, 33; Cieza, Señorío, ch. LVIII) ---
     {
@@ -740,7 +741,7 @@ export const m6ChimuInca: MissionDef = {
       radius: 3,
       hidden: true,
       requires: 'a5_formar',
-      title: 'Acto V · Minchancaman viene en su litera',
+      title: 'Acto V · Espera a Minchancaman: viene en su litera',
     },
     { id: 'a5_baja', kind: 'wait', time: 6, hidden: true, title: 'Minchancaman baja de la litera' },
     { id: 'a5_homenaje', kind: 'wait', time: 16, hidden: true, title: 'Minchancaman se postra ante el príncipe' },

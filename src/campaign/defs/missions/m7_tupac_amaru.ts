@@ -601,7 +601,7 @@ export const m7TupacAmaru: MissionDef = {
       pos: at(GUNS),
       radius: 6,
       hidden: true,
-      title: 'Acto IV · Ningún tiro acierta: lleva a Túpac Amaru junto a los cañones',
+      title: 'Acto IV · Lleva a Túpac Amaru junto a los cañones: ningún tiro acierta',
     },
     {
       id: 'a4_bateria',

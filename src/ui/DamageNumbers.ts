@@ -58,7 +58,12 @@ export class DamageNumbers {
     this.active.push(item);
   }
 
-  update(camera: THREE.Camera, dt: number): void {
+  /** `coversName` tells whether a box would stand over a name plate: the number is not drawn while it does. */
+  update(
+    camera: THREE.Camera,
+    dt: number,
+    coversName?: (x: number, y: number, halfW: number, halfH: number) => boolean,
+  ): void {
     const w = window.innerWidth;
     const h = window.innerHeight;
     for (let i = this.active.length - 1; i >= 0; i--) {
@@ -76,7 +81,8 @@ export class DamageNumbers {
       const sy = (-this.tmp.y * 0.5 + 0.5) * h;
       const rise = t * 34;
       item.el.style.transform = `translate(-50%,-50%) translate(${sx.toFixed(1)}px, ${(sy - rise).toFixed(1)}px)`;
-      item.el.style.opacity = String(Math.max(0, 1 - t * t));
+      const over = coversName?.(sx, sy - rise, 12, 8) ?? false;
+      item.el.style.opacity = over ? '0' : String(Math.max(0, 1 - t * t));
     }
   }
 
