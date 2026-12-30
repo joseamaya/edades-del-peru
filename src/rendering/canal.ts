@@ -44,7 +44,7 @@ export interface CanalMeshGeometry {
  * A small near-white streak texture for the flowing acequia. The water UVs run along the channel, so
  * scrolling the map offset reads as visible flow even when the normal-map shimmer is too subtle.
  */
-export function canalFlowTexture(): THREE.DataTexture {
+export function canalFlowTexture(downstream: 'u' | 'v' = 'v'): THREE.DataTexture {
   const size = 64;
   const data = new Uint8Array(size * size * 4);
   for (let y = 0; y < size; y++) {
@@ -54,7 +54,7 @@ export function canalFlowTexture(): THREE.DataTexture {
       // Broken, irregular streaks: two incommensurate waves so the tile does not read as stripes.
       const streak = 0.5 + 0.25 * Math.sin(u * 3 + Math.sin(v * 2) * 1.6) + 0.25 * Math.sin(u * 7 + v * 3.1);
       const value = Math.round((0.78 + streak * 0.22) * 255);
-      const i = (y * size + x) * 4;
+      const i = (downstream === 'v' ? y * size + x : x * size + y) * 4;
       data[i] = value;
       data[i + 1] = value;
       data[i + 2] = value;
