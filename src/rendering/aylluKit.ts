@@ -942,34 +942,6 @@ export function plazaJars(parts: Parts, x: number, z: number, radius: number, ge
   }
 }
 
-/** Dry-stone terrace: a retaining face conformed to the slope, with a thin cap. */
-export function retainingTerrace(
-  parts: Parts,
-  terrace: { x: number; z: number; w: number; d: number; ry: number },
-  getHeight: HeightAt,
-): void {
-  const top = slab(parts, AYLLU.darkStone, {
-    x: terrace.x,
-    z: terrace.z,
-    w: terrace.w,
-    d: terrace.d,
-    ry: terrace.ry,
-    lift: 0.9,
-    burial: 1.4,
-    getHeight,
-  });
-  slab(parts, AYLLU.stone, {
-    x: terrace.x,
-    z: terrace.z,
-    w: terrace.w + 0.3,
-    d: terrace.d + 0.3,
-    ry: terrace.ry,
-    top: top + 0.14,
-    burial: 0.4,
-    getHeight,
-  });
-}
-
 /** Rewrite the UVs of an uneven rock from world positions, so the detail map keeps its size on every face. */
 function rockUv(g: THREE.BufferGeometry): void {
   const p = g.getAttribute('position');

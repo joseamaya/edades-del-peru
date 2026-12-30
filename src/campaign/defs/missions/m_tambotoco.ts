@@ -5,6 +5,7 @@ import {
   TAMBOTOCO_CANCHAS,
   TAMBOTOCO_CAVE,
   TAMBOTOCO_CAVE_YAW,
+  TAMBOTOCO_HEADWATER,
   TAMBOTOCO_INTICANCHA,
   TAMBOTOCO_SUN_HOUSE,
   TAMBOTOCO_SHRINE as TAMBOTOCO_HUANACAURE,
@@ -47,8 +48,11 @@ const TAMBOTOCO_EXIT = { x: 116, z: 224 } as const;
 /** Where the valley road ends, past Inticancha. */
 const TAMBOTOCO_VALLEY_ROAD_END = { x: 278, z: 96 } as const;
 export const TAMBOTOCO_ENEMY = { x: aylluVillage('alcabizas').x, z: aylluVillage('alcabizas').z } as const;
-/** Canal head on the stream bank: the intake and the stone plug are the same place. */
-const TAMBOTOCO_CANAL_HEAD = { x: 214, z: 120 } as const;
+/**
+ * Canal head on the stream's east bank, above the fields: the intake and the stone plug are the same place. The ground
+ * falls all along the trace (`ACEQUIA` in scripts/build_tambotoco_heightmap.py).
+ */
+const TAMBOTOCO_CANAL_HEAD = { x: 219.7, z: 127 } as const;
 export const TAMBOTOCO_CANAL_GATE = TAMBOTOCO_CANAL_HEAD;
 /** Canal anchor for props/placement, in world metres. */
 export const TAMBOTOCO_INTAKE = TAMBOTOCO_CANAL_HEAD;
@@ -370,8 +374,8 @@ export const mTambotoco: MissionDef = {
       width: 1.6,
       path: [
         { x: TAMBOTOCO_CANAL_GATE.x / TAMBOTOCO_MAP_SIZE, z: TAMBOTOCO_CANAL_GATE.z / TAMBOTOCO_MAP_SIZE },
-        { x: 220 / TAMBOTOCO_MAP_SIZE, z: 126 / TAMBOTOCO_MAP_SIZE },
-        { x: 228 / TAMBOTOCO_MAP_SIZE, z: 130 / TAMBOTOCO_MAP_SIZE },
+        { x: 224 / TAMBOTOCO_MAP_SIZE, z: 129.5 / TAMBOTOCO_MAP_SIZE },
+        { x: 230 / TAMBOTOCO_MAP_SIZE, z: 131.5 / TAMBOTOCO_MAP_SIZE },
         { x: 240 / TAMBOTOCO_MAP_SIZE, z: 132 / TAMBOTOCO_MAP_SIZE },
         { x: 252 / TAMBOTOCO_MAP_SIZE, z: 132 / TAMBOTOCO_MAP_SIZE },
         { x: 264 / TAMBOTOCO_MAP_SIZE, z: 128 / TAMBOTOCO_MAP_SIZE },
@@ -507,6 +511,8 @@ export const mTambotoco: MissionDef = {
     { pos: at(TAMBOTOCO_SAUASERAY), radius: 24, from: 66, opens: 'a4_avance', closes: 'a4_asalto' },
   ],
   markers: [
+    // The stream off Huanacaure, from the massif down to where it lies in its bed as a river.
+    { kind: 'brook', path: TAMBOTOCO_HEADWATER, width: 3.4, look: 'stream' },
     // Sarmiento (ch. XII): a rainbow stood over the huaca when the siblings came up to it.
     {
       kind: 'rainbow',
@@ -1005,7 +1011,7 @@ export const mTambotoco: MissionDef = {
       kind: 'reach',
       pos: at(TAMBOTOCO_INTAKE),
       radius: 9,
-      // The alcabizas guard their water: the intake is taken, not walked into. Their village lies 16 m away and is
+      // The alcabizas guard their water: the intake is taken, not walked into. Their village lies some 23 m away and is
       // left alone.
       clearEnemies: true,
       clearRadius: 12,

@@ -10,7 +10,6 @@ import {
   TAMBOTOCO_PLAZA_RADIUS,
   TAMBOTOCO_SHRINE_HUTS,
   TAMBOTOCO_SUN_HOUSE,
-  TAMBOTOCO_TERRACES,
   TAMBOTOCO_VILLAGES,
   TAMBOTOCO_YARD_RADIUS,
   type AylluHut,
@@ -101,16 +100,15 @@ describe('Tambotoco authored huts', () => {
     }
   });
 
-  it('plants every field and terrace on dry, gently sloping ground', () => {
-    const plots: { name: string; kind: 'field' | 'terrace'; x: number; z: number; w: number; d: number }[] = [
-      ...TAMBOTOCO_VILLAGES.map((v) => ({ name: `${v.name} field`, kind: 'field' as const, ...v.field })),
-      ...TAMBOTOCO_FIELDS.map((f, i) => ({ name: `inticancha field ${i}`, kind: 'field' as const, ...f })),
-      ...TAMBOTOCO_TERRACES.map((t, i) => ({ name: `terrace ${i}`, kind: 'terrace' as const, ...t })),
+  it('plants every field on dry, gently sloping ground', () => {
+    const plots: { name: string; x: number; z: number; w: number; d: number }[] = [
+      ...TAMBOTOCO_VILLAGES.map((v) => ({ name: `${v.name} field`, ...v.field })),
+      ...TAMBOTOCO_FIELDS.map((f, i) => ({ name: `inticancha field ${i}`, ...f })),
     ];
     for (const plot of plots) {
       let min = Infinity;
       let max = -Infinity;
-      // Sample the whole footprint: a 3×3 grid missed the stream crossing a 22 m terrace.
+      // Sample the whole footprint: a 3×3 grid would miss the stream crossing one.
       for (let dz = -plot.d / 2; dz <= plot.d / 2 + 1e-6; dz += 0.5) {
         for (let dx = -plot.w / 2; dx <= plot.w / 2 + 1e-6; dx += 0.5) {
           const x = plot.x + dx;
@@ -121,9 +119,8 @@ describe('Tambotoco authored huts', () => {
           max = Math.max(max, h);
         }
       }
-      // A retaining terrace may step the slope; a field must not become a mesa.
-      const limit = plot.kind === 'terrace' ? 3.6 : 2.2;
-      expect(max - min, `${plot.name} spans ${(max - min).toFixed(1)} m`).toBeLessThan(limit);
+      // A field must not become a mesa.
+      expect(max - min, `${plot.name} spans ${(max - min).toFixed(1)} m`).toBeLessThan(2.2);
     }
   });
 

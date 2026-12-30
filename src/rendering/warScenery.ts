@@ -381,6 +381,53 @@ export function brookGeometry(path: readonly Point[], width: number, ground: Gro
 }
 
 /**
+ * A stream down its own bed, from a thread at its source to the breadth of the river it becomes. Its water never
+ * climbs, and it is level from bank to bank. UVs in metres with V along the flow; the vertex alpha thins the source and
+ * the edges. `spread` widens it, for the wet ground beside the water.
+ */
+export function streamGeometry(
+  path: readonly Point[],
+  width: number,
+  ground: Ground,
+  spread = 0,
+): THREE.BufferGeometry {
+  const curve = new THREE.CatmullRomCurve3(path.map((p) => new THREE.Vector3(p.x, 0, p.z)));
+  const length = curve.getLength();
+  const steps = Math.ceil(length / 1.2);
+  const position: number[] = [];
+  const uv: number[] = [];
+  const color: number[] = [];
+  const index: number[] = [];
+  const ACROSS = [-1, -0.6, 0, 0.6, 1];
+  let level = Infinity;
+  for (let k = 0; k <= steps; k++) {
+    const t = k / steps;
+    const [p, way] = [curve.getPointAt(t), curve.getTangentAt(t)];
+    const opened = 0.12 + 0.88 * THREE.MathUtils.smoothstep(t * length, 0, 14);
+    const half = (width / 2) * opened * (0.92 + 0.12 * Math.sin(k * 0.92)) + spread;
+    level = Math.min(level, ground(p.x, p.z));
+    for (const a of ACROSS) {
+      position.push(p.x - way.z * a * half, level + (spread ? 0.1 : 0.22), p.z + way.x * a * half);
+      uv.push(a * half, t * length);
+      color.push(1, 1, 1, Math.abs(a) === 1 ? 0 : 0.92 * Math.min(1, (t * length) / 5));
+    }
+    if (!k) continue;
+    for (let i = 0; i + 1 < ACROSS.length; i++) {
+      const b = k * ACROSS.length + i;
+      const back = b - ACROSS.length;
+      index.push(back, back + 1, b, back + 1, b + 1, b);
+    }
+  }
+  const stream = new THREE.BufferGeometry();
+  stream.setAttribute('position', new THREE.Float32BufferAttribute(position, 3));
+  stream.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  stream.setAttribute('color', new THREE.Float32BufferAttribute(color, 4));
+  stream.setIndex(index);
+  stream.computeVertexNormals();
+  return stream;
+}
+
+/**
  * The water of a spring: a round pool, dark in the middle and shallow at the stones, and the runnel that leaves it,
  * narrowing and thinning out until the ground drinks it. One sheet, UVs in metres with V along the flow, and the depth
  * in the vertex colours (RGB tint, alpha cover). `spread` widens both, for the wet ground beside the water.

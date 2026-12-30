@@ -16,7 +16,6 @@ import {
   TAMBOTOCO_SHRINE_HUTS,
   TAMBOTOCO_SUMMIT_RADIUS,
   TAMBOTOCO_TAMBO_HUTS,
-  TAMBOTOCO_TERRACES,
   TAMBOTOCO_VILLAGES,
   TAMBOTOCO_YARD_RADIUS,
   type AylluHut,
@@ -29,7 +28,6 @@ import {
   caveHill,
   HUACA_SHOULDERS,
   plazaJars,
-  retainingTerrace,
   shrineOfferings,
   shrineStone,
   stoneBridge,
@@ -191,7 +189,6 @@ export class AylluSite {
     this.addPhase(PHASE_INTICANCHA, inticancha, false);
 
     const founded: Parts = [];
-    for (const terrace of TAMBOTOCO_TERRACES) retainingTerrace(founded, terrace, ground);
     for (const f of TAMBOTOCO_FIELDS) {
       terracedField(founded, f, ground);
       fieldCairn(founded, f, ground);

@@ -259,6 +259,41 @@ ROUTES = [
 ]
 
 
+# The acequia as it runs: it leaves the stream on its east bank and only goes down. `CANAL` above is the trace the
+# relief was made with, kept so that the hills stay as they are; `m_tambotoco.ts` and this list change together.
+ACEQUIA = [
+    (219.7, 127.0, 6.1),
+    (224.0, 129.5, 5.95),
+    (230.0, 131.5, 5.7),
+    (240.0, 132.0, 5.3),
+    (252.0, 132.0, 4.95),
+    (264.0, 128.0, 4.8),
+    (274.0, 120.0, 4.7),
+    (280.0, 108.0, 4.6),
+    (283.0, 96.0, 4.55),
+    (284.0, 90.0, 4.5),
+]
+
+
+def lay_acequia(grid: np.ndarray) -> np.ndarray:
+    """Cut the acequia's grade: level across the ditch, then easing to the ground at a slope people can walk. The
+    stream keeps its bed."""
+    out = grid.copy()
+    for iz in range(80, 146):
+        for ix in range(205, 299):
+            x, z = ix * SIZE / (N - 1), iz * SIZE / (N - 1)
+            best, level = 1e9, 0.0
+            for (ax, az, ay), (bx, bz, by) in zip(ACEQUIA, ACEQUIA[1:]):
+                d, t, _ = _segment(x, z, ax, az, bx, bz)
+                if d < best:
+                    best, level = d, ay + (by - ay) * t
+            # The deep cut is only at the head, through the stream's bank.
+            reach = 13.0 - 6.0 * smoothstep(232.0, 246.0, x)
+            w = (1.0 - smoothstep(2.6, reach, best)) * smoothstep(2.5, 4.0, stream_distance(x, z))
+            out[iz, ix] += (level - out[iz, ix]) * w
+    return out
+
+
 def line_distance(x: float, z: float, line: list[tuple[float, float]]) -> float:
     return min(_segment(x, z, *line[i], *line[i + 1])[0] for i in range(len(line) - 1))
 
@@ -319,7 +354,7 @@ class Relief:
         # Never below the old floor of the map, and never into the water plane off the stream.
         floor = np.where(keep > 0.5, WATER + 0.6, 0.8)
         self.grid = np.maximum(np.minimum(self.base_grid, floor), shaped + (cut + fill) * keep)
-        self.grid = np.maximum(0.8, self.grid)
+        self.grid = lay_acequia(np.maximum(0.8, self.grid))
 
         self.cell = SIZE / (N - 1)
         self.slope = terrain_lib.slope(self.grid, self.cell)
