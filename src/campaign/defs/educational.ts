@@ -369,8 +369,11 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
       'Lima, 1535–1536. Pizarro traza la Ciudad de los Reyes en tierras del curaca Taulichusco. Año y medio después se pierden ' +
       'los socorros que envía al Cusco, y el ejército de Quizu Yupanqui baja a los cerros de Lima.',
     context:
-      'Lima se fundó el 18 de enero de 1535 en un valle ya habitado y regado. Las primeras casas eran de adobe, bajas, con ' +
-      'techos de cañas y esteras. En 1536, con el Cusco cercado, Pizarro envió cuatro o cinco columnas a la sierra. ' +
+      'Lima se fundó el 18 de enero de 1535 en un valle ya habitado y regado. Las primeras casas eran pobres y bajas, con ' +
+      'techos de esteras. En el centro de la plaza había un rollo, un tronco tosco donde se leían los bandos y se castigaba. ' +
+      'Entre los primeros habitantes había africanos esclavizados e indígenas traídos de Nicaragua y Panamá. Las ordenanzas ' +
+      'pregonadas en enero de 1536 castigaban con cien azotes a los africanos que obligaran a los indios a cargar por ellos. ' +
+      'También mandaron plantar árboles, y casi nadie cumplió. En 1536, con el Cusco cercado, Pizarro envió cuatro o cinco columnas a la sierra. ' +
       'Casi todas fueron destruidas en las quebradas con piedras lanzadas desde lo alto. Después Quizu Yupanqui avanzó sobre Lima. ' +
       'Pedro de Lerma salió de noche con veinte jinetes, se vio rodeado y volvió peleando; le rompieron los dientes. ' +
       'Los de Quizu ocuparon los cerros y atacaron durante varios días. En el asalto final él iba delante, en andas y con una ' +
@@ -383,7 +386,9 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
       'Son del juego: poner decenas de hombres donde hubo miles; resumir año y medio y los días del cerco; ' +
       'traer a una esquina del mapa una quebrada que estaba en la sierra; contar una sola columna por todas y poder salvar ' +
       'a algunos; elegir entre avisar o frenar el avance; poder atacar el cerro, algo que no consta durante el cerco; ' +
-      'elegir el momento de la emboscada; y los diálogos, las cantidades, las calles y el edificio que se refuerza primero.',
+      'elegir el momento de la emboscada; y los diálogos, las cantidades, las calles y el edificio que se refuerza primero. ' +
+      'También lo son el lugar del pregón, el del tendal de adobes y el del nuevo cauce de la acequia, la gente que se ve en ' +
+      'las calles y la ropa de los africanos esclavizados, que no consta.',
     didYouKnow:
       'En Puruchuco, al este de Lima, se excavaron tumbas hechas con prisa junto a un cementerio inca. Cerca de una quinta parte de ' +
       'los adultos estudiados murió con heridas violentas, y un cráneo tiene un orificio de bala. Podrían ser personas ' +
@@ -410,6 +415,18 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
       {
         text: 'Autopsia de la conquista española: los restos de Puruchuco (Público)',
         url: 'https://www.publico.es/ciencias/autopsia-conquista-espanola.amp.html',
+      },
+      {
+        text: 'Augustin Burneo, El damero de Pizarro. El trazo y la forja de Lima (Municipalidad de Lima, 2017)',
+        url: 'https://www.publicacioneslima.pe/wp-content/uploads/2018/10/munilibro-8.pdf',
+      },
+      {
+        text: 'Libro primero de Cabildos de Lima (Boletín de la Real Academia de la Historia)',
+        url: 'https://www.cervantesvirtual.com/research/libro-primero-de-cabildos-de-lima-0/024041.pdf',
+      },
+      {
+        text: 'Rivasplata, Salud pública impulsada por el Cabildo de Lima (ACHSC, 2014)',
+        url: 'https://dialnet.unirioja.es/descarga/articulo/8778871.pdf',
       },
     ],
   },
