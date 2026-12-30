@@ -147,6 +147,8 @@ import { type AuthoredSiteDef, type SiteBlocker, type SiteHeritageProxy } from '
 import { getMission } from '../campaign/defs/campaign';
 
 const AMBIENT_PROP_SEED = 7;
+/** Ground this steep or more is hillside to the gigantón cactus. */
+const GIGANTON_SLOPE = 0.12;
 /** The meshes of one authored acequia. */
 interface CanalMeshes {
   bed: THREE.Mesh;
@@ -2267,6 +2269,9 @@ export class WorldViewDecor {
     );
     const suppressedProps = this.game.siteDef?.environs?.suppressPropIds ?? [];
     placements = placements.filter((p) => !suppressedProps.includes(p.id));
+    // The gigantón is recorded on the rocky slopes over the valley, not on its floor.
+    if (this.game.mapProfile.cactus === 'giganton')
+      placements = placements.filter((p) => p.id !== 'cactus' || query.getSlope(p.x, p.z) > GIGANTON_SLOPE);
     if (this.game.siteDef?.environs?.valley === 'caral') {
       const base = this.game.caralValleyBase ?? this.game.playerCenter(0);
       // The reeds standing where a cane brake or reed bed is are that bed's plants: the fibre node draws them.

@@ -534,6 +534,9 @@ export const m5YahuarPampa: MissionDef = {
     },
   },
   mapOverrides: {
+    // Food shrub and cactus of the highlands (`docs/historia/paisaje-inca.md`).
+    berryShrub: 'aguaymanto',
+    cactus: 'cusco',
     culturalLandscape: null,
     // No mines: the silver slot is prestige goods, which nobody digs up.
     resources: { noMines: true },

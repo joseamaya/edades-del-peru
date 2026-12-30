@@ -955,7 +955,7 @@ export class Game {
     this.debris = new Debris(this.scene);
     this.markers = new OrderMarkers(this.scene);
     this.trees = new TreeInstances(this.scene, { foliage: this.terrain.foliageTint });
-    this.props = new Props(this.scene);
+    this.props = new Props(this.scene, this.mapProfile.cactus);
     if (!this.headless) {
       this.quarries = new PropKitInstances(this.scene, (x, z) => this.terrain.getHeight(x, z), this.camera.getTarget());
       if (this.mapProfile.quarryStyle) {

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { PROP_IDS, type PropId, type PropPlacement } from '../model/defs/props';
+import { cactusGeometry, type CactusId } from '../model/highlandPlants';
 import type { KitModel } from './vegetationKit';
 
 /**
@@ -26,10 +27,16 @@ export class Props {
   private readonly placed = new Map<PropId, { matrix: THREE.Matrix4; x: number; z: number; shown: boolean }[]>();
   private disposed = false;
 
-  constructor(private readonly scene: THREE.Scene) {
+  constructor(
+    private readonly scene: THREE.Scene,
+    cactus?: CactusId,
+  ) {
     for (const id of PROP_IDS) {
-      const { geo, color, castShadow } = buildPropGeometry(id);
-      const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.95, metalness: 0 });
+      const own = id === 'cactus' && cactus;
+      const { geo, color, castShadow } = own
+        ? { geo: cactusGeometry(own), color: '#ffffff', castShadow: true }
+        : buildPropGeometry(id);
+      const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.95, metalness: 0, vertexColors: !!own });
       this.materials.push(mat);
       const mesh = new THREE.InstancedMesh(geo, mat, 256);
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);

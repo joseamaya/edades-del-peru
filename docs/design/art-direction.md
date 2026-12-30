@@ -256,6 +256,9 @@ the engine. Do not rebuild the whole site as one GLB.
   `paintedCloth.ts` paints a whole outfit on one picture that tunic, sash and lower garment read at their own height:
   add a design there instead of a per-triangle pattern when it needs squares or bands. A lord wears the cloth of his
   rank and keeps the commander's colour in the mantle.
+- **Plants of the Inca missions:** sources and licences in `docs/historia/paisaje-inca.md`. `berryShrub` and `cactus`
+  in `mapOverrides` pick the food shrub and the region's cactus (`highlandPlants.ts`); keep both low, so troops show
+  behind them. Tambotoco's plots name their crops row by row in `tambotocoLayout.ts`.
 - **Water, wild plants and crops (same missions):** sources in `docs/historia/paisaje-preinca.md`. Rivers carry silt
   and no colour ends on a line (`naturalWater` in `Water.ts`); keep them darker and cooler than their banks, since
   water has to read as an obstacle. `vegetation.wild` gathers tufts and scrub in patches and thickens the banks;

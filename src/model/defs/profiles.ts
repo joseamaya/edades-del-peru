@@ -1,3 +1,4 @@
+import type { CactusId } from '../highlandPlants';
 import { CivId, Geography, HistoricalPeriod, MapType } from '../../core/types';
 import { getCiv } from './civs';
 import { getPeriod } from './periods';
@@ -51,7 +52,7 @@ export interface WildCover {
 }
 
 /** Documented fruit shrub that replaces the generic berry bush on authored scenarios. */
-export type BerryShrubId = 'pacae';
+export type BerryShrubId = 'pacae' | 'aguaymanto';
 
 /** Blender kit used for the stone nodes of an authored scenario. */
 export type QuarryStyle = 'granodiorite';
@@ -176,6 +177,8 @@ export interface HistoricalMapProfile {
   vegetationKit?: VegetationPack;
   /** A documented fruit shrub for the food nodes; omitted keeps the generic berry bush. */
   berryShrub?: BerryShrubId;
+  /** The region's own cactus; omitted keeps the generic one. The gigantón only stands on dry slopes. */
+  cactus?: CactusId;
   /** A Blender kit outcrop for stone nodes; omitted keeps the procedural quarry. */
   quarryStyle?: QuarryStyle;
   deposits?: DepositLook;
@@ -214,6 +217,7 @@ export interface MapOverrides {
   water?: Partial<HistoricalMapProfile['water']>;
   vegetation?: Partial<HistoricalMapProfile['vegetation']>;
   berryShrub?: BerryShrubId;
+  cactus?: CactusId;
   quarryStyle?: QuarryStyle;
   deposits?: DepositLook;
   resources?: Partial<HistoricalMapProfile['resources']>;
@@ -246,6 +250,7 @@ export function applyMapOverrides(
     },
     vegetationKit: overrides.vegetationKit ?? profile.vegetationKit,
     berryShrub: overrides.berryShrub ?? profile.berryShrub,
+    cactus: overrides.cactus ?? profile.cactus,
     quarryStyle: overrides.quarryStyle ?? profile.quarryStyle,
     deposits: overrides.deposits ?? profile.deposits,
     resources: { ...profile.resources, ...overrides.resources },
