@@ -123,15 +123,10 @@ const BUDGETS = {
   // 2026-12-13: the late view now frames the 320 m Inticancha, whose highland kit measures 48,342 / 9;
   // the kit cap moves 48k -> 50k for that view, the scene stays far under 660k / 360 (406,381 / 199).
   m_tambotoco_late: { sceneTriangles: 660_000, sceneDrawCalls: 360, kitTriangles: 50_000, kitDrawCalls: 16 },
-  // Lima opening: the hueste with horses and artillery. Software ~645k/624 (627–664k observed, the vegetation
-  // kit varies between runs) after the PCF shadow pass and the rig silhouette rule (under the
-  // 800k/860 cap, over art-direction §7's 600k/200 target). Hardware high ~874k/627 (974,062/832 with VSM
-  // on the same scene): ~100k triangles and 205 calls off.
-  m_lima: { sceneTriangles: 800_000, sceneDrawCalls: 860, kitTriangles: 140_000, kitDrawCalls: 25 },
-  // Lima in use: the colonial city and the siege crowd. Software 1,121,008/841 after the painted Rímac
-  // ground (the 2026-11-16 pass measured 927,198/928); hardware high 1,134,038/931 (1,267,920/1,226 with
-  // VSM), over §7's target. The 1.2M cap gives the groves ~6% headroom over both.
-  m_lima_late: { sceneTriangles: 1_200_000, sceneDrawCalls: 1_250, kitTriangles: 140_000, kitDrawCalls: 25 },
+  // Lima on its 320 m valley of 1535 (2026-12-30, `--gpu`), ~15 % over: the opening measured 338,363 / 199 (kit
+  // 18,672 / 14) and the low city of 1536 384,525 / 208 (kit 36,040 / 22). The colonial city it replaces drew 874k / 627.
+  m_lima: { sceneTriangles: 390_000, sceneDrawCalls: 230, kitTriangles: 22_000, kitDrawCalls: 17 },
+  m_lima_late: { sceneTriangles: 445_000, sceneDrawCalls: 240, kitTriangles: 42_000, kitDrawCalls: 26 },
   // La Junta's opening on its 320 m valley, by night (2026-12-28, software): 418,674 / 291 with 33,022 / 17 kit,
   // capped ~7 % over. The four-act version drew 700,460.
   m_junta_cusco: { sceneTriangles: 450_000, sceneDrawCalls: 315, kitTriangles: 36_000, kitDrawCalls: 19 },
@@ -327,8 +322,8 @@ const BUDGETS = {
   // m6b_guerra_civil: 853,544 / 475, 83 rigs.
   // 2026-12-27 (software, five acts): the opening of the day at Huanacu-pampa; measured 842,442 / 745, ~7 % over.
   m6b_guerra_civil_battle: { sceneTriangles: 915_000, sceneDrawCalls: 800, kitTriangles: 2_500, kitDrawCalls: 6 },
-  // m_lima: 723,093 / 466, 62 rigs.
-  m_lima_battle: { sceneTriangles: 775_000, sceneDrawCalls: 505, kitTriangles: 105_000, kitDrawCalls: 24 },
+  // m_lima, Quizu's column in the street of the ford (2026-12-30, `--gpu`): 602,756 / 232, kit 56,548 / 22.
+  m_lima_battle: { sceneTriangles: 690_000, sceneDrawCalls: 270, kitTriangles: 65_000, kitDrawCalls: 26 },
   // m_cusco_1536, Hernando on the plain of Ollantaytambo (2026-12-29, `--gpu`): 474,399 / 57, kit 14,280 / 2.
   m_cusco_1536_battle: { sceneTriangles: 540_000, sceneDrawCalls: 90, kitTriangles: 18_000, kitDrawCalls: 4 },
   // m_vilcabamba: ~480-500k / ~290-294 across runs, measured on 2026-12-14 after the 320 m rebuild (structural counts,
@@ -407,7 +402,8 @@ const BATTLE_STAGES = {
   m3_moche_recuay: { triggers: ['t_frontera'], seconds: 20 },
   m6_chimu_inca: { triggers: ['t_valle', 't_ola2'], seconds: 15 },
   m6b_guerra_civil: { triggers: ['t_dia_formado', 't_ola2'], seconds: 15 },
-  m_lima: { triggers: ['t_obra'], seconds: 20 },
+  // Act V: Quizu's column in the street of the ford, with the hidden horse.
+  m_lima: { triggers: ['t_acto4', 't_acto5', 't_cruza'], seconds: 26, focus: { x: 168, z: 160 } },
   // Act V: Hernando's infantry and horsemen on the plain of Ollantaytambo, under the terraces.
   m_cusco_1536: { triggers: ['t_acto5', 't_llegan', 't_caballeria'], seconds: 15, focus: { x: 72, z: 206 } },
   m_vilcabamba: { triggers: ['t_columna'], seconds: 15 },
@@ -455,7 +451,8 @@ try {
       const g = window.game;
       if (!g?.mission) return false;
       if (id === 'm2_chavin') return (g.scene.getObjectByName?.('chavin_city_lod0')?.children.length ?? 0) > 0;
-      if (id === 'm_junta_cusco' || id === 'm_lima' || id === 'm7_tupac_amaru') {
+      if (id === 'm_lima') return !!g.colonialCity?.group?.parent && !!g.trees?.hasKit?.('sauce');
+      if (id === 'm_junta_cusco' || id === 'm7_tupac_amaru') {
         return !!g.landmark?.getObjectByName('colonial_site');
       }
       if (id === 'm3_moche_recuay') {

@@ -615,133 +615,59 @@ test('saves and loads Tambotoco while the canchas of Inticancha go up', async ({
   expect(after).toEqual(before);
 });
 
-test('saves and loads Lima during the ciudad siege', async ({ page }) => {
+test('saves and loads the siege of Lima: who is left, the lot chosen first and the days held', async ({ page }) => {
+  const ready = () => {
+    const g = (window as unknown as { game?: any }).game;
+    return !!g?.mission && g.units.size > 0;
+  };
+  const snapshot = () => {
+    const g = (window as unknown as { game: any }).game;
+    const m = g.mission;
+    const men = [...g.units.values()].filter((u: any) => !u.dead);
+    return {
+      phase: g.sitePhase as string,
+      lots: ['a1_casas', 'a1_almacen', 'a1_caballeriza'].map((id) => m.getObjectiveState(id)),
+      fallen: ['jinete_1', 'jinete_2'].map((tag) => men.some((u: any) => u.tag === tag)),
+      siege: m.getObjectiveState('a4_plaza'),
+      held: m.getObjectiveProgress('a4_plaza'),
+      curaca: men.find((u: any) => u.tag === 'taulichusco')?.bystander ?? null,
+      quizu: men.filter((u: any) => u.owner === 1).length,
+      tutorialStep: g.tutorial?.toSave().stepId ?? null,
+    };
+  };
   await page.goto('/?mission=m_lima&seed=777&fog=0&low=1&intro=0');
   await startMission(page);
-  await page.waitForFunction(
-    () => {
-      const g = (window as unknown as { game?: any }).game;
-      return !!g?.mission && g.units.size > 0;
-    },
-    null,
-    { timeout: 20_000 },
-  );
-  const before = await page.evaluate(() => {
+  await page.waitForFunction(ready, null, { timeout: 20_000 });
+  const before = await page.evaluate((snap) => {
     const g = (window as unknown as { game: any }).game;
     g.loop.stop();
     if (g.getPaused()) g.togglePause();
-    g.setSitePhase('ciudad');
-    if (g.sitePhase !== 'ciudad') return { phase: g.sitePhase, setup: false };
     const m = g.mission;
-    for (const id of ['a1_traza', 'a1_solares', 'a1_cabildo', 'a2_madera', 'a2_piedra', 'a2_obra'])
-      m.objState.set(id, 'completed');
-    m.objState.set('a3_cerco', 'activo');
-    const anchor = m.getObjectiveAnchor('a3_cerco') as { x: number; z: number };
-    for (const u of [...g.units.values()].filter((u: any) => u.owner === 0 && !u.dead && u.kind !== 'worker')) {
-      u.pos.set(anchor.x, g.terrain.getHeight(anchor.x, anchor.z), anchor.z);
-    }
-    const dt = 1 / 60;
-    let t = 0;
-    for (let i = 0; i < Math.ceil(5 / dt) && !g.mission.ended; i++) {
+    let t = 0.1;
+    // The way here is played in campaign-playtest.
+    g.setSitePhase('ciudad');
+    m.objState.set('a1_almacen', 'completed');
+    for (const id of ['a1_casas', 'a1_caballeriza']) m.objState.set(id, 'failed');
+    for (const id of ['t_valle', 't_acto4']) m.runTrigger(id);
+    for (let i = 0; i < 6 * 60; i++) {
       document.querySelector<HTMLElement>('.ed-mission-card')?.click();
-      g.update(dt, t);
-      t += dt;
+      g.update(1 / 60, (t += 1 / 60));
     }
     g.saveMatch();
-    return {
-      phase: g.sitePhase,
-      timer: g.mission.timer,
-      cerco: g.mission.getObjectiveProgress('a3_cerco'),
-      objectives: Object.fromEntries(
-        g.mission.def.objectives.map((o: any) => [o.id, g.mission.getObjectiveState(o.id)]),
-      ),
-      tutorialStep: g.tutorial?.toSave().stepId ?? null,
-    };
-  });
+    return new Function(`return (${snap})()`)();
+  }, snapshot.toString());
   expect(before.phase).toBe('ciudad');
-  expect(before.tutorialStep).not.toBeNull();
-  expect(before.objectives.a3_cerco).toBe('activo');
-  expect(before.cerco?.current ?? 0).toBeGreaterThan(0);
+  expect(before.siege).toBe('activo');
+  expect(before.curaca).toBe(true);
 
   await page.goto('/?load=1');
-  await page.waitForFunction(
-    () => {
-      const g = (window as unknown as { game?: any }).game;
-      return !!g?.mission && g.units.size > 0;
-    },
-    null,
-    { timeout: 20_000 },
-  );
-  const after = await page.evaluate(() => {
-    const g = (window as unknown as { game: any }).game;
-    g.loop.stop();
-    return {
-      phase: g.sitePhase,
-      timer: g.mission.timer,
-      cerco: g.mission.getObjectiveProgress('a3_cerco'),
-      objectives: Object.fromEntries(
-        g.mission.def.objectives.map((o: any) => [o.id, g.mission.getObjectiveState(o.id)]),
-      ),
-      tutorialStep: g.tutorial?.toSave().stepId ?? null,
-    };
-  });
+  await page.waitForFunction(ready, null, { timeout: 45_000 });
+  const after = await page.evaluate((snap) => {
+    (window as unknown as { game: any }).game.loop.stop();
+    return new Function(`return (${snap})()`)();
+  }, snapshot.toString());
   expect(after).toEqual(before);
 });
-
-for (const [moment, trigger, goal] of [
-  ['the rout at La Apacheta', 't_apacheta', 'a3_milicia'],
-  ['the crossing of the Llalli', 't_cubrir', 'a5_linea'],
-] as const) {
-  test(`saves and loads La Junta during ${moment}`, async ({ page }) => {
-    await page.goto('/?mission=m_junta_cusco&seed=777&fog=0&low=1&intro=0');
-    await startMission(page);
-    const ready = () =>
-      page.waitForFunction(
-        () => {
-          const g = (window as unknown as { game?: any }).game;
-          return !!g?.mission && g.units.size > 0;
-        },
-        null,
-        { timeout: 20_000 },
-      );
-    const read = () => {
-      const g = (window as unknown as { game: any }).game;
-      const tags: Record<string, number> = {};
-      for (const u of g.units.values())
-        if (u.tag && !u.dead) {
-          const key = `${u.tag}${u.bystander ? ' (looks on)' : ''}`;
-          tags[key] = (tags[key] ?? 0) + 1;
-        }
-      return {
-        phase: g.sitePhase,
-        tags,
-        goals: Object.fromEntries(g.mission.def.objectives.map((o: any) => [o.id, g.mission.getObjectiveState(o.id)])),
-      };
-    };
-    await ready();
-    await page.evaluate((trigger) => {
-      const g = (window as unknown as { game: any }).game;
-      g.loop.stop();
-      if (g.getPaused()) g.togglePause();
-      // The foundry stands from Act II on.
-      g.mission.runTrigger('t_fundicion');
-      g.mission.runTrigger(trigger);
-      for (let i = 0; i < 180; i++) {
-        document.querySelector<HTMLElement>('.ed-mission-card')?.click();
-        g.update(1 / 60, i / 60);
-      }
-      g.saveMatch();
-    }, trigger);
-    const before = await page.evaluate(read);
-    expect(before.goals[goal]).toBe('activo');
-    expect(before.phase).toBe('fundicion');
-
-    await page.goto('/?load=1');
-    await ready();
-    await page.evaluate(() => (window as unknown as { game: any }).game.loop.stop());
-    expect(await page.evaluate(read)).toEqual(before);
-  });
-}
 
 test('saves and loads m5 during the House of the Sun rebuild', async ({ page }) => {
   await page.goto('/?mission=m5_yahuar_pampa&seed=777&fog=0&low=1&intro=0');

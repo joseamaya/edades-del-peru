@@ -30,7 +30,7 @@ import { LIMA_1821_CITY } from '../src/model/defs/lima1821Valley';
 import { mirafloresWorksBlockers } from '../src/model/defs/mirafloresWorks';
 import { lima1821WorksBlockers } from '../src/model/defs/lima1821Works';
 import { CUSCO_COLONIAL, LIMA_1821_COLONIAL, colonialHouseBlockers } from '../src/model/defs/colonialLayout';
-import { CUSCO_CITY_BLOCKERS, CUSCO_CITY_PLAZA, CUSCO_KIT_FOOTPRINTS } from '../src/model/defs/cuscoCity';
+import { CUSCO_KIT_FOOTPRINTS } from '../src/model/defs/cuscoCity';
 import {
   MIRAFLORES_CITY_ANCHOR,
   REPUBLIC_KIT_FOOTPRINTS,
