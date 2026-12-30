@@ -210,6 +210,18 @@ export class PostFX {
     this.composer.render(dt);
   }
 
+  /**
+   * Build the shader of every material in the scene, seen or not, for the target the scene is drawn into. A material
+   * first met while the camera travelled stopped the frame for some 60 ms on an integrated GPU.
+   */
+  prepareShaders(scene: THREE.Scene, camera: THREE.Camera): void {
+    const { renderer, readBuffer } = this.composer;
+    const previous = renderer.getRenderTarget();
+    renderer.setRenderTarget(readBuffer);
+    renderer.compile(scene, camera);
+    renderer.setRenderTarget(previous);
+  }
+
   dispose(): void {
     for (const pass of this.composer.passes) {
       const p = pass as unknown as { dispose?: () => void };
