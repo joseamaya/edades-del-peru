@@ -14,6 +14,7 @@ import {
   laddersGeometry,
   monitorGeometry,
   olivesGeometry,
+  raftsGeometry,
   pircaGeometry,
   pouchGeometry,
   roofsGeometry,
@@ -133,6 +134,7 @@ export class MissionMarkers {
       else if (def.kind === 'brook' && def.look === 'stream') this.buildStream(group, def);
       else if (def.kind === 'brook') this.buildBrook(group, def);
       else if (def.kind === 'olives') this.buildPainted(group, olivesGeometry(def.at, groundAt));
+      else if (def.kind === 'rafts') this.buildPainted(group, raftsGeometry(def.at, groundAt));
       else if (def.kind === 'felled') this.buildPainted(group, felledGeometry(def.at, groundAt));
       else if (def.kind === 'sown') this.buildPainted(group, sownGeometry(def.plots, groundAt)).castShadow = false;
       else if (def.kind === 'crates') this.buildPainted(group, cratesGeometry(def.at, groundAt));

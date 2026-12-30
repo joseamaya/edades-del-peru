@@ -1025,6 +1025,7 @@ export class Mission {
       for (const u of this.game.units.values()) if (this.holdsFor(u, o)) alive++;
       if (alive >= need || this.canStillTrain() || alive + this.reinforcementsPending(o.id) >= need) continue;
       this.fail(o.id);
+      if (o.survivable) continue;
       this.defeat(t('hud.defeat.holdShort', { objective: o.title.replace(/^Acto [IVX]+ · /, '') }));
       return;
     }
@@ -1325,7 +1326,7 @@ export class Mission {
       return false;
     };
     // bonus objectives never gate victory and never cause defeat
-    const optional = (o: ObjectiveDef): boolean => o.optional === true;
+    const optional = (o: ObjectiveDef): boolean => o.optional === true || (!!o.survivable && state(o) === 'failed');
 
     // objectives sharing a `group` are alternatives: satisfying any one wins the
     // group. A failed required objective — or a group whose every branch failed —
@@ -1411,7 +1412,7 @@ export class Mission {
       if (this.fired.has(tr.id) || tr.condition.type !== 'objective' || !this.evalCond(tr.condition)) continue;
       // The road not taken stays closed on the last tick as well.
       if (tr.requiresAll?.some((id) => !this.met(id))) continue;
-      if (tr.unlessAny?.some((id) => this.objState.get(id) === 'completed')) continue;
+      if (tr.unlessAny?.some((id) => this.settled(id))) continue;
       this.markFired(tr);
       for (const fx of tr.effects) this.applyEffect(fx);
     }
@@ -1432,7 +1433,7 @@ export class Mission {
   private evalTriggers(): void {
     for (const tr of this.def.triggers) {
       if (tr.requiresAll?.some((id) => !this.met(id))) continue;
-      if (tr.unlessAny?.some((id) => this.objState.get(id) === 'completed')) continue;
+      if (tr.unlessAny?.some((id) => this.settled(id))) continue;
       if (tr.unlessAlive && this.byTag(tr.unlessAlive).some((e) => !e.dead)) {
         if (this.fired.has(tr.id)) this.lastFired.set(tr.id, this.timer);
         continue;
@@ -1458,7 +1459,10 @@ export class Mission {
         const st = this.objState.get(c.objectiveId);
         // `activo` means active, not pending: a hidden goal that waits for an act card must not fire
         // its waves at the opening bell.
-        return c.state === 'completed' ? st === 'completed' : c.state === 'failed' ? st === 'failed' : st === 'activo';
+        if (c.state === 'over') return st === 'completed' || st === 'failed';
+        if (c.state === 'activate')
+          return st === 'activo' && this.timer - (this.activatedAt.get(c.objectiveId) ?? 0) >= (c.after ?? 0);
+        return st === c.state;
       }
       case 'entity_dead':
         if (!c.entityTag) return false;
@@ -1479,6 +1483,10 @@ export class Mission {
           if (distance2D(unit.pos.x, unit.pos.z, tp.x, tp.z) <= c.radius) return true;
         }
         return false;
+      }
+      case 'stores_above': {
+        const o = this.objective(c.objectiveId);
+        return !!o && this.objState.get(o.id) === 'activo' && this.storesLeft(o) >= c.seconds;
       }
       case 'army_below':
         return this.playerFighters() < c.count;
@@ -1692,6 +1700,10 @@ export class Mission {
         store.food = Math.max(0, store.food - Math.ceil(mouths * fx.perHead));
         break;
       }
+      case 'setback':
+        if (this.objState.get(fx.objectiveId) === 'activo')
+          this.holdTimers.set(fx.objectiveId, Math.max(0, (this.holdTimers.get(fx.objectiveId) ?? 0) - fx.seconds));
+        break;
       case 'desert': {
         const to = this.resolvePoint(fx.pos);
         [...this.game.units.values()]
@@ -2256,9 +2268,15 @@ export class Mission {
     ].join('');
   }
 
+  /** Whether a goal is met, or lost and left behind (`survivable`). */
+  private settled(id: string): boolean {
+    const state = this.objState.get(id);
+    return state === 'completed' || (state === 'failed' && !!this.objective(id)?.survivable);
+  }
+
   /** Whether a prerequisite is done: itself, or any alternative of its `group` (the road not taken counts). */
   private met(id: string): boolean {
-    if (this.objState.get(id) === 'completed') return true;
+    if (this.settled(id)) return true;
     const group = this.objective(id)?.group;
     return !!group && this.def.objectives.some((o) => o.group === group && this.objState.get(o.id) === 'completed');
   }

@@ -68,10 +68,13 @@ const gone = (owner: 0 | 1, entityTag: string): TriggerEffect => ({
   disband: true,
 });
 const done = (objectiveId: string): TriggerDef['condition'] => ({ type: 'objective', objectiveId, state: 'completed' });
-const opened = (objectiveId: string): TriggerDef['condition'] => ({
+/** Met or lost: the story goes on either way. */
+const over = (objectiveId: string): TriggerDef['condition'] => ({ type: 'objective', objectiveId, state: 'over' });
+const opened = (objectiveId: string, after = 0): TriggerDef['condition'] => ({
   type: 'objective',
   objectiveId,
   state: 'activate',
+  after,
 });
 /** People who come to the player's side, standing at a place. */
 const join = (place: MissionPoint, units: Troops, radius = 4): TriggerEffect => ({
@@ -113,6 +116,10 @@ const CUSCO_BATTERY = { x: 82, z: 72 } as const;
 const CUSCO_SORTIE = { x: 60, z: 72 } as const;
 const GUNS = { x: 104, z: 50 } as const;
 const BRIDGE_HEAD = { x: TUPAC_PILPINTO.x, z: TUPAC_PILPINTO.z - 15 } as const;
+/** Food a fighter eats every ten seconds: more than the fields of Tungasuca give for the whole army. */
+const RATION = 2;
+/** In the siege, with the fields far behind: what comes up the road goes as it comes. */
+const SIEGE_RATION = 1;
 const VALLE_CAMP = { x: 234, z: 118 } as const;
 /** Out of its own free range: its fire on the wall is the script's, slow enough to step aside from. */
 const VALLE_BATTERY = { x: 237, z: 134 } as const;
@@ -179,6 +186,40 @@ const SHORT_SHOTS = [
   { x: 88, z: 64 },
   { x: 108, z: 63 },
 ] as const;
+
+/**
+ * The siege wears out whoever only waits: past `after` seconds on one goal the city comes out to fight at `place`, and
+ * every night takes more people home.
+ */
+const siegeWears = (goal: string, after: number, place: Place): TriggerDef[] => [
+  {
+    id: `t_noches_${goal}`,
+    condition: opened(goal, after),
+    unlessAny: [goal],
+    repeat: true,
+    cooldown: 30,
+    effects: [
+      { type: 'desert', count: 3, pos: HOME, as: 'desertores' },
+      say('Comuneros', '—Otra noche al raso y sin rancho. Se han vuelto más a sus pueblos.', 5),
+    ],
+  },
+  {
+    id: `t_sale_el_cusco_${goal}`,
+    condition: opened(goal, after),
+    unlessAny: [goal],
+    unlessAlive: 'salida',
+    repeat: true,
+    cooldown: 25,
+    effects: [
+      column(at(CUSCO_SORTIE, 6, 0), at(place), [
+        { kind: UnitKind.SOLDIER, count: 12, tag: 'salida' },
+        { kind: UnitKind.RIFLEMAN, count: 6, tag: 'salida' },
+        { kind: UnitKind.REALISTA_DRAGON, count: 4, tag: 'salida' },
+      ]),
+      say('Comuneros', '—¡Se abre la ciudad! ¡Vienen por nosotros!', 5),
+    ],
+  },
+];
 
 /** Where the balls of Del Valle's battery land, behind the wall of Combapata. */
 const WALL_SHOTS = [
@@ -676,8 +717,10 @@ export const m7TupacAmaru: MissionDef = {
       time: 40,
       consume: { resource: 'food', perSecond: 1.5 },
       raisesPhase: 'muro',
+      deadline: 130,
+      survivable: true,
       hidden: true,
-      title: 'Acto V · Levanta el muro de Combapata: lleva obreros al paso',
+      title: 'Acto V · Levanta el muro de Combapata: lleva obreros al paso antes de que llegue Del Valle',
     },
     {
       id: 'a5_resistir',
@@ -977,7 +1020,7 @@ export const m7TupacAmaru: MissionDef = {
       condition: opened('a3_viveres'),
       repeat: true,
       cooldown: 10,
-      effects: [{ type: 'ration', perHead: 0.5 }],
+      effects: [{ type: 'ration', perHead: RATION }],
     },
     {
       id: 't_racion_puente',
@@ -985,7 +1028,7 @@ export const m7TupacAmaru: MissionDef = {
       requiresAll: ['a3_viveres'],
       repeat: true,
       cooldown: 10,
-      effects: [{ type: 'ration', perHead: 0.5 }],
+      effects: [{ type: 'ration', perHead: RATION }],
     },
     ...(['a3_viveres', 'a3_puente'] as const).map((goal, i): TriggerDef => ({
       id: `t_hambre_${i}`,
@@ -1015,7 +1058,8 @@ export const m7TupacAmaru: MissionDef = {
       { after: 2, soldiers: 9, muskets: 4 },
     ].map(({ after, soldiers, muskets }): TriggerDef => ({
       id: `t_paruro_${after}`,
-      condition: { type: 'enemy_in_area', owner: 0, pos: at(BRIDGE_HEAD), radius: 15 },
+      // Paruro comes by its own clock, whoever is at the bridge.
+      condition: opened('a3_puente', after === 0 ? 35 : 0),
       requiresAll: ['a2_duelo', ...(after === 0 ? [] : [`a3_ola_${after}`])],
       unlessAny: ['a3_puente'],
       effects: [
@@ -1026,6 +1070,52 @@ export const m7TupacAmaru: MissionDef = {
         ...(after < 2 ? [open(`a3_ola_${after + 1}`)] : []),
       ],
     })),
+    {
+      // Nobody holds the bridge: what was gained there is lost again.
+      id: 't_puente_perdido',
+      condition: { type: 'enemy_in_area', pos: at(BRIDGE_HEAD), radius: 8 },
+      requiresAll: ['a2_duelo'],
+      unlessAny: ['a3_puente'],
+      repeat: true,
+      cooldown: 4,
+      effects: [{ type: 'setback', objectiveId: 'a3_puente', seconds: 4 }],
+    },
+    {
+      id: 't_paruro_pasa_aviso',
+      condition: opened('a3_puente', 210),
+      effects: [
+        {
+          type: 'dialogue',
+          speaker: TOMASA,
+          text: '—¡Pasan el puente! ¡Van a Tungasuca, a por los víveres y a por Micaela!',
+          duration: 7,
+          urgent: true,
+        },
+      ],
+    },
+    {
+      id: 't_paruro_pasa',
+      condition: opened('a3_puente', 210),
+      unlessAny: ['a3_puente'],
+      unlessAlive: 'a_tungasuca',
+      repeat: true,
+      cooldown: 30,
+      effects: [
+        column(at(REBELLION.paruro, 8, -4), at(TUPAC_VIVERES_FRONT), [
+          { kind: UnitKind.SOLDIER, count: 14, tag: 'a_tungasuca' },
+          { kind: UnitKind.RIFLEMAN, count: 6, tag: 'a_tungasuca' },
+        ]),
+      ],
+    },
+    {
+      id: 't_saqueo',
+      condition: { type: 'enemy_in_area', pos: at(TUPAC_VIVERES_FRONT), radius: 12 },
+      requiresAll: ['a2_duelo'],
+      unlessAny: ['a3_puente'],
+      repeat: true,
+      cooldown: 8,
+      effects: [{ type: 'resources', amount: { food: -60 } }],
+    },
     {
       id: 't_viveres',
       condition: done('a3_viveres'),
@@ -1069,22 +1159,7 @@ export const m7TupacAmaru: MissionDef = {
       condition: done('a4_subir'),
       effects: [
         join(at(GUNS), [{ kind: UnitKind.ARTILLERY, count: 2, tag: 'canones' }], 3),
-        // The city brings its guns out to answer, once there is somebody on the hill.
-        {
-          type: 'wave',
-          owner: 1,
-          units: [
-            { kind: UnitKind.ARTILLERY, count: 2, tag: 'bateria' },
-            { kind: UnitKind.SOLDIER, count: 8, tag: 'bateria' },
-            { kind: UnitKind.RIFLEMAN, count: 4, tag: 'bateria' },
-          ],
-          pos: at(CUSCO_SORTIE),
-          objective: 'position',
-          radius: 4,
-          quiet: true,
-        },
-        walk(1, 'bateria', at(CUSCO_BATTERY), 2.6),
-        say(TUPAC, '—Figueroa, los cañones son tuyos. Apunta a la batería de abajo.', 6),
+        say(TUPAC, '—Figueroa, los cañones son tuyos. Que nos oigan ahí abajo.', 6),
         open('a4_canones'),
       ],
     },
@@ -1114,6 +1189,21 @@ export const m7TupacAmaru: MissionDef = {
           'El obispo Moscoso escribirá que Juan Antonio de Figueroa torcía los tiros a propósito. Nadie más lo prueba.',
           9,
         ),
+        // Now that ours shoot straight, the city brings its own guns out to answer.
+        {
+          type: 'wave',
+          owner: 1,
+          units: [
+            { kind: UnitKind.ARTILLERY, count: 2, tag: 'bateria' },
+            { kind: UnitKind.SOLDIER, count: 8, tag: 'bateria' },
+            { kind: UnitKind.RIFLEMAN, count: 4, tag: 'bateria' },
+          ],
+          pos: at(CUSCO_SORTIE),
+          objective: 'position',
+          radius: 4,
+          quiet: true,
+        },
+        walk(1, 'bateria', at(CUSCO_BATTERY), 2.6),
         open('a4_bateria'),
       ],
     },
@@ -1210,6 +1300,19 @@ export const m7TupacAmaru: MissionDef = {
         column(at(CUSCO_BATTERY), at(REBELLION.subida), [{ kind: UnitKind.REALISTA_DRAGON, count: 6, tag: 'salida' }]),
       ],
     },
+    ...['a4_subir', 'a4_canones', 'a4_figueroa', 'a4_bateria', 'a4_sostener', 'a4_noche', 'a4_retirada'].map(
+      (goal): TriggerDef => ({
+        id: `t_racion_${goal}`,
+        condition: opened(goal),
+        repeat: true,
+        cooldown: 10,
+        effects: [{ type: 'ration', perHead: SIEGE_RATION }],
+      }),
+    ),
+    ...siegeWears('a4_subir', 80, REBELLION.subida),
+    ...['a4_figueroa', 'a4_bateria', 'a4_contener', 'a4_sostener', 'a4_vanguardia', 'a4_retirada'].flatMap((goal) =>
+      siegeWears(goal, 100, REBELLION.picchu),
+    ),
     // --- Act V ---
     {
       id: 't_acto5',
@@ -1243,11 +1346,16 @@ export const m7TupacAmaru: MissionDef = {
         open('a5_muro'),
       ],
     },
+    { id: 't_muro', condition: done('a5_muro'), effects: [{ type: 'site_phase', phase: 'muro' }] },
+    {
+      id: 't_sin_muro',
+      condition: { type: 'objective', objectiveId: 'a5_muro', state: 'failed' },
+      effects: [say('Comuneros', '—¡Ya están aquí, y el muro a medio hacer! ¡A pecho, entonces!', 6)],
+    },
     {
       id: 't_del_valle',
-      condition: done('a5_muro'),
+      condition: over('a5_muro'),
       effects: [
-        { type: 'site_phase', phase: 'muro' },
         { type: 'explore', pos: at(VALLE_BATTERY), radius: 16 },
         post(at(VALLE_BATTERY), [{ kind: UnitKind.ARTILLERY, count: 5, tag: 'canones_valle' }]),
         open('bonus_canones'),
@@ -1279,12 +1387,27 @@ export const m7TupacAmaru: MissionDef = {
       unlessAny: ['a5_resistir'],
       repeat: true,
       cooldown: 28,
-      maxFires: 3,
+      maxFires: 6,
       requiresAll: ['a5_ola'],
       effects: [
         column(at(VALLE_CAMP), at(TUPAC_COMBAPATA_REAR), [
           { kind: UnitKind.SOLDIER, count: 7, tag: 'del_valle' },
           { kind: UnitKind.RIFLEMAN, count: 3, tag: 'del_valle' },
+        ]),
+      ],
+    },
+    {
+      // Fifteen thousand men: the wall holds them for a while, not for ever.
+      id: 't_del_valle_todos',
+      condition: opened('a5_diego', 190),
+      unlessAny: ['a5_diego'],
+      repeat: true,
+      cooldown: 24,
+      effects: [
+        column(at(VALLE_CAMP), at(TUPAC_COMBAPATA_REAR, 0, 10), [
+          { kind: UnitKind.SOLDIER, count: 14, tag: 'del_valle' },
+          { kind: UnitKind.RIFLEMAN, count: 6, tag: 'del_valle' },
+          { kind: UnitKind.REALISTA_DRAGON, count: 4, tag: 'del_valle' },
         ]),
       ],
     },

@@ -20,7 +20,7 @@
   "reviewed": false,
   "lods": {
     "LOD0": {
-      "triangles": 479,
+      "triangles": 860,
       "draw_calls": 3,
       "materials": [
         "MAT-Arch_IncaEarth",
@@ -29,26 +29,26 @@
       ],
       "bounds": {
         "min": [
-          -7.034,
-          -10.594,
+          -7.142,
+          -10.6,
           0.0
         ],
         "max": [
-          7.034,
-          5.0,
+          7.142,
+          1.501,
           9.18
         ],
         "size": [
-          14.067,
-          15.594,
+          14.283,
+          12.101,
           9.18
         ]
       },
       "file": "cusco_sacsay_wall_lod0.glb",
-      "bytes": 44228
+      "bytes": 76928
     },
     "LOD1": {
-      "triangles": 175,
+      "triangles": 244,
       "draw_calls": 3,
       "materials": [
         "MAT-Arch_IncaEarth",
@@ -57,23 +57,23 @@
       ],
       "bounds": {
         "min": [
-          -7.034,
-          -10.594,
+          -7.03,
+          -10.6,
           0.0
         ],
         "max": [
-          7.034,
-          5.0,
+          7.03,
+          1.5,
           9.18
         ],
         "size": [
-          14.067,
-          15.594,
+          14.06,
+          12.1,
           9.18
         ]
       },
       "file": "cusco_sacsay_wall_lod1.glb",
-      "bytes": 18076
+      "bytes": 23924
     }
   }
 }

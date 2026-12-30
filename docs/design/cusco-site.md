@@ -66,7 +66,7 @@ New pieces of the kit, all `inferred` in plan:
 | `kancha`, `kancha_burnt`            | A walled block of three thatched houses round a yard, and what the fire leaves of it        |
 | `kallanka_burnt`                    | Cora Cora without its roof                                                                  |
 | `suntur_huasi`                      | The round hall of the refuge                                                                |
-| `sacsay_wall`                       | A stretch of the three zig-zag walls, facing the esplanade on the north as the real ones do |
+| `sacsay_wall`                       | A stretch of the three zig-zag walls, facing the esplanade on the north as the real ones do; the last is stone on both sides with the summit's ground behind it, and the ends at the gateways are faced |
 | `tower_round`, `tower_square`       | Muyuq Marka, Sallaq Marka and Paucar Marka                                                  |
 | `barricade`                         | The barrier the crew raises across a street                                                 |
 | `anden_wall`, `monoliths`, `sluice` | Ollantaytambo: the terraces, the six stones of the temple and the heads of the channels     |

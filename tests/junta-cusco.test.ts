@@ -35,7 +35,8 @@ describe('La Junta del Cusco', () => {
 
   it('plays five acts and opens every hidden goal', () => {
     const acts = JUNTA.triggers.flatMap((t) => t.effects.flatMap((fx) => (fx.type === 'act' ? [fx.kicker] : [])));
-    expect(acts.map((k) => k.split(' ·')[0])).toEqual(['Acto II', 'Acto III', 'Acto IV', 'Acto V']);
+    // The last act opens the same way whether Ramírez was stopped at the fords or got over one of them.
+    expect([...new Set(acts.map((k) => k.split(' ·')[0]))]).toEqual(['Acto II', 'Acto III', 'Acto IV', 'Acto V']);
     const opened = new Set(
       JUNTA.triggers.flatMap((t) =>
         t.effects.flatMap((fx) => (fx.type === 'objective' && fx.state === 'activate' ? [fx.objectiveId] : [])),

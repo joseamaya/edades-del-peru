@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { setAutoStart } from '../src/core/Game';
 import { juntaBot, type JuntaPlan } from './junta-cusco-bot';
 import { headlessMission } from './headless';
+import { trial } from './trial';
 
 let game: any = null;
 
@@ -77,4 +78,29 @@ describe('La Junta del Cusco, played', () => {
       expect(paths.componentAt(p.x, p.z), o.id).toBe(paths.mainComponent());
     }
   });
+});
+
+describe('the enemy does not wait', () => {
+  const player = (game: any) =>
+    juntaBot(
+      game,
+      { laPaz: false, flanks: false },
+      (id) => game.mission.signal(id),
+      (id) => game.deliverToHeritage(id),
+    );
+
+  it('gives a slow player time to win', () => {
+    const { won, goals } = trial('m_junta_cusco', player, { delay: 25 });
+    expect(won, goals).toBe(true);
+  }, 120_000);
+
+  it.each(['a4_llano', 'a5_formar'])(
+    'is lost by whoever lets go at %s',
+    (stop) => {
+      const { ended, won, menAtStop } = trial('m_junta_cusco', player, { stop });
+      expect(menAtStop).toBeGreaterThan(20);
+      expect({ ended, won }).toEqual({ ended: true, won: false });
+    },
+    120_000,
+  );
 });

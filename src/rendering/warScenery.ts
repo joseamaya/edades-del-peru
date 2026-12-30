@@ -290,6 +290,24 @@ export function felledGeometry(at: readonly Point[], ground: Ground): THREE.Buff
   return m.finish();
 }
 
+/** Rafts of three reed bundles, bound across and turned up at the bow. */
+export function raftsGeometry(at: readonly (Point & { readonly yaw: number })[], ground: Ground): THREE.BufferGeometry {
+  const m = new Model();
+  at.forEach((p, i) => {
+    const y = ground(p.x, p.z) + 0.3;
+    const place = (g: THREE.BufferGeometry) => g.rotateY(p.yaw).translate(p.x, y, p.z);
+    for (const side of [-0.55, 0, 0.55]) {
+      const color = [0xb79a56, 0xc3a864, 0xa98c4b][(i + Math.round(side * 2) + 3) % 3]!;
+      m.add(place(new THREE.CylinderGeometry(0.34, 0.34, 3.6, 8).rotateX(Math.PI / 2).translate(side, 0, 0)), color);
+      const bow = bar(new THREE.Vector3(side, 0, 1.75), new THREE.Vector3(side * 0.4, 0.75, 2.9), 0.33, 0.1, 8);
+      m.add(place(bow), color);
+    }
+    for (const z of [-1.4, -0.4, 0.6, 1.6])
+      m.add(place(new THREE.BoxGeometry(1.86, 0.74, 0.09).translate(0, 0, z)), 0x6e5630);
+  });
+  return m.finish();
+}
+
 /** Stacks of cartridge boxes, the top one open. */
 export function cratesGeometry(at: readonly Point[], ground: Ground): THREE.BufferGeometry {
   const m = new Model();

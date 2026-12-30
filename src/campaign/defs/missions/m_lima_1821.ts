@@ -54,6 +54,8 @@ const gone = (entityTag: string, owner: 0 | 1 = 1): TriggerEffect => ({
 });
 const done = (objectiveId: string): TriggerDef['condition'] => ({ type: 'objective', objectiveId, state: 'completed' });
 
+/** The farms the army eats from, between Lima and its camp. */
+const CHACRAS = { x: VALLEY.camp.x + 14, z: VALLEY.camp.z + 38 } as const;
 const CANTERAC_PACE = 1.7;
 const TRAIN_PACE = 1.5;
 
@@ -394,6 +396,8 @@ export const mLima1821: MissionDef = {
       entityTag: 'sueltos',
       hidden: true,
       requires: 'a3_bellavista',
+      // Lost once the first of them is back inside: see `t_sueltos_dentro`.
+      survivable: true,
       title: 'Acto III · Corre al Callao: toma prisioneros a los soldados que siguen fuera del fuerte',
     },
     {
@@ -488,7 +492,7 @@ export const mLima1821: MissionDef = {
           { tag: 'reses', gives: 20 },
           { tag: 'forraje', gives: 30 },
         ],
-        most: 260,
+        most: 320,
         seized: { food: 60 },
       },
       hidden: true,
@@ -577,6 +581,43 @@ export const mLima1821: MissionDef = {
       unlessAny: ['a1_hambre'],
       effects: [{ type: 'explore', pos: at(from), radius: 24 }, say('Montonero', `—${text}`, 6)],
     })),
+    {
+      // The city is as hungry as the army: its parties go out for food and carry it home unless somebody stops them.
+      id: 't_partida',
+      condition: { type: 'time', seconds: 110 },
+      unlessAny: ['a1_hambre'],
+      repeat: true,
+      cooldown: 95,
+      maxFires: 8,
+      effects: [
+        {
+          type: 'wave',
+          owner: 1,
+          units: [
+            { kind: UnitKind.SOLDIER, count: 5, tag: 'partida' },
+            { kind: UnitKind.REALISTA_DRAGON, count: 3, tag: 'partida' },
+          ],
+          pos: PLAZA,
+          target: at(CHACRAS),
+          radius: 4,
+          quiet: true,
+        },
+        { type: 'explore', pos: at(CHACRAS), radius: 16 },
+        say('Montonero', '—Sale de Lima una partida a buscar comida. Va a las chacras de donde comemos nosotros.', 6),
+      ],
+    },
+    {
+      id: 't_partida_roba',
+      condition: { type: 'unit_near', entityTag: 'partida', pos: at(CHACRAS), radius: 6 },
+      unlessAny: ['a1_hambre'],
+      repeat: true,
+      cooldown: 60,
+      effects: [
+        { type: 'resources', amount: { food: -90 } },
+        march('partida', PLAZA),
+        say('Montonero', '—Se nos llevan noventa cargas de las chacras. Nadie las guardaba.', 5),
+      ],
+    },
     {
       id: 't_guarnicion_lima',
       condition: { type: 'time', seconds: 1 },
@@ -726,6 +767,29 @@ export const mLima1821: MissionDef = {
         },
         say('Las Heras', '—¡A la puerta, a la carrera! Hay soldados comprando en el pueblo: que no vuelvan al fuerte.'),
         open('a3_presos'),
+      ],
+    },
+    {
+      id: 't_sueltos_corren',
+      condition: { type: 'objective', objectiveId: 'a3_presos', state: 'activate', after: 20 },
+      unlessAny: ['a3_presos'],
+      effects: [
+        march('sueltos', GATE, 1.6),
+        march('sueltos_puerta', GATE, 1.6),
+        say('Las Heras', '—¡Corren hacia la puerta! ¡Cortadles el paso o se nos meten dentro!', 5),
+      ],
+    },
+    {
+      id: 't_sueltos_dentro',
+      condition: { type: 'unit_near', entityTag: 'sueltos', pos: GATE, radius: 5 },
+      requiresAll: ['a3_bellavista'],
+      unlessAny: ['a3_presos'],
+      effects: [
+        close('a3_presos', 'fail'),
+        gone('sueltos'),
+        gone('sueltos_puerta'),
+        say('Las Heras', '—Han entrado todos. En septiembre serán más los que salgan a forrajear. ¡Atrás!', 7),
+        open('a3_retirada'),
       ],
     },
     {
@@ -943,8 +1007,7 @@ export const mLima1821: MissionDef = {
         train: 'forraje',
         guard: 'forrajeros',
         goal: 'a5_hambre',
-        cooldown: 50,
-        maxFires: 8,
+        cooldown: 38,
       },
     ),
     // The prisoners taken before the gate in August are men who do not go out for food now.
@@ -958,10 +1021,57 @@ export const mLima1821: MissionDef = {
         guard: 'forrajeros',
         goal: 'a5_hambre',
         unless: 'a3_puerta',
-        cooldown: 60,
-        maxFires: 8,
+        cooldown: 46,
       },
     ),
+    {
+      // Canterac's men come out to open the road to their own foragers.
+      id: 't_salida_viveres',
+      condition: { type: 'objective', objectiveId: 'a5_hambre', state: 'activate', after: 25 },
+      unlessAny: ['a5_hambre'],
+      unlessAlive: 'abre_paso',
+      repeat: true,
+      cooldown: 45,
+      effects: [
+        {
+          type: 'wave',
+          owner: 1,
+          units: [
+            { kind: UnitKind.SOLDIER, count: 8, tag: 'abre_paso' },
+            { kind: UnitKind.REALISTA_DRAGON, count: 3, tag: 'abre_paso' },
+          ],
+          formation: 'line',
+          pos: GATE,
+          target: at(VALLEY.magdalena, -6, -14),
+          radius: 5,
+          press: true,
+        },
+        say('Las Heras', '—¡Sale Canterac a abrir paso a sus víveres!', 5),
+      ],
+    },
+    {
+      id: 't_cerco_flojo',
+      condition: { type: 'stores_above', objectiveId: 'a5_hambre', seconds: 260 },
+      effects: [
+        {
+          type: 'dialogue',
+          speaker: 'San Martín',
+          text: '—Entran más víveres de los que se comen. Si llenan los almacenes, el cerco se ha roto.',
+          duration: 8,
+          urgent: true,
+        },
+      ],
+    },
+    {
+      id: 't_cerco_roto',
+      condition: { type: 'stores_above', objectiveId: 'a5_hambre', seconds: 319 },
+      effects: [
+        {
+          type: 'defeat',
+          text: 'El Callao tiene víveres para meses: Canterac ha roto el cerco y la guarnición ya no necesita rendirse.',
+        },
+      ],
+    },
     {
       id: 't_salida',
       condition: done('a5_hambre'),
