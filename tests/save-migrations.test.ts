@@ -354,6 +354,13 @@ describe('save migrations', () => {
     const oldCuscoActs = snapshot(66);
     oldCuscoActs.settings = { missionId: 'm_cusco_1536' } as never;
     expect(migrateSave(oldCuscoActs).status).toBe('too-old');
+    // La Ciudad de los Reyes was rewritten in five acts on its own valley.
+    const oldFounding = snapshot(67);
+    oldFounding.settings = { missionId: 'm_lima' } as never;
+    expect(migrateSave(oldFounding).status).toBe('too-old');
+    const foundingControl = snapshot(67);
+    foundingControl.settings = { missionId: 'skirmish' } as never;
+    expect(migrateSave(foundingControl).status).toBe('migrated');
     const controlV42 = snapshot(42);
     controlV42.settings = { missionId: 'skirmish' } as never;
     expect(migrateSave(controlV42).status).toBe('migrated');

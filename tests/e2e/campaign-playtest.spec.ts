@@ -9,9 +9,9 @@ import { mirafloresBot } from '../miraflores-bot';
 import { tarapacaBot } from '../tarapaca-bot';
 import { aricaBot } from '../arica-bot';
 import { cusco1536Bot } from '../cusco-1536-bot';
+import { lima1535Bot } from '../lima-1535-bot';
 import { independenciaBot } from '../independencia-bot';
 import { brenaBot } from '../brena-bot';
-import type { HeritageBuildingId } from '../../src/model/defs/heritage';
 import { installHeritageClick, type HeritageClickWindow } from './heritage';
 import { installCampaignBot, type CampaignBotWindow } from './campaignBot';
 
@@ -2945,216 +2945,67 @@ test('plays La Gran Rebelión in five acts: the letters, Sangarará, the larder,
   expect(errors).toEqual([]);
 });
 
-test('plays La Ciudad de los Reyes in four acts: the traza, the city, the siege and the break-out', async ({
+test('plays La Ciudad de los Reyes in five acts, from the cords of the plaza to the charge in its streets', async ({
   page,
 }) => {
-  test.setTimeout(300_000);
+  test.setTimeout(600_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await installCampaignBot(page);
-  await installHeritageClick(page);
-  await page.goto('/?mission=m_lima&seed=777&fog=0&low=1&noloop=1');
+  // Both answers of every choice are played headless in lima-1535-played.test.ts with this same player.
+  await page.addInitScript({ content: `window.__lima1535Bot = ${lima1535Bot.toString()};` });
+  await page.goto('/?mission=m_lima&seed=777&fog=0&low=1&noloop=1&intro=0');
   await page.waitForFunction(() => (window as unknown as { game?: any }).game?.mission !== undefined, null, {
     timeout: 30_000,
   });
+  const overlay = page.locator('.ed-overlay', { hasText: 'La Ciudad de los Reyes' });
+  await overlay.getByRole('button', { name: /COMENZAR MISIÓN/ }).click();
+  await overlay.waitFor({ state: 'detached', timeout: 15_000 });
+
   const out = await page.evaluate(() => {
     const g = (window as unknown as { game: any }).game;
-    const bot = (window as unknown as CampaignBotWindow).__campaignBot;
+    const run = (window as unknown as CampaignBotWindow).__campaignBot;
     g.loop.stop();
     if (g.getPaused()) g.togglePause();
-    const m = g.mission;
-    const center = [...g.buildings.values()].find((b: any) => b.owner === 0 && b.kind === 'center') as any;
-    const pizarro = [...g.units.values()].find((u: any) => u.owner === 0 && u.tag === 'pizarro') as any;
-    const workers = [...g.units.values()].filter((u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead) as any[];
-    if (!center || !pizarro || workers.length < 5) return { setup: false, workers: workers.length };
-    const ids = (list: any[]) => list.filter((u) => u && !u.dead).map((u) => u.id);
-    const res = () => g.players[0].resources;
-    const army = () =>
-      [...g.units.values()]
-        .filter((u: any) => u.owner === 0 && !u.dead && u.kind !== 'worker' && u.kind !== 'missionary')
-        .map((u: any) => u.id);
-    const point = (id: string) =>
-      g.resolveMissionPoint(m.def.objectives.find((o: any) => o.id === id).pos) as { x: number; z: number };
-    const attackMove = (unitIds: number[], target: { x: number; z: number }) => {
-      if (unitIds.length)
-        g.executeCommand({ kind: 'order', unitIds, order: { kind: 'attack_move', target }, clear: true }, false);
+    const pressed: string[] = [];
+    const press = (id: string) => {
+      const button = document.querySelector<HTMLElement>(`#ed-signals [data-signal="${id}"]`);
+      if (!button) return;
+      pressed.push(id);
+      button.click();
     };
-    const clickHeritage = (id: HeritageBuildingId, labelSource: string) =>
-      (window as unknown as HeritageClickWindow).__heritageClick(id, labelSource);
-    const marks: Record<string, number> = {};
-    const runUntil = (objectiveId: string, cap: number, each?: () => void, step = 2) => {
-      let waited = 0;
-      while (bot.state(objectiveId) !== 'completed' && waited < cap && !bot.ended()) {
-        each?.();
-        bot.run(step);
-        waited += step;
-      }
-      marks[objectiveId] = Math.round(bot.time());
-      return bot.state(objectiveId);
-    };
-    // Like a player: an idle worker goes to the nearest node of what the act needs, even with a partial load.
-    const mine = (resource: string, near: { x: number; z: number }) => {
-      for (const u of workers) {
-        if (!bot.free(u, resource)) continue;
-        const node = ([...g.resourceNodes.values()] as any[])
-          .filter((n) => !n.dead && !n.depleted && n.resource === resource)
-          .sort(
-            (a, b) => Math.hypot(a.pos.x - near.x, a.pos.z - near.z) - Math.hypot(b.pos.x - near.x, b.pos.z - near.z),
-          )[0];
-        if (node)
-          g.executeCommand(
-            { kind: 'order', unitIds: [u.id], order: { kind: 'gather', entityId: node.id }, clear: true },
-            false,
-          );
-      }
-    };
-    const stockUp = (resource: string, amount: number, cap: number, near: { x: number; z: number }) => {
-      let wait = 0;
-      while (res()[resource] < amount && wait < cap && !bot.ended()) {
-        mine(resource, near);
-        bot.run(3);
-        wait += 3;
-      }
-      return { wait, have: Math.round(res()[resource]) };
-    };
-    const phases: Record<string, string> = { start: g.sitePhase };
-    const camp = { x: center.pos.x, z: center.pos.z };
-    const plaza = point('a1_traza');
-
-    // Act I: the tutorial is sequential, so the infantry is selected first; a worker opens the plaza's card.
-    const infantry = [...g.units.values()].find((u: any) => u.owner === 0 && u.kind === 'soldier') as any;
-    g.selectUnits([infantry.id]);
-    bot.move(ids(workers), plaza.x, plaza.z + 2);
-    let walk = 0;
-    while (Math.hypot(workers[0].pos.x - plaza.x, workers[0].pos.z - plaza.z) > 14 && walk < 60) {
-      bot.run(1);
-      walk++;
-    }
-    const tutorialBeforeVisit = g.tutorial?.toSave()?.stepId ?? null;
-    const solaresBefore = bot.state('a1_solares');
-    clickHeritage('lima_plaza', 'Visitar');
-    bot.run(2);
-    const traza = bot.state('a1_traza');
-    const tutorialAfterVisit = g.tutorial?.toSave()?.stepId ?? null;
-    const works = point('a1_solares');
-    const solares = runUntil('a1_solares', 120, () => bot.move(ids(workers), works.x, works.z));
-    phases.solares = g.sitePhase;
-
-    let market: any = null;
-    for (const [x, z] of [
-      [plaza.x, plaza.z + 18.5],
-      [plaza.x + 2, plaza.z + 19],
-      [plaza.x - 2, plaza.z + 19],
-    ]) {
-      market = g.placeBuilding('market', x, z);
-      if (market) break;
-    }
-    if (market)
-      g.executeCommand(
-        { kind: 'order', unitIds: ids(workers), order: { kind: 'build', entityId: market.id }, clear: true },
-        false,
-      );
-    const cabildo = runUntil('a1_cabildo', 150);
-
-    // Act II: timber from the riverside groves and cobbles from the Rímac, handed over at the plaza's card.
-    const woodStock = stockUp('wood', 300, 300, plaza);
-    bot.move(ids(workers), plaza.x, plaza.z + 4);
-    let loadsWood = 0;
-    const madera = runUntil('a2_madera', 90, () => {
-      if (bot.deliver('lima_plaza')) loadsWood++;
-    });
-    const stoneStock = stockUp('stone', 150, 300, camp);
-    bot.move(ids(workers), plaza.x, plaza.z + 4);
-    let loadsStone = 0;
-    const piedra = runUntil('a2_piedra', 90, () => {
-      if (bot.deliver('lima_plaza')) loadsStone++;
-    });
-    const turnFood = stockUp('food', 70, 120, camp);
-    const obra = runUntil('a2_obra', 150, () => bot.move(ids(workers), works.x, works.z));
-    phases.obra = g.sitePhase;
-
-    // Act III: Pizarro stays behind the plaza; the hueste holds it against the columns.
-    bot.move([pizarro.id], plaza.x - 6, plaza.z + 10);
-    const cerco = runUntil(
-      'a3_cerco',
-      200,
-      () =>
-        attackMove(
-          army().filter((id) => id !== pizarro.id),
-          plaza,
-        ),
-      4,
+    const player = (window as any).__lima1535Bot(
+      g,
+      { lot: 'casas', party: 'muchos', night: 'avisar', siege: 'guardar' },
+      press,
     );
-
-    // Act IV: the break-out to Quizu's camp in the hills. Like a player: attack-move onto the camp until its
-    // guard is down (the columns broken in the siege rally there), then strike the camp itself.
-    const enemyCamp = [...g.buildings.values()].find((b: any) => b.tag === 'campamento_quizu' && !b.dead) as any;
-    const ruptura = runUntil(
-      'a4_ruptura',
-      360,
-      () => {
-        if (!enemyCamp || enemyCamp.dead) return;
-        const guard = [...g.units.values()].some(
-          (u: any) => u.owner === 1 && !u.dead && Math.hypot(u.pos.x - enemyCamp.pos.x, u.pos.z - enemyCamp.pos.z) < 30,
-        );
-        g.executeCommand(
-          guard
-            ? { kind: 'order', unitIds: army(), order: { kind: 'attack_move', target: enemyCamp.pos }, clear: true }
-            : { kind: 'order', unitIds: army(), order: { kind: 'attack', entityId: enemyCamp.id }, clear: true },
-          false,
-        );
-      },
-      6,
-    );
-    bot.run(2);
+    const phases = new Set<string>();
+    for (let t = 0; t < 1800 && !run.ended(); t += 2) {
+      player.think();
+      run.run(2);
+      phases.add(g.sitePhase);
+    }
     return {
-      setup: true,
-      tutorialBeforeVisit,
-      tutorialAfterVisit,
-      solaresBefore,
-      traza,
-      solares,
-      cabildo,
-      woodStock,
-      madera,
-      loadsWood,
-      stoneStock,
-      piedra,
-      loadsStone,
-      turnFood,
-      obra,
-      cerco,
-      ruptura,
-      phases,
-      marks,
-      minutes: Math.round(bot.time() / 6) / 10,
-      objectives: Object.fromEntries(m.def.objectives.map((o: any) => [o.id, m.getObjectiveState(o.id)])),
-      won: m.won as boolean | null,
+      won: g.mission.won as boolean | null,
+      minutes: Math.round(run.time() / 6) / 10,
+      pressed,
+      phases: [...phases],
+      quizu: player.state('a5_quizu') as string,
+      left: player.men().length as number,
+      mapSize: g.settings.mapSize as number,
+      open: g.mission.def.objectives.map((o: any) => o.id).filter((id: string) => player.state(id) === 'activo'),
     };
   });
   const why = JSON.stringify(out);
-  expect(out.setup, why).toBe(true);
-  // The plaza card was opened through the HUD, and that is the tutorial's `traza` step.
-  expect(out.tutorialBeforeVisit, why).toBe('traza');
-  expect(out.tutorialAfterVisit, why).toBe('solares');
-  expect(out.solaresBefore, 'the solares wait for the traza').toBe('pendiente');
-  expect(out.traza, why).toBe('completed');
-  expect(out.solares, why).toBe('completed');
-  expect(out.phases?.solares, 'the city goes up after the work turn').toBe('obras');
-  expect(out.cabildo, why).toBe('completed');
-  expect(out.madera, why).toBe('completed');
-  expect(out.piedra, why).toBe('completed');
-  expect(out.obra, why).toBe('completed');
-  expect(out.phases?.obra, 'the city stands after the last work turn').toBe('ciudad');
-  expect(out.cerco, why).toBe('completed');
-  expect(out.ruptura, why).toBe('completed');
-  expect(out.objectives?.obj_pizarro, why).not.toBe('failed');
-  // Pacing lock: the four acts take the bot ~10.4 simulated minutes (solares 0:41, cabildo 0:49, timber 4:25,
-  // stone 6:06, the city 6:40, the siege 8:12, the camp 10:25), locked to 9–20 like the other model missions (a
-  // player, slower, lands later).
-  expect(out.minutes, why).toBeGreaterThanOrEqual(9);
-  expect(out.minutes, why).toBeLessThanOrEqual(20);
+  test.info().annotations.push({ type: 'lima-1535-bot', description: why });
   expect(out.won, why).toBe(true);
+  // Every decision is a button on the HUD.
+  expect(out.pressed, why).toEqual(['a1_casas', 'a2_muchos', 'a3_avisar', 'a4_guardar', 'a5_ahora']);
+  expect(out.phases, why).toEqual(['valle', 'traza', 'casas', 'ciudad']);
+  expect(out.quizu, why).toBe('completed');
+  expect(out.mapSize).toBe(320);
+  expect(out.minutes, why).toBeGreaterThan(8.5);
+  expect(out.minutes, why).toBeLessThan(16);
   expect(errors).toEqual([]);
 });
 

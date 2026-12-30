@@ -10,8 +10,8 @@ import { bootMatch, cliArg, launchChromium, reviewDir, withViteServer } from './
  * hides the HUD and writes review/fauna-<scene>.png + a JSON summary.
  */
 const SCENES = {
-  'coast-hunt': { mission: 'm_lima', seed: 1535 },
-  'coast-hunt-rig': { mission: 'm_lima', seed: 1535, huntRig: true },
+  'coast-hunt': { map: 'coast', seed: 1535 },
+  'coast-hunt-rig': { map: 'coast', seed: 1535, huntRig: true },
   'andes-hunt': { mission: 'm7_tupac_amaru', seed: 1780 },
   'andes-hunt-rig': { mission: 'm_junta_cusco', seed: 1, huntRig: true },
   'jungle-hunt': { mission: 'm_vilcabamba', seed: 1572 },

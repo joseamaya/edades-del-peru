@@ -5110,6 +5110,9 @@ export class HUD {
     // Resources unavailable in the match (e.g. Stone without a Quarry or quarry nodes, Silver in Caral).
     const stoneOff = !this.game.canBuildKind(BuildingKind.REFINERY) && !this.resourceOnMap('well');
     const counted = this.game.missionDef?.ammunition?.resource;
+    // An army that fights with the men it has: nothing to buy, build or train.
+    const def = this.game.missionDef;
+    const battle = !!counted || (def?.allowedUnits?.length === 0 && def.allowedBuildings?.length === 0);
     const silverOff = counted !== 'silver' && !this.resourceOnMap('mine') && Math.floor(p.resources.silver) === 0;
     for (const k of RESOURCE_KEYS) {
       const el = this.resEls[k];
@@ -5118,7 +5121,7 @@ export class HUD {
       const text = formatNumber(val);
       if (span.textContent !== text) span.textContent = text;
       // A battle fought with counted cartridges has no other store: the rest is not a shortage either.
-      const idle = !!counted && k !== counted && val === 0;
+      const idle = battle && k !== counted && val === 0;
       const unavailable = idle || (k === 'stone' && stoneOff) || (k === 'silver' && silverOff);
       el.classList.toggle('res-unavailable', unavailable);
       // A resource the map does not have is dimmed, never red: zero silver in Caral is not a shortage.
@@ -5142,7 +5145,7 @@ export class HUD {
     }
     const used = p.populationUsed;
     const cap = p.populationCap;
-    const popText = `${used}/${cap}`;
+    const popText = battle ? `${used}` : `${used}/${cap}`;
     const popSpan = this.popEl.querySelector('span')!;
     if (popSpan.textContent !== popText) popSpan.textContent = popText;
     const popTip = t('hud.topbar.popTip', { used, cap });
@@ -5151,9 +5154,9 @@ export class HUD {
       this.popEl.setAttribute('aria-label', popTip);
     }
     // Nothing is trained in such a battle either, so a full army is not a warning.
-    const ratio = cap > 0 && !counted ? used / cap : 0;
+    const ratio = cap > 0 && !battle ? used / cap : 0;
     this.popEl.classList.toggle('near', ratio >= 0.85 && used < cap);
-    this.popEl.classList.toggle('full', !counted && used >= cap);
+    this.popEl.classList.toggle('full', !battle && used >= cap);
     const period = getPeriod(this.game.settings.period);
     const hasNote = !!this.game.mission?.def.periodNote;
     const eraKey = `${period.name}|${hasNote ? '' : period.dates}|${p.era}`;

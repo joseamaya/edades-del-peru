@@ -11,10 +11,8 @@ const DARK = new THREE.Color('#3a2a20');
 const WOOD = new THREE.Color('#6b4a2f');
 const CLOTH = new THREE.Color('#b8a37a');
 const STONE = new THREE.Color('#8f8a7c');
-const EARTH = new THREE.Color('#9a805c');
 const CLOTHES = new THREE.Color('#7a4a3a');
 const SKIN = new THREE.Color('#8a6446');
-const PHASE_TRAZA = 'traza';
 const PHASE_CIUDAD = 'ciudad';
 
 interface LifeSource {
@@ -141,53 +139,8 @@ function well(parts: Parts, x: number, y: number, z: number): void {
   box(parts, WOOD, x, y + 0.9, z, 2.2, 0.12, 0.12);
 }
 
-/** A reserved plot: four stakes and a cord rectangle, so the apron is not read as empty ground. */
-function reservedPlot(parts: Parts, plot: { x: number; z: number; w: number; d: number }, y: number): void {
-  const hw = plot.w / 2;
-  const hd = plot.d / 2;
-  for (const [ox, oz] of [
-    [-hw, -hd],
-    [hw, -hd],
-    [-hw, hd],
-    [hw, hd],
-  ]) {
-    box(parts, WOOD, plot.x + ox, y, plot.z + oz, 0.16, 1.2, 0.16);
-  }
-  box(parts, CLOTH, plot.x, y + 1.1, plot.z - hd, plot.w, 0.05, 0.08);
-  box(parts, CLOTH, plot.x, y + 1.1, plot.z + hd, plot.w, 0.05, 0.08);
-  box(parts, CLOTH, plot.x - hw, y + 1.1, plot.z, 0.08, 0.05, plot.d);
-  box(parts, CLOTH, plot.x + hw, y + 1.1, plot.z, 0.08, 0.05, plot.d);
-}
-
-/** The traced plaza of a founding: cord lines, stakes and packed earth before the city is built. */
-function traza(parts: Parts, layout: ColonialLayout, y: number): void {
-  const { x, z } = layout.center;
-  cylinder(parts, EARTH, x, y, z, 9, 9, 0.08, 24);
-  for (const [ox, oz] of [
-    [-9, -8],
-    [9, -8],
-    [-9, 8],
-    [9, 8],
-    [-9, 0],
-    [9, 0],
-    [0, -8],
-    [0, 8],
-  ]) {
-    box(parts, WOOD, x + ox, y, z + oz, 0.16, 1.2, 0.16);
-  }
-  box(parts, CLOTH, x, y + 1.1, z - 8, 18, 0.05, 0.08);
-  box(parts, CLOTH, x, y + 1.1, z + 8, 18, 0.05, 0.08);
-  box(parts, CLOTH, x - 9, y + 1.1, z, 0.08, 0.05, 16);
-  box(parts, CLOTH, x + 9, y + 1.1, z, 0.08, 0.05, 16);
-  for (const h of layout.traza) {
-    box(parts, ADOBE, h.x, y, h.z, h.w, h.h, h.d, h.ry);
-    cone(parts, TILE, h.x, y + h.h, h.z, Math.max(h.w, h.d) * 0.72, h.h * 0.5, 4, Math.PI / 4);
-  }
-  for (let i = 0; i < 4; i++) person(parts, x - 3 + i * 2, y, z + 2);
-}
-
 /**
- * Life around an existing colonial plaza (Cusco 1814) or the founding of Lima (1535): adobe houses,
+ * Life around an existing colonial plaza (Cusco 1814, Lima 1821): adobe houses,
  * market stalls, a well and people. Presentation only; positions come from `colonialLayout.ts`, the
  * static geometry is merged per phase, and smoke/fire use `Game.updateCityLife`.
  */
@@ -205,7 +158,7 @@ export class ColonialLife {
     baseY: number,
     layout: ColonialLayout,
     private readonly plan: SitePhasePlan,
-    /** When the kit draws the houses, keep only the stalls, the people and the founding traza. */
+    /** When the kit draws the houses, keep only the stalls and the people. */
     drawHouses = true,
   ) {
     this.group.name = 'colonial_life';
@@ -213,19 +166,6 @@ export class ColonialLife {
     this.material.map = MaterialTex.dirt();
     const ground = (x: number, z: number): number => this.heightAt(x, z) - baseY;
     const worldY = (x: number, z: number): number => this.heightAt(x, z);
-
-    if (layout.traza.length) {
-      const parts: Parts = [];
-      traza(parts, layout, ground(layout.center.x, layout.center.z));
-      this.life.push({
-        x: layout.center.x,
-        z: layout.center.z - 3,
-        y: worldY(layout.center.x, layout.center.z - 3) + 1,
-        phase: PHASE_TRAZA,
-        kind: 'fire',
-      });
-      this.addPhase(PHASE_TRAZA, parts);
-    }
 
     const ciudad: Parts = [];
     if (drawHouses) {
@@ -257,12 +197,6 @@ export class ColonialLife {
     });
     this.addPhase(PHASE_CIUDAD, ciudad);
 
-    if (layout.reserved?.length) {
-      const reserved: Parts = [];
-      for (const plot of layout.reserved) reservedPlot(reserved, plot, ground(plot.x, plot.z));
-      this.addPersistent('reserved', reserved);
-    }
-
     this.setPhase(this.plan.initial);
   }
 
@@ -280,20 +214,6 @@ export class ColonialLife {
     this.group.add(group);
     this.geometries.push(merged);
     this.phases.push({ phase, group });
-  }
-
-  /** A mesh that does not follow the phase: the reserved plots stay marked while the city rises. */
-  private addPersistent(name: string, parts: Parts): void {
-    if (!parts.length) return;
-    const merged = mergeGeometries(parts, false);
-    parts.forEach((g) => g.dispose());
-    if (!merged) return;
-    const mesh = new THREE.Mesh(merged, this.material);
-    mesh.name = `colonial:${name}`;
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-    this.group.add(mesh);
-    this.geometries.push(merged);
   }
 
   /**

@@ -1,5 +1,4 @@
 import { test, expect } from '@playwright/test';
-import { CITY_SKIRTS } from '../../src/model/defs/citySkirts';
 import { tutorialForMission } from '../../src/campaign/defs/tutorials';
 
 const tutorialSteps = (id: string): number => tutorialForMission(id)?.steps.length ?? 0;
@@ -626,7 +625,7 @@ test('authored campaign geography spawns its local base and features', async ({ 
     { id: 'm6_chimu_inca', decor: null, site: 'chimu_site', canal: true },
     // Quipaipán's ground is its authored site heightfield (320 m map): no layout flats.
     { id: 'm6b_guerra_civil', decor: null, site: 'quipaipan_site', canal: false },
-    { id: 'm_lima', flats: true, decor: null, site: 'lima_site', canal: false },
+    { id: 'm_lima', river: true, decor: null, site: 'lima_site', canal: false },
     { id: 'm7_tupac_amaru', flats: true, decor: null, site: 'colonial_site', canal: false },
     { id: 'm_junta_cusco', flats: true, decor: null, site: 'cusco_junta_site', canal: false },
     { id: 'm8_independencia', decor: null, site: 'independence_site', canal: false },
@@ -1336,7 +1335,7 @@ test('the ayllu site grows through its phases', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test('Lima grows from a traced plaza through its works into the colonial city', async ({ page }) => {
+test('Lima grows from the open valley to the low city of 1536, with the lot the player raises', async ({ page }) => {
   test.setTimeout(120_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -1345,100 +1344,34 @@ test('Lima grows from a traced plaza through its works into the colonial city', 
   await briefing.waitFor({ state: 'visible', timeout: 30_000 });
   await briefing.getByRole('button', { name: /COMENZAR MISIÓN/ }).click();
   await briefing.waitFor({ state: 'detached' });
-  // The game hands out the city before its kit finishes loading and baking, so a snapshot taken as soon
-  // as `colonialCity` exists raced the load: the mesh count was 0 or 4 depending on the machine. A mounted
-  // group means the load resolved and `bake` already ran.
-  await page.waitForFunction(
-    () =>
-      (window as unknown as { game?: { colonialCity?: { group?: { parent?: unknown } } } }).game?.colonialCity?.group
-        ?.parent != null,
-    null,
-    { timeout: 60_000 },
-  );
-  await page.waitForFunction(
-    () => !(window as unknown as { game: { isCinematicActive(): boolean } }).game.isCinematicActive(),
-    null,
-    { timeout: 60_000 },
-  );
-  const out = await page.evaluate(() => {
-    const g = (window as unknown as { game: any }).game;
-    g.loop.stop();
-    if (g.getPaused()) g.togglePause();
-    const phaseGroups = (): { name: string; visible: boolean }[] =>
-      (g.colonialSite.group.children as { type: string; visible: boolean; children: { name: string }[] }[])
-        .filter((child) => child.type === 'Group')
-        .map((group) => ({
-          name: group.children[0]?.name ?? '?',
-          visible: group.visible,
-        }));
-    // The reserved cabildo plot is a persistent mesh, not a phase group: it stays marked while the city rises.
-    const reserved = (): { present: boolean; visible: boolean } => {
-      const mesh = (g.colonialSite.group.children as { name: string; visible: boolean }[]).find(
-        (child) => child.name === 'colonial:reserved',
-      );
-      return { present: mesh !== undefined, visible: mesh?.visible ?? false };
-    };
-    const direct = (): number => g.colonialSite.group.children.length;
-    const city = (): { phase: string | null; meshes: number; assets: string[] } => ({
-      phase: g.colonialCity?.currentPhase ?? null,
-      meshes: g.colonialCity?.group.children[0]?.children.length ?? 0,
-      assets: g.colonialCity?.standingAssets() ?? [],
-    });
-    const before = { phase: g.sitePhase, groups: phaseGroups(), reserved: reserved(), direct: direct(), model: city() };
-    let lifeCalls = 0;
-    const life = g.colonialSite.updateLife.bind(g.colonialSite);
-    g.colonialSite.updateLife = (...args: unknown[]) => {
-      lifeCalls++;
-      life(...args);
-    };
-    for (let i = 0; i < 60; i++) g.update(1 / 60, i / 60);
-    g.setSitePhase('obras');
-    const works = { phase: g.sitePhase, groups: phaseGroups(), model: city() };
-    g.setSitePhase('ciudad');
-    const after = { phase: g.sitePhase, groups: phaseGroups(), reserved: reserved(), direct: direct(), model: city() };
-    return { before, works, after, lifeCalls };
+  // A mounted group means the kit loaded and `bake` already ran.
+  await page.waitForFunction(() => (window as any).game?.colonialCity?.group?.parent != null, null, {
+    timeout: 60_000,
   });
-  expect(out.before.phase).toBe('traza');
-  expect(out.before.groups).toEqual([
-    { name: 'colonial:traza', visible: true },
-    { name: 'colonial:ciudad', visible: false },
-  ]);
-  // The two founding solares come from the same generated plan the game bakes, so a regeneration cannot
-  // silently drift from this test.
-  const founding = CITY_SKIRTS.lima_site.placements.filter((p) => !p.since).map((p) => p.asset);
-  // The founding draws the packed-earth traza with its two founding blocks (twelve casonas) already
-  // standing; the Plaza Mayor, its fountain and the cathedral arrive with the city.
-  expect(out.before.model.phase).toBe('traza');
-  expect([...out.before.model.assets].sort()).toEqual([...founding].sort());
-  // The only pieces standing at `traza` are those rows, so a non-empty bake proves they were drawn, not
-  // merely planned.
-  expect(out.before.model.meshes).toBeGreaterThan(0);
-  // Act I's work turn raises the city: the traza stays round its works, which carry no roofs yet.
-  expect(out.works.groups).toEqual([
-    { name: 'colonial:traza', visible: true },
-    { name: 'colonial:ciudad', visible: false },
-  ]);
-  expect(out.works.model.assets).toEqual(
-    expect.arrayContaining(['catedral_works', 'portal_works', 'casona_works', 'casona_row_works', 'patio_wall']),
-  );
-  expect(out.works.model.assets).not.toContain('catedral');
-  expect(out.works.model.assets).not.toContain('plaza');
-  expect(out.after.groups).toEqual([
-    { name: 'colonial:traza', visible: false },
-    { name: 'colonial:ciudad', visible: true },
-  ]);
-  // The reserved cabildo plot stays marked in both phases: one direct mesh beside the two phase groups.
-  expect(out.before.reserved).toEqual({ present: true, visible: true });
-  expect(out.after.reserved).toEqual({ present: true, visible: true });
-  expect(out.before.direct).toBe(3);
-  expect(out.after.direct).toBe(3);
-  expect(out.after.model.phase).toBe('ciudad');
-  // `m_lima` omits the kit's cabildo: the mission's own market is the cabildo the player raises.
-  expect(out.after.model.assets).toEqual(expect.arrayContaining(['plaza', 'pileta', 'catedral']));
-  expect(out.after.model.assets).not.toContain('catedral_works');
-  expect(out.after.model.assets.length).toBeGreaterThan(out.before.model.assets.length);
-  expect(out.after.model.meshes).toBeGreaterThan(out.before.model.meshes);
-  expect(out.lifeCalls).toBeGreaterThan(0);
+  const out = await page.evaluate(() => {
+    const g = (window as any).game;
+    g.loop.stop();
+    const standing = (): string[] => [...g.colonialCity.standingAssets()].sort();
+    const seen: Record<string, string[]> = { valle: standing() };
+    for (const phase of ['traza', 'casas', 'ciudad']) {
+      g.setSitePhase(phase);
+      seen[phase] = standing();
+    }
+    g.addSiteBuild('lima_caballeriza');
+    return { seen, built: standing() };
+  });
+  // Taulichusco's compound was there first.
+  expect(out.seen.valle).toContain('casa_curaca');
+  expect(out.seen.valle).not.toContain('traza');
+  expect(out.seen.traza).toContain('traza');
+  expect(out.seen.traza).not.toContain('solar');
+  expect(out.seen.casas).toContain('solar');
+  expect(out.seen.casas).not.toContain('iglesia');
+  expect(out.seen.ciudad).toEqual(expect.arrayContaining(['iglesia', 'solar']));
+  expect(out.seen.ciudad).not.toContain('caballeriza');
+  expect(out.built).toContain('caballeriza');
+  // Nothing of the viceregal city stands yet.
+  for (const late of ['catedral', 'cabildo', 'portal', 'pileta', 'plaza']) expect(out.built).not.toContain(late);
   expect(errors).toEqual([]);
 });
 

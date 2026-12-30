@@ -8,9 +8,8 @@ import { headlessMission } from './headless';
 /**
  * Missions whose enemy is a scripted force or a garrison that keeps a town: they keep their centre and
  * houses but must not run the generic peasant economy (no opening crew, sawmill or mill). Tambotoco stays out because its
- * third-act test measures the AI's units against the player's hold; base-less battles (Tarapacá, La Independencia, Arica, Cusco en llamas, the
- * civil war's two days at Huanacu-pampa and the ravine) are out because they have no centre or houses to keep and are pinned by their own tests; m_lima (the
- * 1535 besieging camp) is the deliberate control that keeps its economy.
+ * third-act test measures the AI's units against the player's hold; base-less battles (Tarapacá, La Independencia, Arica, Cusco en llamas, La Ciudad de los Reyes, the
+ * civil war's two days at Huanacu-pampa and the ravine) are out because they have no centre or houses to keep and are pinned by their own tests.
  */
 const SCRIPTED_ENEMY = [
   'm3_moche_recuay',
@@ -59,7 +58,7 @@ describe('campaign force contract', () => {
 
   it('anchors the opening frame on the army, not on the base', () => {
     // Missions whose troops stood in a corner: the army is well away from the centre building.
-    for (const id of ['m_lima', 'm_lima_1821', 'm_real_felipe', 'm_cusco_1536']) {
+    for (const id of ['m_lima_1821', 'm_real_felipe', 'm_cusco_1536']) {
       const game = headlessMission(id);
       try {
         const focus = game.seatFocus(0);
@@ -111,39 +110,6 @@ describe('campaign force contract', () => {
         game.destroy();
         setAutoStart(true);
       }
-    }
-    // A besieging army keeps its own economy: the Lima camp feeds the siege.
-    const town = headlessMission('m_lima');
-    try {
-      expect([...town.units.values()].some((u) => u.owner === 1 && u.kind === UnitKind.WORKER)).toBe(true);
-      expect(MISSIONS.find((m) => m.id === 'm_lima')!.enemy.economy).not.toBe(false);
-      // A minute later the camp has hired past its five opening crew: with `economy: false` those five
-      // would survive unchanged, so this is what proves the hunger of a besieging army.
-      // The camp's opening force is authored; only what it trains later must fit the roster.
-      const opened = new Set([...town.units.values()].filter((u) => u.owner === 1).map((u) => u.kind));
-      const opening = [...town.units.values()].filter(
-        (u) => u.owner === 1 && !u.dead && (u.kind === UnitKind.WORKER || u.kind === UnitKind.SCOUT),
-      ).length;
-      for (let i = 0; i < 60 * 60; i++) town.update(1 / 60, i / 60);
-      const crew = [...town.units.values()].filter(
-        (u) => u.owner === 1 && !u.dead && (u.kind === UnitKind.WORKER || u.kind === UnitKind.SCOUT),
-      );
-      expect(crew.length, 'the Lima camp stopped hiring').toBeGreaterThan(opening);
-      // …but as an Andean army of 1536: no stable, workshop or arquebusiers, whatever it can afford.
-      for (let i = 0; i < 6 * 60 * 60; i++) town.update(1 / 60, i / 60);
-      const roster = MISSIONS.find((m) => m.id === 'm_lima')!.enemy.roster!;
-      for (const b of town.buildings.values()) {
-        if (b.owner !== 1 || b.kind === BuildingKind.CENTER) continue;
-        expect(roster.buildings, `Quizu's camp raised a ${b.kind}`).toContain(b.kind);
-      }
-      for (const u of town.units.values()) {
-        if (u.owner !== 1 || opened.has(u.kind)) continue;
-        expect(roster.units, `Quizu's camp trained a ${u.kind}`).toContain(u.kind);
-      }
-      expect(town.players[1].techs.size, "Quizu's camp researched").toBe(0);
-    } finally {
-      town.destroy();
-      setAutoStart(true);
     }
   }, 90_000); // a headless minute over every mission; the shared runner is slow
 

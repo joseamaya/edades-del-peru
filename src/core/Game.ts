@@ -30,6 +30,7 @@ import { Rain } from '../rendering/Rain';
 import { Mist } from '../rendering/Mist';
 import { Snow } from '../rendering/Snow';
 import { RoyalLitter } from '../rendering/RoyalLitter';
+import { RollingRocks } from '../rendering/RollingRocks';
 import { HazardLayer } from '../rendering/HazardLayer';
 import { FieldWither } from '../rendering/FieldWither';
 import { HomeWorks } from '../rendering/HomeWorks';
@@ -392,6 +393,7 @@ export class Game {
   /** Flood, silt and dunes over the mission's `hazards`; fields that wither; families that walk away. */
   hazardLayer: HazardLayer | null = null;
   royalLitter: RoyalLitter | null = null;
+  private rollingRocks: RollingRocks | null = null;
   readonly fieldWither = new FieldWither();
   leavers: LeavingFamilies | null = null;
   /** The people of the player's dwellings about their day, in the cities that draw them. */
@@ -639,14 +641,6 @@ export class Game {
     const authoredSite = getAuthoredSite(this.missionLayout?.site?.id);
     const heightField = this.missionLayout?.site?.heightField;
     this.siteDef = authoredSite && heightField ? { ...authoredSite, heightField } : authoredSite;
-    if (this.siteDef && this.missionLayout?.site?.kitOmit?.includes('cabildo')) {
-      // The cabildo's footprint is not a blocker when the player has to build it on that plot.
-      const cabildoZ = this.siteDef.anchor.z + 18.5;
-      this.siteDef = {
-        ...this.siteDef,
-        blockers: this.siteDef.blockers.filter((blocker) => Math.abs(blocker.z - cabildoZ) > 1),
-      };
-    }
     this.sitePhase = this.siteDef?.phases?.initial ?? 'in_use';
     this.enemyActive = !mis || mis.enemy.active;
     this.match.seed(this.settings.mapSeed);
@@ -723,7 +717,6 @@ export class Game {
         economy: mis?.enemy.economy,
         attacks: mis?.enemy.attacks,
         keepsPost: mis?.enemy.keepsPost,
-        roster: mis?.enemy.roster,
       });
     }
     if (!this.headless) {
@@ -1886,9 +1879,10 @@ export class Game {
     return this.workCity;
   }
 
-  /** The kit city a work turn grows: Caral/Chavín's site city, the north-coast adobe kit (Moche), the Wari capital or Tambotoco's canchas. */
+  /** The kit city a work turn grows: Caral/Chavín's site city, the north-coast adobe kit (Moche), the Wari capital, Tambotoco's canchas or the founding of Lima. */
   get workCity(): ArchitectureCity | null {
-    return this.kitCity ?? this.mocheCity ?? this.wariCity ?? this.tambotocoCity;
+    const founding = this.siteDef?.id === 'lima_site' ? this.colonialCity : null;
+    return this.kitCity ?? this.mocheCity ?? this.wariCity ?? this.tambotocoCity ?? founding;
   }
 
   /**
@@ -2274,6 +2268,7 @@ export class Game {
       const gone = !!litter.until && this.mission?.getObjectiveState(litter.until) === 'completed';
       this.royalLitter.update(dt, gone ? undefined : lord, this.environment, heir, gone);
     }
+    this.rollingRocks?.update(dt);
     const assembly = this.missionLayout?.assembly;
     const sitting = assembly ? (this.environment[assembly.event] ?? 0) : 0;
     if (assembly && sitting > 0) {
@@ -2285,6 +2280,31 @@ export class Game {
     this.leavers?.update(dt);
     this.homeWorks?.update(dt, this.camera.camera.position);
     this.updateNeighbours(dt);
+  }
+
+  /** Draw a load of stones rolling down a slope (`strike.rocks`); the mission strikes when they arrive. */
+  rollRocks(from: { x: number; z: number }, to: { x: number; z: number }, radius: number): void {
+    if (this.headless) return;
+    this.rollingRocks ??= new RollingRocks(
+      this.scene,
+      (x, z) => this.terrain.getHeight(x, z),
+      this.fowUniforms,
+      (x, y, z, count) =>
+        this.particles.emit({
+          x,
+          y,
+          z,
+          count,
+          color: 0xb59d78,
+          kind: 'dust',
+          speed: 2.4,
+          life: 1.8,
+          size: 1.8,
+          grow: 1.6,
+          spread: radius * 0.7,
+        }),
+    );
+    this.rollingRocks.roll(from, to, radius);
   }
 
   private updateNeighbours(dt: number): void {
@@ -2437,12 +2457,6 @@ export class Game {
     }
   }
 
-  /** The authored GLB appears at its `modelSince` phase (Lima: the city after the cabildo). */
-  syncSiteModelVisibility(): void {
-    if (!this.siteModel || !this.siteDef?.modelSince) return;
-    this.siteModel.visible = standsAt(this.siteDef.modelSince, this.sitePhase, this.sitePhasePlan);
-  }
-
   /** Mark a site building as raised (a finished work turn) and show it in the city and the obstacles. */
   addSiteBuild(id: string): void {
     if (this.siteBuilds.has(id)) return;
@@ -2504,7 +2518,6 @@ export class Game {
     this.mocheCity?.setPhase(phase);
     this.wariCity?.setPhase(phase);
     this.colonialSite?.setPhase(phase);
-    this.syncSiteModelVisibility();
     for (const crew of this.siteCrews) crew.setPhase(phase);
     this.releaseEmbeddedUnits(this.world.syncSitePhase(phase));
     this.syncSealCap(phase === 'sealed');
@@ -3032,8 +3045,8 @@ export class Game {
     const field = this.siteDef?.heightField;
     const fords = field?.fords;
     if (!field?.river || !fords?.length) return false;
-    // Cheap z test first: the polyline distance runs for every path cell at bake time.
-    if (!fords.some((ford) => Math.abs(z - ford.z) <= ford.halfWidth)) return false;
+    // Cheap test along one axis first: the polyline distance runs for every path cell at bake time.
+    if (!fords.some((ford) => Math.abs(ford.x === undefined ? z - ford.z : x - ford.x) <= ford.halfWidth)) return false;
     if (distanceToRiver(x, z, field.river) > field.river.halfWidth + 2) return false;
     // Only the shallow bar is wadeable: a ford never makes a deep channel walkable.
     return this.terrain.getHeight(x, z) > this.terrain.waterLevel - 0.75;
@@ -3371,6 +3384,8 @@ export class Game {
     this.mist = null;
     this.hazardLayer?.dispose();
     this.hazardLayer = null;
+    this.rollingRocks?.dispose();
+    this.rollingRocks = null;
     this.royalLitter?.dispose();
     this.royalLitter = null;
     this.leavers?.dispose();

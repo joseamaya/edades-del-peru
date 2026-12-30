@@ -311,7 +311,7 @@ export const BRIEFING_MAPS: Record<string, BriefingMap> = {
   m_lima: {
     site: { label: 'Lima', lat: -12.05, lon: -77.03, side: 'player' },
     places: [{ label: 'Sierra central', lat: -11.78, lon: -75.5, side: 'neutral' }],
-    // Quizu Yupanqui comes down from the sierra on the City of the Kings (August 1536).
+    // Quizu Yupanqui comes down from the sierra on the City of the Kings, by Ate (August 1536).
     routes: [
       {
         side: 'enemy',

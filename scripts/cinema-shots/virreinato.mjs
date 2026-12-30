@@ -1,32 +1,127 @@
+/** The three lots the player chooses from: all stand by 1536. */
+const LIMA_LOTS = ['a1_casas_1536', 'a1_almacen_1536', 'a1_caballeriza_1536'];
+
 /** Cinema intro stills for El Virreinato. See scripts/capture_cinema.mjs for the shot format. */
 export const VIRREINATO_SHOTS = [
   {
+    // The 320 m valley of `src/model/defs/lima1535Valley.ts`. The act cards and the epilogue are `intro-*`.
     mission: 'm_lima',
     dir: 'lima',
     shots: [
       {
-        id: 'cine-ciudad',
-        // The traza beside the Rímac, looking up the valley to Quizu's hills.
-        center: [90, 150],
-        eye: [-40, 34, 44],
-        look: [30, 0, -22],
+        id: 'cine-llano',
+        // January 1535: the hueste before Taulichusco's compound, the river and its hills behind.
+        center: [150, 176],
+        eye: [-20, 8, 26],
+        look: [4, 2, -14],
         fov: 48,
-        time: 0.3,
-        stage: [],
+        time: 0.44,
+        clear: 1,
+        stage: [
+          { kind: 'cavalry', owner: 0, from: [144, 182], to: [154, 182], count: 4, rows: 1, face: [150, 160] },
+          { kind: 'soldier', owner: 0, from: [138, 190], to: [150, 192], count: 10, rows: 2, face: [150, 160] },
+        ],
       },
       {
-        id: 'cine-llano',
-        // The hueste on the llano below the bridge as Quizu's warriors come down to the Rímac.
-        center: [112, 132],
-        eye: [26, 16, 26],
-        look: [0, 0, 0],
-        fov: 42,
-        time: 0.42,
+        id: 'cine-ciudad',
+        // 1536: the low city on its grid and the hill later called San Cristóbal over the river.
+        center: [150, 186],
+        eye: [-34, 24, 44],
+        look: [12, 2, -20],
+        fov: 48,
+        time: 0.44,
+        clear: 1,
+        phase: 'ciudad',
+        done: LIMA_LOTS,
         stage: [
-          { kind: 'soldier', owner: 0, from: [100, 134], to: [110, 144], count: 10, rows: 2, face: [124, 122] },
-          { kind: 'cavalry', owner: 0, from: [111, 146], to: [115, 150], count: 3, rows: 1, face: [124, 122] },
-          { kind: 'inca_warrior', owner: 1, from: [114, 120], to: [124, 130], count: 10, rows: 2, face: [104, 140] },
+          { kind: 'cavalry', owner: 0, from: [142, 192], to: [156, 192], count: 6, rows: 1, face: [168, 150] },
+          { kind: 'soldier', owner: 0, from: [142, 184], to: [156, 184], count: 12, rows: 2, face: [168, 150] },
         ],
+      },
+      {
+        id: 'intro-ciudad',
+        width: 960,
+        // The briefing: the first lots, from the street of the ford.
+        center: [168, 168],
+        eye: [2, 7, 30],
+        look: [-4, 1, -8],
+        fov: 52,
+        time: 0.44,
+        clear: 1,
+        phase: 'ciudad',
+        done: LIMA_LOTS,
+        stage: [{ kind: 'worker', owner: 0, from: [162, 178], to: [170, 182], count: 6, rows: 2, face: [168, 150] }],
+      },
+      {
+        id: 'intro-socorros',
+        width: 960,
+        // Act II: what is left of a relief column at the bottom of the ravine.
+        center: [262, 284],
+        eye: [10, 6, 6],
+        look: [-8, 2, -2],
+        fov: 54,
+        time: 0.44,
+        clear: 1,
+        phase: 'ciudad',
+        stage: [{ kind: 'soldier', owner: 0, from: [256, 284], to: [264, 288], count: 8, rows: 2, face: [238, 278] }],
+      },
+      {
+        id: 'intro-ate',
+        width: 960,
+        // Act III: Lerma's horsemen on the road of Ate, at nightfall.
+        center: [246, 148],
+        eye: [20, 6, 14],
+        look: [2, 2, 0],
+        fov: 48,
+        time: 0.27,
+        phase: 'ciudad',
+        stage: [{ kind: 'cavalry', owner: 0, from: [238, 146], to: [250, 150], count: 12, rows: 3, face: [292, 146] }],
+      },
+      {
+        id: 'intro-cerco',
+        width: 960,
+        // Act IV: the city from the hill, over the shoulders of Quizu's slingers.
+        center: [184, 54],
+        eye: [4, 6, -10],
+        look: [-6, -3, 24],
+        fov: 54,
+        time: 0.44,
+        clear: 1,
+        phase: 'ciudad',
+        done: LIMA_LOTS,
+        stage: [
+          { kind: 'inca_slinger', owner: 1, from: [176, 54], to: [190, 54], count: 9, rows: 1, face: [150, 186] },
+          { kind: 'inca_warrior', owner: 1, from: [170, 58], to: [184, 60], count: 8, rows: 1, face: [150, 186] },
+        ],
+      },
+      {
+        id: 'intro-calles',
+        width: 960,
+        // Act V: Quizu's host up the street of the ford.
+        center: [168, 156],
+        eye: [1, 5, 26],
+        look: [0, 2, -4],
+        fov: 46,
+        time: 0.44,
+        clear: 1,
+        phase: 'ciudad',
+        done: LIMA_LOTS,
+        stage: [
+          { kind: 'inca_warrior', owner: 1, from: [165, 148], to: [171, 150], count: 20, rows: 5, face: [168, 186] },
+        ],
+      },
+      {
+        id: 'intro-epilogo',
+        width: 960,
+        // The siege is over: the city at dusk, and the empty hill.
+        center: [150, 186],
+        eye: [44, 20, 40],
+        look: [0, 2, -14],
+        fov: 50,
+        time: 0.3,
+        phase: 'ciudad',
+        done: LIMA_LOTS,
+        stage: [{ kind: 'cavalry', owner: 0, from: [146, 186], to: [156, 190], count: 5, rows: 1, face: [190, 44] }],
       },
     ],
   },

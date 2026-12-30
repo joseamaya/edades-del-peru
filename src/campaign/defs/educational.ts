@@ -364,26 +364,51 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
   },
   m_lima: {
     briefing:
-      'Lima, 1535–1536. Pizarro funda la Ciudad de los Reyes junto al Rímac, en tierras del curacazgo de Lima, uno de los señoríos del valle. ' +
-      'En 1536 el ejército de Quizu Yupanqui baja de los cerros para destruirla.',
+      'Lima, 1535–1536. Pizarro traza la Ciudad de los Reyes en tierras del curaca Taulichusco. Año y medio después se pierden ' +
+      'los socorros que envía al Cusco, y el ejército de Quizu Yupanqui baja a los cerros de Lima.',
     context:
-      'Pizarro fundó Lima el 18 de enero de 1535, con aliados andinos y sobre un valle ya habitado. En agosto de ' +
-      '1536, Manco Inca envió a Quizu Yupanqui contra la ciudad; sus columnas destruyeron los socorros que Pizarro ' +
-      'mandaba al Cusco. Contarhuacho, curaca de Huaylas y madre de Inés Huaylas, envió a Pizarro una fuerza de ' +
-      'socorro que varios historiadores consideran decisiva. El asalto fracasó en el llano, terreno favorable a ' +
-      'la caballería, y Quizu murió. La ' +
-      'victoria no terminó la guerra: el Cusco seguía cercado. Las cifras del ejército inca son discutidas. ' +
-      'El asalto al campamento de Quizu es una variante de juego; las fuentes sitúan su muerte en el llano.',
+      'Lima se fundó el 18 de enero de 1535 en un valle ya habitado y regado. Las primeras casas eran de adobe, bajas, con ' +
+      'techos de cañas y esteras. En 1536, con el Cusco cercado, Pizarro envió cuatro o cinco columnas a la sierra. ' +
+      'Casi todas fueron destruidas en las quebradas con piedras lanzadas desde lo alto. Después Quizu Yupanqui avanzó sobre Lima. ' +
+      'Pedro de Lerma salió de noche con veinte jinetes, se vio rodeado y volvió peleando; le rompieron los dientes. ' +
+      'Los de Quizu ocuparon los cerros y atacaron durante varios días. En el asalto final él iba delante, en andas y con una ' +
+      'lanza. La caballería, que estaba escondida, cargó cuando ya había entrado en las calles, y allí murió con unos cuarenta ' +
+      'capitanes. Lima no la salvaron solo los españoles: Taulichusco y Guachinamo dieron comida, y pelearon a su lado ' +
+      'jatunsausas, lurinhuancas y guerreros de Huaylas, enviados por la familia de Inés Huaylas. ' +
+      'Las fuentes no coinciden en todo. Unas ponen el cerco en agosto y otras en septiembre. La ayuda de Huaylas ' +
+      'se cuenta en mil o en cuatro mil personas, y su fecha es dudosa. Murúa dice que a Quizu lo hirió un arcabuz en la ' +
+      'rodilla y que murió después, lejos de Lima. El juego sigue la versión de las calles. ' +
+      'Son del juego: poner decenas de hombres donde hubo miles; resumir año y medio y los días del cerco; ' +
+      'traer a una esquina del mapa una quebrada que estaba en la sierra; contar una sola columna por todas y poder salvar ' +
+      'a algunos; elegir entre avisar o frenar el avance; poder atacar el cerro, algo que no consta durante el cerco; ' +
+      'elegir el momento de la emboscada; y los diálogos, las cantidades, las calles y el edificio que se refuerza primero.',
     didYouKnow:
-      'Lima no se fundó en un valle vacío: ocupó tierras del curacazgo de Lima y se sostuvo con aliados andinos, un punto que las crónicas tienden a minimizar.',
+      'En Puruchuco, al este de Lima, se excavaron tumbas hechas con prisa junto a un cementerio inca. Cerca de una quinta parte de ' +
+      'los adultos estudiados murió con heridas violentas, y un cráneo tiene un orificio de bala. Podrían ser personas ' +
+      'muertas en la guerra de 1536. No se sabe quién disparó.',
     epilogue:
-      'El cerco de Lima se rompió y Quizu Yupanqui murió, pero la guerra siguió: el Cusco continuaba cercado y la ' +
-      'conquista no estaba decidida. La misión permite romper el cerco, no cambiar el resto de la campaña.',
+      'El cerco de Lima se levanta, pero la guerra sigue: el Cusco continúa cercado y Manco Inca, en armas. La tradición cuenta ' +
+      'que San Cristóbal ayudó a los españoles y que por eso el cerro lleva su nombre y una cruz. Es un relato religioso, no ' +
+      'un hecho militar.',
     sources: [
-      { text: 'Pedro Pizarro. Relación del descubrimiento y conquista de los reinos del Perú (1571).' },
-      { text: 'Zárate, A. de. Historia del descubrimiento y conquista del Perú (1555).' },
-      { text: 'Hemming, J. The Conquest of the Incas (1970).' },
-      { text: 'Wikipedia: Cerco de Lima', url: 'https://es.wikipedia.org/wiki/Cerco_de_Lima' },
+      {
+        text: 'El cerco de Lima de 1536 (CTS Café), con citas de la Relación del sitio del Cusco y de Murúa',
+        url: 'https://ctscafe.pe/index.php/ctscafe/article/download/59/69',
+      },
+      { text: 'Sitio de Lima (Wikipedia)', url: 'https://es.wikipedia.org/wiki/Sitio_de_Lima' },
+      { text: 'Quizu Yupanqui (Wikipedia)', url: 'https://es.wikipedia.org/wiki/Quizu_Yupanqui' },
+      {
+        text: 'Prescott, History of the Conquest of Peru, libro III, cap. X',
+        url: 'https://www.gutenberg.org/cache/epub/1209/pg1209.txt',
+      },
+      {
+        text: 'El Sous Zavala, las primeras casas de Lima (Revista del Archivo General de la Nación, 2023)',
+        url: 'https://revista.agn.gob.pe/ojs/index.php/ragn/article/download/150/248',
+      },
+      {
+        text: 'Autopsia de la conquista española: los restos de Puruchuco (Público)',
+        url: 'https://www.publico.es/ciencias/autopsia-conquista-espanola.amp.html',
+      },
     ],
   },
   m7_tupac_amaru: {

@@ -55,6 +55,12 @@ describe('dialogue speakers', () => {
       'Montemira',
       'Las Heras',
       'Cochrane',
+      // La Ciudad de los Reyes: its narrator, the curaca of the valley, two captains and a survivor, without a portrait.
+      'Crónica de la Ciudad de los Reyes',
+      'Taulichusco',
+      'Pedro de Lerma',
+      'Diego de Agüero',
+      'Un superviviente',
       // Cusco en llamas: captains of both sides the sources name who have no portrait.
       'Villac Umu',
       'Paucar Huaman',

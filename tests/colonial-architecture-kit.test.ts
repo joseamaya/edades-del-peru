@@ -4,9 +4,7 @@ import path from 'node:path';
 import * as THREE from 'three';
 import { ARCH_SURFACES } from '../src/rendering/architectureKit';
 import { applyFow, createFowUniforms } from '../src/rendering/FowMaterial';
-import { COLONIAL_KIT_FOOTPRINTS, colonialCityBlockers, colonialLayoutAt } from '../src/model/defs/colonialCity';
-import { getAuthoredSite, LIMA_SITE_ORIGIN } from '../src/model/defs/sites';
-import { MISSIONS } from '../src/campaign/defs/campaign';
+import { LIMA_1535_BUILDS, LIMA_1535_LAYOUT, lima1535Blockers } from '../src/model/defs/lima1535Works';
 
 interface LodStats {
   triangles: number;
@@ -64,18 +62,21 @@ function glbJson(file: string): Record<string, any> {
 describe('colonial architecture kit', () => {
   it('ships every piece within the §4.2 triangle and material budgets', () => {
     expect(names).toEqual([
+      'almacen',
+      'caballeriza',
       'cabildo',
+      'casa_curaca',
       'casona',
       'casona_row',
-      'casona_row_works',
-      'casona_works',
       'catedral',
-      'catedral_works',
+      'iglesia',
       'patio_wall',
       'pileta',
       'plaza',
       'portal',
-      'portal_works',
+      'rancho',
+      'solar',
+      'traza',
     ]);
     for (const [name, manifest] of manifests) {
       const budget = name.startsWith('catedral') ? MONUMENT : name.startsWith('casona_row') ? BLOCK : { LOD0, LOD1 };
@@ -141,68 +142,28 @@ describe('fog material program keys', () => {
   });
 });
 
-describe('Lima founding works', () => {
-  it('raises each building through its works piece and lays the paving and fountain only on the city', () => {
-    const anchor = { x: 0, z: 0 };
-    const layout = colonialLayoutAt(anchor, 'ciudad', { works: 'obras' });
-    const finished = colonialLayoutAt(anchor, 'ciudad');
-    expect(layout).toHaveLength(finished.length);
-    for (const [i, p] of layout.entries()) {
-      const done = finished[i]!;
-      if (['catedral', 'portal', 'casona', 'casona_row'].includes(done.asset)) {
-        expect(p, done.asset).toMatchObject({
-          asset: `${done.asset}_works`,
-          since: 'obras',
-          phaseAssets: { ciudad: done.asset },
-        });
-        expect(COLONIAL_KIT_FOOTPRINTS[p.asset], p.asset).toEqual(COLONIAL_KIT_FOOTPRINTS[done.asset]);
-      } else if (done.asset === 'patio_wall') {
-        expect(p.since).toBe('obras');
-      } else {
-        expect(p, done.asset).toEqual(done);
-      }
-    }
-    // Every works piece blocks from the works phase; the founding blockers follow the same placements.
-    expect(colonialCityBlockers(anchor, 'ciudad', { works: 'obras' }).filter((b) => b.since === 'obras').length).toBe(
-      layout.filter((p) => p.since === 'obras').length,
-    );
-    // The works piece the cabildo plot would hide is omitted by its finished name.
-    expect(
-      colonialLayoutAt(anchor, 'ciudad', { works: 'obras', omit: ['casona'] }).some(
-        (p) => p.phaseAssets?.ciudad === 'casona',
-      ),
-    ).toBe(false);
-    for (const name of ['catedral_works', 'portal_works', 'casona_works', 'casona_row_works']) {
-      expect(manifests.get(name)!.lods.LOD0.materials, name).not.toContain('MAT-Arch_ColonialTile');
-    }
-  });
-});
+describe('the founding of Lima', () => {
+  const pieces = ['almacen', 'caballeriza', 'casa_curaca', 'iglesia', 'rancho', 'solar'];
 
-describe('Lima cabildo plot', () => {
-  it('leaves the cabildo out of the kit and its blockers for Lima', () => {
-    const anchor = { x: 0, z: 0 };
-    expect(colonialLayoutAt(anchor).some((p) => p.asset === 'cabildo')).toBe(true);
-    expect(colonialLayoutAt(anchor, undefined, { omit: ['cabildo'] }).some((p) => p.asset === 'cabildo')).toBe(false);
-    const mission = MISSIONS.find((m) => m.id === 'm_lima')!;
-    expect(mission.layout?.site?.kitOmit).toEqual(['cabildo']);
-    // The shared site keeps the cabildo for Lima 1821; only the founding mission omits it.
-    expect(getAuthoredSite('lima_site')!.blockers.some((b) => Math.abs(b.z - (LIMA_SITE_ORIGIN.z + 18.5)) < 0.1)).toBe(
-      true,
-    );
-    expect(colonialCityBlockers(anchor, 'ciudad', { omit: ['cabildo'] })).not.toEqual(
-      colonialCityBlockers(anchor, 'ciudad'),
-    );
+  it('is adobe under cane mats: no tile, whitewash, paving or stone', () => {
+    for (const name of [...pieces, 'traza'])
+      for (const lod of ['LOD0', 'LOD1'] as const)
+        for (const late of ['Tile', 'Plaster', 'Paving', 'Stone'])
+          expect(manifests.get(name)!.lods[lod].materials, name).not.toContain(`MAT-Arch_Colonial${late}`);
+    for (const name of pieces) expect(manifests.get(name)!.lods.LOD0.materials, name).toContain('MAT-Arch_ColonialMat');
+    expect(ARCH_SURFACES['MAT-Arch_ColonialMat'].set).toBe('roof_thatch');
   });
 
-  it('reserves the plot and points the cabildo objective at it', () => {
-    const mission = MISSIONS.find((m) => m.id === 'm_lima')!;
-    expect(mission.layout?.site?.reservedPlots?.[0]).toMatchObject({
-      x: LIMA_SITE_ORIGIN.x,
-      z: LIMA_SITE_ORIGIN.z + 18.5,
-      w: 16,
-      d: 9,
-    });
-    const objective = mission.objectives.find((o) => o.id === 'a1_cabildo')!;
-    expect(objective.pos).toEqual({ dx: LIMA_SITE_ORIGIN.x, dz: LIMA_SITE_ORIGIN.z + 18.5 });
+  it('draws only founding pieces, and blocks the ground of each lot and house', () => {
+    const drawn = new Set(LIMA_1535_LAYOUT.flatMap((p) => [p.asset, ...Object.values(p.phaseAssets ?? {})]));
+    expect([...drawn].sort()).toEqual([...pieces, 'traza'].sort());
+    const solid = LIMA_1535_LAYOUT.filter((p) => p.asset !== 'traza');
+    expect(lima1535Blockers().length).toBeGreaterThanOrEqual(solid.length);
+  });
+
+  it('raises the three lots the player can choose by his own work', () => {
+    const builds = LIMA_1535_LAYOUT.filter((p) => p.build);
+    expect(builds.map((p) => p.build).sort()).toEqual(Object.values(LIMA_1535_BUILDS).sort());
+    for (const p of builds) expect(p.grows, p.asset).toBe(true);
   });
 });

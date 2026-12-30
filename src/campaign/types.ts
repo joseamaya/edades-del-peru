@@ -29,7 +29,6 @@ import type { AuthoredSiteId, DecorModelId } from '../model/defs/sites';
 import type { ModelSpec } from '../model/defs/units';
 import type { WaveOrder, WaveTactic } from './waveFormation';
 import type { FaunaOverride } from '../model/defs/wildlife';
-import type { AIRoster } from '../game/AI';
 
 /** Normalized map point (0..1); resolved to world units from the mission map size. */
 export interface MissionAnchor {
@@ -140,6 +139,8 @@ export interface MissionRoad {
    * not show on ground that is already dry earth (Tambotoco's cave flat), and the ribbon is faint.
    */
   stonePath?: boolean;
+  /** Paint a pale trodden trail instead: on the desert coast the «wear» loam reads as a dark green stripe. */
+  trail?: boolean;
 }
 
 export interface MissionDecor {
@@ -197,10 +198,8 @@ export interface MissionSite {
    * terrain geometry differs, so a reused site model does not reuse another mission's landscape.
    */
   heightField?: AuthoredHeightField;
-  /** Kit pieces this mission leaves for the player to build (Lima 1535: the cabildo). */
-  kitOmit?: readonly string[];
   /**
-   * Plots reserved for a player-built building; the traza marks them and placement explains them. `allows` is
+   * Plots reserved for a player-built building; placement explains them. `allows` is
    * the building the plot is for: it may stand there, nothing else may.
    */
   reservedPlots?: readonly ReservedPlot[];
@@ -313,6 +312,8 @@ export interface MissionLayout {
     image?: boolean;
     /** Taken away for good once this goal completes. */
     until?: string;
+    /** When its lord dies it stays on the ground where he fell. */
+    falls?: boolean;
     bearers?: RigVariant;
   };
   /** People of these tags sit down on the ground, knees drawn up, as this named event runs (presentation only). */
@@ -769,6 +770,8 @@ export type TriggerEffect =
       blast?: boolean;
       /** A shot that falls short: it bursts on the ground at `pos` and hurts no one, whatever `damage` says. */
       miss?: boolean;
+      /** Stones let go from here roll down to `pos` and strike when they get there. */
+      rocks?: MissionPoint;
     }
   /**
    * `count` of the player's unnamed fighters, the ones nearest `pos` first, leave the army and walk there. They take
@@ -1238,8 +1241,6 @@ export interface MissionDef {
      * still hostile and named; `active: false` is for a mission with no enemy.
      */
     scripted?: boolean;
-    /** With `economy` on: what the enemy may build, train and research (omit a list for no limit). */
-    roster?: AIRoster;
   };
   /**
    * If set, the player can only train these units (a scenario restriction, e.g.

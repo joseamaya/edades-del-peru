@@ -291,6 +291,8 @@ export const ARCH_SURFACES: Record<
   'MAT-Arch_ColonialWood': { set: 'wood', tint: 0x7a5c46, normal: 0.7 },
   'MAT-Arch_ColonialStone': { set: 'wall_cutstone', tint: 0xd8d2c2, normal: 0.8, lift: 1.25 },
   'MAT-Arch_ColonialPaving': { set: 'ground_plaza', tint: 0xf0e6d6, normal: 0.5, lift: 1.25 },
+  // The mats of cane of the first roofs, bleached by the sun.
+  'MAT-Arch_ColonialMat': { set: 'roof_thatch', tint: 0xd6c39c, normal: 0.8, natural: { tint: 0xe6dcc6 } },
   'MAT-Arch_ColonialDark': { set: 'plaster_detail', normal: 0.6, keepColor: true },
   // Republican: the fort's brick and stone, the quebrada's adobe and earth roofs, the timber of the
   // pier and the paved aprons. The photographed brick is dark, so the runtime lifts and warms it; the

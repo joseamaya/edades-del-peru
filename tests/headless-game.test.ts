@@ -44,13 +44,14 @@ describe('headless Game', () => {
 });
 
 describe('authored-site construction', () => {
-  it('reserves the colonial kit footprints but opens Lima’s plaza apron', () => {
+  it('keeps the lots of the founding city solid and its streets open', () => {
     const game = headlessMission('m_lima');
+    game.terrain.clearWear = () => {};
     try {
-      // The east apron is outside the plaza-core keepout and clear of the portal/casona blockers.
-      expect(game.canPlace(103, 150, 4)).toBe(true);
-      // Inside the east casona: the authored footprint must reject the building.
-      expect(game.canPlace(108, 160, 4)).toBe(false);
+      expect(game.pathfinder.isWalkable(186, 145)).toBe(true);
+      game.setSitePhase('ciudad');
+      expect(game.pathfinder.isWalkable(186, 145)).toBe(false);
+      expect(game.pathfinder.isWalkable(168, 150)).toBe(true);
     } finally {
       game.destroy();
       setAutoStart(true);

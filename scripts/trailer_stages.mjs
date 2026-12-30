@@ -256,14 +256,14 @@ export const SHOTS = {
     time: 0.6,
     hud: true,
     warmup: 0.4,
-    phases: [[0, 'ciudad']],
-    rows: [{ kind: 'worker', owner: 0, count: 8, at: [86, 190], to: [86, 190], order: 'hold', select: true }],
-    // Placed through the game's own command and raised by the selected workers during the shot.
-    build: [
-      { kind: 'barracks', at: [80, 182], from: 0.15, to: 1 },
-      { kind: 'house', at: [92, 182], from: 0.3, to: 1 },
+    // The founding of 1535: the cords of the plaza, the first houses and the city of the year after.
+    phases: [
+      [0, 'traza'],
+      [0.35, 'casas'],
+      [0.75, 'ciudad'],
     ],
-    rts: { at: [86, 182], to: [87, 178], height: [40, 36] },
+    rows: [{ kind: 'worker', owner: 0, count: 8, at: [176, 172], to: [176, 172], order: 'hold', select: true }],
+    rts: { at: [172, 172], to: [170, 168], height: [44, 38] },
   },
   g_conquista: {
     mission: 'm8_independencia',

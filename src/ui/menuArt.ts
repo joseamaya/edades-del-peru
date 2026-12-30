@@ -37,7 +37,7 @@ export const CAMPAIGN_ART: Partial<Record<CampaignId, string>> = {
  * Missions rebuilt since their briefing render was approved: the render shows a scene the mission no longer has,
  * so the briefing uses the in-engine still (`MISSION_ART`) until a new one is approved.
  */
-export const OUTDATED_INTRO_RENDERS: ReadonlySet<string> = new Set(['m5_yahuar_pampa', 'm_tambotoco']);
+export const OUTDATED_INTRO_RENDERS: ReadonlySet<string> = new Set(['m5_yahuar_pampa', 'm_tambotoco', 'm_lima']);
 
 export const MISSION_ART: Partial<Record<string, string>> = {
   m1_caral: publicAsset('media/caral/intro-aspero.webp'),
@@ -52,7 +52,7 @@ export const MISSION_ART: Partial<Record<string, string>> = {
   m_lima_1821: publicAsset('media/lima-1821/intro-plaza.webp'),
   m_real_felipe: publicAsset('media/real-felipe/intro-bastion.webp'),
   m_tambotoco: publicAsset('media/tambotoco/cine-cueva.webp'),
-  m_lima: publicAsset('media/generated/campaigns/virreinato/m_lima/intro.webp'),
+  m_lima: publicAsset('media/lima/intro-ciudad.webp'),
   m7_tupac_amaru: publicAsset('media/cusco/cine-rebelion.webp'),
   m_cusco_1536: publicAsset('media/cusco-1536/intro-ciudad.webp'),
   m_vilcabamba: publicAsset('media/vilcabamba/intro-pucara.webp'),

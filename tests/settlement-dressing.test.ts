@@ -350,9 +350,9 @@ describe('dressing profiles', () => {
     // Cusco 1536 and Vilcabamba 1572 are still Inca households.
     expect(dressingProfileFor(CivId.INCA, 'm_cusco_1536')).toBe('inca');
     expect(dressingProfileFor(CivId.INCA, 'm_vilcabamba')).toBe('inca');
-    // The 1780 rebellion is a camp with documented provisioning; Lima's besiegers a field camp.
+    // The 1780 rebellion is a camp with documented provisioning; the army of the northern war a field camp.
     expect(dressingProfileFor(CivId.INCA, 'm7_tupac_amaru')).toBe('rebel');
-    expect(dressingProfileFor(CivId.INCA, 'm_lima')).toBe('camp');
+    expect(dressingProfileFor(CivId.INCA, 'm6_chimu_inca')).toBe('camp');
     // The post-1532 sides: Spanish/royalist camps and patriot/republican/Chilean camps.
     expect(dressingProfileFor(CivId.HUESTE_INDIANA)).toBe('colonial');
     expect(dressingProfileFor(CivId.REALISTAS)).toBe('colonial');

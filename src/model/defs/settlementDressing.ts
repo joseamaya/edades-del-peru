@@ -197,13 +197,13 @@ export const DRESSING_SETS: Record<SettlementDressingProfile, DressingSet> = {
 };
 
 /** The campaigns whose `INCA` side is an army on the march, not a settled Inca household. */
-const CAMP_MISSIONS = new Set(['m_lima', 'm6_chimu_inca', 'm6b_guerra_civil']);
+const CAMP_MISSIONS = new Set(['m6_chimu_inca', 'm6b_guerra_civil']);
 /** The 1780 rebellion: a camp with documented provisioning. */
 const REBEL_MISSIONS = new Set(['m7_tupac_amaru']);
 
 /**
  * The household set that dresses a base. Keying on the civ alone would dress an army on the march with a settled
- * household, so the 1780 rebellion gets `rebel` and the Inca besiegers of Lima get `camp`. Cusco 1536 and
+ * household, so the 1780 rebellion gets `rebel` and the Inca armies of the northern and civil wars get `camp`. Cusco 1536 and
  * Vilcabamba 1572 keep the Inca household: those dossiers keep the loom and quipu technology
  * (`cusco_1536.md`, `vilcabamba.md`).
  * The post-1532 civs get their camp set by side. A culture with no authored props stays bare rather than

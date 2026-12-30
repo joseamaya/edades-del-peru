@@ -10,7 +10,7 @@ import { CINEMA_SHOTS } from './cinema-shots/index.mjs';
  * public/media/<dir>/<id>.webp. The intro pans and zooms over them, so they keep their full resolution.
  *
  * The shots live in scripts/cinema-shots/<campaign>.mjs, one entry per mission:
- *   { mission, dir, shots: [{ id, center, eye, look, fov, time, width?, phase?, buildings?, stage }] }
+ *   { mission, dir, shots: [{ id, center, eye, look, fov, time, clear?, width?, phase?, buildings?, stage }] }
  * `center` is the world point the camera is placed around; `eye` and `look` are offsets from it (y is height
  * above the ground). `phase` sets the site phase (`Game.setSitePhase`) before the shot; `fires: true` lights the mission fires; `buildings` places finished
  * buildings (`{ kind, owner, at: [x, z] }`, e.g. the redoubts a mission asks the player to build). `stage` lists troops to place before the shot: `kind`, `owner`, a row from `from` to `to`
@@ -192,6 +192,21 @@ try {
           const lx = center[0] + look[0];
           const lz = center[1] + look[2];
           g.sky.setTimeOfDay(time);
+          // The dome keeps a dusk glow at every hour; `clear` (0..1) lifts it to the blue of midday, as the trailers do.
+          if (shot.clear) {
+            const { sky } = g;
+            const u = sky.dome.material.uniforms;
+            const tint = sky.atmTint;
+            const horizon = u.horizonColor.value.clone().setHex(0xc8d9e8).multiply(tint);
+            const top = u.topColor.value.clone().setHex(0x2f62a8).multiply(tint);
+            const update = sky.update.bind(sky);
+            sky.update = (now) => {
+              update(now);
+              u.horizonColor.value.lerp(horizon, shot.clear);
+              u.topColor.value.lerp(top, shot.clear);
+              u.sunIntensity.value *= 1 - 0.85 * shot.clear;
+            };
+          }
           g.camera.focusOn(lx, lz);
           // Fires need a few seconds of emission before the flames and the smoke fill in.
           tick(fireIds.length ? 60 : shot.march ? 1 : 6);

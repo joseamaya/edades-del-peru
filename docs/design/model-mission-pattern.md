@@ -210,9 +210,7 @@ A battle scenario is not a skirmish with a smaller build menu. Declare the force
   Wire the mission's `enemy.difficulty`/`aggression` — they are not the menu difficulty. Drop the generic
   economy only when the design says so **and** the pressure is already authored (Arica, Tarapacá, the Inca,
   viceroyalty, independence and republican missions): removing it without re-authoring the waves leaves the map empty. A capital or a field
-  headquarters may keep its centre and houses without running a peasant economy; only a besieging army that
-  feeds the siege (`m_lima`, the 1535 siege, not `m_lima_1821`, whose Callao is the besieged fortress) keeps
-  it, and an already inactive enemy (Túpac Amaru's royalist city) has none to strip.
+  headquarters may keep its centre and houses without running a peasant economy, and an already inactive enemy (Túpac Amaru's royalist city) has none to strip.
 - A mission declared `outcome: 'retirada'` (Vilcabamba, Miraflores, Cusco 1536, the Junta, Breña, the
   Túpac Amaru rebellion) is not defeated by losing its camp while it still has units: its required
   objectives (the line, the leaders, the escape) decide. A required protect failing, or a required

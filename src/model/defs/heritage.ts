@@ -652,7 +652,7 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     sector: 'Virreinato',
     role: 'Traza de 1535 y proclamación de 1821',
     summary:
-      'Lima se fundó en 1535 junto al Rímac, en tierras del curacazgo de Lima, uno de los señoríos del valle. El señor del valle era Taulichusco; según la tradición, Pizarro levantó su casa donde estaba la suya. La plaza, el cabildo y la iglesia son una abstracción de la traza colonial; el valle ya estaba habitado y la ciudad se levantó con aliados andinos, no sobre un vacío. En 1821, tras el acta del cabildo abierto del 15 de julio, San Martín proclamó aquí la independencia el 28 de julio, y luego en otras plazas de la ciudad.',
+      'Lima se fundó en 1535 junto al Rímac, en tierras del curacazgo de Lima, uno de los señoríos del valle. El señor del valle era Taulichusco; según la tradición, Pizarro levantó su casa donde estaba la suya. Las primeras casas fueron bajas, de adobe, con techos de cañas y esteras; la planta de los solares y de la iglesia es del juego. El valle ya estaba habitado, y su gente levantó la ciudad y la alimentó. En 1821, tras el acta del cabildo abierto del 15 de julio, San Martín proclamó aquí la independencia el 28 de julio, y luego en otras plazas de la ciudad.',
     confidence: 'fundación y proclamación documentadas; planta y edificios, abstracción',
     citation: 'Dossier de La Ciudad de los Reyes · actas de fundación y crónicas',
     sources: ['docs/historia/campanas/lima.md', 'docs/historia/arquitectura.md'],
