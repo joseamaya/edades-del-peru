@@ -1,0 +1,85 @@
+{
+  "asset_id": "colonial_casa_curaca",
+  "source_scene": "scenes/colonial_architecture_kit.blend",
+  "script": "scripts/blender/build_colonial_architecture_kit.py",
+  "scale": 1.0,
+  "up": "Y",
+  "front": "+Z",
+  "pivot": "footprint centre at ground level",
+  "collision": "colonialCityBlockers(anchor) in src/model/defs/colonialCity.ts",
+  "confidence": "inferred",
+  "sources": [
+    "docs/historia/arquitectura.md",
+    "docs/design/colonial-site.md",
+    "docs/historia/campanas/lima.md",
+    "docs/historia/campanas/lima_1821.md",
+    "docs/historia/campanas/junta_cusco.md",
+    "docs/historia/campanas/miraflores.md"
+  ],
+  "license": "project-owned procedural geometry (no third-party asset)",
+  "budget": {
+    "LOD0": 5000,
+    "LOD1": 1500
+  },
+  "reviewed": false,
+  "lods": {
+    "LOD0": {
+      "triangles": 1210,
+      "draw_calls": 4,
+      "materials": [
+        "MAT-Arch_ColonialAdobe",
+        "MAT-Arch_ColonialDark",
+        "MAT-Arch_ColonialMat",
+        "MAT-Arch_ColonialWood"
+      ],
+      "bounds": {
+        "min": [
+          -12.5,
+          -10.5,
+          0.0
+        ],
+        "max": [
+          12.5,
+          10.5,
+          3.442
+        ],
+        "size": [
+          25.0,
+          21.0,
+          3.442
+        ]
+      },
+      "file": "colonial_casa_curaca_lod0.glb",
+      "bytes": 105024
+    },
+    "LOD1": {
+      "triangles": 278,
+      "draw_calls": 4,
+      "materials": [
+        "MAT-Arch_ColonialAdobe",
+        "MAT-Arch_ColonialDark",
+        "MAT-Arch_ColonialMat",
+        "MAT-Arch_ColonialWood"
+      ],
+      "bounds": {
+        "min": [
+          -12.5,
+          -10.5,
+          0.0
+        ],
+        "max": [
+          12.5,
+          10.5,
+          3.4
+        ],
+        "size": [
+          25.0,
+          21.0,
+          3.4
+        ]
+      },
+      "file": "colonial_casa_curaca_lod1.glb",
+      "bytes": 27244
+    }
+  }
+}

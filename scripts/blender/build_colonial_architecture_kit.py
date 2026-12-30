@@ -16,9 +16,8 @@ estudio de la arquitectura colonial*; Gutiérrez, *Arquitectura virreinal*):
 - Plaza. Documented: an open, paved square with a fountain. Assumed: paving pattern and kerb.
 - Fountain. Documented: the colonial plaza fountain (the Lima pileta). Assumed: basin and column profile.
 - Patio wall. Documented: adobe/quincha walls with a stone coping. Assumed: height and length.
-- Works (`catedral_works`, `portal_works`, `casona_works`, `casona_row_works`): the founding city going up
-  (Lima 1535–1536). Documented: adobe walls on footings of river cobbles and timber beams. Assumed: the
-  heights reached, the scaffolds and the stacks of adobes.
+- The founding of Lima (`rancho`, `solar`, `iglesia`, `almacen`, `caballeriza`, `casa_curaca`, `traza`): see the block
+  that builds them. No tile, no paving and no fountain: those came later.
 
 Game-safe output follows the Caral/Cusco kits: Principled BSDF only, flat colours, irregularity in geometry
 and a COLOR_0 tint, at most 8 materials for the whole kit. Units are game metres (a person is 1.86). +Z up in
@@ -38,7 +37,7 @@ import sys
 
 import bmesh
 import bpy
-from mathutils import Vector, noise
+from mathutils import Matrix, Vector, noise
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -70,7 +69,12 @@ MATERIALS = {
     # wall stone and the floor does not inherit its dark mortar.
     'paving': ('MAT-Arch_ColonialPaving', hex_rgb('#b8a98f'), 0.95),
     'dark': ('MAT-Arch_ColonialDark', hex_rgb('#241b15'), 1.0),
+    # The cane mats («esteras») of the first roofs.
+    'mat': ('MAT-Arch_ColonialMat', hex_rgb('#b79a66'), 0.96),
 }
+
+# Set once by `main`, for the pieces that merge a house of their own.
+MATS = {}
 
 TILE = {
     'MAT-Arch_ColonialPlaster': 2.6,
@@ -80,6 +84,7 @@ TILE = {
     'MAT-Arch_ColonialStone': 2.2,
     'MAT-Arch_ColonialPaving': 4.0,
     'MAT-Arch_ColonialDark': 1.5,
+    'MAT-Arch_ColonialMat': 1.6,
 }
 
 
@@ -212,7 +217,7 @@ def wall(kit, w, d, height, thick, front=(), sides=(), back=(), key='plaster'):
             kit.box(ox, oz, 0.0, width, 0.06, spring + rise, 'dark')
 
 
-def window(kit, face, u, z, width, height, side, w, d):
+def window(kit, face, u, z, width, height, side, w, d, sill='plaster'):
     """A dark window recess with a stone sill on one facade. `face` is 'front' (-Y), 'back' (+Y) or
     'side' (±X, `side` = -1/+1)."""
     if face == 'front':
@@ -222,7 +227,7 @@ def window(kit, face, u, z, width, height, side, w, d):
     else:
         x, y, sx, sy = side * (w / 2 - 0.03), u, 0.08, width
     kit.box(x, y, z, sx, sy, height, 'dark')
-    kit.box(x, y, z - 0.08, sx + 0.16, sy + 0.08, 0.1, 'plaster')
+    kit.box(x, y, z - 0.08, sx + 0.16, sy + 0.08, 0.1, sill)
 
 
 def pyramid(kit, cx, cy, w, d, z, height, key):
@@ -396,119 +401,227 @@ def patio_wall(mats, lod):
     return kit
 
 
-# ------------------------------------------------------------------------------------------------ works
-# The city going up (Lima 1535–1536): the same footprints as the finished pieces, their adobe walls half
-# raised on a coursed stone footing, with timber scaffolds, the first roof beams and stacks of adobes.
-# Documented: adobe walls on footings of river cobbles, timber brought to the coast for beams and lintels
-# (Harth-Terré; Gutiérrez). Assumed: the heights reached, the scaffold layout, the stacks.
+# ------------------------------------------------------------------------------------------ the founding
+# Lima in 1535-1536 (`src/model/defs/lima1535Works.ts`). Documented: a grid of lots round a square, first houses poor and
+# covered with cane mats, adobe walls, flat roofs where it hardly rains (Cobo and Zarate, quoted in El Sous Zavala,
+# Revista del Archivo General de la Nacion, 2023). Assumed: every plan, size and yard, the shape of the church, the
+# store and the stable, and the look of the lord's compound.
 
-def footing(kit, w, d, height=0.45, margin=0.12, thick=1.1):
-    """The coursed stone footing the adobe walls rise from, a little proud of the wall face: a ring under the
-    walls, so the floor inside stays bare earth."""
-    ow, od = w + margin * 2, d + margin * 2
-    for sy in (-1, 1):
-        kit.box(0.0, sy * (od - thick) / 2, 0.0, ow, thick, height, 'stone')
-    for sx in (-1, 1):
-        kit.box(sx * (ow - thick) / 2, 0.0, 0.0, thick, od - thick * 2, height, 'stone')
-
-
-def ragged_courses(kit, w, d, height, thick, rng, steps=4):
-    """Stepped adobe courses on the wall heads, so the top reads as work in progress, not a ruin."""
-    hx, hy = w / 2, d / 2
-    for (x0, y0), (x1, y1) in (((-hx, -hy), (hx, -hy)), ((hx, -hy), (hx, hy)), ((hx, hy), (-hx, hy)),
-                               ((-hx, hy), (-hx, -hy))):
+def tapia(kit, w, d, height, thick=0.5, gate=3.2, gate_at=0.0):
+    """The rammed-earth wall round a lot, open at the gate on the front."""
+    hx, hy = w / 2 - thick / 2, d / 2 - thick / 2
+    rng = kit.rng
+    def run(x0, y0, x1, y1):
         length = math.dist((x0, y0), (x1, y1))
-        count = max(1, int(length / 4.5)) if kit.lod == 0 else 1
+        count = max(1, round(length / 3.4)) if kit.lod == 0 else 1
         for i in range(count):
-            t = (i + rng.uniform(0.25, 0.75)) / count
-            cx, cy = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t
-            span = min(length / count * 0.6, rng.uniform(1.4, 2.6))
-            rise = 0.3 * rng.randint(1, steps)
-            along_x = abs(x1 - x0) > abs(y1 - y0)
-            kit.box(cx, cy, height, span if along_x else thick, thick if along_x else span, rise, 'adobe')
+            a, b = i / count, (i + 1) / count
+            cx, cy = x0 + (x1 - x0) * (a + b) / 2, y0 + (y1 - y0) * (a + b) / 2
+            # Block after block of earth, never quite level.
+            h = height + (rng.uniform(-0.1, 0.08) if kit.lod == 0 else 0.0)
+            along = abs(x1 - x0) > abs(y1 - y0)
+            kit.box(cx, cy, 0.0, length / count + 0.02 if along else thick, thick if along else length / count + 0.02, h,
+                    'adobe')
+    run(-hx, hy, hx, hy)
+    run(-hx, -hy, -hx, hy)
+    run(hx, -hy, hx, hy)
+    run(-hx, -hy, gate_at - gate / 2, -hy)
+    run(gate_at + gate / 2, -hy, hx, -hy)
 
 
-def scaffold(kit, length, y, height, bays, outward=-1):
-    """A timber scaffold along a facade at `y`: standards, two ledgers and a plank deck at mid height."""
-    off = y + outward * 0.9
-    xs = [-length / 2 + length * i / bays for i in range(bays + 1)]
-    for x in xs:
-        kit.box(x, off, 0.0, 0.14, 0.14, height + 0.6, 'wood')
-        kit.box(x, y + outward * 0.15, 0.0, 0.12, 0.12, height + 0.4, 'wood')
-    for z in ((height * 0.5, height) if kit.lod == 0 else (height * 0.55,)):
-        kit.box(0.0, off, z, length + 0.2, 0.1, 0.1, 'wood')
-    deck = height * 0.5 + 0.1
-    kit.box(0.0, y + outward * 0.52, deck, length, 0.9, 0.06, 'wood')
-
-
-def adobe_stack(kit, x, y, rot, rng):
-    """A stack of sun-dried adobes waiting at the foot of the wall."""
-    w, d = (1.3, 0.8) if not rot else (0.8, 1.3)
-    rows = rng.randint(2, 4)
-    kit.box(x, y, 0.0, w, d, 0.16 * rows, 'adobe')
+def mat_roof(kit, cx, cy, w, d, z, slope=0.18):
+    """Cane mats over poles laid across the walls: a thin sheet, hardly sloped, its edges uneven."""
+    rng = kit.rng
     if kit.lod == 0:
-        kit.box(x + rng.uniform(-0.15, 0.15), y + rng.uniform(-0.1, 0.1), 0.16 * rows, w * 0.6, d * 0.7, 0.16, 'adobe')
+        for i in range(max(2, round(w / 1.3))):
+            n = max(2, round(w / 1.3))
+            kit.box(cx - w / 2 + w * (i + 0.5) / n, cy, z, 0.13, d + 0.7, 0.13, 'wood')
+    strips = max(1, round(w / 1.5)) if kit.lod == 0 else 1
+    for i in range(strips):
+        def sheet(i=i):
+            x0, x1 = cx - w / 2 - 0.2 + (w + 0.4) * i / strips, cx - w / 2 - 0.2 + (w + 0.4) * (i + 1) / strips + 0.1
+            y0 = cy - d / 2 - (0.4 + rng.uniform(-0.1, 0.16) if kit.lod == 0 else 0.4)
+            y1 = cy + d / 2 + (0.25 + rng.uniform(-0.08, 0.12) if kit.lod == 0 else 0.25)
+            lift = rng.uniform(0.0, 0.06) if kit.lod == 0 else 0.0
+            lo, hi = z + 0.13 + lift, z + 0.13 + slope + lift
+            v = [kit.bm.verts.new(p) for p in ((x0, y0, lo), (x1, y0, lo), (x1, y1, hi), (x0, y1, hi),
+                                               (x0, y0, lo + 0.09), (x1, y0, lo + 0.09), (x1, y1, hi + 0.09),
+                                               (x0, y1, hi + 0.09))]
+            for q in ((0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)):
+                f = kit.bm.faces.new([v[j] for j in q])
+                f.material_index = kit.mat('mat')
+        kit.shell(sheet)
 
 
-def beams(kit, w, d, z, count):
-    """The first roof beams laid across the walls."""
+def house_at(kit, cx, cy, w, d, height, turn=0, door=0.5):
+    """A low adobe house under mats; `turn` is the quarter its door looks to (0 front, 1 right, 2 back, 3 left)."""
+    house = Kit(MATS, kit.lod, kit.rng.randint(0, 10_000))
+    span, deep = (w, d) if turn % 2 == 0 else (d, w)
+    wall(house, span, deep, height, 0.45, front=[(span * door, 1.0, 1.9, 0.0)], key='adobe')
+    for u in (-0.3, 0.3):
+        if abs(u + 0.5 - door) > 0.18 and span > 5.0:
+            window(house, 'front', u * span, 1.25, 0.5, 0.5, 1, span, deep, sill='adobe')
+    mat_roof(house, 0.0, 0.0, span, deep, height)
+    bmesh.ops.rotate(house.bm, verts=house.bm.verts, cent=(0, 0, 0),
+                     matrix=Matrix.Rotation(turn * math.pi / 2, 3, 'Z'))
+    ak.merge_kit(kit, house, (cx, cy, 0.0))
+
+
+def woodpile(kit, x, y, count=5):
     for i in range(count):
-        x = -w / 2 + w * (i + 0.5) / count
-        kit.box(x, 0.0, z, 0.24, d + 0.6, 0.24, 'wood')
+        kit.box(x, y + (i % 3) * 0.22, 0.2 * (i // 3), 2.2, 0.18, 0.18, 'wood')
 
 
-def catedral_works(mats, lod):
-    """The church going up: the nave walls half raised round their doorways, the tower's base, scaffolds on
-    the front and the first beams across the nave."""
-    kit = Kit(mats, lod, 201)
-    w, d, height, thick = 24.0, 12.0, 4.2, 0.9
-    footing(kit, w, d)
-    front = [(13.0, 2.8, 3.0, 0.0), (8.0, 1.8, 2.4, 0.0), (18.0, 1.8, 2.4, 0.0)]
-    wall(kit, w, d, height, thick, front=front, key='adobe')
-    ragged_courses(kit, w, d, height, thick, kit.rng)
-    # The tower's base at the front-left, a storey above the nave walls.
-    tx, ty, tw = -8.0, -3.0, 5.4
-    kit.box(tx, ty, 0.0, tw, tw, 6.2, 'adobe')
-    kit.box(tx, ty, 0.0, tw + 0.3, tw + 0.3, 0.5, 'stone')
-    scaffold(kit, 13.0, -d / 2, height, 4 if lod == 0 else 2)
-    beams(kit, 8.0, d, height + 0.3, 3 if lod == 0 else 2)
-    for x, y, rot in ((6.0, -d / 2 - 2.6, 0), (10.5, -d / 2 - 2.2, 1), (w / 2 + 1.6, 2.5, 1)):
-        adobe_stack(kit, x, y, rot, kit.rng)
+def oven(kit, x, y):
+    """A clay bread oven in the yard."""
+    sides = 9 if kit.lod == 0 else 6
+    for radius, z0, z1 in ((0.95, 0.0, 0.7), (0.78, 0.7, 1.05), (0.46, 1.05, 1.3)):
+        ring = [(x + radius * math.cos(2 * math.pi * i / sides), y + radius * math.sin(2 * math.pi * i / sides))
+                for i in range(sides)]
+        kit.prism(ring, z0, z1, 'adobe')
+    kit.box(x, y - 0.93, 0.1, 0.5, 0.12, 0.5, 'dark')
+
+
+def jars(kit, spots):
+    sides = 8 if kit.lod == 0 else 5
+    for x, y in spots:
+        for radius, z0, z1 in ((0.24, 0.0, 0.25), (0.36, 0.25, 0.75), (0.2, 0.75, 0.95)):
+            kit.prism([(x + radius * math.cos(2 * math.pi * i / sides), y + radius * math.sin(2 * math.pi * i / sides))
+                       for i in range(sides)], z0, z1, 'adobe')
+
+
+def rancho(mats, lod):
+    """The one-room house of cane, mud and mats that the valley's people and the first settlers shared."""
+    kit = Kit(mats, lod, 301)
+    house_at(kit, 0.0, 0.0, 5.4, 4.2, 2.1, door=0.42)
+    if lod == 0:
+        jars(kit, ((2.1, -2.7), (1.5, -2.9)))
     return kit
 
 
-def portal_works(mats, lod):
-    """The arcade going up: the piers and the springing of the arches, a scaffold in front."""
-    kit = Kit(mats, lod, 231)
-    w, d, height, thick = 10.0, 4.0, 2.7, 0.6
-    footing(kit, w, d, height=0.35)
-    arches = [(w * (i + 0.5) / 4, 2.0, 2.2, 0.0) for i in range(4)]
-    wall(kit, w, d, height, thick, front=arches, back=[(w * (i + 0.5) / 4, 1.2, 2.2, 0.0) for i in range(4)],
-         key='adobe')
-    ragged_courses(kit, w, d, height, thick, kit.rng, steps=3)
-    scaffold(kit, w, -d / 2, height, 2)
-    adobe_stack(kit, 3.2, -d / 2 - 2.0, 0, kit.rng)
+def solar(mats, lod):
+    """A settled lot: the wall round it, three low houses on the street and the yard, the oven and the kitchen garden."""
+    kit = Kit(mats, lod, 311)
+    tapia(kit, 26.0, 22.0, 1.9)
+    house_at(kit, -7.6, -7.4, 9.2, 5.6, 2.7, turn=0, door=0.62)
+    house_at(kit, 7.8, -7.6, 8.8, 5.2, 2.5, turn=0, door=0.36)
+    house_at(kit, 8.8, 4.4, 5.2, 9.4, 2.4, turn=3)
+    mat_roof(kit, -7.4, 6.4, 6.4, 4.6, 2.2)
+    for x in (-10.4, -4.4):
+        for y in (4.3, 8.5):
+            kit.box(x, y, 0.0, 0.16, 0.16, 2.2, 'wood')
+    oven(kit, -1.6, 7.4)
+    if lod == 0:
+        woodpile(kit, 3.0, 8.6)
+        jars(kit, ((4.9, 0.4), (5.0, 1.3), (-3.9, -3.9)))
     return kit
 
 
-def casona_works(mats, lod, height=3.4, seed=221):
-    """A house going up: the ground storey's walls round the door, a scaffold on the street front and a
-    stack of adobes."""
-    kit = Kit(mats, lod, seed)
-    w, d, thick = 9.0, 8.0, 0.7
-    footing(kit, w, d, height=0.4)
-    wall(kit, w, d, height, thick, front=[(w / 2, 1.5, 2.4, 0.0)], key='adobe')
-    ragged_courses(kit, w, d, height, thick, kit.rng, steps=3)
-    scaffold(kit, w - 1.0, -d / 2, height, 2)
-    adobe_stack(kit, 2.6, -d / 2 - 2.0, kit.rng.randint(0, 1), kit.rng)
+def iglesia(mats, lod):
+    """The first church: one bare adobe nave under mats, a bell on two posts and a timber cross."""
+    kit = Kit(mats, lod, 321)
+    w, d, h = 9.0, 17.0, 4.3
+    nave = Kit(mats, lod, 322)
+    wall(nave, w, d, h, 0.7, front=[(w / 2, 1.9, 2.9, 0.0)], key='adobe')
+    for side in (-1, 1):
+        for u in (-4.6, 0.6, 5.0):
+            window(nave, 'side', u, 2.7, 0.6, 0.8, side, w, d, sill='adobe')
+        for y in ((-5.2, 0.0, 5.2) if lod == 0 else ()):
+            nave.box(side * (w / 2 + 0.35), y, 0.0, 0.8, 0.9, 3.2, 'adobe')
+    # The front rises a little over the roof.
+    nave.box(0.0, -d / 2 + 0.35, h, w, 0.7, 0.8, 'adobe')
+    nave.box(0.0, -d / 2 + 0.35, h + 0.8, w * 0.46, 0.7, 0.7, 'adobe')
+    mat_roof(nave, 0.0, 0.5, w - 0.5, d - 1.2, h)
+    ak.merge_kit(kit, nave, (0.0, 1.8, 0.0))
+    for x in (6.4, 8.4):
+        kit.box(x, -5.6, 0.0, 0.24, 0.24, 4.4, 'wood')
+    kit.box(7.4, -5.6, 4.2, 2.6, 0.22, 0.22, 'wood')
+    for radius, z0, z1 in ((0.42, 3.3, 3.6), (0.3, 3.6, 4.1)):
+        kit.prism([(7.4 + radius * math.cos(i * math.pi / 4), -5.6 + radius * math.sin(i * math.pi / 4))
+                   for i in range(8)], z0, z1, 'dark')
+    kit.box(-7.6, -7.6, 0.0, 0.26, 0.26, 4.2, 'wood')
+    kit.box(-7.6, -7.6, 2.9, 1.8, 0.22, 0.24, 'wood')
+    house_at(kit, 9.2, 5.6, 5.0, 7.6, 2.5, turn=3)
     return kit
 
 
-def casona_row_works(mats, lod):
-    """Three houses going up in a row, each at its own height."""
-    kit = Kit(mats, lod, 222)
-    for dx, height, seed in ((-10.2, 3.6, 223), (0.0, 2.6, 224), (10.2, 3.2, 225)):
-        ak.merge_kit(kit, casona_works(mats, lod, height, seed), (dx, 0.0, 0.0))
+def almacen(mats, lod):
+    """The storehouse lot: a long house with a wide door and vents under the roof, bales and jars in the yard."""
+    kit = Kit(mats, lod, 331)
+    tapia(kit, 26.0, 22.0, 2.2, gate=4.4)
+    store = Kit(mats, lod, 332)
+    wall(store, 20.0, 7.0, 3.5, 0.65, front=[(10.0, 2.3, 2.5, 0.0)], key='adobe')
+    for x in (-7.6, -4.6, 4.6, 7.6):
+        window(store, 'front', x, 2.6, 0.7, 0.35, 1, 20.0, 7.0, sill='adobe')
+    mat_roof(store, 0.0, 0.0, 20.0, 7.0, 3.5)
+    ak.merge_kit(kit, store, (0.0, 5.6, 0.0))
+    house_at(kit, 9.0, -5.4, 5.0, 7.4, 2.4, turn=3)
+    for i in range(9 if lod == 0 else 3):
+        x, y, z = -9.6 + (i % 3) * 1.5, -5.6 + (i // 3 % 2) * 1.2, 0.62 * (i // 6)
+        kit.box(x, y, z, 1.35, 1.0, 0.6, 'mat')
+    if lod == 0:
+        jars(kit, [(-3.6 - k * 0.8, 1.2) for k in range(6)])
+        woodpile(kit, 4.2, 0.9, 6)
+    return kit
+
+
+def caballeriza(mats, lod):
+    """The horse yard: an open shed along the back wall, mangers under it and rails on the street."""
+    kit = Kit(mats, lod, 341)
+    w, d = 26.0, 22.0
+    kit.box(0.0, d / 2 - 0.25, 0.0, w, 0.5, 2.4, 'adobe')
+    for side in (-1, 1):
+        kit.box(side * (w / 2 - 0.25), 0.0, 0.0, 0.5, d - 0.5, 1.9, 'adobe')
+    mat_roof(kit, 0.0, 7.6, 24.6, 5.2, 2.75, slope=0.12)
+    bays = 8 if lod == 0 else 4
+    for i in range(bays + 1):
+        kit.box(-12.2 + 24.4 * i / bays, 5.0, 0.0, 0.2, 0.2, 2.8, 'wood')
+        if lod == 0 and i < bays:
+            kit.box(-12.2 + 24.4 * (i + 0.5) / bays, 9.6, 0.0, 2.3, 0.7, 0.75, 'adobe')
+            kit.box(-12.2 + 24.4 * (i + 0.5) / bays, 9.6, 0.75, 2.0, 0.5, 0.18, 'mat')
+    for x0, x1 in ((-12.6, -3.0), (3.0, 12.6)):
+        for z in (0.7, 1.35):
+            kit.box((x0 + x1) / 2, -d / 2 + 0.3, z, x1 - x0, 0.13, 0.13, 'wood')
+        for i in range(5):
+            kit.box(x0 + (x1 - x0) * i / 4, -d / 2 + 0.3, 0.0, 0.17, 0.17, 1.6, 'wood')
+    house_at(kit, -9.4, -2.4, 5.0, 6.4, 2.4, turn=1)
+    kit.box(6.0, -2.0, 0.0, 3.4, 1.0, 0.6, 'adobe')
+    kit.box(6.0, -2.0, 0.56, 3.0, 0.66, 0.05, 'dark')
+    return kit
+
+
+def casa_curaca(mats, lod):
+    """The compound of the lord of Lima: thick, smooth rammed-earth walls, a low platform and a shade of mats on it."""
+    kit = Kit(mats, lod, 351)
+    tapia(kit, 25.0, 21.0, 2.9, thick=0.95, gate=3.0, gate_at=-5.0)
+    kit.box(0.0, 5.2, 0.0, 20.0, 7.6, 0.8, 'adobe')
+    kit.box(-5.0, 0.7, 0.0, 3.0, 1.6, 0.4, 'adobe')
+    kit.box(0.0, 8.6, 0.8, 20.0, 0.7, 2.2, 'adobe')
+    for side in (-1, 1):
+        kit.box(side * 9.65, 5.6, 0.8, 0.7, 5.4, 2.2, 'adobe')
+    mat_roof(kit, 0.0, 6.4, 19.0, 4.6, 3.0)
+    for x in (-7.5, -2.5, 2.5, 7.5):
+        kit.box(x, 4.2, 0.8, 0.22, 0.22, 2.25, 'wood')
+    house_at(kit, 8.4, -5.0, 5.6, 7.0, 2.4, turn=3)
+    if lod == 0:
+        jars(kit, ((-9.6, 0.2), (-9.0, -0.6), (-9.8, -1.0), (3.2, -7.4), (4.0, -7.6)))
+    return kit
+
+
+def traza(mats, lod):
+    """The grid staked out with cords: the square, its streets and the corners of the first lots. Centred on the square."""
+    kit = Kit(mats, lod, 361)
+    xs, ys = (-49.0, -23.0, -15.0, 15.0, 23.0, 49.0), (-45.0, -23.0, -15.0, 15.0, 23.0, 45.0)
+    for x in xs:
+        for y in ys:
+            kit.box(x, y, 0.0, 0.16, 0.16, 1.15, 'wood')
+    for i in (0, 2, 4):
+        for j in (0, 2, 4):
+            x0, x1, y0, y1 = xs[i], xs[i + 1], ys[j], ys[j + 1]
+            for y in (y0, y1):
+                kit.box((x0 + x1) / 2, y, 0.92, x1 - x0, 0.045, 0.045, 'mat')
+            for x in (x0, x1):
+                kit.box(x, (y0 + y1) / 2, 0.92, 0.045, y1 - y0, 0.045, 'mat')
     return kit
 
 
@@ -521,10 +634,13 @@ ASSETS = {
     'plaza': plaza,
     'pileta': pileta,
     'patio_wall': patio_wall,
-    'catedral_works': catedral_works,
-    'portal_works': portal_works,
-    'casona_works': casona_works,
-    'casona_row_works': casona_row_works,
+    'rancho': rancho,
+    'solar': solar,
+    'iglesia': iglesia,
+    'almacen': almacen,
+    'caballeriza': caballeriza,
+    'casa_curaca': casa_curaca,
+    'traza': traza,
 }
 
 CONFIDENCE = {
@@ -536,15 +652,16 @@ CONFIDENCE = {
     'plaza': 'documented',
     'pileta': 'documented',
     'patio_wall': 'documented',
-    'catedral_works': 'inferred',
-    'portal_works': 'inferred',
-    'casona_works': 'inferred',
-    'casona_row_works': 'inferred',
+    'rancho': 'inferred',
+    'solar': 'inferred',
+    'iglesia': 'inferred',
+    'almacen': 'inferred',
+    'caballeriza': 'inferred',
+    'casa_curaca': 'inferred',
+    'traza': 'inferred',
 }
 
-BUDGET = {'catedral': MONUMENT_BUDGET, 'casona_row': ak.BLOCK_BUDGET, 'catedral_works': MONUMENT_BUDGET,
-          'casona_row_works': ak.BLOCK_BUDGET}
-
+BUDGET = {'catedral': MONUMENT_BUDGET, 'casona_row': ak.BLOCK_BUDGET}
 
 
 def assign_uvs(bm, materials):
@@ -578,6 +695,8 @@ def tint(mesh):
             shade = rng.uniform(0.86, 1.06)
         if name == 'MAT-Arch_ColonialTile' and poly.normal.z < -0.2:
             shade = 0.55
+        if name == 'MAT-Arch_ColonialMat':
+            shade = 0.6 if poly.normal.z < -0.2 else rng.uniform(0.8, 1.08)
         if name == 'MAT-Arch_ColonialPaving':
             shade = rng.uniform(0.94, 1.04)
         if name in ('MAT-Arch_ColonialWood', 'MAT-Arch_ColonialDark'):
@@ -637,6 +756,7 @@ def main():
     only = [a for a in args.only.split(',') if a] or list(ASSETS)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     mats = build_materials()
+    MATS.update(mats)
     os.makedirs(GAME_DIR, exist_ok=True)
     failures = []
     for asset in only:

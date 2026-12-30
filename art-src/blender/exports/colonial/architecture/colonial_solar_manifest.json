@@ -1,5 +1,5 @@
 {
-  "asset_id": "colonial_casona_works",
+  "asset_id": "colonial_solar",
   "source_scene": "scenes/colonial_architecture_kit.blend",
   "script": "scripts/blender/build_colonial_architecture_kit.py",
   "scale": 1.0,
@@ -24,62 +24,62 @@
   "reviewed": false,
   "lods": {
     "LOD0": {
-      "triangles": 284,
+      "triangles": 1479,
       "draw_calls": 4,
       "materials": [
         "MAT-Arch_ColonialAdobe",
         "MAT-Arch_ColonialDark",
-        "MAT-Arch_ColonialStone",
+        "MAT-Arch_ColonialMat",
         "MAT-Arch_ColonialWood"
       ],
       "bounds": {
         "min": [
-          -4.85,
-          -6.65,
+          -13.0,
+          -11.0,
           0.0
         ],
         "max": [
-          4.85,
-          4.35,
-          4.3
+          13.0,
+          11.0,
+          3.151
         ],
         "size": [
-          9.7,
-          11.0,
-          4.3
+          26.0,
+          22.0,
+          3.151
         ]
       },
-      "file": "colonial_casona_works_lod0.glb",
-      "bytes": 27280
+      "file": "colonial_solar_lod0.glb",
+      "bytes": 125924
     },
     "LOD1": {
-      "triangles": 244,
+      "triangles": 518,
       "draw_calls": 4,
       "materials": [
         "MAT-Arch_ColonialAdobe",
         "MAT-Arch_ColonialDark",
-        "MAT-Arch_ColonialStone",
+        "MAT-Arch_ColonialMat",
         "MAT-Arch_ColonialWood"
       ],
       "bounds": {
         "min": [
-          -4.85,
-          -6.4,
+          -13.0,
+          -11.0,
           0.0
         ],
         "max": [
-          4.85,
-          4.35,
-          4.3
+          13.0,
+          11.0,
+          3.1
         ],
         "size": [
-          9.7,
-          10.75,
-          4.3
+          26.0,
+          22.0,
+          3.1
         ]
       },
-      "file": "colonial_casona_works_lod1.glb",
-      "bytes": 23836
+      "file": "colonial_solar_lod1.glb",
+      "bytes": 45056
     }
   }
 }
