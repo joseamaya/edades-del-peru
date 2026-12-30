@@ -762,35 +762,37 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
   },
   m_vilcabamba: {
     briefing:
-      'Vilcabamba, 1572. Muerto Titu Cusi, gobierna Túpac Amaru I; tras la muerte del enviado Atilano de Anaya, ' +
-      'el virrey Toledo declara la guerra al Estado neoinca. La expedición de Arbieto entra ' +
-      'en la selva; Huayna Pucará resiste mientras la corte busca salir hacia el bajo Urubamba.',
+      'Vilcabamba, 1572. Túpac Amaru I gobierna el último Estado inca. El virrey Toledo envía a Martín Hurtado de ' +
+      'Arbieto a acabar con él. No puedes vencer a la columna: retrásala en el bosque, en la peña y en Huayna ' +
+      'Pucará, y saca de la ciudad a su gente.',
     context:
-      'La campaña de 1572 fue el último capítulo militar del Estado neoinca. En 1571 murió Titu Cusi, y los suyos ' +
-      'culparon a los religiosos; le sucedió su hermano Túpac Amaru I. A comienzos de 1572 los incas mataron a ' +
-      'Atilano de Anaya, enviado del virrey, y Toledo lo tomó como causa de la guerra. Envió a Martín Hurtado de ' +
-      'Arbieto contra Vilcabamba, con aliados cañaris y chachapoyas, mestizos y nobles del Cusco. En Huayna Pucará los defensores la ' +
-      'esperaron con galgas, piedras grandes listas para echarlas sobre el camino, pero un informante reveló la ' +
-      'emboscada y la expedición siguió hacia Vilcabamba. El mapa del juego comprime la geografía: Huayna Pucará se dibuja junto al refugio y la entrada de la expedición al noreste, para hacer jugable el episodio. El 24 de junio la expedición entró en ' +
-      'la ciudad y la encontró desierta y humeante: la corte y sus habitantes se habían llevado lo que podían ' +
-      'cargar y la habían incendiado antes de huir. ' +
-      'En las semanas siguientes los españoles capturaron a la mayoría de la corte, y Martín García Óñez de ' +
-      'Loyola alcanzó a Túpac Amaru I río abajo, más allá de Momorí; se le ejecutó en el Cusco el 24 de ' +
-      'septiembre de 1572. La ' +
-      'resistencia armada terminó, pero la memoria del Estado neoinca permaneció.',
+      'En 1571 murió Titu Cusi, y los suyos culparon a los religiosos que estaban con él; le sucedió su hermano ' +
+      'Túpac Amaru I. En 1572 los incas mataron a Atilano de Anaya, enviado del virrey, y Toledo declaró la guerra. ' +
+      'La expedición llevaba unos doscientos cincuenta españoles y cerca de dos mil aliados indígenas, entre ellos ' +
+      'nobles del Cusco y cañaris. Según Martín de Murúa, los capitanes incas la esperaron con púas y lazos en el ' +
+      'bosque de Cuyauchaca, y la hostigaron en una peña que se pasaba a gatas. En Huayna Pucará tenían galgas ' +
+      'listas sobre el camino, pero Puma Inga reveló el plan: los soldados subieron por encima del fuerte y las ' +
+      'galgas no destruyeron la columna. El 24 de junio entraron a pie en la ciudad y la hallaron vacía y humeante. ' +
+      'Sus habitantes se habían llevado lo que pudieron y habían quemado los depósitos y la casa del Sol. Martín ' +
+      'García de Loyola alcanzó al Inca semanas después, río abajo, junto a una hoguera. El juego reúne en un solo ' +
+      'mapa muchas leguas de camino, muestra decenas de figuras por miles de personas e inventa cuánto tiempo gana ' +
+      'cada retraso.',
     didYouKnow:
-      'Vilcabamba no cayó en una gran batalla: la corte la incendió al abandonarla y el Inca fue capturado en ' +
-      'la huida.',
+      'Al Inca lo alcanzaron porque esperaba a su esposa, a punto de dar a luz. Murúa cuenta que ella temía la canoa ' +
+      'y que él la ayudaba con la carga.',
     epilogue:
-      'La corte sale de Vilcabamba antes de que llegue la expedición, pero sus miembros son capturados uno a ' +
-      'uno en la selva. Vilcabamba queda en ruinas y Túpac Amaru I es capturado; tras un juicio de pocos días, cuya ' +
-      'legalidad aún se discute, es decapitado en la plaza del Cusco el 24 de septiembre de 1572. La ' +
-      'resistencia armada termina; el recuerdo de Vilcabamba permanece en la memoria andina.',
+      'Dos soldados ven de noche una hoguera: junto a ella están Túpac Amaru, su esposa y Hualpa Yupanqui. Lo llevan ' +
+      'al Cusco, y en pocos días lo juzgan y lo condenan. Se le ejecuta en la plaza el 24 de septiembre de 1572. El ' +
+      'Estado inca de Vilcabamba termina; la memoria del Inca siguió viva en los Andes.',
     sources: [
       { text: 'Túpac Amaru I (Wikipedia)', url: 'https://es.wikipedia.org/wiki/T%C3%BApac_Amaru_I' },
       { text: 'Incas de Vilcabamba (Wikipedia)', url: 'https://es.wikipedia.org/wiki/Incas_de_Vilcabamba' },
       {
         text: 'Bauer, B. S., Halac-Higashimori, M. y Cantarutti, G. E. (2016). Voices from Vilcabamba. University Press of Colorado.',
+      },
+      {
+        text: 'Murúa, M. de (1616). Historia general del Perú, caps. 79-85.',
+        url: 'https://www.biblioteca-antologica.org/es/wp-content/uploads/2018/03/MURUA-Historia-General-del-Per%C3%BA.pdf',
       },
       { text: 'Hemming, La conquista de los incas' },
     ],

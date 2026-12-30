@@ -75,6 +75,9 @@ const DEFENDED_START_HOLDS = new Set([
   'm_miraflores:a5_cubrir',
   // The review closes the act: it opens once the riders come back from the mine, the shed and the smithy.
   'm8_independencia:a1_revista',
+  // Cuyauchaca is fought where the match opens; the stretches run only once the ambush is sprung.
+  'm_vilcabamba:a1_tramo_1',
+  'm_vilcabamba:a1_tramo_2',
 ]);
 
 describe('campaign mission contract', () => {

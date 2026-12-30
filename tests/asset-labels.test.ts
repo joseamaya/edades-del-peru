@@ -23,7 +23,7 @@ function name(id: string, kind: BuildingKind): string {
 describe('culture and era building labels', () => {
   it('keeps Pucará for the Inca scenarios and uses Fortaleza/Fortín elsewhere', () => {
     expect(BUILDING_DEFS.fortress.name).toBe('Fortaleza');
-    for (const id of ['m5_yahuar_pampa', 'm6_chimu_inca', 'm6b_guerra_civil', 'm_vilcabamba']) {
+    for (const id of ['m5_yahuar_pampa', 'm6_chimu_inca', 'm6b_guerra_civil']) {
       expect(name(id, BuildingKind.FORTRESS)).toBe('Pucará');
     }
     expect(name('m3_moche_recuay', BuildingKind.FORTRESS)).toBe('Fortaleza');

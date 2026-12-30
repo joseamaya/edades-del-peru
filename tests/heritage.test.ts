@@ -59,7 +59,7 @@ describe('campaign heritage buildings', () => {
       'sacsayhuaman',
       'ollantaytambo',
       'vilcabamba_galgas',
-      'vilcabamba_fardos',
+      'vilcabamba_casa_inca',
       'tupac_viveres',
       'tupac_obraje',
       'tupac_muro',

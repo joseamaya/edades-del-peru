@@ -58,12 +58,9 @@ import { INDEPENDENCE_PLACES, INDEPENDENCE_SIZE } from './independenceValley';
 import { TUPAC_CHURCH, TUPAC_PHASE_PLAN, TUPAC_VIVERES, tupacWorksBlockers } from './tupacWorks';
 import { REBELLION, TUPAC_COMBAPATA, TUPAC_CUSCO, TUPAC_PILPINTO, TUPAC_SANGARARA, TUPAC_SIZE } from './tupacValley';
 import { TUPAC_HEIGHTFIELD } from './tupacHeightmap';
-import {
-  VILCABAMBA_FARDOS,
-  VILCABAMBA_GALGAS,
-  VILCABAMBA_PHASE_PLAN,
-  vilcabambaWorksBlockers,
-} from './vilcabambaWorks';
+import { VILCABAMBA_1572_PLACES, VILCABAMBA_1572_SIZE } from './vilcabamba1572Valley';
+import { VILCABAMBA1572_HEIGHTFIELD } from './vilcabamba1572Heightmap';
+import { VILCABAMBA_1572_BOULDERS, VILCABAMBA_1572_PHASE_PLAN, vilcabamba1572Blockers } from './vilcabamba1572Works';
 import { YAHUAR_CARMENCA, YAHUAR_INTICANCHA, YAHUAR_PHASE_PLAN, yahuarCuscoBlockers } from './yahuarCusco';
 import {
   YAHUAR_GROUND,
@@ -124,13 +121,6 @@ import {
   WARI_ROCKS,
 } from './wariHeightmap';
 import { WARI_MAP_SIZE, wariLength, wariPoint } from './wariSite';
-import {
-  CHANCA_GROUND,
-  CHANCA_GROUND_SIZE,
-  CHANCA_HEIGHTMAP,
-  CHANCA_HEIGHTMAP_SIZE,
-  CHANCA_HEIGHTMAP_WORLD_SIZE,
-} from './chancaHeightmap';
 import { YAHUAR_MAP_SIZE, chancaLength, chancaPoint, yahuarPoint } from './chancaSite';
 import {
   CHIMU_GROUND,
@@ -202,7 +192,6 @@ import {
   WARI_PHASE_PLAN,
   WARI_TEMPLE_D,
   chancaCityBlockers,
-  vilcabambaRefugeBlockers,
   wariCityBlockers,
 } from './wariChancaCity';
 
@@ -1761,48 +1750,31 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       water: { deep: '#16343c', shallow: '#3b6765', sheen: 0.2, foam: 0.2, fog: 0.3, refraction: 0.2 },
     },
   },
-  // Vilcabamba (1572): the Chanca hillfort GLB is kept as a registry fallback but not loaded; the
-  // mission draws a low cloud-forest platform and longhouses (Espíritu Pampa has no surveyed field here).
+  // El último Inca (`m_vilcabamba`): the war of 1572 along one road, drawn from `vilcabamba1572Works.ts`.
   vilcabamba_site: {
     id: 'vilcabamba_site',
-    label: 'Vilcabamba y Huayna Pucará',
-    modelName: 'chanca_site',
+    label: 'Huayna Pucará y Vilcabamba',
+    modelName: 'cusco_inca_site',
     hideModel: true,
-    style: 'wari',
     scale: 1,
-    origin: { x: 180, z: 97 },
-    anchor: { x: 180, z: 97 },
-    cameraHeight: 50,
+    origin: { ...VILCABAMBA_1572_PLACES.plaza },
+    anchor: { ...VILCABAMBA_1572_PLACES.plaza },
+    cameraHeight: 54,
     framing: 'site-biased',
-    heightField: {
-      size: CHANCA_HEIGHTMAP_SIZE,
-      worldSize: CHANCA_HEIGHTMAP_WORLD_SIZE,
-      heights: CHANCA_HEIGHTMAP,
-      ground: { size: CHANCA_GROUND_SIZE, weights: CHANCA_GROUND },
-    },
-    // The court's works by phase (`vilcabambaWorks.ts`): the galgas on the ridge, then the cargo for the flight.
-    phases: VILCABAMBA_PHASE_PLAN,
-    heritageSince: { vilcabamba_fardos: 'carga' },
+    heightField: VILCABAMBA1572_HEIGHTFIELD,
     pathCellSize: 1,
+    phases: VILCABAMBA_1572_PHASE_PLAN,
     heritageProxies: [
-      // The parapet faces north; the heaps behind it are part of the pick volume.
-      { id: 'vilcabamba_galgas', x: VILCABAMBA_GALGAS.x, z: VILCABAMBA_GALGAS.z + 0.9, w: 12, d: 3.4, h: 1.5 },
-      { id: 'vilcabamba_fardos', ...VILCABAMBA_FARDOS, w: 6.6, d: 5.6, h: 2.5 },
+      { id: 'vilcabamba_galgas', ...VILCABAMBA_1572_BOULDERS[1]!, w: 4, d: 11, h: 1.5 },
+      { id: 'vilcabamba_casa_inca', ...VILCABAMBA_1572_PLACES.casaInca, w: 18, d: 9, h: 7.6 },
     ],
-    // The refuge drawn from the highland kit's domestic pieces; its perimeter wall keeps a wide south gate.
-    blockers: [...vilcabambaRefugeBlockers(), ...vilcabambaWorksBlockers(), ...citySkirtBlockers('vilcabamba_site')],
+    blockers: vilcabamba1572Blockers(),
     simulationCollision: true,
-    blockerPadding: chancaLength(0.5),
-    // The refuge, the galgas line north of it and the cargo by its south gate.
-    buildKeepout: [
-      { x: 0.7025, z: 0.38, rx: 0.085, rz: 0.075 },
-      { x: 0.672, z: 0.3, rx: 0.03, rz: 0.016 },
-      { x: 0.641, z: 0.479, rx: 0.02, rz: 0.02 },
-    ],
-    wallCollision: { meshPatterns: [], maxStartYAboveBase: chancaLength(1.2) },
-    walkableCorridor: { width: chancaLength(8) },
-    // The Chontabamba runs dark and quiet under the canopy: low foam keeps the narrow channel from reading
-    // as a white ribbon, and the green water separates it from the coastal missions' turquoise sea.
+    blockerPadding: 0.4,
+    buildKeepout: [{ x: 136 / VILCABAMBA_1572_SIZE, z: 197 / VILCABAMBA_1572_SIZE, rx: 0.14, rz: 0.13 }],
+    wallCollision: { meshPatterns: [/cusco/i], maxStartYAboveBase: 1.2 },
+    walkableCorridor: { width: 8 },
+    // Dark quiet water under the canopy: low foam keeps the narrow channel from reading as a white ribbon.
     terrain: {
       ...DEFAULT_SITE_TERRAIN,
       flatNormals: true,

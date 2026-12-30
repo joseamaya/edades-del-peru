@@ -264,10 +264,10 @@ describe('mission-scoped heightfields', () => {
 
   it('keeps the steep missions reachable on the path grid', () => {
     // (Tarapacá's eastern hills are meant to be out of reach: `tarapaca-played.test.ts` covers its places; the rims round the
-    // three grounds of Cusco en llamas are too: `cusco-1536-played.test.ts`.)
+    // three grounds of Cusco en llamas are too: `cusco-1536-played.test.ts`; and the walls of Vilcabamba's road: `vilcabamba-1572-played.test.ts`.)
     // The steep fields must not fence areas off: the pathfinder blocks a 1 m cell above
     // MAX_WALKABLE_SLOPE, so a sharp ridge can leave whole pockets unreachable (it did once).
-    for (const id of ['m_vilcabamba', 'm_brena', 'm6b_guerra_civil']) {
+    for (const id of ['m_brena', 'm6b_guerra_civil']) {
       const { mission, override } = resolve(id);
       const field = override;
       const cells = walkableComponents(field);
@@ -291,21 +291,12 @@ describe('mission-scoped heightfields', () => {
     }
   });
 
-  it('carves the Urubamba with one shallow ford under both mission roads', () => {
-    // The bed stays under the waterline (so it is water) and above `waterLevel - 0.75` (so `isFordAt`
-    // wades it). Without the ford the river splits the map and the hold objective becomes unreachable;
-    // the m_vilcabamba E2E proves the crossing with real move orders.
+  it('carves the river of Vilcabamba with one shallow under the rope bridge', () => {
     const { override } = resolve('m_vilcabamba');
-    expect(override.river, 'm_vilcabamba river metadata').toBeDefined();
-    expect(override.fords?.length, 'm_vilcabamba ford metadata').toBeGreaterThan(0);
-    for (const z of [140, 178]) {
-      const nearest = override.river!.path.reduce((best, p) =>
-        Math.abs(p[1]! - z) < Math.abs(best[1]! - z) ? p : best,
-      );
-      const h = sampleAuthoredHeight(override, nearest[0]!, z);
-      expect(h, `m_vilcabamba ford depth at z=${z}`).toBeGreaterThan(0.45);
-      expect(h, `m_vilcabamba ford is water at z=${z}`).toBeLessThan(2.55);
-    }
+    expect(override.fords).toHaveLength(1);
+    const h = sampleAuthoredHeight(override, 287, 148);
+    expect(h).toBeGreaterThan(WATER_LEVEL - 0.75);
+    expect(h).toBeLessThan(WATER_LEVEL);
   });
 
   it('runs the Mantaro as a river with one ford under the Breña roads', () => {

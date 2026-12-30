@@ -58,7 +58,7 @@ import {
   LIMA_1821_INDEPENDENCE_WORKS_LAYOUT,
   LIMA_1821_REPUBLIC_WORKS_LAYOUT,
 } from '../model/defs/lima1821Works';
-import { VILCABAMBA_CREWS, VILCABAMBA_PHASE_PLAN, VILCABAMBA_WORKS_LAYOUT } from '../model/defs/vilcabambaWorks';
+import { VILCABAMBA_1572_LAYOUT, VILCABAMBA_1572_PHASE_PLAN } from '../model/defs/vilcabamba1572Works';
 import {
   QUIPAIPAN_BRIDGE,
   QUIPAIPAN_BRIDGE_WIDTH,
@@ -919,62 +919,6 @@ export class WorldViewDecor {
           ]);
         }
       }
-      if (def.id === 'vilcabamba_site') {
-        // The court's works (the galgas, then the cargo for the flight) are Inca pieces of the Cusco kit, drawn
-        // by phase beside the Wari kit's refuge.
-        spawnKitCity('cusco_city', 'cusco', VILCABAMBA_WORKS_LAYOUT, VILCABAMBA_PHASE_PLAN, (city) => {
-          this.game.cuscoCity = city;
-        });
-        if (!this.game.headless) {
-          const heightAt = (x: number, z: number) => this.game.terrain.getHeight(x, z);
-          const porter = (index: number): CrewCast => ({
-            asset: HUMAN_BASE_ASSET_ID,
-            variant: index % 2 === 0 ? 'inca_worker_m' : 'inca_worker_f',
-          });
-          const watch = (): CrewCast => ({ asset: HUMAN_BASE_ASSET_ID, variant: 'inca_soldier_m' });
-          // The court on the move: porters under their loads, the women of the court and a noble now and then.
-          const court = (index: number): CrewCast => {
-            if (index % 5 === 2) return { asset: HUMAN_BASE_ASSET_ID, variant: 'inca_amauta_m' };
-            return { asset: HUMAN_BASE_ASSET_ID, variant: index % 2 === 0 ? 'inca_worker_m' : 'inca_villager_f' };
-          };
-          const crew = (spec: (typeof VILCABAMBA_CREWS)[keyof typeof VILCABAMBA_CREWS], options = {}) =>
-            new SiteCrew(this.game.scene, heightAt, spec.route, spec.stations, {
-              countForPhase: (phase) => spec.phases[phase] ?? 0,
-              cast: porter,
-              ...options,
-            });
-          this.spawnSiteCrews(current, [
-            crew(VILCABAMBA_CREWS.masons, {
-              label: { title: 'Gente de la corte', detalle: 'Preparan las galgas' },
-              laneWidth: WORK_LANES,
-            }),
-            crew(VILCABAMBA_CREWS.porters, {
-              label: { title: 'Cargadores de la corte', detalle: 'Arman las cargas' },
-              laneWidth: WORK_LANES,
-            }),
-            crew(VILCABAMBA_CREWS.watch, {
-              label: { title: 'Guardia inca', detalle: 'Vigila el refugio' },
-              workersFor: () => 0,
-              cast: watch,
-              carry: false,
-              speed: 0.8,
-              dwell: [4, 9] as [number, number],
-              dwellClip: 'idle' as const,
-              visibleDistance: 120,
-            }),
-            crew(VILCABAMBA_CREWS.court, {
-              label: { title: 'La corte en marcha', detalle: 'Cargadores, mujeres de la corte y nobles' },
-              countForPhase: crowdFor(VILCABAMBA_CREWS.court.phases),
-              laneWidth: TOWN_LANES,
-              workersFor: () => 0,
-              cast: court,
-              speed: 0.85,
-              dwell: [1, 3] as [number, number],
-              visibleDistance: 120,
-            }),
-          ]);
-        }
-      }
       if (def.id === 'wari_site' && !this.game.headless) {
         const heightAt = (x: number, z: number) => this.game.terrain.getHeight(x, z);
         const worker = (index: number): CrewCast => ({
@@ -1203,6 +1147,12 @@ export class WorldViewDecor {
     if (def.id === 'cusco_inca_site') {
       // Cusco en llamas: the city, Sacsayhuamán and Ollantaytambo are all pieces of the kit, burnt by phase.
       spawnKitCity('cusco_city', 'cusco', CUSCO_1536_LAYOUT, CUSCO_1536_PHASE_PLAN, (city) => {
+        this.game.cuscoCity = city;
+      });
+    }
+    if (def.id === 'vilcabamba_site') {
+      // El último Inca: the fort, the city and the hut down the river, burnt by phase.
+      spawnKitCity('cusco_city', 'cusco', VILCABAMBA_1572_LAYOUT, VILCABAMBA_1572_PHASE_PLAN, (city) => {
         this.game.cuscoCity = city;
       });
     }
