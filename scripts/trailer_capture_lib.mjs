@@ -405,6 +405,23 @@ export async function stageShot(page, shot, { vertical }) {
       // A cinematic shot carries no selection UI: the rings and placement hints are gameplay, not b-roll.
       if (!shot.hud) g.selectUnits([]);
       g.sky.setTimeOfDay(shot.time);
+      // `daylight: 0..1`: the dome keeps its sunset band at every hour, so a film of several acts would have one
+      // sky. 0 leaves the dome as the game draws it, 1 clears it to the blue of midday; the light is the hour's.
+      if (shot.daylight) {
+        const { sky } = g;
+        const u = sky.dome.material.uniforms;
+        const [r, gr, b] = [sky.atmTint.r, sky.atmTint.g, sky.atmTint.b];
+        const horizon = u.horizonColor.value.clone().setHex(0xc8d9e8);
+        const top = u.topColor.value.clone().setHex(0x2f62a8);
+        for (const c of [horizon, top]) c.setRGB(c.r * r, c.g * gr, c.b * b);
+        const update = sky.update.bind(sky);
+        sky.update = (time) => {
+          update(time);
+          u.horizonColor.value.lerp(horizon, shot.daylight);
+          u.topColor.value.lerp(top, shot.daylight);
+          u.sunIntensity.value *= 1 - 0.85 * shot.daylight;
+        };
+      }
       window.__step(Math.round((shot.warmup ?? 0.6) * 60));
 
       if (shot.anchor && !shot.eye) {
