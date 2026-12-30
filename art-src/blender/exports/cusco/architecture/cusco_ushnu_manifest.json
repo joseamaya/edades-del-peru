@@ -20,7 +20,7 @@
   "reviewed": false,
   "lods": {
     "LOD0": {
-      "triangles": 4480,
+      "triangles": 4970,
       "draw_calls": 4,
       "materials": [
         "MAT-Arch_IncaAshlar",
@@ -46,10 +46,10 @@
         ]
       },
       "file": "cusco_ushnu_lod0.glb",
-      "bytes": 389988
+      "bytes": 431516
     },
     "LOD1": {
-      "triangles": 1064,
+      "triangles": 1290,
       "draw_calls": 4,
       "materials": [
         "MAT-Arch_IncaAshlar",
@@ -75,7 +75,7 @@
         ]
       },
       "file": "cusco_ushnu_lod1.glb",
-      "bytes": 96192
+      "bytes": 115028
     }
   }
 }

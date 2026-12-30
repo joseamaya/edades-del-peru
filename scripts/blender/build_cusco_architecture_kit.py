@@ -12,7 +12,8 @@ and Construction at Ollantaytambo*):
 - Kancha wall. Documented: the city blocks were walled enclosures of cut stone with trapezoidal gateways.
   Assumed: segment length and height.
 - Ushnu. Documented: a stepped stone platform on the plaza, reached by a stair, used as a seat of the Inca and
-  for offerings. Assumed: tier count and proportions, the seat stone on top.
+  for offerings, with a basin and its drain. Assumed: tier count and proportions, the seat stone on top, the
+  flagstone floors.
 - Plaza floor. Documented: the Haukaypata was spread with sand. Assumed: the kerb.
 - Sacsayhuamán. Documented: three superposed terraces with zig-zag fronts of very large polygonal stones
   facing the city, and towers on the summit (Muyuq Marka round, Sallaq Marka and Paucar Marka rectangular).
@@ -314,6 +315,103 @@ class Kit:
 
 # ---------------------------------------------------------------------------------------------- pieces
 
+def earth_bank(kit, x0, x1, y0, y1, height, step=0.5):
+    """Heaped earth as a height field: `height(x, y)` in metres, roughened so no edge or slope is straight. Cells
+    that stay on the ground are left out, so the foot of the bank follows its own shape."""
+    step = step if kit.lod == 0 else step * 2
+    nx, ny = max(2, round((x1 - x0) / step)), max(2, round((y1 - y0) / step))
+    verts = []
+    for j in range(ny + 1):
+        for i in range(nx + 1):
+            x, y = x0 + (x1 - x0) * i / nx, y0 + (y1 - y0) * j / ny
+            z = height(x, y)
+            rough = noise.noise(Vector((x * 0.9, y * 0.9, 3.0))) * 0.22 + noise.noise(Vector((x * 2.3, y * 2.3, 9.0))) * 0.09
+            verts.append((x, y, max(0.0, z + rough * min(1.0, max(0.0, z) * 2.5)) if z > 0 else z))
+    made = {}
+
+    def vert(k):
+        if k not in made:
+            x, y, z = verts[k]
+            made[k] = kit.bm.verts.new((x, y, max(z, -0.05)))
+        return made[k]
+
+    for j in range(ny):
+        for i in range(nx):
+            a = j * (nx + 1) + i
+            quad = (a, a + 1, a + nx + 2, a + nx + 1)
+            if max(verts[k][2] for k in quad) <= 0.0:
+                continue
+            f = kit.bm.faces.new([vert(k) for k in quad])
+            f.material_index = kit.mat('earth')
+            f.smooth = True
+
+
+def log(kit, p0, p1, r, key='adobe'):
+    """A round timber between two points."""
+    a, b = Vector(p0), Vector(p1)
+    d = (b - a).normalized()
+    side = d.cross(Vector((0, 0, 1))).normalized()
+    up = side.cross(d)
+    n = 6 if kit.lod == 0 else 4
+
+    def build():
+        rings = [[kit.bm.verts.new(c + (side * math.cos(t) + up * math.sin(t)) * r)
+                  for t in (2 * math.pi * i / n for i in range(n))] for c in (a, b)]
+        for i in range(n):
+            j = (i + 1) % n
+            kit.bm.faces.new((rings[0][i], rings[0][j], rings[1][j], rings[1][i])).material_index = kit.mat(key)
+        for ring in rings:
+            kit.bm.faces.new(ring).material_index = kit.mat(key)
+
+    kit.shell(build)
+
+
+def rough_block(kit, centre, size, yaw, pitch, key):
+    """A block of stone set at an angle, its upper edges worn."""
+    turn = Matrix.Translation(Vector(centre)) @ Matrix.Rotation(yaw, 4, 'Z') @ Matrix.Rotation(pitch, 4, 'X')
+    sx, sy, sz = (v / 2 for v in size)
+
+    def build():
+        lo = [kit.bm.verts.new(turn @ Vector((x * sx, y * sy, -sz))) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+        mid = [kit.bm.verts.new(turn @ Vector((x * sx, y * sy, sz * 0.6))) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+        hi = [kit.bm.verts.new(turn @ Vector((x * sx * 0.86, y * sy * 0.86, sz)))
+              for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+        for low, top in ((lo, mid), (mid, hi)):
+            for i in range(4):
+                j = (i + 1) % 4
+                kit.bm.faces.new((low[i], low[j], top[j], top[i])).material_index = kit.mat(key)
+        kit.bm.faces.new(hi).material_index = kit.mat(key)
+        kit.bm.faces.new(lo).material_index = kit.mat(key)
+
+    kit.shell(build)
+
+
+def paving(kit, x0, x1, y0, y1, z, size):
+    """Irregular flagstones over a rectangle, in rows of uneven depth, their earth joints showing between them."""
+    rng = kit.rng
+    size = size if kit.lod == 0 else size * 1.7
+    y = y0
+    while y < y1 - 0.05:
+        dy = size * rng.uniform(0.75, 1.2)
+        if y1 - (y + dy) < size * 0.5:
+            dy = y1 - y
+        x = x0
+        while x < x1 - 0.05:
+            dx = size * rng.uniform(0.75, 1.55)
+            if x1 - (x + dx) < size * 0.5:
+                dx = x1 - x
+            g, w = 0.045, 0.07
+            out = [(x + g + rng.uniform(0, w), y + g + rng.uniform(0, w)),
+                   (x + dx - g - rng.uniform(0, w), y + g + rng.uniform(0, w)),
+                   (x + dx - g - rng.uniform(0, w), y + dy - g - rng.uniform(0, w)),
+                   (x + g + rng.uniform(0, w), y + dy - g - rng.uniform(0, w))]
+            # Only the worn faces: the edges stand a few centimetres and never show from the game's camera.
+            top = z + rng.uniform(0.035, 0.07)
+            kit.face([(px, py, top) for px, py in out], 'ashlar')
+            x += dx
+        y += dy
+
+
 def trapezoid_gap(u_center, bottom, top, height):
     """A trapezoidal doorway as two callables of the height above the wall foot."""
     def lo(v):
@@ -439,7 +537,15 @@ def ushnu(mats, lod):
     stair_w = 2.6
     for i, (w, d) in enumerate(tiers):
         hx, hy = w / 2, d / 2
-        kit.box(0.0, 0.0, z, w - 0.1, d - 0.1, tier_h, 'joint', top_key='earth')
+        if i < 2:
+            # The stair climbs through a slot in the two lower levels; whole, they buried its first treads.
+            slot = -hy + (tiers[0][1] - tiers[-1][1]) / 2 - 2.0 * i
+            for sx in (-1, 1):
+                kit.box(sx * (stair_w / 2 + hx - 0.05) / 2, 0.0, z, hx - 0.05 - stair_w / 2, d - 0.1, tier_h, 'joint',
+                        top_key='earth')
+            kit.box(0.0, (slot + hy - 0.05) / 2, z, stair_w, hy - 0.05 - slot, tier_h, 'joint', top_key='earth')
+        else:
+            kit.box(0.0, 0.0, z, w - 0.1, d - 0.1, tier_h, 'joint', top_key='earth')
         c = [(-hx, -hy), (hx, -hy), (hx, hy), (-hx, hy)]
         for j in range(4):
             p0, p1 = c[j], c[(j + 1) % 4]
@@ -457,10 +563,25 @@ def ushnu(mats, lod):
     for s in range(steps):
         y = -tiers[0][1] / 2 + run * s / steps
         kit.box(0.0, y + run / steps / 2 + 0.05, s * z / steps, stair_w, run / steps + 0.12, z / steps, 'ashlar')
-    # Seat stone (tiana) and a low offering basin.
+    # Every level is floored with flagstones over the earth fill, inside the kerb its own walls make.
+    for i, (w, d) in enumerate(tiers):
+        inner = tiers[i + 1] if i + 1 < len(tiers) else None
+        level = (i + 1) * tier_h
+        hx, hy = w / 2 - 0.12, d / 2 - 0.12
+        if inner:
+            ix, iy = inner[0] / 2, inner[1] / 2
+            half = stair_w / 2
+            for x0, x1, y0, y1 in ((-hx, -half, -hy, -iy), (half, hx, -hy, -iy), (-hx, hx, iy, hy),
+                                   (-hx, -ix, -iy, iy), (ix, hx, -iy, iy)):
+                paving(kit, x0, x1, y0, y1, level, 1.12)
+        else:
+            paving(kit, -hx, hx, -hy, hy, level, 1.12)
+    # Seat stone (tiana), and the offering basin as a hollowed stone with its drain.
     kit.box(0.0, 1.2, z, 1.6, 0.9, 0.55, 'megalith')
     kit.box(0.0, 1.55, z + 0.55, 1.6, 0.25, 0.5, 'megalith')
-    kit.box(0.0, -1.6, z, 1.1, 1.1, 0.25, 'joint')
+    kit.box(0.0, -1.6, z, 1.0, 1.0, 0.12, 'joint')
+    for cx, cy, sx, sy in ((0.0, -2.1, 1.3, 0.28), (0.0, -1.1, 1.3, 0.28), (-0.51, -1.6, 0.28, 0.72), (0.51, -1.6, 0.28, 0.72)):
+        kit.box(cx, cy, z, sx, sy, 0.36, 'megalith')
     return kit
 
 
@@ -665,20 +786,44 @@ def coricancha_works(mats, lod):
         for sx in (-1, 1):
             kit.box(cx + sx * (w / 2 - 0.35), cy, 0.0, 0.7, d, 0.7, 'ashlar')
             kit.box(cx, cy + sx * (d / 2 - 0.35), 0.0, w, 0.7, 0.55, 'ashlar')
-    # The earth ramp against the back wall, its top level with the highest course.
-    ramp = [(4.0, hy - 1.0), (9.5, hy - 1.0), (9.5, hy - 7.0), (4.0, hy - 7.0)]
-    lo = [kit.bm.verts.new((x, y, 0.0)) for x, y in ramp]
-    hi = [kit.bm.verts.new((x, y, 2.4 if y > hy - 2 else 0.0)) for x, y in ramp]
-    for quad in ((hi[0], hi[1], hi[2], hi[3]), (lo[0], lo[1], hi[1], hi[0]), (lo[1], lo[2], hi[2], hi[1]),
-                 (lo[3], lo[0], hi[0], hi[3])):
-        f = kit.bm.faces.new(quad)
-        f.material_index = kit.mat('earth')
+    # The earth ramp against the back wall, its head level with the highest course: heaped earth with sloping
+    # shoulders, timbers laid across it and a block on its way up. Earth ramps against the wall are attested by Cobo and
+    # by the one left at Sillustani; this one's place, size and timbers are assumed.
+    rx, head, foot, crown = 9.4, hy - 1.0, hy - 7.4, 1.15
+    rise = 2.35
+
+    def ramp_top(y):
+        return rise * max(0.0, min(1.0, (y - foot) / (head - 1.2 - foot)))
+
+    def ramp(x, y):
+        # The shoulders lie at the slope loose earth keeps; the foot fans out on the ground.
+        wander = 0.35 * noise.noise(Vector((x * 0.6, y * 0.6, 17.0)))
+        toe = max(0.0, foot + 1.6 - y) * ((x - rx) / 2.4) ** 2 * 0.5
+        return ramp_top(y) + 0.12 - toe - max(0.0, abs(x - rx) - crown + wander) * 1.15
+
+    earth_bank(kit, rx - 3.7, rx + 3.55, foot - 0.3, head, ramp, step=0.35)
+    pitch = math.atan2(rise, head - 1.2 - foot)
+    for i in range(5 if lod == 0 else 3):
+        y = foot + 0.9 + i * (0.75 if lod == 0 else 1.4)
+        skew = kit.rng.uniform(-0.12, 0.12)
+        log(kit, (rx - 1.1, y - skew, ramp_top(y - skew) + 0.2), (rx + 1.1, y + skew, ramp_top(y + skew) + 0.2), 0.1)
+    rough_block(kit, (rx, foot + 2.8, ramp_top(foot + 2.8) + 0.7), (1.1, 1.35, 0.8), 0.06, pitch, 'megalith')
+    for side in (-1, 1):
+        # Fieldstone at the foot of the shoulders holds the earth.
+        for i in range(4 if lod == 0 else 2):
+            y = head - 0.7 - i * (1.0 if lod == 0 else 2.2)
+            x = rx + side * (crown + ramp_top(y) / 1.25 + 0.05)
+            rough_block(kit, (x, y, 0.16), (kit.rng.uniform(0.5, 0.8), kit.rng.uniform(0.5, 0.9), 0.5),
+                        kit.rng.uniform(-0.5, 0.5), 0.0, 'ashlar')
     # Cut blocks waiting to be set, and a heap of rubble fill.
     rng = kit.rng
     for x, y in ((-4.0, -3.0), (-2.6, -3.2), (-3.3, -1.8), (3.0, -4.0), (-7.0, 3.0), (6.5, 2.0)):
         kit.box(x, y, 0.0, rng.uniform(0.9, 1.3), rng.uniform(0.7, 1.0), rng.uniform(0.55, 0.8), 'megalith')
     kit.box(-3.2, -2.6, 0.7, 1.1, 0.9, 0.6, 'megalith')
-    kit.prism([(-1.5, 2.0), (1.8, 1.6), (2.2, 4.2), (-1.0, 4.6)], 0.0, 0.9, 'earth')
+    earth_bank(kit, -2.4, 2.8, 0.4, 5.2,
+               lambda x, y: 1.05 - 0.62 * math.hypot((x - 0.2) * 0.85, (y - 2.7) * 1.05), step=0.45)
+    for x, y in ((-1.5, 1.6), (1.9, 1.9), (0.6, 4.3), (-0.9, 3.9)):
+        rough_block(kit, (x, y, 0.15), (0.6, 0.5, 0.42), rng.uniform(-0.6, 0.6), 0.0, 'ashlar')
     if lod == 0:
         for _ in range(12):
             kit.box(rng.uniform(-hx + 3, hx - 3), rng.uniform(-hy + 3, hy - 4), 0.0, rng.uniform(0.35, 0.7),
@@ -1259,6 +1404,9 @@ def tint(mesh):
             co = mesh.vertices[mesh.loops[li].vertex_index].co
             grime = 1.0 if open_ground else 0.78 + 0.22 * max(0.0, min(1.0, co.z / 1.2))
             mottle = 0.9 + 0.1 * (noise.noise(co * 0.35) * 0.5 + 0.5)
+            if name == 'MAT-Arch_IncaEarth' and poly.use_smooth:
+                # Heaped earth: damp and dry clods, and paler where it is trodden flat.
+                mottle = 0.86 + 0.3 * noise.noise(co * 1.1) + 0.22 * noise.noise(co * 3.1) + 0.12 * max(0.0, poly.normal.z)
             c = grime * mottle * shade
             col.data[li].color = (c, c, c, 1.0)
     mesh.color_attributes.active_color = col
