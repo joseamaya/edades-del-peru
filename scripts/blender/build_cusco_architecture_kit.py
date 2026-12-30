@@ -70,7 +70,14 @@ MATERIALS = {
     'earth': ('MAT-Arch_IncaEarth', hex_rgb('#7c6a4e'), 0.98),
     'sand': ('MAT-Arch_IncaSand', hex_rgb('#c2ad8a'), 0.97),
     'char': ('MAT-Arch_IncaChar', hex_rgb('#2a2420'), 1.0),
+    # Vilcabamba only: the tiles, the painted plaster and the cedar of the Inca's house.
+    'tile': ('MAT-Arch_IncaTile', hex_rgb('#a5523a'), 0.9),
+    'paint': ('MAT-Arch_IncaPaint', hex_rgb('#a2452f'), 0.95),
+    'cedar': ('MAT-Arch_IncaCedar', hex_rgb('#6b3f28'), 0.9),
 }
+
+# Set once by `main`, for the pieces that merge a house of their own.
+MATS = {}
 
 TILE = {
     'MAT-Arch_IncaAshlar': 2.4,
@@ -81,6 +88,9 @@ TILE = {
     'MAT-Arch_IncaEarth': 4.0,
     'MAT-Arch_IncaSand': 5.0,
     'MAT-Arch_IncaChar': 2.4,
+    'MAT-Arch_IncaTile': 1.4,
+    'MAT-Arch_IncaPaint': 2.6,
+    'MAT-Arch_IncaCedar': 1.2,
 }
 
 
@@ -281,8 +291,8 @@ class Kit:
                            a + d * ut1 + Vector((0, 0, bound(r + 1, ut1))), a + d * ut0 + Vector((0, 0, bound(r + 1, ut0)))]
                 self.stone(corners, out, bulge, key)
 
-    def gable_roof(self, w, d, eave_z, rise, overhang=0.7, end_overhang=0.45, thick=0.32):
-        """A steep ichu thatch gable along X: two thick slopes with a ragged, drooping eave and a ridge roll.
+    def gable_roof(self, w, d, eave_z, rise, overhang=0.7, end_overhang=0.45, thick=0.32, key='thatch'):
+        """A steep ichu thatch (or tiled) gable along X: two thick slopes with a ragged, drooping eave and a ridge roll.
         Each slope is a closed slab, so Blender can orient it."""
         segs = 10 if self.lod == 0 else 2
         hx = w / 2 + end_overhang
@@ -306,13 +316,13 @@ class Kit:
                     for quad in ((tv[i], tv[i + 1], lv[i + 1], lv[i]), (tb[i], lb[i], lb[i + 1], tb[i + 1]),
                                  (lv[i], lv[i + 1], lb[i + 1], lb[i]), (tv[i], tb[i], tb[i + 1], tv[i + 1])):
                         f = self.bm.faces.new(quad)
-                        f.material_index = self.mat('thatch')
+                        f.material_index = self.mat(key)
                 for end in (0, segs):
                     f = self.bm.faces.new((tv[end], lv[end], lb[end], tb[end]))
-                    f.material_index = self.mat('thatch')
+                    f.material_index = self.mat(key)
             self.shell(slope)
         # Ridge roll of bound grass.
-        self.prism([(-hx, -0.22), (hx, -0.22), (hx, 0.22), (-hx, 0.22)], ridge_z - 0.12, ridge_z + 0.16, 'thatch')
+        self.prism([(-hx, -0.22), (hx, -0.22), (hx, 0.22), (-hx, 0.22)], ridge_z - 0.12, ridge_z + 0.16, key)
 
 
 # ---------------------------------------------------------------------------------------------- pieces
@@ -1280,20 +1290,6 @@ def fardos(mats, lod):
     return kit
 
 
-def fardos_works(mats, lod):
-    """The cargo being made up: the ramada with a few bundles, jars still to fill and cloth laid out."""
-    kit = Kit(mats, lod, 191)
-    ramada(kit, FARDO_W, FARDO_D)
-    for x in (-2.0, -0.8):
-        bundle(kit, x, 0.9, 0.0)
-    for x in (-2.4, 2.3):
-        jar(kit, x, -1.0)
-    # Cloth spread on the ground to be rolled.
-    kit.box(0.8, -0.4, 0.0, 2.4, 1.6, 0.05, 'sand')
-    kit.box(1.6, -2.7, 0.0, 1.8, 1.2, 0.05, 'adobe')
-    return kit
-
-
 # Cusco en llamas on its own map (`src/model/defs/cusco1536Works.ts`): the blocks of the city and what the fire
 # leaves of them, the great walls of Sacsayhuamán without their towers, the towers, the refuge on the plaza and
 # the terraces of Ollantaytambo.
@@ -1367,12 +1363,10 @@ def kancha_block(mats, lod, burnt):
     return kit
 
 
-def kallanka_burnt(mats, lod):
-    """The great hall after the fire: its stone socle and gables standing, the thatch gone, beams across it."""
-    kit = Kit(mats, lod, 183)
-    w, d = 20.0, 7.0
+def ruined_hall(kit, w, d, door_count):
+    """A hall of cut stone after a fire: its stone socle and gables standing, the thatch gone, beams across it."""
     hx, hy = w / 2, d / 2
-    doors = [w / 5 * (i + 1) for i in range(4)]
+    doors = [w / (door_count + 1) * (i + 1) for i in range(door_count)]
     c = [(-hx, -hy), (hx, -hy), (hx, hy), (-hx, hy)]
     for i in range(4):
         p0, p1 = c[i], c[(i + 1) % 4]
@@ -1395,9 +1389,15 @@ def kallanka_burnt(mats, lod):
                 kit.slab(a, b, 0.66, [(0, 1.7), (step, 1.7), (step, top - 0.25), (step * 0.6, top), (0, top - 0.1)], 'char')
             u += step
     kit.box(0.0, 0.0, 0.0, w - 1.5, d - 1.5, 0.2, 'char')
-    for _ in range(9 if lod == 0 else 4):
+    for _ in range(9 if kit.lod == 0 else 4):
         x, a = kit.rng.uniform(-hx + 1.5, hx - 1.5), kit.rng.uniform(-1.2, 1.2)
         log(kit, (x - a, -hy + 0.6, kit.rng.uniform(0.3, 2.6)), (x + a, hy - 0.6, kit.rng.uniform(0.3, 1.0)), 0.17, 'char')
+
+
+def kallanka_burnt(mats, lod):
+    """The great hall after the fire of 1536."""
+    kit = Kit(mats, lod, 183)
+    ruined_hall(kit, 20.0, 7.0, 4)
     return kit
 
 
@@ -1527,7 +1527,239 @@ def sluice(mats, lod):
 YAHUAR_PIECES = ('coricancha', 'coricancha_works', 'coricancha_plan', 'coricancha_halls', 'stone_yard')
 CIVIL_WAR_PIECES = ('qollqa_row', 'qollqa_works', 'quiuipay', 'quiuipay_works')
 # `qollqa_*` also serve Manco's army in `m_cusco_1536`; the pircas are its own.
-VILCABAMBA_PIECES = ('galgas', 'galgas_works', 'fardos', 'fardos_works')
+VILCABAMBA_PIECES = ('galgas', 'galgas_works', 'fardos', 'casa_inca', 'casa_sol', 'casa_sol_burnt',
+                     'deposito', 'deposito_burnt', 'buhios', 'fuerte', 'bohio_manari', 'balsa')
+
+
+# The city of Vilcabamba and the war of 1572 (`src/model/defs/vilcabamba1572Works.ts`). Documented (Murúa, chapters 79
+# to 84): houses under good thatch laid out after Cusco; the Inca's house of two storeys, tiled, painted, its doors of
+# cedar; the House of the Sun and the stores of maize, burnt by the Incas themselves; the fort of stone and mud with
+# heaps of stones at Huayna Pucara; the huge hut of twenty doors down the river. Assumed: every size and plan.
+
+def cottage(kit, cx, cy, w, d, wall_h, rise, doors, burnt=False, turned_by=0.0, foot=1.2):
+    """A house of fieldstone set in mud with adobe above it and thatch. `burnt`: walls, soot and fallen beams."""
+    part = Kit(MATS, kit.lod, kit.rng.randrange(10000))
+    hx, hy, thick = w / 2, d / 2, 0.55
+    c = [(-hx, -hy), (hx, -hy), (hx, hy), (-hx, hy)]
+    for i in range(4):
+        p0, p1 = c[i], c[(i + 1) % 4]
+        length = math.dist(p0, p1)
+        dx, dy = (p1[0] - p0[0]) / length, (p1[1] - p0[1]) / length
+        nx, ny = dy, -dx
+        q0 = (p0[0] - nx * thick / 2, p0[1] - ny * thick / 2)
+        q1 = (p1[0] - nx * thick / 2, p1[1] - ny * thick / 2)
+        cuts = [(length / (doors + 1) * (k + 1), 1.0, 0.85, 1.75) for k in range(doors)] if i == 0 else []
+        top = wall_h - (part.rng.uniform(0.0, 0.7) if burnt else 0.0)
+        part.slab(q0, q1, thick, door_outline(length, top, cuts), 'char' if burnt else 'adobe')
+        part.coursed_face(p0, p1, 0.0, foot, 'megalith', course=0.4, width=(0.45, 1.0), bulge=0.07,
+                          gaps=[trapezoid_gap(*m) for m in cuts])
+    for sx in (-1, 1):
+        if burnt and part.rng.random() < 0.5:
+            continue
+
+        def gable(sx=sx):
+            x = sx * (hx - thick / 2)
+            peak = rise - (0.7 if burnt else 0.2)
+            tri = [(-hy + 0.2, wall_h - 0.1), (hy - 0.2, wall_h - 0.1), (0.0, wall_h + peak)]
+            f0 = [part.bm.verts.new((x - 0.22, y, z)) for y, z in tri]
+            f1 = [part.bm.verts.new((x + 0.22, y, z)) for y, z in tri]
+            for f in [f0, list(reversed(f1))] + [(f0[j], f0[(j + 1) % 3], f1[(j + 1) % 3], f1[j]) for j in range(3)]:
+                part.bm.faces.new(f).material_index = part.mat('char' if burnt else 'adobe')
+        part.shell(gable)
+    if burnt:
+        part.box(0.0, 0.0, 0.0, w - 1.1, d - 1.1, 0.18, 'char')
+        for _ in range(6 if kit.lod == 0 else 3):
+            x, a = part.rng.uniform(-hx + 1.0, hx - 1.0), part.rng.uniform(-0.9, 0.9)
+            log(part, (x - a, -hy + 0.4, part.rng.uniform(0.3, wall_h)), (x + a, hy - 0.4, part.rng.uniform(0.3, 0.9)),
+                0.12, 'char')
+    else:
+        part.gable_roof(w, d, wall_h, rise, overhang=0.6, end_overhang=0.4, thick=0.34)
+    ak.merge_kit(kit, turned(part, turned_by, (cx, cy, 0.0)))
+
+
+def casa_inca(mats, lod):
+    """The Inca's house: two storeys, painted plaster over a stone foot, cedar doors and frames, a tiled roof."""
+    kit = Kit(mats, lod, 401)
+    w, d, first, top = 17.0, 7.6, 2.9, 5.6
+    hx, hy = w / 2, d / 2
+    doors = [(w / 4 * (i + 1), 1.35, 1.1, 2.1) for i in range(3)]
+    c = [(-hx, -hy), (hx, -hy), (hx, hy), (-hx, hy)]
+    for i in range(4):
+        p0, p1 = c[i], c[(i + 1) % 4]
+        length = math.dist(p0, p1)
+        dx, dy = (p1[0] - p0[0]) / length, (p1[1] - p0[1]) / length
+        nx, ny = dy, -dx
+        q0, q1 = (p0[0] - nx * 0.35, p0[1] - ny * 0.35), (p1[0] - nx * 0.35, p1[1] - ny * 0.35)
+        cuts = doors if i == 0 else []
+        kit.slab(q0, q1, 0.7, door_outline(length, top, cuts), 'sand')
+        kit.coursed_face(p0, p1, 0.0, 1.25, 'ashlar', course=0.42, width=(0.6, 1.1), bulge=0.045,
+                         gaps=[trapezoid_gap(*m) for m in cuts])
+        # The painted bands: one between the storeys and one under the eaves, with stepped figures on it.
+        mid = ((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2)
+        for z0, tall in ((first - 0.2, 0.62), (top - 0.5, 0.42)):
+            across = (length + 0.06, 0.06) if dy == 0 else (0.06, length + 0.06)
+            kit.box(mid[0] + nx * 0.02, mid[1] + ny * 0.02, z0, *across, tall, 'paint')
+        if lod == 0:
+            for k in range(int(length / 1.1)):
+                u = 0.55 + k * 1.1 + (length % 1.1) / 2
+                x, y = p0[0] + dx * u + nx * 0.06, p0[1] + dy * u + ny * 0.06
+                for step, wide in enumerate((0.62, 0.4, 0.18)):
+                    across = (wide, 0.05) if dy == 0 else (0.05, wide)
+                    kit.box(x, y, first - 0.14 + step * 0.16, *across, 0.16, 'sand')
+    # Cedar: the leaves of the doors, set back, their frames and the windows of the upper storey.
+    for uc, _b, _t, h in doors:
+        x = -hx + uc
+        kit.box(x, -hy + 0.42, 0.0, 1.2, 0.12, h, 'cedar')
+        kit.box(x, -hy - 0.04, h, 1.7, 0.18, 0.22, 'cedar')
+        for side in (-1, 1):
+            kit.box(x + side * 0.72, -hy - 0.03, 0.0, 0.16, 0.14, h, 'cedar')
+    for x in [(-hx + w / 6 * (i + 1)) for i in range(5)]:
+        kit.box(x, -hy - 0.02, 3.65, 0.95, 0.12, 1.1, 'char')
+        for side in (-1, 1):
+            kit.box(x + side * 0.54, -hy - 0.04, 3.6, 0.12, 0.16, 1.2, 'cedar')
+        kit.box(x, -hy - 0.05, 4.78, 1.3, 0.2, 0.14, 'cedar')
+    for sx in (-1, 1):
+        def gable(sx=sx):
+            x = sx * (hx - 0.35)
+            tri = [(-hy + 0.2, top - 0.05), (hy - 0.2, top - 0.05), (0.0, top + 1.85)]
+            f0 = [kit.bm.verts.new((x - 0.3, y, z)) for y, z in tri]
+            f1 = [kit.bm.verts.new((x + 0.3, y, z)) for y, z in tri]
+            for f in [f0, list(reversed(f1))] + [(f0[j], f0[(j + 1) % 3], f1[(j + 1) % 3], f1[j]) for j in range(3)]:
+                kit.bm.faces.new(f).material_index = kit.mat('sand')
+        kit.shell(gable)
+    kit.gable_roof(w, d, top, 2.0, overhang=0.75, end_overhang=0.5, thick=0.16, key='tile')
+    if lod == 0:
+        # The rows of round tiles: a rib every half metre down both slopes.
+        reach, drop = d / 2 + 0.7, (d / 2 + 0.7) * 2.0 / (d / 2)
+        for k in range(int((w + 0.9) / 0.55) + 1):
+            x = -hx - 0.42 + k * 0.55
+            for side in (-1, 1):
+                log(kit, (x, side * 0.1, top + 2.02), (x, side * reach, top + 2.06 - drop), 0.09, 'tile')
+    # A step of cut stone along the front.
+    kit.box(0.0, -hy - 0.8, 0.0, w + 1.0, 1.4, 0.22, 'ashlar')
+    return kit
+
+
+def casa_sol(mats, lod, burnt):
+    """The House of the Sun: a hall of cut stone and thatch inside its own wall. `burnt`: as the column found it."""
+    kit = Kit(mats, lod, 411 + (4 if burnt else 0))
+    w, d, gate = 19.0, 15.0, 2.4
+    hx, hy = w / 2, d / 2
+    c = [(-hx, -hy), (hx, -hy), (hx, hy), (-hx, hy)]
+    for i in range(4):
+        p0, p1 = c[i], c[(i + 1) % 4]
+        length = math.dist(p0, p1)
+        dx, dy = (p1[0] - p0[0]) / length, (p1[1] - p0[1]) / length
+        nx, ny = dy, -dx
+        for s0, s1 in ([(0.0, length / 2 - gate / 2), (length / 2 + gate / 2, length)] if i == 0 else [(0.0, length)]):
+            a, b = (p0[0] + dx * s0, p0[1] + dy * s0), (p0[0] + dx * s1, p0[1] + dy * s1)
+            kit.slab((a[0] - nx * 0.35, a[1] - ny * 0.35), (b[0] - nx * 0.35, b[1] - ny * 0.35), 0.7,
+                     [(0, 0), (s1 - s0, 0), (s1 - s0, 1.7), (0, 1.7)], 'joint')
+            kit.coursed_face(a, b, 0.0, 1.7, 'ashlar', course=0.5, width=(0.8, 1.5), bulge=0.05)
+    part = Kit(mats, lod, 413)
+    if burnt:
+        ruined_hall(part, 14.0, 6.0, 3)
+    else:
+        hall(part, 14.0, 6.0, socle=1.9, wall_h=3.1, rise=2.8, door_count=3)
+    ak.merge_kit(kit, part, (0.0, 2.6, 0.0))
+    # The block the image stood on, in the yard. Empty: the Incas took it with them.
+    kit.box(0.0, -3.4, 0.0, 1.8, 1.8, 0.7, 'ashlar')
+    kit.box(0.0, -3.4, 0.7, 1.1, 1.1, 0.35, 'ashlar')
+    return kit
+
+
+def deposito(mats, lod, burnt):
+    """Three storehouses of maize side by side on a low step of stone."""
+    kit = Kit(mats, lod, 421 + (4 if burnt else 0))
+    kit.box(0.0, 0.0, 0.0, 17.4, 6.4, 0.3, 'megalith', top_key='earth')
+    for x in (-5.7, 0.0, 5.7):
+        cottage(kit, x, 0.0, 4.6, 4.4, 2.3, 1.9, 1, burnt=burnt, foot=1.0)
+    if not burnt and lod == 0:
+        for x in (-7.9, -2.8, 2.9, 8.0):
+            bundle(kit, x, -3.0, 0.3, 0.7, 0.55, 0.5)
+    return kit
+
+
+def buhios(mats, lod):
+    """A yard of three thatched houses, as the families of Vilcabamba lived: a shade, jars and a heap of firewood."""
+    kit = Kit(mats, lod, 431)
+    cottage(kit, 0.0, 4.6, 10.0, 4.6, 2.2, 2.3, 2, foot=1.0)
+    cottage(kit, -7.0, -2.6, 6.6, 4.4, 2.1, 2.1, 1, turned_by=math.pi / 2, foot=1.0)
+    cottage(kit, 7.0, -2.8, 6.2, 4.4, 2.1, 2.1, 1, turned_by=-math.pi / 2, foot=1.0)
+    if lod == 0:
+        for x, y in ((-3.6, 1.2), (-2.9, 0.9), (3.4, 1.1)):
+            jar(kit, x, y)
+        for k in range(5):
+            log(kit, (2.0 + k * 0.24, -5.0, 0.12), (2.1 + k * 0.24, -3.6, 0.12), 0.1, 'cedar')
+    return kit
+
+
+def fuerte(mats, lod):
+    """Huayna Pucara: a wall of stone and mud along the brow over the road, heaps of stones for hand and sling behind it
+    and a shelter for the garrison. The gate is at the back (Blender -Y), where the way comes up."""
+    kit = Kit(mats, lod, 441)
+    n, r = (15 if lod == 0 else 9), 9.0
+    a0, a1 = math.radians(-52), math.radians(232)
+    pts = [(math.cos(a0 + (a1 - a0) * i / n) * r, math.sin(a0 + (a1 - a0) * i / n) * r * 0.78) for i in range(n + 1)]
+    for p0, p1 in zip(pts, pts[1:]):
+        length = math.dist(p0, p1)
+        h = 1.75 + kit.rng.uniform(-0.12, 0.12)
+        nx, ny = (p1[1] - p0[1]) / length, -(p1[0] - p0[0]) / length
+        kit.slab((p0[0] - nx * 0.45, p0[1] - ny * 0.45), (p1[0] - nx * 0.45, p1[1] - ny * 0.45), 0.9,
+                 [(0, 0), (length, 0), (length, h), (0, h)], 'earth')
+        kit.coursed_face(p0, p1, 0.0, h - 0.1, 'megalith', course=0.46, width=(0.5, 1.1), bulge=0.09)
+    for i in range(1, n, 2 if lod == 0 else 3):
+        fieldstone_heap(kit, pts[i][0] * 0.8, pts[i][1] * 0.78, 1.7, 1.3, 0.75)
+    ramada(kit, 5.0, 3.0, 2.1)
+    return kit
+
+
+def bohio_manari(mats, lod):
+    """The huge hut of twenty doors where the court had rested: a frame of posts under one roof of palm down to a man's
+    height, ten doors on each side."""
+    kit = Kit(mats, lod, 451)
+    w, d, h = 30.0, 9.0, 2.0
+    for side in (-1, 1):
+        y = side * (d / 2 - 0.15)
+        for i in range(11):
+            x = -w / 2 + 0.3 + (w - 0.6) * i / 10
+            kit.box(x, y, 0.0, 0.2, 0.2, h + 0.4, 'cedar')
+            if i < 10:
+                bay = (w - 0.6) / 10
+                # Cane between the posts, and the door in the middle of each bay.
+                for off in (-1, 1):
+                    kit.box(x + bay / 2 + off * 0.95, y, 0.0, bay / 2 - 0.55, 0.1, h, 'thatch')
+        if lod == 0:
+            kit.box(0.0, y, h + 0.3, w, 0.18, 0.18, 'cedar')
+    for sx in (-1, 1):
+        kit.box(sx * (w / 2 - 0.2), 0.0, 0.0, 0.14, d - 0.4, h + 0.3, 'thatch')
+    kit.box(0.0, 0.0, 0.0, w - 0.8, d - 0.8, 0.05, 'char')
+    kit.gable_roof(w, d, h + 0.35, 3.6, overhang=1.1, end_overhang=0.9, thick=0.42)
+    for sx in (-1, 1):
+        def end(sx=sx):
+            x = sx * (w / 2 - 0.1)
+            tri = [(-d / 2, h + 0.2), (d / 2, h + 0.2), (0.0, h + 3.7)]
+            f0 = [kit.bm.verts.new((x - 0.08, y, z)) for y, z in tri]
+            f1 = [kit.bm.verts.new((x + 0.08, y, z)) for y, z in tri]
+            for f in [f0, list(reversed(f1))] + [(f0[j], f0[(j + 1) % 3], f1[(j + 1) % 3], f1[j]) for j in range(3)]:
+                kit.bm.faces.new(f).material_index = kit.mat('thatch')
+        kit.shell(end)
+    return kit
+
+
+def balsa(mats, lod):
+    """A raft of light trunks lashed with vines, as those the pursuers built to go down the river."""
+    kit = Kit(mats, lod, 461)
+    for k in range(7):
+        y = -1.05 + k * 0.35
+        end = 2.9 - abs(k - 3) * 0.22
+        log(kit, (-2.6, y, 0.2), (end, y, 0.2), 0.17, 'sand')
+    for x in (-1.9, 0.1, 1.9):
+        kit.box(x, 0.0, 0.34, 0.16, 2.5, 0.12, 'cedar')
+    if lod == 0:
+        log(kit, (-2.2, 0.7, 0.5), (2.4, 0.9, 0.56), 0.05, 'cedar')
+    return kit
+
 
 ASSETS = {
     'kallanka': kallanka,
@@ -1552,7 +1784,6 @@ ASSETS = {
     'galgas': galgas,
     'galgas_works': galgas_works,
     'fardos': fardos,
-    'fardos_works': fardos_works,
     'kancha': lambda mats, lod: kancha_block(mats, lod, False),
     'kancha_burnt': lambda mats, lod: kancha_block(mats, lod, True),
     'kallanka_burnt': kallanka_burnt,
@@ -1564,6 +1795,15 @@ ASSETS = {
     'anden_wall': anden_wall,
     'monoliths': monoliths,
     'sluice': sluice,
+    'casa_inca': casa_inca,
+    'casa_sol': lambda mats, lod: casa_sol(mats, lod, False),
+    'casa_sol_burnt': lambda mats, lod: casa_sol(mats, lod, True),
+    'deposito': lambda mats, lod: deposito(mats, lod, False),
+    'deposito_burnt': lambda mats, lod: deposito(mats, lod, True),
+    'buhios': buhios,
+    'fuerte': fuerte,
+    'bohio_manari': bohio_manari,
+    'balsa': balsa,
 }
 
 CONFIDENCE = {
@@ -1589,7 +1829,6 @@ CONFIDENCE = {
     'galgas': 'inferred',
     'galgas_works': 'inferred',
     'fardos': 'inferred',
-    'fardos_works': 'inferred',
     'kancha': 'inferred',
     'kancha_burnt': 'inferred',
     'kallanka_burnt': 'inferred',
@@ -1601,6 +1840,15 @@ CONFIDENCE = {
     'anden_wall': 'documented',
     'monoliths': 'documented',
     'sluice': 'inferred',
+    'casa_inca': 'inferred',
+    'casa_sol': 'inferred',
+    'casa_sol_burnt': 'inferred',
+    'deposito': 'inferred',
+    'deposito_burnt': 'inferred',
+    'buhios': 'inferred',
+    'fuerte': 'inferred',
+    'bohio_manari': 'inferred',
+    'balsa': 'inferred',
 }
 
 BUDGET = {
@@ -1619,6 +1867,12 @@ BUDGET = {
     'tower_round': MONUMENT_BUDGET,
     'kancha': ak.BLOCK_BUDGET,
     'kancha_burnt': ak.BLOCK_BUDGET,
+    'casa_inca': ak.BLOCK_BUDGET,
+    'casa_sol': ak.BLOCK_BUDGET,
+    'casa_sol_burnt': ak.BLOCK_BUDGET,
+    'deposito': ak.BLOCK_BUDGET,
+    'deposito_burnt': ak.BLOCK_BUDGET,
+    'buhios': ak.BLOCK_BUDGET,
 }
 
 
@@ -1708,6 +1962,7 @@ def main():
     only = [a for a in args.only.split(',') if a] or list(ASSETS)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     mats = build_materials()
+    MATS.update(mats)
     os.makedirs(GAME_DIR, exist_ok=True)
     failures = []
     for asset in only:
