@@ -135,12 +135,13 @@ export const KIT_PROPS: Partial<Record<PropId, VegetationKitId>> = {
 /**
  * Highland pack: the shared reeds, plus the fieldstone boulders that replace the primitive rock
  * cluster (`scripts/blender/build_andes_rocks_kit.py`). The ichu tufts stay in the procedural
- * ground-cover instancer.
+ * ground-cover instancer. The shrub is the chilca, in the flora of Urubamba (`docs/historia/paisaje-inca.md`).
  */
 export const KIT_PROPS_ANDES: Partial<Record<PropId, VegetationKitId>> = {
   totora: 'totora',
   carrizo: 'carrizo',
   rock: 'rock',
+  shrub: 'chilca',
 };
 
 export interface VegetationPackDef {
@@ -154,7 +155,7 @@ export interface VegetationPackDef {
 export const VEGETATION_PACKS: Record<VegetationPack, VegetationPackDef> = {
   caral: {
     trees: KIT_TREE_VARIANTS,
-    props: KIT_PROPS,
+    props: { ...KIT_PROPS, shrub: 'chilca' },
     nearLeafShadows: false,
     lod0Radius: { high: KIT_LOD0_RADIUS, low: KIT_LOD0_RADIUS_LOW },
   },

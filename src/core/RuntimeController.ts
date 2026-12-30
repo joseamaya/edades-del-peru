@@ -1372,6 +1372,7 @@ export class RuntimeController {
     this.frameShadows();
     this.game.terrain.updateLod(this.game.camera.camera.position);
     this.game.groundCover?.cull(this.game.camera.camera);
+    this.game.props.cull(this.game.camera.camera);
     this.updateSiteWork(d);
     this.game.caralCity?.update(this.game.camera.camera.position);
     this.game.chavinCity?.update(this.game.camera.camera.position);
