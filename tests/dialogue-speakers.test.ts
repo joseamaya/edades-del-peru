@@ -61,6 +61,7 @@ describe('dialogue speakers', () => {
       'Pedro de Lerma',
       'Diego de Agüero',
       'Un superviviente',
+      'Pregonero',
       // Cusco en llamas: captains of both sides the sources name who have no portrait.
       'Villac Umu',
       'Paucar Huaman',

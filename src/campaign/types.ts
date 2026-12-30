@@ -1065,9 +1065,13 @@ export type MissionMarker = { from?: string; until?: string } & (
   | { kind: 'rails'; path: readonly { x: number; z: number }[] }
   /** A trickle, or with `look: 'stream'` a stream that rises at the path's start and runs into the site's river. */
   | { kind: 'brook'; path: readonly { x: number; z: number }[]; width: number; look?: 'stream' }
+  /** Standing water, each pool within `r` metres. */
+  | { kind: 'puddles'; at: readonly { x: number; z: number; r: number }[] }
   | { kind: 'olives'; at: readonly { x: number; z: number }[] }
   /** Rafts of reed bundles drawn up on a bank, their bows along `yaw`. */
   | { kind: 'rafts'; at: readonly { x: number; z: number; yaw: number }[] }
+  /** Willows just planted, each tied to its stake. */
+  | { kind: 'saplings'; at: readonly { x: number; z: number }[] }
   /** The same trees cut down and left lying with their boughs. */
   | { kind: 'felled'; at: readonly { x: number; z: number }[] }
   /** Fields sown in rows `yaw` to the map, trodden or not: scenery that stops no one. */

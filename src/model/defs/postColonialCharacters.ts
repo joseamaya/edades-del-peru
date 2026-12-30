@@ -42,6 +42,10 @@ export interface PostColonialSpec {
   civilianCoat?: number;
   /** The civilian man's breeches and the civilian woman's skirt. */
   civilianLower?: number;
+  /** Bare below the knee: neither stockings nor shoes. */
+  barefoot?: boolean;
+  /** Multiplies the shared body's skin; omitted, the skin as painted. */
+  skin?: number;
   /** A white crossbelt pair over the coat of the armed roles. */
   crossbelts?: boolean;
   /** Cockade on the bicorn: outer ring and centre. */
@@ -182,4 +186,25 @@ export function postColonialCultureForCiv(civ: CivId): PostColonialCulture | nul
 
 export function postColonialRoleForVariant(variant: string): PostColonialRole {
   return roleForVariant(POST_COLONIAL_ROLES, variant) ?? 'soldier';
+}
+
+/**
+ * Enslaved Africans in Lima from its founding (`docs/historia/campanas/lima.md`). No description of their dress in those
+ * years was found: a plain undyed shirt, breeches or skirt and bare feet are an approved licence.
+ */
+export const ENSLAVED_VARIANTS = ['africano_worker_m', 'africano_worker_f'] as const;
+export type EnslavedRigVariant = (typeof ENSLAVED_VARIANTS)[number];
+
+export const ENSLAVED_SPEC: PostColonialSpec = {
+  ...POST_COLONIAL_SPECS.realistas,
+  hat: 'none',
+  sidearm: 'none',
+  civilianCoat: 0xa3977e,
+  civilianLower: 0x6a5c48,
+  barefoot: true,
+  skin: 0x8a6856,
+};
+
+export function isEnslavedVariant(variant: string): variant is EnslavedRigVariant {
+  return (ENSLAVED_VARIANTS as readonly string[]).includes(variant);
 }

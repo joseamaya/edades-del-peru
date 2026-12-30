@@ -267,6 +267,32 @@ export function olivesGeometry(at: readonly Point[], ground: Ground): THREE.Buff
   return m.finish();
 }
 
+/** Young willows as tall as a man: a thin stem tied to its stake, and a few hanging boughs. */
+export function saplingsGeometry(at: readonly Point[], ground: Ground): THREE.BufferGeometry {
+  const m = new Model();
+  at.forEach((p, i) => {
+    const y = ground(p.x, p.z);
+    const tall = 1.7 + 0.45 * Math.sin(i * 1.7);
+    const top = new THREE.Vector3(p.x + 0.08 * Math.sin(i), y + tall, p.z + 0.08 * Math.cos(i * 2));
+    m.add(bar(new THREE.Vector3(p.x, y - 0.1, p.z), top, 0.045, 0.02, 5), BARK);
+    m.add(
+      bar(new THREE.Vector3(p.x + 0.16, y - 0.1, p.z), new THREE.Vector3(p.x + 0.1, y + 1.2, p.z), 0.035, 0.03, 4),
+      0x9c8560,
+    );
+    for (let k = 0; k < 6; k++) {
+      const a = i + (k / 6) * Math.PI * 2;
+      const from = new THREE.Vector3(p.x, y + tall * (0.62 + 0.06 * k), p.z);
+      const out = 0.42 - 0.03 * k;
+      const leaf = new THREE.SphereGeometry(1, 5, 4).scale(0.13, 0.34, 0.13).rotateZ(-0.5).rotateY(-a);
+      m.add(
+        leaf.translate(from.x + Math.cos(a) * out * 0.7, from.y, from.z + Math.sin(a) * out * 0.7),
+        LEAVES[(i + k) % 3]!,
+      );
+    }
+  });
+  return m.finish();
+}
+
 /** The trees on the ground where they fell, a stump beside each. */
 export function felledGeometry(at: readonly Point[], ground: Ground): THREE.BufferGeometry {
   const m = new Model();
@@ -396,6 +422,33 @@ export function brookGeometry(path: readonly Point[], width: number, ground: Gro
     brook.computeVertexNormals();
   }
   return brook;
+}
+
+/** Pools of no regular outline, lying on the ground. */
+export function puddlesGeometry(
+  pools: readonly (Point & { readonly r: number })[],
+  wide: number,
+  ground: Ground,
+): THREE.BufferGeometry {
+  const SIDES = 20;
+  const at: number[] = [];
+  const faces: number[] = [];
+  for (const [i, p] of pools.entries()) {
+    const hub = at.length / 3;
+    at.push(p.x, ground(p.x, p.z) + 0.1, p.z);
+    for (let k = 0; k < SIDES; k++) {
+      const a = (k / SIDES) * Math.PI * 2;
+      const r = p.r * wide * (0.78 + 0.16 * Math.sin(a * 2 + i) + 0.1 * Math.sin(a * 3 + i * 2.3));
+      const [x, z] = [p.x + Math.cos(a) * r * 1.25, p.z + Math.sin(a) * r * 0.85];
+      at.push(x, ground(x, z) + 0.1, z);
+      faces.push(hub, hub + 1 + ((k + 1) % SIDES), hub + 1 + k);
+    }
+  }
+  const pool = new THREE.BufferGeometry();
+  pool.setAttribute('position', new THREE.Float32BufferAttribute(at, 3));
+  pool.setIndex(faces);
+  pool.computeVertexNormals();
+  return pool;
 }
 
 /**

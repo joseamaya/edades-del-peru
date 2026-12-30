@@ -12,10 +12,12 @@ import {
   type AndeanRigVariant,
 } from './andeanCharacters';
 import {
+  ENSLAVED_VARIANTS,
   POST_COLONIAL_CULTURES,
   POST_COLONIAL_ROLES,
   postColonialCultureForCiv,
   realistaHatFor,
+  type EnslavedRigVariant,
   type PostColonialRigVariant,
   type PostColonialRole,
   type RealistaHat,
@@ -90,7 +92,7 @@ export const MICAELA_BASTIDAS_HERO_ASSET_ID: ModelAssetId = 'micaela_bastidas_he
 export const CURI_PAUCAR_HERO_ASSET_ID: ModelAssetId = 'curi_paucar_hero';
 /** `?rig=1` now previews the shipped worker instead of the 1.9 MB mannequin fixture. */
 export const RIG_DEMO_ASSET_ID: ModelAssetId = HUMAN_BASE_ASSET_ID;
-const MOUNTED_RIG_ASSET_ID: ModelAssetId = 'mounted_rig';
+export const MOUNTED_RIG_ASSET_ID: ModelAssetId = 'mounted_rig';
 const SIEGE_RIG_ASSET_ID: ModelAssetId = 'siege_rig';
 const VEHICLE_RIG_ASSET_ID: ModelAssetId = 'vehicle_rig';
 /**
@@ -127,6 +129,7 @@ export type RigVariant =
   | 'curi_paucar_hero'
   | AndeanRigVariant
   | PostColonialRigVariant
+  | EnslavedRigVariant
   | RebeldeRigVariant
   | ModernRigVariant
   | MountedRigVariant
@@ -290,6 +293,7 @@ const ANDEAN_VARIANT_CLIPS = variantClips(
 export const RIG_VARIANT_CLIPS: Partial<Record<RigVariant, Partial<Record<RigClipState, string | null>>>> = {
   ...ANDEAN_VARIANT_CLIPS,
   ...POST_COLONIAL_VARIANT_CLIPS,
+  ...Object.fromEntries(ENSLAVED_VARIANTS.map((variant) => [variant, POST_COLONIAL_ROLE_CLIPS.worker])),
   ...REBELDE_VARIANT_CLIPS,
   ...MODERN_VARIANT_CLIPS,
   ...MOUNTED_VARIANT_CLIPS,

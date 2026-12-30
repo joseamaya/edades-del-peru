@@ -21,6 +21,7 @@ import type { RigClipState } from '../model/defs/modelAssets';
  * - Colonial and republican workers: a cabuya sack for stone, a hide capacho for ore (the bag of the
  *   colonial mines), the same firewood bundle and baskets.
  *
+ * - Fodder (`grass`) and adobes (`adobe`): a sheaf and three bricks on the back, for the founding of Lima.
  * - Water: a bottle gourd (mate) in the arms, for gourds were vessels long before pottery; a clay jar (`jar`)
  *   among people who had it.
  *
@@ -29,7 +30,7 @@ import type { RigClipState } from '../model/defs/modelAssets';
  */
 
 /** The load a worker shows: the resource, with food split into field food and fish; `water` and `jar` are the townspeople's. */
-export type WorkerLoad = 'food' | 'fish' | 'wood' | 'stone' | 'ore' | 'water' | 'jar';
+export type WorkerLoad = 'food' | 'fish' | 'wood' | 'stone' | 'ore' | 'water' | 'jar' | 'grass' | 'adobe';
 
 export type WorkerLoadStyle = 'caral' | 'andean' | 'colonial';
 
@@ -58,6 +59,8 @@ export function workerLoadFor(resource: string | null | undefined): WorkerLoad {
       return 'ore';
     case 'water':
     case 'jar':
+    case 'grass':
+    case 'adobe':
       return resource;
     default:
       return 'food';
@@ -416,6 +419,33 @@ function buildLoad(look: WorkerLoadLook, load: WorkerLoad, pose: LoadPose): THRE
       ...transform(pieces.splice(0), lowered),
       ...backCords(pose, style === 'andean' ? fibre : cordC, 0.01, 0.15),
     );
+    return paintAndMerge(pieces);
+  }
+  if (load === 'grass') {
+    // Cut grass across the back in one thick sheaf, its ends loose.
+    const blades = [col(0x75783f), col(0x858452), col(0x63693a)];
+    for (let i = 0; i < 9; i++) {
+      const [a, r] = [i * 2.4, 0.03 + 0.012 * i];
+      pieces.push([
+        new THREE.CylinderGeometry(0.075, 0.05, 0.72 + jitter(i, 15) * 0.2, 5)
+          .rotateZ(Math.PI / 2 + jitter(i, 16) * 0.24)
+          .translate(jitter(i, 17) * 0.12, 0.05 + Math.sin(a) * r, Math.cos(a) * r),
+        blades[i % blades.length]!,
+      ]);
+    }
+    const lowered = backMatrix().multiply(new THREE.Matrix4().makeTranslation(0, 0.04, -0.1));
+    pieces.push(...transform(pieces.splice(0), lowered), ...backCords(pose, fibre, 0.01, 0.15));
+    return paintAndMerge(pieces);
+  }
+  if (load === 'adobe') {
+    for (let i = 0; i < 3; i++) {
+      pieces.push([
+        new THREE.BoxGeometry(0.44, 0.1, 0.2).rotateY(jitter(i, 18) * 0.12).translate(0, -0.12 + i * 0.108, 0),
+        col([0xa98a62, 0xb3946b, 0x9f8059][i]!),
+      ]);
+    }
+    const lowered = backMatrix().multiply(new THREE.Matrix4().makeTranslation(0, 0, -0.05));
+    pieces.push(...transform(pieces.splice(0), lowered), ...backCords(pose, fibre, 0.01, 0.12));
     return paintAndMerge(pieces);
   }
   // Stone or ore on the back.

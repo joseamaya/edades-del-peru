@@ -25,6 +25,8 @@ export const MOUNTED_VARIANTS = [
   'mounted_montonera',
   // Manco Inca at Ollantaytambo (1537), lance in hand on a horse taken from the Spaniards (Prescott).
   'mounted_inca',
+  // A saddled horse nobody rides, tied at the square of Lima.
+  'mounted_riderless',
 ] as const;
 
 export type MountedRigVariant = (typeof MOUNTED_VARIANTS)[number];
@@ -76,6 +78,7 @@ export const MOUNTED_SPECS: Record<MountedRigVariant, MountedSpec> = {
     hat: 'none',
     ...HORSE_COATS.montonera,
   },
+  mounted_riderless: { ...specFromCulture('realistas'), trim: 0x5a4030, ...HORSE_COATS.chile },
   // Red unku with a yellow band, bare legs; the horse is one of theirs.
   mounted_inca: {
     coat: 0x8e2f24,

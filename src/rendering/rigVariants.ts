@@ -1,6 +1,6 @@
 import type { RigClipState, RigVariant } from '../model/defs/modelAssets';
 import { isAndeanVariant } from '../model/defs/andeanCharacters';
-import { isPostColonialVariant } from '../model/defs/postColonialCharacters';
+import { isEnslavedVariant, isPostColonialVariant } from '../model/defs/postColonialCharacters';
 import { isRebeldeVariant } from '../model/defs/rebeldeCharacters';
 import { isModernVariant } from '../model/defs/modernCharacters';
 import { dressCaravan } from './caravanAttire';
@@ -41,7 +41,7 @@ export function applyRigVariant(rig: RigInstance, variant: RigVariant): RigVaria
   if (isVehicleVariant(variant)) return dressVehicle(rig, variant);
   if (isModernVariant(variant)) return dressModern(rig, variant);
   if (isRebeldeVariant(variant)) return dressRebelde(rig, variant);
-  if (isPostColonialVariant(variant)) return dressPostColonial(rig, variant);
+  if (isPostColonialVariant(variant) || isEnslavedVariant(variant)) return dressPostColonial(rig, variant);
   if (variant.startsWith('caral_') || variant.startsWith('inca_') || isAndeanVariant(variant)) {
     return dressCaralWorker(rig, variant);
   }
