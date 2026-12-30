@@ -22,13 +22,14 @@ this quality (the six stand side by side in the mission).
 - Rigged characters: **14 MB** (`CHARACTER_LIMIT`).
 - A hero built for close-ups may have up to **40k triangles** and one **2048 px** atlas. The others keep 0013's 15k
   and 1024 px. The per-hero cap of 1.5 MB stays for all.
-- The opening of `m_tambotoco` may draw **560k triangles** instead of 500k (`scripts/bench_scene.mjs`): it measures
-  522,129, with the same frame time as before on the integrated GPU.
+- The opening of `m_tambotoco` may draw **620k triangles** instead of 500k (`scripts/bench_scene.mjs`): it measures
+  584,835 with the eight siblings and the rebuilt hill, with no slower a frame on the integrated GPU.
 - Every other limit is unchanged.
 
 ## Consequences
 
-- About 2.7 MB left: the two siblings without a sheet (Mama Ipacura and Mama Raua) fit at this quality.
+- Mama Ipacura and Mama Raua complete the eight siblings within the cap. About 0.4 MB is left: the next close-up hero
+  needs a new decision.
 - These heroes load only in their own mission (Ayar Manco in every Killke match), one of each at a time.
 
 ## Revisit
