@@ -59,6 +59,7 @@ depósitos demore a Loyola; los guardianes que acompañan al ídolo y el maíz q
 | Bohío de los manaríes con veinte puertas | Documentado | Murúa. |
 | Captura de noche, junto a una hoguera, por dos soldados mestizos | Documentado | Murúa. |
 | Ejecución el 24 de septiembre de 1572 | Documentado | La legalidad del proceso se discute. |
+| Plaza de tierra pisada | Inferido | Ninguna fuente leída aquí describe su suelo; antes llevaba la arena y el bordillo de la del Cusco. |
 | Diálogos | Recreación | No hay citas textuales de estas personas en estos momentos. |
 
 ## Donde las fuentes no coinciden
