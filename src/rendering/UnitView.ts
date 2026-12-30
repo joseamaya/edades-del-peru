@@ -150,7 +150,10 @@ export class UnitView {
     if (!commander.hero) {
       if (this.mounted) this.dressMountedCommander(commander);
       else if (commander.uniform === 'military') this.dressFieldCommander(commander);
-      else if (commander.uniform === 'civil') this.dressCivilCommander(commander);
+      // A rig built from a reference sheet already wears the lliclla in its texture.
+      else if (commander.uniform === 'civil' && !this.rig?.variantId?.endsWith('_hero')) {
+        this.dressCivilCommander(commander);
+      }
       if (this.rig) limitShadowCasters(this.rig.root);
       return;
     }
@@ -290,7 +293,7 @@ export class UnitView {
   }
 
   /**
-   * Civilian field commander (Micaela Bastidas): the rebel's own civilian body stays, marked by a lliclla
+   * Civilian field commander without a rig of her own (Micaela Bastidas wears hers in m7): the rebel's own civilian body stays, marked by a lliclla
    * (shoulder cloth) in the accent pinned with a tupu, and a montera, the flat Andean hat of the period.
    * Presentation only: no specific garment of hers is documented.
    */

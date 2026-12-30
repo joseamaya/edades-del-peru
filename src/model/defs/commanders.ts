@@ -351,7 +351,7 @@ export const COMMANDERS: Record<PortraitId, CommanderDef> = {
     role: 'Rebelión · intendencia',
     // The 1780 rebellion, like Túpac Amaru II: «Patriotas» is the 1820 faction.
     civ: CivId.INCA,
-    // Marked in the field on her civilian body: a lliclla in the accent and a montera (`dressCivilCommander`).
+    // Her own rig in m7; on the shared civilian body, a lliclla in the accent and a montera (`dressCivilCommander`).
     fieldCommander: true,
     uniform: 'civil',
     accent: '#b0306a',

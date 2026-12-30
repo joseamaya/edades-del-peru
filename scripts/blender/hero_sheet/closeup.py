@@ -91,12 +91,13 @@ def settle(grid, body, normals, clearance, cuts, rounds=6):
 
 
 def tunic(ctx, neck, front, side, hem_row, neck_rows, armhole, chest_dip=34, quarter=19, step=9, clearance=0.011,
-          thigh_share=0.5, waist_rows=(400, 470), squareness=0.72, hem_wave=0.004, neck_round=False):
+          thigh_share=0.5, waist_rows=(400, 470), squareness=0.72, hem_wave=0.004, neck_round=False, neck_v=False, shoulder=0.24):
     """A sleeveless uncu in one piece from the neck to the hem, with a cut at each side the arm comes out of.
 
     `front` is [[row, left, right], ...] and `side` [[row, back, front], ...]: the cloth's edges in those panels,
     also where an arm hides them. `neck` is the neckline's half width and `neck_rows` its rows at the sides, the
     front and the back. `armhole` is [bottom row, half opening in degrees]; it starts at the shoulder's edge.
+    `shoulder` = how far out (metres) the arm's top still lifts the cloth.
     """
     co, normals, core, W, bi = ctx['co'], ctx['normals'], ctx['core'], ctx['w'], ctx['bi']
     fc, sc = cameras()['front'], cameras()['side']
@@ -121,6 +122,8 @@ def tunic(ctx, neck, front, side, hem_row, neck_rows, armhole, chest_dip=34, qua
     across = np.abs(s) ** 1.5
     if neck_round:  # a scooped neckline instead of a slit that opens in a V
         across = 1 - np.abs(c) ** 0.8
+    if neck_v:  # two straight edges that meet at a point
+        across = np.abs(s)
     neck_line = side_row * across + np.where(c < 0, front_row, back_row) * (1 - across)
     # the neckline sits on the body: its depth is the neck's own at that height
     ring = []
@@ -141,7 +144,8 @@ def tunic(ctx, neck, front, side, hem_row, neck_rows, armhole, chest_dip=34, qua
         ang = around(openings[i])
         s, c = np.sin(ang), -np.cos(ang)
         across = np.abs(s) ** 1.5
-        r = row + chest_dip * (1 - across) * (1 - smoothstep((row - top) / 150))  # front and back start lower
+        dip = np.where(c < 0, *chest_dip) if isinstance(chest_dip, list) else chest_dip  # [front, back]
+        r = row + dip * (1 - across) * (1 - smoothstep((row - top) / 150))  # front and back start lower
         left, right = table(front, r)
         back, face = table(side, r)
         x0, x1 = (left - fc.cx) / fc.s, (right - fc.cx) / fc.s
@@ -155,8 +159,15 @@ def tunic(ctx, neck, front, side, hem_row, neck_rows, armhole, chest_dip=34, qua
     yoke = [neck_ring + (first - neck_ring) * t for t in (0.0, 0.12, 0.3, 0.5, 0.7, 0.86)]
     grid = np.array(yoke + grid)
     # the trunk, plus the tops of the shoulders the cloth hangs over
-    under = core | ((normals[:, 2] > 0.45) & (co[:, 2] > row_z(fc, top + 40)) & (np.abs(co[:, 0]) < 0.24) & ~ctx['head'])
+    under = core | ((normals[:, 2] > 0.45) & (co[:, 2] > row_z(fc, top + 40)) & (np.abs(co[:, 0]) < shoulder) & ~ctx['head'])
     grid = settle(grid, co[under], normals[under], clearance, cuts)
+    if neck_v:  # the neckline itself clears the skin, or the V comes out of it jagged
+        edge = push_out(grid[0], co[under], normals[under], clearance * 0.5, limit=0.03)
+        for _ in range(3):
+            edge[:, 1:] = (edge[:, 1:] * 2 + np.roll(edge, 1, 0)[:, 1:] + np.roll(edge, -1, 0)[:, 1:]) / 4
+        rise = edge - grid[0]
+        for i, t in enumerate((1, 0.8, 0.5, 0.25)):
+            grid[i] += rise * t
     for j in (cuts[0], cuts[0] + 1, cuts[1], cuts[1] + 1):  # an even edge
         for _ in range(8):
             grid[1:-1, j] = (grid[1:-1, j] * 2 + grid[:-2, j] + grid[2:, j]) / 4
@@ -192,7 +203,7 @@ def tunic(ctx, neck, front, side, hem_row, neck_rows, armhole, chest_dip=34, qua
 
 
 def mane(ctx, rings, segments=64, rows=34, locks=13, relief=0.05, jag_px=12, clearance=0.006, power=0.86, seed=3,
-         open_degrees=None, gathered=False, clear_neck=False, closed=False, over_cloth=None):
+         open_degrees=None, gathered=False, clear_neck=False, closed=False, over_cloth=None, ears=None):
     """Loose hair as one shell with volume: closed over the crown, open at the face, hanging in locks.
 
     `rings` is [[row, half_width, back, front, opening], ...]: the hair's half width in the front panel, its back and
@@ -201,6 +212,7 @@ def mane(ctx, rings, segments=64, rows=34, locks=13, relief=0.05, jag_px=12, cle
     it stays on the head and its locks are only a fine relief. `clear_neck` keeps hanging hair off the neck and the shoulders.
     `closed` gathers the first ring until its hole is half a millimetre wide: it showed the skin from above. Not to
     one point: triangles without area have no normal and the crown went dark.
+    `ears` = distance from the middle: what stands out further (the ears) does not push the hair out.
     `over_cloth` = [first row, row] is for hair longer than the shoulders: between those rows it passes from the head to
     the back, lies on the clothes built before it and moves with them.
     """
@@ -231,7 +243,8 @@ def mane(ctx, rings, segments=64, rows=34, locks=13, relief=0.05, jag_px=12, cle
         z = (fc.by - row - jag * jag_px * hang**2) / fc.s
         grid.append(np.stack([x, y, np.broadcast_to(z, x.shape)], 1))
     head = ctx['head']
-    verts = push_out(np.array(grid).reshape(-1, 3), co[head], normals[head], clearance, limit=0.025)
+    skull = head & (np.abs(co[:, 0]) < ears) if ears else head
+    verts = push_out(np.array(grid).reshape(-1, 3), co[skull], normals[skull], clearance, limit=0.025)
     if clear_neck:
         rest = ctx['core'] & ~head & (co[:, 2] > row_z(fc, last + 60))
         low = np.flatnonzero(verts[:, 2] < row_z(fc, last - 45))
@@ -411,6 +424,100 @@ def sash(ctx, rows, front, side, segments=72, squareness=0.72, thickness=0.006):
     return verts, (len(grid), segments, True), w / w.sum(1, keepdims=True)
 
 
+def sleeve(ctx, arm, front, side, cuff, segments=30, step=5, relief=0.025, clearance=0.005):
+    """A long sleeve gathered into a cuff. `arm` is "l" or "r"; `front` is [[row, half width], ...] and `side` the same in
+    the side panel, from under the shawl to the wrist; `cuff` is the cuff's first row. It hangs round the body's own arm,
+    which `hide_arm_rows` drops under it, and moves with it."""
+    fc = cameras()['front']
+    co, W, bi = ctx['co'], ctx['w'], ctx['bi']
+    own = [i for n, i in bi.items() if n in (f'upperarm_{arm}', f'lowerarm_{arm}')]
+    hand = [i for n, i in bi.items() if n.endswith('_' + arm) and n.startswith(('hand', 'thumb', 'index', 'middle', 'ring', 'pinky'))]
+    limb = np.flatnonzero(W[:, own + hand].sum(1) > 0.6)
+    rows = np.append(np.arange(front[0][0], front[-1][0], step), front[-1][0]).astype(float)
+    middle = []
+    for row in rows:
+        near = co[limb][np.abs(co[limb][:, 2] - row_z(fc, row)) < 0.014]
+        middle.append((near[:, :2].min(0) + near[:, :2].max(0)) / 2 if len(near) else (np.nan, np.nan))
+    middle = np.array(middle)
+    found = ~np.isnan(middle[:, 0])  # above the shoulder there is no arm: the sleeve starts straight over it
+    middle = np.stack([np.interp(rows, rows[found], middle[found, k]) for k in (0, 1)], 1)
+    for _ in range(6):
+        middle[1:-1] = (middle[1:-1] * 2 + middle[:-2] + middle[2:]) / 4
+    phi = np.arange(segments) / segments * TAU
+    s, c = np.sin(phi), -np.cos(phi)
+    grid = []
+    for row, at in zip(rows, middle):
+        loose = np.clip((cuff - row) / 60, 0, 1) * np.clip((row - rows[0]) / 40, 0, 1)
+        gather = np.exp(-(((cuff - row) / 14) ** 2)) * (row < cuff)
+        fold = 1 + relief * loose * np.sin(2 * phi + row / 17) + relief * 1.4 * gather * np.sin(9 * phi)
+        x = at[0] + table(front, row)[0] / fc.s * s * fold
+        y = at[1] + table(side, row)[0] / fc.s * c * fold
+        grid.append(np.stack([x, y, np.full(segments, row_z(fc, row))], 1))
+    grid = np.array(grid)
+    verts = push_out(grid.reshape(-1, 3), co[limb], ctx['normals'][limb], clearance, limit=0.01, passes=2)
+    even = verts.reshape(grid.shape)
+    for _ in range(3):  # the arm's own bumps do not show through the cloth
+        even = (even * 2 + np.roll(even, 1, 1) + np.roll(even, -1, 1)) / 4
+    verts = even.reshape(-1, 3)
+    last = verts[-segments:]
+    for share, up in ((0.93, 0.0), (0.6, 0.012)):  # the cuff's edge, then its inside up to the wrist
+        verts = np.concatenate([verts, np.append(middle[-1], last[0, 2]) + (last - np.append(middle[-1], last[0, 2])) * [share, share, 1]
+                                + [0, 0, up]])
+    dist, near = cKDTree(co[limb]).query(verts, k=12)
+    share = 1 / np.maximum(dist, 0.012) ** 2
+    w = (W[limb][near] * share[..., None]).sum(1)
+    w[:, bi[f'lowerarm_{arm}']] += w[:, hand].sum(1)  # the cuff does not bend with the hand
+    w[:, hand] = 0
+    return verts, (len(rows) + 2, segments, True), w / w.sum(1, keepdims=True)
+
+
+def shoe(ctx, foot, top_row, slices=26, segments=28, clearance=0.005):
+    """A plain closed shoe over the bare foot of the base ("l" or "r"), up to `top_row`: the toes do not show. Each slice
+    along the foot is the convex outline of the foot there."""
+    fc = cameras()['front']
+    co, W, bi = ctx['co'], ctx['w'], ctx['bi']
+    top = row_z(fc, top_row)
+    leg = W[:, [bi[f'{n}_{foot}'] for n in ('foot', 'ball', 'calf')]].sum(1) > 0.6
+    own = np.flatnonzero(leg & (co[:, 2] < top + 0.012))
+    p = co[own].copy()
+    p[:, 2] = np.minimum(p[:, 2], top)
+    flat = p[:, :2] - p[:, :2].mean(0)
+    axis = np.linalg.eigh(flat.T @ flat)[1][:, -1]
+    axis = axis if axis[1] < 0 else -axis  # towards the toes
+    across = np.array([-axis[1], axis[0]])
+    a, b = flat @ axis, flat @ across
+    lo, hi, floor = a.min() - clearance, a.max() + clearance, p[:, 2].min()
+    phi = np.arange(segments) / segments * TAU
+    ray = np.stack([np.sin(phi), np.cos(phi)], 1)
+    ts = 0.5 - 0.5 * np.cos(np.linspace(0, np.pi, slices))  # finer at the heel and the toe
+    outline = []
+    for t in ts:
+        at = lo + (hi - lo) * t
+        reach = 0.012
+        near = np.abs(a - at) < reach
+        while near.sum() < 8:
+            reach *= 1.4
+            near = np.abs(a - at) < reach
+        outline.append((b[near].min(), b[near].max(), p[near, 2].max()))
+    outline = np.array(outline)
+    for _ in range(4):
+        outline[1:-1] = (outline[1:-1] * 2 + outline[:-2] + outline[2:]) / 4
+    grid = []
+    for t, (left, right, high) in zip(ts, outline):
+        end = min(1.0, t / 0.1, (1 - t) / 0.16)
+        round_ = np.sqrt(max(1 - (1 - end) ** 2, 0.0004))  # both ends close in a curve
+        half, tall = ((right - left) / 2 + clearance) * round_, (high + clearance - floor) * (0.45 + 0.55 * round_)
+        s, c = np.sign(ray).T * np.abs(ray).T ** 0.75
+        where = lo + (hi - lo) * t
+        flat_xy = p[:, :2].mean(0) + axis * where + across * ((left + right) / 2 + half * s)[:, None]
+        grid.append(np.column_stack([flat_xy, floor + tall / 2 + tall / 2 * c]))
+    verts = np.array(grid).reshape(-1, 3)
+    dist, near = cKDTree(co[own]).query(verts, k=10)
+    share = 1 / np.maximum(dist, 0.01) ** 2
+    w = (W[own][near] * share[..., None]).sum(1)
+    return verts, (slices, segments, True), w / w.sum(1, keepdims=True)
+
+
 def surface_y(points, co, front, reach=0.018):
     """Depth of the foremost (or rearmost) surface at each point's x and z; nan where there is none."""
     found = cKDTree(co[:, [0, 2]]).query_ball_point(points[:, [0, 2]], reach)
@@ -518,9 +625,9 @@ def shawl(ctx, neck, hem, front, side, segments=88, rows=26, squareness=0.8, cle
     return verts, (rows + 1, segments, True), w / w.sum(1, keepdims=True)
 
 
-def pin(ctx, center, radius, segments=28, depth=0.012, lean=False):
+def pin(ctx, center, radius, segments=28, depth=0.012, lean=False, follow=False):
     """The round head of the pin that holds the shawl; `center` is [column, row] in the front panel. `lean` lays it on
-    the slope of the breast instead of upright."""
+    the slope of the breast instead of upright; `follow` moves it with the cloth under it instead of the chest alone."""
     fc = cameras()['front']
     x, z = (center[0] - fc.cx) / fc.s, row_z(fc, center[1])
     co = ctx['cloth'][-1][0]
@@ -538,7 +645,10 @@ def pin(ctx, center, radius, segments=28, depth=0.012, lean=False):
             out, up = y - ring[:, 1] + 0.004, ring[:, 2] - z
             ring[:, 1], ring[:, 2] = level + away[0] * out + along[0] * up, z + away[1] * out + along[1] * up
     w = np.zeros((len(grid) * segments, ctx['nb']), np.float32)
-    w[:, ctx['bi']['spine_03']] = 1
+    if follow:
+        w[:] = ctx['cloth'][-1][2][near].mean(0)
+    else:
+        w[:, ctx['bi']['spine_03']] = 1
     return np.array(grid).reshape(-1, 3), (len(grid), segments, True), w
 
 
@@ -663,8 +773,8 @@ def tassel(ctx, path, segments=22, rows=26, strands=11, seed=7):
 
 
 BUILDERS = {'tunic': tunic, 'mane': mane, 'headband': headband, 'turban': turban, 'sash': sash, 'shawl': shawl, 'pin': pin, 'braid': braid,
-            'knot': knot, 'tail': tail, 'ear_disc': ear_disc, 'tassel': tassel}
-CLOTH = ('tunic', 'sash', 'shawl')
+            'knot': knot, 'tail': tail, 'ear_disc': ear_disc, 'tassel': tassel, 'sleeve': sleeve, 'shoe': shoe}
+CLOTH = ('tunic', 'sash', 'shawl', 'sleeve')
 
 
 def build(spec, ctx):

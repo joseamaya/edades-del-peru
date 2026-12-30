@@ -186,12 +186,16 @@ def woven(points, sheet, spec, size=(1024, 2048), seed=5):
     `border`: see `strip`; it follows the hem, or fills the whole piece with `fit`. `steps` cuts a zigzag into stairs.
     `inlay`: a `strip` woven across the cloth between two `rows` of the sheet (a tocapu band).
     `fringe`: threads in `bands` [[share of the length, colour], ...], for a tassel.
+    `yoke`: {"color", "front", "back"}: a V over the chest and the back; each is [half width, its row, the tip's row].
+    `fade`: {colour: share}, a dye duller than the sheet's.
     `trim`: [[neck | hem | arm, width in pixels, colour], ...].
     """
     cam = cameras()['front']
     h, w = size
     rng = np.random.default_rng(seed)
     colors = {k: np.median(sheet[y0:y1, x0:x1].reshape(-1, 3), axis=0) for k, (x0, y0, x1, y1) in spec['colors'].items()}
+    for name, share in spec.get('fade', {}).items():  # a dye worn by the sun: towards its own grey
+        colors[name] = colors[name] * (1 - share) + colors[name].mean() * np.array([1.12, 0.98, 0.9]) * share
     # where the cloth is, in sheet pixels: height below the chest, length of cloth over the shoulders
     height = cam.by - points[..., 2] * cam.s
     down = np.linalg.norm(np.diff(points, axis=0), axis=2) * cam.s
@@ -278,6 +282,12 @@ def woven(points, sheet, spec, size=(1024, 2048), seed=5):
         ty, tx = np.clip(across, 0, 1) * (tile.shape[0] - 1), around * tile.shape[1]
         picture = np.stack([ndi.map_coordinates(tile[..., c], [ty, tx], order=1, mode='grid-wrap') for c in range(3)], 2)
         out = np.where(((across > 0) & (across < 1))[..., None], picture, out)
+    if 'yoke' in spec:
+        across, level = np.abs(fine(points[..., 0] * cam.s)), fine(height) + noise(3) * 0.3
+        behind = (u > (points.shape[1] - 1) / 4) & (u < (points.shape[1] - 1) * 3 / 4)
+        for side_, here in (('front', ~behind), ('back', behind)):
+            half, top, tip = spec['yoke'][side_]
+            out[here & (level < tip - (tip - top) * across / half) & (across < half)] = colors[spec['yoke']['color']]
     if 'border' in spec:
         tile, length = strip(sheet, spec['border'])
         repeats = max(1, round(float(girth[-1, 0]) / length))
@@ -293,6 +303,9 @@ def woven(points, sheet, spec, size=(1024, 2048), seed=5):
             place = np.stack([fine(points[..., k]) for k in range(3)], 2).reshape(-1, 3)
             away, near = cKDTree(hem).query(place, workers=-1)
             across = away.reshape(h, w) * cam.s / spec['border']['height']
+            if 'narrow' in spec['border']:  # [[degrees from the front, share of the height], ...]
+                turned = np.minimum(u, points.shape[1] - 1 - u) / (points.shape[1] - 1) * 360
+                across /= np.interp(turned, *np.array(spec['border']['narrow'], float).T)
             around = hem_turn[near].reshape(h, w)
         around = (around * repeats) % 1
         ty, tx = (1 - np.clip(across, 0, 1)) * (tile.shape[0] - 1), around * tile.shape[1]

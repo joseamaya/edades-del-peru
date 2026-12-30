@@ -310,6 +310,23 @@ describe('rigged model assets', () => {
     }
   });
 
+  it('gives Micaela Bastidas and Curi Paucar their sheet-built rigs, each in their own mission', () => {
+    for (const [tag, mission, kind, era, period, gender] of [
+      ['micaela_bastidas', 'm7_tupac_amaru', UnitKind.WORKER, Era.VICEROYALTY, HistoricalPeriod.VICEROYALTY, 'female'],
+      ['curi_paucar', 'm_vilcabamba', UnitKind.INCA_WARRIOR, Era.TAHUANTINSUYO, HistoricalPeriod.LATE_HORIZON, 'male'],
+    ] as const) {
+      const asset = `${tag}_hero`;
+      const choice = (missionId?: string) => unitModelAsset(kind, era, CivId.INCA, 9, gender, tag, missionId);
+      expect(choice(mission)).toEqual({ asset, variant: asset });
+      expect(choice()?.asset).toBe('human_base');
+      expect(commanderById(tag)).toMatchObject({ gender });
+      const file = fileURLToPath(new URL(`../src/assets/models/${asset}.glb`, import.meta.url));
+      expect(fs.statSync(file).size).toBeLessThan(1_500_000);
+      expect(modelAssetIdsForMatch(period, [CivId.INCA], mission)).toContain(asset);
+      expect(modelAssetIdsForMatch(period, [CivId.INCA])).not.toContain(asset);
+    }
+  });
+
   it('preloads the Tambotoco hero for Killke matches', () => {
     const file = fileURLToPath(new URL('../src/assets/models/manco_capac_hero.glb', import.meta.url));
     expect(fs.statSync(file).size).toBeLessThan(1_500_000);

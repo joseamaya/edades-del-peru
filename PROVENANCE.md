@@ -1749,6 +1749,27 @@ docs/art/character-visual-pilot.md §19"`. No Blender
   - **Review**: both are mythic figures (`abstraction`): the faces are representations and the Killke women's dress a
     presentation reconstruction (`docs/historia/atuendos.md`). The hanging end of Ipacura's belt on the sheet is left
     out. The digging stick is the runtime hero prop.
+- **`micaela_bastidas_hero.glb` (m7_tupac_amaru) and `curi_paucar_hero.glb` (m_vilcabamba)**: since 2026-12-30, built for
+  close-ups by `scripts/blender/hero_sheet/` with `scripts/blender/heroes/micaela_bastidas.json` and `curi_paucar.json`
+  (`HERO_SHEET=… yarn models:micaela-bastidas`, `models:curi-paucar`) over `art-src/heroes/hero_base_f_hi.glb` and
+  `hero_base_m_hi.glb` (the CC0 Quaternius bodies, 65-bone skeleton and six clips). The garments (`closeup.py`) and
+  everything else are **project-authored**.
+  - **Reference sheets**: one front/side/back/close-up character sheet each, generated in the author's ChatGPT
+    account (OpenAI's terms assign the output to the user) from the prompts in `docs/art/hero-sheet-prompts.md`.
+    They are **not in the repo**. Each baked colour atlas is derived from its sheet.
+  - `micaela_bastidas_hero.glb` (Micaela Bastidas): SHA-256 `9bd72dbe4a5227d564be360c67b08e0c018f5eb64b7b2d01847740d35e112f35`
+    (1,067,752 bytes); 1 skinned mesh (`GEO-MicaelaBastidas_Body`, 35,380 triangles), 6 clips, 2048² JPEG.
+    A dark woollen skirt and a cream blouse in one piece with loose sleeves, a woven chumpi, a purple-red lliclla with its
+    border, a silver tupu, closed shoes and one braid down the back.
+    Silhouette IoU: front 0.94, side 0.93, back 0.94.
+  - `curi_paucar_hero.glb` (Curi Paucar): SHA-256 `1bcd67ac985a224453016e3be71a68cfd80239c68c6a75ccbeecc3d9fbffa69b`
+    (1,170,828 bytes); 1 skinned mesh (`GEO-CuriPaucar_Body`, 29,812 triangles), 6 clips, 2048² JPEG.
+    A one-piece brown and cream checkered uncu with a faded red V yoke, a plaited llautu, gold ear discs and hair to the
+    jaw. The macana is the runtime hero prop.
+    Silhouette IoU: front 0.92, side 0.95, back 0.92.
+  - **Review**: `abstraction`. No portrait of either from life is known: the faces, the hair and the ages are
+    representations. Micaela's skirt, blouse, chumpi, lliclla and tupu are plausible late-colonial Andean dress, not an
+    attested outfit of hers. Curi Paucar's sources name him as a captain and do not describe his clothes.
 - **`cusi_yupanqui_hero.glb` (m5_yahuar_pampa), `tupac_yupanqui_hero.glb` (m6_chimu_inca) and `quizquiz_hero.glb`
   (m6b_guerra_civil)**: since 2026-12-30, built for close-ups by `scripts/blender/hero_sheet/` with
   `scripts/blender/heroes/cusi_yupanqui.json`, `tupac_yupanqui.json` and `quizquiz.json` (`HERO_SHEET=… yarn

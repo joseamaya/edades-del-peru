@@ -79,6 +79,7 @@ def material_masks(sheet, masks):
 
     `skin` = {"sat": [lo, hi], "min": value}, `hair` = {"max": value, "red": max red-blue}; cloth is the rest of
     the figure between the rows of `cloth_rows`, and skin is only told apart on those rows (sandals are not skin).
+    `tints` = {name: {"like", "reach"}} are more materials told apart like `dyed`.
     `dyed` = {"like": [x0, y0, x1, y1], "reach": distance} is the cloth of one colour, for a mantle over another's tunic.
     """
     rule = CFG['bake'].get('materials')
@@ -97,11 +98,16 @@ def material_masks(sheet, masks):
     rows = np.zeros(skin.shape, bool)
     rows[rule['cloth_rows'][0] : rule['cloth_rows'][1]] = True
     dyed = np.ones(skin.shape, bool)
-    if 'dyed' in rule:  # one garment's own colour: a tunic of another shows under a mantle's hem
-        x0, y0, x1, y1 = rule['dyed']['like']
+    def of_colour(like, reach):
+        x0, y0, x1, y1 = like
         own, level = np.median(sheet[y0:y1, x0:x1].reshape(-1, 3), axis=0), sheet.sum(2, keepdims=True)
-        dyed = np.abs(sheet / np.maximum(level, 0.03) - own / own.sum()).sum(2) < rule['dyed']['reach']
-        dyed = ndi.median_filter((dyed & (level[..., 0] > own.sum() * 0.45) & (level[..., 0] < own.sum() * 1.9)).astype(np.uint8), 5) > 0
+        same = np.abs(sheet / np.maximum(level, 0.03) - own / own.sum()).sum(2) < reach
+        same &= (level[..., 0] > own.sum() * 0.45) & (level[..., 0] < own.sum() * 1.9)
+        return ndi.median_filter(same.astype(np.uint8), 5) > 0
+
+    if 'dyed' in rule:  # one garment's own colour: a tunic of another shows under a mantle's hem
+        dyed = of_colour(**rule['dyed'])
+    tints = {name: of_colour(**tint) for name, tint in rule.get('tints', {}).items()}
     out = {}
     for view, mask in masks.items():
         inside = ndi.binary_erosion(mask, iterations=2)
@@ -118,6 +124,7 @@ def material_masks(sheet, masks):
             'bare': ndi.binary_erosion(mask & skin, iterations=3),
             'band': band,
             'any': inside,
+            **{name: ndi.binary_erosion(inside & rows & tint & ~skin, iterations=3) for name, tint in tints.items()},
         }
     return out
 
@@ -228,7 +235,7 @@ def main():
             under_hair &= pos[:, 2] < (cams['front'].by - CFG['bake']['loose_hair']['row']) / cams['front'].s
             under_hair &= pos[:, 2] > (cams['front'].by - CFG['bake']['materials']['cloth_rows'][0] - 60) / cams['front'].s
             under_hair |= (tex_piece == 0) & (head_w > 0.5) & (nrm[:, 1] > 0.3)
-            strands = ndi.binary_dilation(materials[view]['strands'], iterations=9)
+            strands = ndi.binary_dilation(materials[view]['strands'], iterations=CFG['bake']['loose_hair'].get('reach', 9))
             if _CL.get('match'):  # a soft edge: a hard one shows on the cheek
                 soft = ndi.gaussian_filter(strands.astype(np.float32), 5)[mi[:, 1], mi[:, 0]]
                 cover = np.clip((np.abs(pos[:, 0]) - CFG['bake']['loose_hair']['x']) / 0.015, 0, 1)
@@ -303,9 +310,17 @@ def main():
     on_hand = (hand_share > 0.5) & ~open_mask
     if (on_hand & seen).sum() > 50:
         skin = np.median(texel_color[on_hand & seen], axis=0)
+        if CFG['bake'].get('hand_blend'):  # the wrist passes into it instead of ending at a line
+            near = np.clip((hand_share - 0.05) / 0.45, 0, 1)[:, None] * ~open_mask[:, None]
+            texel_color = np.where(seen[:, None], texel_color * (1 - near) + skin * near, texel_color)
         texel_color[on_hand] = skin
         seen = seen | on_hand
         print('hand skin', np.round(skin, 3), int(on_hand.sum()))
+    for bones in CFG['bake'].get('one_tone', []):  # e.g. [["calf", "foot"]]: ankles between a skirt's hem and the shoes
+        cols = [i for i, n in enumerate(names) if n.startswith(tuple(bones))]
+        part = ((W[:, cols].sum(1)[vi] * bary).sum(1) > 0.5) & ~open_mask
+        texel_color[part] = np.median(texel_color[part & seen], axis=0)
+        seen = seen | part
     for name, spec in CFG['bake'].get('cloth', {}).items():
         k = piece_names.index(name)
         rows_n, cols_n = data['grids'][k]
@@ -322,6 +337,11 @@ def main():
             cloths = {v: m[spec.get('material', 'cloth')] for v, m in materials.items()}
             picture = unrolled(ring, sheet, cloths,
                                bilinear, period=spec.get('period', 0), side_band=band)
+            if 'below' in spec:  # a skirt of another cloth in the same piece, from a row hidden by the belt
+                skirt = unrolled(ring, sheet, {v: m[spec['below']['material']] for v, m in materials.items()}, bilinear)
+                row = cams['front'].by - grid[:, 0, 2] * cams['front'].s
+                row = np.interp(np.linspace(0, rows_n - 1, len(picture)), np.arange(rows_n), row)
+                picture = np.where((row > spec['below']['row'])[:, None, None], skirt, picture)
         Image.fromarray((np.clip(picture, 0, 1) * 255).astype(np.uint8)).save(D + f'debug/cloth_{name}.png')
         sel = tex_piece == k
         uv = (uvd['param'][t[sel]] * bary[sel][:, :, None]).sum(1)
