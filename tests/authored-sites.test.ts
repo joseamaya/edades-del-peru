@@ -11,7 +11,7 @@ import { CHANCA_COMPOSITION_SCALE, YAHUAR_STRETCH } from '../src/model/defs/chan
 import { CHIMU_SITE_ANCHOR } from '../src/model/defs/chimuCity';
 import { CHIMU_SOWN } from '../src/model/defs/chimuSite';
 import { CUSCO_INCA_COMPOSITION_SCALE } from '../src/model/defs/cuscoIncaSite';
-import { INDEPENDENCE_COMPOSITION_SCALE } from '../src/model/defs/independenceSite';
+import { INDEPENDENCE_PLACES } from '../src/model/defs/independenceValley';
 import { COLONIAL_KIT_FOOTPRINTS, colonialLayoutAt } from '../src/model/defs/colonialCity';
 import { LIMA_COLONIAL } from '../src/model/defs/colonialLayout';
 import { LIMA_1821_CITY, LIMA_1821_SIZE } from '../src/model/defs/lima1821Valley';
@@ -136,29 +136,19 @@ describe('authored campaign sites', () => {
 
   it('keeps the independence mission on its authored site and heightfield', () => {
     const site = getAuthoredSite('independence_site')!;
-    expect(site.scale).toBeCloseTo(0.65 * INDEPENDENCE_COMPOSITION_SCALE, 3);
-    expect(site.anchor.x).toBeCloseTo(134.8 * INDEPENDENCE_COMPOSITION_SCALE, 3);
-    // The field is mirrored north-south so Ayacucho lies south-east of Junín: z 71 becomes 192 - 71.
-    expect(site.anchor.z).toBeCloseTo(121 * INDEPENDENCE_COMPOSITION_SCALE, 3);
-    expect(site.heightField?.worldSize).toBe(256);
+    expect(site.anchor).toEqual(INDEPENDENCE_PLACES.quinua);
+    expect(site.heightField?.worldSize).toBe(320);
     expect(site.heightField?.ground?.size).toBe(128);
     expect(site.heightField?.ground?.weights.length).toBe(128 * 128 * 4);
-    const painted = sampleAuthoredGround(site.heightField!, site.anchor.x, site.anchor.z)!;
-    expect(painted.reduce((sum, w) => sum + w, 0)).toBeCloseTo(1, 2);
-    expect(painted[1], 'the Ayacucho terrace is painted dirt').toBeGreaterThan(0.2);
-    const pampa = sampleAuthoredGround(site.heightField!, 80, 60)!;
-    expect(pampa[0], 'the high pampa is painted grass').toBeGreaterThan(0.2);
-    const ridge = sampleAuthoredGround(site.heightField!, 12 * YAHUAR_STRETCH, 20 * YAHUAR_STRETCH)!;
-    expect(ridge[3], 'the Andean ridges are painted rock').toBeGreaterThan(0.35);
-    // The chapel, then the army's rations (Act I) and the bivouac on the pampa (Act III).
+    const ground = (p: { x: number; z: number }) => sampleAuthoredGround(site.heightField!, p.x, p.z)!;
+    const plaza = ground(INDEPENDENCE_PLACES.quinua);
+    expect(plaza.reduce((sum, w) => sum + w, 0)).toBeCloseTo(1, 2);
+    expect(plaza[1], 'the plaza of Quinua is trodden').toBeGreaterThan(0.2);
+    expect(ground(INDEPENDENCE_PLACES.llano)[0], 'the pampa of Junín is grass').toBeGreaterThan(0.5);
+    // The village behind the patriots, a shed of the road and Sucre's tents.
     expect(site.heritageProxies.map((p) => p.id)).toEqual(['independence_chapel', 'rancas_viveres', 'quinua_vivac']);
-    expect(site.heritageProxies[0]?.w).toBeCloseTo(14.8, 3);
-    expect(site.heritageProxies[0]?.d).toBeCloseTo(9.3, 3);
-    expect(site.heritageProxies[0]?.h).toBeCloseTo(11.6, 3);
-    expect(site.heritageProxies[0]?.z).toBeCloseTo(site.anchor.z - 12.2, 3);
     expect(site.style).toBe('independence');
     expect(site.simulationCollision).toBe(true);
-    expect(site.walkableCorridor?.width).toBeCloseTo(10.667, 3);
     const mission = MISSIONS.find((m) => m.id === 'm8_independencia')!;
     expect(mission.layout?.site?.id).toBe('independence_site');
   });

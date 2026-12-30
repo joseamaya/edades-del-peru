@@ -326,28 +326,9 @@ raised by deliveries and work turns on the site's own phases (`alzamiento` → `
 
 ## La Independencia gold-master status (m8)
 
-Reviewed 2026-11-14 as a model mission; the art gate closed on 2026-11-23 (site views approved).
-
-| Gate        | Status          | Evidence                                                                                                                                                                                                                                                                         |
-| ----------- | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| History     | Met             | `docs/historia/campanas/independencia.md` with its certainty table; no invented units, generals or feats.                                                                                                                                                                        |
-| Identity    | Met             | Junín, the march and Ayacucho, with Miller protected and the royalist surrender as the ending.                                                                                                                                                                                   |
-| Terrain     | Met             | 256 m authored highland heightfield (`independenceHeightmap.ts`) with painted ground: pampas, terraces, quebrada and ridges.                                                                                                                                                     |
-| Site        | Met (exception) | No construction phases: the Independence kit draws the Ayacucho chapel and camp in use; recorded in `independencia-model-mission.md`.                                                                                                                                            |
-| Play        | Met             | `campaign-playtest.spec.ts` holds Junín, marches and holds Ayacucho with real orders and Miller alive; completable and save paths are covered.                                                                                                                                   |
-| Contract    | Met             | Three acts (Junín, march, Ayacucho) with a hidden march/third hold revealed by triggers and chapter cards.                                                                                                                                                                       |
-| Onboarding  | Met             | Non-blocking tutorial, briefing, Codex and minimap pips.                                                                                                                                                                                                                         |
-| Closure     | Met             | Dusk epilogue capture narrates the royalist surrender and the end of Spanish power.                                                                                                                                                                                              |
-| UX          | Met             | `tests/e2e/hud-layout.spec.ts` checks the panels geometrically at 1280×720 (Caral also at 1600×900 and 1920×1080).                                                                                                                                                               |
-| Visuals     | Met locally     | Independence kit (Ayacucho camp), painted pampas and in-engine intro/epilogue captures in `public/media/independencia/`.                                                                                                                                                         |
-| Persistence | Met             | Junín, march and Ayacucho state use the shared save path; v11 m8 saves are rejected (`SAVE_VERSION` 12).                                                                                                                                                                         |
-| Tests       | Met             | Data, site/proxy collision, the Independence kit, tutorial, mission, HUD, real-command playtest and save/load coverage.                                                                                                                                                          |
-| Docs        | Met             | This document, dossier, `independencia-model-mission.md`, experience table, site note, art docs and README aligned.                                                                                                                                                              |
-| Structure   | Met             | Three acts, hidden objectives revealed per act and chapter cards with images.                                                                                                                                                                                                    |
-| Opening     | Met             | Three-beat narrated intro, chapter cards and epilogue from `scripts/capture_independencia_intro.mjs`; `MISSION_ART` uses the Lima capture.                                                                                                                                       |
-| Art         | Met             | The draft `m8_independencia-intro` record (a Workbench blockout that did not show the tents its caption promised) was removed in the art reconciliation; the opening uses the in-engine Lima capture. The Ayacucho site view was approved on 2026-11-23 (see the review record). |
-| Performance | Met             | `bench_scene.mjs` 2026-11-16, after the PCF shadow pass and the rig silhouette rule: opening 567,865 tris / 603 calls (under 625k/660, over 200 calls), Ayacucho 808,151 / 959 (under 920k/1,325); the caps were not raised; the scene now measures under them.                  |
-| Scale       | Met             | 256 m map, 128² painted ground and `unitSpeedScale: 0.75` → worker crossing ≈2:22; `tests/campaign-scale.test.ts`.                                                                                                                                                               |
+Rewritten on 2026-12-29 in five acts on its own 320 m map; the table of 2026-11-14 judged the mission it replaces. See
+[`independencia-model-mission.md`](./independencia-model-mission.md). The automatic player wins the combinations of its decisions
+(`tests/independencia-played.test.ts`). Open: human playtest.
 
 ## Campaign IV playable status (m8–m9)
 
@@ -449,6 +430,8 @@ playtest remains pending on both; their site views were approved on 2026-11-23.
 The four Independencia missions were raised to Caral quality on 2026-12-07, one commit each: four acts with
 act cards, each act's goals hidden until it opens, and the patriots' works raised by deliveries and work turns
 on the sites' own phases, drawn with the Cusco, Independence and Republican kits.
+
+`m8_independencia` has since been rewritten (above); its column describes the mission of that day.
 
 | Gate       | m_junta_cusco                                      | m_lima_1821                                                  | m8_independencia                                  | m_real_felipe                                                   |
 | ---------- | -------------------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------- | --------------------------------------------------------------- |

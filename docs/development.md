@@ -364,7 +364,7 @@ Definition of Done and the building audit see
   can be completed, but never gate victory nor cause defeat when failed. A mission with
   `outcome: 'retirada'` is not defeated by losing its camp (`Mission.checkBaseLost`): the required objectives
   — the line, the leaders, the escape — decide, because the historical outcome is a withdrawal. A `hold`
-  objective keeps a player unit inside a radius for `time` seconds (m8 Junín/Ayacucho); `holdTimers` are saved. A `hold`
+  objective keeps a player unit inside a radius for `time` seconds (m8, the lip of Corpahuaico); `holdTimers` are saved. A `hold`
   may also `consume` a resource per second (Caral's construction turns pause when the communal store is empty),
   and new hidden objectives declare `afterPhase`/`requires` so a save written before they existed repairs
   itself on load. A work turn can name its product (`ObjectiveDef.yields: { good }`): `Mission.craftedGoods()`
@@ -675,12 +675,9 @@ models:hero-sheet <hero_id>` runs `scripts/blender/hero_sheet/build.sh` with the
   parapets and outcrops; the mission-scoped procedural landmarks are retired. This changes pathing and
   placement, so `REPLAY_VERSION` is 46; guarded by `tests/republic-architecture-kit.test.ts`,
   `tests/tarapaca-played.test.ts` and the three mission specs.
-- **Independence kit** (2026-11-25): the Ayacucho chapel/camp and Breña's towns draw from
-  `independenceCity.ts` (8 pieces, 8 materials) and set `simulationCollision`; the borrowed
-  `independence_chapel` GLB is a fallback. The m8 camp **must keep its east-west lane open** because the
-  Junín–Ayacucho march and the 10.7 m walkable corridor cross the site; the blockers come from the layout,
-  not a hand-written fortress. This changes m8/Breña pathing, so `REPLAY_VERSION` is 47; guarded by
-  `tests/independence-architecture-kit.test.ts`, `tests/e2e/brena.spec.ts` and the m8 playtest.
+- **Independence kit** (2026-11-25): Breña's towns draw from `independenceCity.ts` and La Independencia's four places from
+  `independenceWorks.ts` (8 pieces, 8 materials), with `simulationCollision`; the borrowed `independence_chapel` GLB is a fallback.
+  Guarded by `tests/independence-architecture-kit.test.ts`, `tests/e2e/brena.spec.ts` and the m8 playtest.
 - **Vilcabamba refuge** (2026-11-25): the last `SiteLandmarks` user draws from the Wari kit's domestic
   pieces (`VILCABAMBA_REFUGE_LAYOUT`) with a wide south gate; the procedural renderer and its mission field
   are removed. This changes the refuge's pathing, so `REPLAY_VERSION` is 50; guarded by

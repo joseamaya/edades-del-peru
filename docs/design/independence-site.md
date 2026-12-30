@@ -1,6 +1,6 @@
 # Independence kit: Ayacucho and Breña
 
-**Status:** Living. The kit draws the Ayacucho chapel and patriot camp (`m8_independencia`) and the
+**Status:** Living. The kit draws Rancas and Quinua (`m8_independencia`) and the
 Mantaro towns of La Breña (`m_brena`) from one set of Blender pieces, one placement file and one
 blocker source. It is a project-owned low-poly abstraction, **not** a survey and **not** a historical
 photograph.
@@ -22,8 +22,8 @@ photograph.
   `art-src/blender/exports/independence/architecture/`.
 - Registration: `ArchitectureKitId` `independence` in `src/model/defs/architectureKit.ts`;
   `KIT_URLS.independence` (`import.meta.glob`) and `ARCH_SURFACES` in `src/rendering/architectureKit.ts`.
-- Layout and collision: `src/model/defs/independenceCity.ts` places both compositions
-  (`INDEPENDENCE_CITY_LAYOUT`, `BRENA_CITY_LAYOUT`); `layoutBlockers` derives each site's blockers from
+- Layout and collision: `src/model/defs/independenceCity.ts` (`BRENA_CITY_LAYOUT`) and `independenceWorks.ts`
+  (`INDEPENDENCE_SITE_LAYOUT`) place the compositions; `layoutBlockers` derives each site's blockers from
   the same placements. `WorldViewDecor` bakes the city with `ArchitectureCity`; both site definitions set
   `simulationCollision: true`, so the headless match blocks the same pieces.
 - Retired: the `independence_site` chapel/camp GLB is a registry fallback and is not loaded (`hideModel`).
@@ -31,8 +31,7 @@ photograph.
 ## Terrain measurement
 
 Sampled from the authored heightfields before placing. `ArchitectureCity` seats each piece on the lowest
-ground under its footprint (the parade ground uses the highest and a `lift`). Both sites are flat at 5.0 m
-(the Ayacucho terrace and the square of Concepción).
+ground under its footprint (the parade ground uses the highest and a `lift`). The relief levels a pad under each place.
 
 ## Materials
 
@@ -68,11 +67,11 @@ Maximum 4 materials per piece; LOD0 ≤ 5k and LOD1 ≤ 1.5k triangles, with the
 
 ## Compositions
 
-- **Ayacucho (`m8_independencia`).** The parade ground at the site, the chapel closing the north side,
-  the hacienda closing the south, four tents on the flanks, low boundary walls behind both buildings and
-  the well. The **east–west lane stays open (about 8.5 m clear between the padded tent blockers)**: the
-  Junín–Ayacucho march and the walkable corridor cross the site, so the camp cannot enclose it. The
-  chapel, hacienda, tents, walls and well block; the parade ground stays walkable.
+- **La Independencia (`m8_independencia`).** Four places on one 320 m map (2026-12-29), in
+  `src/model/defs/independenceWorks.ts`: the review ground at Rancas with its tents, the hacienda that shoes the horses and a shed
+  of maize; the mouth of the mine; the church, square and houses of Quinua; and the farmhouse of the northern ravine. Site phases
+  `rancas → sierra → vivac` strike and pitch the tents. Straw and tile roofs are laid by `MissionMarkers`
+  (`INDEPENDENCE_ROOFS`). Everything that stands blocks (`independenceWorksBlockers`); the parade grounds stay walkable.
 - **Breña (`m_brena`).** Seven towns of the Mantaro on one 320 m map (2026-12-29): Comas, Sicaya, Chupaca, Concepción,
   Huancayo, Pucará and Tarma, plus the outpost of Marcavalle and the ruins of Tarmatambo. Chupaca and Concepción swap
   their houses for burnt walls by site phase; `MissionMarkers` lays the pitched roofs.
@@ -81,15 +80,16 @@ Maximum 4 materials per piece; LOD0 ≤ 5k and LOD1 ≤ 1.5k triangles, with the
 
 | Element                               | Source status                                  | In game                                             |
 | ------------------------------------- | ---------------------------------------------- | --------------------------------------------------- |
-| Campaign chapel                       | Documented rural Andean religious architecture | Nave, three-arch front, bell tower and tile roof.   |
-| Patriot camp                          | Campaign context                               | Tents, hacienda, low walls, parade ground and well. |
+| Church of Quinua                      | Documented village; plan not reproduced        | Nave, three-arch front, bell tower and tile roof.   |
+| Camps of Rancas and Quinua            | Campaign context                               | Tents, hacienda, low walls and parade ground.       |
+| Farmhouse and walls on the pampa      | Inferred                                       | A straw-roofed house and a low pirca.               |
 | Towns of the Mantaro                  | Documented places, inferred plans              | Houses, chapels, a hacienda and tents.              |
 | Exact chapel, camp plan or tent count | Not reproduced                                 | Marked plausible in the manifests; never a survey.  |
 
 ## Evidence
 
 `docs/media/independence-kit-before-after.webp` (two rows, Ayacucho and Breña, before and after, same
-mission, seed, camera and light). Produced with:
+mission, seed, camera and light). It shows the 2026-11-25 kit on the maps of that day. Produced with:
 
 ```
 yarn shot independence-m8 --url="/?mission=m8_independencia&seed=777&fog=0&intro=0" \
@@ -108,7 +108,6 @@ node scripts/independence_sites_sheet.mjs --before=review/independence-before \
 ## Tests
 
 - `tests/independence-architecture-kit.test.ts` — §4.2 budgets, 8 materials, game GLBs and
-  `ARCH_SURFACES`, every layout asset in the kit, both blocker sets, the open lanes, ≥2 m gaps, the chapel
-  proxy and the site collision.
+  `ARCH_SURFACES`, every layout asset in the kit, both blocker sets and the site collision.
 - `tests/authored-sites.test.ts`, `tests/site-landmarks.test.ts`, `tests/campaign-layout.test.ts`.
 - `tests/e2e/brena.spec.ts`, the m8 playtest and the `m8_independencia`/`m_brena` completable cases.

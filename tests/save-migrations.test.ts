@@ -237,6 +237,13 @@ describe('save migrations', () => {
     const plazaControl = snapshot(64);
     plazaControl.settings = { missionId: 'skirmish' } as never;
     expect(migrateSave(plazaControl).status).toBe('migrated');
+    // La Independencia was rewritten in five acts on its own map.
+    const oldPampa = snapshot(65);
+    oldPampa.settings = { missionId: 'm8_independencia' } as never;
+    expect(migrateSave(oldPampa).status).toBe('too-old');
+    const pampaControl = snapshot(65);
+    pampaControl.settings = { missionId: 'skirmish' } as never;
+    expect(migrateSave(pampaControl).status).toBe('migrated');
     // La Independencia was rebuilt into four acts, with the review camp and the bivouac raised by work turns.
     const oldM8V23 = snapshot(23);
     oldM8V23.settings = { missionId: 'm8_independencia' } as never;

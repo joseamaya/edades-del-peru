@@ -146,7 +146,7 @@ describe('period tactics: play', { timeout: 60_000 }, () => {
   it('trots the squadron to its launch line, then gallops in and hands it over', () => {
     const g = boot('m8_independencia');
     clearPlayer(g);
-    const riders = fire(g, 't_wave_1');
+    const riders = fire(g, 't_canterac');
     const save = g.mission!.battleGroups.toSave()[0];
     expect(save.tactic.kind).toBe('charge');
     // The trot: the squadron keeps to less than its full pace on the way to the launch line.

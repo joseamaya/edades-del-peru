@@ -1,89 +1,103 @@
 import { describe, expect, it } from 'vitest';
-import { MISSIONS } from '../src/campaign/defs/campaign';
-import { tutorialForMission } from '../src/campaign/defs/tutorials';
+import { m8Independencia as m } from '../src/campaign/defs/missions/m8_independencia';
+import { getEducational } from '../src/campaign/defs/educational';
 import { getAuthoredSite } from '../src/model/defs/sites';
-import { UnitKind } from '../src/core/types';
 
-const M8 = MISSIONS.find((m) => m.id === 'm8_independencia')!;
-const goal = (id: string) => M8.objectives.find((o) => o.id === id)!;
+const goal = (id: string) => m.objectives.find((o) => o.id === id)!;
+const trigger = (id: string) => m.triggers.find((t) => t.id === id)!;
+const effects = m.triggers.flatMap((t) => t.effects);
+const said = JSON.stringify(effects);
 
-describe('La Independencia in four acts', () => {
-  it('plays the review at Rancas, Junín, the march and the bivouac, and Ayacucho', () => {
-    expect(goal('a1_viveres').hidden).toBeFalsy();
-    expect(goal('obj_miller').hidden).toBeFalsy();
-    for (const o of M8.objectives.filter((o) => !['a1_viveres', 'obj_miller'].includes(o.id))) {
-      expect(o.hidden, o.id).toBe(true);
-    }
-
-    const acts = M8.triggers.flatMap((t) => t.effects.filter((fx) => fx.type === 'act'));
-    expect(acts.map((fx) => (fx.type === 'act' ? fx.kicker.split(' ·')[0] : ''))).toEqual([
+describe('La Independencia in five acts', () => {
+  it('names an act card for each act after the first, and stops the clock once', () => {
+    const acts = effects.flatMap((e) => (e.type === 'act' ? [e] : []));
+    expect([...new Set(acts.map((e) => e.kicker.split(' · ')[0]))]).toEqual([
       'Acto II',
       'Acto III',
       'Acto IV',
+      'Acto V',
     ]);
-    const images = acts.map((fx) => (fx.type === 'act' ? fx.image : undefined));
-    expect(new Set(images).size).toBe(3);
-
-    expect(goal('a1_viveres')).toMatchObject({
-      kind: 'deliver',
-      resource: 'food',
-      count: 400,
-      heritageId: 'rancas_viveres',
-    });
-    expect(goal('a1_revista')).toMatchObject({ kind: 'hold', unitKind: UnitKind.WORKER, afterPhase: 'revista' });
-    expect(goal('obj_junin')).toMatchObject({ kind: 'hold', unitKind: UnitKind.CAVALRY, requires: 'a1_revista' });
-    expect(goal('a3_lena')).toMatchObject({
-      kind: 'deliver',
-      resource: 'wood',
-      count: 500,
-      heritageId: 'quinua_vivac',
-      requires: 'obj_marcha',
-    });
-    expect(goal('a3_vivac')).toMatchObject({ kind: 'hold', unitKind: UnitKind.WORKER, afterPhase: 'vivac' });
-    expect(goal('obj_ayacucho')).toMatchObject({ kind: 'hold', requires: 'a3_vivac' });
-    // The deliveries outweigh the starting stock: the rations and the firewood are gathered.
-    expect(M8.startingResources.food).toBeLessThan(400);
-    expect(M8.startingResources.wood).toBeLessThan(500);
-    // Workers carry them: the army starts with its labourers as well as Junín's horse.
-    expect(M8.start?.units?.some((u) => u.kind === UnitKind.WORKER && u.count >= 3)).toBe(true);
-
-    const phases = M8.triggers.flatMap((t) => t.effects.flatMap((fx) => (fx.type === 'site_phase' ? [fx.phase] : [])));
-    expect(phases).toEqual(['revista', 'vivac_obras', 'vivac']);
-    const site = getAuthoredSite(M8.layout?.site?.id)!;
-    expect(site.phases).toEqual({ phases: ['campo', 'revista', 'vivac_obras', 'vivac'], initial: 'campo' });
-    expect(site.heritageSince).toEqual({ quinua_vivac: 'vivac_obras' });
-
-    const activated = new Set(
-      M8.triggers.flatMap((t) =>
-        t.effects.flatMap((fx) => (fx.type === 'objective' && fx.state === 'activate' ? [fx.objectiveId] : [])),
-      ),
-    );
-    for (const o of M8.objectives.filter((o) => o.hidden)) expect(activated.has(o.id), o.id).toBe(true);
-    // The Junín charge comes with Act II, not on a clock that would run through Act I.
-    expect(M8.triggers.find((t) => t.id === 't_wave_1')!.condition).toEqual({
-      type: 'objective',
-      objectiveId: 'obj_junin',
-      state: 'activate',
-    });
-    // Royalist skirmishers harass the bivouac while it goes up: the work turn is guarded.
-    expect(M8.triggers.find((t) => t.id === 't_matara')!.condition).toEqual({
-      type: 'objective',
-      objectiveId: 'a3_vivac',
-      state: 'activate',
-    });
+    expect(acts.filter((e) => e.pause)).toHaveLength(1);
+    expect(new Set(acts.map((e) => e.image)).size).toBe(4);
   });
 
-  it('brings the royalist army down from the Condorcunca as a formed line at Ayacucho', () => {
-    const act = M8.triggers.find((t) => t.id === 't_acto4')!;
-    const wave = act.effects.find((fx) => fx.type === 'wave');
-    if (wave?.type !== 'wave') throw new Error('missing the Ayacucho attack');
-    expect(wave.formation).toBe('line');
-    expect(wave.tactic?.kind).toBe('volley');
-    expect(wave.units.reduce((sum, unit) => sum + unit.count, 0)).toBeGreaterThanOrEqual(20);
+  it('opens every goal it hides', () => {
+    const opened = new Set(effects.flatMap((e) => (e.type === 'objective' ? [e.objectiveId] : [])));
+    for (const o of m.objectives) {
+      if (o.hidden) expect(opened.has(o.id), o.id).toBe(true);
+      else expect(['a1_socavon', 'a1_cobertizo', 'a5_paz']).toContain(o.id);
+    }
   });
 
-  it('ships a tutorial for the rations, the charge, the march and the bivouac', () => {
-    const tutorial = tutorialForMission('m8_independencia')!;
-    expect(tutorial.steps.map((step) => step.id)).toEqual(['viveres', 'charge', 'march', 'vivac']);
+  it('is an army on the march: nothing is built, gathered or trained', () => {
+    expect([m.allowedUnits, m.allowedBuildings, m.allowedTechs]).toEqual([[], [], []]);
+    expect(m.start?.playerBase).toBe(false);
+    expect(m.objectives.some((o) => ['deliver', 'build', 'gather'].includes(o.kind))).toBe(false);
+  });
+
+  it('fires no shot at Junín', () => {
+    const until = m.triggers.findIndex((t) => t.id === 't_acto3');
+    const kinds = m.triggers
+      .slice(0, until)
+      .flatMap((t) => t.effects)
+      .flatMap((e) => (e.type === 'wave' ? e.units.map((u) => [u.kind, u.tag]) : []));
+    // The royal infantry only marches away.
+    for (const [kind, tag] of kinds)
+      if (tag !== 'infanteria_real') expect(['cavalry', 'realista_dragon', 'patriota_montonera']).toContain(kind);
+    expect(m.bystanders?.some((b) => b.tag === 'infanteria_real')).toBe(true);
+  });
+
+  it('breaks the first line whatever the player does, and pays only the charge given in time', () => {
+    expect(trigger('t_rota').condition).toMatchObject({ objectiveId: 'a2_choque' });
+    expect(trigger('t_carga_a_tiempo')).toMatchObject({ requiresAll: ['a2_rebasa'], unlessAny: ['a2_tarde'] });
+    expect(JSON.stringify(trigger('t_carga_a_tiempo').effects)).toContain('caballeria_real');
+    expect(JSON.stringify(trigger('t_carga_pronto').effects)).toContain('reserva');
+  });
+
+  it('never loses the mission by failing a goal from the script', () => {
+    for (const t of m.triggers)
+      for (const e of t.effects)
+        if (e.type === 'objective' && e.state === 'fail') {
+          const o = goal(e.objectiveId);
+          // A choice may close its other branch: the one just taken keeps the group.
+          const taken = t.condition.type === 'objective' ? goal(t.condition.objectiveId) : null;
+          expect(o.optional === true || (!!o.group && o.group === taken?.group), `${t.id}: ${o.id}`).toBe(true);
+        }
+  });
+
+  it('makes each choice cost the other', () => {
+    for (const [a, b] of [
+      ['a1_suarez', 'a1_bruix'],
+      ['a3_canon', 'a3_parque'],
+      ['a4_izquierda', 'a4_centro'],
+    ] as const) {
+      expect(goal(a).group).toBe(goal(b).group);
+      expect(goal(a).group).toBeTruthy();
+    }
+    expect(trigger('t_segundo_canon').requiresAll).toEqual(['a3_va_canon']);
+    expect(trigger('t_parque').requiresAll).toEqual(['a3_va_parque']);
+  });
+
+  it('counts cartridges on the last day alone', () => {
+    expect(m.ammunition).toMatchObject({ resource: 'silver', crates: [{ from: 'a0_campana', until: 'a5_manana' }] });
+  });
+
+  it('kills no one who lived, and takes the viceroy prisoner', () => {
+    for (const tag of ['miller', 'suarez', 'bruix', 'silva', 'sucre', 'cordova', 'la_mar', 'lara'])
+      expect(m.fates?.[tag], tag).toBe('wounded');
+    expect(m.fates?.la_serna).toBe('captive');
+  });
+
+  it('leaves the disputed order of Rázuri to the card, and tells who fought for the king', () => {
+    expect(said).not.toMatch(/Rázuri/);
+    expect(getEducational(m.id)!.context).toMatch(/Rázuri/);
+    expect(m.victory).toMatch(/habían nacido en el Perú/);
+    expect(said).toMatch(/Huanta y Huando/);
+  });
+
+  it('raises the two camps of the last night', () => {
+    const phases = effects.flatMap((e) => (e.type === 'site_phase' ? [e.phase] : []));
+    expect([...new Set(phases)]).toEqual(['sierra', 'vivac']);
+    expect(getAuthoredSite('independence_site')!.phases!.phases).toEqual(['rancas', 'sierra', 'vivac']);
   });
 });

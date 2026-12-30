@@ -31,8 +31,9 @@ const EXPECTED: Record<string, string> = {
   // hill of Paramonga and the plain of Chan Chan.
   chimu: '0e96dd5fe7b36d94a7196a143d3631516b5cf72a01c705d4440e6a8593b171fa',
   // Mirrored east-west so Cusco and Sangarará lie north-west of Tinta (historical-fidelity pass).
-  // Mirrored north-south so Ayacucho lies south-east of Junín (historical-fidelity pass).
-  independence: '1ec3c83cccbced4eb472a914d71b205ab5d25bb1c62d30e573a65cee90feed06',
+  // Rebuilt natively on 320 m: the pampa of Junín with its lake, the ravine of Corpahuaico and the pampa of Quinua
+  // under the Condorcunca.
+  independence: '434ebf7a5657397147da2f1709675df3d5215a9cc97eda4863e137aba14bf6ec',
   // Rebuilt natively on 320 m: the Cusco, La Apacheta, the pass and one river with its three fords and its marsh.
   junta: 'eb0284c5fa72cf593c686907180aac581b3a7e19744c8c7d9bb2c153de1b5a7b',
   lima: 'beeb821b5c170a3a3526d2b81817d7a8ed1751365b3a99b7909a206473d26e74',

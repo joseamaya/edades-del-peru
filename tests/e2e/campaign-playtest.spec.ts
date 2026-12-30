@@ -8,6 +8,7 @@ import { juntaBot } from '../junta-cusco-bot';
 import { mirafloresBot } from '../miraflores-bot';
 import { tarapacaBot } from '../tarapaca-bot';
 import { aricaBot } from '../arica-bot';
+import { independenciaBot } from '../independencia-bot';
 import { brenaBot } from '../brena-bot';
 import type { HeritageBuildingId } from '../../src/model/defs/heritage';
 import { installHeritageClick, type HeritageClickWindow } from './heritage';
@@ -2807,12 +2808,15 @@ test('plays El cerco de Lima in five acts through the HUD: the roads, the procla
   expect(errors).toEqual([]);
 });
 
-test('plays La Independencia in four acts: Rancas, Junín, the march and the bivouac, Ayacucho', async ({ page }) => {
+test('plays La Independencia in five acts: Rancas, Junín, Corpahuaico, the night of the bands and Ayacucho', async ({
+  page,
+}) => {
   test.setTimeout(300_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await installCampaignBot(page);
-  await installHeritageClick(page);
+  // Both answers of every choice are played headless in independencia-played.test.ts with this same player.
+  await page.addInitScript({ content: `window.__independenciaBot = ${independenciaBot.toString()};` });
   await page.goto('/?mission=m8_independencia&seed=777&fog=0&low=1&noloop=1&intro=0');
   await page.waitForFunction(() => (window as unknown as { game?: any }).game?.mission !== undefined, null, {
     timeout: 30_000,
@@ -2823,214 +2827,48 @@ test('plays La Independencia in four acts: Rancas, Junín, the march and the biv
 
   const out = await page.evaluate(() => {
     const g = (window as unknown as { game: any }).game;
-    const bot = (window as unknown as CampaignBotWindow).__campaignBot;
+    const run = (window as unknown as CampaignBotWindow).__campaignBot;
     g.loop.stop();
     if (g.getPaused()) g.togglePause();
-    const m = g.mission;
-    const center = [...g.buildings.values()].find((b: any) => b.owner === 0 && b.kind === 'center') as any;
-    const miller = [...g.units.values()].find((u: any) => u.owner === 0 && u.tag === 'miller') as any;
-    const workers = [...g.units.values()].filter((u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead) as any[];
-    if (!center || !miller || workers.length < 3) return { setup: false, workers: workers.length };
-    const ids = (list: any[]) => list.filter((u) => u && !u.dead).map((u) => u.id);
-    const res = () => g.players[0].resources;
-    const ofKind = (kind: string) =>
-      [...g.units.values()]
-        .filter((u: any) => u.owner === 0 && !u.dead && u.kind === kind && u !== miller)
-        .map((u: any) => u.id);
-    // Miller must survive: a real player keeps him behind the line.
-    const army = () =>
-      [...g.units.values()]
-        .filter((u: any) => u.owner === 0 && !u.dead && u.kind !== 'worker' && u.kind !== 'scout' && u !== miller)
-        .map((u: any) => u.id);
-    const point = (id: string) =>
-      g.resolveMissionPoint(m.def.objectives.find((o: any) => o.id === id).pos) as { x: number; z: number };
-    const attackMove = (unitIds: number[], target: { x: number; z: number }) => {
-      if (unitIds.length)
-        g.executeCommand({ kind: 'order', unitIds, order: { kind: 'attack_move', target }, clear: true }, false);
+    const pressed: string[] = [];
+    const press = (id: string) => {
+      const button = document.querySelector<HTMLElement>(`#ed-signals [data-signal="${id}"]`);
+      if (!button) return;
+      pressed.push(id);
+      button.click();
     };
-    const marks: Record<string, number> = {};
-    const runUntil = (objectiveId: string, cap: number, each?: () => void, step = 2) => {
-      let waited = 0;
-      while (bot.state(objectiveId) !== 'completed' && waited < cap && !bot.ended()) {
-        each?.();
-        bot.run(step);
-        waited += step;
-      }
-      marks[objectiveId] = Math.round(bot.time());
-      return bot.state(objectiveId);
-    };
-    const mine = (resource: string, near: { x: number; z: number }, crew = workers) => {
-      for (const u of crew) {
-        if (!bot.free(u, resource)) continue;
-        const node = ([...g.resourceNodes.values()] as any[])
-          .filter((n) => !n.dead && !n.depleted && n.resource === resource)
-          .sort(
-            (a, b) => Math.hypot(a.pos.x - near.x, a.pos.z - near.z) - Math.hypot(b.pos.x - near.x, b.pos.z - near.z),
-          )[0];
-        if (node)
-          g.executeCommand(
-            { kind: 'order', unitIds: [u.id], order: { kind: 'gather', entityId: node.id }, clear: true },
-            false,
-          );
-      }
-    };
-    const stockUp = (resource: string, amount: number, cap: number, near: { x: number; z: number }) => {
-      let wait = 0;
-      while (res()[resource] < amount && wait < cap && !bot.ended()) {
-        mine(resource, near);
-        bot.run(3);
-        wait += 3;
-      }
-      return { wait, have: Math.round(res()[resource]) };
-    };
-    const phases: Record<string, string> = { start: g.sitePhase };
-    const camp = { x: center.pos.x, z: center.pos.z };
-    bot.move([miller.id], camp.x - 10, camp.z - 10);
-
-    // Act I: the workers gather the rations, carry them to the camp and raise the review camp.
-    const viveres = point('a1_viveres');
-    const juninBefore = bot.state('obj_junin');
-    const foodI = stockUp('food', 460, 480, camp);
-    bot.move(ids(workers), viveres.x, viveres.z);
-    let loadsI = 0;
-    const viveresDone = runUntil('a1_viveres', 180, () => {
-      if (bot.deliver('rancas_viveres')) loadsI++;
-    });
-    const revista = runUntil('a1_revista', 120, () => bot.move(ids(workers), viveres.x, viveres.z), 3);
-    phases.revista = g.sitePhase;
-
-    // Act II: the horse holds the pampa of Junín; meanwhile the workers raise a stable, cut the bivouac's wood
-    // and gather the food for the remounts. Ayacucho is a coin toss with only the scripted army.
-    let stable: any = null;
-    for (const [ox, oz] of [
-      [14, 0],
-      [0, 14],
-      [-14, 0],
-      [0, -14],
-    ]) {
-      const spot = g.findFreeSpot(camp.x + ox, camp.z + oz, 2);
-      stable = spot && g.placeBuilding('stable', spot.x, spot.z);
-      if (stable) break;
+    const player = (window as any).__independenciaBot(
+      g,
+      { reserve: 'suarez', load: 'parque', camp: 'izquierda' },
+      press,
+    );
+    const phases = new Set<string>();
+    for (let t = 0; t < 1500 && !run.ended(); t += 2) {
+      player.think();
+      run.run(2);
+      phases.add(g.sitePhase);
     }
-    if (stable) bot.build(ids(workers.slice(0, 2)), stable.id);
-    const cutters = workers.slice(0, 3);
-    const hunters = workers.slice(3);
-    const junin = point('obj_junin');
-    const juninDone = runUntil(
-      'obj_junin',
-      240,
-      () => {
-        attackMove(ofKind('cavalry'), junin);
-        mine('wood', camp, cutters);
-        mine('food', camp, hunters);
-      },
-      4,
-    );
-
-    // Act III: the army marches to the pampa of Ayacucho with its workers, carries the firewood to the
-    // bivouac and raises it while royalist skirmishers harass it.
-    const marchaAt = point('obj_marcha');
-    const vivac = point('a3_lena');
-    const hold = point('obj_ayacucho');
-    const woodIII = stockUp('wood', 520, 420, camp);
-    // Eight remounts out of the 1200 pesos the mission starts with.
-    let remounts = 0;
-    for (let i = 0; i < 100 && remounts < 8 && stable && !stable.dead && !bot.ended(); i++) {
-      mine('food', camp);
-      if (g.executeCommand({ kind: 'train', buildingId: stable.id, unit: 'cavalry' }, false)) remounts++;
-      bot.run(3);
-    }
-    for (let i = 0; i < 80 && stable?.productionQueue?.length && !bot.ended(); i++) bot.run(3);
-    const foodIII = stockUp('food', 70, 240, camp);
-    const marcha = runUntil(
-      'obj_marcha',
-      240,
-      () => {
-        attackMove(army(), marchaAt);
-        bot.move(ids(workers), vivac.x, vivac.z);
-        bot.move([miller.id], vivac.x - 14, vivac.z);
-      },
-      4,
-    );
-    phases.vivac_obras = g.sitePhase;
-    let loadsIII = 0;
-    const lena = runUntil('a3_lena', 180, () => {
-      attackMove(army(), hold);
-      if (bot.deliver('quinua_vivac')) loadsIII++;
-    });
-    const vivacDone = runUntil(
-      'a3_vivac',
-      120,
-      () => {
-        bot.move(ids(workers), vivac.x, vivac.z);
-        attackMove(army(), hold);
-      },
-      3,
-    );
-    phases.vivac = g.sitePhase;
-
-    // Act IV: the line holds the pampa while La Serna and Canterac come down from the Condorcunca.
-    // Only whoever stands idle away from the post is sent back to it: an order every few seconds would cut short
-    // each man's answer to the shots he takes, which no player does.
-    attackMove(army(), hold);
-    const strayed = () =>
-      army().filter((id) => {
-        const u = g.units.get(id);
-        return u.orderQueue.length === 0 && Math.hypot(u.pos.x - hold.x, u.pos.z - hold.z) > 12;
-      });
-    const ayacucho = runUntil('obj_ayacucho', 400, () => attackMove(strayed(), hold), 4);
-    bot.run(3);
     return {
-      setup: true,
-      juninBefore,
-      foodI,
-      viveresDone,
-      loadsI,
-      revista,
-      juninDone,
-      woodIII,
-      remounts,
-      foodIII,
-      marcha,
-      lena,
-      loadsIII,
-      vivacDone,
-      ayacucho,
-      phases,
-      marks,
-      millerAlive: !miller.dead,
-      minutes: Math.round(bot.time() / 6) / 10,
-      mapSize: g.settings.mapSize,
-      site: g.siteDef?.id,
-      objectives: Object.fromEntries(m.def.objectives.map((o: any) => [o.id, m.getObjectiveState(o.id)])),
-      won: m.won as boolean | null,
-      royalistLost: g.players[1].totalLost as number,
-      royalistKilledByPlayer: g.players[0].kills as number,
+      won: g.mission.won as boolean | null,
+      minutes: Math.round(run.time() / 6) / 10,
+      pressed,
+      phases: [...phases],
+      necochea: player.state('a2_necochea') as string,
+      left: player.mine().length as number,
+      mapSize: g.settings.mapSize as number,
+      open: g.mission.def.objectives.map((o: any) => o.id).filter((id: string) => player.state(id) === 'activo'),
     };
   });
   const why = JSON.stringify(out);
   test.info().annotations.push({ type: 'm8-bot', description: why });
-  expect(out.setup, why).toBe(true);
-  expect(out.juninBefore, 'Junín waits for the review').toBe('pendiente');
-  expect(out.viveresDone, why).toBe('completed');
-  expect(out.revista, why).toBe('completed');
-  expect(out.phases?.revista, 'the review camp stands after the work turn').toBe('revista');
-  expect(out.juninDone, why).toBe('completed');
-  expect(out.marcha, why).toBe('completed');
-  expect(out.phases?.vivac_obras, 'the bivouac works start on the pampa').toBe('vivac_obras');
-  expect(out.lena, why).toBe('completed');
-  expect(out.vivacDone, why).toBe('completed');
-  expect(out.phases?.vivac, 'the bivouac stands after the work turn').toBe('vivac');
-  expect(out.ayacucho, why).toBe('completed');
-  expect(out.millerAlive, why).toBe(true);
-  expect(out.objectives?.obj_miller, why).toBe('completed');
-  // Pacing lock, like the other four-act missions.
-  expect(out.minutes, why).toBeGreaterThanOrEqual(9);
-  expect(out.minutes, why).toBeLessThanOrEqual(20);
-  expect(out.mapSize, 'the model mission runs on 256 m').toBe(256);
-  expect(out.site).toBe('independence_site');
   expect(out.won, why).toBe(true);
-  expect(out.royalistLost).toBeGreaterThanOrEqual(out.royalistKilledByPlayer ?? 0);
+  // Every decision is a button on the HUD.
+  expect(out.pressed, why).toEqual(['a1_suarez', 'a2_carga', 'a3_parque', 'a4_izquierda', 'a5_cordova']);
+  expect(out.phases, why).toEqual(['rancas', 'sierra', 'vivac']);
+  expect(out.necochea, why).toBe('completed');
+  expect(out.mapSize).toBe(320);
+  expect(out.minutes, why).toBeGreaterThan(6);
+  expect(out.minutes, why).toBeLessThan(14);
   expect(errors).toEqual([]);
 });
 

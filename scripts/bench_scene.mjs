@@ -197,11 +197,8 @@ const BUDGETS = {
   // 2026-12-27 (software, five acts): the whole army stands at the opening, 64 real fighters with no workers;
   // measured 744,471 / 815. ~5 draws per added rig (no instancing); calls re-recorded ~7 % over.
   m6b_guerra_civil: { sceneTriangles: 930_000, sceneDrawCalls: 870, kitTriangles: 2_500, kitDrawCalls: 6 },
-  // Independence opening: the Lima camp and Junín. Measured 567,865 / 603 after the PCF shadow pass and the
-  // rig silhouette rule (674,476 / 823 with VSM); under both caps, over the 200-call target. The row was a
-  // 0/0 placeholder because neither base had dressing. The patriot seat measures 1,532 / 3 (three materials);
-  // a royalist seat adds the plaster of the gourd (four), so the 8-call cap covers both camps in one frame.
-  m8_independencia: { sceneTriangles: 625_000, sceneDrawCalls: 660, kitTriangles: 3_000, kitDrawCalls: 8 },
+  // La Independencia on its own 320 m map, five acts (2026-12-29, `--gpu`): opening 510,816 / 346, kit 12,600 / 2.
+  m8_independencia: { sceneTriangles: 560_000, sceneDrawCalls: 390, kitTriangles: 15_000, kitDrawCalls: 4 },
   // Cusco 1536 opening: its own basin/Sacsayhuamán field, the city, the camp and the highland kit.
   // Measured 760,532 / 604 with 87,542 / 12 kit at ratification. The current structural pass reads
   // 640,346 / 389 with 71,454 / 16 kit after the Inca household dressing (#679). The scene cap is not
@@ -348,11 +345,8 @@ const BUDGETS = {
   // m_lima_1821: 838,770 / 692, 74 rigs. 2026-12-07: the battle row is Canterac against the siege line
   // (`t_acto4`), framed on the groves east of the battery: 861,606 / 639, kit 81,112 / 20.
   m_lima_1821_battle: { sceneTriangles: 900_000, sceneDrawCalls: 750, kitTriangles: 84_000, kitDrawCalls: 21 },
-  // m8_independencia: 563,219 / 364, 28 rigs.
-  // 2026-12-07 (`--gpu`, period tactics): the squadron trots then gallops onto Junín, so the framed centroid
-  // moves on; 592,266 / 404. Re-recorded ~8 % over.
-  // 2026-12-07: the army starts with its six labourers for the rations and the bivouac: 607,619 / 395.
-  m8_independencia_battle: { sceneTriangles: 625_000, sceneDrawCalls: 435, kitTriangles: 2_500, kitDrawCalls: 6 },
+  // m8_independencia: Canterac's charge at the mouth of the strait (2026-12-29, `--gpu`): 223,756 / 70.
+  m8_independencia_battle: { sceneTriangles: 260_000, sceneDrawCalls: 100, kitTriangles: 15_000, kitDrawCalls: 4 },
   // m_real_felipe: 561,195 / 557, 59 rigs.
   // 2026-12-28 (`--gpu`), five acts: 857,180 / 776, kit 24,480 / 33.
   m_real_felipe_battle: { sceneTriangles: 915_000, sceneDrawCalls: 830, kitTriangles: 29_000, kitDrawCalls: 36 },
@@ -386,9 +380,8 @@ const BUDGETS = {
   // 2026-12-07 (`--gpu`, period battles rollout): the doubled garrison stands in this view; measured 886,478 / 531.
   // ~5 draws per added rig (no instancing); re-recorded ~7 % over.
   m6b_guerra_civil_late: { sceneTriangles: 920_000, sceneDrawCalls: 570, kitTriangles: 2_500, kitDrawCalls: 6 },
-  // Ayacucho: measured ~867k / 1246; over the 600k/200 targets. The camps draw 1,816 / 4 late; the 8-call cap
-  // matches the opening and covers the royalist seat too.
-  m8_independencia_late: { sceneTriangles: 920_000, sceneDrawCalls: 1_325, kitTriangles: 3_000, kitDrawCalls: 8 },
+  // Quinua with the tents pitched (2026-12-29, `--gpu`): 356,018 / 226.
+  m8_independencia_late: { sceneTriangles: 400_000, sceneDrawCalls: 260, kitTriangles: 15_000, kitDrawCalls: 4 },
   // Act V with the wall of Combapata standing (2026-12-28): 422,116 / 240 with 46,776 / 6 kit.
   m7_tupac_amaru_late: { sceneTriangles: 450_000, sceneDrawCalls: 260, kitTriangles: 50_000, kitDrawCalls: 8 },
   // Arica on its own 320 m plaza, five acts (2026-12-29, `--gpu`): opening 274,950 / 157, kit 1,440 / 2 (nothing grows there).
@@ -421,7 +414,7 @@ const BATTLE_STAGES = {
   m7_tupac_amaru: { triggers: ['t_acto5', 't_del_valle'], seconds: 15 },
   m_junta_cusco: { triggers: ['t_acto5', 't_cubrir'], seconds: 15 },
   m_lima_1821: { triggers: ['t_acto4'], seconds: 15 },
-  m8_independencia: { triggers: ['t_wave_1'], seconds: 15 },
+  m8_independencia: { triggers: ['t_acto2_a1_suarez', 't_canterac'], seconds: 15, focus: { x: 112, z: 122 } },
   m_real_felipe: { triggers: ['t_salidas_oleadas'], seconds: 15 },
   m_tarapaca: { triggers: ['t_acto2', 't_ramirez_sigue', 't_arteaga_sigue'], seconds: 15 },
   m9_guerra_pacifico: { triggers: ['t_acto3_a2_norte'], seconds: 15 },
@@ -613,10 +606,13 @@ try {
                           : mission === 'm7_tupac_amaru'
                             ? // Act V: the church in ruins and the wall of Combapata standing.
                               'muro'
-                            : mission === 'm5_yahuar_pampa'
-                              ? // Act IV: the House of the Sun finished on the Inticancha's ground.
-                                'coricancha'
-                              : 'in_use',
+                            : mission === 'm8_independencia'
+                              ? // Acts IV and V: the tents on the pampa of Quinua.
+                                'vivac'
+                              : mission === 'm5_yahuar_pampa'
+                                ? // Act IV: the House of the Sun finished on the Inticancha's ground.
+                                  'coricancha'
+                                : 'in_use',
           );
         }
         // The four canchas are works of their own: raise them before looking.
@@ -641,7 +637,7 @@ try {
                 z: canchas.reduce((sum, [, z]) => sum + z, 0) / canchas.length,
               };
         if (mission === 'm8_independencia') {
-          // Act III: Ayacucho.
+          // Act V: Ayacucho.
           for (let i = 0; i < 14; i++) {
             const kind = i % 5 === 0 ? 'patriota_montonera' : 'rifleman';
             g.spawnScriptedUnit(kind, 0, site.x - 15 + (i % 5) * 5, site.z + 10 + Math.floor(i / 5) * 4);
