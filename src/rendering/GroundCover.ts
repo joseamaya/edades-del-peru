@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { BURNT_REACH } from '../model/defs/dryGrass';
+import { BURN_BAND, type BurnPatch } from '../model/defs/hazards';
 import { COVER_GAIN, isNaturalLook } from './naturalLook';
 import type { HistoricalMapProfile, WildCover } from '../model/defs/profiles';
 import {
@@ -147,6 +149,12 @@ export class GroundCover {
   private readonly hemiIntensityUniform = { value: 1 };
   private readonly sunStrengthUniform = { value: 1 };
   private readonly groundGainUniform = { value: isNaturalLook() ? COVER_GAIN : 0 };
+  /** A grass fire crossing the cover: centre and radii in metres, the wind, and how far it has come (0..1). */
+  private readonly burnUniforms = {
+    uBurnArea: { value: new THREE.Vector4(0, 0, 1, 1) },
+    uBurnWind: { value: new THREE.Vector2(1, 0) },
+    uBurnLevel: { value: 0 },
+  };
   private readonly fadeStart: number;
   private readonly fadeEnd: number;
   /** Textured tufts and kit shrubs (`vegetation.coverStyle`). */
@@ -236,7 +244,12 @@ export class GroundCover {
       // In a wild valley the ichu is a tuft of the same atlas, always its straw one.
       const straw = this.cards && this.wild !== undefined && id === 'ichu';
       const card = straw || (this.cards && id === 'grass');
-      const material = this.makeMaterial(card ? 0 : SHADE_HEIGHT[id], card, straw ? 1 : (this.wild?.dry ?? 0));
+      const material = this.makeMaterial(
+        card ? 0 : SHADE_HEIGHT[id],
+        card,
+        straw ? 1 : (this.wild?.dry ?? 0),
+        id !== 'pebble' && id !== 'gravel',
+      );
       const mesh = new THREE.InstancedMesh(card ? grassCardGeometry() : coverGeometry(id), material, list.length);
       mesh.name = `cover_${id}`;
       mesh.instanceMatrix.setUsage(THREE.StaticDrawUsage);
@@ -429,13 +442,15 @@ export class GroundCover {
     this.visibleCount = total;
   }
 
-  private makeMaterial(shadeHeight: number, cards = false, dry = 0): THREE.ShaderMaterial {
+  private makeMaterial(shadeHeight: number, cards = false, dry = 0, burns = false): THREE.ShaderMaterial {
     const material = new THREE.ShaderMaterial({
       uniforms: {
         uCoverTime: this.timeUniform,
         uCoverShadeHeight: { value: shadeHeight },
         uCoverCards: { value: cards ? 1 : 0 },
         uCoverDry: { value: dry },
+        uCoverBurns: { value: burns ? 1 : 0 },
+        ...this.burnUniforms,
         terrainNoise: { value: getTerrainNoiseTexture() },
         uCoverMap: { value: cards ? this.grassMap : null },
         uCoverFadeStart: { value: this.fadeStart },
@@ -459,6 +474,11 @@ export class GroundCover {
         uniform float uCoverShadeHeight;
         uniform float uCoverCards;
         uniform float uCoverDry;
+        uniform float uCoverBurns;
+        uniform vec4 uBurnArea;
+        uniform vec2 uBurnWind;
+        uniform float uBurnLevel;
+        varying float vEmber;
         varying vec3 vColor;
         varying vec3 vNormalW;
         varying vec3 vWorldPos;
@@ -471,6 +491,16 @@ ${TERRAIN_NOISE_GLSL}
 
         void main() {
           vec3 transformed = position;
+          // The same front as burnAt (hazards.ts): a tuft flares as the fire takes it and is left a black stub.
+          vec2 burnRoot = (instanceMatrix[3].xz - uBurnArea.xy) / uBurnArea.zw;
+          float since = -1.0;
+          if (uCoverBurns * uBurnLevel > 0.0 && length(burnRoot) < ${BURNT_REACH.toFixed(2)}) {
+            float along = (dot(burnRoot, uBurnWind) + 1.0) * 0.5;
+            since = (uBurnLevel * ${(1 + BURN_BAND).toFixed(2)} - along) / ${BURN_BAND.toFixed(2)};
+          }
+          float burnt = smoothstep(0.1, 1.0, since);
+          transformed *= vec3(1.0 - 0.6 * burnt, 1.0 - 0.75 * burnt, 1.0 - 0.6 * burnt);
+          vEmber = smoothstep(0.0, 0.2, since) * (1.0 - smoothstep(0.7, 1.3, since));
           float coverPhase = instanceMatrix[3].x * 0.63 + instanceMatrix[3].z * 0.41;
           transformed.x += sin(uCoverTime * 1.7 + coverPhase) * 0.035 * max(0.0, position.y);
           transformed.z += cos(uCoverTime * 1.3 + coverPhase) * 0.02 * max(0.0, position.y);
@@ -499,6 +529,7 @@ ${TERRAIN_NOISE_GLSL}
             float coverSpeck = fract(sin(dot(position, vec3(12.989, 78.233, 37.719))) * 43758.5453);
             vColor *= 0.82 + 0.32 * coverSpeck;
           }
+          vColor = mix(vColor, vec3(0.045, 0.038, 0.032), burnt);
           // Fade by each instance's own distance: a per-chunk distance switched whole 24 m patches of
           // pebbles and tufts on and off at once while the camera panned.
           vec2 coverPos = (modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xz;
@@ -523,6 +554,7 @@ ${TERRAIN_NOISE_GLSL}
         varying vec3 vWorldPos;
         varying float vCoverFade;
         varying vec2 vCoverUv;
+        varying float vEmber;
         uniform float uCoverCards;
         uniform sampler2D uCoverMap;
         ${FOW_DIM_GLSL}
@@ -549,6 +581,7 @@ ${TERRAIN_NOISE_GLSL}
           if (uGroundGain > 0.0) {
             lit = albedo * uGroundGain * 0.3183098862 * (hemi + uSunColor * uSunStrength * ndl);
           }
+          lit = mix(lit, vec3(1.0, 0.34, 0.06), vEmber * 0.75);
           if (uFowEnabled > 0.5) {
             float fowValue = texture2D(uFowMap, vWorldPos.xz / uFowMapSize).r;
             lit *= fowDim(fowValue);
@@ -581,6 +614,15 @@ ${TERRAIN_NOISE_GLSL}
 
   update(time: number): void {
     this.timeUniform.value = time;
+  }
+
+  /** How far a grass fire has crossed its patch (0..1): the tufts behind its front stand burnt. */
+  setBurn(patch: BurnPatch, level: number): void {
+    const { uBurnArea, uBurnWind, uBurnLevel } = this.burnUniforms;
+    const size = this.terrain.size;
+    uBurnArea.value.set(patch.x * size, patch.z * size, patch.rx * size, patch.rz * size);
+    uBurnWind.value.set(patch.wind.x, patch.wind.z).normalize();
+    uBurnLevel.value = level;
   }
 
   /** Match the scene sun and hemisphere light used by the terrain. */
@@ -661,14 +703,20 @@ ${TERRAIN_NOISE_GLSL}
 function coverGeometry(id: GroundCoverSpecies): THREE.BufferGeometry {
   if (id === 'pebble') return pebbleGeometry(0.18, 0.09);
   if (id === 'gravel') return pebbleGeometry(0.09, 0.045);
-  if (id === 'ichu') return tuftGeometry(10, 0.72, 0.09, 0.3);
+  if (id === 'ichu') return tuftGeometry(10, 0.72, 0.09, 0.3, true);
   if (id === 'fern') return tuftGeometry(8, 0.5, 0.16, 0.7);
   if (id === 'shrub') return shrubGeometry();
   return tuftGeometry(11, 0.5, 0.13, 0.32);
 }
 
-/** A tuft of tapered blades (two triangles each), rooted at y=0. */
-function tuftGeometry(blades: number, height: number, width: number, spread: number): THREE.BufferGeometry {
+/** A tuft of tapered blades rooted at y=0: two triangles each, or one when they are `pointed` (fine grass). */
+function tuftGeometry(
+  blades: number,
+  height: number,
+  width: number,
+  spread: number,
+  pointed = false,
+): THREE.BufferGeometry {
   const positions: number[] = [];
   for (let i = 0; i < blades; i++) {
     const angle = (i / blades) * Math.PI * 2 + i * 0.7;
@@ -686,7 +734,8 @@ function tuftGeometry(blades: number, height: number, width: number, spread: num
     const br = [bx - perpX * bw, 0, bz - perpZ * bw];
     const tl = [tx + perpX * tw, height, tz + perpZ * tw];
     const tr = [tx - perpX * tw, height, tz - perpZ * tw];
-    positions.push(...bl, ...br, ...tr, ...bl, ...tr, ...tl);
+    if (pointed) positions.push(...bl, ...br, tx, height, tz);
+    else positions.push(...bl, ...br, ...tr, ...bl, ...tr, ...tl);
   }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));

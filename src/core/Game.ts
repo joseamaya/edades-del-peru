@@ -35,7 +35,8 @@ import { FieldWither } from '../rendering/FieldWither';
 import { HomeWorks } from '../rendering/HomeWorks';
 import { LeavingFamilies } from '../rendering/LeavingFamilies';
 import { Neighbours } from '../rendering/Neighbours';
-import { duneLevel, sandAt } from '../model/defs/hazards';
+import { planDryGrass } from '../model/defs/dryGrass';
+import { duneLevel, sandAt, type BurnPatch } from '../model/defs/hazards';
 import type { RigVariant } from '../model/defs/modelAssets';
 import { t } from '../i18n';
 import { Terrain } from '../rendering/Terrain';
@@ -1071,7 +1072,7 @@ export class Game {
       this.settings.mapSeed,
       { isExcluded: (x, z) => this.isGroundCoverExcluded(x, z) },
       this.fowUniforms,
-      this.layEsplanade(),
+      [...this.layEsplanade(), ...this.sowDryGrass()],
     );
     this.scene.add(this.groundCover.group);
     this.groundCover.setEnabled(!this.softwareFallback);
@@ -1090,6 +1091,19 @@ export class Game {
       this.settings.mapSeed,
       (x, z) => this.isGroundTaken(x, z) || trodden.at(x, z).trodden > 0.6,
     );
+  }
+
+  /** The long dry grass standing where the mission's grass fire will cross. */
+  private sowDryGrass(): GroundCoverPlacement[] {
+    const patch = this.burnPatch();
+    if (!patch) return [];
+    const { mapSize, mapSeed } = this.settings;
+    // The field is reserved against building and forest; the grass is what stands on it.
+    return planDryGrass(patch, mapSize, mapSeed, (x, z) => this.isGroundTaken(x, z));
+  }
+
+  private burnPatch(): BurnPatch | undefined {
+    return this.missionLayout?.hazards?.find((h): h is BurnPatch => h.kind === 'burn');
   }
 
   /** Keep cover off buildings, resources, fields, roads, water and authored keep-outs. */
@@ -2223,6 +2237,8 @@ export class Game {
         this.fowUniforms,
         (x, z) => this.isSownPlot(x, z),
       );
+      const burn = this.burnPatch();
+      if (burn) this.groundCover?.setBurn(burn, this.environment[burn.event] ?? 0);
       this.hazardLayer.update(dt, time, {
         environment: this.environment,
         flowing: (branch) => this.canalOpen && (this.canalBranches[branch]?.open ?? false),
