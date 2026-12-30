@@ -4,11 +4,11 @@ import sharp from 'sharp';
 import { launchChromium, withViteServer, cliArg } from './lib.mjs';
 
 /**
- * Capture the Virreinato arc's own in-engine images: the 1536 Cusco siege and the 1572 Vilcabamba
- * withdrawal. Game captures, never historical photographs.
+ * Capture the Virreinato arc's own in-engine images: the 1572 Vilcabamba withdrawal (Cusco en llamas uses
+ * `cinema-shots/virreinato.mjs`). Game captures, never historical photographs.
  *
  * Every card ships at 960x540 WebP q58 with the world label layer hidden: the chapter card already names
- * the place, and the smaller 640x360 cards the arcs started with went soft next to the rest of the set.
+ * the place, and the smaller 640x360 cards the arc started with went soft next to the rest of the set.
  *
  * Usage: node scripts/capture_virreinato_arc.mjs [--mission=ID] [--only=ID]
  */
@@ -16,37 +16,6 @@ const only = cliArg('only', '');
 const onlyMission = cliArg('mission', '');
 
 const SHOTS = [
-  { mission: 'm_cusco_1536', dir: 'cusco-1536', id: 'ciudad', at: [166, 174], height: 30, time: 0.55, burn: true },
-  // Act I: Manco's camp in the campiña, the qollqa row going up beside it (the opening `alzamiento` phase).
-  {
-    mission: 'm_cusco_1536',
-    dir: 'cusco-1536',
-    id: 'alzamiento',
-    cinematic: { center: [80, 190], eye: [-6, 13, 16], look: [0, 1.5, 0], fov: 50, time: 0.62 },
-  },
-  { mission: 'm_cusco_1536', dir: 'cusco-1536', id: 'sacsay', at: [158, 141], height: 40, time: 0.5 },
-  // Act III: the barricades traced across the campiña road (`pircas_obras`), seen from the city side with the
-  // pits in front and the crew at work; the roofs are lit so the smoke drifts over the card.
-  {
-    mission: 'm_cusco_1536',
-    dir: 'cusco-1536',
-    id: 'pircas',
-    burn: true,
-    phase: 'pircas_obras',
-    cinematic: { center: [112, 188], eye: [16, 11, 5], look: [0, 4, 0], fov: 52, time: 0.36 },
-  },
-  {
-    mission: 'm_cusco_1536',
-    dir: 'cusco-1536',
-    id: 'retirada',
-    cinematic: { center: [56, 105], eye: [24, 16, 20], look: [0, 3, 0], fov: 52, time: 0.35 },
-  },
-  {
-    mission: 'm_cusco_1536',
-    dir: 'cusco-1536',
-    id: 'epilogo',
-    cinematic: { center: [40, 70], eye: [26, 18, 26], look: [0, 3, 0], fov: 50, time: 0.26 },
-  },
   { mission: 'm_vilcabamba', dir: 'vilcabamba', id: 'pucara', at: [180, 97], height: 42, time: 0.35 },
   // Act I: the galgas parapet going up on the ridge north of Huayna Pucará (the opening `huayna` phase), seen
   // from the refuge side with the crew rolling up the first boulders.
@@ -110,17 +79,6 @@ try {
         for (let i = 0; i < 30; i++) {
           g.update(0.05, t);
           t += 0.05;
-        }
-        if (shot.burn) {
-          // The card is the documented fire: light it through the objective the mission reads (ADR 0011).
-          // Completing it opens the "La ciudad en llamas" act card, which blocks the mission tick, so the
-          // card is cleared on every step until the roofs are burning.
-          g.mission.objState.set(typeof shot.burn === 'string' ? shot.burn : 'a2_sacsay', 'completed');
-          for (let i = 0; i < 40; i++) {
-            document.querySelector('.ed-mission-card')?.remove();
-            g.update(0.05, t);
-            t += 0.05;
-          }
         }
         if (shot.phase) {
           g.setSitePhase(shot.phase);

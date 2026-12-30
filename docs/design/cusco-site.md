@@ -13,10 +13,10 @@ Quipaipan. It is **not** a survey and **not** a historical photograph.
 
 ## Runtime source
 
-Both missions that use this site (`m6b_guerra_civil` and `m_cusco_1536`) set `hideModel`, so the GLB is a
+`m6b_guerra_civil` (`quipaipan_site`) and `m_cusco_1536` (`cusco_inca_site`) set `hideModel`, so the GLB is a
 registry fallback that is never drawn: its ushnu is a bare grey block, and the drawn composition is the Cusco
-architecture kit (`src/model/defs/cuscoCity.ts`, assembled by `ArchitectureCity`; shared by both missions, so
-the same city does not look like two different places). The procedural `cusco-plaza` and `sacsayhuaman`
+architecture kit (`src/model/defs/cuscoCity.ts` for m6b and `src/model/defs/cusco1536Works.ts` for the 1536 siege, assembled by
+`ArchitectureCity`). The procedural `cusco-plaza` and `sacsayhuaman`
 landmarks are retired.
 
 - GLB (fallback, not loaded): `src/assets/sites/cusco/cusco_inca_lod0.glb` / `cusco_inca_lod1.glb`.
@@ -55,20 +55,23 @@ landmarks are retired.
 The qollqas stand east of the army's camp at `(122, 78)`, facing it; the camp at Quiuipay north-west of the
 city at `(98, 146)`, its gate to the north. `m_cusco_1536` does not draw them.
 
-## Manco's works (m_cusco_1536)
+## The city of 1536 (m_cusco_1536)
 
-`cusco_inca_site` itself has four phases since 2026-12-06 (`src/model/defs/cusco1536Works.ts`): the same qollqa
-pieces beside Manco's camp at `(84, 192)`, facing it (`alzamiento` → `qollqas`), and two barricades either side
-of the campiña road at `(112, 179)` and `(112, 197)`, facing the city (`pircas_obras` → `pircas`):
+Since 2026-12-29 the siege plays on a city of its own (`src/model/defs/cusco1536Works.ts`), with two phases: `techos` and
+`cenizas`, where the kanchas and Cora Cora lose their roofs. Suntur Huasi, Hatun Cancha and the Coricancha keep theirs.
+New pieces of the kit, all `inferred` in plan:
 
-| Piece         | What it draws                                                                     | Confidence | Footprint | Tris LOD0/LOD1 |
+| Piece                               | What it draws                                                                               |
 | ------------- | --------------------------------------------------------------------------------- | ---------- | --------- | -------------- |
-| `pirca_works` | The barricade at different courses with a gap, one pit dug, two marked out, heaps | inferred   | 12 × 1 m  | 770 / 130      |
-| `pirca`       | 12 m of dry fieldstone 1.5 m high, three pits in their spoil berms in front       | inferred   | 12 × 1 m  | 1,316 / 86     |
+| `kancha`, `kancha_burnt`            | A walled block of three thatched houses round a yard, and what the fire leaves of it        |
+| `kallanka_burnt`                    | Cora Cora without its roof                                                                  |
+| `suntur_huasi`                      | The round hall of the refuge                                                                |
+| `sacsay_wall`                       | A stretch of the three zig-zag walls, facing the esplanade on the north as the real ones do |
+| `tower_round`, `tower_square`       | Muyuq Marka, Sallaq Marka and Paucar Marka                                                  |
+| `barricade`                         | The barrier the crew raises across a street                                                 |
+| `anden_wall`, `monoliths`, `sluice` | Ollantaytambo: the terraces, the six stones of the temple and the heads of the channels     |
 
-The footprint is the wall only: the pits stay walkable, but a repeating trigger damages charging cavalry in
-the pit field, so they are an obstacle in play too. The line runs north-south so the blockers are the walls
-and the road keeps a 6 m gate; `scripts/build_cusco1536_heightmap.py` levels a pad under it on the 320 m map.
+The plan of the streets is a composition, not a survey.
 
 ## Attested elements and abstractions
 

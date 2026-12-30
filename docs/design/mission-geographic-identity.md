@@ -139,7 +139,7 @@ geographic silhouette.
 | --- | --- | --- | --- |
 | `LIMA_HEIGHTMAP` | `m_lima`, `m_lima_1821`, `m_miraflores` | `colonial_site` | The same Rímac plain and colonial block three times |
 | `ARICA_HEIGHTMAP` | `m9_guerra_pacifico`, `m_real_felipe`, `m_tarapaca` | `arica_site` | The same coastal terrace in Arica, Callao and an inland quebrada |
-| `CUSCO_HEIGHTMAP` | `m6b_guerra_civil`, `m_cusco_1536` | `cusco_inca_site` | The same basin for a pampa battle and an urban siege |
+| `CUSCO_HEIGHTMAP`        | `m6b_guerra_civil`                                  | `quipaipan_site`    | `m_cusco_1536` has its own 320 m field and city since 2026-12-29 |
 | `INDEPENDENCE_HEIGHTMAP` | `m8_independencia`, `m_brena` | `independence_site` | The same plain for Junín/Ayacucho and the Mantaro |
 | `CHANCA_HEIGHTMAP` | `m5_yahuar_pampa`, `m_vilcabamba` | `chanca_site` | The same high pampa, relabelled as jungle |
 
@@ -681,8 +681,8 @@ puna density), not the foundation plan.
 **A. Identity.** The Cusco basin, a dense city, Sacsayhuamán on its height and a terraced campiña under
 siege. **[DOC]**
 
-**B. Topography.** Basin floor, the Sacsayhuamán hill, agricultural terraces. The current map is a flat
-plain and the fortress is a small block.
+**B. Topography.** Basin floor, the Sacsayhuamán hill, agricultural terraces. Since 2026-12-29 the map has the city, the
+fortress with its walls to the north, and the terraces and plain of Ollantaytambo in one corner (a licence).
 
 **C. Hydrography.** A stream/acequia and irrigation channels; do not assert an undocumented river line.
 **[ABS]** Keep water subtle.

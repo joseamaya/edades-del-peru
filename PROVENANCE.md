@@ -913,20 +913,12 @@ re-encoded as Vorbis 112 kbps, 44.1 kHz stereo. Licence: <https://creativecommon
 
 ### Cusco 1536 and Vilcabamba intro/epilogue images (in-engine recreations)
 
-- **Location**: `public/media/{cusco-1536,vilcabamba}/intro-*.webp` (960×540, WebP q58, 15–60 KB each, world labels
-  hidden). The cards were 640×360 WebP q28 until #680: the chapter card already names the place, and the half-size
-  cards read soft next to the rest of the set (+0.47 MB of `dist/`, ADR 0009).
-- **Source**: captured from the game itself by `scripts/capture_virreinato_arc.mjs` on the 1536 Cusco
-  and 1572 Vilcabamba transects: the Inca plaza and Sacsayhuamán, the cloud-forest fort and the escape
-  road. Rendered without the HUD at 1600×900 and resized with `sharp`. The Cusco set was recaptured on
-  2026-12-14 from the 320 m mission field (`scripts/build_cusco1536_heightmap.py`), together with the two
-  cinema stills (`capture_cinema.mjs`); the Vilcabamba set (the four cards and the cinema stills) was
-  regenerated the same day for its 320 m rebuild. Regenerate with
-  `node scripts/capture_virreinato_arc.mjs --mission=ID --only=ID` after art changes.
-- **Runtime**: `m_cusco_1536` uses `intro-{ciudad,sacsay,pircas,retirada,epilogo}` (`ciudad` is the briefing;
-  `sacsay` is Act II's card; `pircas` is Act III's, the barricades traced across the campiña road with the crew,
-  captured in the `pircas_obras` phase; `retirada` closes Act IV. `intro-alzamiento` is captured for the arc but
-  not wired: the briefing already sets Act I); `m_vilcabamba` uses
+- **Location**: `public/media/{cusco-1536,vilcabamba}/intro-*.webp` (960×540 WebP, world labels hidden).
+- **Source**: captured from the game itself. The Cusco set (eight stills, 2026-12-29, five acts on the new 320 m map) comes from
+  `node scripts/capture_cinema.mjs --mission=m_cusco_1536`; the Vilcabamba set from
+  `node scripts/capture_virreinato_arc.mjs --mission=m_vilcabamba`.
+- **Runtime**: `m_cusco_1536` uses `intro-{ciudad,engano,torres,siembra,ollantaytambo,epilogo}` (`ciudad` is the briefing, the
+  next four the cards of Acts II to V) and `cine-{ciudad,fortaleza}`; `m_vilcabamba` uses
   `intro-{galgas,pucara,fardos,epilogo}` (`galgas` is Act I's card over the parapet going up on the ridge, captured
   in the `huayna` phase; `fardos` is Act III's, the court's cargo being made up by the refuge, in the `carga` phase;
   the escape-road `intro-captura` card was retired with the four-act rework).
@@ -1081,14 +1073,11 @@ re-encoded as Vorbis 112 kbps, 44.1 kHz stereo. Licence: <https://creativecommon
   the prisoner's house; `inferred`: Sarmiento ch. LXV documents the camp, not its plan). Placed by
   `src/model/defs/quipaipanCamp.ts` and swapped by the site's phases; manifests cite
   `docs/historia/campanas/guerra_civil_inca.md`. Art review pending.
-- **m_cusco_1536 works** (`cusco_inca_site`): the same `qollqa_works` / `qollqa_row` beside Manco's camp, and
-  `pirca_works` and `pirca` (12 m of dry fieldstone barricade 1.5 m high with three pits against the horses in
-  front, each inside a berm of its spoil; half-raised with one pit dug and two marked out, then finished;
-  `inferred`: the pits, the flooded fields and the barricades are documented in general, Hemming ch. 10, not
-  their plan). Placed by `src/model/defs/cusco1536Works.ts` and swapped by the site's phases; the four pirca
-  files add 89,992 B. The mission heightfield levels a pad under the line
-  (`scripts/build_cusco1536_heightmap.py`, `PIRCAS` = 112, 188) so the pits are not buried in the campiña's
-  terraces. Manifests cite `docs/historia/campanas/cusco_1536.md`. Art review pending.
+- **m_cusco_1536 city** (`cusco_inca_site`, 2026-12-29): `kancha`, `kancha_burnt`, `kallanka_burnt`, `suntur_huasi`, `sacsay_wall`,
+  `tower_round`, `tower_square`, `barricade`, `anden_wall`, `monoliths` and `sluice`, built by the same script and placed by
+  `src/model/defs/cusco1536Works.ts`. Documented: walled blocks, the round hall, the zig-zag walls to the north, the three towers,
+  the terraces and the six monoliths. Inferred: sizes, the plan of the streets, the barricades and the sluices. Manifests cite
+  `docs/historia/campanas/cusco_1536.md`. Art review pending. `pirca` and `pirca_works` are no longer placed in this mission.
 - **m_vilcabamba works** (`vilcabamba_site`, beside the Wari kit's refuge): `galgas_works` and `galgas` (12 m of
   dry fieldstone parapet with boulders heaped behind it, held by stakes and cross-logs; half-raised with the first
   boulders, then readied) and `fardos_works` and `fardos` (a thatched ramada with cloth bundles, aríbalos and

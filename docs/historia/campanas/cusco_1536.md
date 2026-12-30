@@ -1,78 +1,99 @@
-# Campaña — Cusco en llamas (1536)
+# Campaña — Cusco en llamas (1536–1537)
 
 - **Periodo**: Virreinato (P6).
-- **Fechas clave**: abril–mayo de 1536 (estalla la rebelión; asalto a la ciudad el 6 de mayo) – mayo de 1536
-  (lucha por Sacsayhuamán, recuperada por los españoles hacia mediados de mes) – agosto de 1536 (dispersión
-  para la siembra) – inicios de 1537 (fin del cerco; Manco en Ollantaytambo).
-- **Lugar**: Cusco y la fortaleza de Sacsayhuamán.
-- **Bandos**: **Ejército de Manco Inca** vs **Hueste de los Pizarro** y auxiliares cañaris/chachapoyas.
+- **Fechas clave**: abril de 1536 (Manco sale del Cusco), **6 de mayo de 1536** (gran asalto), mediados de mayo (Sacsayhuamán),
+  agosto de 1536 (la siembra dispersa el ejército), **enero de 1537** (Ollantaytambo).
+- **Lugar**: el Cusco, la fortaleza de Sacsayhuamán y Ollantaytambo, a unos 60 km.
+- **Bandos**: el **ejército de Manco Inca** contra la **hueste de los Pizarro** y sus aliados andinos: cañaris, chachapoyas, huancas
+  y chancas, además de nobles del Cusco como **Pasac**.
 - **Comandantes**:
-  - Inca: **Manco Inca**, el sumo sacerdote **Villac Umu**.
-  - Españoles: **Hernando**, **Juan** y **Gonzalo Pizarro**, con unos 190 españoles y auxiliares
-    cañaris y chachapoyas; nobles incas aliados como **Pasac**; **Paullu Inca** estaba entonces con Almagro en Chile.
-- **Contexto histórico**: Manco Inca huyó del Cusco y reunió un gran ejército. Los incas incendiaron los
-  techos de la ciudad con proyectiles encendidos y encerraron a los españoles en dos edificios de la
-  plaza. Los incas ocuparon Sacsayhuamán, vacía, el 5 de mayo. Una semana después la salida de Juan Pizarro
-  (herido de muerte por una pedrada, murió días después) tomó las terrazas de noche con escalas; las torres
-  resistieron bajo un orejón al que la tradición llama **Titu Cusi Gualpa** hasta ser asaltadas, y la fortaleza quedó en manos
-  españolas. El cerco siguió desde las alturas. En agosto gran parte del ejército se dispersó para sembrar y
-  el asedio se aflojó; Manco, con su cuartel en Ollantaytambo, sostuvo la presión hasta comienzos de 1537
-  (unos diez meses de cerco). Los defensores contaban con varios miles de auxiliares: cañaris,
-  chachapoyas, huancas y chancas, además de Pasac, pariente de Manco.
-- **Hitos**: cerco del Cusco; incendio de los techos; ocupación inca y recuperación española de
-  Sacsayhuamán (mayo de 1536); muerte de Juan Pizarro; dispersión para la siembra (agosto); fin del cerco
-  (inicios de 1537); continuación de la resistencia en Vilcabamba.
-- **Desenlace documentado**: el Cusco no cae. Manco se retira y la guerra continúa.
-- **Mapa**: `andes` de 320 m, con un transecto comprimido campamento inca → Cusco → Sacsayhuamán → camino a
-  Ollantaytambo. La ciudad mantiene su composición; la distancia real a Ollantaytambo (decenas de kilómetros) se abstrae
-  en un camino que sale del mapa, no en una ubicación dibujada junto al Cusco.
-- **En el juego**: cuatro actos. (I) El jugador levanta el depósito del ejército, reconoce el paso del Cusco,
-  recoge maíz, piedra y madera y llama desde la ficha de las qollqas un turno de obra que consume lo almacenado
-  mientras los obreros trabajan en la terraza. (II) Marcha a Sacsayhuamán, desaloja a la guardia y ocupa las
-  terrazas; puede resistir el contraataque para desgastar al español o replegarse. La fortaleza vuelve después a
-  los españoles, como está documentado, y el cerco sigue desde las alturas. (III) Acopia piedra y madera, alza
-  las pircas y cava hoyos funcionales contra los caballos bajo la salida de jinetes, y cierra el anillo sobre la
-  plaza; los contraataques van contra la obra, el depósito y el anillo. (IV) Envía brazos a la siembra, reagrupa
-  el ejército, cubre la retirada en el paso y sale con Manco y ocho unidades más por el camino de
-  Ollantaytambo. La victoria es la retirada organizada, no la toma de la ciudad. Las oleadas españolas llevan
-  **auxiliares andinos** («Aliado andino»), con el color de bando de la hueste sobre el mismo rig andino, no un
-  modelo separado. La «aparición» de
-  Santiago no se representa. El ejército inca incluye **honderos** (`INCA_SLINGER`) y conserva sus tecnologías
-  de telar y quipus; no usa mercados, caballería ni doctrina española.
+  - Inca: **Manco Inca**, que dirige la guerra desde Calca; el sumo sacerdote **Villac Umu** y **Paucar Huaman**, en Sacsayhuamán;
+    el noble que defiende la última torre, **Titu Cusi Gualpa** según los documentos que cita Hemming.
+  - Españoles: **Hernando**, **Juan** y **Gonzalo Pizarro**, con unos 190 españoles.
+- **Contexto**: los Pizarro coronaron a Manco para mandar en su nombre, y lo encadenaron y humillaron. Sale del Cusco con la promesa
+  de traer una estatua de oro y vuelve su ejército.
+- **Desenlace documentado**: Manco gana en Ollantaytambo y no recupera el Cusco. Almagro vuelve de Chile y toma la ciudad en 1537;
+  Manco se retira a Vilcabamba.
+- **En el juego**: cinco actos sobre un relieve propio de 320 m (`scripts/build_cusco1536_heightmap.py`). No se construye ni se
+  recolecta.
 
-## Tabla de certeza
+## El cerco
 
-| Elemento                                               | Estado                    | Fuente / nota                                                                                                                                                                                                                                                                                                               |
-| ------------------------------------------------------ | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Rebelión de 1536                                       | Documentado               | Titu Cusi Yupanqui 1570; Pedro Pizarro; Hemming.                                                                                                                                                                                                                                                                            |
-| Cerco del Cusco y encierro en la plaza                 | Documentado               | Relación del sitio del Cuzco; bibliografía.                                                                                                                                                                                                                                                                                 |
-| Incendio de los techos                                 | Documentado               | Crónicas y bibliografía.                                                                                                                                                                                                                                                                                                    |
-| Lucha por Sacsayhuamán (mayo de 1536)                  | Documentado               | Ocupada por los incas el 5 de mayo y recuperada por la salida de Juan Pizarro hacia mediados de mes; Titu Cusi Gualpa resiste en las torres. La misión juega ocupación, contraataque y repliegue, y devuelve la fortaleza a la guarnición española: no finge que los incas la conservaron.                                  |
-| Dispersión de agosto y fin del cerco (inicios de 1537) | Documentado               | Dos momentos distintos; Hemming, cap. 10. El acto IV separa la siembra de la continuación del cerco.                                                                                                                                                                                                                        |
-| Auxiliares indígenas de los españoles                  | Documentado               | Cañaris, chachapoyas, huancas y chancas; en las oleadas como «Aliado andino».                                                                                                                                                                                                                                               |
-| Muerte de Juan Pizarro                                 | Documentado               | Crónicas; herido de muerte en el asalto, murió días después.                                                                                                                                                                                                                                                                |
-| Manco no toma la ciudad                                | Documentado               | La retirada a Ollantaytambo es parte del desenlace.                                                                                                                                                                                                                                                                         |
-| Cifras del ejército inca                               | Aproximado                | Las crónicas dan cifras exageradas; no se muestran como dato duro.                                                                                                                                                                                                                                                          |
-| Cahuide                                                | Tradición                 | Procede sobre todo de Garcilaso y relatos tardíos; no se escenifica.                                                                                                                                                                                                                                                        |
-| «Aparición» de Santiago                                | Hagiografía               | Se excluye de la misión.                                                                                                                                                                                                                                                                                                    |
-| Sacsayhuamán y Cusco                                   | Abstracción               | El juego dibuja la plaza con su ushnu, una kallanka y casas de piedra con vanos trapezoidales, muros de kancha, y las tres terrazas en zigzag de Sacsayhuamán con sus torres (kit de Blender, `cuscoCity.ts`); medidas y disposición son una composición representativa, no una planta arqueológica exacta.                 |
-| Qollqas del ejército                                   | Documentado en lo general | Un ejército de meses vive de depósitos y cosechas; la dispersión de agosto para sembrar lo confirma. La hilera junto al campamento es representativa (LeVine, _Inka Storage Systems_); lugar y número, abstracción.                                                                                                         |
-| Hoyos, campos anegados y pircas contra los caballos    | Documentado en lo general | Hemming, cap. 10; _Relación del sitio del Cuzco_. Las crónicas cuentan la práctica, no un plano: los dos tramos de pirca con tres hoyos delante, a ambos lados del camino de la campiña, son inferidos. En el juego los hoyos dañan a la caballería que carga: es una abstracción de su efecto, no una medida arqueológica. |
-| Salida de jinetes contra las obras                     | Abstracción               | Las salidas de caballería desde la plaza están documentadas; la que carga contra la obra de pircas es una escena de juego.                                                                                                                                                                                                  |
-| Reunión del ejército en el camino                      | Abstracción               | La retirada a Ollantaytambo está documentada; el punto de reunión y el tiempo, no. La victoria exige Manco vivo y el ejército reagrupado.                                                                                                                                                                                   |
-| Depósito del ejército y fases de las qollqas           | Inferido                  | Un ejército de meses vive de depósitos (LeVine, _Inka Storage Systems_); la hilera junto al campamento, el depósito y el número de fases son abstracción de juego.                                                                                                                                                          |
-| Camino de retirada a Ollantaytambo                     | Abstracción               | La dirección noroeste y la salida del valle son correctas; la distancia se comprime en un camino que abandona el mapa.                                                                                                                                                                                                      |
-| Diálogos y arengas                                     | Abstracción               | Voz narradora del juego y paráfrasis de guion; no son citas de las crónicas ni palabras registradas de Manco.                                                                                                                                                                                                               |
-| Corte de suministros                                   | Documentado en lo general | El cerco y la presión sobre los abastos son parte de la rebelión; la ubicación exacta de los caminos es una abstracción de juego.                                                                                                                                                                                           |
+- **El fuego, 6 de mayo.** Los sitiadores bajan desde Sacsayhuamán y toman Colcampata y Cora Cora. Con las hondas lanzan piedras
+  calientes envueltas en algodón: la paja de los techos arde durante días. Barricadas y zanjas cierran las calles a los caballos. Los
+  españoles resisten en Hatun Cancha y Suntur Huasi, junto a la plaza.
+- **El engaño, mediados de mayo.** Juan Pizarro sale al galope como si huyera hacia Lima, rodea la fortaleza y la ataca por la
+  explanada del norte. No lleva casco por una herida en la mandíbula. Una pedrada en la cabeza lo mata días después.
+- **Las torres.** Villac Umu y Paucar Huaman rompen el cerco y van a Calca por refuerzos. Dentro falta el agua. Los españoles suben
+  con escalas; el último defensor se arroja desde lo alto.
+- **La siembra, agosto.** Buena parte del ejército vuelve a sus tierras. El cerco sigue, más flojo, mientras los sitiados salen por
+  llamas y maíz.
+- **Ollantaytambo, enero de 1537.** Hernando va a capturar a Manco con unos 100 españoles, de ellos 70 a caballo, y muchos aliados.
+  Lo reciben desde los andenes. Manco hace correr el agua por canales preparados, el llano se anega y los caballos no pueden cargar.
+  Hernando se retira de noche y deja tiendas y bagaje.
+
+## Donde las fuentes no coinciden
+
+| Asunto                         | Versiones                                                                                        | En el juego                                |
+| ------------------------------ | ------------------------------------------------------------------------------------------------ | ------------------------------------------ |
+| Quién defendió la última torre | Los documentos que cita Hemming: Titu Cusi Gualpa. La tradición, desde Garcilaso: Cahuide.       | Cusi Gualpa; Cahuide solo en la ficha.     |
+| Por qué no ardió Suntur Huasi  | Los cronistas españoles: un milagro. Titu Cusi Yupanqui: había hombres arriba apagando el fuego. | Se dicen las dos.                          |
+| Los hoyos contra los caballos  | En el Cusco, zanjas y barricadas; los hoyos se atribuyen a Ollantaytambo.                        | Barricadas en el Cusco, hoyos en el llano. |
+| Qué río se desvió              | El Urubamba o el Patacancha.                                                                     | «El río», sin nombrarlo.                   |
+| Cuándo acabó el cerco          | Entre los primeros meses y la primavera europea de 1537.                                         | La ficha avisa de la duda.                 |
+| La «aparición» de Santiago     | Relato religioso de los cronistas.                                                               | No se escenifica.                          |
+
+## Licencias acordadas (2026-12-29)
+
+1. **Escala.** Decenas de hombres por miles.
+2. **Tiempo.** Ocho meses, con saltos entre actos.
+3. **Lugar.** Ollantaytambo ocupa una esquina del mismo mapa que el Cusco.
+4. **Mando.** En los Actos I a III se dirige a los hombres de Villac Umu, porque Manco estaba en Calca. Manco aparece en el Acto V.
+5. **Perseguir o quedarse.** La salida fingida consta; elegir qué hacer es del juego.
+6. **La escolta.** Que Villac Umu saliera consta. Cuántos van con él, y que vuelvan en enero, es inventado.
+7. **La siembra.** La dispersión de agosto consta. El número y su efecto en enero son inventados.
+8. **El agua.** La inundación consta. Elegir el momento es del juego.
+9. **Detalles.** Los diálogos, los tiempos, el número de hombres, el trazado de barrios, barricadas, hoyos y canales.
+
+También son del juego: que Paucar Huaman hable como capitán en los Actos I a IV, las galgas sobre las puertas de Sacsayhuamán, la
+última salida del Acto IV, la persecución hasta el paso del río y los tres jinetes que acompañan a
+Manco. Los depósitos del este de la ciudad son representativos.
+
+## Lo que el juego no muestra
+
+- Durante el cerco los españoles mutilaron y mataron a prisioneros y a mujeres que acompañaban al ejército. Se cuenta en la ficha y no
+  se escenifica.
+- Los flecheros de la selva que, según las fuentes, pelearon en Ollantaytambo no tienen un modelo propio y no aparecen.
+
+## Lo que no se ha podido comprobar
+
+- Las crónicas de **Pedro Pizarro** y **Titu Cusi Yupanqui** no se han podido consultar de primera mano. La misión se apoya en
+  Prescott, que las usa, y en los artículos de Wikipedia, que citan a Hemming.
+- La planta del Cusco de 1536 y la de los canales: son una composición representativa.
+
+## Certeza
+
+| Afirmación                                                            | Certeza                           | Base                                          |
+| --------------------------------------------------------------------- | --------------------------------- | --------------------------------------------- |
+| Asalto del 6 de mayo; piedras calientes con algodón; techos en llamas | Documentado                       | Prescott, III, X; Siege of Cusco (Wikipedia)  |
+| Barricadas y zanjas contra los caballos                               | Documentado                       | Prescott, III, X; Siege of Cusco (Wikipedia)  |
+| Refugio en Hatun Cancha y Suntur Huasi                                | Documentado                       | Siege of Cusco (Wikipedia)                    |
+| Falsa huida de Juan Pizarro, asalto nocturno, pedrada y muerte        | Documentado                       | Prescott; Batalla de Sacsayhuamán (Wikipedia) |
+| Salida de Villac Umu y Paucar Huaman hacia Calca                      | Documentado                       | Batalla de Sacsayhuamán (Wikipedia)           |
+| Último defensor que se arroja de la torre                             | Documentado; el nombre se discute | Prescott; Batalla de Sacsayhuamán (Wikipedia) |
+| Dispersión de agosto por la siembra                                   | Documentado                       | Prescott; Siege of Cusco (Wikipedia)          |
+| Inundación del llano y retirada nocturna de Hernando                  | Documentado                       | Batalla de Ollantaytambo (Wikipedia)          |
+| Manco a caballo, con lanza, en Ollantaytambo                          | Documentado                       | Prescott, III, X                              |
+| Maíz guardado en agosto y verde en enero                              | Inferido                          | Calendario agrícola de la sierra              |
+| Elecciones, señales, tiempos y número de hombres                      | Abstracción jugable               | Este dossier                                  |
 
 ## Fuentes
 
-- Titu Cusi Yupanqui, _Relación de la conquista del Perú_ (1570).
-- Pedro Pizarro, _Relación del descubrimiento y conquista de los reinos del Perú_.
-- _Relación del sitio del Cuzco_ (atribución debatida).
-- Hemming, J. _La conquista de los incas_.
-- MacQuarrie, K. _The Last Days of the Incas_.
+- Prescott, W. H. [_History of the Conquest of Peru_](https://www.gutenberg.org/cache/epub/1209/pg1209.txt), libro III, cap. X.
+- Hemming, J. _La conquista de los incas_, cap. 10 y 11 (a través de los artículos siguientes).
 - Wikipedia: [Siege of Cusco](https://en.wikipedia.org/wiki/Siege_of_Cusco) ·
+  [Sitio del Cuzco](https://es.wikipedia.org/wiki/Sitio_del_Cuzco) ·
   [Batalla de Sacsayhuamán](https://es.wikipedia.org/wiki/Batalla_de_Sacsayhuam%C3%A1n) ·
-  [Manco Inca](https://es.wikipedia.org/wiki/Manco_Inca).
+  [Battle of Ollantaytambo](https://en.wikipedia.org/wiki/Battle_of_Ollantaytambo) ·
+  [Batalla de Ollantaytambo](https://es.wikipedia.org/wiki/Batalla_de_Ollantaytambo).
 - Investigación previa: [`docs/historia/propuestas/virreinato.md`](../propuestas/virreinato.md).

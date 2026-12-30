@@ -209,7 +209,8 @@ const BUDGETS = {
   // 2026-12-07 (`--gpu`, period battles rollout): the doubled garrison stands in this view; measured 871,949 / 594.
   // ~5 draws per added rig (no instancing); re-recorded ~7 % over.
   // 2026-12-14 (320 m redesign, software): measured 765,804 / 572, kit 23,400 / 15; cap ratcheted to 810k / 620.
-  m_cusco_1536: { sceneTriangles: 810_000, sceneDrawCalls: 620, kitTriangles: 40_000, kitDrawCalls: 18 },
+  // 2026-12-29 (`--gpu`), five acts on its own city: 682,018 / 190, kit 14,280 / 2.
+  m_cusco_1536: { sceneTriangles: 740_000, sceneDrawCalls: 220, kitTriangles: 18_000, kitDrawCalls: 4 },
   // Breña opening: the Mantaro valley, the communities and the highland kit. The mission heightfield
   // reshapes the scatter into 14 species objects (one carries two materials): measured 676k-682k / 598
   // with 44k-50k / 15 kit. The camp dressing measures 73,050 / 18; the 22-call cap leaves two.
@@ -273,7 +274,8 @@ const BUDGETS = {
   // 2026-12-07 (`--gpu`, period battles rollout): the doubled garrison stands in this view; measured 827,192 / 505.
   // ~5 draws per added rig (no instancing); re-recorded ~7 % over.
   // 2026-12-14 (320 m redesign, software): measured 790,902 / 473, kit 80,834 / 12; cap ratcheted to 835k / 510.
-  m_cusco_1536_late: { sceneTriangles: 835_000, sceneDrawCalls: 510, kitTriangles: 90_000, kitDrawCalls: 14 },
+  // 2026-12-29 (`--gpu`), five acts on its own city: 630,263 / 219, kit 14,280 / 2.
+  m_cusco_1536_late: { sceneTriangles: 690_000, sceneDrawCalls: 250, kitTriangles: 18_000, kitDrawCalls: 4 },
   // Breña: 984,606-984,726 / 559-562, kit 78,630 / 18.
   // 2026-12-07 (`--gpu`, period battles rollout): the doubled garrison stands in this view; measured 778,881 / 659.
   // ~5 draws per added rig (no instancing); re-recorded ~7 % over.
@@ -327,11 +329,8 @@ const BUDGETS = {
   m6b_guerra_civil_battle: { sceneTriangles: 915_000, sceneDrawCalls: 800, kitTriangles: 2_500, kitDrawCalls: 6 },
   // m_lima: 723,093 / 466, 62 rigs.
   m_lima_battle: { sceneTriangles: 775_000, sceneDrawCalls: 505, kitTriangles: 105_000, kitDrawCalls: 24 },
-  // m_cusco_1536: 785,594 / 397, 73 rigs.
-  // 2026-12-07 (`--gpu`, period tactics): the flanking wing pulls the framed centroid aside; 67,666 / 12 kit.
-  // 2026-12-14 (320 m redesign, software, both waves): measured 780,238 / 408, kit 64,226 / 12; cap ratcheted
-  // to 820k / 435. The earlier 735,686 / 328 row was taken after `t_counter` was renamed and silently skipped.
-  m_cusco_1536_battle: { sceneTriangles: 820_000, sceneDrawCalls: 435, kitTriangles: 70_000, kitDrawCalls: 14 },
+  // m_cusco_1536, Hernando on the plain of Ollantaytambo (2026-12-29, `--gpu`): 474,399 / 57, kit 14,280 / 2.
+  m_cusco_1536_battle: { sceneTriangles: 540_000, sceneDrawCalls: 90, kitTriangles: 18_000, kitDrawCalls: 4 },
   // m_vilcabamba: ~480-500k / ~290-294 across runs, measured on 2026-12-14 after the 320 m rebuild (structural counts,
   // software renderer). The draw cap moved 295 → 310: the redesigned Act II fights on two fronts
   // (column and Cañari auxiliaries) and the procedural vegetation varies by ~10 calls between runs,
@@ -409,7 +408,8 @@ const BATTLE_STAGES = {
   m6_chimu_inca: { triggers: ['t_valle', 't_ola2'], seconds: 15 },
   m6b_guerra_civil: { triggers: ['t_dia_formado', 't_ola2'], seconds: 15 },
   m_lima: { triggers: ['t_obra'], seconds: 20 },
-  m_cusco_1536: { triggers: ['t_sacsay', 't_jinetes'], seconds: 15 },
+  // Act V: Hernando's infantry and horsemen on the plain of Ollantaytambo, under the terraces.
+  m_cusco_1536: { triggers: ['t_acto5', 't_llegan', 't_caballeria'], seconds: 15, focus: { x: 72, z: 206 } },
   m_vilcabamba: { triggers: ['t_columna'], seconds: 15 },
   m7_tupac_amaru: { triggers: ['t_acto5', 't_del_valle'], seconds: 15 },
   m_junta_cusco: { triggers: ['t_acto5', 't_cubrir'], seconds: 15 },
@@ -598,8 +598,8 @@ try {
                       ? // Act V: the victors' quarters at Quiuipay, by the city.
                         'quiuipay'
                       : mission === 'm_cusco_1536'
-                        ? // Act III–IV: the qollqas and the finished barricades stand, the roofs burning.
-                          'pircas'
+                        ? // From Act II on: what the fire left of the city.
+                          'cenizas'
                         : mission === 'm_vilcabamba'
                           ? // Act III–IV: the galgas stand and the court's loads are ready by the south gate.
                             'fardos'

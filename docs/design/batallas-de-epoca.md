@@ -117,7 +117,7 @@ más (unos 40 a 54) que lo que el jugador ve en la partida.
 - **Ayacucho (9 de diciembre de 1824).** El ejército realista baja del Condorcunca en columnas. La
   división de Córdova lo ataca antes de que se despliegue, y la caballería de Miller remata.
   Desde 2026-12-29 la misión se juega en cinco actos; las cifras de `m8_independencia` en las tablas de este documento son las de
-  la versión anterior.
+  la versión anterior. Lo mismo vale, desde ese día, para `m_cusco_1536`.
 - Fuentes: *Memoirs of General Miller* (1828); *Colección Documental de la Independencia del Perú*
   (1971–); Thibaud, *Repúblicas en armas* (2003).
 
