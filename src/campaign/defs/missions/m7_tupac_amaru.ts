@@ -720,7 +720,7 @@ export const m7TupacAmaru: MissionDef = {
       deadline: 130,
       survivable: true,
       hidden: true,
-      title: 'Acto V · Levanta el muro de Combapata antes de que llegue Del Valle: lleva obreros al paso',
+      title: 'Acto V · Levanta el muro de Combapata: lleva obreros al paso antes de que llegue Del Valle',
     },
     {
       id: 'a5_resistir',

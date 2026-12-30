@@ -74,7 +74,8 @@ Añadidas para que Ramírez no espere al jugador (acordadas en diciembre de 2026
 todo el día, hasta que por la noche dejó de perseguir. Es del juego:
 
 - La carrera vado a vado: cada uno tiene un plazo y, si se pierde, Ramírez cruza con más gente y se pasa a la batalla.
-- Que las balsas se puedan deshacer a cañonazos (opcional), y las horas que eso le cuesta.
+- Que las balsas se puedan deshacer a cañonazos (opcional), y las horas que eso le cuesta. No consta
+  de qué eran: se dibujan de totora, como las del altiplano.
 - El plazo para formar en Umachiri y para elegir qué hace la caballería: si se agota, cruza igual.
 - El número de ataques a los cerros antes de la noche, y perder si no se aguanta en ellos.
 

@@ -176,9 +176,9 @@ const NEAR = {
 } as const;
 /** Where he has his rafts made, on the far bank below the ford, and where the guns reach them from. */
 const BALSAS = [
-  { x: 160, z: 262.5, yaw: 0.5 },
-  { x: 164.5, z: 261.5, yaw: 0.2 },
-  { x: 169, z: 260.5, yaw: -0.1 },
+  { x: 164.8, z: 263.5, yaw: 3.4 },
+  { x: 169.2, z: 262, yaw: 3.2 },
+  { x: 173.6, z: 260.8, yaw: 3 },
 ] as const;
 const FRENTE_A_BALSAS = { x: 172, z: 238 } as const;
 /** A ford to close before `deadline`: past it Ramírez is over the river, and the battle comes with more men. */
@@ -1268,7 +1268,7 @@ export const mJuntaCusco: MissionDef = {
       condition: done('a4_balsas'),
       effects: [
         ...BALSAS.map((b): TriggerEffect => ({ type: 'strike', pos: at(b), radius: 3, damage: 0, miss: true })),
-        say(MELGAR, '—¡Astillas! Tendrá que seguir a pie, río arriba.', 5),
+        say(MELGAR, '—¡Deshechas! Tendrá que seguir a pie, río arriba.', 5),
       ],
     },
     {
