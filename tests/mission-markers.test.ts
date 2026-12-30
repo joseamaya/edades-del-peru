@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import type { MissionMarker } from '../src/campaign/types';
-import { CAMP_TENT } from '../src/model/campTent';
+import { CAMP_TENT, CHIEFS_TENT } from '../src/model/campTent';
+import { fieldCamp } from '../src/model/defs/fieldCamp';
 import { MissionMarkers } from '../src/rendering/MissionMarkers';
 
 const MARKERS: MissionMarker[] = [
@@ -30,6 +31,25 @@ describe('mission markers', () => {
     expect(min.y).toBeGreaterThanOrEqual(2.99);
     expect(max.y).toBeCloseTo(3 + CAMP_TENT.ridge, 1);
     expect(max.z - min.z).toBeGreaterThan(CAMP_TENT.half.d * 2 - 0.01);
+  });
+
+  it('pitches an army in the field round its hearths, the leader in a larger tent and lances taller than the tents', () => {
+    const camp = fieldCamp({ x: 50, z: 50 }, [{ dx: 12, dz: 0, tents: 3, side: Math.PI / 2 }], {
+      x: 50,
+      z: 50,
+      yaw: 0,
+    });
+    const group = new MissionMarkers(new THREE.Scene(), [{ kind: 'field_camp', camp }], () => 3).group
+      .children[0] as THREE.Group;
+    expect(group.children).toHaveLength(4);
+    const [cloth, , wood] = group.children.map((mesh) => new THREE.Box3().setFromObject(mesh));
+    expect(cloth!.max.y).toBeCloseTo(3 + CHIEFS_TENT.ridge, 1);
+    expect(wood!.max.y).toBeGreaterThan(3 + CAMP_TENT.ridge + 0.5);
+    // Every door looks at its hearth.
+    for (const tent of camp.tents) {
+      const [dx, dz] = [camp.hearths[0]!.x - tent.x, camp.hearths[0]!.z - tent.z];
+      expect((dx * Math.sin(tent.yaw) + dz * Math.cos(tent.yaw)) / Math.hypot(dx, dz)).toBeGreaterThan(0.95);
+    }
   });
 
   it('stands the war scenery on its goals, and carries the flag with its bearer', () => {

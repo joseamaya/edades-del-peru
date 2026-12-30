@@ -9,6 +9,7 @@ import {
   CHIMU_RIVER_PARAMONGA,
   CHIMU_RIVER_SANTA,
 } from './chimuHeightmap';
+import { fieldCamp } from './fieldCamp';
 
 /**
  * La Guerra del Norte (`m6_chimu_inca`) on its own 400 m map: Garcilaso's four valleys, south to north
@@ -42,6 +43,26 @@ export const CHIMU_SANTA_FORD = { x: 131, z: 176 } as const;
 export const CHIMU_SANTA_UPSTREAM = { x: 214, z: 153 } as const;
 /** The field camp behind the line at the Santa, where the workers feed the army. */
 export const CHIMU_SANTA_CAMP = { x: 98, z: 204 } as const;
+
+/**
+ * The army's tents (`fieldCamp.ts`): round the prince's own at the opening, the allied lords' once Huarmey is won,
+ * and at the Santa, pitched ahead of the army. No source places tents in these valleys. The ground of each goal
+ * stays open.
+ */
+export const CHIMU_TENTS = {
+  prince: fieldCamp(CHIMU_CAMP, [
+    { dx: -15, dz: 4, tents: 4, side: -Math.PI / 2 },
+    { dx: 20, dz: 14, tents: 4, side: Math.PI / 2 },
+  ]),
+  allies: fieldCamp(CHIMU_ALLIES_CAMP, [
+    { dx: -13, dz: -9, tents: 4, side: Math.PI },
+    { dx: 8, dz: -13, tents: 4, side: Math.PI },
+  ]),
+  santa: fieldCamp(CHIMU_SANTA_CAMP, [
+    { dx: 0, dz: 14, tents: 4, side: 0 },
+    { dx: 15, dz: 1, tents: 4, side: Math.PI / 2 },
+  ]),
+} as const;
 /** The south bank of the river of Chimu, and the fields north of it where its army is met. */
 export const CHIMU_VALLEY_SOUTH = { x: 136, z: 122 } as const;
 export const CHIMU_VALLEY = { x: 138, z: 84 } as const;

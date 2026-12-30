@@ -21,6 +21,7 @@ import type { RigVariant } from '../model/defs/modelAssets';
 import type { EnvironmentEventId } from '../core/environment';
 import type { LandmarkId } from '../model/defs/landmarks';
 import type { TerrainLayout } from '../model/defs/terrainLayout';
+import type { FieldCamp } from '../model/defs/fieldCamp';
 import type { AuthoredHeightField } from '../model/defs/authoredTerrain';
 import type { SetpieceId } from '../model/defs/setpieces';
 import type { HeritageBuildingId } from '../model/defs/heritage';
@@ -1005,6 +1006,8 @@ export type MissionMarker = { from?: string; until?: string } & (
   | { kind: 'pits'; at: readonly { x: number; z: number }[] }
   /** A host's night camp: shelters round their fires. `cloth`: the ridge tents its buildings take (`model/campTent.ts`). */
   | { kind: 'camp'; at: readonly { x: number; z: number }[]; cloth?: boolean }
+  /** An Inca army's tents in messes round their hearths, lances stuck in the ground by the doors. Blocks through its site. */
+  | { kind: 'field_camp'; camp: FieldCamp }
   /** Rowing boats full of men, crossing in `seconds` from the open water to the beach and drawn up there. */
   | { kind: 'boats'; at: readonly { x: number; z: number }[]; to: { x: number; z: number }; seconds: number }
   /** A wall of adobe crowned with thorn boughs. Its blockers are the site's own. */
@@ -1292,6 +1295,11 @@ export interface MissionDef {
    * Mission-scoped building visuals: Yahuar Pampa's walls are pircas, Moche's exchange its own market court.
    */
   buildingModels?: Partial<Record<BuildingKind, ModelSpec>>;
+  /**
+   * The base standing at the opening wears `buildingModels` too. It is raised before the mission starts, so without
+   * this it keeps its culture's own buildings, and only what the player raises later takes them.
+   */
+  openingBuildingModels?: boolean;
   /** What stands for the rival's buildings, and its name: a host in the field lives in tents (Yahuar Pampa). */
   enemyBuildings?: Partial<Record<BuildingKind, { model: ModelSpec; name: string }>>;
   /** Player-facing unit labels for this scenario (e.g. Tarapacá's Republican unique). */

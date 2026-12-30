@@ -22,6 +22,7 @@ import {
   CHIMU_SANTA_UPSTREAM,
   CHIMU_SHORE,
   CHIMU_SOWN,
+  CHIMU_TENTS,
   CHIMU_VALLEY,
   CHIMU_VALLEY_SOUTH,
 } from '../../../model/defs/chimuSite';
@@ -236,8 +237,11 @@ export const m6ChimuInca: MissionDef = {
         ellipse(CHIMU_DRY_LAND),
         ellipse({ ...CHIMU_FORTRESS, rx: 19, rz: 16 }),
       ],
-      // The prince's camp: no tree over his houses. The first bushes and the stones stand from 9.5 m out.
-      cleared: [ellipse({ ...CHIMU_CAMP, rx: 9, rz: 9 })],
+      // The prince's camp: no tree over its tents. The first bushes and the stones stand from 9.5 m out.
+      cleared: [
+        ellipse({ ...CHIMU_CAMP, rx: 9, rz: 9 }),
+        ...Object.values(CHIMU_TENTS).flatMap(({ hearths }) => hearths.map((h) => ellipse({ ...h, rx: 11, rz: 11 }))),
+      ],
       buildKeepout: [
         { x: 138 / CHIMU_MAP_SIZE, z: 36 / CHIMU_MAP_SIZE, rx: 86 / CHIMU_MAP_SIZE, rz: 38 / CHIMU_MAP_SIZE },
         ellipse(CHIMU_DRY_LAND),
@@ -367,8 +371,22 @@ export const m6ChimuInca: MissionDef = {
     [BuildingKind.INSTITUTE]: { wood: 100 },
     [BuildingKind.FORTRESS]: { wood: 200, stone: 80 },
   },
+  // The army sleeps in tents: Tupac Inca had them made for his campaigns (Cieza, Señorío, ch. LX).
+  buildingModels: {
+    [BuildingKind.CENTER]: { type: 'chiefs_tent' },
+    [BuildingKind.HOUSE]: { type: 'camp_tent' },
+  },
+  openingBuildingModels: true,
+  markers: [
+    { kind: 'field_camp', camp: CHIMU_TENTS.prince },
+    { kind: 'field_camp', camp: CHIMU_TENTS.allies, from: 'a2_vuelven' },
+    // Whichever way the captives go, the army marches on the Santa: only one of the two goals completes.
+    { kind: 'field_camp', camp: CHIMU_TENTS.santa, from: 'a2_libres' },
+    { kind: 'field_camp', camp: CHIMU_TENTS.santa, from: 'a2_llevados' },
+  ],
   buildingNames: {
     [BuildingKind.CENTER]: 'Campamento del príncipe',
+    [BuildingKind.HOUSE]: 'Tienda',
     [BuildingKind.FORTRESS]: 'Pucará',
     [BuildingKind.ARSENAL]: 'Casa de armas',
     [BuildingKind.SAWMILL]: 'Depósito de leña',

@@ -1446,7 +1446,8 @@ export class Game {
   private buildingModelsOf(player: number): BuildContext['buildingModels'] {
     // The opening bases are placed before the mission starts, so read the def.
     const def = this.missionDef;
-    if (player === 0 || !def?.enemyBuildings) return this.mission?.def.buildingModels;
+    const inPlay = this.mission?.def ?? (def?.openingBuildingModels ? def : undefined);
+    if (player === 0 || !def?.enemyBuildings) return inPlay?.buildingModels;
     const own = Object.entries(def.enemyBuildings).map(([kind, look]) => [kind, look.model]);
     return { ...def.buildingModels, ...Object.fromEntries(own) };
   }

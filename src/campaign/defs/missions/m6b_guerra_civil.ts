@@ -19,6 +19,7 @@ import {
   QUIPAIPAN_QUIUIPAY,
   QUIPAIPAN_QUIUIPAY_GATE,
   QUIPAIPAN_RAVINE,
+  QUIPAIPAN_TENTS,
   QUIPAIPAN_ROAD,
   QUIPAIPAN_YAUINA,
 } from '../../../model/defs/quipaipanCamp';
@@ -368,9 +369,14 @@ export const m6bGuerraCivil: MissionDef = {
         { ...norm({ x: QUIPAIPAN_QOLLQAS.x - 4, z: QUIPAIPAN_QOLLQAS.z }), rx: 0.035, rz: 0.05 },
         { ...norm({ x: QUIPAIPAN_QUIUIPAY.x, z: QUIPAIPAN_QUIUIPAY.z + 6 }), rx: 0.055, rz: 0.055 },
       ],
-      // The camp's houses, the city with Sacsayhuamán, and the bridge with both its heads: no tree in a house, no rock on the logs.
+      // The two armies' tents, the city with Sacsayhuamán, and the bridge with both its heads: no tree in a tent, no rock on the logs.
       cleared: [
         { ...norm(QUIPAIPAN_CAMP), rx: 9 / QUIPAIPAN_MAP_SIZE, rz: 9 / QUIPAIPAN_MAP_SIZE },
+        ...[...QUIPAIPAN_TENTS.captains.hearths, ...QUIPAIPAN_TENTS.huascar.hearths].map((hearth) => ({
+          ...norm(hearth),
+          rx: 11 / QUIPAIPAN_MAP_SIZE,
+          rz: 11 / QUIPAIPAN_MAP_SIZE,
+        })),
         {
           ...norm({ x: QUIPAIPAN_CUSCO.x, z: QUIPAIPAN_CUSCO.z - 1 }),
           rx: 58 / QUIPAIPAN_MAP_SIZE,
@@ -400,7 +406,6 @@ export const m6bGuerraCivil: MissionDef = {
   start: {
     enemyBase: false,
     enemyOpeningUnits: false,
-    buildings: [{ kind: BuildingKind.FORTRESS, dx: 10, dz: -8 }],
     units: [
       { kind: UnitKind.INCA_WARRIOR, dx: 10, dz: 2, count: 1, tag: 'quizquiz' },
       { kind: UnitKind.INCA_WARRIOR, dx: 13, dz: 4, count: 1, tag: 'chalcuchimac' },
@@ -415,7 +420,22 @@ export const m6bGuerraCivil: MissionDef = {
   allowedUnits: [],
   allowedBuildings: [],
   allowedTechs: [],
-  buildingNames: { [BuildingKind.FORTRESS]: 'Pucará' },
+  // Both armies are in the field: tents from the storehouses of the road (Cieza, Señorío, ch. XXIII).
+  buildingModels: {
+    [BuildingKind.CENTER]: { type: 'chiefs_tent' },
+    [BuildingKind.HOUSE]: { type: 'camp_tent' },
+  },
+  openingBuildingModels: true,
+  markers: [
+    { kind: 'field_camp', camp: QUIPAIPAN_TENTS.captains },
+    { kind: 'field_camp', camp: QUIPAIPAN_TENTS.huascar },
+  ],
+  buildingNames: {
+    [BuildingKind.CENTER]: 'Tienda de los capitanes',
+    [BuildingKind.HOUSE]: 'Tienda',
+    // The camp has no tower any more; matches saved before 2026-12-30 still hold one.
+    [BuildingKind.FORTRESS]: 'Pucará',
+  },
   fates: { huascar: 'untouchable', tupac_atao: 'captive', titu_atauchi: 'captive' },
   covers: [
     // The crests of the two flanks, from the night until each of the two words is given.
