@@ -661,6 +661,44 @@ def sacsay_section(mats, lod, tower):
     return kit
 
 
+# The walls over the esplanade: how thick the last one is. Behind it lies the hill's own ground.
+SACSAY_PARAPET = 1.4
+
+
+def sacsay_wall(mats, lod):
+    """One 14 m stretch of the three zig-zag walls set into the hill, seen as much from the summit as from the esplanade:
+    the last one is a wall of stone on both sides with the summit's own ground behind it, and the ends, which close
+    the gateways between stretches, are faced with the same fitted stone."""
+    kit = Kit(mats, lod, 68)
+    hx = SECTION_W / 2
+    z = 0.0
+    for i, (front, salient, height) in enumerate(SACSAY_TIERS):
+        last = i == len(SACSAY_TIERS) - 1
+        top = z + height
+        line = [(-hx, front), (0.0, salient), (hx, front)]
+        thick = SACSAY_PARAPET if last else 0.6
+        inner = [(x, y + thick) for x, y in line]
+        # The gateways go down as a ramp: the last wall is founded below it, or its end would hang over the way.
+        foot = z - 1.6 if last else z
+        if last:
+            kit.prism([*line, *reversed(inner)], foot, top, 'joint')
+            kit.polygonal_face(inner[2], inner[1], foot, top, 'megalith')
+            kit.polygonal_face(inner[1], inner[0], foot, top, 'megalith')
+        else:
+            kit.prism([*line, (hx, SACSAY_PARAPET), (-hx, SACSAY_PARAPET)], z, top, 'joint', top_key='earth')
+        for a, b in zip(line, line[1:]):
+            kit.polygonal_face(a, b, z, top, 'megalith')
+        # The ends: the stretch buried behind the next wall is left bare.
+        end = front + SACSAY_PARAPET if last else SACSAY_TIERS[i + 1][0] + 0.4
+        kit.polygonal_face((hx, front), (hx, end), foot, top, 'megalith')
+        kit.polygonal_face((-hx, end), (-hx, front), foot, top, 'megalith')
+        # A coping of flat stones along the edge.
+        lip = 0.1
+        kit.prism([(x, y - lip) for x, y in line] + [(x, y + lip) for x, y in reversed(inner)], top, top + 0.18, 'megalith')
+        z = top
+    return kit
+
+
 def turned(kit, angle, offset):
     """Rotate a piece's geometry about its origin (Blender Z), then translate it."""
     bmesh.ops.rotate(kit.bm, verts=kit.bm.verts, cent=(0.0, 0.0, 0.0), matrix=Matrix.Rotation(angle, 3, 'Z'))
@@ -1788,7 +1826,7 @@ ASSETS = {
     'kancha_burnt': lambda mats, lod: kancha_block(mats, lod, True),
     'kallanka_burnt': kallanka_burnt,
     'suntur_huasi': suntur_huasi,
-    'sacsay_wall': lambda mats, lod: sacsay_section(mats, lod, None),
+    'sacsay_wall': sacsay_wall,
     'tower_round': lambda mats, lod: sacsay_tower(mats, lod, 'round'),
     'tower_square': lambda mats, lod: sacsay_tower(mats, lod, 'square'),
     'barricade': barricade,

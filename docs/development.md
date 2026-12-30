@@ -620,7 +620,8 @@ models:hero-sheet <hero_id>` runs `scripts/blender/hero_sheet/build.sh` with the
   aspect and yaw** (`maxZoomForMap`/`viewHalfExtents`) to avoid an absurdly distant camera. The target (screen-center ground point)
   is clamped **0 A.D.-style** to `edgeMargin` units from the map edge (`clampFocusToMap`), **not** by the viewport
   footprint: a unit can be followed into a corner and stays near the screen center. The view may therefore show
-  slightly past the map; `Terrain.buildSkirt` adds a low-detail apron (with corner caps) around the playable edge so
+  slightly past the map; `Terrain.buildBorder` carries the ground on for 64 m, mirrored and under the terrain's own shader (a border under
+  water runs its bed on instead), and `Terrain.buildSkirt` adds a low-detail apron beyond it so
   the sky/clear color never shows there. Panning is suppressed while **paused** (the loop skips `camera.update`) or
   while a
   **blocking overlay** is open (`camera.setUiCaptured`); **edge scrolling is off while the pointer is over any HUD

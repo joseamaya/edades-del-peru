@@ -29,6 +29,9 @@ SUMMIT_Y = 21.0
 # The walls of Sacsayhuaman run east-west; their two gates are ramps between the sections.
 WALL_Z = 104.0
 GATES = (213.0, 249.0)
+# The stretches of the zig-zag walls (`cusco1536Works.ts`), their half length and how far their salients reach north.
+WALLS = (188.0, 202.0, 224.0, 238.0, 260.0, 274.0)
+WALL_HALF, SALIENT = 7.0, 2.0
 SUMMIT = (181.0, 281.0, 106.0, 134.0)
 # Roads as (x, z, y): the way round the hill by the west, the way to Calca by the east, the path from Colcampata.
 WEST_ROAD = ((176.0, 200.0, 5.2), (152.0, 176.0, 6.0), (147.0, 124.0, 9.0), (154.0, 88.0, 12.4), (182.0, 76.0, 13.0))
@@ -75,6 +78,12 @@ def distance(x: float, z: float, path: tuple[tuple[float, float, float], ...]) -
     )
 
 
+def wall_front(x: float) -> float | None:
+    """The z of the last wall's face over x, None where no stretch stands."""
+    off = min(abs(x - centre) for centre in WALLS)
+    return WALL_Z - SALIENT * (1.0 - off / WALL_HALF) if off <= WALL_HALF else None
+
+
 def cusco(x: float, z: float) -> float:
     """East of the ridge."""
     h = 5.2 + 0.35 * noise(x, z)
@@ -87,6 +96,10 @@ def cusco(x: float, z: float) -> float:
     h = h + (hill - h) * across * face
     loose = 22.0 * (1.0 - across)
     north = 1.0 - smooth(100.0 - loose, 104.0 + loose, z)
+    # The hill stands behind the last wall, inside its thickness: it never comes through the terraces below.
+    front = wall_front(x)
+    if front is not None:
+        north = 1.0 - smooth(front + 0.5, front + 1.9, z)
     ground = ESPLANADE_Y + 0.25 * noise(x, z)
     # The rocks of Suchuna close the esplanade on the north.
     knoll = 1.0 - smooth(0.4, 1.0, math.hypot((x - 232.0) / 58.0, (z - 38.0) / 19.0))

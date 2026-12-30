@@ -136,7 +136,7 @@ export const CUSCO_1536_KIT_FOOTPRINTS: Partial<Record<string, ArchFootprint>> =
   kallanka: HALL,
   suntur_huasi: { minX: -4.7, maxX: 4.7, minZ: -4.7, maxZ: 4.7 },
   coricancha: { minX: -14, maxX: 14, minZ: -11, maxZ: 11 },
-  sacsay_wall: { minX: -7, maxX: 7, minZ: -5, maxZ: 10.5 },
+  sacsay_wall: { minX: -7, maxX: 7, minZ: -1.5, maxZ: 10.5 },
   tower_round: { minX: -5.3, maxX: 5.3, minZ: -5.3, maxZ: 5.3 },
   tower_square: { minX: -4.5, maxX: 4.5, minZ: -4, maxZ: 4 },
   barricade: { minX: -4, maxX: 4, minZ: -0.8, maxZ: 0.8 },
