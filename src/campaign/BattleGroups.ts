@@ -14,12 +14,12 @@ export interface BattleMember extends FormationSlot {
 }
 
 /**
- * Phases of a formed wave. `march`: to the halt line (the wing to its flank point). `barrage`: the slingers
+ * Phases of a formed wave. `wait`: it stands where it formed until its word comes or the enemy does. `march`: to the halt line (the wing to its flank point). `barrage`: the slingers
  * shoot while the mass holds. `fire`: the line holds its ground and fires by ranks (the `flank` front pins the
  * objective while the wing goes round). The charge ends the group.
  */
-export type BattlePhase = 'march' | 'barrage' | 'fire';
-const PHASES: readonly string[] = ['march', 'barrage', 'fire'];
+export type BattlePhase = 'wait' | 'march' | 'barrage' | 'fire';
+const PHASES: readonly string[] = ['wait', 'march', 'barrage', 'fire'];
 
 /** Saved state of a formed wave playing its tactic (`MissionSave.battleGroups`). */
 export interface BattleGroupSave {
@@ -65,6 +65,9 @@ const ARRIVED_SHARE = 0.7;
 const AT_SLOT = 3;
 /** An enemy this close to the held mass brings the charge forward (metres). */
 const CONTACT = 12;
+/** Enemies this near a waiting body (`CONTACT`), or this share of its men hurt, and it goes in without its word. */
+const PROVOKED_BY = 8;
+const PROVOKED_SHARE = 1 / 3;
 /**
  * A firing line holds its ground until the enemy is this close (metres): it is being shot at by design, so
  * only an enemy at bayonet distance brings the charge forward.
@@ -159,7 +162,7 @@ export class BattleGroups {
   /**
    * Start a formed wave: every man marches to his slot on the halt line, `tactic.standoff` metres short of
    * `target`, at the pace of the slowest so the body arrives together. A `flank` wing marches to its flank
-   * point instead; a `charge` squadron trots.
+   * point instead; a `charge` squadron trots. One that `waits` stands where it formed until `advance`.
    */
   add(
     owner: number,
@@ -167,9 +170,36 @@ export class BattleGroups {
     fwd: { x: number; z: number },
     tactic: GroupTactic,
     members: BattleMember[],
+    waits = false,
   ): void {
-    const group: BattleGroupSave = { owner, phase: 'march', elapsed: 0, target, fwd, tactic, marchLimit: 0, members };
+    const group: BattleGroupSave = { owner, phase: 'wait', elapsed: 0, target, fwd, tactic, marchLimit: 0, members };
     if (tactic.kind === 'flank') this.pickWing(group, tactic.share);
+    if (waits || this.setOut(group)) this.groups.push(group);
+  }
+
+  /** The word comes for the waiting body that unit `id` belongs to: it marches with its tactic. */
+  release(id: number): void {
+    const group = this.groups.find((g) => g.phase === 'wait' && g.members.some((m) => m.id === id));
+    if (group) this.setOut(group);
+  }
+
+  /**
+   * Call these men off the attack: they leave their formed group and the pressing wave that would send them back
+   * to it. A wave that does not press keeps its morale: it is only sent elsewhere.
+   */
+  callOff(ids: readonly number[]): void {
+    const gone = new Set(ids);
+    for (const g of this.groups) g.members = g.members.filter((m) => !gone.has(m.id));
+    this.groups = this.groups.filter((g) => g.members.length > 0);
+    for (const b of this.bodies) if (b.goal) b.ids = b.ids.filter((id) => !gone.has(id));
+    this.bodies = this.bodies.filter((b) => b.ids.length > 0);
+  }
+
+  /** March the body to its halt line; false when none of its men is left. */
+  private setOut(group: BattleGroupSave): boolean {
+    const { tactic, members } = group;
+    group.phase = 'march';
+    group.elapsed = 0;
     let slowest = Infinity;
     let farthest = 0;
     for (const m of members) {
@@ -179,7 +209,7 @@ export class BattleGroups {
       const goal = this.marchGoal(group, m);
       farthest = Math.max(farthest, distance2D(u.pos.x, u.pos.z, goal.x, goal.z));
     }
-    if (!Number.isFinite(slowest)) return;
+    if (!Number.isFinite(slowest)) return false;
     const pace = tactic.kind === 'charge' ? slowest * TROT : slowest;
     // Twice the time the slowest man needs at his pace, plus a margin for the paths around the works.
     group.marchLimit = (farthest / Math.max(0.1, pace)) * 2 + 10;
@@ -189,7 +219,7 @@ export class BattleGroups {
       u.issueOrder({ kind: OrderKind.MOVE, target: this.marchGoal(group, m) });
       u.moveSpeedLimit = pace;
     }
-    this.groups.push(group);
+    return true;
   }
 
   update(dt: number): void {
@@ -295,6 +325,9 @@ export class BattleGroups {
   private advance(g: BattleGroupSave): boolean {
     const front = g.members.filter((m) => !m.wing);
     switch (g.phase) {
+      case 'wait':
+        // Attacked in earnest, a waiting body goes in without its word; a stray who strays near does not move it.
+        return this.provoked(g) ? this.charge(g) : true;
       case 'march':
         if (this.arrived(g, front.length ? front : g.members) || g.elapsed >= g.marchLimit) return this.open(g);
         if (this.inContact(g, g.members, CONTACT, true)) return this.charge(g);
@@ -352,6 +385,16 @@ export class BattleGroups {
       if (u.orderQueue.length === 0 || distance2D(u.pos.x, u.pos.z, goal.x, goal.z) <= AT_SLOT) there++;
     }
     return there >= members.length * ARRIVED_SHARE;
+  }
+
+  /** Whether a waiting body is under attack: a company upon it, or a third of its men struck. */
+  private provoked(g: BattleGroupSave): boolean {
+    const men = g.members.map((m) => this.host.units.get(m.id)!);
+    if (men.filter((u) => u.hp < u.maxHp).length >= men.length * PROVOKED_SHARE) return true;
+    const near = new Set<number>();
+    for (const u of men)
+      for (const e of this.host.enemiesNear(u.pos.x, u.pos.z, CONTACT, g.owner)) if (!e.dead) near.add(e.id);
+    return near.size >= PROVOKED_BY;
   }
 
   /** An enemy within `radius` of one of `members`; `hurt` also counts a man who has been hit. */

@@ -70,6 +70,8 @@ function play(plan: Plan) {
   const north = () => army().filter((u) => u.tag === 'chalcuchimac' || (u.tag !== 'quizquiz' && u.id % 2 === 0));
   const south = () => army().filter((u) => u.tag === 'quizquiz' || (u.tag !== 'chalcuchimac' && u.id % 2 === 1));
   let done = new Set<string>();
+  let peak = 0;
+  let afterDay = 0;
   const once = (id: string, act: () => void) => {
     if (done.has(id)) return;
     done = done.add(id);
@@ -90,8 +92,12 @@ function play(plan: Plan) {
       return line({ x: QUIPAIPAN_GULLY.x, z: QUIPAIPAN_GULLY.z - 6 }, { x: -14, z: -14 });
     if (state('a1_linea') === 'activo') return line(QUIPAIPAN_FIELD, { x: -18, z: 0 });
     if (state('a2_dia') === 'activo') {
+      afterDay = army().length;
+      const near = foes().filter((u) => !u.routed && distance2D(u.pos.x, u.pos.z, 170, 242) < 40);
+      peak = Math.max(peak, near.length);
       // Meets whoever comes close, all together, and falls back to the line between two attacks.
-      const post = { x: QUIPAIPAN_FIELD.x - 6, z: QUIPAIPAN_FIELD.z };
+      const back = state('a2_pajonal') !== 'pendiente';
+      const post = { x: QUIPAIPAN_FIELD.x - (back ? 26 : 6), z: QUIPAIPAN_FIELD.z };
       const comes = foes()
         .filter((u) => u.targetable && !u.routed && distance2D(u.pos.x, u.pos.z, post.x, post.z) < 38)
         .sort((a, b) => distance2D(a.pos.x, a.pos.z, post.x, post.z) - distance2D(b.pos.x, b.pos.z, post.x, post.z))[0];
@@ -196,7 +202,8 @@ function play(plan: Plan) {
   for (let t = 0; t < 2400 && !m.ended; t += DT) {
     if (g.getPaused()) g.togglePause();
     g.update(DT, t);
-    for (const u of g.units.values()) if (u.tag && COLUMN.includes(u.tag)) column.set(u.id, u.tag);
+    for (const u of g.units.values())
+      if (u.tag && state('a2_retirada') === 'completed' && COLUMN.includes(u.tag)) column.set(u.id, u.tag);
     huascarDied ||= [...g.units.values()].some((u) => u.tag === 'huascar' && u.dead);
     if (t >= next) {
       next = t + 1;
@@ -216,6 +223,8 @@ function play(plan: Plan) {
     huascarDied,
     litterWaits,
     column,
+    peak,
+    afterDay,
   };
 }
 
@@ -242,7 +251,12 @@ describe('La Guerra Civil: the script', () => {
   });
 
   it('takes the captains alive and names every one of them', () => {
-    expect(mission.fates).toEqual({ huascar: 'untouchable', tupac_atao: 'captive', titu_atauchi: 'captive' });
+    expect(mission.fates).toEqual({
+      huascar: 'untouchable',
+      tupac_atao: 'captive',
+      titu_atauchi: 'captive',
+      huanca_auqui: 'captive',
+    });
     for (const id of mission.commanders!) expect(commanderById(id), id).toBeDefined();
     expect(goal('a4_huascar').leadTag).toBe('chalcuchimac');
     expect(goal('a4_salida').leadTag).toBe('quizquiz');
@@ -256,11 +270,38 @@ describe('La Guerra Civil: the script', () => {
 
   it('tells the player what is invented and that the chronicles disagree', () => {
     const { context, sources } = getEducational('m6b_guerra_civil')!;
-    for (const said of ['invención del juego', 'socorrer a Tomay Rima', 'mandar espías', 'fugitivos', 'cortina'])
+    for (const said of [
+      'invención del juego',
+      'socorrer a Tomay Rima',
+      'mandar espías',
+      'fugitivos',
+      'cortina',
+      'por turnos',
+    ])
       expect(context, said).toContain(said);
     expect(context).toContain('Las crónicas no coinciden');
     expect(context).toContain('Utcu-pampa');
     expect(sources!.some((s) => s.text.includes('Pachacuti'))).toBe(true);
+  });
+
+  it('puts Huáscar’s three divisions on the plateau at once, most of them waiting for their word', () => {
+    const waves = trigger('t_dia_socorro').effects.flatMap((e) => (e.type === 'wave' ? [e] : []));
+    const tags = (w: (typeof waves)[number]) => w.units.map((u) => u.tag);
+    const waiting = waves.filter((w) => w.waits);
+    expect(waiting.map((w) => tags(w)[0])).toEqual(['tupac_atao', 'huanca_auqui', 'segunda', 'reserva']);
+    for (const w of waiting) {
+      const called = mission.triggers.some((t) =>
+        t.effects.some((e) => e.type === 'advance' && tags(w).includes(e.entityTag)),
+      );
+      expect(called, `${tags(w)[0]} is given the word`).toBe(true);
+    }
+    const men = waves.flatMap((w) => w.units).reduce((n, u) => n + u.count, 0);
+    expect(men).toBeGreaterThanOrEqual(75);
+    // His guard is eight men who can fight, not figures.
+    expect(waves.find((w) => tags(w).includes('guardia'))!.units).toEqual([
+      { kind: UnitKind.INCA_WARRIOR, count: 8, tag: 'guardia' },
+    ]);
+    expect(goal('a2_pajonal').optional).toBe(true);
   });
 
   it('hides the men on the crests only until each of the two words is given', () => {
@@ -269,7 +310,9 @@ describe('La Guerra Civil: the script', () => {
       new Set(['a3_presagio>a4_ahora', 'a4_avanzada>a4_cerrar']),
     );
     // Whoever waits up there sees the ground he has to judge.
-    for (const l of mission.lookouts!) expect([l.opens, l.closes]).toEqual(['a3_presagio', 'a4_huascar']);
+    expect(new Set(mission.lookouts!.map((l) => `${l.opens}>${l.closes}`))).toEqual(
+      new Set(['a1_linea>a2_dia', 'a3_presagio>a4_huascar']),
+    );
     expect(trigger('t_fuego').effects).toContainEqual({ type: 'environment', event: 'grass_fire' });
   });
 });
@@ -289,8 +332,12 @@ describe('La Guerra Civil: played', { timeout: 120_000 }, () => {
     expect(r.litterWaits, 'the vanguard does not shove the litter into the ravine').toBe(true);
     for (const id of ['a1_rescate', 'a4_sigilo', 'a4_cerca']) expect(r.state(id), id).toBe('completed');
     for (const id of ['a1_formar', 'a3_descanso']) expect(r.state(id), id).toBe('failed');
+    // The day costs a good part of the army and leaves enough for the ambush.
+    expect(r.afterDay).toBeGreaterThan(15);
+    expect(r.afterDay).toBeLessThan(60);
+    expect(r.peak, 'two bodies in the fight at once').toBeGreaterThanOrEqual(14);
     expect(r.left).toBeGreaterThan(25);
-    expect(r.seconds).toBeGreaterThan(780);
+    expect(r.seconds).toBeGreaterThan(700);
   });
 
   it('forms on the plateau, sleeps, and springs both traps too soon', () => {

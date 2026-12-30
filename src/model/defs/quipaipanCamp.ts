@@ -1,6 +1,6 @@
 import { layoutBlockers, type ArchFootprint, type ArchPlacement } from './architectureKit';
 import { CUSCO_CITY_LAYOUT, CUSCO_KIT_FOOTPRINTS } from './cuscoCity';
-import { fieldCamp, fieldCampBlockers } from './fieldCamp';
+import { fieldCamp, fieldCampBlockers, fieldCampPeople } from './fieldCamp';
 import type { SitePhasePlan } from './sitePhases';
 
 /**
@@ -173,7 +173,8 @@ export function quipaipanTentBlockers() {
 }
 
 /**
- * The presentation-only crews (rigs, never units): the army's porters at the qollqas and the guard at Quiuipay.
+ * The presentation-only crews (rigs, never units): the army's porters at the qollqas, the people of its camp and the
+ * guard at Quiuipay.
  */
 export const QUIPAIPAN_CREWS = {
   porters: {
@@ -184,6 +185,11 @@ export const QUIPAIPAN_CREWS = {
       { ...at(QUIPAIPAN_QOLLQAS, -5.5, 8), yaw: HALF_PI },
     ],
     phases: { camp: 3 } as Record<string, number>,
+  },
+  camp: {
+    route: [at(QUIPAIPAN_QOLLQA_FRONT, -2, 4), at(QUIPAIPAN_CAMP, 17, -17), at(QUIPAIPAN_CAMP, -1, -15.5)],
+    stations: fieldCampPeople(QUIPAIPAN_TENTS.captains),
+    phases: { camp: 10 } as Record<string, number>,
   },
   guard: {
     route: [at(QUIPAIPAN_QUIUIPAY_GATE, -6, 2), at(QUIPAIPAN_QUIUIPAY_GATE, 6, 2), at(QUIPAIPAN_QUIUIPAY, 18, 18)],

@@ -4,7 +4,14 @@ import { setAutoStart, type Game } from '../src/core/Game';
 import { BuildingKind } from '../src/core/types';
 import { CHIMU_ALLIES_CAMP, CHIMU_SANTA_CAMP, CHIMU_SOWN, CHIMU_TENTS } from '../src/model/defs/chimuSite';
 import { fieldCampBlockers, type FieldCamp } from '../src/model/defs/fieldCamp';
-import { QUIPAIPAN_HUASCAR, QUIPAIPAN_TENTS } from '../src/model/defs/quipaipanCamp';
+import { CHIMU_CREWS, chimuCityBlockers } from '../src/model/defs/chimuCity';
+import {
+  QUIPAIPAN_CREWS,
+  QUIPAIPAN_HUASCAR,
+  QUIPAIPAN_TENTS,
+  quipaipanTentBlockers,
+  quipaipanWorksBlockers,
+} from '../src/model/defs/quipaipanCamp';
 import { insideSiteBlocker } from '../src/model/defs/sites';
 import { headlessMission } from './headless';
 
@@ -58,6 +65,32 @@ describe('the tents of the Inca armies in the field', () => {
       }
     });
   }
+
+  it('seats the people of the camps by their fires, on open ground, and never a soldier among them', () => {
+    const crews = [
+      [QUIPAIPAN_CREWS.camp, QUIPAIPAN_TENTS.captains],
+      [CHIMU_CREWS.princeCamp, CHIMU_TENTS.prince],
+      [CHIMU_CREWS.alliesCamp, CHIMU_TENTS.allies],
+      [CHIMU_CREWS.santaCamp, CHIMU_TENTS.santa],
+    ] as const;
+    const blockers = [...quipaipanTentBlockers(), ...quipaipanWorksBlockers()];
+    for (const [crew, camp] of crews) {
+      expect(crew.stations).toHaveLength(camp.hearths.length * 2);
+      const blocked = camp === QUIPAIPAN_TENTS.captains ? blockers : chimuCityBlockers();
+      const legs = crew.route.slice(1).flatMap((b, i) => {
+        const a = crew.route[i]!;
+        return Array.from({ length: 21 }, (_, k) => ({
+          x: a.x + ((b.x - a.x) * k) / 20,
+          z: a.z + ((b.z - a.z) * k) / 20,
+        }));
+      });
+      for (const p of [...crew.stations, ...legs])
+        expect(
+          blocked.some((b) => insideSiteBlocker(b, p.x, p.z, 0.3)),
+          `${p.x},${p.z}`,
+        ).toBe(false);
+    }
+  });
 
   it('pitches no tent on the sown fields of the northern valleys', () => {
     for (const { tents } of Object.values(CHIMU_TENTS))
