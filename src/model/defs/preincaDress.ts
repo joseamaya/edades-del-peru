@@ -19,6 +19,8 @@ export type Headwear =
   | 'corners'
   /** Inca: a large helmet of wood lined with cotton, down to the eyes. */
   | 'wood_helmet'
+  /** Chanca: woollen cords wound round the head that hang below the chin, over long hair in fine braids. */
+  | 'cords'
   /** Hair out of the way: the commander's own headdress goes on top. */
   | 'cropped'
   /** Loose hair and nothing on it. */

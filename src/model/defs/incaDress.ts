@@ -66,9 +66,29 @@ const capuz = (color: number): DressLook => dress(color, color, 0x5e4431, { head
 const CHIMU_MEN: Looks = [shirt(COTTON[0], 0xa98b64), shirt(COTTON[1], 0xc6b998), shirt(COTTON[2], 0x8a6a48)];
 const CHIMU_WOMEN: Looks = [capuz(0xc6b998), capuz(0x9a7a56), capuz(0xb39a72)];
 
+/** The Chancas' cords: that they are red and ochre is the game's. */
+const CORD = [0x74392f, 0x8f7447] as const;
+/** Men of Andahuaylas: a woollen shirt, a mantle and cords round the braided hair (Cieza, I, ch. XC). */
+const chanca = (color: number, mantle: number, length: number, cord: number = CORD[0]): DressLook =>
+  dress(color, color, cord, { head: 'cords', mantle: { color: mantle, length } });
+const CHANCA_MEN: Looks = [
+  chanca(0x5f4636, 0x70483a, 0.3),
+  chanca(0x74583f, 0x4a372b, 0.3, CORD[1]),
+  chanca(0x4f3d31, 0x8a7052, 0.3),
+];
+/** No source describes the women apart: the highland dress and shawl, in the same wool. */
+const CHANCA_WOMEN: Looks = [anacu(0x74583f, CORD[0], 0x4a372b), anacu(0x5f4636, CORD[1], 0x70483a)];
+
 export const INCA_DRESS: Partial<Record<AndeanCulture, Partial<Record<DressRole, RoleDress>>>> = {
   inca: inca(),
   inca_cusco: inca(CUSCO_BLUE),
+  chanca: {
+    worker: { m: CHANCA_MEN, f: CHANCA_WOMEN },
+    villager: { m: CHANCA_MEN, f: CHANCA_WOMEN },
+    amauta: { m: [chanca(0x74583f, 0x70483a, 0.42)], f: CHANCA_WOMEN },
+    soldier: CHANCA_MEN.map((look) => ({ ...look, mantle: { ...look.mantle!, length: 0.24 } })),
+    ranged: CHANCA_MEN.map((look) => ({ ...look, mantle: { ...look.mantle!, length: 0.16 } })),
+  },
   chimu: {
     worker: { m: CHIMU_MEN, f: CHIMU_WOMEN },
     scout: { m: CHIMU_MEN, f: CHIMU_WOMEN },

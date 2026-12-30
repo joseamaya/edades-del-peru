@@ -66,6 +66,21 @@ describe('dress by rank in the Inca missions', () => {
     }
   });
 
+  it('gives the Chancas the wool and the hanging cords of Andahuaylas, worn below the chin', () => {
+    for (const role of ['worker', 'soldier', 'ranged'] as const)
+      for (const look of incaLooks('chanca', role, true)!) {
+        expect(look.head).toBe('cords');
+        expect(look.mantle).toBeDefined();
+      }
+    setNaturalLook(true);
+    const rig = acquireRig('human_base', 'chanca_soldier_m')!;
+    const cords = (rig.root.getObjectByName('attire_headband') as THREE.Mesh).geometry;
+    cords.computeBoundingBox();
+    expect(cords.boundingBox!.min.y).toBeLessThan(-0.05);
+    expect(rig.root.getObjectByName('attire_headband')!.userData.facePaint).toBe(true);
+    rig.dispose();
+  });
+
   it('bares the thighs of the men of Chimor', () => {
     setNaturalLook(true);
     const triangles = (variant: RigVariant) => {
