@@ -358,7 +358,7 @@ export class Game {
   mocheCity: ArchitectureCity | null = null;
   /** The highland kit city (the Wari complex or the Chanca camp). */
   wariCity: ArchitectureCity | null = null;
-  /** The Killke kit town of Tambotoco (shrine platform, hamlets and Inticancha); null elsewhere. */
+  /** The Killke kit town of Tambotoco (hamlets, House of the Sun and Inticancha); null elsewhere. */
   tambotocoCity: ArchitectureCity | null = null;
   /** The ayllu ground of Tambotoco (cave/huaca heroes, paving, fields and people); null elsewhere. */
   aylluSite: AylluSite | null = null;
@@ -1634,7 +1634,7 @@ export class Game {
   }
 
   /** Raise a memory stone (huaca) for a character the legend leaves behind. */
-  raiseMemoryStone(id: string, x: number, z: number, label: string, form?: 'slab' | 'boulder'): void {
+  raiseMemoryStone(id: string, x: number, z: number, label: string, form?: 'slab' | 'boulder' | 'name'): void {
     this.memoryStones?.add(id, x, z, label, form);
     this.playSiteRitual(x, z);
   }

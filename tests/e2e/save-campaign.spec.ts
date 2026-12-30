@@ -462,87 +462,6 @@ test('saves and loads the Wari network, its bonds and a loaded caravan', async (
   expect(after).toEqual(before);
 });
 
-test('saves and loads m9 during the bombardment', async ({ page }) => {
-  await page.goto('/?mission=m9_guerra_pacifico&seed=777&fog=0&low=1&intro=0');
-  await startMission(page);
-  await page.waitForFunction(
-    () => {
-      const g = (window as unknown as { game?: any }).game;
-      return !!g?.mission && g.units.size > 0;
-    },
-    null,
-    { timeout: 20_000 },
-  );
-  const before = await page.evaluate(() => {
-    const g = (window as unknown as { game: any }).game;
-    g.loop.stop();
-    if (g.getPaused()) g.togglePause();
-    const m = g.mission;
-    const dt = 1 / 60;
-    let t = 0;
-    const step = () => {
-      g.update(dt, t);
-      t += dt;
-      document.querySelector<HTMLElement>('.ed-mission-card')?.click();
-    };
-    // Act I -> Act II: the summons, the mines and the eastern forts' parapets, then the bombardment hold and
-    // Bolognesi's guard become active.
-    for (const id of ['a1_parlamento', 'a1_minas', 'a1_piedra', 'a1_fuertes']) {
-      m.objState.set(id, 'completed');
-      step();
-    }
-    // The hold counts a crew on the cuartel line, not the garrison's start south of the base: post three
-    // soldiers there so the saved state carries real progress.
-    const line = m.getObjectiveAnchor('a2_bombardeo') as { x: number; z: number };
-    const minUnits = m.def.objectives.find((o: any) => o.id === 'a2_bombardeo')?.minUnits ?? 3;
-    const crew: any[] = [];
-    for (const u of g.units.values()) {
-      if (u.owner !== 0 || u.dead || u.kind === 'worker' || crew.length >= minUnits + 2) continue;
-      crew.push(u);
-    }
-    // Keep the crew pinned for the fixture: a teleport alone walks back to the spawn, and one stray step
-    // out of the radius resets the hold. Two spare over `minUnits` cover the count.
-    for (let i = 0; i < Math.ceil(6 / dt) && !m.ended; i++) {
-      for (const u of crew) {
-        u.orderQueue.length = 0;
-        u.pos.set(line.x, g.terrain.getHeight(line.x, line.z), line.z);
-      }
-      step();
-    }
-    g.saveMatch();
-    return {
-      state: m.getObjectiveState('a2_bombardeo'),
-      bolognesi: m.getObjectiveState('a2_bolognesi'),
-      hold: m.getObjectiveProgress('a2_bombardeo'),
-      tutorialStep: g.tutorial?.toSave().stepId ?? null,
-    };
-  });
-  expect(before.state).toBe('activo');
-  expect(before.bolognesi).toBe('activo');
-  expect(before.hold?.current ?? 0).toBeGreaterThan(0);
-
-  await page.goto('/?load=1');
-  await page.waitForFunction(
-    () => {
-      const g = (window as unknown as { game?: any }).game;
-      return !!g?.mission && g.units.size > 0;
-    },
-    null,
-    { timeout: 20_000 },
-  );
-  const after = await page.evaluate(() => {
-    const g = (window as unknown as { game: any }).game;
-    g.loop.stop();
-    return {
-      state: g.mission.getObjectiveState('a2_bombardeo'),
-      bolognesi: g.mission.getObjectiveState('a2_bolognesi'),
-      hold: g.mission.getObjectiveProgress('a2_bombardeo'),
-      tutorialStep: g.tutorial?.toSave().stepId ?? null,
-    };
-  });
-  expect(after).toEqual(before);
-});
-
 test('saves and loads m7 while the wall of Combapata goes up', async ({ page }) => {
   await page.goto('/?mission=m7_tupac_amaru&seed=777&fog=0&low=1&intro=0');
   await startMission(page);
@@ -1407,6 +1326,7 @@ test('saves and loads Arica in the middle of the bombardment', async ({ page }) 
       clock: m.getObjectiveProgress('a2_canoneo'),
       gunners: [...g.units.values()].filter((u: any) => u.tag === 'artilleros' && u.bystander).length,
       batteries: [...g.units.values()].filter((u: any) => u.tag?.startsWith('krupp_')).length,
+      tutorialStep: g.tutorial?.toSave().stepId ?? null,
     };
   });
   expect(before).toMatchObject({ phase: 'plaza', salvo: 'activo', gunners: 7, batteries: 6 });
@@ -1430,6 +1350,7 @@ test('saves and loads Arica in the middle of the bombardment', async ({ page }) 
       clock: m.getObjectiveProgress('a2_canoneo'),
       gunners: [...g.units.values()].filter((u: any) => u.tag === 'artilleros' && u.bystander).length,
       batteries: [...g.units.values()].filter((u: any) => u.tag?.startsWith('krupp_')).length,
+      tutorialStep: g.tutorial?.toSave().stepId ?? null,
     };
   });
   expect(after).toEqual(before);

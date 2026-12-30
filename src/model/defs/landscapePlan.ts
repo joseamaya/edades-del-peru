@@ -8,6 +8,8 @@ export interface LandscapeQuery extends TerrainQuery {
   size: number;
   /** Agricultural terracing strength (0..~0.55). */
   getTerrace(x: number, z: number): number;
+  /** Ground an authored site keeps free of the scattered field walls. */
+  isKeptClear?(x: number, z: number): boolean;
 }
 
 export interface LandscapePlacement {
@@ -85,7 +87,7 @@ export function planCulturalLandscape(
       const r = rng.range(5, 12) * spread;
       const x = hub.x + Math.cos(a) * r;
       const z = hub.z + Math.sin(a) * r;
-      if (!q.isBuildable(x, z) || q.isWater(x, z) || q.getSlope(x, z) > 0.35) continue;
+      if (!q.isBuildable(x, z) || q.isWater(x, z) || q.getSlope(x, z) > 0.35 || q.isKeptClear?.(x, z)) continue;
       out.push({ feature: 'wall', x, z, yaw: a, size: 3 });
     }
   }

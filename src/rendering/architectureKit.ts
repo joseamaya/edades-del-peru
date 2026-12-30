@@ -401,7 +401,7 @@ export const ARCH_SURFACES: Record<
     lift: 1.45,
     natural: { set: 'wall_pirca', tint: 0xf4e4cc, normal: 0.9, lift: 1.55 },
   },
-  // No Killke wall is dressed ashlar: the thresholds and the shrine's courses are laid fieldstone too.
+  // No Killke wall is dressed ashlar: the thresholds are laid fieldstone too.
   'MAT-Arch_KillkeCutstone': {
     set: 'wall_cutstone',
     tint: 0xe8dbca,

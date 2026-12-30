@@ -640,9 +640,9 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     sector: 'Cusco',
     role: 'Huaca de la peregrinación de los Ayar',
     summary:
-      'Huanacaure es el cerro donde Ayar Uchu se convierte en piedra según la tradición recogida por Sarmiento; en la versión de Cieza, el petrificado es Ayar Cachi. La ficha lo presenta como huaca de la peregrinación, no como un santuario excavado: la identificación del cerro y su culto son tradición y lectura arqueológica.',
-    confidence: 'tradición documentada; identificación del cerro, plausible',
-    citation: 'Dossier de Tambotoco · Sarmiento, Cieza y Betanzos',
+      'Huanacaure es el cerro donde Ayar Uchu se convierte en piedra según la tradición recogida por Sarmiento; en la versión de Cieza, el petrificado es Ayar Cachi. Sarmiento dice que los hermanos encontraron allí una huaca con forma humana; Molina habla de una peña grande con figura de hombre, y Cobo, de una piedra mediana, sin figura y algo ahusada, que estuvo en lo alto hasta la llegada de los españoles. Los incas lo tuvieron por uno de sus principales santuarios. En el cerro real quedan restos incas excavados, que esta misión no muestra porque cuenta un tiempo anterior. La forma exacta de la peña es del juego.',
+    confidence: 'tradición documentada; forma de la peña, interpretada',
+    citation: 'Sarmiento, cap. XII · Molina · Cobo, Relación de los ceques',
     sources: ['docs/historia/campanas/tambotoco.md', 'docs/historia/arquitectura.md'],
   },
   lima_plaza: {

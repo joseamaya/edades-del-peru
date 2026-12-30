@@ -95,6 +95,13 @@ def fit_view(view, cam, co, tris, part_w, sheet_mask, arm_mask=None):
                 if clash:
                     continue
                 t_lo[r], t_hi[r] = a, b
+        # under a mantle or hanging hair the profile is not the trunk's: its edges come from the config instead
+        given = CFG['fit'].get('trunk_side') if (part, view) == ('torso', 'side') else None
+        if given:
+            row, back, face = np.array(given, float).T
+            span = (rows >= row[0]) & (rows <= row[-1])
+            t_lo = np.where(span, np.interp(rows, row, back), np.nan)
+            t_hi = np.where(span, np.interp(rows, row, face), np.nan)
         model_valid = ~np.isnan(lo)
         valid = model_valid & ~np.isnan(t_lo)
         width_m = hi - lo

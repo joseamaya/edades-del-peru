@@ -153,6 +153,8 @@ def main():
         share = (W[:, cols].sum(1)[vi] * bary).sum(1)
         for view, gain in gains.items():
             part_gain[view] = part_gain.get(view, 1.0) * (1.0 - share * (1.0 - gain))
+    arm_cols = [i for i, n in enumerate(names) if n.startswith(PART_BONES['arm'])]
+    arm_share = (W[:, arm_cols].sum(1)[vi] * bary).sum(1)
     print('texels', len(xs))
 
     sheet = np.asarray(Image.open(SHEET).convert('RGB')).astype(np.float32) / 255
@@ -180,6 +182,9 @@ def main():
         inside = mask[mi[:, 1], mi[:, 0]]
         w = np.clip((facing - 0.08) / 0.92, 0, 1) ** 2.5 * VIEW_GAIN[name]
         w = w * visible * inside * part_gain.get(name, 1.0)
+        if 'arm_from_row' in CFG['bake']:  # the mantle's shadow on the arms is not their skin
+            w = np.where((arm_share > 0.5) & (tex_piece == 0),
+                         w * np.clip((cam.by - pos[:, 2] * cam.s - CFG['bake']['arm_from_row']) / 14, 0, 1), w)
         # hair that falls over the jaw and the neck in the sheet belongs to the mane, not to the skin under it
         if materials and 'loose_hair' in CFG['bake']:
             under_hair = (tex_piece == 0) & (np.abs(pos[:, 0]) > CFG['bake']['loose_hair']['x'])
@@ -199,6 +204,9 @@ def main():
             if piece_name == 'body':
                 of_piece &= head_w < 0.5  # the face keeps the whole picture: brows, lips, hairline
             w = np.where(of_piece & ~materials[view][material][mi[:, 1], mi[:, 0]], 0.0, w)
+            if piece_name == 'body' and CFG['bake'].get('soft_skin'):  # one view fades into the next near the cloth
+                depth = ndi.distance_transform_edt(materials[view][material])[mi[:, 1], mi[:, 0]]
+                w = np.where(of_piece, w * np.clip(depth / CFG['bake']['soft_skin'], 0.02, 1), w)
         col = bilinear(sheet, txy[:, 0], txy[:, 1])
         if _CL.get('match') and name != 'front' and name != 'back':
             # the panels are not lit alike: the profile takes the close-up's tone where the two meet
@@ -294,7 +302,18 @@ def main():
             have = have[:: max(1, len(have) // 120000)]
             dist, near = cKDTree(pos[have]).query(pos[need], k=24, workers=-1)
             share = 1 / (dist + 0.004) ** 2
-            texel_color[need] = (texel_color[have][near] * share[..., None]).sum(1) / share.sum(1, keepdims=True)
+            fill = (texel_color[have][near] * share[..., None]).sum(1) / share.sum(1, keepdims=True)
+            if CFG['bake'].get('soft_skin') and piece_names[k] == 'body':
+                # far from any seen skin its single texels repeat as blotches: a broad mean takes over
+                cell, at = np.unique(np.round(pos[have] / 0.02).astype(int), axis=0, return_inverse=True)
+                count = np.bincount(at.ravel(), minlength=len(cell)).astype(float)
+                mean = lambda v: np.stack([np.bincount(at.ravel(), v[:, c], len(cell)) for c in range(3)], 1) / count[:, None]  # noqa: E731
+                far, where = cKDTree(mean(pos[have])).query(pos[need], k=min(80, len(cell)), workers=-1)
+                broad = ((1 - far / (far[:, -1:] + 1e-6)) / (far + 0.02)) ** 2  # none at the last: no steps
+                broad = (mean(texel_color[have])[where] * broad[..., None]).sum(1) / broad.sum(1, keepdims=True)
+                t = np.clip(dist[:, :1] / 0.01, 0, 1)
+                fill = fill * (1 - t) + broad * t
+            texel_color[need] = fill
         seen = np.ones_like(seen)
     color[ys[seen], xs[seen]] = texel_color[seen].astype(np.float32)
     weight[ys[seen], xs[seen]] = 1.0

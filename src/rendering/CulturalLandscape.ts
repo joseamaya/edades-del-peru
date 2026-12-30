@@ -72,7 +72,12 @@ export class CulturalLandscape {
   private readonly roads: { points: { x: number; z: number }[]; width: number }[] = [];
   private materials: THREE.Material[] = [];
 
-  constructor(terrain: Terrain, profile: HistoricalMapProfile, seed: number) {
+  constructor(
+    terrain: Terrain,
+    profile: HistoricalMapProfile,
+    seed: number,
+    keptClear?: (x: number, z: number) => boolean,
+  ) {
     this.group.name = 'landscape';
     const landscape = profile.culturalLandscape;
     if (!landscape) return;
@@ -83,6 +88,7 @@ export class CulturalLandscape {
       isBuildable: (x, z) => terrain.isBuildable(x, z),
       getSlope: (x, z) => terrain.getSlope(x, z),
       getTerrace: (x, z) => terrain.getTerrace(x, z),
+      isKeptClear: keptClear,
     };
 
     const buckets: Partial<Record<LandscapeFeature, THREE.BufferGeometry[]>> = {};

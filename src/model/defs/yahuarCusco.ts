@@ -10,9 +10,9 @@ import { KILLKE_KIT_FOOTPRINTS } from './tambotocoCity';
  * victory (Sarmiento, chs. XXX–XXXI). The Chanca camp stays on the heights north-west (`wariChancaCity.ts`).
  *
  * The phases follow the mission's acts:
- * - `killke`: the town and its old Inticancha, the Killke shrine Tambotoco ends on.
+ * - `killke`: the town and its old Inticancha, the small House of the Sun Tambotoco ends on.
  * - `defences`: the player's pircas stand across the Carmenca approach and the stone heap is used up (Act I).
- * - `desmonte`: the old shrine and its enclosure are taken down; the plan and the rubble remain.
+ * - `desmonte`: the old house and its enclosure are taken down; the plan and the rubble remain.
  * - `acopio`: the masons' yard stands while the stone is dressed and stacked.
  * - `muros`: the new enclosure goes up on the old plan.
  * - `recintos`: the halls rise inside the enclosure.
@@ -83,7 +83,7 @@ const WALL_RUN = 6;
 export const KANCHA_PAD = { w: KANCHA_W + 2, d: KANCHA_D + 2 } as const;
 interface KanchaOptions {
   readonly flip?: boolean;
-  /** An enclosure with nothing built inside (the Inticancha round its shrine). */
+  /** An enclosure with nothing built inside (the Inticancha round its House of the Sun). */
   readonly empty?: boolean;
   readonly w?: number;
   readonly d?: number;
@@ -175,10 +175,10 @@ const KANCHAS: readonly ArchPlacement[] = YAHUAR_KANCHAS.flatMap((k) =>
   kanchaLayout(k.centre, k.rotY, { flip: k.flip }),
 );
 
-/** The old Inticancha (the Killke shrine, walled round), the town's kanchas and the storehouses up the slope. */
+/** The old Inticancha (the first House of the Sun, walled round), the town's kanchas and the storehouses up the slope. */
 export const YAHUAR_KILLKE_LAYOUT: readonly ArchPlacement[] = [
-  { asset: 'shrine', ...YAHUAR_INTICANCHA, rotY: FACE_WEST, scale: ONE, until: 'desmonte' },
-  // The enclosure of the Sun round the shrine, its gateway west on the plaza; it goes with the old shrine.
+  { asset: 'sun_house', ...YAHUAR_INTICANCHA, rotY: FACE_WEST, scale: ONE, until: 'desmonte' },
+  // The enclosure of the Sun round it, its gateway west on the plaza; it goes with the old house.
   ...kanchaLayout(YAHUAR_INTICANCHA, 0, { empty: true, w: 20, d: 18, until: 'desmonte' }),
   ...KANCHAS,
   ...[0, 1, 2, 3].map((k): ArchPlacement => ({
@@ -190,12 +190,12 @@ export const YAHUAR_KILLKE_LAYOUT: readonly ArchPlacement[] = [
 ];
 
 /**
- * The House of the Sun through the rebuild: the plan and the rubble once the old shrine is down, the masons'
+ * The House of the Sun through the rebuild: the plan and the rubble once the old house is down, the masons'
  * yard while the stone is dressed, the enclosure, the halls, and the finished temple. Each piece stands in its
  * own phase window, so the old building is gone before the new one appears.
  */
 export const YAHUAR_CUSCO_LAYOUT: readonly ArchPlacement[] = [
-  // The replanning of the old ground: stakes, cord lines and the rubble of the shrine.
+  // The replanning of the old ground: stakes, cord lines and the rubble of the old house.
   { asset: 'coricancha_plan', ...YAHUAR_INTICANCHA, rotY: FACE_WEST, scale: ONE, since: 'desmonte', until: 'muros' },
   // The yard beside the works while the blocks are dressed and stacked.
   { asset: 'stone_yard', ...YAHUAR_STONE_YARD, rotY: Math.PI, scale: ONE, since: 'acopio', until: 'recintos' },
@@ -252,7 +252,7 @@ export function yahuarCuscoBlockers() {
 }
 
 /**
- * The presentation-only crews (rigs, never units): Killke townspeople between the plaza and the old shrine,
+ * The presentation-only crews (rigs, never units): Killke townspeople between the plaza and the old House of the Sun,
  * the masons hauling dressed blocks from the yard to the rising walls, and the
  * people of the new Cusco walking to the finished House of the Sun.
  */

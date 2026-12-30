@@ -44,6 +44,8 @@ export const AYLLU = {
   /** Props: a wood hue carried by the shadow-casting earth family (the `wood` family is shadowless). */
   timber: new THREE.Color('#6a5238'),
   textile: new THREE.Color('#8a5a3c'),
+  maize: new THREE.Color('#b59a5a'),
+  offeringCloth: new THREE.Color('#6f4334'),
   skin: new THREE.Color('#94694a'),
   wood: new THREE.Color('#6a5238'),
 } as const;
@@ -75,6 +77,8 @@ const SURFACE_OF = new Map<THREE.Color, SurfaceFamily>([
   [AYLLU.skin, 'people'],
   [AYLLU.timber, 'earth'],
   [AYLLU.textile, 'earth'],
+  [AYLLU.maize, 'plaster'],
+  [AYLLU.offeringCloth, 'plaster'],
   [AYLLU.wood, 'wood'],
 ]);
 
@@ -850,22 +854,35 @@ function householdDetail(parts: Parts, x: number, z: number, yardTop: number): v
 }
 
 /** Offerings at the huaca: a stone cairn, two jars and a folded cloth at the platform edge. */
-export function shrineOfferings(parts: Parts, x: number, z: number, base: number): void {
+/** What stood before the older huaca already: two jars of chicha and a stack of small stones, on the bare ground. */
+export function shrineOfferings(parts: Parts, x: number, z: number, getHeight: HeightAt): void {
   for (let i = 0; i < 5; i++) {
-    rock(
-      parts,
-      x - 2.4 + (i % 2) * 0.3,
-      base + i * 0.16,
-      z + 2.2 + Math.floor(i / 2) * 0.22,
-      0.22 - i * 0.015,
-      AYLLU.darkStone,
-      i,
-    );
+    const [rx, rz] = [x - 1.9 + (i % 2) * 0.3, z + 2.5 + Math.floor(i / 2) * 0.22];
+    rock(parts, rx, getHeight(rx, rz) + i * 0.16, rz, 0.22 - i * 0.015, AYLLU.darkStone, i);
   }
-  cylinder(parts, AYLLU.earth, x + 2.5, base, z + 1.8, 0.16, 0.2, 0.28, 7);
-  cylinder(parts, AYLLU.plaster, x + 2.5, base + 0.28, z + 1.8, 0.12, 0.15, 0.05, 7);
-  cylinder(parts, AYLLU.earth, x + 2.9, base, z + 1.55, 0.12, 0.16, 0.22, 7);
-  box(parts, AYLLU.textile, x + 2.2, base, z + 2.15, 0.5, 0.04, 0.34, 0.2);
+  for (const [dx, dz, r] of [
+    [1.75, 2.45, 0.26],
+    [2.3, 2.2, 0.2],
+  ] as const) {
+    const y = getHeight(x + dx, z + dz) - 0.02;
+    cylinder(parts, AYLLU.earth, x + dx, y, z + dz, r, r * 0.7, r * 1.3, 8);
+    cylinder(parts, AYLLU.earth, x + dx, y + r * 1.3, z + dz, r * 0.5, r, r * 0.9, 8);
+    cylinder(parts, AYLLU.plaster, x + dx, y + r * 2.2, z + dz, r * 0.62, r * 0.5, r * 0.3, 8);
+  }
+}
+
+/** What the Ayar leave to their brother: a cloth on the ground with ears of maize on it. */
+export function ayarOffering(parts: Parts, x: number, z: number, getHeight: HeightAt): void {
+  const y = getHeight(x, z);
+  box(parts, AYLLU.offeringCloth, x, y + 0.01, z, 1.15, 0.05, 0.8, 0.2);
+  for (let i = 0; i < 7; i++) {
+    const [cx, cz] = [x - 0.36 + (i % 4) * 0.24, z - 0.16 + Math.floor(i / 4) * 0.32];
+    const ear = new THREE.CapsuleGeometry(0.055, 0.17, 2, 6);
+    ear.rotateX(Math.PI / 2);
+    ear.rotateY(0.2 + ((i * 5) % 3) * 0.25);
+    ear.translate(cx, y + 0.11, cz);
+    parts.push(paint(ear, AYLLU.maize, i));
+  }
 }
 
 /**
@@ -957,25 +974,20 @@ function relief(x: number, y: number, z: number): number {
 
 /**
  * Huanacaure's huaca as Cobo describes it (Relación de los ceques): a stone of medium size, without figure and
- * somewhat tapered. No niche, no carving: only its bed of field stones and a slab for the offerings.
+ * somewhat tapered. No niche and no carving. It is what Ayar Uchu becomes, seated on the shoulders of the older huaca.
  */
 export function shrineStone(parts: Parts, x: number, z: number, base: number): void {
-  const g = new THREE.CylinderGeometry(0.34, 0.68, 1.9, 9, 5);
+  const half = 1.02;
+  const g = cragGeometry({ along: 0, out: 0, rx: 0.86, ry: half, rz: 0.74, lift: 0, turn: 0 }, 4, 37);
   const p = g.getAttribute('position');
   for (let i = 0; i < p.count; i++) {
-    const [px, py, pz] = [p.getX(i), p.getY(i), p.getZ(i)];
-    const swell = 1 + relief(px * 3, py * 2, pz * 3) * 0.14;
-    p.setXYZ(i, px * swell + py * 0.05, py + (py > 0.9 ? relief(px * 4, 0, pz * 4) * 0.12 : 0), pz * swell);
+    const taper = 1 - 0.3 * ((p.getY(i) + half) / (2 * half));
+    p.setXYZ(i, p.getX(i) * taper, p.getY(i), p.getZ(i) * taper);
   }
   g.computeVertexNormals();
   rockUv(g);
-  g.translate(x, base + 0.9, z);
+  g.translate(x, base + half * 0.85, z);
   parts.push(paint(g, AYLLU.rock));
-  for (let i = 0; i < 9; i++) {
-    const a = (i / 9) * Math.PI * 2;
-    rock(parts, x + Math.cos(a) * 0.95, base - 0.08, z + Math.sin(a) * 0.95, 0.26 + (i % 3) * 0.05, AYLLU.darkStone, i);
-  }
-  box(parts, AYLLU.stone, x, base, z + 1.6, 1.3, 0.16, 0.6, 0.05);
 }
 
 /** The three openings of the hill in the order Sarmiento gives them (ch. XI): offset along the face and size. */
@@ -1112,6 +1124,41 @@ export function caveHill(
     rockUv(g);
     parts.push(paint(g, AYLLU.rock));
   }
+}
+
+/** Where Ayar Uchu's stone rests: the shoulders of the older huaca, above the ground and behind its head. */
+export const HUACA_SHOULDERS = { y: 3.15, z: -0.42 } as const;
+
+/** The older huaca: a foot, a body with two shoulders and a head, each an unworked crag. */
+const OLD_HUACA: readonly Crag[] = [
+  { along: 0, out: -0.2, rx: 2, ry: 1.2, rz: 1.5, lift: 0.4, turn: 0.2 },
+  { along: 0, out: -0.2, rx: 1.45, ry: 1.7, rz: 1.1, lift: 1.7, turn: -0.08 },
+  { along: -0.95, out: -0.2, rx: 0.85, ry: 0.95, rz: 0.85, lift: 2.5, turn: 0.3 },
+  { along: 0.95, out: -0.2, rx: 0.85, ry: 0.9, rz: 0.85, lift: 2.4, turn: -0.4 },
+  { along: 0.05, out: 0.4, rx: 0.62, ry: 0.72, rz: 0.6, lift: 3.6, turn: 0.3 },
+];
+/** The living rock of the summit round it, low and open to the south, where people come up. */
+const SUMMIT_LEDGES: readonly Crag[] = [
+  { along: -2.3, out: -0.9, rx: 1.5, ry: 0.75, rz: 1.3, lift: 0.1, turn: 0.5 },
+  { along: 2.2, out: -1.2, rx: 1.4, ry: 0.95, rz: 1.2, lift: 0.1, turn: -0.4 },
+  { along: -0.7, out: -2.2, rx: 1.9, ry: 0.85, rz: 1.1, lift: 0.05, turn: 0.1 },
+  { along: 3.2, out: 0.2, rx: 0.8, ry: 0.4, rz: 0.7, lift: 0.05, turn: 0.9 },
+  { along: -3.3, out: 0.5, rx: 0.7, ry: 0.35, rz: 0.8, lift: 0.05, turn: -0.7 },
+];
+
+/**
+ * The huaca the Ayar find on Huanacaure: "in human shape" (Sarmiento, ch. XII), a great rock with a man's figure
+ * (Molina). An unworked crag whose outline suggests one, its exact form the game's; nothing is built on the summit.
+ */
+export function summitHuaca(parts: Parts, x: number, z: number, getHeight: HeightAt): void {
+  const base = getHeight(x, z);
+  [...OLD_HUACA, ...SUMMIT_LEDGES].forEach((c, i) => {
+    const g = cragGeometry(c, i < OLD_HUACA.length ? 5 : 3, i + 23);
+    g.rotateY(c.turn);
+    g.translate(x + c.along, base + c.lift, z + c.out);
+    rockUv(g);
+    parts.push(paint(g, AYLLU.rock));
+  });
 }
 
 /** The boulder Tambochacay sets against Capac Tocco (Sarmiento, ch. XII), to stand in the middle gap of the hill. */

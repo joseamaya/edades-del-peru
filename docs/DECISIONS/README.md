@@ -28,6 +28,7 @@ and mark the old one `Superseded by NNNN`. Statuses: `Proposed` (waiting for the
 | 0015 | [A 48 MB `dist/` budget for the sheet heroes of Tambotoco](./0015-dist-budget-48mb.md)                    | Proposed    |
 | 0016 | [A 56 MB `dist/` budget for the campaign scenes](./0016-dist-budget-56mb.md)                              | Proposed    |
 | 0017 | [A 14 MB character cap for the heroes built for close-ups](./0017-dist-budget-close-up-heroes.md)         | Proposed    |
+| 0018 | [A 64 MB `dist/` budget once the eight siblings are built](./0018-dist-budget-64mb.md)                    | Proposed    |
 
 ## Writing a new record
 

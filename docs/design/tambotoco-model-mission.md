@@ -45,7 +45,8 @@ south-west to north-east: Pacaritambo lies south-south-west of Cusco (Sarmiento 
 - **Tambotoco / Pacaritambo** (south-west, ~88, 248): rocky ridge, the cave flat and the player's start.
 - **Tambo Quiro** (~124, 218): the first stop, the tambo raised by Act I's work turn.
 - **Haysquisro** (~140, 200): a narrative pass, no invented settlement; Ayar Cachi is sent back from here.
-- **Huanacaure** (~170, 170): a rounded massif with a flat summit for the huaca.
+- **Huanacaure** (~170, 170): a rounded massif with a flat summit for the huaca: an unworked crag, bare ground and offerings, nothing
+  built. Ayar Uchu's stone appears on its shoulders in the `huanacaure` phase.
 - **Matahua** (~190, 148): the foot of Huanacaure.
 - **Huanaypata** (~240, 122): the huallas' fields, occupied in Act IV.
 - **Valle del Cusco / Inticancha** (~258, 100): the inhabited valley, the three ayllu hamlets, the stream and the acequia.
@@ -57,8 +58,8 @@ over 320 m (~2.5 m); the worker crosses in ≈2:28 (`unitSpeedScale: 0.9`).
 ## Site and factions
 
 `tambotoco_site` draws its buildings from the **Killke/ayllu architecture kit**
-(`rendering/architectureKit.ts` + `model/defs/tambotocoCity.ts`): the Huanacaure stepped platform, the two
-shrine huts, every hualla/sauaseray/alcabizas house, store and ramada, the House of the Sun and the houses of
+(`rendering/architectureKit.ts` + `model/defs/tambotocoCity.ts`): the house and store of
+Huanacaure's keepers, every hualla/sauaseray/alcabizas house, store and ramada, the House of the Sun and the houses of
 Inticancha's four quarters (three fieldstone plans: straight, one curved end, oval). Each authored hut maps to a kit piece scaled to its dimensions, and the same
 layout yields the site blockers, so a house cannot be walked through, headless included.
 

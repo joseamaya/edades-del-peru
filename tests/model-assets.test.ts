@@ -268,6 +268,8 @@ describe('rigged model assets', () => {
     for (const [tag, asset, gender] of [
       ['mama_huaco', 'mama_huaco_hero', 'female'],
       ['mama_ocllo', 'mama_ocllo_hero', 'female'],
+      ['mama_ipacura', 'mama_ipacura_hero', 'female'],
+      ['mama_raua', 'mama_raua_hero', 'female'],
       ['ayar_cachi', 'ayar_cachi_hero', 'male'],
       ['ayar_uchu', 'ayar_uchu_hero', 'male'],
       ['ayar_auca', 'ayar_auca_hero', 'male'],
