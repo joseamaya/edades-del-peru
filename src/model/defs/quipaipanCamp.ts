@@ -1,5 +1,6 @@
 import { layoutBlockers, type ArchFootprint, type ArchPlacement } from './architectureKit';
 import { CUSCO_CITY_LAYOUT, CUSCO_KIT_FOOTPRINTS } from './cuscoCity';
+import { fieldCamp, fieldCampBlockers } from './fieldCamp';
 import type { SitePhasePlan } from './sitePhases';
 
 /**
@@ -66,6 +67,27 @@ export const QUIPAIPAN_FORD = { x: 110, z: 245 } as const;
 export const QUIPAIPAN_FIELD = { x: 178, z: 242 } as const;
 /** Huáscar's field camp at the far end of the plateau. */
 export const QUIPAIPAN_HUASCAR = { x: 262, z: 262 } as const;
+/**
+ * The two armies' tents (`fieldCamp.ts`): Atahualpa's round the captains' at Curahuasi, and Huáscar's behind his
+ * line, his own in the middle. Sarmiento names his camp (ch. LXIV) and no tents. The west side stays open: his
+ * companies form there and come back to it.
+ */
+export const QUIPAIPAN_TENTS = {
+  captains: fieldCamp(QUIPAIPAN_CAMP, [
+    { dx: -17, dz: -2, tents: 4, side: -HALF_PI },
+    { dx: -4, dz: -19, tents: 4, side: Math.PI },
+    { dx: 17, dz: -21, tents: 3, side: Math.PI },
+  ]),
+  huascar: fieldCamp(
+    QUIPAIPAN_HUASCAR,
+    [
+      { dx: 21, dz: 0, tents: 4, side: HALF_PI },
+      { dx: 9, dz: -17, tents: 4, side: Math.PI },
+      { dx: 10, dz: 17, tents: 4, side: 0 },
+    ],
+    { ...at(QUIPAIPAN_HUASCAR, 9, 0), yaw: -HALF_PI },
+  ),
+} as const;
 /** The small ravine that leads from Huanacu-pampa, where Tomay Rima falls. */
 export const QUIPAIPAN_GULLY = { x: 206, z: 296 } as const;
 /** The narrow bridge of Cotabamba, on the river's eastern reach, on the way to Cusco. */
@@ -143,6 +165,11 @@ export function quipaipanCityBlockers() {
 /** The army's works block in the phases they stand. */
 export function quipaipanWorksBlockers() {
   return layoutBlockers(QUIPAIPAN_WORKS_LAYOUT, QUIPAIPAN_KIT_FOOTPRINTS);
+}
+
+/** The tents of both armies block from the opening. Apart from the works: Cusco's outskirts do not grow round them. */
+export function quipaipanTentBlockers() {
+  return [...fieldCampBlockers(QUIPAIPAN_TENTS.captains), ...fieldCampBlockers(QUIPAIPAN_TENTS.huascar)];
 }
 
 /**

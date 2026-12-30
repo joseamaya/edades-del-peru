@@ -1,5 +1,6 @@
 import { layoutBlockers, type ArchPlacement } from './architectureKit';
-import { CHIMU_CAPTIVES, CHIMU_FORTRESS } from './chimuSite';
+import { CHIMU_CAPTIVES, CHIMU_FORTRESS, CHIMU_TENTS } from './chimuSite';
+import { fieldCampBlockers } from './fieldCamp';
 import { MOCHE_KIT_FOOTPRINTS } from './mocheCity';
 import type { SitePhasePlan } from './sitePhases';
 import type { SiteBlocker } from './sites';
@@ -217,5 +218,12 @@ export const CHIMU_CREWS = {
 } as const satisfies Record<string, CrewSpec>;
 
 export function chimuCityBlockers(): SiteBlocker[] {
-  return [...layoutBlockers(CHIMU_CITY_LAYOUT, MOCHE_KIT_FOOTPRINTS), ...gateBlockers()];
+  return [
+    ...layoutBlockers(CHIMU_CITY_LAYOUT, MOCHE_KIT_FOOTPRINTS),
+    ...gateBlockers(),
+    ...fieldCampBlockers(CHIMU_TENTS.prince),
+    ...fieldCampBlockers(CHIMU_TENTS.allies, 'cautivos'),
+    // `llevados` and `libres` are the two answers that open the march on the Santa.
+    ...fieldCampBlockers(CHIMU_TENTS.santa, 'llevados'),
+  ];
 }

@@ -81,8 +81,8 @@ export interface DressingQuery extends TerrainQuery {
  *
  * The colonial, republican and rebel sets add the supply crate and barrel (`crate`, `barrel`) to the same kit;
  * `colonial` dresses the Spanish and royalist bases, `republican` the patriot, republican and Chilean ones, and
- * `rebel` the 1780 rebellion, whose `avituallamiento` the dossier documents. `camp` is the Inca army besieging
- * Lima in 1536: the dossier calls it a camp and documents no household, so it gets highland household pieces
+ * `rebel` the 1780 rebellion, whose `avituallamiento` the dossier documents. `camp` is an Inca army in the field
+ * (the wars against Chimu and between the brothers, the siege of Lima in 1536): highland household pieces
  * without the loom, the cotton fibre or the supply pieces. Cusco 1536 and Vilcabamba 1572 keep the Inca household
  * because their dossiers keep the loom and quipu technology. The coopered barrel and the nailed crate are assumed
  * forms; see `docs/historia/campanas/{tupac_amaru,lima,independencia,real_felipe}.md`.
@@ -197,7 +197,7 @@ export const DRESSING_SETS: Record<SettlementDressingProfile, DressingSet> = {
 };
 
 /** The campaigns whose `INCA` side is an army on the march, not a settled Inca household. */
-const CAMP_MISSIONS = new Set(['m_lima']);
+const CAMP_MISSIONS = new Set(['m_lima', 'm6_chimu_inca', 'm6b_guerra_civil']);
 /** The 1780 rebellion: a camp with documented provisioning. */
 const REBEL_MISSIONS = new Set(['m7_tupac_amaru']);
 

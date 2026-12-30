@@ -30,6 +30,7 @@ import {
   QUIPAIPAN_RIVER_HALF_WIDTH,
   QUIPAIPAN_RIVER_PATH,
   quipaipanCityBlockers,
+  quipaipanTentBlockers,
   quipaipanWorksBlockers,
 } from './quipaipanCamp';
 import {
@@ -1546,7 +1547,12 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       { id: 'quiuipay', ...QUIPAIPAN_QUIUIPAY, w: 26, d: 20, h: 5.7 },
     ],
     // Every building of the moved city, from the same layout the renderer bakes, and the army's works.
-    blockers: [...quipaipanCityBlockers(), ...quipaipanWorksBlockers(), ...citySkirtBlockers('quipaipan_site')],
+    blockers: [
+      ...quipaipanCityBlockers(),
+      ...quipaipanWorksBlockers(),
+      ...quipaipanTentBlockers(),
+      ...citySkirtBlockers('quipaipan_site'),
+    ],
     simulationCollision: true,
     blockerPadding: 0.4,
     // The battle line on Huanacu-pampa, the qollqa terrace and the houses of Quiuipay with their gateway.

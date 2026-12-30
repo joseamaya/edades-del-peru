@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { MissionMarker } from '../campaign/types';
-import { CAMP_CLOTH, CAMP_TENT, tentCloth, tentDoor, tentFlap } from '../model/campTent';
+import { CAMP_CLOTH, CAMP_TENT, CHIEFS_TENT, tentCloth, tentDoor, tentFlap, type TentSize } from '../model/campTent';
+import type { FieldCamp, FieldTent } from '../model/defs/fieldCamp';
 import {
   brookGeometry,
   cratesGeometry,
@@ -133,6 +134,7 @@ export class MissionMarkers {
       else if (def.kind === 'roofs') this.buildPainted(group, roofsGeometry(def.houses, def.tile, groundAt));
       else if (def.kind === 'stretcher') this.buildPainted(group, stretcherGeometry());
       else if (def.kind === 'flag') this.buildFlag(group, def);
+      else if (def.kind === 'field_camp') this.buildFieldCamp(group, def.camp);
       else this.buildCamp(group, def);
       // The rainbow hangs in the sky and the squadron stands off the coast: the fog of war lies on the ground.
       if (!AFLOAT.has(def.kind) && def.kind !== 'rainbow') decorate?.(group);
@@ -674,12 +676,7 @@ export class MissionMarkers {
       if (def.cloth) this.pitchTent(hides, doors, logs, p, i * 1.1);
       else hides.add(new THREE.ConeGeometry(1.7, 2, 4, 1, true).rotateY(i * 1.1), p.x, y + 0.95, p.z);
       if (i % 2) return;
-      const x = p.x + 2.6;
-      const z = p.z + 1.2;
-      const ground = this.groundAt(x, z);
-      for (let k = 0; k < 4; k++)
-        logs.add(new THREE.CylinderGeometry(0.06, 0.07, 0.95, 5).rotateZ(1.25).rotateY(k * 1.57), x, ground + 0.12, z);
-      embers.add(new THREE.ConeGeometry(0.17, 0.5, 6), x, ground + 0.36, z);
+      this.layFire(logs, embers, p.x + 2.6, p.z + 1.2);
     });
     hides.into(
       group,
@@ -696,16 +693,69 @@ export class MissionMarkers {
     embers.into(group, this, new THREE.MeshStandardMaterial({ color: 0xff8a3a, emissive: 0xd9561a }));
   }
 
-  /** One ridge tent, the soldiers' tent of the camp's buildings: cloth, door and the two poles that hold it. */
-  private pitchTent(cloth: Pieces, doors: Pieces, wood: Pieces, p: { x: number; z: number }, yaw: number): void {
+  private layFire(logs: Pieces, embers: Pieces, x: number, z: number): void {
+    const ground = this.groundAt(x, z);
+    for (let k = 0; k < 4; k++)
+      logs.add(new THREE.CylinderGeometry(0.06, 0.07, 0.95, 5).rotateZ(1.25).rotateY(k * 1.57), x, ground + 0.12, z);
+    embers.add(new THREE.ConeGeometry(0.17, 0.5, 6), x, ground + 0.36, z);
+  }
+
+  /** The tents of an Inca army (`model/defs/fieldCamp.ts`), their men's lances stuck in the ground by each door. */
+  private buildFieldCamp(group: THREE.Group, camp: FieldCamp): void {
+    const cloth = new Pieces();
+    const doors = new Pieces();
+    const wood = new Pieces();
+    const embers = new Pieces();
+    camp.tents.forEach((tent, i) => {
+      this.pitchTent(cloth, doors, wood, tent, tent.yaw);
+      this.stickLances(wood, tent, i % 2 ? 1 : -1, i);
+    });
+    if (camp.chief) {
+      this.pitchTent(cloth, doors, wood, camp.chief, camp.chief.yaw, CHIEFS_TENT);
+      for (const side of [-1, 1]) this.stickLances(wood, camp.chief, side, side + 1, CHIEFS_TENT);
+    }
+    for (const { x, z } of camp.hearths) this.layFire(wood, embers, x, z);
+    const fabric = { color: CAMP_CLOTH, roughness: 1, side: THREE.DoubleSide };
+    cloth.into(group, this, new THREE.MeshStandardMaterial(fabric));
+    doors.into(group, this, new THREE.MeshStandardMaterial({ color: 0x241b15, roughness: 1 }));
+    wood.into(group, this, new THREE.MeshStandardMaterial({ color: 0x4a3524, roughness: 1 }));
+    embers.into(group, this, new THREE.MeshStandardMaterial({ color: 0xff8a3a, emissive: 0xd9561a }));
+  }
+
+  /** A few lances by the door, on one side of it: plain shafts cut to a point, each leaning its own way. */
+  private stickLances(wood: Pieces, tent: FieldTent, side: number, seed: number, { half } = CAMP_TENT): void {
+    const [cos, sin] = [Math.cos(tent.yaw), Math.sin(tent.yaw)];
+    for (let k = 0; k < 3; k++) {
+      const across = side * (half.w * 0.75 + k * 0.32);
+      const ahead = half.d + 0.55 + (k % 2) * 0.22;
+      const x = tent.x + across * cos + ahead * sin;
+      const z = tent.z - across * sin + ahead * cos;
+      const lean = 0.05 + ((seed + k * 2) % 4) * 0.025;
+      // The foot stands a little under the ground.
+      const shaft = new THREE.CylinderGeometry(0.028, 0.035, 2.5, 5).translate(0, 1.2, 0);
+      const point = new THREE.ConeGeometry(0.05, 0.32, 5).translate(0, 2.6, 0);
+      for (const part of [shaft, point])
+        wood.add(part.rotateZ(lean).rotateY(seed * 1.9 + k * 2.3), x, this.groundAt(x, z), z);
+    }
+  }
+
+  /** One ridge tent, as the camp's buildings take it: cloth, door and the two poles that hold it. */
+  private pitchTent(
+    cloth: Pieces,
+    doors: Pieces,
+    wood: Pieces,
+    p: { x: number; z: number },
+    yaw: number,
+    size: TentSize = CAMP_TENT,
+  ): void {
     const y = this.groundAt(p.x, p.z);
-    cloth.add(tentCloth(CAMP_TENT).rotateY(yaw), p.x, y, p.z);
-    cloth.add(tentFlap(CAMP_TENT).rotateY(yaw), p.x, y, p.z);
-    doors.add(tentDoor(CAMP_TENT).rotateY(yaw), p.x, y, p.z);
-    const height = CAMP_TENT.ridge + 0.25;
+    cloth.add(tentCloth(size).rotateY(yaw), p.x, y, p.z);
+    cloth.add(tentFlap(size).rotateY(yaw), p.x, y, p.z);
+    doors.add(tentDoor(size).rotateY(yaw), p.x, y, p.z);
+    const height = size.ridge + 0.25;
     for (const end of [-1, 1]) {
       const pole = new THREE.CylinderGeometry(0.05, 0.05, height, 5);
-      wood.add(pole.translate(0, height / 2, end * (CAMP_TENT.half.d + 0.06)).rotateY(yaw), p.x, y, p.z);
+      wood.add(pole.translate(0, height / 2, end * (size.half.d + 0.06)).rotateY(yaw), p.x, y, p.z);
     }
   }
 
