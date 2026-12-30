@@ -21,7 +21,7 @@ import { scaleUv } from '../util/uv';
 import { MaterialTex } from '../rendering/Textures';
 import { getGeneratedMaterial } from '../rendering/Biomes';
 import { CHAVIN_MAIZE, CROP_STEP, PREINCA_FIELD, cropParts, type CropId } from './preincaCrops';
-import { CAMP_TENT, CHIEFS_TENT, tentCloth, tentDoor, tentFlap, type TentSize } from './campTent';
+import { CAMP_CLOTH, CAMP_TENT, CHIEFS_TENT, tentCloth, tentDoor, tentFlap, type TentSize } from './campTent';
 import { MASONRY_LIFT, isNaturalLook, thatchTone, wallSet } from '../rendering/naturalLook';
 
 /** Procedural texture types available for materials. */
@@ -1499,7 +1499,7 @@ function buildPirca(b: Builder): void {
 function buildCampTent(b: Builder, size: TentSize): void {
   const { half, ridge } = size;
   const key = `tent-${half.w}`;
-  const cloth = '#c4b594';
+  const cloth = CAMP_CLOTH;
   const pole = '#6b4a33';
   const cord = '#b08f52';
   b.shape(`${key}-cloth`, () => tentCloth(size), cloth, { roughness: 0.95, metalness: 0 });

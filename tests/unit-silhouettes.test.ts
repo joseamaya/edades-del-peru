@@ -50,7 +50,44 @@ describe('OccluderGrid', () => {
 });
 
 describe('UnitSilhouette', () => {
-  it('copies the casters as hidden x-ray children drawn before the unit', () => {
+  it('dresses the outline when asked: the garments count, the face, the tools put away and the folded sources do not', () => {
+    const root = new THREE.Group();
+    const piece = (name: string, material: THREE.Material = new THREE.MeshStandardMaterial()): THREE.Mesh => {
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(), material);
+      mesh.name = name;
+      root.add(mesh);
+      return mesh;
+    };
+    const body = piece('Body_m');
+    const tunic = piece('attire_tunic_m');
+    const eyes = piece('Eyes_m');
+    const bar = piece('', new THREE.MeshBasicMaterial());
+    const folded = piece('attire_wrap_m');
+    folded.layers.set(31);
+    const tool = new THREE.Group();
+    tool.name = 'attire_tool';
+    tool.visible = false;
+    tool.add(new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial()));
+    root.add(tool);
+    const s = new UnitSilhouette(root, new THREE.Color(0x3366ff), true);
+    expect(s.meshCount).toBe(2);
+    expect([body, tunic, eyes, bar, folded].map((m) => m.children.length)).toEqual([1, 1, 0, 0, 0]);
+    s.dispose();
+  });
+
+  it('copies a figure drawn as one piece alone, without its loose gear', () => {
+    const root = new THREE.Group();
+    const [figure, shield] = [0, 1].map(
+      () => new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial()),
+    );
+    figure!.userData.onePiece = true;
+    root.add(shield!, figure!);
+    const s = new UnitSilhouette(root, new THREE.Color(0x3366ff), true);
+    expect([figure!.children.length, shield!.children.length]).toEqual([1, 0]);
+    s.dispose();
+  });
+
+  it('copies the largest shadow caster of a common unit as a hidden x-ray child drawn before it', () => {
     const root = new THREE.Group();
     const body = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial());
     body.castShadow = true;

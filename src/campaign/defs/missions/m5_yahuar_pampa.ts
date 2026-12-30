@@ -307,7 +307,7 @@ const NIGHT_TENTS = [
   { x: 131, z: 160 },
   { x: 136, z: 155 },
   { x: 129, z: 168 },
-  { x: 133, z: 176 },
+  { x: 129, z: 178.5 },
   { x: 141, z: 179 },
   { x: 125, z: 162 },
 ] as const;
@@ -368,7 +368,7 @@ export const m5YahuarPampa: MissionDef = {
     { kind: 'spring', pos: YAHUAR_SUSURPUQUIO, yaw: 0.25 },
     { kind: 'stakes', from: 'a1_estacas', until: 'a5_borla', at: STAKE_ROWS, yaw: -Math.PI / 2 },
     { kind: 'pits', from: 'a1_hoyos', until: 'a5_borla', at: PIT_SPOTS },
-    { kind: 'camp', from: 'a1_palabras', until: 'a3_persigue', at: NIGHT_TENTS },
+    { kind: 'camp', from: 'a1_palabras', until: 'a3_persigue', at: NIGHT_TENTS, cloth: true },
   ],
   narrator: 'Cusi Yupanqui',
   // Played as a letterboxed film: two in-engine stills and a campaign map drawn from this terrain. The columns

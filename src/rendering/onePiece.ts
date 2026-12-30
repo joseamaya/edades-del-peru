@@ -344,7 +344,8 @@ export function drawAsOnePiece(root: THREE.Object3D, variant: string): OnePiece 
   mesh.renderOrder = body.renderOrder;
   mesh.onBeforeShadow = bodyOnly;
   mesh.onAfterShadow = wholeFigure;
-  mesh.userData.outline = { before: bodyOnly, after: wholeFigure };
+  // The outline behind a tree needs no other piece (`UnitSilhouettes.ts`).
+  mesh.userData.onePiece = true;
   mesh.bindMode = body.bindMode;
   body.parent!.add(mesh);
   mesh.position.copy(body.position);

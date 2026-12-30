@@ -12,6 +12,9 @@ export const CAMP_TENT: TentSize = { half: { w: 1.7, d: 2 }, ridge: 1.95 };
 /** The captains' tent is only larger: no source describes it. */
 export const CHIEFS_TENT: TentSize = { half: { w: 2.1, d: 2.7 }, ridge: 2.7 };
 
+/** Undyed cloth, the same on the camp's buildings and its drawn tents. */
+export const CAMP_CLOTH = '#c4b594';
+
 const COLS = 4;
 
 /**
