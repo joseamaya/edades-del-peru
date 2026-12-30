@@ -473,7 +473,7 @@ metal. Four mixes:
   pieces on a colder palette.
 - **`rebel`** — the 1780 rebellion: crates and barrels around the highland household pieces, because that is the
   one campaign whose dossier documents the provisioning.
-- **`camp`** — `m_lima`'s Inca besiegers: hearth, baskets, gourds, benches and windbreaks, no loom, no cotton and
+- **`camp`** — an Inca army on the march (the northern war, the civil war): hearth, baskets, gourds, benches and windbreaks, no loom, no cotton and
   no supply pieces, because the dossier documents a camp on the march and not its stores.
 
 The mission id selects the last two, so Cusco 1536 and Vilcabamba 1572 keep the Inca household: their dossiers

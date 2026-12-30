@@ -510,29 +510,19 @@ Rebuilt on 2026-12-29: five acts from the burning city to Ollantaytambo, on its 
 
 ## La Ciudad de los Reyes playable status (m_lima)
 
-`m_lima` is the released opening of El Virreinato. It uses a 256 m coast transect (sea, Rímac, Lima plain,
-Quizu's hills) and starts as the traced plaza. Raised to Caral quality on 2026-12-06: four acts, and the city is
-raised by a work turn, the cabildo, deliveries and a last work turn (`traza` → `obras` → `ciudad`).
+Rebuilt in five acts on its own 320 m valley on 2026-12-30: the cords of the plaza, the lost relief, the night of Ate, the siege
+and the charge in the streets. Nothing is gathered or trained.
 
-| Gate        | m_lima                                                                                                                                                                                                                                                                     |
-| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| History     | Met: `docs/historia/campanas/lima.md` with a certainty table; the valley was inhabited, the defence relied on Andean allies, and the founding works (solares, adobe on cobble footings, timber beams) carry their own rows.                                                |
-| Identity    | Met: found and raise the city, then hold and break the siege; the curaca pact is optional.                                                                                                                                                                                 |
-| Play        | Met (automated): four acts complete with real move/build/gather/deliver/attack orders and no HP pinning; the plaza visit goes through the HUD and the tutorial advances from `traza` to `solares`. Pacing lock 9–20 min (bot ~10.4). A human playtest remains recommended. |
-| Contract    | Met: Acts I–IV goals hidden until their act, the deliveries show live progress, the curaca pact optional, Pizarro protected from the start; no assault before the siege (`enemy.attacks: false`, authored columns).                                                        |
-| Onboarding  | Met: six-step tutorial as the campaign's opener (work turn, cabildo on its plot, deliveries, stance), briefing and Codex.                                                                                                                                                  |
-| Closure     | Met: the epilogue states that Cusco remains besieged; no counterfactual is hidden.                                                                                                                                                                                         |
-| UX          | Met: the campaign layout check at 1600×900 and `hud-layout.spec.ts` at 1280×720.                                                                                                                                                                                           |
-| Visuals     | Partial: authored 256 m coast transect, the traced plaza, the colonial kit's works and finished city; the works pieces await art review.                                                                                                                                   |
-| Site        | Met: `traza` (cords, packed plaza, shelters) → `obras` (church, portales, casonas half raised with scaffolds) → `ciudad` (the finished kit, paving and fountain); the cabildo is the player's building on its reserved plot.                                               |
-| Persistence | Met: save/load round-trip during the siege in `save-campaign.spec.ts`; `SAVE_VERSION` 18 drops pre-rework Lima saves.                                                                                                                                                      |
-| Tests       | Met: `tests/lima.test.ts`, the colonial kit test, scale, campaign path, the traza → obras → ciudad E2E and the four-act playtest.                                                                                                                                          |
-| Docs        | Met: dossier, `lima-model-mission.md`, PROVENANCE and this table.                                                                                                                                                                                                          |
-| Performance | Met (2026-12-06, `--gpu`): opening 546,304 tris / 380 calls, late 715,587 / 563, under the 800k/860 and 1.2M/1,250 caps; still over art-direction §7's call target.                                                                                                        |
-| Art         | Pending: approved plaza/cathedral intro render; the four colonial works pieces (`confidence: inferred`) are `reviewed: false` until the owner approves them.                                                                                                               |
-| Structure   | Met: four acts with hidden objectives, three chapter cards and the documented siege.                                                                                                                                                                                       |
-| Opening     | Met: three narrated beats with in-engine captures, three act cards (`intro-obras` new) and the epilogue backdrop.                                                                                                                                                          |
-| Scale       | Met: 256 m transect, 128² painted ground and worker crossing ≈2:22 (`tests/campaign-scale.test.ts`).                                                                                                                                                                       |
+| Gate        | m_lima                                                                                                                                |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| History     | Met: `docs/historia/campanas/lima.md` with a certainty table, the disagreements of the sources and the eight agreed licences.         |
+| Identity    | Met: a small host that founds a low city, loses men it cannot replace and ambushes a siege in its streets.                            |
+| Play        | Met (automated): both answers of every choice in `tests/lima-1535-played.test.ts`, 9.6–10.5 min. A human playtest remains open.       |
+| Closure     | Met: the siege lifts, the war goes on and Cusco is still besieged.                                                                    |
+| Visuals     | Partial: seven new kit pieces await art review.                                                                                       |
+| Persistence | Met: save/load during the siege; `SAVE_VERSION` 68 drops the older saves.                                                             |
+| Tests       | Met: `tests/lima.test.ts`, the played test, the phases E2E and the five-act playtest.                                                 |
+| Performance | Met (2026-12-30, `--gpu`): opening 338,363 / 199, late 384,525 / 208, battle 602,756 / 232.                                           |
 
 ## Los hijos de Tambotoco playable status (m_tambotoco)
 

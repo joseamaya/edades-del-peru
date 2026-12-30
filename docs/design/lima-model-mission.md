@@ -1,145 +1,67 @@
 # La Ciudad de los Reyes model mission
 
-Design and status of `m_lima`, the opening mission of **El Virreinato**. It follows the model-mission
-pattern ([`model-mission-pattern.md`](./model-mission-pattern.md)) and the campaign quality bar
-([`campaign-quality-bar.md`](./campaign-quality-bar.md)). The historical facts and certainty live in
-[`docs/historia/campanas/lima.md`](../historia/campanas/lima.md).
+**Mission:** `m_lima` · **Campaign:** El Virreinato · **Period:** Viceroyalty (1535–1536) ·
+**Status:** five acts on its own 320 m map (2026-12-30); the human playtest is open.
 
-## The problem
+It follows the model-mission pattern ([`model-mission-pattern.md`](./model-mission-pattern.md)) and the campaign
+quality bar ([`campaign-quality-bar.md`](./campaign-quality-bar.md)).
 
-Lima is founded in 1535 on the Rímac, in a valley already inhabited and with Andean allies. In 1536 Quizu
-Yupanqui's army descends from the hills to destroy the city. The mission's mechanic is **found, raise and
-defend**: trace the plaza, share out the solares, raise the cabildo and the city by hand, keep the curacas, hold
-the plain against the siege and break it by taking Quizu's camp. The epilogue does not hide the rest: Cusco is still under siege.
+## Why it was rebuilt
+
+Measured on the four-act version: 10.2 minutes, 6.5 of them before the siege and about 3.5 gathering timber; 109 seconds
+with an enemy near; won with 37 of 39 fighters and without the optional relief. Quizu died in his camp, which no source
+says, and the city of 1536 had tiled houses, a paved plaza and a fountain. Now nothing is gathered, the city is low adobe
+under cane mats, and Quizu dies in its streets. Sources, disagreements and the eight agreed licences:
+[`lima.md`](../historia/campanas/lima.md).
 
 ## Acts
 
-| Act                       | Place              | Player action                                                                                                                     | Historical idea                                                       |
-| ------------------------- | ------------------ | --------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| I · La fundación (1535)   | Lima plain         | Visit the Plaza Mayor, share out the solares in a 25 s work turn, raise the cabildo on its reserved plot                          | The city is a political foundation: traza, solares and cabildo        |
-| II · La ciudad (1535–36)  | Lima               | Deliver 300 timber and 150 Rímac stone at the plaza's card, raise the city in a 35 s work turn                                    | Adobe on footings of river cobbles, timber beams, the valley's labour |
-| III · El cerco (ago 1536) | Lima               | Hold the plaza for 90 s with six units against three assault columns; optional: receive Contarhuacho's relief on the Huaylas road | The relief columns to Cusco are lost; Lima must resist                |
-| IV · La ruptura           | Lima and the hills | Take Quizu's camp                                                                                                                 | The cavalry and the allies break the siege in the plain               |
+| Act                                | What the player does                                                        | Choice                                       |
+| ---------------------------------- | --------------------------------------------------------------------------- | -------------------------------------------- |
+| I · La traza (January 1535)        | Meets Taulichusco, lays the cords of the plaza, raises the first houses     | The lot to strengthen: houses, store, stable |
+| II · Los socorros (mid 1536)       | Rides into a ravine under falling rocks and brings out whom he can          | Six riders or ten                            |
+| III · La noche de Ate (August)     | Rides out with Lerma, meets the army and falls back fighting                | Warn the city, or slow the vanguard          |
+| IV · El cerco                      | Holds the city for several days and covers the valley people who bring food | Storm the hill, or keep the horses           |
+| V · Las calles                     | Lets Quizu in and looses the hidden horse                                   | The moment: early he escapes, late it is lost |
 
-Since 2026-12-06 the mission follows Caral's pattern: the city is **raised by hand**. A work turn is a worker
-`hold` that eats 1.5 food/s from the stores (`WORK_TURN`); the deliveries use the field card «Entregar
-materiales» at the `lima_plaza` heritage proxy. Before, completing the cabildo made the whole city appear at
-once and the siege followed; now the solares raise the city's works (`obras`), the cabildo is built on its
-plot (which only the cabildo may occupy, `reservedPlots[].allows`) and the deliveries and the last work turn
-make it stand (`ciudad`).
+- Each choice is a set of `signal` objectives of one group; an undecided one closes by itself with a default.
+- The riders are counted: `jinete_1..24`, each with a `cae_N` mark. Whoever falls is missing from every later act.
+- The rocks are real: `strike.rocks` rolls them down (`RollingRocks`) and the blow lands when they do.
+- Quizu comes on a litter (`litter.falls`): it stays in the street when he falls.
+- The mission is lost with the plaza held by the enemy in Act IV or V. Nothing optional ends it.
 
-Quizu's army comes down in August 1536, more than a year after the foundation. The camp keeps its economy (a
-besieging army feeds itself, `tests/campaign-forces.test.ts`), but `enemy.attacks` is `false`: its assaults are
-the authored columns of Act III (one when the siege opens, two more 35 s apart, all marching on the plaza), so
-the founding works are not raided before the siege. Two relief columns reach the camp from the sierra when the
-break-out begins.
+## Map and site
 
-Victory = the camp falls and the siege lifts. Pizarro must survive (`obj_pizarro`). Optional: Contarhuacho's
-relief.
+- `src/model/defs/lima1535Valley.ts` names the places; `scripts/build_lima1535_heightmap.py` repeats them.
+- The Rímac runs east to west in two arms round a gravel island. No bridge: `heightField.fords` with an `x` centre keeps
+  two bars knee-deep and walkable.
+- `src/model/defs/lima1535Works.ts` lays out the city on `lima_site`. Phases: `valle` (Taulichusco's compound and the hamlets) →
+  `traza` (stakes and cords) → `casas` → `ciudad`. The three lots of the choice are site builds (`raisesBuild`).
+- Kit pieces of `build_colonial_architecture_kit.py`: `rancho`, `solar`, `iglesia`, `almacen`, `caballeriza`, `casa_curaca`,
+  `traza`. The four `*_works` pieces of the old version were removed.
+- Later Limas keep their own data: `lima_1821_site` still uses the tiled colonial kit.
 
-## Map
+## Evidence
 
-A 256 m coast transect generated by [`scripts/build_lima_heightmap.py`](../../scripts/build_lima_heightmap.py):
-
-- **Mar del Sur** (west): sea and beach.
-- **Rímac** (centre): an east-west channel with a land bridge on the campaign route; the city is on its
-  south bank.
-- **Llano de Lima**: the flat plain where the city is founded.
-- **Cerros de Quizu** (north-east): the enemy camp and the descent route.
-
-The heightfield is 129² over 256 m (2 m per sample), the painted ground 128². The worker crosses in ≈2:22
-(`unitSpeedScale: 0.75`).
-
-## Site and factions
-
-`lima_site` has three phases: `traza`, `obras` and `ciudad`. It starts as a **traced plaza** (packed earth, cord
-lines, stakes and provisional shelters). In the `traza` phase the kit draws only the two founding blocks of
-casonas that stand from the opening (`scripts/city_skirts.ts`, baked from `src/model/defs/citySkirts.ts`): the
-`ColonialLife` overlay draws the packed-earth plaza, the founding shelters, the market stalls and the people.
-Act I's work turn (`obras`) raises the colonial composition (`src/model/defs/colonialCity.ts`) as works: the
-church, the portales and the casona rows stand half raised in adobe on stone footings, with scaffolds, the
-first beams and stacks of adobes (the colonial kit's `*_works` pieces), and the patio walls rise; the traza
-stays. Act II's last work turn (`ciudad`) swaps each works piece for the finished one (`phaseAssets`) and lays
-the Plaza Mayor's paving and fountain. The works block with the finished walls' footprint. The plaza card
-(`lima_plaza`) represents the traza, cabildo and first church, and takes the deliveries.
-
-- **Hueste indiana**: a new VICEROYALTY civilization (pizarristas and allies), with rodeleros, arcabuces
-  escasos, jinetes and Andean allied warriors. It shares the realista outfit kit. The light artillery
-  (falconetes) joins with the 1536 siege, not with the 1535 foundation.
-- **Inca de Quizu**: the Inca civilization, with the historical `minPeriod` units of the conquest.
-
-## Economy
-
-Workers, rodeleros, arcabuces, cavalry, Andean allied warriors, a missionary and a scout. Timber and stone are
-short on the coastal plain: the start is 600 food, 200 wood, 400 silver and 60 stone, so the 300 timber and 150
-stone of Act II are gathered (the riverside groves east of the plaza, the cobbles by the camp), not drawn from
-stock. A pair of falconetes reinforces the defence when the 1536 siege begins. Buildings: town economy,
-barracks, arsenal, stable, tower and market (the cabildo). No walls, gates or fortress, no modern units and no
-artillery workshop: the falconetes are a scripted reinforcement, not a trainable unit. Research is limited to
-irrigation, shock cavalry and evangelization.
-
-## Opening and closing
-
-- Cinema intro (`introStyle: 'cinema'`, as the Tarapacá pilot): the traza beside the Rímac at dusk
-  (`cine-ciudad`, push-in); a campaign map painted from this terrain where Quizu's army comes down from its
-  camp over the Rímac bridge onto the city, the relief columns arrive dashed from `LIMA_RELIEF_ENTRY` and the
-  valley curacas' allies come in from `LIMA_CURACAS` (every point is a named constant shared with the
-  mission's layout, objectives and waves); the hueste on the llano facing Quizu's warriors (`cine-llano`,
-  pan). It states the mission, not its outcome: Quizu's death and the lifted siege belong to the act cards
-  and the epilogue. Regenerate the stills with `node scripts/capture_cinema.mjs --mission=m_lima
-[--only=cine-llano]`; `intro-*` stay as briefing art and act cards.
-- Three chapter cards: Act II over the city going up (`intro-obras`, the `obras` phase), Act III over the
-  Rímac (`intro-rimac`) and Act IV over Quizu's hills (`intro-cerco`).
-- Victory: the camp falls, Quizu dies and the siege lifts; the epilogue states that Cusco remains besieged.
-- Defeat: Lima falls.
-
-## Intro render
-
-- `art-src/blender/site-intros/m_lima/m_lima.blend`, built by
-  `scripts/blender/build_site_intro.py --mission=m_lima`, stages the Plaza Mayor on the Lima
-  heightmap: an authored cathedral (portal, rose window, tower and cross), the cabildo with its wooden
-  balcony, tiled houses, the fountain and neighbours.
-- The record `m_lima-intro` is ingested from `art-src/blender/site-intros/renders.json` and was approved by a
-  recorded human review; `MISSION_ART` uses the generated WebP and the in-engine captures remain evidence.
-- Regenerate with `blender --background --python scripts/blender/build_site_intro.py -- --mission=m_lima`.
-
-## Tutorial
-
-Six non-blocking steps, as the campaign's opener (a player may start the saga here): select infantry, trace the
-plaza, the solares work turn, build the cabildo on its plot, the deliveries and the last work turn, and the
-defensive stance during the siege.
-
-## Tests
-
-- `tests/lima.test.ts`: four acts, hidden act goals, deliveries over the starting stock, the phases, the waves
-  only after the city stands, scale, site, roster and historical labels.
-- `tests/colonial-architecture-kit.test.ts`: the works pieces' budgets and materials, and the works → finished
-  swap with the same footprints.
-- `tests/campaign-scale.test.ts`: 256 m, 128² ground, crossing band.
-- Campaign E2E: briefing, epilogue, art, geography, layout, the traza → obras → ciudad growth, save/load during
-  the siege and the campaign path.
-- Real-command playtest through the four acts (`campaign-playtest.spec.ts`): the Plaza Mayor card is opened by
-  clicking the monument and pressing «Visitar» in the HUD (the tutorial moves from `traza` to `solares`), the
-  workers gather the timber and stone and hand them over in 50-unit loads, and the hueste holds the plaza and
-  takes the camp. Pacing lock: the bot takes ~10.4 simulated minutes (solares 0:41, cabildo 0:49, timber 4:25,
-  stone 6:06, the city 6:40, the siege 8:12, the camp 10:25), locked to 9–20.
+- `tests/lima-1535-played.test.ts`: four winning paths, the horses early, in time and late, a player who decides nothing and
+  one who stands idle and loses. `tests/lima.test.ts`: structure and map.
+- `tests/e2e/campaign-playtest.spec.ts` plays the five acts through the HUD's buttons; `campaign.spec.ts` grows the city
+  phase by phase; `save-campaign.spec.ts` saves in the siege.
+- The automatic player takes 9.6 to 10.5 minutes, act cards apart, and ends with 12 to 68 men.
+- Stills: `node scripts/capture_cinema.mjs --mission=m_lima`.
 
 ## Saves
 
-`SAVE_VERSION` 18 drops Lima saves from before the rework (their objectives and phases no longer exist);
-`REPLAY_VERSION` 71.
+`SAVE_VERSION` 68 drops saves of this mission from before the rework; `REPLAY_VERSION` 112.
 
 ## Performance
 
-`bench_scene.mjs --gpu` on 2026-12-06: opening 546,304 triangles / 380 draw calls, late (the `ciudad` phase with
-the siege crowd) 715,587 / 563, under the unchanged 800k/860 and 1.2M/1,250 caps. Both views remain over
-art-direction §7's 600k/200 call target.
+`bench_scene.mjs --gpu` on 2026-12-30 (triangles / draw calls): opening 338,363 / 199, late 384,525 / 208, battle
+602,756 / 232. The four-act battle read 663,154 / 360.
 
 ## Open items
 
-1. Art review of the four colonial works pieces (`reviewed: false` in their manifests).
-2. In-engine captures and `MISSION_ART` are shipped; regenerate them with `scripts/capture_lima_intro.mjs` after
-   art changes (`--only=obras` for the Act II card).
-3. The approved intro render is a first pass: a future revision can extend it to the 1536 siege and solve the
-   Rímac/bridge composition.
-4. A manual 30–40 minute playtest.
+1. A human playtest.
+2. Art review of the seven new kit pieces (`reviewed: false` in their manifests).
+3. The approved briefing render (`m_lima-intro`) shows the tiled city: the briefing uses the in-engine still until a new one is
+   approved (`OUTDATED_INTRO_RENDERS`).

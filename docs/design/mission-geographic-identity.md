@@ -397,8 +397,10 @@ dunes as a barrier; the sea west. The player advances along the canal, not acros
 **A. Identity.** An oasis of the Rímac in the coastal desert: a planned city, the curacazgo, huacas and the
 sea. **[DOC]**
 
-**B. Topography.** Flat coastal plain, the Rímac valley, the Cerros de Quizu east and the sea west. The
-current map is a flat green lawn.
+> Since 2026-12-30 it has its own 320 m valley (`lima1535Heightmap.ts`): both arms of the Rímac, San Cristóbal, El
+> Agustino, Ate, the channels, willows and fields. `m_lima_1821` and `m_miraflores` have theirs.
+
+**B. Topography.** Flat coastal plain, the Rímac valley, the hills north and east and the sea west.
 
 **C. Hydrography.** The Rímac and its irrigation channels; the sea. The river is the reason for the city and
 the main crossing. **[DOC]**

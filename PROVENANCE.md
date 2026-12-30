@@ -464,23 +464,16 @@ re-encoded as Vorbis 112 kbps, 44.1 kHz stereo. Licence: <https://creativecommon
 - **Runtime**: m1's narrated intro (`MissionDef.intro`), the act II-IV chapter cards (`act` effect
   `image`) and the victory epilogue backdrop (`MissionDef.epilogueImage`).
 
-### La Ciudad de los Reyes intro, chapter and epilogue images (in-engine recreations)
+### La Ciudad de los Reyes intro, act and epilogue images (in-engine recreations)
 
-- **Location**: `public/media/lima/intro-{ciudad,obras,rimac,cerco,epilogo}.webp` (960x540, WebP q58, ~110 KB
-  in total).
-- **Source**: captured from the game itself by `scripts/capture_lima_intro.mjs`. The plaza/church, the city
-  going up round the traced plaza (`obras` phase, 2026-12-06), the Rímac crossing, the hills of Quizu and the
-  dusk view are staged through the debug harness, rendered without the HUD or world labels at 1600x900 and
-  resized with `sharp`. Regenerate them with `node scripts/capture_lima_intro.mjs`
-  (one with `--only=ID`) after art changes.
-- **Runtime (menu)**: the briefing uses the approved Blender render
-  `media/generated/campaigns/virreinato/m_lima/intro.webp`; `intro-ciudad` remains the Virreinato campaign card
-  and the intro beats, the Act II (`intro-obras`), III and IV chapter cards and victory epilogue use the
-  captures.
-- **Content**: project-owned game renders (authored coast terrain, the reused colonial plaza and the
-  procedural settlements). They are recreations of the game's own scenes: never historical photographs.
-- **Review**: no human art-review gate applies to in-engine captures; the reused colonial plaza GLB keeps
-  its own review status in `src/art/manifest.json`.
+- **Location**: `public/media/lima/cine-{llano,ciudad}.webp` (1920x1080) and
+  `public/media/lima/intro-{ciudad,socorros,ate,cerco,calles,epilogo}.webp` (960x540).
+- **Source**: captured from the game by `node scripts/capture_cinema.mjs --mission=m_lima` (2026-12-30), staged in
+  `scripts/cinema-shots/virreinato.mjs`. The daylight shots clear the dome's dusk glow (`clear: 1`).
+- **Runtime**: the cinema intro, the act cards, the victory epilogue, the campaign path and the briefing. The approved Blender
+  render `media/generated/campaigns/virreinato/m_lima/intro.webp` shows the later tiled city and is not used by the briefing
+  (`OUTDATED_INTRO_RENDERS`).
+- **Content**: project-owned game renders, never historical photographs.
 
 ### Lima 1821 intro and epilogue images (in-engine recreations)
 
@@ -1268,15 +1261,13 @@ re-encoded as Vorbis 112 kbps, 44.1 kHz stereo. Licence: <https://creativecommon
   (nave, bell tower and cross), `cabildo` (five-arch arcade, gallery and balcony), `casona` (two storeys with
   the closed wooden balcony), `casona_row` (three casonas in a row, one placement for a street front),
   `portal` (four-arch arcade), `plaza` (paving and kerb), `pileta` (fountain) and `patio_wall`; and the
-  founding works of Lima 1535–1536 (`catedral_works`, `portal_works`, `casona_works`, `casona_row_works`):
-  the same outlines with half-raised adobe walls on a stone footing, timber scaffolds, the first beams and
-  stacks of adobes, no roofs (`confidence: inferred`, `reviewed: false` until the owner approves them).
+  low city of Lima 1535–1536: `rancho`, `solar`, `iglesia`, `almacen`, `caballeriza`, `casa_curaca` (adobe under cane mats)
+  and `traza` (stakes and cords) (`confidence: inferred`, `reviewed: false` until the owner approves them).
 - **Source**: generated in Blender 5.3 by `scripts/blender/build_colonial_architecture_kit.py`; kit scene
   `art-src/blender/scenes/colonial_architecture_kit.blend` (Git LFS). Uncompressed exports and per-piece
   manifests (triangles, materials, bounds, budget, `confidence`, sources, collision, review state) live in
   `art-src/blender/exports/colonial/architecture/`; the game copies were meshopt-compressed with
-  `yarn art:models --only=<file>` (434,372 B ≈ 424 KB for the 24 game copies, of which the eight works copies
-  are 162,216 B; the uncompressed exports are 935,952 B).
+  `yarn art:models --only=<file>` (the fourteen copies of the 1535 pieces are about 350 KB).
 - **Content**: project-owned procedural geometry. Seven Principled materials (lime plaster, adobe, tile,
   wood, stone, paving, dark openings) with world-scale box-projected UVs and a per-vertex tint (grime at the
   foot on the verticals, a shade per tile and paving slab; the horizontal paving skips the wall-foot grime);
@@ -1288,17 +1279,15 @@ re-encoded as Vorbis 112 kbps, 44.1 kHz stereo. Licence: <https://creativecommon
   cabildo, two-storey adobe/quincha houses, Lima's closed wooden balconies, the portales around the Plaza
   Mayor, a paved square with a stone fountain and adobe patio walls with a coping. Assumed (licences in the
   manifests): sizes, bay and window counts, the 17 m tower, the balcony depth and the composition of each
-  plaza. The works: adobe walls on footings of river cobbles and timber beams are documented; the heights
-  reached, the scaffolds and the stacks are assumed. Sources: `docs/historia/arquitectura.md`,
+  plaza. The city of 1535–1536: low adobe houses roofed with canes and mats are documented (El Sous Zavala, 2023); their plans,
+  the church's front and the yards are assumed. Sources: `docs/historia/arquitectura.md`,
   `docs/design/colonial-site.md`, `docs/historia/campanas/{lima,lima_1821,junta_cusco,miraflores,tupac_amaru}.md`.
   Harth-Terré, _Contribución al estudio de la arquitectura colonial_; Gutiérrez, _Arquitectura virreinal_.
 - **Runtime**: `src/model/defs/colonialCity.ts` places the pieces (`colonialLayoutAt`) and derives each
   site's pathfinding blockers from the same placements (`colonialCityBlockers`, applied headless too);
   `WorldViewDecor` bakes the city with `ArchitectureCity`. It replaces the approved `colonial_church` GLB on
   the four colonial site definitions (`hideModel`); `ColonialLife` keeps the founding traza, the stalls and
-  the people. On `lima_site` (phases `traza`, `obras`, `ciudad`) each building with a works piece stands half
-  raised from `obras` and is swapped for the finished piece at `ciudad` (`phaseAssets`); the works keep the
-  finished walls' footprint as blockers, and the traza stays drawn until the city stands.
+  the people. `lima_site` (1535–1536) has its own layout, `src/model/defs/lima1535Works.ts`.
 - **Evidence**: `docs/media/colonial-kit-before-after.webp` (1600x1942 WebP q74): top row the single
   `colonial_church` GLB and its procedural houses, bottom row the kit, same mission, camera and light; and
   `docs/media/colonial-kit-color-before-after.webp` (1600x1868 WebP q74): the same Lima 1821 site before and
