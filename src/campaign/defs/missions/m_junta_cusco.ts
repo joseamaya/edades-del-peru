@@ -538,6 +538,7 @@ export const mJuntaCusco: MissionDef = {
     {
       id: 'bonus_ronda',
       kind: 'wait',
+      tracked: true,
       time: 3600,
       optional: true,
       hidden: true,

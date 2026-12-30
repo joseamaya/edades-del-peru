@@ -24,7 +24,14 @@ export interface MissionHud extends SimNotifier {
     at?: { x: number; z: number } | null,
     id?: string,
   ): void;
-  showDialogue(name: string, text: string, duration?: number, portrait?: PortraitId, urgent?: boolean): void;
+  showDialogue(
+    name: string,
+    text: string,
+    duration?: number,
+    portrait?: PortraitId,
+    urgent?: boolean,
+    stale?: () => boolean,
+  ): void;
   showActCard(kicker: string, title: string, text: string, image?: string, closing?: ActClosing): void;
   /** Name a new act without stopping play. */
   showActPlaque(kicker: string, title: string, closing?: ActClosing): void;

@@ -306,4 +306,18 @@ describe('Yahuar Pampa Cusco', () => {
     const drops = m5.buildingDropTypes?.mill ?? [];
     for (const resource of Object.keys(objective('a5_acopio').stockpile ?? {})) expect(drops).toContain(resource);
   });
+
+  it('shows the House of the Sun whole in Act V, and the parley under open sky', () => {
+    const view = m5.lookouts!.find((l) => l.opens === 'a5_retorno')!;
+    const at = view.pos as { dx: number; dz: number };
+    const walls = YAHUAR_CUSCO_LAYOUT.filter((p) => (p as { since?: string }).since === 'muros');
+    expect(walls.length).toBeGreaterThan(0);
+    for (const p of walls) expect(Math.hypot(p.x - at.dx, p.z - at.dz), p.asset).toBeLessThan(view.radius);
+    expect(Math.hypot(YAHUAR_INTICANCHA_GATE.x - at.dx, YAHUAR_INTICANCHA_GATE.z - at.dz)).toBeLessThan(view.from);
+    const parley = objective('a1_encuentro').pos as { dx: number; dz: number };
+    const clear = m5.layout!.site!.keepout!.some(
+      (k) => Math.hypot((parley.dx / YAHUAR_MAP_SIZE - k.x) / k.rx, (parley.dz / YAHUAR_MAP_SIZE - k.z) / k.rz) < 0.5,
+    );
+    expect(clear).toBe(true);
+  });
 });

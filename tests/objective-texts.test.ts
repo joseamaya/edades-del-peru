@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Era } from '../src/core/types';
+import { isStoryBeat } from '../src/campaign/storyBeat';
 import { MISSIONS } from '../src/campaign/defs/campaign';
 import { TUTORIALS } from '../src/campaign/defs/tutorials';
 import { bonusOfTheAct, latestAct, namesWait, objectiveTitles, splitGoalTitle } from '../src/ui/objectiveTitle';
@@ -32,6 +33,24 @@ describe('objective texts', () => {
     expect(namesWait({ optional: true, countdown: true }, [alive])).toBe(true);
     expect(namesWait({ countdown: true }, [fight])).toBe(false);
     expect(namesWait({ countdown: 'always' }, [fight])).toBe(true);
+  });
+
+  it('announces as a goal only what the player can do something about', () => {
+    expect(isStoryBeat({ kind: 'wait' }), 'night falls').toBe(true);
+    expect(isStoryBeat({ kind: 'wait', countdown: true }), 'the eve of an attack').toBe(false);
+    expect(isStoryBeat({ kind: 'wait', tracked: true }), 'hold the line, the truce stands').toBe(false);
+    expect(isStoryBeat({ kind: 'hold' })).toBe(false);
+  });
+
+  it('drops a line only on goals its mission has', () => {
+    const lost = MISSIONS.flatMap((m) =>
+      m.triggers.flatMap((tr) =>
+        tr.effects.flatMap((fx) =>
+          fx.type === 'dialogue' ? (fx.until ?? []).filter((id) => !m.objectives.some((o) => o.id === id)) : [],
+        ),
+      ),
+    );
+    expect(lost).toEqual([]);
   });
 
   it('opens with the order, not with what the enemy or fate does', () => {
