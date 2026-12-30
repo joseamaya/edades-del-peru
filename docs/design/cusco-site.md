@@ -75,6 +75,7 @@ and the road keeps a 6 m gate; `scripts/build_cusco1536_heightmap.py` levels a p
 | Element                     | Source status                                                             | In game                                                                       |
 | --------------------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
 | Ushnu / ceremonial platform | Documented Inca form                                                      | Stepped platform and gold-marked summit.                                      |
+| Ushnu floors and basin      | Seat, basin and drain attested for ushnus; flagstones inferred            | Each level paved with flagstones, a seat stone and a hollowed basin on top.   |
 | Plaza and walled precinct   | Documented Inca urban language                                            | Open plaza, walls and gate.                                                   |
 | Cusco / Quipaipan setting   | Documented campaign                                                       | Authored highland terrain and approach.                                       |
 | Residential manzanas        | Documented Inca urban language (`kancha` blocks); count and plan inferred | Two blocks of `wasi_row` around a street, shown as a typological abstraction. |
