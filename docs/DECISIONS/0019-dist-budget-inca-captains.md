@@ -1,10 +1,10 @@
 # 0019 · A 20 MB character cap for the captains of the Inca missions
 
-**Status:** Proposed · **Date:** 2026-12-30 · Amends [0017](./0017-dist-budget-close-up-heroes.md)
+**Status:** Accepted · **Date:** 2026-12-30 · Amends [0017](./0017-dist-budget-close-up-heroes.md)
 
 > The project author asked on 2026-12-30 for the models of Cusi Yupanqui, Túpac Yupanqui and Quizquiz, and had said on
-> 2026-12-27 that the size limits may go up as far as the visual quality needs. The figure is the agent's proposal and
-> waits for the author, per [`README.md`](./README.md) rule 6. `scripts/check-dist.mjs` currently enforces it.
+> 2026-12-27 that the size limits may go up as far as the visual quality needs. The agent proposed
+> the figure and the author accepted it on 2026-12-30. `scripts/check-dist.mjs` enforces it.
 
 ## Context
 
