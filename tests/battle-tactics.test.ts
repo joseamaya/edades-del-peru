@@ -227,6 +227,41 @@ describe('period tactics: play', { timeout: 60_000 }, () => {
     expect(prince.hp).toBeLessThan(hp);
   });
 
+  it('leaves a company called off its attack a body that can break', () => {
+    // Regression: the Lautaro, told to turn back in Arica, lost its morale with its attack and fought to a man.
+    const g = boot('m9_guerra_pacifico');
+    clearPlayer(g);
+    const groups = g.mission!.battleGroups;
+    const wave = fire(g, 't_lautaro').filter((u) => u.tag === 'lautaro');
+    expect(wave.length).toBe(12);
+    step(g, 2);
+    expect(g.mission!.runTrigger('t_chinchorro')).toBe(true);
+    expect(groups.moraleOf(wave[0].id)).toBe('standing');
+    for (const u of wave.slice(0, 6)) u.takeDamage(1e6, -1);
+    step(g, 1);
+    expect(groups.moraleOf(wave[6].id)).toBe('routed');
+  });
+
+  it('lets a broken company that is called away rally where it is sent', () => {
+    const g = boot('m9_guerra_pacifico');
+    clearPlayer(g);
+    const groups = g.mission!.battleGroups;
+    const wave = fire(g, 't_lautaro').filter((u) => u.tag === 'lautaro');
+    expect(wave.length).toBe(12);
+    step(g, 2);
+    for (const u of wave.slice(0, 6)) u.takeDamage(1e6, -1);
+    step(g, 1);
+    const left = wave.slice(6);
+    expect(left.every((u) => u.routed)).toBe(true);
+    groups.callOff(
+      left.map((u) => u.id),
+      { x: 190, z: 146 },
+    );
+    step(g, 26);
+    expect(left.some((u) => u.routed)).toBe(false);
+    expect(left.every((u) => u.combatStance === 'defensivo')).toBe(true);
+  });
+
   it('keeps a broken wave broken through save and load', () => {
     const g = boot('m_lima_1821');
     clearPlayer(g);

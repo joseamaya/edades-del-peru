@@ -1718,7 +1718,7 @@ export class Mission {
             if (fx.pace !== undefined) unit.moveSpeedLimit = fx.pace;
           }
         }
-        this.battleGroups.callOff(called);
+        this.battleGroups.callOff(called, to);
         if (routed.length) this.battleGroups.routTo(fx.owner, routed, to);
         // A person sent away is not a person lost: the goal that guards them waits for their return.
         if (fx.disband && fx.owner === 0 && fx.entityTag && this.countAlive(fx.entityTag) === 0)
