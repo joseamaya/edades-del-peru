@@ -21,10 +21,10 @@ const EXPECTED: Record<string, string> = {
   gate: 'inca_gate',
 };
 
-for (const [mission, wall] of [
+for (const [mission, wall, farm] of [
   // Yahuar Pampa keeps its own dry-stone pirca for the wall.
-  ['m5_yahuar_pampa', null],
-  ['m_cusco_1536', 'inca_wall'],
+  ['m5_yahuar_pampa', null, 'anden'],
+  ['m_vilcabamba', 'inca_wall', null],
 ] as const) {
   test(`${mission}: every Inca building role draws its own Inca model`, async ({ page }) => {
     test.setTimeout(120_000);
@@ -66,8 +66,8 @@ for (const [mission, wall] of [
       expect(model.own, kind).toBe(true);
       expect(model.banner, kind).toBe(false);
     }
-    // Both missions call the farm an andén, so both draw it as one.
-    expect(out.farmModel).toBe('anden');
+    // Yahuar Pampa calls the farm an andén, so it draws it as one.
+    expect(out.farmModel).toBe(farm);
     expect(errors).toEqual([]);
   });
 }

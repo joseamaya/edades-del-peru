@@ -84,7 +84,7 @@ const MISSIONS = [
     object: 'cusco_inca_site',
     phase: null,
     height: 48,
-    note: 'procedural: el ushnu del GLB está oculto (hideModel), plaza y salones de la misión',
+    note: 'procedural: el ushnu del GLB está oculto (hideModel), ciudad, Sacsayhuamán y Ollantaytambo propios de 320 m',
   },
   {
     id: 'm_brena',

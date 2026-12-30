@@ -1,0 +1,77 @@
+{
+  "asset_id": "cusco_monoliths",
+  "source_scene": "scenes/cusco_architecture_kit.blend",
+  "script": "scripts/blender/build_cusco_architecture_kit.py",
+  "scale": 1.0,
+  "up": "Y",
+  "front": "+Z",
+  "pivot": "footprint centre at ground level",
+  "collision": "layoutBlockers(CUSCO_CITY_LAYOUT, CUSCO_KIT_FOOTPRINTS) in src/model/defs/cuscoCity.ts",
+  "confidence": "documented",
+  "sources": [
+    "docs/historia/civilizaciones/inca.md",
+    "docs/historia/campanas/cusco_1536.md"
+  ],
+  "license": "project-owned procedural geometry (no third-party asset)",
+  "budget": {
+    "LOD0": 5000,
+    "LOD1": 1500
+  },
+  "reviewed": false,
+  "lods": {
+    "LOD0": {
+      "triangles": 150,
+      "draw_calls": 2,
+      "materials": [
+        "MAT-Arch_IncaAshlar",
+        "MAT-Arch_IncaMegalith"
+      ],
+      "bounds": {
+        "min": [
+          -8.8,
+          -3.95,
+          0.0
+        ],
+        "max": [
+          7.75,
+          3.2,
+          4.5
+        ],
+        "size": [
+          16.55,
+          7.15,
+          4.5
+        ]
+      },
+      "file": "cusco_monoliths_lod0.glb",
+      "bytes": 15380
+    },
+    "LOD1": {
+      "triangles": 150,
+      "draw_calls": 2,
+      "materials": [
+        "MAT-Arch_IncaAshlar",
+        "MAT-Arch_IncaMegalith"
+      ],
+      "bounds": {
+        "min": [
+          -8.8,
+          -3.95,
+          0.0
+        ],
+        "max": [
+          7.75,
+          3.2,
+          4.5
+        ],
+        "size": [
+          16.55,
+          7.15,
+          4.5
+        ]
+      },
+      "file": "cusco_monoliths_lod1.glb",
+      "bytes": 15380
+    }
+  }
+}

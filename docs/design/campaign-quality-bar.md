@@ -448,8 +448,8 @@ playtest remains recommended for all four.
 
 The 2026-11-18 pass completed the conquest-to-Vilcabamba arc:
 
-- **`m_cusco_1536`** reuses `cusco_inca_site`, drawing its own plaza, ushnu and Sacsayhuamán wall front from
-  the Cusco Blender kit (shared with `m6b`). Raised to Caral quality on 2026-12-06 (table below).
+- **`m_cusco_1536`** draws its own city, Sacsayhuamán and Ollantaytambo from the Cusco Blender kit. Rebuilt in five acts
+  on 2026-12-29 (table below).
 - **`m_vilcabamba`** adds `vilcabamba_site`, drawing a low cloud-forest refuge from the highland kit's domestic pieces in place of the
   Chanca hillfort GLB; the capture and execution are told in the epilogue. Raised to Caral quality on 2026-12-06
   (table below). The kit refuge keeps the abstraction accepted on 2026-11-23 (Miguel Amaya).
@@ -486,28 +486,27 @@ Huayna Pucará and the court's cargo raised by work turns paid from the court's 
 
 ## Cusco en llamas playable status (m_cusco_1536)
 
-Raised to Caral quality on 2026-12-06: four acts, with Manco's qollqas and the siege pircas raised by deliveries
-and work turns on the site's own phases (`alzamiento` → `qollqas` → `pircas_obras` → `pircas`).
+Rebuilt on 2026-12-29: five acts from the burning city to Ollantaytambo, on its own map.
 
 | Gate        | m_cusco_1536                                                                                                                                                                                |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| History     | Met: `docs/historia/campanas/cusco_1536.md` with a certainty table; the qollqas, the pits and pircas against the horses, the cavalry sally and the regroup carry their own rows.            |
-| Identity    | Met: feed the army, take the fortress, dig in against the horses, hold the hungry siege and withdraw; the supply raid is optional.                                                          |
-| Play        | Met (automated): four acts complete with real move/gather/deliver/attack orders and no HP pinning. Pacing lock 9–20 min (bot ~9.7). A human playtest remains recommended.                   |
-| Contract    | Met: Acts II–IV goals hidden until their act, the deliveries show live progress, the supply raid optional, Manco protected from the start; no raid on the qollqas (`enemy.attacks: false`). |
-| Onboarding  | Met: four-step tutorial (supplying the army, the fortress count, guarding a work turn, the hungry siege), briefing and Codex.                                                               |
-| Closure     | Met: the city does not fall; the epilogue states the withdrawal and Vilcabamba.                                                                                                             |
+| History     | Met: `docs/historia/campanas/cusco_1536.md` with the points where sources disagree, the nine licences and what could not be checked.                              |
+| Identity    | Met: burn the city, hold the fortress by night, break out with Villac Umu, guard the food, flood the plain. No building or gathering.                             |
+| Play        | Met (automated): both answers of every choice are won headless in 12.9–13.5 min; a player who stops at Ollantaytambo loses. A human playtest remains recommended. |
+| Contract    | Met: goals hidden until their act; every choice is a button and closes with a default.                                                                            |
+| Onboarding  | Met: five tutorial steps (quarter, streets, gates, Calca, water), briefing and Codex.                                                                             |
+| Closure     | Met: Hernando withdraws; the epilogue says Manco won the battle and not the war.                                                                                  |
 | UX          | Met: the campaign layout check at 1600×900 and `hud-layout.spec.ts` at 1280×720.                                                                                                            |
-| Visuals     | Partial: the shared Cusco kit, the qollqa pieces and the new pirca pieces with crews; the pirca pieces await art review.                                                                    |
-| Site        | Met: `alzamiento` (qollqa works) → `qollqas` → `pircas_obras` (the line traced, a pit dug) → `pircas` (walls and pits); both are the player's work turns after deliveries.                  |
-| Persistence | Met: save/load round-trip while the pircas go up in `save-campaign.spec.ts`; `SAVE_VERSION` 19 drops pre-rework saves.                                                                      |
-| Tests       | Met: `tests/cusco-1536.test.ts`, the layout-blocker test, scale, `cusco-1536.spec.ts` and the four-act playtest.                                                                            |
+| Visuals     | Partial: eleven new kit pieces, the fire, the ladders, the flooded plain and Manco on horseback; the pieces await art review.                                     |
+| Site        | Met: `techos` → `cenizas`; the street barricades are builds that block once finished.                                                                             |
+| Persistence | Met: a save with the plain under water in `save-campaign.spec.ts`; `SAVE_VERSION` 67 drops older saves of the mission.                                            |
+| Tests       | Met: `cusco-1536.test.ts`, `cusco-1536-played.test.ts` and the five-act browser playtest.                                                                         |
 | Docs        | Met: dossier, `cusco-1536-model-mission.md`, `cusco-site.md`, PROVENANCE and this table.                                                                                                    |
-| Performance | Met (2026-12-06, `--gpu`): opening 805,873 tris / 437 calls (cap re-recorded 800k → 830k for the works), late 793,708 / 461 under 900k / 480.                                               |
-| Art         | Pending: `pirca_works` and `pirca` (`confidence: inferred`) are `reviewed: false` until the owner approves them.                                                                            |
-| Structure   | Met: four acts with hidden objectives and four chapter cards.                                                                                                                               |
-| Opening     | Met: three narrated beats with in-engine captures, four act cards (`intro-alzamiento` and `intro-pircas` new) and the epilogue backdrop.                                                    |
-| Scale       | Met: 256 m transect, 128² painted ground and worker crossing ≈2:22 (`tests/campaign-scale.test.ts`).                                                                                        |
+| Performance | Met (2026-12-29, `--gpu`): opening 682,018 tris / 190 calls, late 630,263 / 219, battle 474,399 / 57.                                                             |
+| Art         | Pending: the eleven new pieces are `reviewed: false` until the owner approves them.                                                                               |
+| Structure   | Met: five acts with hidden objectives and four chapter cards; the briefing sets Act I.                                                                            |
+| Opening     | Met: three narrated beats with in-engine captures and a campaign map; the fight starts in the first minute.                                                       |
+| Scale       | Met: 320 m map (`tests/campaign-scale.test.ts`).                                                                                                                  |
 
 ## La Ciudad de los Reyes playable status (m_lima)
 

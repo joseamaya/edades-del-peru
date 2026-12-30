@@ -407,7 +407,12 @@ function andeanRigChoice(culture: AndeanCulture, kind: UnitKind, unitGender: Per
  */
 const MISSION_HERO_RIGS: Readonly<Record<string, Readonly<Record<string, RigModelChoice>>>> = {
   [REBELDE_MISSION_ID]: { tupac_amaru: { asset: TUPAC_AMARU_HERO_ASSET_ID, variant: 'tupac_amaru_hero' } },
-  m_cusco_1536: { manco_inca: { asset: MANCO_INCA_HERO_ASSET_ID, variant: 'manco_inca_hero' } },
+  m_cusco_1536: {
+    manco_inca: { asset: MANCO_INCA_HERO_ASSET_ID, variant: 'manco_inca_hero' },
+    // The same man once he rides down to the plain of Ollantaytambo, and the few who had horses with him.
+    manco_a_caballo: { asset: MOUNTED_RIG_ASSET_ID, variant: 'mounted_inca' },
+    jinetes_de_manco: { asset: MOUNTED_RIG_ASSET_ID, variant: 'mounted_inca' },
+  },
   m_tambotoco: {
     manco_capac: { asset: MANCO_CAPAC_HERO_ASSET_ID, variant: 'manco_capac_hero' },
     mama_huaco: { asset: MAMA_HUACO_HERO_ASSET_ID, variant: 'mama_huaco_hero' },

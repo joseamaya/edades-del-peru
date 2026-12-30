@@ -8,6 +8,7 @@ import { juntaBot } from '../junta-cusco-bot';
 import { mirafloresBot } from '../miraflores-bot';
 import { tarapacaBot } from '../tarapaca-bot';
 import { aricaBot } from '../arica-bot';
+import { cusco1536Bot } from '../cusco-1536-bot';
 import { independenciaBot } from '../independencia-bot';
 import { brenaBot } from '../brena-bot';
 import type { HeritageBuildingId } from '../../src/model/defs/heritage';
@@ -1003,13 +1004,15 @@ test('plays m4 Wari in four acts: Conchopata, the capital, the caravan network a
   expect(errors).toEqual([]);
 });
 
-test('plays Cusco en llamas in four acts: the depot, the qollqas, Sacsayhuamán, the siege and the retreat', async ({
+test('plays Cusco en llamas in five acts, from the burning roofs to the flooded plain of Ollantaytambo', async ({
   page,
 }) => {
   test.setTimeout(600_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await installCampaignBot(page);
+  // Both answers of every choice are played headless in cusco-1536-played.test.ts with this same player.
+  await page.addInitScript({ content: `window.__cuscoBot = ${cusco1536Bot.toString()};` });
   await page.goto('/?mission=m_cusco_1536&seed=777&fog=0&low=1&noloop=1&intro=0');
   await page.waitForFunction(() => (window as unknown as { game?: any }).game?.mission !== undefined, null, {
     timeout: 30_000,
@@ -1020,222 +1023,48 @@ test('plays Cusco en llamas in four acts: the depot, the qollqas, Sacsayhuamán,
 
   const out = await page.evaluate(() => {
     const g = (window as unknown as { game: any }).game;
-    const bot = (window as unknown as CampaignBotWindow).__campaignBot;
+    const run = (window as unknown as CampaignBotWindow).__campaignBot;
     g.loop.stop();
     if (g.getPaused()) g.togglePause();
-    const m = g.mission;
-    const center = [...g.buildings.values()].find((b: any) => b.owner === 0 && b.kind === 'center') as any;
-    const manco = [...g.units.values()].find((u: any) => u.owner === 0 && u.tag === 'manco_inca') as any;
-    const workers = [...g.units.values()].filter((u: any) => u.owner === 0 && u.kind === 'worker' && !u.dead) as any[];
-    if (!center || !manco || workers.length < 4) return { setup: false, workers: workers.length };
-    const ids = (list: any[]) => list.filter((u) => u && !u.dead).map((u) => u.id);
-    const res = () => g.players[0].resources;
-    const state = (id: string) => m.getObjectiveState(id) as string;
-    const army = () =>
-      [...g.units.values()]
-        .filter((u: any) => u.owner === 0 && !u.dead && u.kind !== 'worker' && u.kind !== 'scout' && u !== manco)
-        .map((u: any) => u.id);
-    const point = (id: string) => {
-      const def = m.def.objectives.find((o: any) => o.id === id);
-      if (!def?.pos) throw new Error(`objective ${id} has no anchor`);
-      return g.resolveMissionPoint(def.pos) as { x: number; z: number };
+    const pressed: string[] = [];
+    const press = (id: string) => {
+      const button = document.querySelector<HTMLElement>(`#ed-signals [data-signal="${id}"]`);
+      if (!button) return;
+      pressed.push(id);
+      button.click();
     };
-    const move = (unitIds: number[], target: { x: number; z: number }) => {
-      if (unitIds.length)
-        g.executeCommand({ kind: 'order', unitIds, order: { kind: 'move', target }, clear: true }, false);
-    };
-    const attackMove = (unitIds: number[], target: { x: number; z: number }) => {
-      if (unitIds.length)
-        g.executeCommand({ kind: 'order', unitIds, order: { kind: 'attack_move', target }, clear: true }, false);
-    };
-    const marks: Record<string, number> = {};
-    const runUntil = (objectiveId: string, cap: number, each?: () => void, step = 2) => {
-      let waited = 0;
-      while (state(objectiveId) !== 'completed' && waited < cap && !bot.ended()) {
-        each?.();
-        bot.run(step);
-        waited += step;
-      }
-      marks[objectiveId] = Math.round(bot.time());
-      return state(objectiveId);
-    };
-    // Like a player: an idle worker goes to the nearest node of what the act needs, even with a partial load.
-    const mine = (resource: string, near: { x: number; z: number }) => {
-      for (const u of workers) {
-        if (!bot.free(u, resource)) continue;
-        const node = ([...g.resourceNodes.values()] as any[])
-          .filter((n) => !n.dead && !n.depleted && n.resource === resource)
-          .sort(
-            (a, b) => Math.hypot(a.pos.x - near.x, a.pos.z - near.z) - Math.hypot(b.pos.x - near.x, b.pos.z - near.z),
-          )[0];
-        if (node)
-          g.executeCommand(
-            { kind: 'order', unitIds: [u.id], order: { kind: 'gather', entityId: node.id }, clear: true },
-            false,
-          );
-      }
-    };
-    const stockUp = (resource: string, amount: number, cap: number, near: { x: number; z: number }) => {
-      let wait = 0;
-      while (res()[resource] < amount && wait < cap && !bot.ended()) {
-        mine(resource, near);
-        bot.run(3);
-        wait += 3;
-      }
-      return { wait, have: Math.round(res()[resource]) };
-    };
-    const phases: Record<string, string> = { start: g.sitePhase };
-    const camp = { x: center.pos.x, z: center.pos.z };
-    const scout = [...g.units.values()].find((u: any) => u.owner === 0 && u.kind === 'scout' && !u.dead) as any;
-
-    // Act I: the depot, the reconnaissance, the maize and the stores, then the qollqa work turn.
-    const depotAt = point('a1_deposito');
-    const spot = g.findFreeSpot(depotAt.x, depotAt.z, 2) ?? depotAt;
-    g.executeCommand({ kind: 'place', building: 'mill', x: spot.x, z: spot.z });
-    const depot = [...g.buildings.values()].find((b: any) => b.owner === 0 && b.kind === 'mill' && !b.dead) as any;
-    let depotWaited = 0;
-    while (depot && !depot.constructionComplete && depotWaited < 90) {
-      bot.build([workers[0].id], depot.id);
-      bot.run(3);
-      depotWaited += 3;
-    }
-    const crossing = point('a1_explorar');
-    const recon = runUntil('a1_explorar', 150, () => move(ids([scout]), crossing), 3);
-    const maizStock = stockUp('food', 160, 420, camp);
-    const maiz = state('a1_maiz');
-    const stoneStock = stockUp('stone', 110, 360, camp);
-    const woodStock = stockUp('wood', 70, 300, camp);
-    const materiales = state('a1_materiales');
-    const qollqas = point('a1_qollqas');
-    let startWaited = 0;
-    while (state('a1_qollqas') !== 'activo' && startWaited < 90) {
-      const call = m.callableAt('cusco_qollqas')[0];
-      if (call?.ready) m.activateObjective(call.def.id);
-      bot.run(2);
-      startWaited += 2;
-    }
-    const qollqasDone = runUntil('a1_qollqas', 180, () => move(ids(workers), qollqas), 3);
-    phases.qollqas = g.sitePhase;
-
-    // Act II: the march, the occupation, and the documented withdrawal.
-    const foot = point('a2_marcha');
-    const marcha = runUntil('a2_marcha', 180, () => move(army(), foot), 3);
-    const sacsay = point('a2_sacsay');
-    const sacsayDone = runUntil('a2_sacsay', 300, () => attackMove(army(), sacsay), 4);
-    const rally = point('a2_repliegue');
-    const repliegue = runUntil('a2_repliegue', 150, () => move(army().slice(0, 8), rally), 4);
-    phases.trazo = g.sitePhase;
-
-    // Act III: the pirca turn under the horse sally, then the ring on the plaza.
-    const stoneIII = stockUp('stone', 160, 360, camp);
-    const woodIII = stockUp('wood', 60, 300, camp);
-    const acopio = state('a3_acopio');
-    const pircasAt = point('a3_pircas');
-    // The works are called from their card once the store has the materials.
-    let pircaStart = 0;
-    while (state('a3_pircas') !== 'activo' && pircaStart < 60 && !bot.ended()) {
-      const call = m.callableAt('cusco_pircas')[0];
-      if (call?.ready) m.activateObjective(call.def.id);
-      bot.run(2);
-      pircaStart += 2;
-    }
-    const pircasDone = runUntil(
-      'a3_pircas',
-      240,
-      () => {
-        move(ids(workers), pircasAt);
-        attackMove(army(), { x: pircasAt.x + 4, z: pircasAt.z });
-      },
-      3,
+    const player = (window as any).__cuscoBot(
+      g,
+      { quarter: 'colcampata', ruse: 'quedarse', party: 'muchos', sowing: 'mitad' },
+      press,
     );
-    phases.pircas = g.sitePhase;
-    const plaza = point('a3_cerco');
-    const cerco = runUntil(
-      'a3_cerco',
-      480,
-      () => {
-        attackMove(army(), plaza);
-        if (res().food < 100) mine('food', camp);
-      },
-      4,
-    );
-
-    // Act IV: the sowing dispersion, the regroup, the rearguard and the way out.
-    const fields = point('a4_siembra');
-    const siembra = runUntil('a4_siembra', 150, () => move(ids(workers), fields), 3);
-    const rally2 = point('a4_reagrupa');
-    const reagrupa = runUntil('a4_reagrupa', 200, () => move(army(), rally2), 4);
-    const pass = point('a4_retaguardia');
-    const retaguardia = runUntil('a4_retaguardia', 260, () => attackMove(army(), pass), 4);
-    const exit = point('a4_salida');
-    const salida = runUntil('a4_salida', 240, () => move([manco.id, ...army()], exit), 4);
-    const ejercito = runUntil('a4_ejercito', 150, () => move(army(), exit), 4);
-    bot.run(3);
+    const phases = new Set<string>();
+    for (let t = 0; t < 1800 && !run.ended(); t += 2) {
+      player.think();
+      run.run(2);
+      phases.add(g.sitePhase);
+    }
     return {
-      setup: true,
-      depot: depot ? depot.constructionComplete : false,
-      recon,
-      maizStock,
-      maiz,
-      stoneStock,
-      woodStock,
-      materiales,
-      qollqasDone,
-      marcha,
-      sacsayDone,
-      repliegue,
-      stoneIII,
-      woodIII,
-      acopio,
-      pircasDone,
-      cerco,
-      siembra,
-      reagrupa,
-      retaguardia,
-      salida,
-      ejercito,
-      phases,
-      marks,
-      mancoAlive: !manco.dead,
-      minutes: Math.round(bot.time() / 6) / 10,
-      mapSize: g.settings.mapSize,
-      site: g.siteDef?.id,
-      objectives: Object.fromEntries(m.def.objectives.map((o: any) => [o.id, m.getObjectiveState(o.id)])),
-      won: m.won as boolean | null,
+      won: g.mission.won as boolean | null,
+      minutes: Math.round(run.time() / 6) / 10,
+      pressed,
+      phases: [...phases],
+      charge: player.state('a5_carga') as string,
+      left: player.mine().length as number,
+      mapSize: g.settings.mapSize as number,
+      open: g.mission.def.objectives.map((o: any) => o.id).filter((id: string) => player.state(id) === 'activo'),
     };
   });
   const why = JSON.stringify(out);
   test.info().annotations.push({ type: 'cusco-1536-bot', description: why });
-  expect(out.setup, why).toBe(true);
-  expect(out.depot, why).toBe(true);
-  expect(out.recon, why).toBe('completed');
-  expect(out.maiz, why).toBe('completed');
-  expect(out.materiales, why).toBe('completed');
-  expect(out.qollqasDone, why).toBe('completed');
-  expect(out.phases?.qollqas, 'the qollqas stand after the work turn').toBe('qollqas');
-  expect(out.marcha, why).toBe('completed');
-  expect(out.sacsayDone, why).toBe('completed');
-  expect(out.repliegue, why).toBe('completed');
-  expect(out.phases?.trazo, 'the barricades are traced after the withdrawal').toBe('pircas_obras');
-  expect(out.acopio, why).toBe('completed');
-  expect(out.pircasDone, why).toBe('completed');
-  expect(out.phases?.pircas, 'the barricades stand after the work turn').toBe('pircas');
-  expect(out.cerco, why).toBe('completed');
-  expect(out.siembra, why).toBe('completed');
-  expect(out.reagrupa, why).toBe('completed');
-  expect(out.retaguardia, why).toBe('completed');
-  expect(out.salida, why).toBe('completed');
-  expect(out.ejercito, why).toBe('completed');
-  expect(out.mancoAlive, why).toBe(true);
-  expect(out.objectives?.obj_manco, why).not.toBe('failed');
-  // Pacing lock: the four acts with the depot economy and the 320 m map take the bot ~12.9 simulated
-  // minutes (qollqas 5:42, Sacsayhuamán 7:46, the withdrawal 8:18, pircas 9:03, the ring 9:51, the
-  // regrouped column 12:55). A human is far slower; the band only catches a collapsed or endless run.
-  expect(out.minutes, why).toBeGreaterThanOrEqual(10);
-  expect(out.minutes, why).toBeLessThanOrEqual(20);
-  expect(out.mapSize, 'the model mission runs on 320 m').toBe(320);
-  expect(out.site).toBe('cusco_inca_site');
   expect(out.won, why).toBe(true);
+  // Every decision is a button on the HUD.
+  expect(out.pressed, why).toEqual(['a1_colcampata', 'a2_quedarse', 'a2_soltar', 'a3_muchos', 'a4_mitad', 'a5_agua']);
+  expect(out.phases, why).toEqual(['techos', 'cenizas']);
+  expect(out.charge, why).toBe('completed');
+  expect(out.mapSize).toBe(320);
+  expect(out.minutes, why).toBeGreaterThan(9);
+  expect(out.minutes, why).toBeLessThan(18);
   expect(errors).toEqual([]);
 });
 

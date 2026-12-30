@@ -1,0 +1,79 @@
+{
+  "asset_id": "cusco_tower_round",
+  "source_scene": "scenes/cusco_architecture_kit.blend",
+  "script": "scripts/blender/build_cusco_architecture_kit.py",
+  "scale": 1.0,
+  "up": "Y",
+  "front": "+Z",
+  "pivot": "footprint centre at ground level",
+  "collision": "layoutBlockers(CUSCO_CITY_LAYOUT, CUSCO_KIT_FOOTPRINTS) in src/model/defs/cuscoCity.ts",
+  "confidence": "inferred",
+  "sources": [
+    "docs/historia/civilizaciones/inca.md",
+    "docs/historia/campanas/cusco_1536.md"
+  ],
+  "license": "project-owned procedural geometry (no third-party asset)",
+  "budget": {
+    "LOD0": 8000,
+    "LOD1": 2400
+  },
+  "reviewed": false,
+  "lods": {
+    "LOD0": {
+      "triangles": 6434,
+      "draw_calls": 3,
+      "materials": [
+        "MAT-Arch_IncaAshlar",
+        "MAT-Arch_IncaEarth",
+        "MAT-Arch_IncaJoint"
+      ],
+      "bounds": {
+        "min": [
+          -5.463,
+          -5.458,
+          0.0
+        ],
+        "max": [
+          5.458,
+          5.46,
+          8.4
+        ],
+        "size": [
+          10.921,
+          10.918,
+          8.4
+        ]
+      },
+      "file": "cusco_tower_round_lod0.glb",
+      "bytes": 555072
+    },
+    "LOD1": {
+      "triangles": 1084,
+      "draw_calls": 3,
+      "materials": [
+        "MAT-Arch_IncaAshlar",
+        "MAT-Arch_IncaEarth",
+        "MAT-Arch_IncaJoint"
+      ],
+      "bounds": {
+        "min": [
+          -5.421,
+          -5.166,
+          0.0
+        ],
+        "max": [
+          5.422,
+          5.166,
+          8.4
+        ],
+        "size": [
+          10.842,
+          10.331,
+          8.4
+        ]
+      },
+      "file": "cusco_tower_round_lod1.glb",
+      "bytes": 96136
+    }
+  }
+}

@@ -675,6 +675,7 @@ export const es = {
   'hud.environment.litterDown': 'La litera baja al suelo',
   'hud.environment.homage': 'El señor de Chimu se rinde',
   'hud.environment.grassFire': 'El pajonal arde: el fuego avanza con el viento',
+  'hud.environment.plainFlood': 'El agua cubre el llano',
   'hud.environment.litterTaken': 'La litera cambia de manos',
   'hud.environment.assemblySits': 'Los ayllus se sientan',
   'hud.environment.curtainFalls': 'Cae la cortina de la litera',

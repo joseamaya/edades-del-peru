@@ -154,50 +154,20 @@ export const SHOTS = {
   },
   cusco_llamas: {
     mission: 'm_cusco_1536',
-    // Afternoon light under the night grade: at 0.08 the plaza floor went black, and at 0.22 the street
-    // fell into the roofs' shadow.
+    // Afternoon light under the night grade: the streets go black at 0.08.
     time: 0.34,
     warmup: 0.8,
-    hero: { tag: 'manco_inca', at: [158, 182], to: [180, 182], order: 'move' },
-    rows: [{ kind: 'inca_warrior', owner: 0, count: 16, at: [154, 182], to: [176, 182], order: 'move' }],
-    // Three flames along each ridge: one point per roof read as a campfire.
-    fires: [
-      [151, 168, 4.2],
-      [151, 170, 4.2],
-      [151, 172, 4.2],
-      // This roof's ridge runs east-west.
-      [179, 171, 4.2],
-      [181, 171, 4.2],
-      [183, 171, 4.2],
-      [154, 186, 4.2],
-      [156, 186, 4.2],
-      [158, 186, 4.2],
-      [172, 186, 4.2],
-      [174, 186, 4.2],
-      [176, 186, 4.2],
-      [178, 186, 4.2],
-      [180, 186, 4.2],
-      [182, 186, 4.2],
-      [184, 186, 4.2],
-      // The near roof on the right of the street.
-      [178, 175, 4.2],
-      [180, 175, 4.2],
-      [182, 175, 4.2],
-      [184, 175, 4.2],
-      [160, 162, 5.4],
-      [163, 162, 5.4],
-      [166, 162, 5.4],
-      [169, 162, 5.4],
-      [172, 162, 5.4],
-    ],
+    hero: { tag: 'villac_umu', at: [199, 236], to: [199, 258], order: 'move' },
+    rows: [{ kind: 'inca_warrior', owner: 0, count: 16, at: [199, 230], to: [199, 254], order: 'move' }],
+    missionFires: true,
     // Down the burning street: the warriors march toward the lens between the roofs.
     eye: [
-      [192, 4, 180],
-      [189, 4.5, 180],
+      [199, 4, 272],
+      [199, 4.5, 269],
     ],
     look: [
-      [160, 2, 181],
-      [162, 3, 180],
+      [199, 2, 240],
+      [199, 3, 242],
     ],
     fov: 46,
   },

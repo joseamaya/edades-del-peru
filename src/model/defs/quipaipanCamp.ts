@@ -127,7 +127,7 @@ export const QUIPAIPAN_WORKS_LAYOUT: readonly ArchPlacement[] = [
 export const QUIPAIPAN_LAYOUT: readonly ArchPlacement[] = [...QUIPAIPAN_CITY_LAYOUT, ...QUIPAIPAN_WORKS_LAYOUT];
 
 /** The qollqa terrace blocks (its heaps in front stay walkable); the camp blocks as one walled compound. */
-const QOLLQA_FOOTPRINT: ArchFootprint = { minX: -11.8, maxX: 11.8, minZ: -2.8, maxZ: 2.85 };
+export const QOLLQA_FOOTPRINT: ArchFootprint = { minX: -11.8, maxX: 11.8, minZ: -2.8, maxZ: 2.85 };
 const QUIUIPAY_FOOTPRINT: ArchFootprint = { minX: -13.07, maxX: 13.07, minZ: -10.07, maxZ: 10.07 };
 export const QUIPAIPAN_KIT_FOOTPRINTS: Partial<Record<string, ArchFootprint>> = {
   ...CUSCO_KIT_FOOTPRINTS,

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Generate the authored Cusco 1536 heightfield and its painted ground (320 m native map).
 
-`m_cusco_1536` keeps the shared Cusco composition at its absolute 256 m anchor
-(`cuscoIncaPoint(124.8, 130.6)` = `166.4, 174.13`): the extra 64 m of the 320 m map is new land for
-Manco's camp, the campiña terraces, the Sacsayhuamán ridge, the siege approach and the retreat corridor.
-The field spans the whole map and is applied through `MissionSite.heightField`.
+`m_cusco_1536` plays on its own map (`src/model/defs/cusco1536Valley.ts` holds the same places). The east is Cusco:
+the city on the valley floor, the hill of Sacsayhuaman north of it with its walls towards an esplanade, the road of
+Chinchaysuyu that goes round the hill by the west and the one of Calca by the east. The west is Ollantaytambo: a hill
+cut in terraces over a plain, and the river. Tens of kilometres are pressed into the ridge between them.
 """
 
 from __future__ import annotations
@@ -20,39 +20,31 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'src/model/defs/cusco1536Heightmap.ts'
 
 SIZE = 320
-N = 161
+N = 321
 
-# Shared Cusco composition anchors in the mission frame (`cuscoCity.ts`, scaled 256/192) and their
-# elevations (`MissionSite.y`).
-CUSCO_SITE = (166.4, 174.1333)
-CUSCO_Y = 5.0
-SACSAY = (158.0, 141.0)
-SACSAY_Y = 14.6
-# Manco's camp terrace and the army's works (`cusco1536Works.ts`).
-CAMP = (70.0, 178.0)
-CAMP_Y = 6.2
-PIRCAS = (112.0, 188.0)
-PIRCAS_Y = 4.6
-# The retreat road leaves the map toward Ollantaytambo (north-west in the map frame).
-RETREAT = ((70.0, 178.0), (58.0, 132.0), (48.0, 92.0), (30.0, 54.0), (16.0, 24.0))
-RETREAT_FLOOR = 4.4
-# Dry gorge west of the city, between the camp and the siege works, crossed by the camp road.
-RAVINE = ((96.0, 136.0), (98.0, 162.0), (100.0, 188.0), (99.0, 214.0))
-RAVINE_FLOOR = 2.35
-RAVINE_FORDS = ((98.0, 185.0), (99.0, 160.0))
-# Rock outcrop west of the camp: the works' quarry (`layout.quarries`).
-QUARRY = (36.0, 150.0)
-
-
-def dist_to_segment(x: float, z: float, ax: float, az: float, bx: float, bz: float) -> float:
-    dx, dz = bx - ax, bz - az
-    length = dx * dx + dz * dz
-    t = 0.0 if length == 0 else max(0.0, min(1.0, ((x - ax) * dx + (z - az) * dz) / length))
-    return math.hypot(x - (ax + t * dx), z - (az + t * dz))
-
-
-def dist_to_polyline(x: float, z: float, points: tuple[tuple[float, float], ...]) -> float:
-    return min(dist_to_segment(x, z, *points[i], *points[i + 1]) for i in range(len(points) - 1))
+PLAZA = (232.0, 206.0)
+CITY_Y = 5.0
+ESPLANADE_Y = 13.0
+SUMMIT_Y = 21.0
+# The walls of Sacsayhuaman run east-west; their two gates are ramps between the sections.
+WALL_Z = 104.0
+GATES = (213.0, 249.0)
+SUMMIT = (181.0, 281.0, 106.0, 134.0)
+# Roads as (x, z, y): the way round the hill by the west, the way to Calca by the east, the path from Colcampata.
+WEST_ROAD = ((176.0, 200.0, 5.2), (152.0, 176.0, 6.0), (147.0, 124.0, 9.0), (154.0, 88.0, 12.4), (182.0, 76.0, 13.0))
+EAST_ROAD = ((276.0, 122.0, 21.0), (294.0, 114.0, 17.6), (303.0, 82.0, 13.6), (305.0, 50.0, 12.0), (306.0, 18.0, 11.0))
+EAST_CITY = ((284.0, 184.0, 5.4), (302.0, 160.0, 8.0), (306.0, 128.0, 13.0), (300.0, 104.0, 15.6))
+HILL_PATH = ((200.0, 128.0, 21.0), (182.0, 138.0, 17.0), (190.0, 152.0, 11.2), (200.0, 166.0, 7.0))
+# The terraces of Ollantaytambo: six walls 9 m apart, from the summit down to the plain, and the stair up the middle.
+ANDEN_X = (31.0, 97.0)
+ANDEN_TOP = 20.0
+ANDEN_STEP = 2.4
+ANDEN_Z = (146.0, 155.0, 164.0, 173.0, 182.0, 191.0)
+STAIR_X = 64.0
+PLAIN_Y = 5.6
+RIVER_Z = 289.0
+# The gap in the ridge where the road of the valley comes in from Cusco.
+PASS = ((100.0, 248.0, 5.8), (128.0, 252.0, 6.6), (156.0, 256.0, 6.0), (190.0, 250.0, 5.2))
 
 
 def noise(x: float, z: float) -> float:
@@ -63,81 +55,97 @@ def noise(x: float, z: float) -> float:
     )
 
 
-def site_pad(h: float, x: float, z: float, site: tuple[float, float], elevation: float) -> float:
-    m = 1.0 - smooth(15.0, 26.0, math.hypot(x - site[0], z - site[1]))
-    return h * (1.0 - m) + elevation * m
+def road(h: float, x: float, z: float, path: tuple[tuple[float, float, float], ...], half: float, soft: float) -> float:
+    best, level = 1e9, 0.0
+    for (ax, az, ay), (bx, bz, by) in zip(path, path[1:]):
+        dx, dz = bx - ax, bz - az
+        t = max(0.0, min(1.0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)))
+        d = math.hypot(x - (ax + t * dx), z - (az + t * dz))
+        if d < best:
+            best, level = d, ay + (by - ay) * t
+    m = 1.0 - smooth(half, half + soft, best)
+    return h * (1.0 - m) + level * m
+
+
+def distance(x: float, z: float, path: tuple[tuple[float, float, float], ...]) -> float:
+    return min(
+        math.hypot(x - (a[0] + t * (b[0] - a[0])), z - (a[1] + t * (b[1] - a[1])))
+        for a, b in zip(path, path[1:])
+        for t in [max(0.0, min(1.0, ((x - a[0]) * (b[0] - a[0]) + (z - a[1]) * (b[1] - a[1])) / ((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2)))]
+    )
+
+
+def cusco(x: float, z: float) -> float:
+    """East of the ridge."""
+    h = 5.2 + 0.35 * noise(x, z)
+    city = 1.0 - smooth(60.0, 84.0, max(abs(x - PLAZA[0]), abs(z - 214.0)))
+    h = h * (1.0 - city) + CITY_Y * city
+    # The hill: a level summit with a steep face to the city, and behind the walls the esplanade.
+    across = smooth(164.0, 180.0, x) * (1.0 - smooth(284.0, 296.0, x))
+    face = 1.0 - smooth(135.0, 158.0, z)
+    hill = SUMMIT_Y + 0.25 * noise(x * 1.3, z * 1.3)
+    h = h + (hill - h) * across * face
+    loose = 22.0 * (1.0 - across)
+    north = 1.0 - smooth(100.0 - loose, 104.0 + loose, z)
+    ground = ESPLANADE_Y + 0.25 * noise(x, z)
+    # The rocks of Suchuna close the esplanade on the north.
+    knoll = 1.0 - smooth(0.4, 1.0, math.hypot((x - 232.0) / 58.0, (z - 38.0) / 19.0))
+    ground += 6.5 * knoll + 9.0 * smooth(26.0, 0.0, z)
+    h = h * (1.0 - north) + ground * north
+    for gx in GATES:
+        way = (1.0 - smooth(4.0, 6.0, abs(x - gx))) * smooth(84.0, 88.0, z) * (1.0 - smooth(118.0, 122.0, z))
+        ramp = ESPLANADE_Y + (SUMMIT_Y - ESPLANADE_Y) * max(0.0, min(1.0, (z - 90.0) / 26.0))
+        h = h * (1.0 - way) + ramp * way
+    # Colcampata: a terrace over the city at the foot of the hill.
+    pad = 1.0 - smooth(0.75, 1.15, max(abs(x - 206.0) / 17.0, abs(z - 156.0) / 7.0))
+    h = h * (1.0 - pad) + 9.4 * pad
+    h = road(h, x, z, HILL_PATH, 4.0, 5.0)
+    # The rim of the valley.
+    h += smooth(300.0, 320.0, x) * 9.0 * smooth(20.0, 60.0, z) + smooth(292.0, 320.0, z) * 9.0
+    h = road(h, x, z, WEST_ROAD, 7.0, 9.0)
+    h = road(h, x, z, EAST_CITY, 5.0, 7.0)
+    return road(h, x, z, EAST_ROAD, 6.0, 7.0)
+
+
+def ollantaytambo(x: float, z: float) -> float:
+    """West of the ridge."""
+    plain = PLAIN_Y + 0.2 * noise(x, z)
+    level = ANDEN_TOP
+    for i, wall in enumerate(ANDEN_Z):
+        below = ANDEN_TOP - ANDEN_STEP * (i + 1) if i < 5 else PLAIN_Y
+        level += (below - level) * smooth(wall - 0.6, wall + 0.6, z)
+    stair = 1.0 - smooth(4.0, 5.4, abs(x - STAIR_X))
+    climb = PLAIN_Y + (ANDEN_TOP - PLAIN_Y) * max(0.0, min(1.0, (197.0 - z) / 52.0))
+    level = level * (1.0 - stair) + climb * stair
+    side = max(ANDEN_X[0] - x, x - ANDEN_X[1])
+    # Crags on both sides of the terraces, and the mountain behind.
+    crag = smooth(0.5, 9.0, side) * (1.0 - smooth(188.0, 208.0, z))
+    rock = 21.0 + 5.0 * smooth(4.0, 26.0, side) + 1.2 * noise(x * 1.7, z * 1.7)
+    h = level + (rock - level) * crag
+    h += 15.0 * smooth(116.0, 84.0, z) + 1.5 * noise(x, z) * smooth(112.0, 90.0, z)
+    h = h if z < 200.0 else h * (1.0 - smooth(200.0, 208.0, z)) + plain * smooth(200.0, 208.0, z)
+    # A mountain on the west edge.
+    h += 12.0 * smooth(16.0, 0.0, x) * (1.0 - smooth(258.0, 276.0, z))
+    # The river, its bank low enough to be flooded from, and the far shore.
+    bank = 1.0 - smooth(6.0, 13.0, abs(z - RIVER_Z - 2.5 * math.sin(x * 0.06)))
+    h = h * (1.0 - bank) + 0.9 * bank
+    return h + 13.0 * smooth(302.0, 318.0, z)
 
 
 def cusco1536(x: float, z: float) -> float:
-    h = 5.4 + 0.5 * noise(x, z)
-
-    # Cusco: the city sits in a shallow basin round its plaza.
-    basin = 1.0 - smooth(36.0, 92.0, math.hypot(x - CUSCO_SITE[0], z - CUSCO_SITE[1]))
-    h = h * (1.0 - basin) + 5.0 * basin
-
-    # Campiña: irrigated terraces south-west of the camp, stepped but walkable.
-    fields = math.exp(-(((x - 60.0) / 34.0) ** 2 + ((z - 210.0) / 24.0) ** 2))
-    h += fields * (0.35 * math.sin(x * 0.32) + 0.22 * math.sin(z * 0.27))
-
-    # Sacsayhuamán: a broad ridge over the city with a level shoulder under the terraces. The mask falls
-    # off before the city's north blocks (the terraces are 70 m wide, the hill only ~15 m deep).
-    ridge = 1.0 - smooth(0.62, 1.18, math.hypot((x - SACSAY[0]) / 60.0, (z - SACSAY[1]) / 15.0))
-    h = h * (1.0 - ridge) + (SACSAY_Y + 1.4 + 0.8 * math.sin(x * 0.09)) * ridge
-    shoulder = 1.0 - smooth(0.0, 0.55, math.hypot((x - SACSAY[0]) / 46.0, (z - SACSAY[1]) / 10.0))
-    h = h * (1.0 - shoulder * 0.7) + SACSAY_Y * shoulder * 0.7
-    # The approach up the back of the hill: a walkable Inca road, the climb the army uses.
-    ramp_d = dist_to_segment(x, z, SACSAY[0], 108.0, SACSAY[0], 136.0)
-    ramp = 1.0 - smooth(4.0, 8.0, ramp_d)
-    if ramp > 0.001:
-        t = max(0.0, min(1.0, (z - 108.0) / 28.0))
-        h = h * (1.0 - ramp) + (5.5 + (SACSAY_Y - 5.5) * t) * ramp
-    # The city-side stairs at the east end of the terraces: the garrison's way out of Cusco.
-    stair_d = dist_to_segment(x, z, 198.0, 166.0, 190.0, 150.0)
-    stair = 1.0 - smooth(2.5, 6.0, stair_d)
-    if stair > 0.001:
-        t = max(0.0, min(1.0, (166.0 - z) / 16.0))
-        h = h * (1.0 - stair) + (5.5 + (SACSAY_Y - 5.5) * t) * stair
-
-    # The quarry knoll, a rocky shoulder west of the camp.
-    quarry = 1.0 - smooth(7.0, 22.0, math.hypot(x - QUARRY[0], z - QUARRY[1]))
-    h += 2.6 * quarry
-
-    # The retreat corridor: a low road north-west toward Ollantaytambo, with a pass at its middle.
-    corridor = 1.0 - smooth(7.0, 18.0, dist_to_polyline(x, z, RETREAT))
-    h = h * (1.0 - corridor) + RETREAT_FLOOR * corridor
-    pass_wall = math.exp(-(((x - 48.0) / 16.0) ** 2)) * math.exp(-(((z - 92.0) / 10.0) ** 2))
-    h += 4.5 * pass_wall * (1.0 - corridor * 0.8)
-
-    # Rim hills frame the basin; the north-west stays open for the retreat.
-    h += smooth(252.0, 320.0, x) * 10.0
-    h += smooth(258.0, 320.0, z) * 9.0
-    h += smooth(24.0, 0.0, z) * 6.0 * smooth(8.0, 64.0, x)
-    h += smooth(14.0, 0.0, x) * 7.0 * smooth(0.0, 40.0, z)
-
-    # The dry gorge: steep sides, a walkable floor, two fords on the roads.
-    gorge = 1.0 - smooth(0.0, 1.0, dist_to_polyline(x, z, RAVINE) / 10.0)
-    if gorge > 0.001:
-        bank = 1.0 - smooth(5.2, 8.0, dist_to_polyline(x, z, RAVINE))
-        floor = min(h, RAVINE_FLOOR)
-        h = h * (1.0 - bank) + floor * bank
-        for fx, fz in RAVINE_FORDS:
-            ford = 1.0 - smooth(5.0, 13.0, math.hypot(x - fx, z - fz))
-            h = h * (1.0 - ford) + max(h, min(h + 2.4, 4.3)) * ford
-
-    # Manco's camp: a levelled terrace in the campiña, wide enough for the centre, the depot and the qollqas.
-    # Applied after the retreat corridor, which starts at the camp and would otherwise cut its terrace.
-    camp = 1.0 - smooth(22.0, 42.0, math.hypot(x - CAMP[0], z - CAMP[1]))
-    h = h * (1.0 - camp) + CAMP_Y * camp
-
-    # The barricade line: a soft rectangular pad over the walls and their pits.
-    px, pz = PIRCAS
-    line = (1.0 - smooth(10.0, 18.0, abs(x - px))) * (1.0 - smooth(20.0, 30.0, abs(z - pz)))
-    h = h * (1.0 - line) + PIRCAS_Y * line
-
-    return site_pad(max(2.35, h), x, z, CUSCO_SITE, CUSCO_Y)
+    west = 1.0 - smooth(112.0, 124.0, x)
+    east = smooth(132.0, 142.0, x)
+    ridge = 25.0 + 3.0 * math.sin(z * 0.06 + 0.7) + 1.4 * noise(x * 1.5, z * 1.5)
+    h = ridge * (1.0 - west - east)
+    if west > 0.0:
+        h += west * ollantaytambo(x, z)
+    if east > 0.0:
+        h += east * cusco(x, z)
+    h = road(h, x, z, PASS, 8.0, 11.0)
+    return max(0.6, h)
 
 
-def slope_at(x: float, z: float, step: float = 2.0) -> float:
+def slope_at(x: float, z: float, step: float = 1.0) -> float:
     dx = (cusco1536(x + step, z) - cusco1536(x - step, z)) / (2 * step)
     dz = (cusco1536(x, z + step) - cusco1536(x, z - step)) / (2 * step)
     return math.hypot(dx, dz)
@@ -146,20 +154,22 @@ def slope_at(x: float, z: float, step: float = 2.0) -> float:
 def paint(x: float, z: float) -> tuple[float, float, float, float]:
     elevation = cusco1536(x, z)
     slope = slope_at(x, z)
-    rock = max(smooth(0.26, 0.5, slope), smooth(13.0, 16.0, elevation))
+    rock = max(smooth(0.42, 0.8, slope), smooth(22.5, 26.0, elevation))
     mottle = 0.85 + 0.3 * (0.5 + 0.5 * math.sin(x * 0.11 + 1.3) * math.sin(z * 0.09 + 0.4))
-
-    city = 1.0 - smooth(22.0, 50.0, math.hypot(x - CUSCO_SITE[0], z - CUSCO_SITE[1]))
-    camp = 1.0 - smooth(14.0, 34.0, math.hypot(x - CAMP[0], z - CAMP[1]))
-    fields = math.exp(-(((x - 60.0) / 36.0) ** 2 + ((z - 210.0) / 26.0) ** 2))
-    sacsay = 1.0 - smooth(18.0, 44.0, math.hypot(x - SACSAY[0], z - SACSAY[1]))
-    gorge = 1.0 - smooth(4.0, 10.0, dist_to_polyline(x, z, RAVINE))
-    quarry = 1.0 - smooth(6.0, 18.0, math.hypot(x - QUARRY[0], z - QUARRY[1]))
-
-    grass = (1.0 - rock) * (0.55 + 0.55 * fields) * mottle
-    dirt = (1.0 - rock) * 0.16 + 0.75 * city + 0.55 * camp + 0.25 * fields
-    sand = (1.0 - rock) * 0.04 + 0.35 * gorge
-    rock = rock + 0.8 * sacsay * rock + 0.55 * quarry * (1.0 - rock)
+    city = 1.0 - smooth(52.0, 74.0, max(abs(x - PLAZA[0]), abs(z - 216.0)))
+    trodden = max(
+        1.0 - smooth(3.0, 7.0, min(distance(x, z, p) for p in (WEST_ROAD, EAST_ROAD, EAST_CITY, PASS, HILL_PATH))),
+        0.75 * (1.0 - smooth(0.7, 1.1, max(abs(x - 231.0) / 52.0, abs(z - 120.0) / 14.0))),
+        0.45 * (1.0 - smooth(0.6, 1.1, max(abs(x - 231.0) / 56.0, abs(z - 78.0) / 16.0))),
+    )
+    shore = 1.0 - smooth(9.0, 17.0, abs(z - RIVER_Z)) if x < 118.0 else 0.0
+    terraces = 1.0 if ANDEN_X[0] < x < ANDEN_X[1] and 146.0 < z < 192.0 else 0.0
+    open_ground = 1.0 - rock
+    worn = max(city, trodden)
+    # Trampled earth in the streets and courts: no lawn inside the city.
+    grass = open_ground * (0.8 + 0.4 * terraces) * (1.0 - 0.97 * worn) * (1.0 - 0.8 * shore) * mottle
+    dirt = open_ground * (0.16 + 0.85 * worn)
+    sand = open_ground * (0.04 + 0.7 * shore + 0.3 * city)
     return normalize((grass, dirt, sand, rock))
 
 

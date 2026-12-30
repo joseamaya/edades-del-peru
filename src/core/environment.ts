@@ -58,6 +58,8 @@ export const ENVIRONMENT_EVENTS = {
   homage: { labelKey: 'hud.environment.homage', duration: 14, quiet: true },
   /** A front of fire runs over dry grass with the wind (`BurnPatch`): it burns whoever it catches. */
   grass_fire: { labelKey: 'hud.environment.grassFire', duration: 82 },
+  /** A plain flooded on purpose under an army's feet (Ollantaytambo, 1537). */
+  plain_flood: { labelKey: 'hud.environment.plainFlood', duration: 9, quiet: true },
   /** A litter changes hands: its lord is pulled out of it, another gets in, and then its curtain falls. */
   litter_taken: { labelKey: 'hud.environment.litterTaken', duration: 6, quiet: true },
   /** People who came to give their obedience sit down on the ground (`MissionLayout.assembly`). */

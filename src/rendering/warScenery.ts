@@ -441,6 +441,30 @@ export function pircaGeometry(a: Point, b: Point, ground: Ground): THREE.BufferG
   return m.finish();
 }
 
+/** Ladders of two poles and lashed rungs, their feet out from the wall. */
+export function laddersGeometry(
+  at: readonly { x: number; z: number; yaw: number }[],
+  height: number,
+  ground: Ground,
+): THREE.BufferGeometry {
+  const m = new Model();
+  const lean = 0.3;
+  const length = height / Math.cos(lean);
+  const rungs = Math.floor(length / 0.42);
+  for (const l of at) {
+    const place = (part: THREE.BufferGeometry): THREE.BufferGeometry =>
+      part.rotateX(-lean).rotateY(l.yaw).translate(l.x, ground(l.x, l.z), l.z);
+    for (const side of [-0.32, 0.32])
+      m.add(place(new THREE.CylinderGeometry(0.05, 0.07, length + 0.6, 6).translate(side, length / 2, 0)), 0x6d5236);
+    for (let i = 1; i <= rungs; i++)
+      m.add(
+        place(new THREE.CylinderGeometry(0.035, 0.035, 0.78, 5).rotateZ(Math.PI / 2).translate(0, i * 0.42, 0)),
+        0x86683f,
+      );
+  }
+  return m.finish();
+}
+
 /** Height that clears the parapet of the kit's flat adobe house, and how far a roof stands out over its walls. */
 const HOUSE_TOP = 3.65;
 const EAVES = 0.5;

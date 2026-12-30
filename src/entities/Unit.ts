@@ -105,6 +105,8 @@ export interface UnitContext {
   isWater(x: number, z: number): boolean;
   /** Speed multiplier on the authored mission roads (caravans move goods faster on the network). */
   roadSpeedAt?(x: number, z: number): number;
+  /** Share of its pace a horse keeps there: a flooded plain holds it. */
+  mireAt?(x: number, z: number): number;
   /**
    * Nearest walkable point used to resolve a unit embedded in a solid footprint. Passing the
    * unit's `fromX`/`fromZ` restricts the search to its reachable pathfinding component; a blocked
@@ -1387,7 +1389,12 @@ export class Unit {
     const direct = this.directApproach;
     this.directApproach = false;
     // Authored roads move goods faster: a caravan reads the mission network under it.
-    const roadFactor = this.kind === UnitKind.CARAVAN ? (this.ctx.roadSpeedAt?.(this.pos.x, this.pos.z) ?? 1) : 1;
+    const roadFactor =
+      this.kind === UnitKind.CARAVAN
+        ? (this.ctx.roadSpeedAt?.(this.pos.x, this.pos.z) ?? 1)
+        : unitClassFor(this.kind) === 'cavalry'
+          ? (this.ctx.mireAt?.(this.pos.x, this.pos.z) ?? 1)
+          : 1;
 
     if (direct) {
       // `directStep` already set the velocity/targetYaw; just animate the walk.

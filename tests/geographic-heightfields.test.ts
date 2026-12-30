@@ -35,7 +35,7 @@ interface CaseSpec {
 
 const CASES: CaseSpec[] = [
   { id: 'm6b_guerra_civil', size: 321, hasRiver: true, keepsWater: true, groves: true, bare: true },
-  { id: 'm_cusco_1536', size: 161, hasRiver: false, keepsWater: false, groves: true, bare: true },
+  { id: 'm_cusco_1536', size: 321, hasRiver: false, keepsWater: true, groves: true, bare: true },
   { id: 'm_lima_1821', size: 161, hasRiver: true, keepsWater: true, groves: true, bare: true },
   { id: 'm_miraflores', size: 161, hasRiver: false, keepsWater: true, groves: true, bare: true },
   { id: 'm_real_felipe', size: 129, hasRiver: false, keepsWater: true, groves: false, bare: true },
@@ -263,10 +263,11 @@ describe('mission-scoped heightfields', () => {
   });
 
   it('keeps the steep missions reachable on the path grid', () => {
-    // (Tarapacá's eastern hills are meant to be out of reach: `tarapaca-played.test.ts` covers its places.)
+    // (Tarapacá's eastern hills are meant to be out of reach: `tarapaca-played.test.ts` covers its places; the rims round the
+    // three grounds of Cusco en llamas are too: `cusco-1536-played.test.ts`.)
     // The steep fields must not fence areas off: the pathfinder blocks a 1 m cell above
     // MAX_WALKABLE_SLOPE, so a sharp ridge can leave whole pockets unreachable (it did once).
-    for (const id of ['m_vilcabamba', 'm_brena', 'm6b_guerra_civil', 'm_cusco_1536']) {
+    for (const id of ['m_vilcabamba', 'm_brena', 'm6b_guerra_civil']) {
       const { mission, override } = resolve(id);
       const field = override;
       const cells = walkableComponents(field);

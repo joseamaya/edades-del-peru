@@ -275,6 +275,8 @@ export const ARCH_SURFACES: Record<
     natural: { tint: 0xdcd6c8, saturation: 0.78 },
   },
   'MAT-Arch_IncaEarth': { set: 'plaster_detail', normal: 0.9, keepColor: true },
+  // What the fire of 1536 leaves: soot on the adobe, charred beams and ash.
+  'MAT-Arch_IncaChar': { set: 'plaster_detail', normal: 0.9, keepColor: true },
   // The Haukaypata sand faces the sky: at Cusco's low sun the documented tan read as grey-blue ground, so it
   // is lifted like the colonial paving.
   'MAT-Arch_IncaSand': { set: 'plaster_detail', normal: 0.4, keepColor: true, lift: 1.25, natural: { lift: 0.88 } },

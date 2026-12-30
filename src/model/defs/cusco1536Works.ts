@@ -1,124 +1,168 @@
 import { layoutBlockers, type ArchFootprint, type ArchPlacement } from './architectureKit';
-import { CUSCO_CITY_LAYOUT, CUSCO_KIT_FOOTPRINTS } from './cuscoCity';
+import { CUSCO_KIT_FOOTPRINTS } from './cuscoCity';
+import { CUSCO_1536_PLACES as P, OLLANTAYTAMBO_TERRACES } from './cusco1536Valley';
+import { QOLLQA_FOOTPRINT } from './quipaipanCamp';
 import type { SitePhasePlan } from './sitePhases';
 
 /**
- * Cusco en llamas (`m_cusco_1536`): Cusco on its plaza (the shared `cuscoCity.ts` composition) plus the works of
- * Manco's army, drawn by the Cusco kit and following the mission's acts:
- * - `alzamiento`: the army gathers west of the city; its qollqas go up on a levelled terrace by the camp.
- * - `qollqas`: the storehouses stand, stocked for the siege (Act I's work turn).
- * - `pircas_obras`: before closing on the plaza the besiegers dig pits and raise barricades against the horses
- *   on the approach from the campiña (Act III).
- * - `pircas`: the barricades stand either side of the road, the pits dug in front of them.
- *
- * The qollqas are the same representative row as La Guerra Civil's (LeVine, *Inka Storage Systems*). The pits,
- * the flooded fields and the barricades against the cavalry are documented in general (Hemming, *The Conquest
- * of the Incas*, ch. 10); their plan and place here are inferred. Positions are world metres on the 320 m map.
+ * What stands on the map of Cusco en llamas (`m_cusco_1536`), all of it from the Cusco kit
+ * (`scripts/blender/build_cusco_architecture_kit.py`):
+ * - Cusco: walled kanchas along straight streets round the Haukaypata, with Cora Cora on its north side, Suntur Huasi
+ *   and Hatun Cancha on its east side and the Coricancha at the far end. A representative plan, not a survey.
+ * - Sacsayhuamán: the three zig-zag walls towards the esplanade on the north, with two gates, and the three towers.
+ * - Ollantaytambo: the terraces, the stair, the six monoliths and the heads of two channels.
+ * Phases: `techos` (the city roofed) and `cenizas` (what the fire of May 1536 left; Suntur Huasi, Hatun Cancha and the
+ * Coricancha keep their roofs). The street barricades are builds of their own: they block once the crew ends them.
  */
-export const CUSCO_1536_PHASE_PLAN: SitePhasePlan = {
-  phases: ['alzamiento', 'qollqas', 'pircas_obras', 'pircas'],
-  initial: 'alzamiento',
-};
+export const CUSCO_1536_PHASE_PLAN: SitePhasePlan = { phases: ['techos', 'cenizas'], initial: 'techos' };
 
-const ONE: [number, number, number] = [1, 1, 1];
-const HALF_PI = Math.PI / 2;
-/** Yaw that turns a kit piece (front +Z) to face west (-X), towards the camp. */
-const FACE_WEST = -HALF_PI;
-/** Yaw that turns a barricade's front (+Z, the pits) east, towards the city. */
-const FACE_CITY = HALF_PI;
+type Scale = [number, number, number];
+const ONE: Scale = [1, 1, 1];
+const QUARTER = Math.PI / 2;
+const burnt = (asset: string) => ({ phaseAssets: { cenizas: `${asset}_burnt` } });
 
-/** The qollqa terrace beside Manco's camp in the campiña; its row faces the camp. */
-export const CUSCO_1536_QOLLQAS = { x: 84, z: 192 } as const;
-/** In front of the row, among the crew's heaps: where the maize is stored and the crew works. */
-export const CUSCO_1536_QOLLQA_FRONT = { x: 74, z: 192 } as const;
-
-/**
- * The barricade line west of the city, across the campiña road: two 12 m walls either side of a 6 m gate.
- * The pits are dug in front (east), facing the city; the road stays open through the gate. The line is
- * axis-aligned so its blockers are the walls themselves, not the box round a diagonal.
- */
-/** The gate in the barricade line, on the road. */
-export const CUSCO_1536_PIRCA_GATE = { x: 112, z: 188 } as const;
-/** Behind the line on the camp side: where the stone is stacked and the crew works. */
-export const CUSCO_1536_PIRCA_REAR = { x: CUSCO_1536_PIRCA_GATE.x - 6, z: CUSCO_1536_PIRCA_GATE.z } as const;
-/** Each 12 m stretch stands 9 m north and south of the gate. */
-const along = (offset: number) => ({ x: CUSCO_1536_PIRCA_GATE.x, z: CUSCO_1536_PIRCA_GATE.z + offset });
-export const CUSCO_1536_PIRCAS = [along(-9), along(9)] as const;
-
-/** The army's works: the qollqa row by the camp and the barricades on the approach. */
-export const CUSCO_1536_WORKS_LAYOUT: readonly ArchPlacement[] = [
-  { asset: 'qollqa_works', ...CUSCO_1536_QOLLQAS, rotY: FACE_WEST, scale: ONE, until: 'qollqas' },
-  { asset: 'qollqa_row', ...CUSCO_1536_QOLLQAS, rotY: FACE_WEST, scale: ONE, since: 'qollqas' },
-  // The crews' heaps and bundles: the maize coming in, the fieldstone stacked behind the line.
-  { asset: 'fardos_works', ...CUSCO_1536_QOLLQA_FRONT, rotY: HALF_PI, scale: ONE, until: 'qollqas' },
-  { asset: 'fardos', ...CUSCO_1536_QOLLQA_FRONT, rotY: HALF_PI, scale: ONE, since: 'qollqas' },
-  { asset: 'stone_yard', ...CUSCO_1536_PIRCA_REAR, rotY: 0, scale: ONE, since: 'pircas_obras' },
-  ...CUSCO_1536_PIRCAS.map((p): ArchPlacement => ({
-    asset: 'pirca_works',
-    phaseAssets: { pircas: 'pirca' },
-    ...p,
-    rotY: FACE_CITY,
-    scale: ONE,
-    since: 'pircas_obras',
-  })),
+/** Block centres and the way each gateway looks (0 south, 1 east, 2 north, 3 west). */
+const KANCHAS: readonly (readonly [x: number, z: number, turn: number])[] = [
+  // The high quarter, below Colcampata.
+  [182, 176, 0],
+  [208, 176, 0],
+  [250, 165, 0],
+  [277, 168, 0],
+  // West of the plaza, as far as the stream.
+  [186, 199, 1],
+  [186, 224, 1],
+  // South of the plaza.
+  [212, 235, 2],
+  [237, 235, 2],
+  [262, 237, 2],
+  [212, 258, 0],
+  [237, 258, 0],
+  [186, 249, 1],
+  // Beyond Hatun Cancha.
+  [300, 206, 3],
 ];
 
-/** The whole drawn site: Cusco round its plaza and the army's works. */
-export const CUSCO_1536_LAYOUT: readonly ArchPlacement[] = [...CUSCO_CITY_LAYOUT, ...CUSCO_1536_WORKS_LAYOUT];
+const wall = (x: number, z: number, length: number, turned = false): ArchPlacement => ({
+  asset: 'kancha_wall',
+  x,
+  z,
+  rotY: turned ? QUARTER : 0,
+  scale: [length / 12, 1.15, 1],
+});
 
-/** The qollqa terrace blocks (its heaps in front stay walkable); a barricade blocks along its wall, not its pits. */
-const QOLLQA_FOOTPRINT: ArchFootprint = { minX: -11.8, maxX: 11.8, minZ: -2.8, maxZ: 2.85 };
-const PIRCA_FOOTPRINT: ArchFootprint = { minX: -6, maxX: 6, minZ: -0.5, maxZ: 0.5 };
+/** Hatun Cancha: one high enclosure with a single gate on the plaza and the halls the garrison lives in. */
+const H = P.hatunCancha;
+const HATUN_CANCHA: readonly ArchPlacement[] = [
+  // The wall that ties the enclosure to the round hall.
+  wall(255, 193.4, 3.4, true),
+  wall(H.x, H.z - 13, 32),
+  wall(H.x, H.z + 13, 32),
+  wall(H.x + 16, H.z, 26, true),
+  wall(H.x - 16, H.z - 8, 10, true),
+  wall(H.x - 16, H.z + 8, 10, true),
+  { asset: 'kallanka', x: H.x + 1, z: H.z - 8.4, rotY: 0, scale: [1, 1, 0.9] },
+  { asset: 'kallanka', x: H.x + 1, z: H.z + 8.4, rotY: Math.PI, scale: [1, 1, 0.9] },
+  { asset: 'wasi', x: H.x + 12, z: H.z, rotY: -QUARTER, scale: [0.8, 1, 1] },
+];
+
+const SACSAY_WALL_Z = 104;
+const SACSAY: readonly ArchPlacement[] = [
+  ...[188, 202, 224, 238, 260, 274].map((x): ArchPlacement => ({
+    asset: 'sacsay_wall',
+    x,
+    z: SACSAY_WALL_Z,
+    rotY: Math.PI,
+    scale: ONE,
+  })),
+  { asset: 'tower_round', ...P.muyuq, rotY: 0, scale: ONE },
+  { asset: 'tower_square', ...P.sallaq, rotY: 0, scale: ONE },
+  { asset: 'tower_square', ...P.paucar, rotY: 0, scale: ONE },
+];
+
+/** The street barricades and the crew's ground beside them. */
+export const CUSCO_1536_BARRICADES = {
+  norte: { ...P.calleNorte, build: 'barricada_norte' },
+  oeste: { ...P.calleOeste, build: 'barricada_oeste' },
+} as const;
+
+const T = OLLANTAYTAMBO_TERRACES;
+const OLLANTAYTAMBO: readonly ArchPlacement[] = [
+  ...T.walls.flatMap((z) =>
+    T.x.map((x): ArchPlacement => ({ asset: 'anden_wall', x, z: z + 0.9, rotY: 0, scale: [1, 0.95, 1] })),
+  ),
+  { asset: 'monoliths', ...P.templo, rotY: 0, scale: ONE },
+  { asset: 'kallanka', x: 42, z: 134, rotY: 0, scale: [0.7, 1, 0.8] },
+  { asset: 'wasi', x: 86, z: 133, rotY: 0, scale: ONE },
+  { asset: 'sluice', ...P.compuertaOeste, rotY: 0.7, scale: ONE },
+  { asset: 'sluice', ...P.compuertaEste, rotY: -0.7, scale: ONE },
+];
+
+export const CUSCO_1536_LAYOUT: readonly ArchPlacement[] = [
+  { asset: 'plaza', ...P.plaza, rotY: 0, scale: [0.95, 1, 0.95], lift: 0.02 },
+  { asset: 'ushnu', x: P.plaza.x - 4, z: P.plaza.z + 1, rotY: 0, scale: [0.55, 0.7, 0.55] },
+  { asset: 'kallanka', ...P.coraCora, rotY: 0, scale: [1.05, 1.1, 1], ...burnt('kallanka') },
+  { asset: 'suntur_huasi', ...P.suntur, rotY: 0, scale: ONE },
+  ...KANCHAS.map(([x, z, turn]): ArchPlacement => ({
+    asset: 'kancha',
+    x,
+    z,
+    rotY: turn * QUARTER,
+    scale: ONE,
+    ...burnt('kancha'),
+  })),
+  // Colcampata, on its terrace under the fortress.
+  { asset: 'kallanka', ...P.colcampataSala, rotY: 0, scale: [0.9, 1, 0.85], ...burnt('kallanka') },
+  // The storehouses of the east side: the maize was harvested in May, so in August it is here.
+  { asset: 'qollqa_row', x: P.qollqas.x + 2, z: P.qollqas.z - 9, rotY: 0, scale: ONE },
+  { asset: 'coricancha', ...P.coricancha, rotY: 0, scale: [0.85, 1, 0.85] },
+  ...HATUN_CANCHA,
+  ...SACSAY,
+  ...Object.values(CUSCO_1536_BARRICADES).map((b): ArchPlacement => ({
+    asset: 'barricade',
+    x: b.x,
+    z: b.z,
+    rotY: 0,
+    scale: ONE,
+    build: b.build,
+  })),
+  ...OLLANTAYTAMBO,
+];
+
+const BLOCK: ArchFootprint = { minX: -10.5, maxX: 10.5, minZ: -8.5, maxZ: 8.5 };
+const HALL: ArchFootprint = { minX: -10, maxX: 10, minZ: -3.5, maxZ: 3.5 };
 export const CUSCO_1536_KIT_FOOTPRINTS: Partial<Record<string, ArchFootprint>> = {
   ...CUSCO_KIT_FOOTPRINTS,
-  qollqa_works: QOLLQA_FOOTPRINT,
+  kancha: BLOCK,
+  kallanka: HALL,
+  suntur_huasi: { minX: -4.7, maxX: 4.7, minZ: -4.7, maxZ: 4.7 },
+  coricancha: { minX: -14, maxX: 14, minZ: -11, maxZ: 11 },
+  sacsay_wall: { minX: -7, maxX: 7, minZ: -5, maxZ: 10.5 },
+  tower_round: { minX: -5.3, maxX: 5.3, minZ: -5.3, maxZ: 5.3 },
+  tower_square: { minX: -4.5, maxX: 4.5, minZ: -4, maxZ: 4 },
+  barricade: { minX: -4, maxX: 4, minZ: -0.8, maxZ: 0.8 },
+  anden_wall: { minX: -7, maxX: 7, minZ: -0.9, maxZ: 0.6 },
   qollqa_row: QOLLQA_FOOTPRINT,
-  pirca_works: PIRCA_FOOTPRINT,
-  pirca: PIRCA_FOOTPRINT,
+  monoliths: { minX: -5.7, maxX: 5.7, minZ: -0.7, maxZ: 0.7 },
+  sluice: { minX: -1.7, maxX: 1.7, minZ: -0.6, maxZ: 0.6 },
 };
 
-/** The army's works block in the phases they stand (the city's own blockers come from `cuscoCity.ts`). */
-export function cusco1536WorksBlockers() {
-  return layoutBlockers(CUSCO_1536_WORKS_LAYOUT, CUSCO_1536_KIT_FOOTPRINTS);
+export function cusco1536Blockers() {
+  return layoutBlockers(CUSCO_1536_LAYOUT, CUSCO_1536_KIT_FOOTPRINTS);
 }
 
-const behind = (offset: number, back: number, yaw = FACE_CITY) => {
-  const p = along(offset);
-  return { x: p.x - back, z: p.z, yaw };
-};
-
-/**
- * The presentation-only crews (rigs, never units): the porters raising and then stocking the qollqas, the
- * diggers at the pits and the barricades, and the watch behind the finished line.
- */
-export const CUSCO_1536_CREWS = {
-  porters: {
-    route: [
-      { x: 70, z: 182 },
-      { x: 72, z: 188 },
-      { x: CUSCO_1536_QOLLQA_FRONT.x + 1, z: CUSCO_1536_QOLLQA_FRONT.z + 3 },
-    ],
-    stations: [
-      { x: 80, z: 186, yaw: HALF_PI },
-      { x: 80, z: 192, yaw: HALF_PI },
-      { x: 80, z: 198, yaw: HALF_PI },
-    ],
-    phases: { alzamiento: 3, qollqas: 3 } as Record<string, number>,
-  },
-  diggers: {
-    route: [
-      { x: 94, z: 190 },
-      { x: 102, z: 192 },
-      { x: CUSCO_1536_PIRCA_REAR.x, z: CUSCO_1536_PIRCA_REAR.z },
-    ],
-    stations: [behind(13, 1.6), behind(6, 1.6), behind(-6, 1.6), behind(-13, 1.6)],
-    phases: { pircas_obras: 8 } as Record<string, number>,
-  },
-  watch: {
-    route: [behind(14, 3), behind(-14, 3), { x: CUSCO_1536_PIRCA_REAR.x, z: CUSCO_1536_PIRCA_REAR.z }].map(
-      ({ x, z }) => ({ x, z }),
-    ),
-    stations: [] as { x: number; z: number; yaw: number }[],
-    phases: { pircas: 5 } as Record<string, number>,
-  },
+/** The roofs each fire takes, at mid-roof, so a moved building takes its fire with it. */
+const roof = (x: number, z: number, height = 4.6, count = 5) => ({ pos: { dx: x, dz: z }, height, count });
+const near = (from: { x: number; z: number }, reach: number) =>
+  KANCHAS.filter(([x, z]) => Math.hypot(x - from.x, z - from.z) <= reach).flatMap(([x, z]) => [
+    roof(x - 5, z + 2),
+    roof(x + 5, z - 3),
+  ]);
+export const CUSCO_1536_FIRES = {
+  colcampata: [roof(204, 152, 5.4), roof(214, 152, 5.4), ...near(P.colcampata, 32)],
+  coraCora: [roof(224, 183, 5.8), roof(236, 183, 5.8), ...near(P.coraCora, 36)],
+  city: KANCHAS.filter(([, z]) => z > 190).flatMap(([x, z]) => [
+    roof(x - 6, z + 5),
+    roof(x + 1, z + 5),
+    roof(x + 7, z - 1),
+  ]),
 } as const;

@@ -23,6 +23,8 @@ export const MOUNTED_VARIANTS = [
   'mounted_rebelde',
   // The patriot montoneras (1820–1824): irregular horsemen in civilian dress, poncho and lance.
   'mounted_montonera',
+  // Manco Inca at Ollantaytambo (1537), lance in hand on a horse taken from the Spaniards (Prescott).
+  'mounted_inca',
 ] as const;
 
 export type MountedRigVariant = (typeof MOUNTED_VARIANTS)[number];
@@ -73,6 +75,15 @@ export const MOUNTED_SPECS: Record<MountedRigVariant, MountedSpec> = {
     trim: 0x7a2e24,
     hat: 'none',
     ...HORSE_COATS.montonera,
+  },
+  // Red unku with a yellow band, bare legs; the horse is one of theirs.
+  mounted_inca: {
+    coat: 0x8e2f24,
+    trim: 0xd2a43f,
+    trousers: 0x8a5a3c,
+    hat: 'none',
+    hatColor: 0x8e2f24,
+    ...HORSE_COATS.realistas,
   },
 };
 

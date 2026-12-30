@@ -1,3 +1,4 @@
+import { CUSCO_1536_PLACES } from '../src/model/defs/cusco1536Valley';
 import { QUIPAIPAN_CUSCO, QUIPAIPAN_FIELD } from '../src/model/defs/quipaipanCamp';
 import { ARICA_PLACES } from '../src/model/defs/aricaPlaza';
 import { describe, expect, it } from 'vitest';
@@ -234,16 +235,15 @@ describe('authored campaign sites', () => {
   it('keeps the Inca civil war on its authored Cusco site and mission heightfield', () => {
     const site = getAuthoredSite('cusco_inca_site')!;
     expect(site.scale).toBeCloseTo(0.7 * CUSCO_INCA_COMPOSITION_SCALE, 3);
-    expect(site.anchor.x).toBeCloseTo(124.8 * CUSCO_INCA_COMPOSITION_SCALE, 3);
-    expect(site.anchor.z).toBeCloseTo(130.6 * CUSCO_INCA_COMPOSITION_SCALE, 3);
+    expect(site.anchor).toEqual(CUSCO_1536_PLACES.plaza);
     // Both missions on this site supply their own field: the site itself no longer carries one.
     expect(site.heightField).toBeUndefined();
-    expect(site.heritageProxies.map((p) => p.id)).toEqual(['cusco_ushnu', 'cusco_qollqas', 'cusco_pircas']);
-    // The pick volume matches the drawn 3/4 ushnu (15.2 x 11.4 m), not the old full-size footprint.
-    expect(site.heritageProxies[0]?.w).toBeCloseTo(15.2, 3);
-    expect(site.heritageProxies[0]?.d).toBeCloseTo(11.4, 3);
-    expect(site.heritageProxies[0]?.h).toBeCloseTo(5.2, 3);
-    expect(site.walkableCorridor?.width).toBeCloseTo(10.667, 3);
+    expect(site.heritageProxies.map((p) => p.id)).toEqual([
+      'cusco_ushnu',
+      'suntur_huasi',
+      'sacsayhuaman',
+      'ollantaytambo',
+    ]);
 
     const quipaipan = MISSIONS.find((m) => m.id === 'm6b_guerra_civil')!;
     // m6b draws the same city under its own id, with the army's works by phase.
@@ -272,8 +272,8 @@ describe('authored campaign sites', () => {
     expect(cityField.ground?.size).toBe(128);
     const plaza = sampleAuthoredGround(cityField, site.anchor.x, site.anchor.z)!;
     expect(plaza[1], 'the Cusco basin is painted dirt').toBeGreaterThan(0.5);
-    const sacsay = sampleAuthoredGround(cityField, 158, 141)!;
-    expect(sacsay[3], 'Sacsayhuamán is painted rock').toBeGreaterThan(0.35);
+    const sacsay = sampleAuthoredGround(cityField, 219, 103)!;
+    expect(sacsay[3], 'the slope under the walls of Sacsayhuamán is painted rock').toBeGreaterThan(0.35);
   });
 
   it('keeps the Arica mission on its own plaza', () => {

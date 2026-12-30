@@ -7,7 +7,6 @@
  * uses it; `tests/city-skirts.test.ts` fails when the committed file no longer matches the plan.
  */
 import { QUIPAIPAN_CUSCO, quipaipanCityBlockers, quipaipanWorksBlockers } from '../src/model/defs/quipaipanCamp';
-import { cusco1536WorksBlockers } from '../src/model/defs/cusco1536Works';
 import { vilcabambaWorksBlockers } from '../src/model/defs/vilcabambaWorks';
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -94,13 +93,7 @@ export const ROWS: Record<Kit, RowSpec> = {
 };
 
 export type SkirtSiteId =
-  | 'colonial_site'
-  | 'cusco_inca_site'
-  | 'quipaipan_site'
-  | 'cusco_junta_site'
-  | 'lima_site'
-  | 'lima_1821_site'
-  | 'miraflores_site';
+  'colonial_site' | 'quipaipan_site' | 'cusco_junta_site' | 'lima_site' | 'lima_1821_site' | 'miraflores_site';
 
 export interface SitePlan {
   id: SkirtSiteId;
@@ -189,14 +182,6 @@ export const PLANS: readonly SitePlan[] = [
       ...lima1821WorksBlockers(),
     ],
     cityBlockers: colonialCityBlockers(LIMA_1821_CITY, 'ciudad'),
-    target: 5,
-  },
-  {
-    // Cusco en llamas: the same city, its fabric clear of Manco's qollqas and the siege barricades.
-    id: 'cusco_inca_site',
-    kit: 'cusco',
-    anchor: CUSCO_CITY_PLAZA,
-    baseBlockers: [...CUSCO_CITY_BLOCKERS, ...cusco1536WorksBlockers()],
     target: 5,
   },
   {

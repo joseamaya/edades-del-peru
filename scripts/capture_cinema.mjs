@@ -98,6 +98,8 @@ try {
             }
           if (shot.day) g.sky.setOvercast(0);
           if (shot.flood) g.startEnvironmentalEvent('wet_season', true);
+          // `flooded` lets the sluices of a terrace go (`plain_flood`).
+          if (shot.flooded) g.startEnvironmentalEvent('plain_flood', true);
           // The scripted waves must not walk into the shot.
           g.mission.ended = true;
           // A site that grows by phases (Chavín, Caral) can be shown at a later stage than the opening.

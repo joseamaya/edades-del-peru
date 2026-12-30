@@ -69,6 +69,7 @@ MATERIALS = {
     'thatch': ('MAT-Arch_IncaThatch', hex_rgb('#b49456'), 1.0),
     'earth': ('MAT-Arch_IncaEarth', hex_rgb('#7c6a4e'), 0.98),
     'sand': ('MAT-Arch_IncaSand', hex_rgb('#c2ad8a'), 0.97),
+    'char': ('MAT-Arch_IncaChar', hex_rgb('#2a2420'), 1.0),
 }
 
 TILE = {
@@ -79,6 +80,7 @@ TILE = {
     'MAT-Arch_IncaThatch': 1.4,
     'MAT-Arch_IncaEarth': 4.0,
     'MAT-Arch_IncaSand': 5.0,
+    'MAT-Arch_IncaChar': 2.4,
 }
 
 
@@ -1292,6 +1294,235 @@ def fardos_works(mats, lod):
     return kit
 
 
+# Cusco en llamas on its own map (`src/model/defs/cusco1536Works.ts`): the blocks of the city and what the fire
+# leaves of them, the great walls of Sacsayhuamán without their towers, the towers, the refuge on the plaza and
+# the terraces of Ollantaytambo.
+
+KANCHA_W, KANCHA_D = 21.0, 17.0
+KANCHA_WALL_H = 2.7
+
+
+def kancha_block(mats, lod, burnt):
+    """A city block: a walled kancha whose houses back onto the enclosure round a patio, one gateway on the
+    street. Documented: the plan (Cusco, Ollantaytambo). Assumed: the sizes, compressed for the game. `burnt`:
+    the same walls after the fire of May 1536, with no roofs and charred beams fallen across the rooms."""
+    kit = Kit(mats, lod, 171 + (6 if burnt else 0))
+    hx, hy = KANCHA_W / 2, KANCHA_D / 2
+    c = [(-hx, -hy), (hx, -hy), (hx, hy), (-hx, hy)]
+    gate = 2.2
+    for i in range(4):
+        p0, p1 = c[i], c[(i + 1) % 4]
+        length = math.dist(p0, p1)
+        dx, dy = (p1[0] - p0[0]) / length, (p1[1] - p0[1]) / length
+        nx, ny = dy, -dx
+        spans = [(0.0, length / 2 - gate / 2), (length / 2 + gate / 2, length)] if i == 0 else [(0.0, length)]
+        for s0, s1 in spans:
+            top = KANCHA_WALL_H - (kit.rng.uniform(0.0, 0.5) if burnt else 0.0)
+            a = (p0[0] + dx * s0, p0[1] + dy * s0)
+            b = (p0[0] + dx * s1, p0[1] + dy * s1)
+            ia = (a[0] - nx * 0.4, a[1] - ny * 0.4)
+            ib = (b[0] - nx * 0.4, b[1] - ny * 0.4)
+            kit.slab(ia, ib, 0.8, [(0, 0), (s1 - s0, 0), (s1 - s0, top), (0, top)], 'joint')
+            kit.coursed_face(a, b, 0.0, min(top, 1.7), 'ashlar', course=0.56, width=(0.8, 1.5), bulge=0.05,
+                             batter=0.015)
+            # Adobe over the cut stone, blackened where the thatch burnt against it.
+            kit.slab((ia[0] + nx * 0.02, ia[1] + ny * 0.02), (ib[0] + nx * 0.02, ib[1] + ny * 0.02), 0.78,
+                     [(0, 1.7), (s1 - s0, 1.7), (s1 - s0, top + 0.02), (0, top + 0.02)], 'char' if burnt else 'adobe')
+    kit.box(0.0, -0.4, 0.0, KANCHA_W - 1.6, KANCHA_D - 1.6, 0.08, 'earth')
+    # Houses: (centre, size, turned), the long side against the enclosure.
+    houses = [((0.0, hy - 2.5), (15.0, 4.4), 0.0), ((-hx + 2.4, -1.2), (9.4, 4.2), math.pi / 2),
+              ((hx - 2.4, -1.2), (9.4, 4.2), -math.pi / 2)]
+    for (cx, cy), (w, d), yaw in houses:
+        part = Kit(mats, lod, kit.rng.randrange(1000))
+        x, y = w / 2, d / 2
+        front = [(0, 0), (w / 2 - 0.55, 0), (w / 2 - 0.42, 1.9), (w / 2 + 0.42, 1.9), (w / 2 + 0.55, 0), (w, 0),
+                 (w, 2.6), (0, 2.6)]
+        wall = 'char' if burnt else 'adobe'
+        part.slab((-x, -y + 0.25), (x, -y + 0.25), 0.5, front, 'adobe')
+        for sx in (-1, 1):
+            part.box(sx * (x - 0.25), 0.0, 0.0, 0.5, d, 2.6, 'adobe')
+            if not burnt or kit.rng.random() < 0.6:
+                part.prism([(sx * (x - 0.25) - 0.25, -y + 0.1), (sx * (x - 0.25) + 0.25, -y + 0.1),
+                            (sx * (x - 0.25) + 0.25, y - 0.1), (sx * (x - 0.25) - 0.25, y - 0.1)], 2.6, 2.75, wall)
+
+                def gable(sx=sx):
+                    gx = sx * (x - 0.25)
+                    top = 2.0 if not burnt else 1.5
+                    f0 = [part.bm.verts.new((gx - 0.2, v, z)) for v, z in ((-y + 0.2, 2.6), (y - 0.2, 2.6), (0.0, 2.6 + top))]
+                    f1 = [part.bm.verts.new((gx + 0.2, v, z)) for v, z in ((-y + 0.2, 2.6), (y - 0.2, 2.6), (0.0, 2.6 + top))]
+                    faces = [f0, list(reversed(f1))] + [(f0[i], f0[(i + 1) % 3], f1[(i + 1) % 3], f1[i]) for i in range(3)]
+                    for f in faces:
+                        part.bm.faces.new(f).material_index = part.mat(wall)
+                part.shell(gable)
+        if burnt:
+            part.box(0.0, 0.0, 0.05, w - 1.0, d - 1.0, 0.16, 'char')
+            for _ in range(5 if lod == 0 else 2):
+                bx, a = part.rng.uniform(-x + 1.4, x - 1.4), part.rng.uniform(-0.5, 0.5)
+                q0 = (bx - a * 1.2, -y + 0.4, part.rng.uniform(0.3, 2.4))
+                q1 = (bx + a * 1.2, y - 0.4, part.rng.uniform(0.3, 0.9))
+                log(part, q0, q1, 0.13, 'char')
+        else:
+            part.gable_roof(w, d, 2.6, 2.3, overhang=0.45, end_overhang=0.25, thick=0.3)
+        ak.merge_kit(kit, turned(part, yaw, (cx, cy, 0.0)))
+    return kit
+
+
+def kallanka_burnt(mats, lod):
+    """The great hall after the fire: its stone socle and gables standing, the thatch gone, beams across it."""
+    kit = Kit(mats, lod, 183)
+    w, d = 20.0, 7.0
+    hx, hy = w / 2, d / 2
+    doors = [w / 5 * (i + 1) for i in range(4)]
+    c = [(-hx, -hy), (hx, -hy), (hx, hy), (-hx, hy)]
+    for i in range(4):
+        p0, p1 = c[i], c[(i + 1) % 4]
+        length = math.dist(p0, p1)
+        dx, dy = (p1[0] - p0[0]) / length, (p1[1] - p0[1]) / length
+        nx, ny = dy, -dx
+        marks = [(u, 1.05, 0.8, 1.7) for u in doors] if i == 0 else []
+        q0, q1 = (p0[0] - nx * 0.37, p0[1] - ny * 0.37), (p1[0] - nx * 0.37, p1[1] - ny * 0.37)
+        kit.slab(q0, q1, 0.74, door_outline(length, 1.7, marks), 'joint')
+        kit.coursed_face(p0, p1, 0.0, 1.7, 'ashlar', course=0.46, width=(0.7, 1.3), bulge=0.045,
+                         gaps=[trapezoid_gap(*m) for m in marks])
+        # What is left of the adobe: stretches of uneven height, black on top.
+        u = 0.0
+        while u < length - 0.5:
+            step = min(length - u, kit.rng.uniform(1.6, 3.2))
+            top = kit.rng.uniform(1.8, 3.0)
+            if not any(u < m[0] < u + step for m in marks):
+                a = (q0[0] + dx * u, q0[1] + dy * u)
+                b = (q0[0] + dx * (u + step), q0[1] + dy * (u + step))
+                kit.slab(a, b, 0.66, [(0, 1.7), (step, 1.7), (step, top - 0.25), (step * 0.6, top), (0, top - 0.1)], 'char')
+            u += step
+    kit.box(0.0, 0.0, 0.0, w - 1.5, d - 1.5, 0.2, 'char')
+    for _ in range(9 if lod == 0 else 4):
+        x, a = kit.rng.uniform(-hx + 1.5, hx - 1.5), kit.rng.uniform(-1.2, 1.2)
+        log(kit, (x - a, -hy + 0.6, kit.rng.uniform(0.3, 2.6)), (x + a, hy - 0.6, kit.rng.uniform(0.3, 1.0)), 0.17, 'char')
+    return kit
+
+
+def suntur_huasi(mats, lod):
+    """The round hall on the plaza where the Spaniards held out. Documented: a tall round building with a conical
+    roof beside the plaza (Garcilaso). Assumed: every measure."""
+    kit = Kit(mats, lod, 191)
+    sides = 20 if lod == 0 else 10
+    r, h = 4.6, 4.4
+
+    def circle(radius):
+        return [(radius * math.cos(2 * math.pi * (i + 0.5) / sides), radius * math.sin(2 * math.pi * (i + 0.5) / sides))
+                for i in range(sides)]
+    kit.prism(circle(r - 0.05), 0.0, h, 'joint', top_key='earth')
+    ring_ = circle(r)
+    door = min(range(sides), key=lambda i: ring_[i][1] + ring_[(i + 1) % sides][1])
+    for i in range(sides):
+        kit.coursed_face(ring_[i], ring_[(i + 1) % sides], 2.1 if i == door else 0.0, h, 'ashlar', course=0.46,
+                         width=(0.7, 1.5), bulge=0.05)
+    kit.box(0.0, -r + 0.12, 0.0, 1.2, 0.5, 2.1, 'char')
+    # Three rings of thatch, each lapping the one below.
+    for z0, z1, r0, r1 in ((h - 0.5, h + 2.0, r + 0.9, r * 0.66), (h + 1.7, h + 4.0, r * 0.76, r * 0.34),
+                           (h + 3.7, h + 5.9, r * 0.44, 0.12)):
+        def cone(z0=z0, z1=z1, r0=r0, r1=r1):
+            lo = [kit.bm.verts.new((x, y, z0 + (0 if lod else kit.rng.uniform(-0.1, 0.1)))) for x, y in circle(r0)]
+            hi = [kit.bm.verts.new((x, y, z1)) for x, y in circle(r1)]
+            for i in range(sides):
+                kit.bm.faces.new((lo[i], lo[(i + 1) % sides], hi[(i + 1) % sides], hi[i])).material_index = kit.mat('thatch')
+            kit.bm.faces.new(hi).material_index = kit.mat('thatch')
+            kit.bm.faces.new(list(reversed(lo))).material_index = kit.mat('thatch')
+        kit.shell(cone)
+    return kit
+
+
+def sacsay_tower(mats, lod, shape):
+    """A tower of the summit on its own: Muyuq Marka (round, three rings) or Paucar and Sallaq Marka (square)."""
+    kit = Kit(mats, lod, 201 if shape == 'round' else 207)
+    if shape == 'round':
+        sides = 20 if lod == 0 else 10
+        z = 0.0
+        for r, h in ((5.4, 2.6), (4.2, 2.6), (3.0, 3.2)):
+            ring_ = [(r * math.cos(2 * math.pi * i / sides), r * math.sin(2 * math.pi * i / sides)) for i in range(sides)]
+            kit.prism(ring_, z, z + h, 'joint', top_key='earth')
+            for i in range(sides):
+                kit.coursed_face(ring_[i], ring_[(i + 1) % sides], z, z + h, 'ashlar', course=0.5, width=(0.9, 1.7), bulge=0.05)
+            z += h
+        return kit
+    z = 0.0
+    for w, d, h in ((9.0, 8.0, 3.2), (6.6, 5.8, 3.4)):
+        kit.box(0.0, 0.0, z, w - 0.08, d - 0.08, h, 'joint', top_key='earth')
+        c = [(-w / 2, -d / 2), (w / 2, -d / 2), (w / 2, d / 2), (-w / 2, d / 2)]
+        for j in range(4):
+            door = (w / 2, 1.0, 0.75, 1.9)
+            kit.coursed_face(c[j], c[(j + 1) % 4], z, z + h, 'ashlar', course=0.5, width=(0.9, 1.7),
+                             gaps=[trapezoid_gap(*door)] if j == 0 else [])
+        z += h
+    return kit
+
+
+BARRICADE_L = 8.0
+
+
+def barricade(mats, lod):
+    """A street closed in a hurry: beams and fieldstone, breast high. Documented: barricades across the streets of
+    Cusco. Assumed: what they were made of."""
+    kit = Kit(mats, lod, 211)
+    half = BARRICADE_L / 2
+    for x in (-3.0, -1.0, 1.0, 3.0):
+        h = kit.rng.uniform(1.05, 1.5)
+        fieldstone_heap(kit, x + kit.rng.uniform(-0.2, 0.2), kit.rng.uniform(-0.1, 0.1), 2.5, 1.7, h)
+    if lod == 0:
+        for _ in range(34):
+            kit.box(kit.rng.uniform(-half + 0.3, half - 0.3), kit.rng.uniform(-0.8, 0.8), kit.rng.uniform(0.0, 0.9),
+                    kit.rng.uniform(0.4, 0.8), kit.rng.uniform(0.35, 0.7), kit.rng.uniform(0.25, 0.45), 'ashlar')
+    for i in range(6 if lod == 0 else 3):
+        x = -half + 0.7 + i * (BARRICADE_L - 1.4) / (5 if lod == 0 else 2)
+        log(kit, (x - 0.5, 0.9, 0.0), (x + 0.4, -1.0, kit.rng.uniform(1.7, 2.2)), 0.1, 'adobe')
+    log(kit, (-half, -0.3, 1.25), (half, -0.2, 1.4), 0.12, 'adobe')
+    return kit
+
+
+def anden_wall(mats, lod):
+    """Fourteen metres of a retaining wall of Ollantaytambo's terraces, its coping and the steps that stick out of
+    the face. Documented: battered terraces of fitted fieldstone with flying steps. Assumed: the height."""
+    kit = Kit(mats, lod, 221)
+    length, height = 14.0, 2.7
+    kit.prism([(-length / 2, -0.35), (length / 2, -0.35), (length / 2, 0.75), (-length / 2, 0.75)], -0.8, height, 'joint',
+              top_key='earth')
+    kit.coursed_face((-length / 2, -0.55), (length / 2, -0.55), -0.6, height, 'ashlar', course=0.5, width=(0.5, 1.25),
+                     bulge=0.07, batter=0.06)
+    kit.box(0.0, -0.2, height, length, 0.6, 0.14, 'ashlar')
+    for i in range(5):
+        kit.box(-1.6 + i * 0.7, -0.85, 0.35 + i * 0.5, 0.75, 0.75, 0.16, 'megalith')
+    return kit
+
+
+def monoliths(mats, lod):
+    """The wall of the six monoliths on the temple hill of Ollantaytambo, unfinished in 1537, with blocks left on
+    the ground beside it."""
+    kit = Kit(mats, lod, 231)
+    x = -5.6
+    for i, w in enumerate((1.9, 1.5, 1.8, 1.4, 1.8, 1.7)):
+        h = 4.1 + (0.35, 0.1, 0.4, 0.2, 0.0, -0.15)[i]
+        kit.box(x + w / 2, 0.0, 0.0, w, 1.1, h, 'megalith')
+        x += w
+        if i < 5:
+            kit.box(x + 0.09, 0.0, 0.0, 0.18, 0.95, h - 0.2, 'ashlar')
+            x += 0.18
+    for bx, by, sx, sy, sz in ((-7.6, -2.4, 2.4, 1.3, 1.0), (6.8, -2.0, 1.9, 1.2, 0.9), (3.0, -3.4, 2.1, 1.1, 0.8),
+                               (-3.0, 2.6, 2.6, 1.2, 1.1)):
+        kit.box(bx, by, 0.0, sx, sy, sz, 'megalith')
+    return kit
+
+
+def sluice(mats, lod):
+    """The head of an irrigation canal: two stone jambs, a board between them and the lined channel."""
+    kit = Kit(mats, lod, 241)
+    for sx in (-1, 1):
+        kit.box(sx * 1.25, 0.0, 0.0, 0.7, 1.1, 1.9, 'ashlar')
+        kit.box(sx * 1.05, 0.0, 0.0, 0.35, 7.0, 0.55, 'ashlar')
+    kit.box(0.0, 0.0, 1.9, 3.3, 0.9, 0.35, 'megalith')
+    kit.box(0.0, 0.0, 0.0, 1.8, 0.16, 1.5, 'adobe')
+    return kit
+
+
 # The Yahuar Pampa rebuild of the House of the Sun (Act IV of `m5_yahuar_pampa`).
 YAHUAR_PIECES = ('coricancha', 'coricancha_works', 'coricancha_plan', 'coricancha_halls', 'stone_yard')
 CIVIL_WAR_PIECES = ('qollqa_row', 'qollqa_works', 'quiuipay', 'quiuipay_works')
@@ -1322,6 +1553,17 @@ ASSETS = {
     'galgas_works': galgas_works,
     'fardos': fardos,
     'fardos_works': fardos_works,
+    'kancha': lambda mats, lod: kancha_block(mats, lod, False),
+    'kancha_burnt': lambda mats, lod: kancha_block(mats, lod, True),
+    'kallanka_burnt': kallanka_burnt,
+    'suntur_huasi': suntur_huasi,
+    'sacsay_wall': lambda mats, lod: sacsay_section(mats, lod, None),
+    'tower_round': lambda mats, lod: sacsay_tower(mats, lod, 'round'),
+    'tower_square': lambda mats, lod: sacsay_tower(mats, lod, 'square'),
+    'barricade': barricade,
+    'anden_wall': anden_wall,
+    'monoliths': monoliths,
+    'sluice': sluice,
 }
 
 CONFIDENCE = {
@@ -1348,6 +1590,17 @@ CONFIDENCE = {
     'galgas_works': 'inferred',
     'fardos': 'inferred',
     'fardos_works': 'inferred',
+    'kancha': 'inferred',
+    'kancha_burnt': 'inferred',
+    'kallanka_burnt': 'inferred',
+    'suntur_huasi': 'inferred',
+    'sacsay_wall': 'inferred',
+    'tower_round': 'inferred',
+    'tower_square': 'inferred',
+    'barricade': 'inferred',
+    'anden_wall': 'documented',
+    'monoliths': 'documented',
+    'sluice': 'inferred',
 }
 
 BUDGET = {
@@ -1362,6 +1615,10 @@ BUDGET = {
     'qollqa_works': MONUMENT_BUDGET,
     'quiuipay': ak.BLOCK_BUDGET,
     'quiuipay_works': MONUMENT_BUDGET,
+    'sacsay_wall': MONUMENT_BUDGET,
+    'tower_round': MONUMENT_BUDGET,
+    'kancha': ak.BLOCK_BUDGET,
+    'kancha_burnt': ak.BLOCK_BUDGET,
 }
 
 

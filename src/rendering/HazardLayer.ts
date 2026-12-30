@@ -60,11 +60,13 @@ const DUNE_COVER = /* glsl */ `
   }`;
 
 type Uniforms = Record<string, { value: number | THREE.Vector2 }>;
-type Kind = 'water' | 'silt' | 'dunes' | 'burn';
+type Kind = 'water' | 'canal' | 'silt' | 'dunes' | 'burn';
 
 const LOOK: Record<Kind, { color: number; roughness: number }> = {
   // The river in spate carries the valley's earth, not the clear water of the acequias.
   water: { color: 0x8a7350, roughness: 0.2 },
+  // What the sluices of a terrace let go: canal water, clouded by the field it covers.
+  canal: { color: 0x3f564f, roughness: 0.12 },
   silt: { color: 0xffffff, roughness: 0.9 },
   dunes: { color: 0xd8bc8b, roughness: 1 },
   burn: { color: 0x1d1813, roughness: 1 },
@@ -82,6 +84,17 @@ const FRAGMENT: Record<Kind, string> = {
     diffuseColor.rgb *= 0.72 + 0.6 * silted;
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.46, 0.5, 0.5), 0.12 + 0.42 * glint);
     diffuseColor.a = smoothstep(0.0, 0.14, edge) * hzShore(vHz, vHzWorld) * 0.86;`,
+  canal: /* glsl */ `
+    float r = length(vHz);
+    float edge = hzLevel * 1.35 - r * 0.95 - (hzFbm(vHzWorld * 0.11) - 0.5) * 0.7;
+    // Shallow and nearly still: earth shows at the rim, and small rings of light cross it.
+    float deep = smoothstep(0.0, 0.45, edge);
+    float a = hzNoise(vHzWorld * 1.1 + vec2(hzTime * 0.5, hzTime * 0.2));
+    float b = hzNoise(vHzWorld * 1.7 - vec2(hzTime * 0.3, hzTime * 0.55));
+    float glint = smoothstep(0.62, 0.95, 1.0 - abs(a - b) * 2.2) * smoothstep(0.35, 0.7, hzFbm(vHzWorld * 0.3));
+    diffuseColor.rgb = mix(vec3(0.2, 0.155, 0.095), diffuseColor.rgb, deep) * (0.85 + 0.3 * hzFbm(vHzWorld * 0.16));
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.5, 0.58, 0.6), 0.1 + 0.16 * glint);
+    diffuseColor.a = smoothstep(0.0, 0.12, edge) * hzShore(vHz, vHzWorld) * (0.7 + 0.2 * deep);`,
   silt: /* glsl */ `
     float r = length(vHz);
     float edge = hzLevel * 1.35 - r * 0.95 - (hzFbm(vHzWorld * 0.11) - 0.5) * 0.7;
@@ -129,7 +142,7 @@ function hazardMaterial(kind: Kind, uniforms: Uniforms, fow: FowUniforms): THREE
         '#include <begin_vertex>',
         kind === 'dunes'
           ? '#include <begin_vertex>\n  transformed.y += hzCover(aPatch, position.xz) * aCrest;'
-          : kind === 'water'
+          : kind === 'water' || kind === 'canal'
             ? '#include <begin_vertex>\n  transformed.y += 0.05 + 0.16 * hzLevel;'
             : '#include <begin_vertex>\n  transformed.y += 0.04;',
       );
@@ -373,6 +386,12 @@ export class HazardLayer {
   }
 
   private updateFlood(patch: FloodPatch, i: number, dt: number, time: number, view: HazardView): void {
+    if (patch.event) {
+      const level = Math.min(1, view.environment[patch.event] ?? 0);
+      this.water.set(patch, level);
+      this.sheet('canal', patch, i, level)?.set(level, time);
+      return;
+    }
     const rain = rainLevel(view.environment);
     const enters = patch.branch === undefined || view.flowing(patch.branch);
     const target = rain > 0.5 && enters ? 1 : 0;

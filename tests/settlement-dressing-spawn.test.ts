@@ -27,8 +27,7 @@ describe('dressing profile at base spawn', () => {
     expect(mission('m_lima').dressingProfiles).toEqual(['colonial', 'camp']);
   });
 
-  it('keeps the Inca household at Cusco 1536 and Vilcabamba, with the enemy camp set', () => {
-    expect(mission('m_cusco_1536').dressingProfiles).toEqual(['inca', 'colonial']);
+  it('keeps the Inca household at Vilcabamba, with the enemy camp set', () => {
     mission('m_vilcabamba');
     expect(game!.dressingProfiles).toEqual(['inca', 'colonial']);
   });

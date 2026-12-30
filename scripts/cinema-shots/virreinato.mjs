@@ -31,33 +31,118 @@ export const VIRREINATO_SHOTS = [
     ],
   },
   {
+    // The 320 m valley of `src/model/defs/cusco1536Valley.ts`. The act cards and the epilogue are `intro-*`.
     mission: 'm_cusco_1536',
     dir: 'cusco-1536',
     shots: [
       {
         id: 'cine-ciudad',
-        // The plaza of the besieged city at dusk, Sacsayhuamán on the hill behind it. Cusco's grass and
-        // forest are noisy: a brighter hour or a wider frame pushes the still past the 160 KB budget.
-        center: [166, 174],
-        eye: [24, 42, 46],
-        look: [-6, 0, -16],
-        fov: 44,
-        time: 0.26,
-        stage: [],
+        // Down a street west of the plaza, the roofs alight and the towers of Sacsayhuamán behind.
+        center: [199, 240],
+        eye: [0, 4, 30],
+        look: [0, 2, 0],
+        fov: 46,
+        time: 0.34,
+        fires: true,
+        stage: [
+          { kind: 'inca_warrior', owner: 0, from: [197, 236], to: [201, 236], count: 16, rows: 4, face: [199, 262] },
+        ],
       },
       {
         id: 'cine-fortaleza',
-        // Manco's warriors on the shoulder above Sacsayhuamán, a Spanish sortie climbing the city stairs.
-        center: [158, 134],
-        eye: [0, 32, -30],
-        look: [0, 0, 16],
-        fov: 42,
-        time: 0.26,
+        // The zig-zag walls towards the esplanade and the three towers behind them.
+        center: [231, 100],
+        eye: [-34, 13, -40],
+        look: [2, 2, 8],
+        fov: 46,
+        time: 0.34,
+        phase: 'cenizas',
         stage: [
-          { kind: 'inca_warrior', owner: 0, from: [146, 130], to: [172, 130], count: 10, rows: 1, face: [158, 145] },
-          { kind: 'soldier', owner: 1, from: [190, 158], to: [194, 162], count: 6, rows: 1, face: [160, 140] },
-          { kind: 'cavalry', owner: 1, from: [196, 164], to: [198, 168], count: 2, rows: 1, face: [160, 140] },
+          { kind: 'inca_warrior', owner: 0, from: [206, 92], to: [226, 88], count: 14, rows: 2, face: [214, 60] },
         ],
+      },
+      {
+        id: 'intro-ciudad',
+        width: 960,
+        // The briefing: the slingers at the fires of Carmenca, the thatched city below.
+        center: [189, 160],
+        eye: [-12, 9, -15],
+        look: [8, 0, 12],
+        fov: 52,
+        time: 0.36,
+        stage: [
+          { kind: 'inca_slinger', owner: 0, from: [184, 164], to: [194, 160], count: 8, rows: 2, face: [206, 184] },
+        ],
+      },
+      {
+        id: 'intro-engano',
+        width: 960,
+        // Act II: Juan Pizarro's horsemen on the road of Chinchaysuyu, over the burnt city.
+        center: [166, 180],
+        eye: [-15, 6, -10],
+        look: [2, 1, 4],
+        fov: 48,
+        time: 0.5,
+        phase: 'cenizas',
+        march: 30,
+        stage: [{ kind: 'cavalry', owner: 1, from: [170, 190], to: [174, 186], count: 9, rows: 3, face: [150, 160] }],
+      },
+      {
+        id: 'intro-torres',
+        width: 960,
+        // Act III: the ladders against Muyuq Marka.
+        center: [231, 112],
+        eye: [13, 15, -14],
+        look: [-1, 3, 7],
+        fov: 50,
+        time: 0.5,
+        phase: 'cenizas',
+        done: ['a3_escalas'],
+        stage: [{ kind: 'soldier', owner: 1, from: [226, 113], to: [237, 113], count: 10, rows: 2, face: [231, 118] }],
+      },
+      {
+        id: 'intro-siembra',
+        width: 960,
+        // Act IV: the llama train that feeds the siege, south of the roofless city.
+        center: [190, 264],
+        eye: [-10, 5, 9],
+        look: [3, 1, -3],
+        fov: 50,
+        time: 0.52,
+        phase: 'cenizas',
+        stage: [
+          { kind: 'caravan', owner: 0, from: [184, 276], to: [204, 270], count: 7, rows: 1, face: [180, 250] },
+          { kind: 'inca_warrior', owner: 0, from: [186, 268], to: [198, 264], count: 6, rows: 1, face: [176, 244] },
+        ],
+      },
+      {
+        id: 'intro-ollantaytambo',
+        width: 960,
+        // Act V: the terraces manned, from the plain.
+        center: [64, 200],
+        eye: [22, 7, 28],
+        look: [-2, 6, -16],
+        fov: 50,
+        time: 0.52,
+        phase: 'cenizas',
+        stage: [
+          { kind: 'inca_warrior', owner: 0, from: [44, 194], to: [84, 194], count: 24, rows: 2, face: [66, 230] },
+          { kind: 'inca_slinger', owner: 0, from: [46, 185], to: [82, 185], count: 14, rows: 1, face: [66, 230] },
+        ],
+      },
+      {
+        id: 'intro-epilogo',
+        width: 960,
+        // The water over the plain at dusk, Hernando's horsemen on their way out.
+        center: [74, 226],
+        eye: [36, 14, 34],
+        look: [-2, 0, -6],
+        fov: 50,
+        time: 0.3,
+        phase: 'cenizas',
+        flooded: true,
+        march: 30,
+        stage: [{ kind: 'cavalry', owner: 1, from: [88, 244], to: [94, 238], count: 9, rows: 3, face: [126, 252] }],
       },
     ],
   },

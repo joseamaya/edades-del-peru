@@ -6,7 +6,7 @@ describe('documented endings', () => {
   it('marks the retreats and the resistance', () => {
     const outcomes = MISSIONS.filter((mission) => mission.outcome).map((mission) => `${mission.id}:${mission.outcome}`);
     expect(outcomes).toEqual([
-      'm_cusco_1536:retirada',
+      'm_cusco_1536:resistencia',
       'm_vilcabamba:retirada',
       'm7_tupac_amaru:retirada',
       'm_junta_cusco:retirada',

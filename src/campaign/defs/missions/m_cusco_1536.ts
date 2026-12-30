@@ -1,915 +1,1613 @@
-import { Era, CivId, HistoricalPeriod, UnitKind, BuildingKind } from '../../../core/types';
+import { Era, CivId, HistoricalPeriod, UnitKind } from '../../../core/types';
+import type { EnvironmentEventId } from '../../../core/environment';
 import { highValleyVegetation } from '../../../model/defs/profiles';
 import { CUSCO1536_HEIGHTFIELD } from '../../../model/defs/cusco1536Heightmap';
-import { CUSCO_SITE_POINT, CUSCO_SITE_SACSAY } from '../cuscoSite';
-import { CUSCO_CITY_FIRES } from '../../../model/defs/cuscoCity';
-import { CUSCO_1536_PIRCA_REAR, CUSCO_1536_QOLLQA_FRONT } from '../../../model/defs/cusco1536Works';
-import type { MissionDef } from '../../types';
+import {
+  CUSCO_1536_PLACES,
+  CUSCO_1536_SIZE,
+  OLLANTAYTAMBO_CHANNELS,
+  OLLANTAYTAMBO_FLOOD,
+} from '../../../model/defs/cusco1536Valley';
+import { CUSCO_1536_BARRICADES, CUSCO_1536_FIRES } from '../../../model/defs/cusco1536Works';
+import type { MissionDef, MissionPoint, ObjectiveDef, TriggerDef, TriggerEffect } from '../../types';
 
-// Cusco 1536 on the 320 m map. The shared Cusco composition keeps its absolute anchor
-// (CUSCO_SITE_POINT = 166.4, 174.1); the extra land holds Manco's camp in the campiña, the
-// Sacsayhuamán ridge, the gorge between them and the retreat corridor to Ollantaytambo
-// (north-west in the map frame, north is -z).
-const MAP = 320;
-const CUSCO_1536_CAMP = { x: 70, z: 178 } as const;
-const CUSCO_1536_OPENING = { x: 90, z: 168 } as const;
-/** The road leaves the map here: Ollantaytambo is compressed into a march, not drawn beside Cusco. */
-const CUSCO_1536_RETREAT = { x: 16, z: 24 } as const;
-/** The pass where the rearguard covers the column. */
-const CUSCO_1536_PASS = { x: 48, z: 92 } as const;
-/** The ford over the gorge on the campiña road: the avenue the pircas overlook. */
-const CUSCO_1536_CROSSING = { dx: 98, dz: 185 } as const;
-/** The north foot of Sacsayhuamán's ridge, where the army forms before the climb up its road. */
-const CUSCO_1536_SACSAY_FOOT = { x: 158, z: 120 } as const;
-/** The Spanish stairs at the east end of the terraces: the garrison sallies form there. */
-const CUSCO_1536_SACSAY_GUARD = { dx: 198, dz: 166 } as const;
-/** The sowing fields in the campiña. */
-const CUSCO_1536_FIELDS = { x: 60, z: 210 } as const;
-/** Act III's plaza sortie enters from the city outskirts, clear of the ring and its spread; the intro map draws it. */
-const CUSCO_1536_SORTIE = { dx: CUSCO_SITE_POINT.x + 40, dz: CUSCO_SITE_POINT.z } as const;
-/** The ring round the plaza. */
-const RING = { dx: CUSCO_SITE_POINT.x, dz: CUSCO_SITE_POINT.z } as const;
-/** The army's rally after the fortress is lost, on the camp side of the gorge. */
-const CUSCO_1536_RALLY = { x: 92, z: 168 } as const;
-/** Where the Spanish column threatens the army's store during the siege. */
-const CUSCO_1536_DEPOT = { x: 86, z: 164 } as const;
-/** The pit field in front of the barricades: horses that charge it break. */
-const CUSCO_1536_PITS = { dx: 115, dz: 188 } as const;
+// Cusco en llamas in five acts, May 1536 to January 1537. Documented (Prescott, after Pedro Pizarro; Hemming, ch. 10-11):
+// the descent from Sacsayhuamán, hot stones wrapped in cotton on the thatch, barricades in the streets and the refuge
+// that did not burn; Juan Pizarro's ride out as if for Lima, his night assault and his wound; Villac Umu's way out for
+// help and the noble who held the tower alone; the dispersion of August; the plain of Ollantaytambo flooded to the
+// horses' girths, and Manco on horseback.
+// The game's own: the order of the quarters, chasing the riders or not, how many leave with Villac Umu and how many go
+// home to sow, when the water is let go, and every number of men (docs/historia/campanas/cusco_1536.md).
+type Place = { readonly x: number; readonly z: number };
+type Troops = { kind: UnitKind; count: number; tag?: string }[];
+const P = CUSCO_1536_PLACES;
+const at = (p: Place, dx = 0, dz = 0): MissionPoint => ({ dx: p.x + dx, dz: p.z + dz });
+const spot = (p: Place, dx = 0, dz = 0): Place => ({ x: p.x + dx, z: p.z + dz });
+const norm = (p: Place) => ({ x: p.x / CUSCO_1536_SIZE, z: p.z / CUSCO_1536_SIZE });
 
-/** In front of the qollqa row by the camp, and behind the barricade line (`cusco1536Works.ts`). */
-const QOLLQAS = { dx: CUSCO_1536_QOLLQA_FRONT.x, dz: CUSCO_1536_QOLLQA_FRONT.z } as const;
-const PIRCAS = { dx: CUSCO_1536_PIRCA_REAR.x, dz: CUSCO_1536_PIRCA_REAR.z } as const;
-const SACSAY = { dx: CUSCO_SITE_SACSAY.x, dz: CUSCO_SITE_SACSAY.z } as const;
-const PLAZA = { dx: CUSCO_SITE_POINT.x, dz: CUSCO_SITE_POINT.z } as const;
+const { CARAVAN, CAVALRY, INCA_SLINGER, INCA_WARRIOR, SOLDIER, WORKER } = UnitKind;
 
-/** A work turn: the crew eats from the store while it works and lays the stored materials. */
-const CREW_FOOD = 1.5;
+const VILLAC = 'Villac Umu';
+const PAUCAR = 'Paucar Huaman';
+const CUSI = 'Titu Cusi Gualpa';
+const JUAN = 'Juan Pizarro';
+const HERNANDO = 'Hernando Pizarro';
+const MANCO = 'Manco Inca';
 
-/** Metres east of the plaza anchor where the 1536 royalist headquarters stands. */
-const ENEMY_BASE_OFFSET_X = 30;
+const say = (speaker: string, text: string, duration = 7): TriggerEffect => ({
+  type: 'dialogue',
+  speaker,
+  text,
+  duration,
+});
+/** Said over whatever was being told: a word that would come too late. */
+const shout = (speaker: string, text: string, duration = 5): TriggerEffect => ({
+  type: 'dialogue',
+  speaker,
+  text,
+  duration,
+  urgent: true,
+});
+const tell = (text: string, duration = 7): TriggerEffect => ({ type: 'dialogue', text, duration });
+const open = (objectiveId: string): TriggerEffect => ({
+  type: 'objective',
+  objectiveId,
+  state: 'activate',
+  announce: true,
+});
+/** A clock the player is not told about. */
+const beat = (objectiveId: string): TriggerEffect => ({ type: 'objective', objectiveId, state: 'activate' });
+const close = (objectiveId: string, state: 'complete' | 'fail' = 'complete'): TriggerEffect => ({
+  type: 'objective',
+  objectiveId,
+  state,
+});
+const walk = (owner: 0 | 1, entityTag: string, pos: MissionPoint, pace?: number): TriggerEffect => ({
+  type: 'withdraw',
+  owner,
+  entityTag,
+  pos,
+  ...(pace === undefined ? {} : { pace }),
+});
+const flee = (owner: 0 | 1, entityTag: string, pos: MissionPoint): TriggerEffect => ({
+  type: 'withdraw',
+  owner,
+  entityTag,
+  pos,
+  rout: true,
+});
+const gone = (owner: 0 | 1, ...tags: string[]): TriggerEffect[] =>
+  tags.map((entityTag) => ({ type: 'withdraw', owner, entityTag, pos: at(P.plaza), disband: true }));
+/** A whole side leaves the board. */
+const clear = (owner: 0 | 1): TriggerEffect => ({ type: 'withdraw', owner, pos: at(P.plaza), disband: true });
+const done = (objectiveId: string): TriggerDef['condition'] => ({ type: 'objective', objectiveId, state: 'completed' });
+const failed = (objectiveId: string): TriggerDef['condition'] => ({ type: 'objective', objectiveId, state: 'failed' });
+const opened = (objectiveId: string): TriggerDef['condition'] => ({
+  type: 'objective',
+  objectiveId,
+  state: 'activate',
+});
+const join = (place: MissionPoint, units: Troops, radius = 4): TriggerEffect => ({
+  type: 'wave',
+  owner: 0,
+  units,
+  pos: place,
+  radius,
+  quiet: true,
+});
+/** Enemies who stand at a place. */
+const post = (place: MissionPoint, units: Troops, radius = 4): TriggerEffect => ({
+  type: 'wave',
+  owner: 1,
+  units,
+  pos: place,
+  objective: 'position',
+  radius,
+  quiet: true,
+});
+/** Enemies who come and keep coming. */
+const column = (spawn: MissionPoint, target: MissionPoint, units: Troops): TriggerEffect => ({
+  type: 'wave',
+  owner: 1,
+  units,
+  pos: target,
+  spawn,
+  target,
+  formation: 'line',
+  press: true,
+  quiet: true,
+});
+/** `yaw` turns the view: the walls of Sacsayhuamán look north, away from the city. */
+const look = (p: Place, zoom = 56, yaw?: number): TriggerEffect => ({
+  type: 'camera',
+  pos: at(p),
+  reveal: 34,
+  zoom,
+  seconds: 2.5,
+  ...(yaw === undefined ? {} : { yaw }),
+});
+const environment = (event: EnvironmentEventId): TriggerEffect => ({ type: 'environment', event });
+
+const stand = (id: string, pos: MissionPoint, radius: number, minUnits: number, time: number, title: string) =>
+  ({
+    id,
+    kind: 'hold',
+    pos,
+    radius,
+    time,
+    minUnits,
+    fighters: true,
+    keepsTime: true,
+    hidden: true,
+    title,
+  }) satisfies ObjectiveDef;
+/** The people of service at work on something. */
+const work = (id: string, pos: MissionPoint, radius: number, hands: number, time: number, title: string) =>
+  ({
+    id,
+    kind: 'hold',
+    pos,
+    radius,
+    time,
+    minUnits: hands,
+    unitKind: WORKER,
+    keepsTime: true,
+    hidden: true,
+    title,
+  }) satisfies ObjectiveDef;
+const wait = (id: string, time: number, title: string): ObjectiveDef => ({
+  id,
+  kind: 'wait',
+  time,
+  hidden: true,
+  optional: true,
+  title,
+});
+/** Something that has happened, for what follows from it: completed by the script, never shown. */
+const mark = (id: string): ObjectiveDef => wait(id, 0, 'Cusco en llamas');
+
+/** The two quarters by which the army can come into the city; the other one has time to arm. */
+const QUARTERS = [
+  {
+    id: 'a1_colcampata',
+    other: 'a1_coracora',
+    burn: 'a1_quema_colcampata',
+    place: P.colcampata,
+    name: 'Colcampata',
+    title: 'Acto I · Entra por Colcampata',
+    call: {
+      label: 'Por Colcampata',
+      hint: 'El barrio alto, a tus pies y mal guardado. Pero en Cora Cora tendrán tiempo de reunir caballos.',
+    },
+    fires: CUSCO_1536_FIRES.colcampata,
+  },
+  {
+    id: 'a1_coracora',
+    other: 'a1_colcampata',
+    burn: 'a1_quema_coracora',
+    place: P.patio,
+    name: 'Cora Cora',
+    title: 'Acto I · Entra por Cora Cora',
+    call: {
+      label: 'Por Cora Cora',
+      hint: 'Pegado a la plaza, por sorpresa. Los jinetes saldrán enseguida, y los aliados se harán fuertes en Colcampata.',
+    },
+    fires: CUSCO_1536_FIRES.coraCora,
+  },
+] as const;
+
+const BARRICADES = [
+  { id: 'a1_norte', ...CUSCO_1536_BARRICADES.norte, name: 'la calle de Suntur Huasi' },
+  { id: 'a1_oeste', ...CUSCO_1536_BARRICADES.oeste, name: 'la calle de Colcampata' },
+] as const;
+
+/** Who goes out with Villac Umu: each man is saved when he himself reaches the road of Calca. */
+const ESCORT = Array.from({ length: 14 }, (_, i) => ({ tag: `escolta_${i + 1}`, saved: `a3_va_${i + 1}` }));
+const FEW = 6;
+const PARTIES = [
+  {
+    id: 'a3_pocos',
+    other: 'a3_muchos',
+    escort: ESCORT.slice(0, FEW),
+    title: 'Acto III · Que salgan seis hombres',
+    call: {
+      label: 'Que salgan seis',
+      hint: 'La torre se queda con más brazos. Los que lleguen a Calca, seis como mucho, pelearán en Ollantaytambo.',
+    },
+  },
+  {
+    id: 'a3_muchos',
+    other: 'a3_pocos',
+    escort: ESCORT,
+    title: 'Acto III · Que salgan catorce hombres',
+    call: {
+      label: 'Que salgan catorce',
+      hint: 'La torre quedará casi sola. Los que lleguen a Calca pelearán en Ollantaytambo.',
+    },
+  },
+] as const;
+
+/** Who goes home to sow in August. */
+const SOWING = [
+  {
+    id: 'a4_mitad',
+    other: 'a4_casi',
+    leave: 8,
+    back: 5,
+    title: 'Acto IV · Manda a sembrar a ocho hombres',
+    call: { label: 'Que vuelvan ocho', hint: 'Tendrás más gente para la última salida, y menos en enero.' },
+  },
+  {
+    id: 'a4_casi',
+    other: 'a4_mitad',
+    leave: 15,
+    back: 12,
+    title: 'Acto IV · Manda a sembrar a quince hombres',
+    call: { label: 'Que vuelvan quince', hint: 'Habrá maíz, y en enero volverán. Pero el cerco se queda muy flaco.' },
+  },
+] as const;
+
+const SOUTH_VIEW = Math.PI;
+/** Where the way from the river crosses the plain: the horses pass here on their way to the gate. */
+const CROSSING = spot(P.llano, 22, -10);
+/** Fewer than these cannot go on. */
+const HELD = 4;
 
 export const mCusco1536: MissionDef = {
   id: 'm_cusco_1536',
   commanders: ['manco_inca'],
   title: 'Cusco en llamas',
-  subtitle: 'Cusco · 1536',
+  subtitle: 'Cusco–Ollantaytambo · 1536–1537',
   history:
-    'En abril–mayo de 1536 Manco Inca se alza contra los conquistadores y reúne un gran ejército para cercar el Cusco. Los españoles y sus auxiliares andinos quedan encerrados en los edificios de la plaza; los incas ocupan Sacsayhuamán el 5 de mayo y la salida de Juan Pizarro la recupera a mediados de mes. En agosto parte del ejército se dispersa para sembrar, el cerco continúa y Manco se retira a Ollantaytambo; la resistencia sigue hasta 1537 y después en Vilcabamba.\n' +
-    'Abastece el depósito del ejército, levanta las qollqas, disputa Sacsayhuamán, alza pircas y cava hoyos contra los caballos, sostén el cerco y retira el ejército hacia Ollantaytambo con Manco con vida. La ciudad no cae: la misión termina con la retirada, no con una victoria inventada.',
+    'En 1533 los españoles coronaron a Manco Inca para gobernar a través de él. Lo humillaron, lo encadenaron y le pidieron oro sin fin. En abril de 1536 Manco escapa del Cusco y llama a los cuatro suyos. Decenas de miles de guerreros rodean la ciudad, donde resisten unos 190 españoles con cientos de cañaris, chachapoyas y otros aliados andinos.',
   victory:
-    'El ejército inca disputó Sacsayhuamán, incendió los techos del Cusco y mantuvo el cerco hasta la siembra. Cusco no fue conquistado: Manco se retiró a Ollantaytambo, donde rechazó el ataque de Hernando Pizarro con el llano inundado, y la guerra continuó hasta 1537 y más tarde desde Vilcabamba.',
+    'Hernando Pizarro huye de noche y deja sus tiendas en el llano. Manco ha vencido, pero la guerra no termina ahí. En la primavera europea de 1537 Diego de Almagro vuelve de Chile con su ejército y toma el Cusco. Con dos ejércitos españoles en la sierra, Manco deja Ollantaytambo y se retira a las montañas de Vilcabamba. Desde allí, él y sus hijos resistirán treinta y cinco años.',
   defeat:
-    'Los contraataques rompen el cerco y Manco cae o es capturado antes de la retirada. La rebelión pierde a su jefe y el Cusco queda en manos de los Pizarro.',
-  outcome: 'retirada',
+    'El ejército de Manco se deshace antes de tiempo. Los españoles salen del Cusco y persiguen a los que huyen por el valle.',
+  outcome: 'resistencia',
   period: HistoricalPeriod.VICEROYALTY,
-  periodNote: 'Rebelión de Manco Inca · 1536',
+  periodNote: 'La misión va del 6 de mayo de 1536 a enero de 1537',
   narrator: 'Rebelión de Manco Inca',
   playerCiv: CivId.INCA,
   enemyCiv: CivId.HUESTE_INDIANA,
   playerName: 'Ejército de Manco Inca',
-  enemyName: 'Hueste de los Pizarro y auxiliares andinos',
+  enemyName: 'Hueste de los Pizarro y aliados andinos',
   region: 'high_andes',
-  map: { seed: 1536, type: 'andes', size: MAP },
+  map: { seed: 1536, type: 'andes', size: CUSCO_1536_SIZE },
   layout: {
     labels: [
-      { text: 'Cusco', x: CUSCO_SITE_POINT.x / MAP, z: CUSCO_SITE_POINT.z / MAP, kind: 'settlement' },
-      { text: 'Sacsayhuamán', x: CUSCO_SITE_SACSAY.x / MAP, z: CUSCO_SITE_SACSAY.z / MAP, kind: 'region' },
-      { text: 'Campiña inca', x: 96 / MAP, z: 194 / MAP, kind: 'region' },
-      { text: 'Camino a Ollantaytambo', x: 20 / MAP, z: 30 / MAP, kind: 'region' },
+      { text: 'Haukaypata', ...norm(P.plaza), kind: 'settlement' },
+      { text: 'Hatun Cancha', ...norm(P.hatunCancha), kind: 'region' },
+      { text: 'Colcampata', ...norm(P.colcampataSala), kind: 'region' },
+      { text: 'Coricancha', ...norm(P.coricancha), kind: 'region' },
+      { text: 'Sacsayhuamán', ...norm(P.muyuq), kind: 'settlement' },
+      { text: 'Camino de Chinchaysuyu', ...norm(P.hondonada), kind: 'region' },
+      { text: 'Camino de Calca', ...norm(P.calca), kind: 'region' },
+      { text: 'Ollantaytambo', ...norm(P.templo), kind: 'settlement' },
+      { text: 'Río del valle', x: 60 / CUSCO_1536_SIZE, z: 290 / CUSCO_1536_SIZE, kind: 'water' },
     ],
-    base: { x: CUSCO_1536_CAMP.x / MAP, z: CUSCO_1536_CAMP.z / MAP },
-    opening: { x: CUSCO_1536_OPENING.x / MAP, z: CUSCO_1536_OPENING.z / MAP },
-    // The Spaniards hold the city: their headquarters stand on the open ground east of the plaza, outside
-    // the kancha walls; on the plaza itself they would sink into the ushnu (cuscoCity.ts).
-    enemyBase: { x: (CUSCO_SITE_POINT.x + ENEMY_BASE_OFFSET_X) / MAP, z: CUSCO_SITE_POINT.z / MAP },
-    // The retreat exits the map here; Act IV rallies the army on it.
-    departure: { x: CUSCO_1536_RETREAT.x / MAP, z: CUSCO_1536_RETREAT.z / MAP },
-    discoveries: [],
-    // The works' quarry west of the camp: big outcrops so the stone source reads from afar.
-    quarries: [{ x: 36 / MAP, z: 150 / MAP, amount: 500, scale: 2.4 }],
-    terrain: {
-      flats: [
-        { name: 'Campiña del Cusco', x: 90 / MAP, z: 190 / MAP, rx: 0.13, rz: 0.11 },
-        { name: 'Sacsayhuamán', x: CUSCO_SITE_SACSAY.x / MAP, z: CUSCO_SITE_SACSAY.z / MAP, rx: 0.12, rz: 0.06 },
-        { name: 'Cusco', x: CUSCO_SITE_POINT.x / MAP, z: CUSCO_SITE_POINT.z / MAP, rx: 0.08, rz: 0.07 },
-        { name: 'Camino de Ollantaytambo', x: 36 / MAP, z: 60 / MAP, rx: 0.07, rz: 0.08 },
-      ],
-    },
+    base: norm(P.ladera),
+    opening: norm(spot(P.colcampata, -8, 0)),
+    enemyBase: norm(P.hatunCancha),
+    discoveries: [{ heritageId: 'suntur_huasi' }, { heritageId: 'sacsayhuaman' }, { heritageId: 'ollantaytambo' }],
     site: {
       id: 'cusco_inca_site',
       y: 5,
-      // The bundled GLB is a bare grey ushnu; this mission draws the plaza, halls and platform.
       hideModel: true,
       heightField: CUSCO1536_HEIGHTFIELD,
-      focus: { x: CUSCO_SITE_POINT.x / MAP, z: CUSCO_SITE_POINT.z / MAP },
-      // The city, the qollqa terrace by the camp and the barricade line on the approach (`cusco1536Works.ts`).
+      focus: norm(P.plaza),
       keepout: [
-        { x: CUSCO_SITE_POINT.x / MAP, z: CUSCO_SITE_POINT.z / MAP, rx: 0.072, rz: 0.062 },
-        { x: 84 / MAP, z: 192 / MAP, rx: 0.03, rz: 0.052 },
-        { x: 112 / MAP, z: 188 / MAP, rx: 0.04, rz: 0.06 },
-      ],
-      buildKeepout: [
-        { x: CUSCO_SITE_POINT.x / MAP, z: CUSCO_SITE_POINT.z / MAP, rx: 0.064, rz: 0.054 },
-        { x: 84 / MAP, z: 192 / MAP, rx: 0.024, rz: 0.046 },
-        { x: 112 / MAP, z: 188 / MAP, rx: 0.034, rz: 0.054 },
+        { x: 236 / CUSCO_1536_SIZE, z: 214 / CUSCO_1536_SIZE, rx: 0.24, rz: 0.21 },
+        { x: 231 / CUSCO_1536_SIZE, z: 104 / CUSCO_1536_SIZE, rx: 0.19, rz: 0.13 },
+        { x: 64 / CUSCO_1536_SIZE, z: 200 / CUSCO_1536_SIZE, rx: 0.17, rz: 0.24 },
+        ...[P.hondonada, P.canaris, P.calca, P.entrada, P.campo, P.rebano, P.qollqas, P.ladera].map((p) => ({
+          ...norm(p),
+          rx: 0.05,
+          rz: 0.05,
+        })),
       ],
     },
-    // The Cusco platform is the ushnu; the plaza and the Sacsayhuamán wall front complete it. Shared with
-    // Quipaipán so both missions show the same city instead of one of them keeping the grey placeholder GLB.
+    hazards: [{ kind: 'flood', ...OLLANTAYTAMBO_FLOOD, event: 'plain_flood', mires: 0.3 }],
     roads: [
-      { from: { dx: CUSCO_1536_CAMP.x, dz: CUSCO_1536_CAMP.z }, to: CUSCO_1536_CROSSING, width: 3 },
-      { from: CUSCO_1536_CROSSING, to: { dx: 112, dz: 188 }, width: 3 },
-      { from: { dx: 112, dz: 188 }, to: { dx: CUSCO_SITE_POINT.x, dz: CUSCO_SITE_POINT.z }, width: 3 },
-      {
-        from: { dx: CUSCO_SITE_POINT.x, dz: CUSCO_SITE_POINT.z },
-        to: { dx: CUSCO_SITE_SACSAY.x, dz: CUSCO_SITE_SACSAY.z },
-        width: 3,
-        stonePath: true,
-      },
-      {
-        from: { dx: CUSCO_1536_CAMP.x, dz: CUSCO_1536_CAMP.z },
-        to: { dx: CUSCO_1536_PASS.x, dz: CUSCO_1536_PASS.z },
-        width: 4,
-        stonePath: true,
-      },
-      {
-        from: { dx: CUSCO_1536_PASS.x, dz: CUSCO_1536_PASS.z },
-        to: { dx: CUSCO_1536_RETREAT.x, dz: CUSCO_1536_RETREAT.z },
-        width: 4,
-        stonePath: true,
-      },
+      { from: at(P.ladera), to: at(P.colcampata), width: 2.5 },
+      { from: at(P.colcampata, -10, 4), to: at(P.calleOeste), width: 2.5, stonePath: true },
+      { from: at(P.calleOeste, 2, 10), to: at(P.plaza, -20, 0), width: 3, stonePath: true },
+      { from: at(P.plaza, 12, 0), to: at(P.puertaHatun), width: 3, stonePath: true },
+      { from: at(P.calleOeste, 0, 10), to: at(P.salidaOeste, 3, -8), width: 3, stonePath: true },
+      { from: at(P.salidaOeste, 3, -8), to: at(P.hondonada, 2, 40), width: 3, stonePath: true },
+      { from: at(P.hondonada, 2, 40), to: at(P.hondonada), width: 3, stonePath: true },
+      { from: at(P.canaris, 0, -14), to: at(P.calca), width: 3, stonePath: true },
+      { from: at(P.canaris, 0, -14), to: at(P.canaris, -2, 26), width: 3, stonePath: true },
+      { from: at(P.camino, 30, -6), to: at(P.entrada), width: 3, stonePath: true },
+      { from: at(P.entrada), to: at(P.llano, 20, 4), width: 3, stonePath: true },
+      { from: at(P.llano, 20, 4), to: at(P.puerta, 0, 10), width: 3, stonePath: true },
     ],
   },
   mapOverrides: {
     culturalLandscape: null,
     vegetationKit: 'andes',
     vegetation: highValleyVegetation(0.34),
+    resources: { tree: 0, mine: 0, well: 0, berry: 0, hunt: 0, fishing: 0, scatter: 0 },
   },
   atmosphere: { fogDensity: 0.001, sunWarmth: 0.98, skyTint: '#c6d0d2' },
   timeOfDay: 'morning',
   startingEra: Era.VICEROYALTY,
-  // 320 m / (2.4 m/s × 0.9) ≈ 2:28, the 320 m model-mission crossing band.
   unitSpeedScale: 0.9,
-  // The army lives on what it gathers: the maize for the qollqas and the siege, and the fieldstone for the
-  // pircas, come from the campiña (berries and game by the camp, the quarry west of it), not from stock.
-  startingResources: { food: 120, wood: 100, silver: 0, stone: 0 },
+  startingResources: { food: 0, wood: 0, silver: 0, stone: 0 },
   start: {
+    playerBase: false,
+    enemyBase: false,
     enemyOpeningUnits: false,
+    openingUnits: false,
     units: [
-      { kind: UnitKind.WORKER, dx: 4, dz: 4, count: 4 },
-      { kind: UnitKind.INCA_WARRIOR, dx: 8, dz: 0, count: 24 },
-      { kind: UnitKind.INCA_SLINGER, dx: 10, dz: -2, count: 8 },
-      { kind: UnitKind.SOLDIER, dx: 12, dz: 2, count: 12 },
-      { kind: UnitKind.SCOUT, dx: 14, dz: 0, count: 1 },
-      { kind: UnitKind.INCA_WARRIOR, dx: 6, dz: 0, count: 1, tag: 'manco_inca' },
+      { kind: INCA_WARRIOR, dx: 4, dz: 2, count: 1, tag: 'villac_umu' },
+      { kind: INCA_WARRIOR, dx: 3, dz: 6, count: 14 },
+      { kind: INCA_SLINGER, dx: -1, dz: 2, count: 10 },
+      { kind: SOLDIER, dx: 6, dz: 0, count: 8 },
+      { kind: WORKER, dx: 2, dz: 10, count: 6 },
     ],
   },
-  // A besieged city, not a skirmish player: the Spanish sorties are the authored pressure, so the centre
-  // and houses stay but no peasant economy runs inside the walls.
-  enemy: { active: true, difficulty: 'normal', aggression: 0.8, economy: false, attacks: false },
+  enemy: { active: true, difficulty: 'normal', aggression: 0.8, economy: false, attacks: false, scripted: true },
   tutorial: true,
   modelMission: true,
   epilogueImage: 'media/cusco-1536/intro-epilogo.webp',
-  // Played as a letterboxed film: two in-engine stills and a campaign map drawn from this terrain. The map
-  // uses the mission's own geometry, so what the player sees is what the siege will throw at them.
   introStyle: 'cinema',
   intro: [
     {
-      kicker: 'Cusco · 1536',
-      title: 'La rebelión',
-      text: 'Tres meses antes del cerco de Lima, Manco Inca huye del Cusco, se alza contra los Pizarro y reúne en el valle a los guerreros de las cuatro regiones. Los españoles quedan encerrados en la plaza; los combates se extienden a Sacsayhuamán.',
-      seconds: 14,
+      kicker: 'Cusco · mayo de 1536',
+      title: 'El Inca que coronaron',
+      text: 'Los Pizarro coronaron a Manco para mandar en su nombre. Lo encadenaron, le escupieron y le exigieron oro. En abril sale del Cusco con la promesa de traerles una estatua de oro macizo. No vuelve. Vuelve su ejército.',
+      seconds: 15,
       source: 'docs/historia/campanas/cusco_1536.md',
       image: 'media/cusco-1536/cine-ciudad.webp',
       motion: 'push',
     },
     {
-      kicker: 'Sacsayhuamán · mayo de 1536',
-      title: 'La fortaleza',
-      text: 'La lucha por Sacsayhuamán marca el cerco. Los incas ocupan la fortaleza el 5 de mayo; días después, la salida de Juan Pizarro toma las terrazas; él cae herido de una pedrada y muere poco después. El cerco sigue desde las alturas.',
-      seconds: 14,
+      kicker: 'De mayo a enero',
+      title: 'Una ciudad y un valle',
+      text: 'La gente de Villac Umu bajará de Sacsayhuamán para quemar el Cusco. Los españoles, encerrados junto a la plaza, intentarán recuperar la fortaleza. Ocho meses después, Hernando Pizarro irá a buscar a Manco a Ollantaytambo.',
+      seconds: 18,
       source: 'docs/historia/campanas/cusco_1536.md',
       map: {
-        view: { x: 20, z: 20, size: 280 },
+        view: { x: 0, z: 0, size: 320 },
         marks: [
-          { x: CUSCO_SITE_POINT.x, z: CUSCO_SITE_POINT.z + 10, label: 'Cusco', side: 'place' },
-          { x: CUSCO_SITE_SACSAY.x, z: CUSCO_SITE_SACSAY.z - 9, label: 'Sacsayhuamán', side: 'place' },
-          { x: CUSCO_1536_CAMP.x + 4, z: CUSCO_1536_CAMP.z - 8, label: 'Campamento inca', side: 'place' },
-          { x: CUSCO_1536_CAMP.x - 2, z: CUSCO_1536_CAMP.z + 8, label: 'Manco Inca', side: 'player', delay: 0.6 },
-          { x: CUSCO_SITE_POINT.x + 6, z: CUSCO_SITE_POINT.z - 6, label: 'Pizarros', side: 'enemy', delay: 1 },
+          { x: P.plaza.x, z: P.plaza.z + 24, label: 'Cusco', side: 'place' },
+          { x: P.muyuq.x, z: P.muyuq.z, label: 'Sacsayhuamán', side: 'player', delay: 0.6 },
+          { x: P.hatunCancha.x + 6, z: P.hatunCancha.z - 6, label: 'Los Pizarro', side: 'enemy', delay: 1.2 },
+          { x: P.templo.x, z: P.templo.z + 10, label: 'Ollantaytambo', side: 'player', delay: 5 },
         ],
         routes: [
           {
             side: 'player',
-            label: 'Ejército de Manco',
-            points: [
-              { x: CUSCO_1536_CAMP.x, z: CUSCO_1536_CAMP.z },
-              { x: CUSCO_SITE_SACSAY.x - 8, z: CUSCO_SITE_SACSAY.z - 6 },
-            ],
-            delay: 1.6,
+            label: 'Villac Umu',
+            points: [P.ladera, P.colcampata, P.patio].map(({ x, z }) => ({ x, z })),
+            delay: 1.8,
           },
           {
             side: 'enemy',
-            label: 'Salidas',
-            points: [
-              { x: CUSCO_SITE_POINT.x, z: CUSCO_SITE_POINT.z },
-              { x: CUSCO_SITE_SACSAY.x + 4, z: CUSCO_SITE_SACSAY.z + 6 },
-            ],
-            delay: 4,
+            label: 'Juan Pizarro',
+            points: [P.salidaOeste, P.hondonada, spot(P.explanada, -50, 0), P.explanada].map(({ x, z }) => ({ x, z })),
+            delay: 3,
+            draw: 2.4,
           },
           {
             side: 'enemy',
+            label: 'Hernando Pizarro',
             dashed: true,
-            points: [
-              { x: CUSCO_1536_SORTIE.dx, z: CUSCO_1536_SORTIE.dz },
-              { x: CUSCO_SITE_POINT.x + 8, z: CUSCO_SITE_POINT.z },
-            ],
+            points: [spot(P.salidaSur, -10, -6), P.camino, P.entrada, P.llano].map(({ x, z }) => ({ x, z })),
             delay: 5.6,
+            draw: 2.4,
           },
         ],
       },
     },
     {
       kicker: 'Tu mando',
-      title: 'Sostén el cerco',
-      text: 'Manco Inca manda el ejército; las crónicas lo sitúan en su cuartel de Calca, con Villac Umu al frente del cerco. En el juego, Manco manda en el campo. Aprovisiona el depósito, levanta las qollqas, disputa Sacsayhuamán, alza pircas y cava hoyos contra los caballos, sostiene el cerco y retira el ejército hacia Ollantaytambo. Si Manco cae, la rebelión pierde a su jefe.',
-      seconds: 21,
+      title: 'Fuego, piedra y agua',
+      text: 'Manco dirige la guerra desde Calca, así que en el Cusco mandas a los hombres de Villac Umu. No levantarás una ciudad: tu gente de servicio calienta piedras, cierra calles y prepara compuertas. Contra los caballos, eso vale más que una espada.',
+      seconds: 16,
       source: 'docs/historia/campanas/cusco_1536.md',
       image: 'media/cusco-1536/cine-fortaleza.webp',
       motion: 'pan-left',
     },
   ],
-  allowedUnits: [UnitKind.WORKER, UnitKind.SOLDIER, UnitKind.INCA_WARRIOR, UnitKind.INCA_SLINGER, UnitKind.SCOUT],
-  allowedBuildings: [
-    BuildingKind.CENTER,
-    BuildingKind.HOUSE,
-    BuildingKind.FARM,
-    BuildingKind.MILL,
-    BuildingKind.SAWMILL,
-    BuildingKind.REFINERY,
-    BuildingKind.BARRACKS,
-    BuildingKind.ARSENAL,
-    BuildingKind.FORTRESS,
-    BuildingKind.WALL,
-    BuildingKind.GATE,
-    BuildingKind.TOWER,
-    BuildingKind.INSTITUTE,
-  ],
-  // The Inca state keeps its own record-keeping and textile techs; no Spanish cavalry, siege or doctrine.
-  allowedTechs: ['irrigation_canal', 'andean_loom', 'quipus_watchers'],
-  // The farm is named an andén here, so it is drawn as one.
-  buildingModels: { [BuildingKind.FARM]: { type: 'anden' } },
-  buildingNames: {
-    [BuildingKind.CENTER]: 'Campamento de Manco',
-    [BuildingKind.MILL]: 'Depósito del ejército',
-    [BuildingKind.FORTRESS]: 'Pucará',
-    [BuildingKind.ARSENAL]: 'Casa de armas',
-    [BuildingKind.FARM]: 'Andén',
-  },
-  // Stone is stored at the army's depot, not at the city centre: the haul from the quarry has one destination.
-  buildingDropTypes: {
-    [BuildingKind.MILL]: ['food', 'wood', 'stone'],
-    [BuildingKind.CENTER]: ['food', 'wood', 'silver'],
-  },
-  unitNames: { [UnitKind.SOLDIER]: 'Guerrero de leva' },
+  allowedUnits: [],
+  allowedBuildings: [],
+  allowedTechs: [],
+  unitNames: { [SOLDIER]: 'Guerrero de leva', [WORKER]: 'Gente de servicio', [CARAVAN]: 'Llama' },
   unitDescriptions: {
-    [UnitKind.SOLDIER]: 'Leva de los ayllus con porra, lanza y rodela de madera; el grueso del ejército de Manco.',
+    [SOLDIER]: 'Leva de los ayllus, con porra, lanza y rodela de madera: el grueso del ejército de Manco.',
+    [WORKER]:
+      'Hombres y mujeres que acompañan al ejército: calientan piedras, cierran calles y preparan las compuertas.',
+    [CARAVAN]: 'Rebaño del ejército.',
   },
-  resourceNames: { silver: 'Ropa y bienes del Inca' },
-  resourceIcons: { silver: '🧶' },
-  // The documented fire: once Sacsayhuamán falls, the city roofs burn while the siege closes. The points
-  // come from the kit (`CUSCO_CITY_FIRES`), so a moved house takes its fire with it.
-  fires: CUSCO_CITY_FIRES.map((fire) => ({ objectiveId: 'a2_sacsay', ...fire })),
+  commanderRoles: { manco_inca: 'Rebelión · manda en Ollantaytambo' },
+  tagNames: {
+    villac_umu: VILLAC,
+    paucar_huaman: PAUCAR,
+    cusi_gualpa: CUSI,
+    juan_pizarro: JUAN,
+    hernando_pizarro: HERNANDO,
+    manco_a_caballo: MANCO,
+    jinetes_de_manco: 'Jinete de Manco',
+    ganado: 'Llama',
+    avanzada: 'Guerrero de la avanzada',
+    ...Object.fromEntries(ESCORT.map((g) => [g.tag, 'Guerrero de la escolta'])),
+    sembradores: 'Guerrero que vuelve a su tierra',
+  },
+  // None of them died in these fights but Cusi Gualpa, who threw himself from the tower; Juan Pizarro, days later.
+  fates: {
+    villac_umu: 'wounded',
+    paucar_huaman: 'wounded',
+    cusi_gualpa: 'wounded',
+    juan_pizarro: 'wounded',
+    hernando_pizarro: 'wounded',
+    manco_inca: 'untouchable',
+    manco_a_caballo: 'wounded',
+  },
+  bystanders: [
+    { tag: 'ganado' },
+    { tag: 'sembradores' },
+    // He commands from the temple until he takes his horse.
+    { tag: 'manco_inca' },
+    // They ride for the fortress, not for a fight on the road.
+    { tag: 'juan_pizarro', until: 'a2_asalto' },
+  ],
+  lookouts: [
+    // The whole city lies under the fortress.
+    { pos: at(P.plaza, 0, -14), radius: 78, from: 400, opens: 'a0_alba', closes: 'a1_fin' },
+    { pos: at(P.explanada, -20, 24), radius: 92, from: 400, opens: 'a1_fin', closes: 'a3_caida' },
+    { pos: at(P.canaris, 0, -10), radius: 42, from: 400, opens: 'a2_fin', closes: 'a3_caida' },
+    { pos: at(P.plaza, 6, 36), radius: 84, from: 400, opens: 'a3_caida', closes: 'a4_fin' },
+    { pos: at(P.llano, 4, -14), radius: 78, from: 400, opens: 'a4_fin', closes: 'a5_paz' },
+    { pos: at(P.templo), radius: 46, from: 400, opens: 'a4_fin', closes: 'a5_paz' },
+  ],
+  fires: [
+    { objectiveId: 'a0_alba', pos: at(P.fogones), count: 2, height: 0.3, until: 'a1_fin' },
+    ...QUARTERS.flatMap((q) => q.fires.map((f) => ({ objectiveId: q.burn, until: 'a2_ceniza', ...f }))),
+    ...CUSCO_1536_FIRES.city.map((f) => ({ objectiveId: 'a1_arde', until: 'a2_ceniza', ...f })),
+  ],
+  markers: [
+    ...OLLANTAYTAMBO_CHANNELS.map((path) => ({ kind: 'brook' as const, path, width: 1.4 })),
+    {
+      kind: 'ladders',
+      height: 6.2,
+      // Round the tower's north side, each one leaning on the wall behind it.
+      at: [-0.5, 0, 0.5].map((a) => ({
+        x: P.muyuq.x + Math.sin(a) * 7.2,
+        z: P.muyuq.z - Math.cos(a) * 7.2,
+        yaw: SOUTH_VIEW - a,
+      })),
+      from: 'a3_escalas',
+      until: 'a3_caida',
+    },
+    {
+      kind: 'pits',
+      at: [-9, -5.4, -1.8, 1.8, 5.4, 9].map((dx, i) => ({ x: CROSSING.x + dx, z: CROSSING.z - 2 + (i % 2) * 4 })),
+      from: 'a5_hoyos',
+    },
+    {
+      kind: 'camp',
+      at: [spot(P.campo, -10, -8), spot(P.campo, -14, 2), spot(P.campo, -8, 12)],
+      from: 'a3_caida',
+      until: 'a4_fin',
+    },
+    // January is the middle of the rains: the maize stands green on the terraces.
+    {
+      kind: 'sown',
+      plots: [150.5, 159.5, 168.5, 177.5].flatMap((z) => [45, 83].map((x) => ({ x, z, w: 23, d: 4.6, yaw: 0 }))),
+      from: 'a4_fin',
+    },
+    // Hernando's tents, which he leaves behind.
+    {
+      kind: 'camp',
+      at: [spot(P.entrada, -12, 12), spot(P.entrada, -20, 9), spot(P.entrada, -17, 17)],
+      from: 'a5_vanguardia',
+    },
+  ],
   objectives: [
-    // --- Act I: the uprising. The army gathers and lives on its storehouses ---
+    ...[
+      'a0_alba',
+      'a1_arde',
+      'a1_fin',
+      'a2_ceniza',
+      'a2_fin',
+      'a3_escalas',
+      'a3_caida',
+      'a4_fin',
+      'a5_dentro',
+      'a5_fin',
+      ...ESCORT.map((g) => g.saved),
+    ].map(mark),
+    // --- Act I: the fire ---
     {
-      id: 'a1_deposito',
-      kind: 'build',
-      buildingKind: BuildingKind.MILL,
-      count: 1,
-      pos: { dx: CUSCO_1536_DEPOT.x, dz: CUSCO_1536_DEPOT.z },
-      radius: 14,
-      title: 'Acto I · Levanta el depósito del ejército junto al campamento',
+      ...work('a1_piedras', at(P.fogones), 8, 4, 9, 'Acto I · Calienta piedras en los fogones: 4 de servicio'),
+      hidden: false,
     },
-    {
-      id: 'a1_explorar',
-      kind: 'reach',
-      pos: CUSCO_1536_CROSSING,
-      radius: 12,
+    ...QUARTERS.map((q): ObjectiveDef => ({
+      id: q.id,
+      kind: 'signal',
+      group: 'barrio',
       hidden: true,
-      requires: 'a1_deposito',
-      title: 'Acto I · Reconoce el paso del Cusco con el explorador',
-    },
-    {
-      id: 'a1_maiz',
-      kind: 'gather',
-      stockpile: { food: 150 },
-      hidden: true,
-      requires: 'a1_explorar',
-      title: 'Acto I · Reúne 150 de maíz en el depósito',
-    },
-    {
-      id: 'a1_materiales',
-      kind: 'gather',
-      stockpile: { stone: 100, wood: 60 },
-      hidden: true,
-      requires: 'a1_maiz',
-      title: 'Acto I · Acopia 100 de piedra y 60 de madera para las qollqas',
-    },
-    {
-      id: 'a1_qollqas',
-      kind: 'hold',
-      pos: QOLLQAS,
-      radius: 10,
-      unitKind: UnitKind.WORKER,
-      time: 25,
-      consume: {
-        resource: 'food',
-        perSecond: CREW_FOOD,
-        store: BuildingKind.MILL,
-        materials: { stone: 100, wood: 60 },
-      },
-      afterPhase: 'qollqas',
-      raisesPhase: 'qollqas',
-      startsAt: { heritageId: 'cusco_qollqas', label: '🏗️ Levantar las qollqas' },
-      awaitsCall: true,
-      hidden: true,
-      requiresAll: ['a1_maiz', 'a1_materiales'],
-      title: 'Acto I · Levanta las qollqas: mantén obreros en la terraza',
-    },
-    // --- Act II: Sacsayhuamán, occupied on 5 May and recovered by the Spanish mid-month ---
-    {
-      id: 'a2_marcha',
-      kind: 'reach',
-      pos: { dx: CUSCO_1536_SACSAY_FOOT.x, dz: CUSCO_1536_SACSAY_FOOT.z },
-      radius: 14,
-      hidden: true,
-      requires: 'a1_qollqas',
-      title: 'Acto II · Lleva el ejército al pie de Sacsayhuamán',
-    },
-    {
-      id: 'a2_sacsay',
-      kind: 'hold',
-      pos: SACSAY,
-      radius: 18,
+      title: q.title,
+      call: q.call,
+    })),
+    ...QUARTERS.map((q): ObjectiveDef => ({
+      ...stand(q.burn, at(q.place), 12, 4, 9, `Acto I · Quema los techos de ${q.name}: 4 honderos`),
+      unitKind: INCA_SLINGER,
       clearEnemies: true,
-      clearRadius: 24,
-      time: 45,
-      minUnits: 6,
-      hidden: true,
-      requires: 'a2_marcha',
-      title: 'Acto II · Ocupa Sacsayhuamán: rechaza la partida y mantén seis unidades',
-    },
-    {
-      // The documented recovery: the player can hold longer for a reward, but the withdrawal is the way out.
-      id: 'a2_sostener',
-      kind: 'hold',
-      pos: SACSAY,
-      radius: 16,
-      time: 35,
-      minUnits: 5,
+      clearRadius: 9,
+    })),
+    ...BARRICADES.map((b): ObjectiveDef => ({
+      ...work(b.id, at(b, 0, -3), 7, 3, 12, `Acto I · Cierra ${b.name}: 3 de servicio`),
       optional: true,
-      hidden: true,
-      requires: 'a2_sacsay',
-      title: 'Acto II · Resiste el contraataque en las terrazas',
-      reward: '100 de comida y 50 de piedra',
-    },
-    {
-      id: 'a2_repliegue',
-      kind: 'hold',
-      pos: { dx: CUSCO_1536_RALLY.x, dz: CUSCO_1536_RALLY.z },
-      radius: 12,
-      time: 8,
-      minUnits: 4,
-      hidden: true,
-      requires: 'a2_sacsay',
-      title: 'Acto II · Repliega la guarnición al campamento',
-    },
-    // --- Act III: the siege. Pits and barricades against the horses, then the ring on the plaza ---
-    {
-      id: 'a3_acopio',
-      kind: 'gather',
-      stockpile: { stone: 150, wood: 50 },
-      hidden: true,
-      requires: 'a2_repliegue',
-      title: 'Acto III · Acopia 150 de piedra y 50 de madera para las pircas',
-    },
-    {
-      id: 'a3_pircas',
-      kind: 'hold',
-      pos: PIRCAS,
-      radius: 10,
-      unitKind: UnitKind.WORKER,
-      time: 30,
-      consume: {
-        resource: 'food',
-        perSecond: CREW_FOOD,
-        store: BuildingKind.MILL,
-        materials: { stone: 150, wood: 50 },
+      raisesBuild: b.build,
+      reward: 'Por ahí no pasarán más caballos',
+    })),
+    stand('a1_refugio', at(P.plaza, 6, 0), 17, 8, 45, 'Acto I · Rodea el refugio desde la plaza: 8 hombres'),
+    wait('a1_noche', 14, 'Acto I · Cae la tarde en la plaza'),
+    // --- Act II: the ruse ---
+    ...[
+      {
+        id: 'a2_perseguir',
+        title: 'Acto II · Persíguelos',
+        call: {
+          label: '¡A por ellos!',
+          hint: 'Tu avanzada les cortará el paso en la hondonada. Podrías quitarles caballos antes del asalto, pero nadie subirá galgas a las puertas.',
+        },
       },
-      afterPhase: 'pircas',
-      raisesPhase: 'pircas',
-      startsAt: { heritageId: 'cusco_pircas', label: '🏗️ Alzar las pircas y cavar los hoyos' },
-      awaitsCall: true,
-      hidden: true,
-      requires: 'a3_acopio',
-      title: 'Acto III · Levanta las pircas y cava los hoyos: mantén obreros en la obra',
-    },
+      {
+        id: 'a2_quedarse',
+        title: 'Acto II · Quédate en los muros',
+        call: {
+          label: 'Nadie sale',
+          hint: 'La avanzada vuelve a la fortaleza y tu gente amontona galgas sobre las puertas.',
+        },
+      },
+    ].map((c): ObjectiveDef => ({ ...c, kind: 'signal', group: 'engano', hidden: true })),
+    wait('a2_duda', 20, 'Acto II · Los jinetes no esperan'),
     {
-      id: 'a3_cerco',
-      kind: 'hold',
-      pos: RING,
-      radius: 16,
-      time: 30,
-      minUnits: 6,
-      consume: { resource: 'food', perSecond: 2 },
-      hidden: true,
-      requires: 'a3_pircas',
-      title: 'Acto III · Cierra el anillo sobre la plaza y sostenlo',
-    },
-    {
-      id: 'a3_suministros',
-      kind: 'reach',
-      pos: { dx: 210, dz: 150 },
-      radius: 12,
+      ...stand('a2_corta', at(P.hondonada), 13, 5, 4, 'Acto II · Corta el camino en la hondonada: 5 hombres'),
       optional: true,
-      hidden: true,
-      requires: 'a3_pircas',
-      title: 'Acto III · Corta los suministros de la ciudad',
-      reward: '200 de comida y 100 de plata',
+      deadline: 45,
+      reward: 'Menos caballos esta noche',
     },
     {
-      id: 'a3_guarda',
-      kind: 'hold',
-      pos: { dx: CUSCO_1536_DEPOT.x, dz: CUSCO_1536_DEPOT.z },
-      radius: 12,
-      time: 15,
-      minUnits: 3,
+      ...work(
+        'a2_galgas',
+        at(P.cumbre, 0, -4),
+        12,
+        4,
+        14,
+        'Acto II · Amontona galgas sobre las puertas: 4 de servicio',
+      ),
       optional: true,
-      hidden: true,
-      requires: 'a3_cerco',
-      title: 'Acto III · Defiende el depósito del ejército',
-      reward: 'La columna enemiga se repliega',
+      reward: 'Podrás soltarlas durante el asalto',
     },
-    // --- Act IV: the sowing dispersion and the withdrawal to Ollantaytambo (August 1536 – early 1537) ---
+    { ...wait('a2_tarde', 62, 'Acto II · Hasta que caiga la noche'), countdown: true },
+    mark('a2_asalto'),
     {
-      id: 'a4_siembra',
-      kind: 'hold',
-      pos: { dx: CUSCO_1536_FIELDS.x, dz: CUSCO_1536_FIELDS.z },
-      radius: 12,
-      time: 15,
-      minUnits: 2,
-      unitKind: UnitKind.WORKER,
-      hidden: true,
-      requires: 'a3_cerco',
-      title: 'Acto IV · Envía brazos a sembrar en la campiña',
+      ...stand(
+        'a2_puertas',
+        at(P.cumbre, 0, -8),
+        31,
+        6,
+        100,
+        'Acto II · Defiende las dos puertas toda la noche: 6 hombres',
+      ),
+      optional: true,
+      reward: 'Más hombres llegarán a las torres',
     },
     {
-      id: 'a4_reagrupa',
-      kind: 'hold',
-      pos: { dx: CUSCO_1536_RALLY.x, dz: CUSCO_1536_RALLY.z },
-      radius: 12,
-      time: 10,
-      minUnits: 8,
+      id: 'a2_soltar',
+      kind: 'signal',
       hidden: true,
-      requires: 'a4_siembra',
-      title: 'Acto IV · Reagrupa el ejército en el campamento',
+      optional: true,
+      title: 'Acto II · Suelta las galgas sobre las puertas',
+      reward: 'Solo se puede hacer una vez',
+      call: {
+        label: '¡Soltad las galgas!',
+        hint: 'Espera a que se amontonen en las rampas. No habrá una segunda carga.',
+      },
     },
-    {
-      id: 'a4_retaguardia',
-      kind: 'hold',
-      pos: { dx: CUSCO_1536_PASS.x, dz: CUSCO_1536_PASS.z },
-      radius: 14,
-      time: 20,
-      minUnits: 4,
+    wait('a2_pedrada', 34, 'Acto II · El asalto a las puertas'),
+    wait('a2_reloj', 120, 'Acto II · Amanece'),
+    // --- Act III: the towers ---
+    ...PARTIES.map((p): ObjectiveDef => ({
+      id: p.id,
+      kind: 'signal',
+      group: 'salida',
       hidden: true,
-      requires: 'a4_reagrupa',
-      title: 'Acto IV · Cubre la retirada en el paso con la retaguardia',
-    },
+      title: p.title,
+      call: p.call,
+    })),
+    wait('a3_duda', 32, 'Acto III · No queda agua'),
     {
-      id: 'a4_salida',
+      id: 'a3_villac',
       kind: 'reach',
-      entityTag: 'manco_inca',
-      pos: { dx: CUSCO_1536_RETREAT.x, dz: CUSCO_1536_RETREAT.z },
-      radius: 14,
+      entityTag: 'villac_umu',
+      pos: at(P.calca),
+      radius: 13,
       hidden: true,
-      requires: 'a4_retaguardia',
-      title: 'Acto IV · Lleva a Manco Inca al camino de Ollantaytambo',
+      title: 'Acto III · Lleva a Villac Umu y su escolta al camino de Calca',
     },
     {
-      id: 'a4_ejercito',
-      kind: 'hold',
-      pos: { dx: CUSCO_1536_RETREAT.x, dz: CUSCO_1536_RETREAT.z },
-      radius: 16,
-      time: 10,
-      // Manco counts in the crew: nine means him and eight more, never the leader alone.
-      minUnits: 9,
-      hidden: true,
-      requires: 'a4_retaguardia',
-      title: 'Acto IV · Reúne al ejército en el camino de salida: Manco y ocho unidades más',
+      ...stand('a3_torre', at(P.muyuq, 0, 8), 14, 3, 55, 'Acto III · Resiste al pie de Muyuq Marca: 3 hombres'),
+      optional: true,
+      reward: 'Los jinetes dejarán de perseguir a los que salen',
     },
     {
-      id: 'obj_manco',
-      kind: 'protect',
-      entityTag: 'manco_inca',
-      title: 'Mantén con vida a Manco Inca',
+      ...stand('a3_ultima', at(P.muyuq, 0, 8), 14, 1, 50, 'Acto III · Pelea junto a Cusi Gualpa hasta el final'),
+      optional: true,
+      reward: 'Hernando pagará cara la torre',
     },
+    wait('a3_final', 62, 'Acto III · La última torre'),
+    wait('a3_silencio', 11, 'Acto III · La torre calla'),
+    wait('a3_encerrado', 150, 'Acto III · Se cierra el cerco de las torres'),
+    // --- Act IV: the sowing ---
+    {
+      id: 'a4_llamas',
+      kind: 'destroy',
+      entityTag: 'forraje_llamas',
+      routCounts: true,
+      hidden: true,
+      optional: true,
+      deadline: 85,
+      title: 'Acto IV · Echa a los jinetes que vienen por las llamas',
+      reward: 'Hernando traerá menos jinetes en enero',
+    },
+    {
+      id: 'a4_maiz',
+      kind: 'destroy',
+      entityTag: 'forraje_maiz',
+      routCounts: true,
+      hidden: true,
+      optional: true,
+      deadline: 95,
+      title: 'Acto IV · Echa a los que vienen por el maíz guardado',
+      reward: 'Hernando traerá menos auxiliares en enero',
+    },
+    ...SOWING.map((s): ObjectiveDef => ({
+      id: s.id,
+      kind: 'signal',
+      group: 'siembra',
+      hidden: true,
+      title: s.title,
+      call: s.call,
+    })),
+    wait('a4_duda', 40, 'Acto IV · Llega la siembra'),
+    wait('a4_adios', 16, 'Acto IV · Vuelven a su tierra'),
+    {
+      ...stand('a4_cerco', at(P.campo), 18, 3, 32, 'Acto IV · Mantén el campamento con los que quedan: 3 hombres'),
+      optional: true,
+      reward: 'Cuatro honderos más en enero',
+    },
+    wait('a4_reloj', 85, 'Acto IV · La última salida'),
+    // --- Act V: Ollantaytambo ---
+    ...[
+      { id: 'a5_oeste', place: P.compuertaOeste, name: 'la compuerta del oeste' },
+      { id: 'a5_este', place: P.compuertaEste, name: 'la compuerta del este' },
+    ].map(({ id, place, name }): ObjectiveDef => ({
+      ...work(id, at(place, 0, -2), 7, 3, 12, `Acto V · Prepara ${name}: 3 de servicio`),
+      optional: true,
+      reward: 'Más agua sobre el llano',
+    })),
+    {
+      ...work('a5_hoyos', at(CROSSING), 9, 3, 12, 'Acto V · Cava hoyos en el llano: 3 de servicio'),
+      optional: true,
+      reward: 'Los primeros caballos caerán en ellos',
+    },
+    { ...wait('a5_llegan', 62, 'Acto V · Hernando Pizarro viene por el valle'), countdown: 'always' },
+    stand('a5_puerta', at(P.puerta, 0, 2), 15, 5, 45, 'Acto V · Cierra el paso a la escalera: 5 hombres'),
+    {
+      id: 'a5_agua',
+      kind: 'signal',
+      hidden: true,
+      title: 'Acto V · Suelta el agua cuando los caballos estén en el llano',
+      call: {
+        label: '¡Soltad el agua!',
+        hint: 'Con los caballos en medio del llano se hundirán. Antes, la verán venir. Después, ya estarán en tu puerta.',
+      },
+    },
+    wait('a5_vanguardia', 48, 'Acto V · La vanguardia ataca la puerta'),
+    wait('a5_tarde', 26, 'Acto V · Ya están en la puerta'),
+    wait('a5_ordena', 26, 'Acto V · Manco da la orden'),
+    {
+      id: 'a5_carga',
+      kind: 'destroy',
+      entityTag: 'hueste',
+      routCounts: true,
+      hidden: true,
+      title: 'Acto V · Carga con Manco y rompe a la hueste',
+    },
+    stand('a5_persigue', at(P.entrada, -6, -2), 14, 6, 14, 'Acto V · Persíguelos hasta el paso del río: 6 hombres'),
+    wait('a5_huyen', 75, 'Acto V · La hueste cruza el río'),
+    { ...wait('a5_paz', 15, 'Acto V · Hernando se retira de noche'), optional: false },
   ],
   triggers: [
+    // --- Act I ---
     {
-      id: 't_intro',
-      condition: { type: 'time', seconds: 6 },
+      id: 't_alba',
+      condition: { type: 'time', seconds: 0.3 },
       effects: [
-        {
-          type: 'dialogue',
-          duration: 9,
-          text: 'El Cusco es la meta. Antes de cerrar el cerco hay que levantar el depósito y llenar las qollqas: un ejército se sostiene con maíz antes que con hondas.',
-        },
-      ],
-    },
-    {
-      id: 't_deposito',
-      condition: { type: 'objective', objectiveId: 'a1_deposito', state: 'completed' },
-      effects: [
-        {
-          type: 'dialogue',
-          text: 'El depósito del ejército está en pie. La comida, la madera y la piedra se guardan aquí. Que el explorador reconozca el paso del Cusco.',
-        },
-        { type: 'objective', objectiveId: 'a1_explorar', state: 'activate', announce: true },
-      ],
-    },
-    {
-      id: 't_explorar',
-      condition: { type: 'objective', objectiveId: 'a1_explorar', state: 'completed' },
-      effects: [
-        { type: 'camera', pos: PLAZA, zoom: 55, seconds: 2.5 },
-        {
-          type: 'dialogue',
-          text: 'La ciudad se asienta en la cuenca, con Sacsayhuamán sobre la cresta al norte y la campiña a tus espaldas. Para sostener el cerco hacen falta reservas: maíz para el ejército, piedra y madera para las qollqas.',
-        },
-        { type: 'objective', objectiveId: 'a1_maiz', state: 'activate', announce: true },
-      ],
-    },
-    {
-      id: 't_maiz',
-      condition: { type: 'objective', objectiveId: 'a1_maiz', state: 'completed' },
-      effects: [
-        {
-          type: 'dialogue',
-          text: 'Hay maíz en el depósito. La terraza de las qollqas espera piedra y madera: la cantera está al oeste del campamento (el círculo dorado) y los bosques en la campiña.',
-        },
-        { type: 'objective', objectiveId: 'a1_materiales', state: 'activate', announce: true },
-      ],
-    },
-    {
-      id: 't_materiales',
-      condition: { type: 'objective', objectiveId: 'a1_materiales', state: 'completed' },
-      effects: [
-        {
-          type: 'dialogue',
-          text: 'La piedra y la madera están reunidas. Abre la ficha de las qollqas y pulsa «Levantar las qollqas»: los obreros trabajarán allí y el depósito pagará el material.',
-        },
-      ],
-    },
-    {
-      id: 't_qollqas',
-      condition: { type: 'objective', objectiveId: 'a1_qollqas', state: 'completed' },
-      effects: [
-        { type: 'site_phase', phase: 'qollqas' },
-        // The stoked reserve: the storehouses are the army's maize, not just a card.
-        { type: 'resources', player: 0, amount: { food: 150 } },
-        {
-          type: 'act',
-          kicker: 'Acto II · 5 de mayo de 1536',
-          title: 'Sacsayhuamán',
-          image: 'media/cusco-1536/intro-sacsay.webp',
-          text: 'El ejército sube a la fortaleza que domina el Cusco. El sumo sacerdote Villac Umu la ocupa el 5 de mayo; los españoles la recuperarán a mediados de mes. Tómala con seis unidades y decide después cuánto resistes.',
-        },
-        { type: 'objective', objectiveId: 'a2_marcha', state: 'activate', announce: true },
-        { type: 'camera', pos: SACSAY, seconds: 2.5 },
-      ],
-    },
-    {
-      id: 't_marcha',
-      condition: { type: 'objective', objectiveId: 'a2_marcha', state: 'completed' },
-      effects: [
-        {
-          type: 'dialogue',
-          text: 'La fortaleza está delante, sobre las terrazas, vacía. Una partida sale de la plaza a estorbar la subida: rechazadla y manteneos seis unidades dentro.',
-        },
-        { type: 'objective', objectiveId: 'a2_sacsay', state: 'activate', announce: true },
-        {
-          type: 'wave',
-          owner: 1,
-          units: [{ kind: UnitKind.SOLDIER, count: 4 }],
-          formation: 'column',
-          spawn: CUSCO_1536_SACSAY_GUARD,
-          pos: SACSAY,
-          target: SACSAY,
-          radius: 10,
-          // The small probe is not a general wave: keep the generic "¡Oleada enemiga!" toast out of it.
-          objective: 'position',
-        },
-      ],
-    },
-    {
-      id: 't_sacsay',
-      condition: { type: 'objective', objectiveId: 'a2_sacsay', state: 'completed' },
-      effects: [
-        {
-          type: 'wave',
-          owner: 1,
-          // The defenders fought with thousands of Andean auxiliaries (Cañaris, Chachapoyas, Huancas).
-          units: [
-            { kind: UnitKind.SOLDIER, count: 4 },
-            { kind: UnitKind.INCA_WARRIOR, count: 4 },
-            { kind: UnitKind.CAVALRY, count: 2 },
+        { type: 'explore', pos: at(P.plaza, 0, -30), radius: 110 },
+        close('a0_alba'),
+        post(at(P.colcampata), [{ kind: INCA_WARRIOR, count: 4, tag: 'guardia_colcampata' }], 4),
+        post(
+          at(P.patio),
+          [
+            { kind: SOLDIER, count: 2, tag: 'guardia_coracora' },
+            { kind: INCA_WARRIOR, count: 3, tag: 'guardia_coracora' },
           ],
-          formation: 'column',
-          tactic: { kind: 'flank', seconds: 25, standoff: 18, share: 0.35, reach: 26 },
-          spawn: CUSCO_1536_SACSAY_GUARD,
-          pos: PLAZA,
-          radius: 12,
-          target: SACSAY,
-        },
-        {
-          type: 'dialogue',
-          text: 'La fortaleza es vuestra, pero los Pizarro no la dejan así: la salida de Juan Pizarro sube por las terrazas. Resiste un tiempo para desgastarlos o repliega la guarnición al campamento y conserva tus hombres.',
-        },
-        { type: 'objective', objectiveId: 'a2_sostener', state: 'activate', announce: true },
-        { type: 'objective', objectiveId: 'a2_repliegue', state: 'activate', announce: true },
+          5,
+        ),
+        post(at(P.plaza, 14, 4), [{ kind: SOLDIER, count: 5, tag: 'refugio' }], 4),
       ],
     },
     {
-      id: 't_sostener',
-      condition: { type: 'objective', objectiveId: 'a2_sostener', state: 'completed' },
+      id: 't_piedras',
+      condition: { type: 'time', seconds: 3 },
       effects: [
-        { type: 'resources', player: 0, amount: { food: 100, stone: 50 } },
-        {
-          type: 'dialogue',
-          text: 'La guarnición desgasta al español en las terrazas: los depósitos abandonados dejan maíz y piedra en vuestras manos.',
-        },
+        say(
+          VILLAC,
+          '—Los techos son de paja seca y el viento sopla hacia la plaza. Poned las piedras al rojo y envolvedlas en algodón.',
+          8,
+        ),
       ],
     },
     {
-      // The documented recovery: the Spanish retake the fortress; the mission never pretends the Incas kept it.
-      id: 't_repliegue',
-      condition: { type: 'objective', objectiveId: 'a2_repliegue', state: 'completed' },
+      id: 't_barrio',
+      condition: done('a1_piedras'),
+      effects: [say(VILLAC, '—Ya arden. ¿Por dónde bajamos?', 5), ...QUARTERS.map((q) => open(q.id))],
+    },
+    {
+      id: 't_por_colcampata',
+      condition: done('a1_colcampata'),
+      unlessAny: ['a1_coracora'],
       effects: [
-        { type: 'objective', objectiveId: 'a2_sostener', state: 'fail' },
-        { type: 'site_phase', phase: 'pircas_obras' },
-        {
-          type: 'wave',
-          owner: 1,
-          units: [
-            { kind: UnitKind.SOLDIER, count: 3 },
-            { kind: UnitKind.INCA_WARRIOR, count: 3 },
-          ],
-          formation: 'line',
-          tactic: { kind: 'hold_works' },
-          spawn: CUSCO_1536_SACSAY_GUARD,
-          pos: SACSAY,
-          radius: 8,
-          objective: 'position',
-        },
-        {
-          type: 'act',
-          kicker: 'Acto III · El cerco',
-          title: 'La ciudad en llamas',
-          image: 'media/cusco-1536/intro-pircas.webp',
-          text: 'A mediados de mayo los españoles recuperan Sacsayhuamán; un orejón, al que la tradición llama Titu Cusi Gualpa, resiste en las torres. La ciudad arde y el cerco sigue desde las alturas. Alza pircas y cava hoyos contra los caballos en el paso de la campiña.',
-        },
-        { type: 'objective', objectiveId: 'a3_acopio', state: 'activate', announce: true },
-        { type: 'camera', pos: PIRCAS, zoom: 50, seconds: 2.5 },
+        close('a1_coracora', 'fail'),
+        open('a1_quema_colcampata'),
+        look(P.colcampata, 50),
+        // They hear it from the plaza, and arm.
+        post(at(P.patio, 4, 2), [{ kind: CAVALRY, count: 4, tag: 'guardia_coracora' }], 4),
       ],
     },
     {
-      id: 't_acopio_pircas',
-      condition: { type: 'objective', objectiveId: 'a3_acopio', state: 'completed' },
+      id: 't_por_coracora',
+      condition: done('a1_coracora'),
+      unlessAny: ['a1_colcampata'],
       effects: [
-        {
-          type: 'dialogue',
-          text: 'La piedra y la madera están en el depósito. Abre la ficha de las pircas y pulsa «Alzar las pircas y cavar los hoyos»; los jinetes saldrán a estorbarlo.',
-        },
+        close('a1_colcampata', 'fail'),
+        open('a1_quema_coracora'),
+        look(P.patio, 50),
+        column(at(P.plaza, 14, 0), at(P.patio), [{ kind: CAVALRY, count: 3, tag: 'salida' }]),
+        post(at(P.colcampata, 4, 2), [{ kind: INCA_WARRIOR, count: 5, tag: 'guardia_colcampata' }], 4),
       ],
     },
-    {
-      // The horses answer the works: a cavalry sally from the plaza rides at the crew while it digs.
-      id: 't_jinetes',
-      condition: { type: 'objective', objectiveId: 'a3_pircas', state: 'activate' },
-      effects: [
-        {
-          type: 'wave',
-          owner: 1,
-          units: [
-            { kind: UnitKind.CAVALRY, count: 4 },
-            { kind: UnitKind.INCA_WARRIOR, count: 4 },
-          ],
-          formation: 'column',
-          tactic: { kind: 'charge', standoff: 35 },
-          spawn: PLAZA,
-          pos: PIRCAS,
-          target: PIRCAS,
-          radius: 6,
-        },
-        { type: 'dialogue', text: '—¡Jinetes desde la plaza! Proteged a los obreros de la pirca.' },
-      ],
-    },
-    {
-      // The pits are not scenery: a horse that charges the field in front of the barricades breaks there.
-      // Pits, berms and stakes against the cavalry are documented (Hemming ch. 10); their plan is inferred.
-      id: 't_hoyos',
-      condition: {
-        type: 'enemy_in_area',
-        pos: CUSCO_1536_PITS,
-        radius: 10,
-        owner: 1,
-        unitKinds: [UnitKind.CAVALRY],
-      },
+    // The first quarter alight: the crews can close the streets, and the other quarter comes next.
+    ...QUARTERS.map((q): TriggerDef => {
+      const next = QUARTERS.find((o) => o.id !== q.id)!;
+      return {
+        id: `t_arde_${q.burn}`,
+        condition: done(q.burn),
+        unlessAny: [next.burn],
+        effects: [
+          tell(
+            `Las piedras caen sobre los techos de ${q.name}. La paja prende como yesca y el humo ciega la calle.`,
+            6,
+          ),
+          open(next.burn),
+          ...BARRICADES.map((b) => open(b.id)),
+          say(
+            PAUCAR,
+            '—En calle abierta un jinete vale por diez de los nuestros. ¡Vigas y piedras, cerrad las calles!',
+            7,
+          ),
+        ],
+      };
+    }),
+    ...BARRICADES.map((b, i): TriggerDef => ({
+      id: `t_jinetes_${b.id}`,
+      condition: opened(b.id),
+      unlessAny: [b.id, 'a1_fin'],
       repeat: true,
-      cooldown: 8,
-      maxFires: 8,
-      // The pit field is armed by the works: no strike before the barricades stand.
-      requiresAll: ['a3_pircas'],
+      cooldown: 24 + i * 5,
+      maxFires: 3,
+      effects: [column(at(P.plaza, 16, i * 6), at(b, 0, -5), [{ kind: CAVALRY, count: 2, tag: 'salida' }])],
+    })),
+    ...QUARTERS.map((q): TriggerDef => {
+      const first = QUARTERS.find((o) => o.id !== q.id)!;
+      return {
+        id: `t_ciudad_${q.burn}`,
+        condition: done(q.burn),
+        requiresAll: [first.burn],
+        unlessAny: ['a1_arde'],
+        effects: [
+          close('a1_arde'),
+          tell('El viento lleva el fuego de un techo a otro. En una hora arde la ciudad entera.', 6),
+          look(P.plaza, 70),
+          say(VILLAC, '—Se han encerrado en Hatun Cancha y en Suntur Huasi. ¡A la plaza!', 6),
+          open('a1_refugio'),
+        ],
+      };
+    }),
+    {
+      id: 't_salidas',
+      condition: opened('a1_refugio'),
+      unlessAny: ['a1_refugio'],
+      repeat: true,
+      cooldown: 17,
+      maxFires: 5,
+      effects: [
+        column(at(P.puertaHatun, 6, 0), at(P.plaza, 2, 0), [
+          { kind: CAVALRY, count: 2, tag: 'salida' },
+          { kind: SOLDIER, count: 2, tag: 'salida' },
+          { kind: INCA_WARRIOR, count: 2, tag: 'salida' },
+        ]),
+      ],
+    },
+    {
+      id: 't_refugio',
+      condition: done('a1_refugio'),
+      effects: [
+        ...['salida', 'refugio'].map((tag) => flee(1, tag, at(P.hatunCancha))),
+        ...BARRICADES.map((b) => close(b.id, 'fail')),
+        look(P.suntur, 44),
+        tell(
+          'Las piedras encendidas caen también sobre Suntur Huasi, pero su techo no arde. Los de dentro hablarán de un milagro. Un hijo de Manco contará que había hombres arriba apagando el fuego.',
+          9,
+        ),
+        beat('a1_noche'),
+      ],
+    },
+    {
+      id: 't_deshecho_1',
+      condition: { type: 'army_below', count: 5 },
+      unlessAny: ['a1_fin'],
       effects: [
         {
+          type: 'defeat',
+          text: 'El asalto se rompe en las calles del Cusco. Avanza con todo el ejército junto y cierra las calles antes de bajar a la plaza.',
+        },
+      ],
+    },
+    // --- Act II ---
+    {
+      id: 't_acto2',
+      condition: done('a1_noche'),
+      effects: [
+        close('a1_fin'),
+        close('a2_ceniza'),
+        clear(0),
+        clear(1),
+        { type: 'site_phase', phase: 'cenizas' },
+        {
+          type: 'act',
+          kicker: 'Acto II · mediados de mayo de 1536',
+          title: 'El engaño',
+          image: 'media/cusco-1536/intro-engano.webp',
+          text: 'Del Cusco quedan muros negros. Desde Sacsayhuamán, los hombres de Villac Umu dominan todo lo que se mueve en la ciudad. Los Pizarro lo saben: mientras la fortaleza sea inca, no aguantarán.',
+        },
+        join(
+          at(P.cumbre, 0, 2),
+          [
+            { kind: INCA_WARRIOR, count: 1, tag: 'villac_umu' },
+            { kind: INCA_WARRIOR, count: 1, tag: 'paucar_huaman' },
+            { kind: INCA_WARRIOR, count: 1, tag: 'cusi_gualpa' },
+            { kind: SOLDIER, count: 6 },
+          ],
+          4,
+        ),
+        ...[P.puertaOeste, P.puertaEste].map((p) =>
+          join(
+            at(p, 0, 8),
+            [
+              { kind: INCA_WARRIOR, count: 6 },
+              { kind: INCA_SLINGER, count: 5 },
+            ],
+            4,
+          ),
+        ),
+        join(at(P.cumbre, 8, 8), [{ kind: WORKER, count: 6 }], 3),
+        join(
+          at(P.hondonada, 8, -28),
+          [
+            { kind: INCA_WARRIOR, count: 5, tag: 'avanzada' },
+            { kind: INCA_SLINGER, count: 3, tag: 'avanzada' },
+          ],
+          3,
+        ),
+        post(at(P.salidaOeste), [{ kind: CAVALRY, count: 1, tag: 'juan_pizarro' }], 1),
+        look(P.explanada, 74, SOUTH_VIEW),
+        beat('a2_duda'),
+        ...['a2_perseguir', 'a2_quedarse'].map(open),
+      ],
+    },
+    // Fewer horses ride out for whoever kept them out of the two streets.
+    ...BARRICADES.map((b): TriggerDef => ({
+      id: `t_mas_jinetes_${b.id}`,
+      condition: opened('a2_duda'),
+      unlessAny: [b.id],
+      effects: [post(at(P.salidaOeste, 4, 4), [{ kind: CAVALRY, count: 2, tag: 'jinetes' }], 3)],
+    })),
+    {
+      id: 't_galope',
+      condition: opened('a2_duda'),
+      effects: [
+        post(at(P.salidaOeste, 2, 4), [{ kind: CAVALRY, count: 8, tag: 'jinetes' }], 4),
+        walk(1, 'juan_pizarro', at(P.hondonada, 2, 0)),
+        walk(1, 'jinetes', at(P.hondonada, 2, 0)),
+        shout(PAUCAR, '—¡Salen jinetes al galope por el camino de Lima! ¡Huyen!', 5),
+        say(VILLAC, '—O quieren que lo creamos. ¿Los seguimos?', 6),
+      ],
+    },
+    {
+      id: 't_engano_solo',
+      condition: done('a2_duda'),
+      unlessAny: ['a2_perseguir', 'a2_quedarse'],
+      effects: [close('a2_quedarse')],
+    },
+    {
+      id: 't_perseguir',
+      condition: done('a2_perseguir'),
+      unlessAny: ['a2_quedarse'],
+      effects: [
+        close('a2_quedarse', 'fail'),
+        say(VILLAC, '—¡Que la avanzada les corte el camino en la hondonada!', 5),
+        look(P.hondonada, 56, SOUTH_VIEW),
+        open('a2_corta'),
+        open('a2_tarde'),
+      ],
+    },
+    {
+      id: 't_quedarse',
+      condition: done('a2_quedarse'),
+      unlessAny: ['a2_perseguir'],
+      effects: [
+        close('a2_perseguir', 'fail'),
+        walk(0, 'avanzada', at(P.cumbre, -8, 0)),
+        say(VILLAC, '—Nadie se mueve de los muros. Subid galgas a las puertas: esos volverán.', 6),
+        open('a2_galgas'),
+        open('a2_tarde'),
+      ],
+    },
+    {
+      id: 't_cortados',
+      condition: done('a2_corta'),
+      effects: [
+        { type: 'strike', pos: at(P.hondonada), radius: 40, entityTag: 'jinetes', damage: 45 },
+        shout(PAUCAR, '—¡Boleadoras a las patas! ¡Al suelo con ellos!', 5),
+      ],
+    },
+    // Through or not, they go round by the north and come out before the walls.
+    ...[done('a2_corta'), failed('a2_corta')].map((condition, i): TriggerDef => ({
+      id: `t_rodean_${i}`,
+      condition,
+      effects: [
+        ...['juan_pizarro', 'jinetes'].map((tag) => walk(1, tag, at(P.explanada, -34, -6))),
+        say(PAUCAR, '—No van a Lima. ¡Han dado la vuelta! ¡Vienen por la explanada!', 6),
+      ],
+    })),
+    {
+      id: 't_rodean_solos',
+      condition: done('a2_quedarse'),
+      effects: [...['juan_pizarro', 'jinetes'].map((tag) => walk(1, tag, at(P.explanada, -34, -6)))],
+    },
+    {
+      id: 't_asalto',
+      condition: done('a2_tarde'),
+      effects: [
+        close('a2_corta', 'fail'),
+        close('a2_galgas', 'fail'),
+        environment('nightfall'),
+        ...gone(1, 'jinetes', 'juan_pizarro'),
+        close('a2_asalto'),
+        look(P.explanada, 70, SOUTH_VIEW),
+        post(at(P.explanada, -6, 4), [{ kind: SOLDIER, count: 1, tag: 'juan_pizarro' }], 1),
+        walk(1, 'juan_pizarro', at(P.puertaOeste, 2, -6)),
+        tell(
+          'Es de noche. Los españoles dejan los caballos y quitan en silencio las piedras que cerraban las puertas.',
+          7,
+        ),
+        open('a2_puertas'),
+        beat('a2_pedrada'),
+        beat('a2_reloj'),
+      ],
+    },
+    {
+      id: 't_galgas_listas',
+      condition: done('a2_asalto'),
+      requiresAll: ['a2_galgas'],
+      effects: [open('a2_soltar')],
+    },
+    ...[P.puertaOeste, P.puertaEste].map((gate, i): TriggerDef => ({
+      id: `t_oleada_${i}`,
+      condition: done('a2_asalto'),
+      unlessAny: ['a2_reloj'],
+      repeat: true,
+      cooldown: 19 + i * 4,
+      maxFires: 5,
+      effects: [
+        column(at(P.explanada, i ? 14 : -14, 0), at(gate, 0, 8), [
+          { kind: SOLDIER, count: 2, tag: 'asalto' },
+          { kind: INCA_WARRIOR, count: 3, tag: 'asalto' },
+        ]),
+      ],
+    })),
+    {
+      id: 't_jinetes_enteros',
+      condition: done('a2_asalto'),
+      unlessAny: ['a2_corta'],
+      effects: [column(at(P.explanada, 0, -4), at(P.puertaEste, 0, 8), [{ kind: CAVALRY, count: 5, tag: 'asalto' }])],
+    },
+    {
+      id: 't_soltar',
+      condition: done('a2_soltar'),
+      effects: [
+        ...[P.puertaOeste, P.puertaEste].map((gate): TriggerEffect => ({
           type: 'strike',
-          pos: CUSCO_1536_PITS,
+          pos: at(gate, 0, -4),
+          radius: 13,
+          damage: 130,
+        })),
+        shout(VILLAC, '—¡Que rueden!', 4),
+      ],
+    },
+    {
+      id: 't_pedrada',
+      condition: done('a2_pedrada'),
+      effects: [
+        { type: 'strike', pos: at(P.puertaOeste), radius: 60, entityTag: 'juan_pizarro', damage: 999, quiet: true },
+        tell(
+          'Juan Pizarro pelea sin casco, porque una herida en la mandíbula no le deja ponérselo. Una piedra le abre la cabeza. Morirá días después.',
+          8,
+        ),
+      ],
+    },
+    // --- Act III ---
+    {
+      id: 't_acto3',
+      condition: done('a2_reloj'),
+      effects: [
+        close('a2_puertas', 'fail'),
+        close('a2_soltar', 'fail'),
+        close('a2_fin'),
+        clear(0),
+        clear(1),
+        environment('dawn'),
+        {
+          type: 'act',
+          kicker: 'Acto III · los días siguientes',
+          title: 'Las torres',
+          image: 'media/cusco-1536/intro-torres.webp',
+          text: 'Los españoles han pasado las murallas. Los defensores se encierran en las tres torres de la cumbre. Se acaban el agua y las piedras. Hernando Pizarro manda hacer escalas.',
+        },
+        join(
+          at(P.muyuq, 2, 9),
+          [
+            { kind: INCA_WARRIOR, count: 1, tag: 'villac_umu' },
+            { kind: INCA_WARRIOR, count: 1, tag: 'paucar_huaman' },
+            { kind: INCA_WARRIOR, count: 1, tag: 'cusi_gualpa' },
+            { kind: INCA_WARRIOR, count: 4 },
+            { kind: INCA_SLINGER, count: 4 },
+          ],
+          4,
+        ),
+        join(
+          at(P.muyuq, 10, 9),
+          ESCORT.map((g) => ({ kind: INCA_WARRIOR, count: 1, tag: g.tag })),
+          4,
+        ),
+        post(at(P.canaris), [{ kind: INCA_WARRIOR, count: 5, tag: 'canaris' }], 6),
+        look(P.muyuq, 58, SOUTH_VIEW),
+        say(VILLAC, '—Sin agua no duraremos. Manco tiene gente en Calca. Alguien ha de llegar hasta él.', 7),
+        say(CUSI, '—Id vosotros. Yo juré no salir vivo de aquí.', 5),
+        ...PARTIES.map((p) => open(p.id)),
+        beat('a3_duda'),
+      ],
+    },
+    {
+      id: 't_torre_llena',
+      condition: opened('a3_duda'),
+      requiresAll: ['a2_puertas'],
+      effects: [
+        join(at(P.muyuq, -6, 9), [{ kind: INCA_WARRIOR, count: 5 }], 3),
+        tell('Los que aguantaron las puertas toda la noche llegan a las torres con sus armas.', 5),
+      ],
+    },
+    {
+      id: 't_salida_sola',
+      condition: done('a3_duda'),
+      unlessAny: PARTIES.map((p) => p.id),
+      effects: [close('a3_pocos')],
+    },
+    ...PARTIES.map((p): TriggerDef => ({
+      id: `t_${p.id}`,
+      condition: done(p.id),
+      unlessAny: [p.other],
+      effects: [
+        close(p.other, 'fail'),
+        close('a3_escalas'),
+        open('a3_villac'),
+        open('a3_torre'),
+        beat('a3_encerrado'),
+        say(VILLAC, '—Por la puerta del este, y sin parar hasta el camino de Calca. Los cañaris vigilan la salida.', 7),
+      ],
+    })),
+    // Only those who were told to leave count, and each one for himself.
+    ...PARTIES.flatMap((p) =>
+      p.escort.map((g): TriggerDef => ({
+        id: `t_${p.id}_${g.tag}`,
+        condition: { type: 'unit_near', entityTag: g.tag, pos: at(P.calca), radius: 13 },
+        requiresAll: [p.id],
+        unlessAny: [g.saved, 'a3_caida'],
+        effects: [close(g.saved), ...gone(0, g.tag)],
+      })),
+    ),
+    {
+      id: 't_escalas',
+      condition: opened('a3_villac'),
+      unlessAny: ['a3_caida'],
+      repeat: true,
+      cooldown: 13,
+      maxFires: 6,
+      effects: [
+        column(at(P.puertaOeste, 6, -4), at(P.muyuq, 0, 8), [
+          { kind: SOLDIER, count: 2, tag: 'escalas' },
+          { kind: INCA_WARRIOR, count: 1, tag: 'escalas' },
+        ]),
+      ],
+    },
+    {
+      id: 't_persiguen',
+      condition: opened('a3_villac'),
+      unlessAny: ['a3_villac', 'a3_torre'],
+      repeat: true,
+      cooldown: 24,
+      maxFires: 3,
+      effects: [
+        column(at(P.explanada, -20, -6), at(P.canaris, -10, -8), [{ kind: CAVALRY, count: 2, tag: 'persiguen' }]),
+      ],
+    },
+    {
+      id: 't_villac_llega',
+      condition: done('a3_villac'),
+      unlessAny: ['a3_encerrado'],
+      effects: [
+        ...gone(0, 'villac_umu'),
+        tell('Villac Umu llega al camino de Calca. El socorro no volverá a tiempo.', 6),
+        beat('a3_final'),
+      ],
+    },
+    {
+      id: 't_villac_solo',
+      condition: done('a3_encerrado'),
+      unlessAny: ['a3_villac'],
+      effects: [
+        close('a3_villac'),
+        ...gone(0, 'villac_umu'),
+        tell('Villac Umu espera a la noche y se escurre entre los cañaris. Llega a Calca sin su escolta.', 6),
+        beat('a3_final'),
+      ],
+    },
+    {
+      id: 't_ultima',
+      condition: opened('a3_final'),
+      effects: [
+        look(P.muyuq, 50, SOUTH_VIEW),
+        close('a3_torre', 'fail'),
+        open('a3_ultima'),
+        say(CUSI, '—¡Los que quedéis, conmigo! ¡Por aquí no sube nadie!', 5),
+      ],
+    },
+    {
+      id: 't_ultimas_escalas',
+      condition: opened('a3_final'),
+      unlessAny: ['a3_final'],
+      repeat: true,
+      cooldown: 12,
+      maxFires: 4,
+      effects: [
+        column(at(P.puertaEste, -6, -4), at(P.muyuq, 0, 8), [
+          { kind: SOLDIER, count: 2, tag: 'escalas' },
+          { kind: INCA_WARRIOR, count: 2, tag: 'escalas' },
+        ]),
+      ],
+    },
+    {
+      id: 't_cusi',
+      condition: done('a3_final'),
+      effects: [
+        close('a3_ultima', 'fail'),
+        ...gone(0, 'cusi_gualpa'),
+        look(P.muyuq, 42, SOUTH_VIEW),
+        tell(
+          'Titu Cusi Gualpa derriba con su porra a cuantos asoman por las escalas. Hernando ordena cogerlo vivo. Cuando ya no queda nada que defender, se cubre la cabeza con el manto y se arroja al vacío.',
+          10,
+        ),
+        beat('a3_silencio'),
+      ],
+    },
+    // --- Act IV ---
+    {
+      id: 't_acto4',
+      condition: done('a3_silencio'),
+      effects: [
+        close('a3_caida'),
+        clear(0),
+        clear(1),
+        {
+          type: 'act',
+          pause: true,
+          kicker: 'Acto IV · agosto de 1536',
+          title: 'La siembra',
+          image: 'media/cusco-1536/intro-siembra.webp',
+          text: 'Sacsayhuamán ha caído, pero el Cusco sigue cercado y los españoles pasan hambre. Salen a caballo a buscar comida. El ejército de Manco también tiene un límite: sus hombres son campesinos, y si no siembran ahora, el año que viene no habrá qué comer.',
+        },
+        join(
+          at(P.campo),
+          [
+            { kind: INCA_WARRIOR, count: 1, tag: 'paucar_huaman' },
+            { kind: INCA_WARRIOR, count: 9 },
+            { kind: SOLDIER, count: 8 },
+            { kind: INCA_SLINGER, count: 7 },
+          ],
+          6,
+        ),
+        join(at(P.rebano), [{ kind: CARAVAN, count: 8, tag: 'ganado' }], 6),
+        look(P.campo, 66, 0),
+        column(at(P.salidaSur), at(P.rebano), [{ kind: CAVALRY, count: 5, tag: 'forraje_llamas' }]),
+        shout(PAUCAR, '—¡Jinetes! ¡Vienen por nuestras llamas!', 5),
+        open('a4_llamas'),
+      ],
+    },
+    {
+      id: 't_llamas_salvadas',
+      condition: done('a4_llamas'),
+      effects: [say(PAUCAR, '—Se vuelven con las manos vacías. Caballo que no come no carga.', 6)],
+    },
+    {
+      id: 't_llamas_perdidas',
+      condition: failed('a4_llamas'),
+      effects: [
+        flee(1, 'forraje_llamas', at(P.salidaSur)),
+        ...gone(0, 'ganado'),
+        tell('Los jinetes arrean el rebaño hacia la ciudad. Esta semana comerán carne.', 6),
+      ],
+    },
+    ...[done('a4_llamas'), failed('a4_llamas')].map((condition, i): TriggerDef => ({
+      id: `t_maiz_${i}`,
+      condition,
+      effects: [
+        {
+          // The riders go round by the side of the field while the foot goes straight for the maize.
+          type: 'wave',
+          owner: 1,
+          units: [
+            { kind: CAVALRY, count: 3, tag: 'forraje_maiz' },
+            { kind: SOLDIER, count: 3, tag: 'forraje_maiz' },
+            { kind: INCA_WARRIOR, count: 4, tag: 'forraje_maiz' },
+          ],
+          formation: 'column',
+          tactic: { kind: 'flank', seconds: 12, standoff: 14, share: 0.35, reach: 18 },
+          spawn: at(P.salidaSur, 16, -4),
+          pos: at(P.qollqas),
           radius: 10,
-          damage: 40,
-          owner: 1,
-          unitKinds: [UnitKind.CAVALRY],
+          target: at(P.qollqas),
+          quiet: true,
         },
-        { type: 'dialogue', text: 'Un caballo cae en los hoyos. La carga se rompe contra la línea.' },
+        say(PAUCAR, '—Otra salida, y esta trae cargadores. Van a los depósitos del este.', 6),
+        open('a4_maiz'),
+      ],
+    })),
+    {
+      id: 't_maiz_perdido',
+      condition: failed('a4_maiz'),
+      effects: [
+        flee(1, 'forraje_maiz', at(P.salidaSur)),
+        tell('Vuelven al Cusco con el maíz a cuestas. Tienen para varias semanas.', 6),
+      ],
+    },
+    ...[done('a4_maiz'), failed('a4_maiz')].map((condition, i): TriggerDef => ({
+      id: `t_siembra_${i}`,
+      condition,
+      effects: [
+        say(PAUCAR, '—Llega la siembra. La gente pide volver a sus tierras. ¿A cuántos dejamos ir?', 7),
+        ...SOWING.map((o) => open(o.id)),
+        beat('a4_duda'),
+      ],
+    })),
+    {
+      id: 't_siembra_sola',
+      condition: done('a4_duda'),
+      unlessAny: SOWING.map((o) => o.id),
+      effects: [close('a4_mitad')],
+    },
+    ...SOWING.map((o): TriggerDef => ({
+      id: `t_${o.id}`,
+      condition: done(o.id),
+      unlessAny: [o.other],
+      effects: [
+        close(o.other, 'fail'),
+        { type: 'desert', count: o.leave, as: 'sembradores', pos: at(P.camino) },
+        say(
+          PAUCAR,
+          '—Id con vuestros hijos y vuestra tierra. En enero os quiero de vuelta. Los demás, al campamento.',
+          7,
+        ),
+        beat('a4_adios'),
+      ],
+    })),
+    {
+      id: 't_ultima_salida',
+      condition: done('a4_adios'),
+      effects: [
+        ...gone(0, 'sembradores'),
+        column(at(P.salidaSur), at(P.campo), [
+          { kind: CAVALRY, count: 3, tag: 'salida_campo' },
+          { kind: INCA_WARRIOR, count: 3, tag: 'salida_campo' },
+        ]),
+        shout(PAUCAR, '—Nos han visto marchar. ¡Vienen por el campamento!', 5),
+        open('a4_cerco'),
+        beat('a4_reloj'),
       ],
     },
     {
-      id: 't_pircas',
-      condition: { type: 'objective', objectiveId: 'a3_pircas', state: 'completed' },
+      id: 't_salida_segunda',
+      condition: opened('a4_reloj'),
+      unlessAny: ['a4_reloj'],
+      repeat: true,
+      cooldown: 28,
+      maxFires: 2,
+      effects: [column(at(P.salidaSur), at(P.campo), [{ kind: SOLDIER, count: 2, tag: 'salida_campo' }])],
+    },
+    // --- Act V ---
+    {
+      id: 't_acto5',
+      condition: done('a4_reloj'),
       effects: [
-        { type: 'site_phase', phase: 'pircas' },
-        { type: 'objective', objectiveId: 'a3_cerco', state: 'activate', announce: true },
-        { type: 'objective', objectiveId: 'a3_suministros', state: 'activate', announce: true },
+        close('a4_cerco', 'fail'),
+        close('a4_fin'),
+        clear(0),
+        clear(1),
         {
-          // The plaza sorties against the closing ring.
-          type: 'wave',
-          owner: 1,
-          units: [
-            { kind: UnitKind.SOLDIER, count: 4 },
-            { kind: UnitKind.INCA_WARRIOR, count: 2 },
-            { kind: UnitKind.CAVALRY, count: 2 },
+          type: 'act',
+          kicker: 'Acto V · enero de 1537',
+          title: 'Ollantaytambo',
+          image: 'media/cusco-1536/intro-ollantaytambo.webp',
+          text: 'Manco se ha hecho fuerte en Ollantaytambo, valle abajo. Hernando Pizarro sale del Cusco para capturarlo, con cien españoles, setenta de ellos a caballo, y muchos auxiliares. Manco lo espera sobre los andenes, con los canales llenos.',
+        },
+        join(at(P.templo), [{ kind: INCA_WARRIOR, count: 1, tag: 'manco_inca' }], 1),
+        join(
+          at(P.puerta, 0, 2),
+          [
+            { kind: INCA_WARRIOR, count: 8 },
+            { kind: SOLDIER, count: 5 },
           ],
-          formation: 'column',
-          spawn: CUSCO_1536_SORTIE,
-          pos: PLAZA,
-          target: PLAZA,
-          radius: 4,
-          // A sally, not a general wave: suppress the generic wave toast and announce it as a sortie.
-          objective: 'position',
-        },
-        {
-          type: 'dialogue',
-          text: 'La línea está en pie. Es hora de cerrar el cerco sobre la plaza y no dejarles salida.',
-        },
+          5,
+        ),
+        join(at(P.escalera, 0, 6), [{ kind: INCA_SLINGER, count: 8 }], 4),
+        join(at(P.llano, 0, -12), [{ kind: WORKER, count: 6 }], 4),
+        look(P.llano, 70, 0),
+        say(MANCO, '—Que crucen el río. Que entren al llano. Y entonces, el agua.', 7),
+        ...['a5_oeste', 'a5_este', 'a5_hoyos', 'a5_llegan'].map(open),
+      ],
+    },
+    ...ESCORT.map((g): TriggerDef => ({
+      id: `t_vuelve_${g.tag}`,
+      condition: opened('a5_llegan'),
+      requiresAll: [g.saved],
+      effects: [join(at(P.puerta, -10, 2), [{ kind: INCA_WARRIOR, count: 1 }], 4)],
+    })),
+    ...SOWING.map((o): TriggerDef => ({
+      id: `t_vuelven_${o.id}`,
+      condition: opened('a5_llegan'),
+      requiresAll: [o.id],
+      effects: [
+        join(at(P.puerta, 10, 2), [{ kind: SOLDIER, count: o.back }], 4),
+        tell('Con la tierra sembrada, muchos han vuelto.', 5),
+      ],
+    })),
+    {
+      id: 't_honderos',
+      condition: opened('a5_llegan'),
+      requiresAll: ['a4_cerco'],
+      effects: [join(at(P.escalera, 0, 2), [{ kind: INCA_SLINGER, count: 4 }], 3)],
+    },
+    {
+      id: 't_llegan',
+      condition: done('a5_llegan'),
+      effects: [
+        ...['a5_oeste', 'a5_este', 'a5_hoyos'].map((id) => close(id, 'fail')),
+        column(at(P.entrada, 2, 0), at(P.puerta, 0, 6), [
+          { kind: SOLDIER, count: 9, tag: 'hueste' },
+          { kind: INCA_WARRIOR, count: 17, tag: 'hueste' },
+        ]),
+        look(P.llano, 66),
+        say(MANCO, '—Vienen a pie, con los auxiliares delante. Aguantad en la puerta. El agua, para los caballos.', 7),
+        open('a5_puerta'),
+        beat('a5_vanguardia'),
       ],
     },
     {
-      id: 't_cerco_guarda',
-      condition: { type: 'objective', objectiveId: 'a3_cerco', state: 'activate' },
+      id: 't_refuerzan',
+      condition: opened('a5_vanguardia'),
+      unlessAny: ['a5_vanguardia'],
+      repeat: true,
+      cooldown: 20,
+      maxFires: 2,
       effects: [
-        { type: 'objective', objectiveId: 'a3_guarda', state: 'activate', announce: true },
-        {
-          type: 'wave',
-          owner: 1,
-          units: [
-            { kind: UnitKind.CAVALRY, count: 3 },
-            { kind: UnitKind.SOLDIER, count: 3 },
+        column(at(P.entrada, 4, 0), at(P.puerta, 0, 6), [
+          { kind: SOLDIER, count: 3, tag: 'hueste' },
+          { kind: INCA_WARRIOR, count: 5, tag: 'hueste' },
+        ]),
+      ],
+    },
+    {
+      id: 't_caballeria',
+      condition: done('a5_vanguardia'),
+      effects: [
+        column(at(P.entrada, 2, 0), at(P.puerta, 0, 6), [
+          { kind: CAVALRY, count: 1, tag: 'hernando_pizarro' },
+          { kind: CAVALRY, count: 17, tag: 'hueste' },
+        ]),
+        look(P.llano, 66),
+        shout(HERNANDO, '—¡Santiago y a ellos! ¡A la puerta!', 4),
+        open('a5_agua'),
+      ],
+    },
+    // What the Spaniards carried off in August comes back on horseback, and with bearers.
+    {
+      id: 't_llegan_jinetes',
+      condition: done('a5_vanguardia'),
+      unlessAny: ['a4_llamas'],
+      effects: [column(at(P.entrada, 8, 2), at(P.puerta, 6, 6), [{ kind: CAVALRY, count: 3, tag: 'hueste' }])],
+    },
+    {
+      id: 't_llegan_auxiliares',
+      condition: done('a5_llegan'),
+      unlessAny: ['a4_maiz'],
+      effects: [column(at(P.entrada, 8, 4), at(P.puerta, -6, 6), [{ kind: INCA_WARRIOR, count: 6, tag: 'hueste' }])],
+    },
+    {
+      id: 't_en_el_llano',
+      condition: { type: 'enemy_in_area', pos: at(CROSSING), radius: 12, unitKinds: [CAVALRY] },
+      requiresAll: ['a5_vanguardia'],
+      unlessAny: ['a5_dentro'],
+      effects: [close('a5_dentro'), beat('a5_tarde')],
+    },
+    {
+      id: 't_en_los_hoyos',
+      condition: done('a5_dentro'),
+      requiresAll: ['a5_hoyos'],
+      effects: [
+        { type: 'strike', pos: at(CROSSING), radius: 22, damage: 40, unitKinds: [CAVALRY] },
+        tell('Los primeros caballos meten las patas en los hoyos y caen con sus jinetes.', 5),
+      ],
+    },
+    {
+      // Over dry ground the reserve follows the horses.
+      id: 't_se_pasa',
+      condition: done('a5_tarde'),
+      unlessAny: ['a5_agua'],
+      effects: [
+        beat('a5_ordena'),
+        column(at(P.entrada, 2, 0), at(P.puerta, 0, 6), [
+          { kind: SOLDIER, count: 6, tag: 'hueste' },
+          { kind: INCA_WARRIOR, count: 8, tag: 'hueste' },
+        ]),
+        shout(MANCO, '—¡Cruzan en seco! ¡El agua, ya!', 4),
+      ],
+    },
+    { id: 't_ordena', condition: done('a5_ordena'), unlessAny: ['a5_agua'], effects: [close('a5_agua')] },
+    {
+      id: 't_agua',
+      condition: done('a5_agua'),
+      effects: [
+        environment('plain_flood'),
+        ...gone(0, 'manco_inca'),
+        join(
+          at(P.puerta, 0, -2),
+          [
+            { kind: CAVALRY, count: 1, tag: 'manco_a_caballo' },
+            { kind: CAVALRY, count: 3, tag: 'jinetes_de_manco' },
           ],
-          formation: 'column',
-          tactic: { kind: 'charge', standoff: 30 },
-          spawn: PLAZA,
-          pos: { dx: CUSCO_1536_DEPOT.x, dz: CUSCO_1536_DEPOT.z },
-          target: { dx: CUSCO_1536_DEPOT.x, dz: CUSCO_1536_DEPOT.z },
-          radius: 6,
-        },
-        { type: 'dialogue', text: '—Una columna sale contra el depósito: si cae, la obra se queda sin materiales.' },
+          2,
+        ),
+        shout(MANCO, '—¡Ahora! ¡Conmigo, al llano!', 5),
+        open('a5_carga'),
       ],
     },
     {
-      id: 't_guarda',
-      condition: { type: 'objective', objectiveId: 'a3_guarda', state: 'completed' },
+      id: 't_agua_a_tiempo',
+      condition: done('a5_agua'),
+      requiresAll: ['a5_dentro'],
+      unlessAny: ['a5_tarde'],
       effects: [
+        { type: 'strike', pos: at(CROSSING, -6, 0), radius: 28, damage: 70, unitKinds: [CAVALRY], quiet: true },
+        tell('El agua cubre el llano en un momento. Los caballos se hunden hasta la cincha y nadie puede cargar.', 7),
+      ],
+    },
+    // Each sluice made ready in time adds to the water that catches them.
+    ...['a5_oeste', 'a5_este'].map((id): TriggerDef => ({
+      id: `t_mas_agua_${id}`,
+      condition: done('a5_agua'),
+      requiresAll: [id, 'a5_dentro'],
+      unlessAny: ['a5_tarde'],
+      effects: [
+        { type: 'strike', pos: at(CROSSING, -6, 0), radius: 28, damage: 20, unitKinds: [CAVALRY], quiet: true },
+      ],
+    })),
+    {
+      id: 't_agua_pronto',
+      condition: done('a5_agua'),
+      unlessAny: ['a5_dentro'],
+      effects: [
+        // The horses pull up at the edge, and their riders' foot come on through water that has surprised no one.
         {
           type: 'withdraw',
           owner: 1,
-          pos: PLAZA,
-          from: { dx: CUSCO_1536_DEPOT.x, dz: CUSCO_1536_DEPOT.z },
-          radius: 18,
+          entityTag: 'hueste',
+          pos: at(P.entrada),
+          from: at(P.entrada),
+          radius: 40,
         },
-        { type: 'dialogue', text: 'La columna se repliega. El depósito sigue en pie y la obra puede continuar.' },
+        tell(
+          'Han visto brillar el agua antes de entrar. Los jinetes se paran en la orilla y mandan por delante a los de a pie.',
+          7,
+        ),
+        column(at(P.entrada, -4, 4), at(P.puerta, 0, 6), [
+          { kind: SOLDIER, count: 9, tag: 'hueste' },
+          { kind: INCA_WARRIOR, count: 4, tag: 'hueste' },
+        ]),
       ],
     },
     {
-      id: 't_suministros',
-      condition: { type: 'objective', objectiveId: 'a3_suministros', state: 'completed' },
+      id: 't_agua_tarde',
+      condition: done('a5_agua'),
+      requiresAll: ['a5_tarde'],
+      effects: [tell('El agua llega cuando los jinetes ya están al pie de la puerta. Aún les corta la retirada.', 6)],
+    },
+    {
+      id: 't_rota',
+      condition: done('a5_carga'),
       effects: [
-        { type: 'resources', player: 0, amount: { food: 200, silver: 100 } },
-        {
-          type: 'dialogue',
-          text: 'Cortáis el paso a los cargadores que llevan maíz a la plaza: su carga queda en vuestras manos.',
-        },
+        close('a5_puerta'),
+        flee(1, 'hernando_pizarro', at(P.entrada, 20, 2)),
+        environment('nightfall'),
+        shout(MANCO, '—¡Se van! ¡Que no crucen tranquilos!', 5),
+        open('a5_persigue'),
+        beat('a5_huyen'),
+        post(at(P.entrada, -4, -2), [{ kind: SOLDIER, count: 4, tag: 'retaguardia' }], 3),
       ],
     },
     {
-      id: 't_cerco',
-      condition: { type: 'objective', objectiveId: 'a3_cerco', state: 'completed' },
+      id: 't_huyen',
+      condition: done('a5_huyen'),
+      unlessAny: ['a5_persigue'],
+      effects: [close('a5_persigue')],
+    },
+    {
+      id: 't_vencido',
+      condition: done('a5_persigue'),
       effects: [
-        {
-          type: 'act',
-          kicker: 'Acto IV · Agosto de 1536',
-          title: 'La siembra y la retirada',
-          pause: true,
-          image: 'media/cusco-1536/intro-retirada.webp',
-          text: 'El cerco no termina de golpe. En agosto buena parte del ejército vuelve a sus tierras para la siembra y el asedio se afloja, pero la presión continúa hasta comienzos de 1537. Manco se repliega a Ollantaytambo: organiza la retirada, reagrupa a los que quedan y cubre la salida. La ciudad no cae.',
-        },
-        { type: 'objective', objectiveId: 'a4_siembra', state: 'activate', announce: true },
-        { type: 'camera', pos: { dx: CUSCO_1536_FIELDS.x, dz: CUSCO_1536_FIELDS.z }, seconds: 2.5 },
+        close('a5_fin'),
+        ...['hernando_pizarro', 'retaguardia', 'hueste'].map((tag) => flee(1, tag, at(P.camino))),
+        look(P.llano, 60),
+        tell('Hernando Pizarro se retira en la oscuridad. Deja en el llano las tiendas y el bagaje.', 7),
+        say(MANCO, '—Hoy huyen ellos. Mañana traerán más. Guardad los caballos: aprenderemos a usarlos.', 7),
+        beat('a5_paz'),
       ],
     },
     {
-      id: 't_siembra',
-      condition: { type: 'objective', objectiveId: 'a4_siembra', state: 'completed' },
-      effects: [
-        { type: 'resources', player: 0, amount: { food: 250 } },
-        {
-          type: 'dialogue',
-          text: 'La siembra devuelve comida al ejército, pero aparta brazos del cerco. Los que quedan deben reagruparse en el campamento.',
-        },
-        { type: 'objective', objectiveId: 'a4_reagrupa', state: 'activate', announce: true },
-      ],
-    },
-    {
-      id: 't_reagrupa',
-      condition: { type: 'objective', objectiveId: 'a4_reagrupa', state: 'completed' },
-      effects: [
-        {
-          type: 'dialogue',
-          text: 'El ejército está reunido. La columna parte hacia Ollantaytambo por el camino del noroeste; la retaguardia debe cubrir el paso.',
-        },
-        { type: 'objective', objectiveId: 'a4_retaguardia', state: 'activate', announce: true },
-        { type: 'camera', pos: { dx: CUSCO_1536_PASS.x, dz: CUSCO_1536_PASS.z }, seconds: 2.5 },
-      ],
-    },
-    {
-      id: 't_retaguardia',
-      condition: { type: 'objective', objectiveId: 'a4_retaguardia', state: 'activate' },
+      id: 't_deshecho_5',
+      condition: { type: 'army_below', count: HELD },
+      requiresAll: ['a5_llegan'],
+      unlessAny: ['a5_fin'],
       effects: [
         {
-          type: 'wave',
-          owner: 1,
-          units: [
-            { kind: UnitKind.CAVALRY, count: 3 },
-            { kind: UnitKind.SOLDIER, count: 4 },
-            { kind: UnitKind.INCA_WARRIOR, count: 2 },
-          ],
-          formation: 'column',
-          // The pursuit is already on the retreat road when the rearguard forms, so the hold is a fight.
-          spawn: { dx: 56, dz: 112 },
-          pos: { dx: CUSCO_1536_PASS.x, dz: CUSCO_1536_PASS.z },
-          target: { dx: CUSCO_1536_PASS.x, dz: CUSCO_1536_PASS.z },
-          radius: 8,
-        },
-        { type: 'dialogue', text: 'Una partida española sale tras la retirada. Que el paso aguante.' },
-      ],
-    },
-    {
-      id: 't_retaguardia_done',
-      condition: { type: 'objective', objectiveId: 'a4_retaguardia', state: 'completed' },
-      effects: [
-        { type: 'objective', objectiveId: 'a4_salida', state: 'activate', announce: true },
-        { type: 'objective', objectiveId: 'a4_ejercito', state: 'activate', announce: true },
-        { type: 'camera', pos: { dx: CUSCO_1536_RETREAT.x, dz: CUSCO_1536_RETREAT.z }, seconds: 2.5 },
-        { type: 'dialogue', text: 'El paso aguanta. Manco y el ejército pueden salir por el camino de Ollantaytambo.' },
-      ],
-    },
-    {
-      id: 't_salida',
-      condition: { type: 'objective', objectiveId: 'a4_salida', state: 'completed' },
-      effects: [
-        {
-          type: 'dialogue',
-          duration: 9,
-          text: 'Dejamos el Cusco, pero no la guerra. Ollantaytambo y Vilcabamba esperan, y la resistencia sigue.',
-        },
-      ],
-    },
-    {
-      id: 't_ejercito',
-      condition: { type: 'objective', objectiveId: 'a4_ejercito', state: 'completed' },
-      effects: [
-        {
-          type: 'dialogue',
-          text: 'La columna sale del mapa con Manco y el ejército reunido. El cerco del Cusco continuará hasta comienzos de 1537: la ciudad no fue tomada.',
+          type: 'defeat',
+          text: 'Los jinetes suben por la escalera de Ollantaytambo. Prepara compuertas y hoyos, cierra el paso en la puerta y suelta el agua con los caballos en medio del llano.',
         },
       ],
     },

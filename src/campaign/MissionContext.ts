@@ -44,6 +44,7 @@ export interface MissionCamera {
   focusOn(x: number, z: number): void;
   flyTo(x: number, z: number, zoom: number, seconds: number, holdClock?: boolean, waitWhile?: () => boolean): void;
   getYaw(): number;
+  setYaw(yaw: number): void;
   getZoom(): number;
 }
 

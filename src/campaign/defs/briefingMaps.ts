@@ -249,8 +249,16 @@ export const BRIEFING_MAPS: Record<string, BriefingMap> = {
       { label: 'Calca', lat: -13.32, lon: -71.95, side: 'player' },
       { label: 'Ollantaytambo', lat: -13.26, lon: -72.26, side: 'player' },
     ],
-    // Manco gathers his army in the Yucay valley and closes on the Cusco (May 1536).
+    // Manco gathers his army at Calca and closes on the Cusco (May 1536); Hernando Pizarro marches on Ollantaytambo (January 1537).
     routes: [
+      {
+        side: 'enemy',
+        points: [
+          [-13.52, -71.99],
+          [-13.35, -72.05],
+          [-13.27, -72.22],
+        ],
+      },
       {
         side: 'player',
         points: [
