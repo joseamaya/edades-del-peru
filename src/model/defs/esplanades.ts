@@ -2,8 +2,6 @@ import { RNG } from '../../util/rng';
 import { distanceToPath } from '../../util/math';
 import type { GroundCoverPlacement } from './groundCover';
 import type { AuthoredSiteId } from './sites';
-import { LIMA_1535_PLACES } from './lima1535Valley';
-import { VILCABAMBA_1572_PLACES } from './vilcabamba1572Valley';
 import { YAHUAR_COURT, YAHUAR_INTICANCHA_GATE } from './yahuarCusco';
 
 /** A polyline on the map (m) and the breadth of ground it takes. */
@@ -51,38 +49,6 @@ export const ESPLANADES: Partial<Record<AuthoredSiteId, Esplanade>> = {
         ],
         width: 9,
         strength: 0.8,
-      },
-    ],
-    stony: [],
-    pale: [],
-  },
-  // The square of Vilcabamba, bare earth between the great houses and the quarters.
-  vilcabamba_site: {
-    tracks: [],
-    roads: [
-      {
-        points: [
-          [VILCABAMBA_1572_PLACES.plaza.x - 7, VILCABAMBA_1572_PLACES.plaza.z],
-          [VILCABAMBA_1572_PLACES.plaza.x + 7, VILCABAMBA_1572_PLACES.plaza.z],
-        ],
-        width: 20,
-        strength: 1,
-      },
-    ],
-    stony: [],
-    pale: [],
-  },
-  // The bare square of the founding, from Pizarro's lot to the church: worn once its lines are staked out.
-  lima_site: {
-    tracks: [
-      {
-        points: [
-          [LIMA_1535_PLACES.curaca.x, LIMA_1535_PLACES.puertaCuraca.z + 2],
-          [LIMA_1535_PLACES.plaza.x - 10, LIMA_1535_PLACES.plaza.z],
-          [LIMA_1535_PLACES.iglesia.x - 14, LIMA_1535_PLACES.iglesia.z],
-        ],
-        width: 24,
-        strength: 0.9,
       },
     ],
     stony: [],

@@ -4,6 +4,7 @@ import { VILCABAMBA1572_HEIGHTFIELD } from '../../../model/defs/vilcabamba1572He
 import {
   VILCABAMBA_1572_ACEQUIAS,
   VILCABAMBA_1572_PLACES,
+  VILCABAMBA_1572_ROAD,
   VILCABAMBA_1572_SIZE,
 } from '../../../model/defs/vilcabamba1572Valley';
 import {
@@ -403,9 +404,16 @@ export const mVilcabamba: MissionDef = {
     groves: GROVES,
     scenery: VILCABAMBA_1572_SCENERY,
     roads: [
+      // It comes in from outside the map.
+      { from: { dx: 0, dz: P.entrada.z }, to: at(P.entrada), width: 2.5 },
       { from: at(P.entrada), to: at(P.sendaMedio), width: 2.5 },
       { from: at(P.sendaMedio), to: at(P.bosque), width: 2.5 },
       { from: at(P.bosque), to: at(P.antePena), width: 2.5 },
+      ...VILCABAMBA_1572_ROAD.slice(1).map(([x, z], i) => ({
+        from: { dx: VILCABAMBA_1572_ROAD[i]![0], dz: VILCABAMBA_1572_ROAD[i]![1] },
+        to: { dx: x, dz: z },
+        width: 2.5,
+      })),
       { from: at(P.machuPucara), to: at(P.marcanay), width: 3 },
       { from: at(P.marcanay, 0, -6), to: at(P.entradaCiudad), width: 3 },
       { from: at(P.entradaCiudad), to: at(P.salidaOeste), width: 3 },
@@ -419,12 +427,7 @@ export const mVilcabamba: MissionDef = {
     resources: { tree: 0, mine: 0, well: 0, berry: 0, hunt: 0, fishing: 0, scatter: 0 },
     vegetation: { groundCoverWeights: { fern: 2.4, grass: 1.2, pebble: 0.25, gravel: 0.2 } },
   },
-  atmosphere: {
-    fogDensity: 0.0014,
-    sunWarmth: 0.9,
-    skyTint: '#cfdcd4',
-    naturalLight: { bounce: '#6f7650', ground: { trodden: '#80694a', tilled: '#5f4c35' } },
-  },
+  atmosphere: { fogDensity: 0.0014, sunWarmth: 0.9, skyTint: '#cfdcd4' },
   timeOfDay: 'morning',
   startingEra: Era.VICEROYALTY,
   unitSpeedScale: 0.9,

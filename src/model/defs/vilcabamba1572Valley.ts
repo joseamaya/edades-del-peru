@@ -78,6 +78,22 @@ export const VILCABAMBA_1572_RIVER = [
   [0, 292],
 ] as const;
 
+/** The road from the edge of the forest to Machu Pucará: through the split rock and round the half moon over the river. */
+export const VILCABAMBA_1572_ROAD = [
+  [176, 50],
+  [206, 52],
+  [224, 54],
+  [242, 59],
+  [258, 71],
+  [273, 92],
+  [281, 118],
+  [277, 142],
+  [264, 162],
+  [250, 178],
+  [238, 196],
+  [226, 208],
+] as const;
+
 /** The irrigation ditch of the city's fields: «maíz tres veces al año» (Murúa), with water led from the hill. */
 export const VILCABAMBA_1572_ACEQUIAS = [
   [

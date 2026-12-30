@@ -43,7 +43,7 @@ export const VILCABAMBA_1572_BOULDERS = [110, 124, 138].map((z) => ({ x: 247, z 
 const FORT_YAW = 0.84;
 
 export const VILCABAMBA_1572_LAYOUT: readonly ArchPlacement[] = [
-  // The square is trodden earth (`ESPLANADES.vilcabamba_site`): no source gives it a sand floor or a kerb.
+  { asset: 'plaza', ...P.plaza, rotY: 0, scale: [0.62, 1, 0.5], lift: 0.02 },
   { asset: 'casa_inca', ...P.casaInca, rotY: 0, scale: ONE },
   { asset: 'casa_sol', ...P.casaSol, rotY: 0, scale: ONE, ...burnt('casa_sol') },
   { asset: 'deposito', ...P.depositos, rotY: 0, scale: ONE, ...burnt('deposito') },
