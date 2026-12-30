@@ -359,7 +359,10 @@ function arrowSheafPieces(feather: THREE.Color): [THREE.BufferGeometry, THREE.Co
       i % 3 === 1 ? new THREE.Color(0xe8dcc0) : feather,
     ]);
   }
-  pieces.push([new THREE.CylinderGeometry(0.045, 0.045, 0.05, 7).translate(0, -0.12, -0.013), new THREE.Color(0x6b4a2f)]);
+  pieces.push([
+    new THREE.CylinderGeometry(0.045, 0.045, 0.05, 7).translate(0, -0.12, -0.013),
+    new THREE.Color(0x6b4a2f),
+  ]);
   for (const [geometry] of pieces) geometry.rotateZ(-0.55).translate(0, 0.04, 0);
   return pieces;
 }
