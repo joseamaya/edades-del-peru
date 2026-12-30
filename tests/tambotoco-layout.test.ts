@@ -127,6 +127,33 @@ describe('Tambotoco authored huts', () => {
     }
   });
 
+  it('keeps the fields off the acequia and off the houses', () => {
+    const canal = mTambotoco.layout!.canal!;
+    const path = canal.path!.map((p) => ({ x: p.x * mTambotoco.map.size, z: p.z * mTambotoco.map.size }));
+    const ditch = (x: number, z: number): number => {
+      let near = Infinity;
+      for (let i = 0; i + 1 < path.length; i++) {
+        const [a, b] = [path[i]!, path[i + 1]!];
+        const [dx, dz] = [b.x - a.x, b.z - a.z];
+        const t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz)));
+        near = Math.min(near, Math.hypot(x - a.x - dx * t, z - a.z - dz * t));
+      }
+      return near;
+    };
+    for (const f of [...TAMBOTOCO_FIELDS, ...TAMBOTOCO_VILLAGES.map((v) => v.field)]) {
+      for (let dx = -f.w / 2; dx <= f.w / 2; dx += 0.5)
+        for (let dz = -f.d / 2; dz <= f.d / 2; dz += 0.5)
+          // Half the lined ditch as it is drawn (4.2 m across) and a path along it.
+          expect(ditch(f.x + dx, f.z + dz), `field ${f.x},${f.z}`).toBeGreaterThan(2.5);
+    }
+    for (const f of TAMBOTOCO_FIELDS)
+      for (const { name, hut } of huts())
+        expect(
+          Math.abs(f.x - hut.x) < (f.w + hut.w) / 2 && Math.abs(f.z - hut.z) < (f.d + hut.d) / 2,
+          `field ${f.x},${f.z} on a ${name} house`,
+        ).toBe(false);
+  });
+
   it('bares the plaza and the yards at grade, on dry ground', () => {
     const height = (x: number, z: number): number => TERRAIN.getHeight(x, z);
     const yards = [
