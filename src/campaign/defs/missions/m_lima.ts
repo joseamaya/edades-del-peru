@@ -432,7 +432,12 @@ export const mLima: MissionDef = {
     culturalLandscape: null,
     resources: { tree: 0, mine: 0, well: 0, berry: 0, hunt: 0, fishing: 0, scatter: 0 },
   },
-  atmosphere: { fogDensity: 0.0014, sunWarmth: 0.95, skyTint: '#d7dcd8' },
+  atmosphere: {
+    fogDensity: 0.0014,
+    sunWarmth: 0.95,
+    skyTint: '#d7dcd8',
+    naturalLight: { bounce: '#a09474', ground: { trodden: '#968462', tilled: '#6f5c42' } },
+  },
   timeOfDay: 'morning',
   startingEra: Era.VICEROYALTY,
   unitSpeedScale: 0.9,

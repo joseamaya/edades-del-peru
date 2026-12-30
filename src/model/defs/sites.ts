@@ -311,6 +311,8 @@ export interface SiteTerrainStyle {
   dryGround?: { amount: number; sand: number; dirt?: number; wetBand?: number };
   /** Per-site override of the palette's ground grade (terrainPalettes.ts `grade`). */
   grade?: { saturation?: number; balance?: [number, number, number] };
+  /** Per-site override of the palette's crown tint (terrainPalettes.ts `foliage`). */
+  foliage?: [number, number, number];
   /**
    * A sea beach: the painted sand within `height` metres above the water takes `color` instead of the
    * valley band's green, and only the strip within `wetHeight` of the waterline darkens as wet sand
@@ -1779,6 +1781,9 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       ...DEFAULT_SITE_TERRAIN,
       flatNormals: true,
       suppressSnow: true,
+      // The cloud forest's shade: the shared grass photo reads as a lawn under natural light.
+      grade: { saturation: 0.62, balance: [0.98, 0.96, 1.04] },
+      foliage: [0.74, 0.7, 0.72],
       water: { deep: '#183a33', shallow: '#35685a', sheen: 0.12, foam: 0.1, fog: 0.3, refraction: 0.15 },
     },
   },

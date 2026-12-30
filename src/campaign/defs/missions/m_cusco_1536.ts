@@ -329,7 +329,12 @@ export const mCusco1536: MissionDef = {
     vegetation: highValleyVegetation(0.34),
     resources: { tree: 0, mine: 0, well: 0, berry: 0, hunt: 0, fishing: 0, scatter: 0 },
   },
-  atmosphere: { fogDensity: 0.001, sunWarmth: 0.98, skyTint: '#c6d0d2' },
+  atmosphere: {
+    fogDensity: 0.001,
+    sunWarmth: 0.98,
+    skyTint: '#c6d0d2',
+    naturalLight: { bounce: '#8a8468', ground: { trodden: '#8f7752', tilled: '#6c5a3d' } },
+  },
   timeOfDay: 'morning',
   startingEra: Era.VICEROYALTY,
   unitSpeedScale: 0.9,

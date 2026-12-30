@@ -115,7 +115,7 @@ export class Terrain {
 
   /** The map's canopy tint (palette `foliage`), handed to the tree instancer. */
   get foliageTint(): [number, number, number] {
-    return this.palette.foliage ?? [1, 1, 1];
+    return this.siteTerrain?.foliage ?? this.palette.foliage ?? [1, 1, 1];
   }
 
   constructor(

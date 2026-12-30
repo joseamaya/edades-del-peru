@@ -427,7 +427,12 @@ export const mVilcabamba: MissionDef = {
     resources: { tree: 0, mine: 0, well: 0, berry: 0, hunt: 0, fishing: 0, scatter: 0 },
     vegetation: { groundCoverWeights: { fern: 2.4, grass: 1.2, pebble: 0.25, gravel: 0.2 } },
   },
-  atmosphere: { fogDensity: 0.0014, sunWarmth: 0.9, skyTint: '#cfdcd4' },
+  atmosphere: {
+    fogDensity: 0.0014,
+    sunWarmth: 0.9,
+    skyTint: '#cfdcd4',
+    naturalLight: { bounce: '#6f7650', ground: { trodden: '#80694a', tilled: '#5f4c35' } },
+  },
   timeOfDay: 'morning',
   startingEra: Era.VICEROYALTY,
   unitSpeedScale: 0.9,
