@@ -283,7 +283,8 @@ export const mTambotoco: MissionDef = {
       {
         text: 'Huanacaure',
         x: TAMBOTOCO_HUANACAURE.x / TAMBOTOCO_MAP_SIZE,
-        z: TAMBOTOCO_HUANACAURE.z / TAMBOTOCO_MAP_SIZE,
+        // In front of the huaca, so the name does not cover it.
+        z: (TAMBOTOCO_HUANACAURE.z + 6) / TAMBOTOCO_MAP_SIZE,
         kind: 'region',
       },
       { text: 'Matahua', x: TAMBOTOCO_MATAHUA.x / TAMBOTOCO_MAP_SIZE, z: TAMBOTOCO_MATAHUA.z / TAMBOTOCO_MAP_SIZE },
@@ -766,8 +767,8 @@ export const mTambotoco: MissionDef = {
       id: 'a2_uchu',
       kind: 'reach',
       entityTag: 'ayar_uchu',
-      pos: at(TAMBOTOCO_HUANACAURE, 0, 6),
-      radius: 6,
+      pos: at(TAMBOTOCO_HUANACAURE, 0, 4),
+      radius: 4,
       hidden: true,
       requires: 'a2_huanacaure',
       title: 'Acto II · Envía a Ayar Uchu hasta la huaca de lo alto',
@@ -1207,7 +1208,7 @@ export const mTambotoco: MissionDef = {
       ...activate('a2_uchu'),
     ]),
     after('t_uchu', 'a2_uchu', [
-      { type: 'memory', tag: 'ayar_uchu', pos: at(TAMBOTOCO_HUANACAURE, 0, 7), label: 'Huaca de Ayar Uchu' },
+      { type: 'memory', tag: 'ayar_uchu', pos: at(TAMBOTOCO_HUANACAURE), label: 'Huaca de Ayar Uchu', form: 'name' },
       { type: 'site_phase', phase: 'huanacaure' },
       { type: 'ritual', pos: at(TAMBOTOCO_HUANACAURE), sound: 'pututu' },
       line(

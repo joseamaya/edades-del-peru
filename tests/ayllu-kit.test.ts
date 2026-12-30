@@ -2,10 +2,12 @@ import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { AylluSite } from '../src/rendering/AylluSite';
 import {
+  HUACA_SHOULDERS,
   ageSurface,
   box,
   caveHill,
   shrineStone,
+  summitHuaca,
   slab,
   terracedField,
   villageDressing,
@@ -204,6 +206,19 @@ describe('the landmarks of the legend', () => {
     const { max } = verticalRange(parts);
     expect(max).toBeGreaterThan(1.5);
     expect(max).toBeLessThan(2.4);
+  });
+
+  it('sets the huaca the Ayar find as unworked rock, and seats the stone on its shoulders', () => {
+    const rock: Parts = [];
+    summitHuaca(rock, 0, 0, () => 0);
+    expect(new Set(rock.map((g) => g.userData.surface))).toEqual(new Set(['rock']));
+    const head = verticalRange(rock).max;
+    expect(head).toBeGreaterThan(3.5);
+    const stone: Parts = [];
+    shrineStone(stone, 0, HUACA_SHOULDERS.z, HUACA_SHOULDERS.y);
+    const { min, max } = verticalRange(stone);
+    expect(min, 'rests on the shoulders').toBeLessThan(3.4);
+    expect(max, 'stands over the head').toBeGreaterThan(head + 0.4);
   });
 });
 

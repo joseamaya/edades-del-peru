@@ -14,23 +14,27 @@ import {
   TAMBOTOCO_PLAZA_RADIUS,
   TAMBOTOCO_SHRINE,
   TAMBOTOCO_SHRINE_HUTS,
+  TAMBOTOCO_SUMMIT_RADIUS,
   TAMBOTOCO_TAMBO_HUTS,
   TAMBOTOCO_TERRACES,
   TAMBOTOCO_VILLAGES,
   TAMBOTOCO_YARD_RADIUS,
   type AylluHut,
 } from '../model/defs/tambotocoLayout';
-import { hutApex, KILLKE_SHRINE_TOP } from '../model/defs/tambotocoCity';
+import { hutApex } from '../model/defs/tambotocoCity';
 import {
   AYLLU,
   ageSurface,
+  ayarOffering,
   caveHill,
+  HUACA_SHOULDERS,
   plazaJars,
   retainingTerrace,
   shrineOfferings,
   shrineStone,
   stoneBridge,
   stonePath,
+  summitHuaca,
   surfaceDetail,
   terracedField,
   troddenYard,
@@ -89,7 +93,7 @@ interface PhaseGroup {
 }
 
 /**
- * The ayllu ground of the Tambotoco mission: the cave mouth, Huanacaure's offerings, the three valley
+ * The ayllu ground of the Tambotoco mission: the cave mouth, Huanacaure's rock and offerings, the three valley
  * hamlets' yards and fields, Inticancha's plaza and yards, and the paths. No drawn people: whoever stands
  * in the valley is a unit.
  * The buildings themselves are Killke kit pieces (`tambotocoCity.ts`); this layer keeps the continuous
@@ -139,8 +143,11 @@ export class AylluSite {
       const z = TAMBOTOCO_CAVE.z - Math.sin(TAMBOTOCO_CAVE_YAW) * along + Math.cos(TAMBOTOCO_CAVE_YAW) * ahead;
       this.life.push({ x, z, y: this.heightAt(x, z) + 0.4, phase: PHASE_CAVE, kind: 'fire' });
     }
-    const platformTop = ground(TAMBOTOCO_SHRINE.x, TAMBOTOCO_SHRINE.z) + KILLKE_SHRINE_TOP - 0.08;
-    shrineOfferings(caveParts, TAMBOTOCO_SHRINE.x, TAMBOTOCO_SHRINE.z, platformTop);
+    // Huanacaure is a summit with a huaca older than the Ayar: nothing built, only rock, bare ground and offerings.
+    const summit = TAMBOTOCO_SHRINE;
+    summitHuaca(caveParts, summit.x, summit.z, ground);
+    shrineOfferings(caveParts, summit.x, summit.z, ground);
+    if (!trodden) troddenYard(caveParts, summit.x, summit.z, TAMBOTOCO_SUMMIT_RADIUS, ground);
     for (const h of TAMBOTOCO_SHRINE_HUTS) this.smoke(h, ground, PHASE_CAVE);
     // The tambo at Tambo Quiro smokes once Act I's work turn has raised it.
     for (const h of TAMBOTOCO_TAMBO_HUTS) this.smoke(h, ground, PHASE_TAMBO);
@@ -157,14 +164,15 @@ export class AylluSite {
     for (const bridge of TAMBOTOCO_BRIDGES) stoneBridge(caveParts, bridge, ground);
     this.addPhase(PHASE_CAVE, caveParts);
 
-    // The huaca stone appears with the pilgrimage's arrival: the phase is the deed, not a label.
+    // Ayar Uchu's stone appears on the older huaca when he sits on it: the phase is the deed, not a label.
     const shrineParts: Parts = [];
-    shrineStone(shrineParts, TAMBOTOCO_SHRINE.x, TAMBOTOCO_SHRINE.z, platformTop);
+    shrineStone(shrineParts, summit.x, summit.z + HUACA_SHOULDERS.z, ground(summit.x, summit.z) + HUACA_SHOULDERS.y);
+    ayarOffering(shrineParts, summit.x, summit.z + 2.6, ground);
     this.addHeroParts('huaca', shrineParts);
     this.life.push({
-      x: TAMBOTOCO_SHRINE.x,
-      z: TAMBOTOCO_SHRINE.z - 1.8,
-      y: this.heightAt(TAMBOTOCO_SHRINE.x, TAMBOTOCO_SHRINE.z - 1.8) + 3.3,
+      x: summit.x,
+      z: summit.z + 4.2,
+      y: this.heightAt(summit.x, summit.z + 4.2) + 0.3,
       phase: PHASE_SHRINE,
       kind: 'fire',
     });
@@ -342,7 +350,7 @@ export class AylluSite {
     this.wearGround();
   }
 
-  /** The paths, and the bare earth of the plaza and the four yards with the ways between them. */
+  /** The paths, the bare summit, and the earth of the plaza and the four yards with the ways between them. */
   private wearGround(): void {
     if (!this.trodden) return;
     const traced = standsAt(PHASE_INTICANCHA, this.phase, this.plan);
@@ -350,6 +358,7 @@ export class AylluSite {
       ...TAMBOTOCO_PATHS.filter((p) => standsAt(p.since, this.phase, this.plan)).map((p) =>
         pathStroke(p.points, p.width * 1.7, 0.9),
       ),
+      discStroke(TAMBOTOCO_SHRINE, TAMBOTOCO_SUMMIT_RADIUS, 3, 0.8),
       ...(traced
         ? [
             discStroke(TAMBOTOCO_INTICANCHA, TAMBOTOCO_PLAZA_RADIUS, 2.6, 0.9),

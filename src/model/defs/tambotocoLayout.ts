@@ -36,9 +36,12 @@ export interface AylluHut {
   readonly cancha?: string;
 }
 
+/** The bare ground people wear round the huaca. */
+export const TAMBOTOCO_SUMMIT_RADIUS = 5.5;
+/** The keepers' house and their store, below the summit beside the way to Matahua: the top is left to the huaca. */
 export const TAMBOTOCO_SHRINE_HUTS: readonly AylluHut[] = [
-  { x: 162, z: 164, w: 2.7, d: 2.3, wall: 1.9, smoke: true, plan: 'oval' },
-  { x: 178, z: 166, w: 2.6, d: 2.3, wall: 1.9, smoke: true, kind: 'storehouse' },
+  { x: 187.5, z: 155.5, w: 2.7, d: 2.3, wall: 1.9, smoke: true, plan: 'oval' },
+  { x: 182.5, z: 164, w: 2.6, d: 2.3, wall: 1.9, smoke: false, kind: 'storehouse' },
 ];
 
 /**

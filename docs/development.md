@@ -716,7 +716,7 @@ models:hero-sheet <hero_id>` runs `scripts/blender/hero_sheet/build.sh` with the
   `updateAttack` cancels an attack whose target is on the same side now, and `retaliationTarget` ignores a
   remembered attacker that changed sides. This changes the simulation, so `REPLAY_VERSION` is 55; guarded by
   `tests/unit-separation.test.ts`.
-- **Killke/ayllu kit** (2026-11-26): Tambotoco's shrine platform, houses, qollqas and ramadas draw from
+- **Killke/ayllu kit** (2026-11-26): Tambotoco's houses, qollqas and ramadas draw from
   `tambotocoCity.ts` (5 pieces, 7 materials) built by `build_killke_architecture_kit.py`; every authored hut
   in `tambotocoLayout.ts` maps to a piece and the same layout yields the blockers, so the site sets
   `simulationCollision`. A hillside piece seats at the ground under its centre (`seat: 'centre'`) instead of

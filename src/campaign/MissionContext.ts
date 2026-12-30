@@ -119,7 +119,7 @@ export interface MissionContext extends SimWorld {
   isCanalOpen(branch?: number): boolean;
   startEnvironmentalEvent(event: string, instant?: boolean): void;
   playSiteRitual(x: number, z: number, sound?: 'pututu'): void;
-  raiseMemoryStone(id: string, x: number, z: number, label: string, form?: 'slab' | 'boulder'): void;
+  raiseMemoryStone(id: string, x: number, z: number, label: string, form?: 'slab' | 'boulder' | 'name'): void;
 
   // Heritage and discoveries.
   isHeritageVisited(id: HeritageBuildingId): boolean;

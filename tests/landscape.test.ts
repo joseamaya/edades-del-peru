@@ -48,6 +48,15 @@ describe('cultural landscape data', () => {
 });
 
 describe('cultural landscape plan', () => {
+  it('keeps the field walls out of the ground a site clears, and moves nothing else', () => {
+    const walled = Object.values(LANDSCAPE).find(
+      (p) => p && planCulturalLandscape(p, 7, flat).some((f) => f.feature === 'wall'),
+    )!;
+    const plan = planCulturalLandscape(walled, 7, flat);
+    const cleared = planCulturalLandscape(walled, 7, { ...flat, isKeptClear: () => true });
+    expect(cleared).toEqual(plan.filter((f) => f.feature !== 'wall'));
+  });
+
   it('is deterministic: same seed + profile yields the same plan', () => {
     const a = planCulturalLandscape(LANDSCAPE.north_coast, 7, flat);
     const b = planCulturalLandscape(LANDSCAPE.north_coast, 7, flat);
