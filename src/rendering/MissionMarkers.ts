@@ -3,6 +3,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import type { MissionMarker } from '../campaign/types';
 import { CAMP_CLOTH, CAMP_TENT, CHIEFS_TENT, tentCloth, tentDoor, tentFlap, type TentSize } from '../model/campTent';
 import type { FieldCamp, FieldTent } from '../model/defs/fieldCamp';
+import { canalFlowTexture } from './canal';
 import {
   brookGeometry,
   cratesGeometry,
@@ -18,6 +19,7 @@ import {
   roofsGeometry,
   railsGeometry,
   sownGeometry,
+  springGeometry,
   stretcherGeometry,
   warshipGeometry,
 } from './warScenery';
@@ -89,6 +91,8 @@ export class MissionMarkers {
   private readonly entries: Entry[] = [];
   private readonly geometries: THREE.BufferGeometry[] = [];
   private readonly materials: THREE.Material[] = [];
+  /** The streaks on a spring's water, drawn downstream as time passes. */
+  private flow: THREE.Texture | null = null;
   private synced = false;
 
   constructor(
@@ -154,6 +158,7 @@ export class MissionMarkers {
   /** Follow the objectives; `dt` in seconds. */
   update(dt: number, state: MarkerState, field: MarkerField = {}): void {
     this.layPouches(field.pouches ?? []);
+    if (this.flow) this.flow.offset.y = (this.flow.offset.y - dt * 0.3) % 1;
     for (const entry of this.entries) {
       const { def, group } = entry;
       const shown = (!def.from || state(def.from) === 'completed') && !(def.until && state(def.until) === 'completed');
@@ -591,17 +596,35 @@ export class MissionMarkers {
       def.pos.z - Math.cos(yaw) * 1.8,
     );
     stones.into(group, this, new THREE.MeshStandardMaterial({ color: 0x8a8172, roughness: 0.95, flatShading: true }));
-    const water = new Pieces();
-    water.add(new THREE.CircleGeometry(1.5, 20).rotateX(-Math.PI / 2), def.pos.x, y + 0.2, def.pos.z);
-    // The runnel wanders downhill and thins out in the grass.
-    for (let k = 1; k <= 30; k++) {
-      const turn = yaw + Math.sin(k * 0.33) * 0.22;
-      const x = def.pos.x + Math.sin(turn) * (1.1 + k * 0.23);
-      const z = def.pos.z + Math.cos(turn) * (1.1 + k * 0.23);
-      const pool = new THREE.CircleGeometry(0.44 - k * 0.0085, 10).scale(1, 1.35, 1).rotateX(-Math.PI / 2);
-      water.add(pool.rotateY(turn), x, this.groundAt(x, z) + 0.05, z);
-    }
-    water.into(group, this, new THREE.MeshStandardMaterial({ color: 0x35575a, roughness: 0.18, metalness: 0.15 }));
+    // The damp margin the water keeps alive, then the water itself.
+    const wet = new THREE.MeshStandardMaterial({
+      color: 0x4c5232,
+      roughness: 1,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.7,
+      depthWrite: false,
+    });
+    const margin = new THREE.Mesh(this.geometry(springGeometry(def.pos, yaw, this.groundAt, 0.55)), this.material(wet));
+    margin.receiveShadow = true;
+    margin.renderOrder = 1;
+    const flow = (this.flow = canalFlowTexture());
+    flow.repeat.set(0.55, 0.3);
+    const surface = new THREE.MeshStandardMaterial({
+      color: 0x74826f,
+      roughness: 0.2,
+      vertexColors: true,
+      transparent: true,
+      depthWrite: false,
+      map: flow,
+      bumpMap: flow,
+      bumpScale: 1.2,
+    });
+    const water = new THREE.Mesh(this.geometry(springGeometry(def.pos, yaw, this.groundAt)), this.material(surface));
+    water.name = 'spring_water';
+    water.receiveShadow = true;
+    water.renderOrder = 2;
+    group.add(margin, water);
   }
 
   private buildStakes(group: THREE.Group, def: Extract<MissionMarker, { kind: 'stakes' }>): void {
@@ -783,6 +806,7 @@ export class MissionMarkers {
     for (const mesh of this.pouches ?? []) mesh.dispose();
     for (const g of this.geometries) g.dispose();
     for (const m of this.materials) m.dispose();
+    this.flow?.dispose();
     this.entries.length = 0;
   }
 }
