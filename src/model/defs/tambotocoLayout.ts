@@ -205,8 +205,8 @@ export interface AylluBridge {
   readonly d: number;
 }
 
-/** The east footpath crosses the acequia on a small stone slab bridge. */
-export const TAMBOTOCO_BRIDGES: readonly AylluBridge[] = [{ x: 276, z: 120, yaw: 2.18, w: 2.3, d: 4.2 }];
+/** The east footpath crosses the acequia on a small stone slab bridge: over the ditch and square to it. */
+export const TAMBOTOCO_BRIDGES: readonly AylluBridge[] = [{ x: 273.5, z: 119.4, yaw: 0.93, w: 2.3, d: 5 }];
 
 export const TAMBOTOCO_FIELDS: readonly AylluField[] = [
   // Both Inticancha fields lie on the acequia's banks, one on each side and clear of its ditch, so the water
