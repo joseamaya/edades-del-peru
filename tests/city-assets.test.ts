@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import * as THREE from 'three';
 import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 const LOD0 = new URL('../src/assets/cities/caral_city_lod0.glb', import.meta.url);
 const LOD1 = new URL('../src/assets/cities/caral_city_lod1.glb', import.meta.url);
@@ -13,7 +14,9 @@ let lod1: GLTF;
 function parse(url: URL): Promise<GLTF> {
   const file = fs.readFileSync(fileURLToPath(url));
   const data = file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength) as ArrayBuffer;
-  return new Promise((resolve, reject) => new GLTFLoader().parse(data, '', resolve, reject));
+  return new Promise((resolve, reject) =>
+    new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parse(data, '', resolve, reject),
+  );
 }
 
 function triangles(root: THREE.Object3D): number {

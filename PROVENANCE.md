@@ -948,6 +948,10 @@ re-encoded as Vorbis 112 kbps, 44.1 kHz stereo. Licence: <https://creativecommon
 - **Export**: LOD0 6,044 tris / 7 draw calls / 293,796 bytes; LOD1 2,408 tris / 154,020 bytes.
   Bounds 13.904 × 2.7744 × 15.5352 game units; Y-up; footprint centre at ground; foundations
   extend to -0.16.
+- **Game copy**: meshopt-compressed with `gltf-transform meshopt` (same triangles, parts and materials): LOD0 62,664 bytes, SHA-256
+  `dac2b9ebec3005b422507eeadc0def41c0155de376da09d8bb9d998f5954718e`; LOD1 43,216 bytes, SHA-256
+  `4c21ac70147bea75a8883c73802b8b9017c93b5e28299461f23e0dc1aee2edc1`.
+  The hashes and sizes above are those of the uncompressed exports in `art-src/blender/exports/caral/`.
 - **Content**: Pyramid Mayor + Plaza Mayor; excludes `PlazaCentral`, market stalls and terrain.
 - **Runtime**: `?scenery=caral` mounts the scenery showcase. It is showcase-only; `m1_caral` uses the
   exact sacred-site GLB listed below. Visual-only, no collision.
@@ -964,6 +968,9 @@ re-encoded as Vorbis 112 kbps, 44.1 kHz stereo. Licence: <https://creativecommon
   manifest `343c8f1d703be774dd35fd631b161c9eafb612cd4e726bff0e37e14b8dfc61dd`.
 - **Export**: LOD0 3,520 tris / 7 draw calls / 170,580 bytes; LOD1 1,403 tris / 84,880 bytes.
   Bounds 19.704 × 1.016 × 7.2 game units; Y-up; footprint centre at ground; foundations to -0.2.
+- **Game copy**: meshopt-compressed with `gltf-transform meshopt` (same triangles, parts and materials): LOD0 42,296 bytes, SHA-256
+  `c3909334da530c0d8f509ac02dcc801ece88283d91216556ccd4f89b30bcdf25`.
+  LOD1 ships uncompressed. The hashes and sizes above are those of the exports in `art-src/blender/exports/caral/`.
 - **Content**: Templo Anfiteatro + Altar Circular + Templo Banqueta; excludes stalls and terrain.
   `MAT-Sand_Desert` is exported with its base color after stripping the unsupported procedural link.
 - **Runtime**: `?scenery=caral-anfiteatro` mounts the scenery showcase. It is showcase-only;
@@ -981,6 +988,10 @@ re-encoded as Vorbis 112 kbps, 44.1 kHz stereo. Licence: <https://creativecommon
 - **Export**: LOD0 18,120 tris / 10 parts / 10 materials / 906,728 bytes; LOD1 6,194 tris / 454,348 bytes.
   Bounds 30.4 × 2.814 × 49.628 game units; Y-up; pivot at the centre of the footprint at ground level;
   main stair faces +Z. The city is merged by material (10 draw calls) and excludes terrain/trees/rocks/humans.
+- **Game copy**: meshopt-compressed with `gltf-transform meshopt` (same triangles, parts and materials): LOD0 159,664 bytes, SHA-256
+  `842627d5ab0d6c6997e05b7812a30f4a390057cc1925e6cae35c6d8b845e4c6b`; LOD1 104,136 bytes, SHA-256
+  `3e8edeae76faa011cf1b7341920438750949e8b079b3508c25d0681c2d57bcfb`.
+  The hashes and sizes above are those of the uncompressed exports in `art-src/blender/exports/caral/`.
 - **Runtime**: `src/rendering/StaticModel.ts` is a static glTF loader that does not require animation clips.
   `?city=caral` mounts a standalone showcase with both LODs, shadows, orbit controls and `window.__cityDemo`.
 - **Material caveat**: the GLB exports `MAT-Sand_Desert` without a `baseColorFactor`; the showcase applies a
