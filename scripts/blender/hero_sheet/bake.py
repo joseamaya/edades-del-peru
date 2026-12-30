@@ -79,6 +79,7 @@ def material_masks(sheet, masks):
 
     `skin` = {"sat": [lo, hi], "min": value}, `hair` = {"max": value, "red": max red-blue}; cloth is the rest of
     the figure between the rows of `cloth_rows`, and skin is only told apart on those rows (sandals are not skin).
+    `dyed` = {"like": [x0, y0, x1, y1], "reach": distance} is the cloth of one colour, for a mantle over another's tunic.
     """
     rule = CFG['bake'].get('materials')
     if not rule:
@@ -95,6 +96,12 @@ def material_masks(sheet, masks):
     hair = (top < rule['hair']['max']) & (px[..., 0] - px[..., 2] < rule['hair']['red'])
     rows = np.zeros(skin.shape, bool)
     rows[rule['cloth_rows'][0] : rule['cloth_rows'][1]] = True
+    dyed = np.ones(skin.shape, bool)
+    if 'dyed' in rule:  # one garment's own colour: a tunic of another shows under a mantle's hem
+        x0, y0, x1, y1 = rule['dyed']['like']
+        own, level = np.median(sheet[y0:y1, x0:x1].reshape(-1, 3), axis=0), sheet.sum(2, keepdims=True)
+        dyed = np.abs(sheet / np.maximum(level, 0.03) - own / own.sum()).sum(2) < rule['dyed']['reach']
+        dyed = ndi.median_filter((dyed & (level[..., 0] > own.sum() * 0.45) & (level[..., 0] < own.sum() * 1.9)).astype(np.uint8), 5) > 0
     out = {}
     for view, mask in masks.items():
         inside = ndi.binary_erosion(mask, iterations=2)
@@ -104,9 +111,11 @@ def material_masks(sheet, masks):
             band &= px[..., 0] < np.maximum(px[..., 1], px[..., 2])
         out[view] = {
             'cloth': cloth,
+            'dyed': ndi.binary_erosion(inside & rows & dyed & ~skin, iterations=3),
             'skin': inside & (sat >= rule['skin'].get('grey', 0)) & (~rows | ndi.binary_erosion(skin, iterations=2)),
             'hair': ndi.binary_erosion(mask, iterations=4) & hair,
             'strands': hair,
+            'bare': ndi.binary_erosion(mask & skin, iterations=3),
             'band': band,
             'any': inside,
         }
@@ -130,6 +139,32 @@ def push_pull(color, weight):
         alpha = np.clip(w, 0, 1)[..., None]
         filled = own * alpha + up * (1 - alpha)
     return filled
+
+
+def bare_skin(sheet, masks, materials):
+    """The sheet as the body sees it: under a jewel or a tassel (`bake.off_skin`, circles [column, row, radius]) the skin
+    round it carries on. The piece has its own mesh, and its picture must not land on the cheek behind it."""
+    circles = CFG['bake'].get('off_skin')
+    if not circles:
+        return sheet
+    y, x = np.mgrid[:SHEET_H, :SHEET_W]
+    hidden = np.zeros((SHEET_H, SHEET_W), bool)
+    for cx, cy, r in circles:
+        hidden |= (x - cx) ** 2 + (y - cy) ** 2 < r * r
+    known = np.zeros_like(hidden)
+    for view in masks:
+        known |= materials[view]['bare']
+    known &= ~ndi.binary_dilation(hidden, iterations=2)
+    near = np.zeros_like(sheet)
+    total = np.zeros_like(known, float)
+    for size in (3, 8, 20):  # the nearest skin first, a broader mean where there is none
+        share = ndi.gaussian_filter(known.astype(float), size) ** 2 / size
+        total += share
+        blur = np.stack([ndi.gaussian_filter(sheet[..., c] * known, size) for c in range(3)], 2)
+        near += blur / np.maximum(ndi.gaussian_filter(known.astype(float), size), 1e-6)[..., None] * share[..., None]
+    near /= np.maximum(total, 1e-9)[..., None]
+    soft = ndi.gaussian_filter(ndi.binary_dilation(hidden, iterations=2).astype(np.float32), 1.5)[..., None]
+    return (sheet * (1 - soft) + near * soft).astype(np.float32)
 
 
 def main():
@@ -161,6 +196,8 @@ def main():
     masks = np.load(D + 'masks.npz')
     cams = cameras()
     materials = material_masks(sheet, {k: masks[k] for k in ('front', 'side', 'back', 'close')})
+    skin_sheet = bare_skin(sheet, masks, materials)
+    on_body = (tex_piece == 0)[:, None]
     paint = CFG['bake'].get('piece_material', {})  # piece name -> material; e.g. {"body": "skin", "mane": "hair"}
     acc = np.zeros((len(xs), 3))
     wsum = np.zeros(len(xs))
@@ -184,7 +221,7 @@ def main():
         w = w * visible * inside * part_gain.get(name, 1.0)
         if 'arm_from_row' in CFG['bake']:  # the mantle's shadow on the arms is not their skin
             w = np.where((arm_share > 0.5) & (tex_piece == 0),
-                         w * np.clip((cam.by - pos[:, 2] * cam.s - CFG['bake']['arm_from_row']) / 14, 0, 1), w)
+                         w * np.clip((cam.by - pos[:, 2] * cam.s - CFG['bake']['arm_from_row']) / CFG['bake'].get('arm_fade', 14), 0, 1), w)
         # hair that falls over the jaw and the neck in the sheet belongs to the mane, not to the skin under it
         if materials and 'loose_hair' in CFG['bake']:
             under_hair = (tex_piece == 0) & (np.abs(pos[:, 0]) > CFG['bake']['loose_hair']['x'])
@@ -208,6 +245,8 @@ def main():
                 depth = ndi.distance_transform_edt(materials[view][material])[mi[:, 1], mi[:, 0]]
                 w = np.where(of_piece, w * np.clip(depth / CFG['bake']['soft_skin'], 0.02, 1), w)
         col = bilinear(sheet, txy[:, 0], txy[:, 1])
+        if skin_sheet is not sheet:
+            col = np.where(on_body, bilinear(skin_sheet, txy[:, 0], txy[:, 1]), col)
         if _CL.get('match') and name != 'front' and name != 'back':
             # the panels are not lit alike: the profile takes the close-up's tone where the two meet
             both = (tex_piece == 0) & (head_w > 0.8) & (w > 0.05) & (wc > 0.05) & (col.max(1) > 0.4) & (close_col.max(1) > 0.4)
@@ -246,6 +285,8 @@ def main():
                 fold &= np.abs(pos[:, 0]) < _CL['wrap']
                 wc = np.where(fold, np.maximum(wc, 0.5), wc)
             close_col = bilinear(sheet, close_xy[:, 0], close_xy[:, 1])
+            if skin_sheet is not sheet:
+                close_col = np.where(on_body, bilinear(skin_sheet, close_xy[:, 0], close_xy[:, 1]), close_col)
             acc += close_col * wc[:, None]
             wsum += wc
             print('close', 'weighted', int((wc > 0).sum()))
@@ -278,7 +319,8 @@ def main():
             picture = woven(ring[:-1], sheet, spec['pattern'])  # the last row is the hem's turn
             picture = np.concatenate([picture, picture[-1:].repeat(len(picture) // (rows_n - 1), 0)])
         else:
-            picture = unrolled(ring, sheet, {v: m['cloth'] for v, m in materials.items()},
+            cloths = {v: m[spec.get('material', 'cloth')] for v, m in materials.items()}
+            picture = unrolled(ring, sheet, cloths,
                                bilinear, period=spec.get('period', 0), side_band=band)
         Image.fromarray((np.clip(picture, 0, 1) * 255).astype(np.uint8)).save(D + f'debug/cloth_{name}.png')
         sel = tex_piece == k

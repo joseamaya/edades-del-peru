@@ -184,9 +184,36 @@ def fit_profile(co, tris, W, bone_names, masks, rows, crown=None):
     return out
 
 
+def fit_neck(co, W, bone_names, rows):
+    """Bring the neck's back and front to the side panel's columns: `rows` is [[row, back, front], ...], from under the
+    jaw to the shoulders. The base's neck stays behind when the head moves forward on it, and lifts a mantle's collar."""
+    front, side = cameras()['front'], cameras()['side']
+    names = list(bone_names)
+    at, back, face = np.array(rows, float).T
+    own = 1 - np.clip(W[:, names.index('Head')], 0, 1)
+    arms = W[:, [i for i, n in enumerate(names) if n.startswith(('upperarm', 'lowerarm', 'hand'))]].sum(1)
+    row, col = front.by - co[:, 2] * front.s, side.cx - co[:, 1] * side.s
+    middle = (np.abs(co[:, 0]) < 0.075) & (own > 0.5) & (arms < 0.2)
+    lo, hi = [], []
+    for r in at:
+        near = col[middle & (np.abs(row - r) < 7)]
+        lo.append(near.min())
+        hi.append(near.max())
+    lo, hi = np.interp(row, at, lo), np.interp(row, at, hi)
+    a, b = np.interp(row, at, back), np.interp(row, at, face)
+    moved = a + (np.clip(col, lo, hi) - lo) / (hi - lo) * (b - a) + (col - np.clip(col, lo, hi))
+    ends = np.exp(-np.maximum(np.maximum(at[0] - row, row - at[-1]), 0) / 12.0)
+    share = own * (1 - arms) * ends * np.clip((0.16 - np.abs(co[:, 0])) / 0.08, 0, 1)
+    out = co.copy()
+    out[:, 1] -= share * (moved - col) / side.s
+    return out
+
+
 def apply_fit(co, tris, W, bone_names, masks, arm_mask=None):
     if 'face' in CFG['fit']:
         co = fit_face(co, W, bone_names, CFG['fit']['face'])
+    if 'neck_side' in CFG['fit']:
+        co = fit_neck(co, W, bone_names, CFG['fit']['neck_side'])
     cams = cameras()
     part_w = part_weights(W, bone_names)
     out = co.copy().astype(np.float64)

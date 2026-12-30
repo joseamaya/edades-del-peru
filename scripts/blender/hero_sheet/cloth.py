@@ -141,7 +141,27 @@ def edge_distance(points, spread=0.004):
 
 def strip(sheet, spec):
     """Half a motif of a woven border, straightened: `line` is its lower edge on the sheet, two points, and `height`
-    its width in pixels (`scale`: how much larger the close-up is, when it is read there). Laid out with its mirror image it repeats without a join."""
+    its width in pixels (`scale`: how much larger the close-up is, when it is read there). Laid out with its mirror image it repeats without a join.
+    With `upper`, `line` and `upper` are the two edges as polylines, for a band the sheet draws curved; `mirror: false`
+    keeps a cord's twist, and its two ends fade into each other."""
+    if 'upper' in spec:
+        k = 4
+        low, high = np.array(spec['line'], float), np.array(spec['upper'], float)
+        x = np.linspace(low[0, 0], low[-1, 0], 400)
+        y = np.interp(x, *low.T)
+        run = np.concatenate([[0], np.cumsum(np.hypot(np.diff(x), np.diff(y)))])
+        x = np.interp(np.linspace(0, run[-1], round(run[-1] * k)), run, x)
+        y0, y1 = np.interp(x, *low.T), np.interp(x, *high.T)
+        down = np.linspace(0, 1, round(float((y0 - y1).mean()) * k))[:, None]
+        at = [y1 + (y0 - y1) * down - 0.5, np.broadcast_to(x, (len(down), len(x))) - 0.5]
+        tile = np.stack([ndi.map_coordinates(sheet[..., c], at, order=1) for c in range(3)], 2)
+        if spec.get('mirror', True):
+            return np.concatenate([tile, tile[:, ::-1]], 1), 2 * float(run[-1]) / spec.get('scale', 1)
+        join = round(tile.shape[1] * 0.08)
+        t = np.linspace(0, 1, join)[None, :, None]
+        tile[:, :join] = tile[:, -join:] * (1 - t) + tile[:, :join] * t
+        tile = tile[:, :-join]
+        return tile, tile.shape[1] / k / spec.get('scale', 1)
     (x0, y0), (x1, y1) = spec['line']
     length, height, k = float(np.hypot(x1 - x0, y1 - y0)), spec['height'], 4
     along, up = np.meshgrid(np.linspace(0, 1, round(length * k)), np.linspace(height, 0, round(height * k)))
@@ -164,6 +184,8 @@ def woven(points, sheet, spec, size=(1024, 2048), seed=5):
     - stripes: `pair`, `centred`;
     - plain: `ground`.
     `border`: see `strip`; it follows the hem, or fills the whole piece with `fit`. `steps` cuts a zigzag into stairs.
+    `inlay`: a `strip` woven across the cloth between two `rows` of the sheet (a tocapu band).
+    `fringe`: threads in `bands` [[share of the length, colour], ...], for a tassel.
     `trim`: [[neck | hem | arm, width in pixels, colour], ...].
     """
     cam = cameras()['front']
@@ -219,7 +241,15 @@ def woven(points, sheet, spec, size=(1024, 2048), seed=5):
     row = fine(rows) + noise(3) * 0.3
     cell = fine(turn) + noise(3) * 0.007
     tone = np.ones((h, w))
-    if spec['kind'] == 'plain':
+    run_down = np.cumsum(np.concatenate([np.zeros((1, down.shape[1])), down]), 0)
+    if spec['kind'] == 'fringe':
+        length = fine(run_down / run_down[-1:]) + noise(2) * 0.012
+        out = np.zeros((h, w, 3))
+        for start, name in spec['bands']:
+            out[length >= start] = colors[name]
+        thread = ndi.gaussian_filter(rng.standard_normal((h, w)), (60, 5), mode=('nearest', 'wrap'))
+        tone = 1 + 0.13 * thread / thread.std()
+    elif spec['kind'] == 'plain':
         out = np.broadcast_to(colors[spec['ground']], (h, w, 3)).copy()
     elif spec['kind'] == 'zigzag':
         wave = triangle(cell)
@@ -236,8 +266,18 @@ def woven(points, sheet, spec, size=(1024, 2048), seed=5):
         out = np.where(odd[..., None] == 0, colors[spec['pair'][0]], colors[spec['pair'][1]])
         if spec['kind'] == 'check':
             tone = 1 + rng.uniform(-0.05, 0.05, (64, count))[line % 64, col]
-    run = np.cumsum(np.concatenate([np.zeros((1, down.shape[1])), down]), 0)
+    run = run_down
     out = ndi.gaussian_filter(out, (0.8, 0.8, 0), mode=('nearest', 'wrap', 'nearest'))
+    if 'inlay' in spec:
+        tile, length = strip(sheet, spec['inlay'])
+        (top, bottom), line = spec['inlay']['rows'], int(np.argmin(np.abs(height[:, 0] - np.mean(spec['inlay']['rows']))))
+        repeats = max(1, round(float(girth[line, 0]) / length))
+        print('INLAY', repeats, 'motifs')
+        across = (fine(rows) - top) / (bottom - top)
+        around = (fine(turn) / count * repeats) % 1
+        ty, tx = np.clip(across, 0, 1) * (tile.shape[0] - 1), around * tile.shape[1]
+        picture = np.stack([ndi.map_coordinates(tile[..., c], [ty, tx], order=1, mode='grid-wrap') for c in range(3)], 2)
+        out = np.where(((across > 0) & (across < 1))[..., None], picture, out)
     if 'border' in spec:
         tile, length = strip(sheet, spec['border'])
         repeats = max(1, round(float(girth[-1, 0]) / length))

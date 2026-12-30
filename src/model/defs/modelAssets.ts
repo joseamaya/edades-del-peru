@@ -52,6 +52,9 @@ export type ModelAssetId =
   | 'ayar_cachi_hero'
   | 'ayar_uchu_hero'
   | 'ayar_auca_hero'
+  | 'cusi_yupanqui_hero'
+  | 'tupac_yupanqui_hero'
+  | 'quizquiz_hero'
   | 'mounted_rig'
   | 'siege_rig'
   | 'vehicle_rig';
@@ -75,6 +78,10 @@ export const MAMA_RAUA_HERO_ASSET_ID: ModelAssetId = 'mama_raua_hero';
 export const AYAR_CACHI_HERO_ASSET_ID: ModelAssetId = 'ayar_cachi_hero';
 export const AYAR_UCHU_HERO_ASSET_ID: ModelAssetId = 'ayar_uchu_hero';
 export const AYAR_AUCA_HERO_ASSET_ID: ModelAssetId = 'ayar_auca_hero';
+/** The captains of the Inca missions, one each (m5, m6, m6b): the hero base in a noble's uncu, mantle and llautu. */
+export const CUSI_YUPANQUI_HERO_ASSET_ID: ModelAssetId = 'cusi_yupanqui_hero';
+export const TUPAC_YUPANQUI_HERO_ASSET_ID: ModelAssetId = 'tupac_yupanqui_hero';
+export const QUIZQUIZ_HERO_ASSET_ID: ModelAssetId = 'quizquiz_hero';
 /** `?rig=1` now previews the shipped worker instead of the 1.9 MB mannequin fixture. */
 export const RIG_DEMO_ASSET_ID: ModelAssetId = HUMAN_BASE_ASSET_ID;
 const MOUNTED_RIG_ASSET_ID: ModelAssetId = 'mounted_rig';
@@ -107,6 +114,9 @@ export type RigVariant =
   | 'ayar_cachi_hero'
   | 'ayar_uchu_hero'
   | 'ayar_auca_hero'
+  | 'cusi_yupanqui_hero'
+  | 'tupac_yupanqui_hero'
+  | 'quizquiz_hero'
   | AndeanRigVariant
   | PostColonialRigVariant
   | RebeldeRigVariant
@@ -423,6 +433,9 @@ const MISSION_HERO_RIGS: Readonly<Record<string, Readonly<Record<string, RigMode
     ayar_uchu: { asset: AYAR_UCHU_HERO_ASSET_ID, variant: 'ayar_uchu_hero' },
     ayar_auca: { asset: AYAR_AUCA_HERO_ASSET_ID, variant: 'ayar_auca_hero' },
   },
+  m5_yahuar_pampa: { cusi_yupanqui: { asset: CUSI_YUPANQUI_HERO_ASSET_ID, variant: 'cusi_yupanqui_hero' } },
+  m6_chimu_inca: { tupac_yupanqui: { asset: TUPAC_YUPANQUI_HERO_ASSET_ID, variant: 'tupac_yupanqui_hero' } },
+  m6b_guerra_civil: { quizquiz: { asset: QUIZQUIZ_HERO_ASSET_ID, variant: 'quizquiz_hero' } },
   // Pumacahua, cacique of Chinchero, rides in the poncho and felt hat of the montoneras, not in the line's coat.
   m_junta_cusco: { pumacahua: { asset: MOUNTED_RIG_ASSET_ID, variant: 'mounted_montonera' } },
 };

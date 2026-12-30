@@ -109,43 +109,62 @@ Huaco. A la parte fija se le añadió «Estilo realista pintado, sin texto ni r�
 
 ## Incas y generales andinos
 
-Todos visten la marca inca que documenta `atuendos.md`: **uncu** (túnica sin mangas hasta las rodillas)
-ajedrezado con **canesú rojo en V** (asociado al mando militar), tela **cumbi**, franjas de **tocapu**, y
-**orejeras de oro**. La **maskapaycha** (borla roja) es solo del Sapa Inca: ninguno de estos la lleva. Los
-cuatro son `abstraction`: no hay retrato atestiguado, el rostro es una representación.
+Los nobles visten lo que documenta `atuendos.md` (sección 2ter): **uncu** claro de cumbi con una banda de **tocapus**,
+**llautu** de cuatro o cinco vueltas, **orejeras de oro** y un manto del color de cada personaje. El ajedrezado y el
+casco son de los guerreros. La borla roja de sien a sien es solo del Inca; la **borla menor**, amarilla y roja en la
+sien derecha, la llevan los de sangre real, y los generales de Atahualpa van sin ella. Los cuatro son `abstraction`:
+no hay retrato atestiguado; el rostro, el dibujo de los tocapus y el color, el largo y el nudo del manto son del juego.
 
-### Cusi Yupanqui — `m5_yahuar_pampa` (c. 1438)
+### Cusi Yupanqui — `m5_yahuar_pampa` (c. 1438) (hecho)
 
 > Personaje: Cusi Yupanqui, príncipe inca hacia 1438, poco antes de ser coronado como Pachacútec, hombre
-> andino joven adulto de unos 25 años, complexión fuerte, rostro decidido, cabello negro corto.
+> andino joven adulto de unos 25 años, complexión fuerte, rostro decidido, pómulos marcados, sin barba,
+> cabello negro muy corto.
 >
-> Vestimenta: uncu de tela cumbi hasta las rodillas con ajedrezado blanco y negro, canesú rojo en forma de V
-> en el pecho y una franja ancha de tocapu (motivos geométricos de colores) en la cintura. En la cabeza, el
-> llawt'u (banda trenzada de lana de colores que rodea la cabeza) sin borla. Orejeras de oro en forma de
-> disco. Casco acolchado de algodón ajustado sobre el llawt'u. Sandalias andinas de cuero (usuta), piernas
-> desnudas bajo la túnica. Sin capa ni manto.
+> Vestimenta: uncu de tela cumbi fina color crema claro, túnica recta de una sola pieza, sin mangas, hasta
+> las rodillas, lisa y sin cinturón, con una sola banda horizontal ancha de tocapus (cuadrados con motivos
+> geométricos en rojo, ocre, negro y crema) a la altura de la cintura. Sobre los hombros, un manto corto de
+> lana rojo ladrillo que cae solo por la espalda hasta la cintura, anudado con un nudo sencillo en el pecho
+> y sin tapar los brazos. En la cabeza, un llautu: cordón trenzado de lana de varios colores que da cuatro o
+> cinco vueltas ceñidas alrededor de la cabeza como una vincha, y en la sien derecha una borla pequeña
+> amarilla y roja. Orejeras de oro en forma de disco. Brazos desnudos, piernas desnudas bajo la túnica,
+> sandalias andinas de cuero (usuta) atadas al tobillo. Sin casco, sin plumas, sin corona, sin flecos rojos
+> sobre la frente, sin collar, sin capa larga.
 
-### Túpac Yupanqui — `m6_chimu_inca` (c. 1460–1470)
+### Túpac Yupanqui — `m6_chimu_inca` (c. 1460–1470) (hecho)
 
 > Personaje: Túpac Yupanqui, hijo de Pachacútec y general inca hacia 1465, hombre andino joven de unos 20
-> años, delgado y atlético, mirada seria, cabello negro corto.
+> años, delgado y atlético, rostro alargado, mirada seria, pómulos marcados, sin barba, cabello negro muy
+> corto.
 >
-> Vestimenta: uncu de tela cumbi hasta las rodillas, cubierto entero de tocapu (cuadros con motivos
-> geométricos de colores: rojo, amarillo, negro y blanco) en lugar de ajedrezado, con canesú rojo en V en el
-> pecho. En la cabeza, el llawt'u de lana de colores sin borla. Orejeras de oro grandes en forma de disco.
-> Sandalias andinas de cuero (usuta), piernas desnudas bajo la túnica. Sin capa ni manto.
+> Vestimenta: uncu de tela cumbi fina color crema claro, túnica recta de una sola pieza, sin mangas, hasta
+> las rodillas, lisa y sin cinturón, con dos bandas horizontales seguidas de tocapus (cuadrados con motivos
+> geométricos en azul, rojo, amarillo, negro y crema) a la altura de la cintura. Sobre los hombros, un manto
+> corto de lana azul que cae solo por la espalda hasta la cintura, anudado con un nudo sencillo en el pecho
+> y sin tapar los brazos. En la cabeza, un llautu: cordón trenzado de lana de varios colores que da cuatro o
+> cinco vueltas ceñidas alrededor de la cabeza como una vincha, y en la sien derecha una borla pequeña
+> amarilla y roja, visible también en la vista de perfil. Orejeras de oro en forma de disco. Brazos
+> desnudos, piernas desnudas bajo la túnica, sandalias andinas de cuero (usuta) atadas al tobillo. Sin
+> casco, sin plumas, sin corona, sin flecos rojos sobre la frente, sin collar, sin capa larga.
 
-El uncu de tocapu completo lo distingue de Cusi Yupanqui y de Manco. Está documentado como prenda de élite
-(Dumbarton Oaks, _All T'oqapu Tunic_), pero no como prenda suya.
+La lámina dio una sola banda de tocapus entre listas oscuras, y así se quedó. Su vista de espaldas puso la borla en el
+lado contrario: en el modelo va en la sien derecha.
 
-### Quizquiz — `m6b_guerra_civil` (c. 1532)
+### Quizquiz — `m6b_guerra_civil` (c. 1532) (hecho)
 
 > Personaje: Quizquiz, general veterano del ejército de Atahualpa hacia 1532, hombre andino de unos 45 años,
-> complexión robusta, rostro curtido y severo, cabello negro corto con algunas canas.
+> complexión robusta, rostro ancho, curtido y severo con arrugas en la frente, sin barba, cabello negro muy
+> corto con algunas canas.
 >
-> Vestimenta: uncu de lana de camélido hasta las rodillas con ajedrezado negro y blanco y canesú rojo en V,
-> franja de tocapu sencilla en la cintura. Casco acolchado de algodón de color rojo oscuro. Orejeras de oro en
-> forma de disco. Sandalias andinas de cuero (usuta), piernas desnudas bajo la túnica. Sin capa ni manto.
+> Vestimenta: uncu de tela cumbi color crema claro, túnica recta de una sola pieza, sin mangas, hasta las
+> rodillas, lisa y sin cinturón, con una sola banda horizontal ancha de tocapus (cuadrados con motivos
+> geométricos en verde, ocre, negro y crema) a la altura de la cintura. Sobre los hombros, un manto corto de
+> lana verde oscuro que cae solo por la espalda hasta la cintura, anudado con un nudo sencillo en el pecho y
+> sin tapar los brazos. En la cabeza, un llautu: cordón trenzado de lana de varios colores que da cuatro o
+> cinco vueltas ceñidas alrededor de la cabeza como una vincha, sin ninguna borla ni adorno. Orejeras de oro
+> en forma de disco. Brazos desnudos, piernas desnudas bajo la túnica, sandalias andinas de cuero (usuta)
+> atadas al tobillo. Sin casco, sin plumas, sin corona, sin borlas, sin flecos sobre la frente, sin collar,
+> sin capa larga.
 
 ### Curi Paucar — `m_vilcabamba` (1572)
 
@@ -276,6 +295,5 @@ atuendo atestiguado de ella. La lliclla debe quedar corta y pegada a los hombros
 4. En los personajes `documented` (Pizarro, Pumacahua, Melgar y San Martín), el rostro se parece a su
    retrato conocido. Si no, regenera la lámina.
 
-Guárdala en `review/hero_sheet/<id>/sheet.png`. El `id` es el de `commanders.ts` (`cusi_yupanqui`,
-`tupac_yupanqui`, `quizquiz`, `curi_paucar`, `pizarro`, `pumacahua`, `melgar`, `san_martin`,
-`micaela_bastidas`).
+Guárdala en `review/hero_sheet/<id>/sheet.png`. El `id` es el de `commanders.ts` (`curi_paucar`, `pizarro`,
+`pumacahua`, `melgar`, `san_martin`, `micaela_bastidas`).
