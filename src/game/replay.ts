@@ -61,9 +61,10 @@ import type { BuildingKind, CombatStance, Order, OrderTarget, UnitKind } from '.
  * 116: the post, the adobe yard and the tying rail of Lima's square, and the ordinances cried there;
  * 117: the Vilcanota's ford under water, and the straw villages, the obraje and the barracks round Cusco;
  * 118: La Defensa de Arica opens on 17 March, with the Unión in the port;
- * 119: the Cusco of 1780 and 1814 has its own squares, blocks and river, and the patrol watches its bridges).
+ * 119: the Cusco of 1780 and 1814 has its own squares, blocks and river, and the patrol watches its bridges;
+ * 120: April in the Mantaro: Huaripampa and Chongos on the valley's ground, and an Act II of their own).
  */
-export const REPLAY_VERSION = 119;
+export const REPLAY_VERSION = 120;
 
 /** Stable localStorage key (see AGENTS: keep storage keys stable). */
 const STORAGE_KEY = 'peru-replay';

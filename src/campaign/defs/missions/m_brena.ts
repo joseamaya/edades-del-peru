@@ -2,9 +2,11 @@ import { Era, CivId, HistoricalPeriod, UnitKind } from '../../../core/types';
 import {
   BRENA_FORD,
   BRENA_HANGING_BRIDGE,
+  BRENA_NORTH_BRIDGE,
   BRENA_PLACES,
   BRENA_PLOTS,
   BRENA_SIZE,
+  BRENA_SOUTH_BRIDGE,
 } from '../../../model/defs/brenaValley';
 import { BRENA_ROOFS } from '../../../model/defs/independenceCity';
 import { MANTARO_HEIGHTFIELD } from '../../../model/defs/mantaroHeightmap';
@@ -12,10 +14,13 @@ import { highValleyVegetation } from '../../../model/defs/profiles';
 import type { MissionDef, MissionPoint, ObjectiveDef, TriggerDef, TriggerEffect } from '../../types';
 
 // El brujo de los Andes in five acts, March to July 1882. Documented: the ambush of Sierralumi with its galgas, its
-// trench at the bridge and the smoking pots of Comas; Sicaya's hanging bridge cut on 18 April and Chupaca burnt from
-// the 19th; the gun fired at 5:30 on 9 July, Cáceres on the right and Manuel Tafur round the left; the four ways into
+// trench at the bridge and the smoking pots of Comas; the villages of the west bank in the week of 10 April, with their
+// open cabildos, their messengers, beacons, cut bridges and forged lances, the patrol ambushed by Huaripampa, the false
+// news of the 16th and the three columns that crushed them; Sicaya's hanging bridge cut on 18 April and Chupaca burnt
+// from the 19th; the gun fired at 5:30 on 9 July, Cáceres on the right and Manuel Tafur round the left; the four ways into
 // Concepción's plaza; Tarmatambo, San Juan Cruz and the night of fog in which Del Canto left Tarma with 480 sick.
-// The game's own: who gets the carbines and what comes of it, the families and grain saved from both towns, choosing
+// The game's own: who gets the carbines and what comes of it, one task for each village and what it gives, choosing
+// whether to fight on the plain of Carato, the grain of Chupaca and what the villages send in July, choosing
 // one of the two attacks on Tarma, and every number of men (docs/historia/campanas/brena.md). The end of Concepción's
 // garrison and the burning of the town are told, never played.
 type Place = { readonly x: number; readonly z: number };
@@ -28,7 +33,9 @@ const P = BRENA_PLACES;
 const CACERES = 'Andrés A. Cáceres';
 const SALAZAR = 'Ambrosio Salazar';
 const GASTO = 'Juan Gastó';
-const SAMANIEGO = 'Vicente Samaniego';
+const FLORES = 'Manuel María Flores';
+const MENDOZA = 'Buenaventura Mendoza';
+const ALIAGA = 'Ceferino Aliaga';
 
 const { ARTILLERY, CARAVAN, CAVALRY, CHILE_INFANTE, RIFLEMAN, SOLDIER, WORKER } = UnitKind;
 
@@ -146,14 +153,58 @@ const TRENCH = [
 ] as const;
 const BEHIND_THE_TRENCH = { x: 226, z: 96 } as const;
 
-/** The two towns of the west bank and their people. */
+/** The two towns nearest the Chileans, and their people. */
 const TOWNS = [
-  { id: 'a2_sicaya', tag: 'familias_sicaya', place: spot(P.sicaya, 4, 1), name: 'Sicaya', count: 6, deadline: 60 },
-  { id: 'a2_chupaca', tag: 'familias_chupaca', place: spot(P.chupaca, 5, 0), name: 'Chupaca', count: 8, deadline: 115 },
+  { id: 'a2_sicaya', tag: 'familias_sicaya', place: spot(P.sicaya, 4, 1), name: 'Sicaya', count: 6 },
+  { id: 'a2_chupaca', tag: 'familias_chupaca', place: spot(P.chupaca, -5, -2), name: 'Chupaca', count: 8 },
 ] as const;
-/** Between both towns, where their men gather. */
-const MUSTER = { x: 86, z: 202 } as const;
-const BRIDGE_END = { x: 101, z: 171 } as const;
+/** Between both towns, where the cabildo of Chupaca gathers its men. */
+const MUSTER = { x: 84, z: 206 } as const;
+/** Where the beacons call: over Chupaca, on the way to the heights. */
+const CALLED = { x: 50, z: 224 } as const;
+
+/**
+ * The west bank in the week of 10 April: each village has hands for one task. Up and down the river they wait for a
+ * messenger from Chupaca (`tag`: its people, who only look on until he arrives).
+ */
+const VILLAGES = [
+  {
+    id: 'a2_centro',
+    name: 'Chupaca',
+    bridge: { name: 'Sicaya', at: { x: 101, z: 171 }, reward: 'Nadie os llegará por Sicaya' },
+    beacon: { x: 52, z: 212 },
+    forge: spot(P.chupaca, 6, 5),
+    watch: BRENA_FORD,
+  },
+  {
+    id: 'a2_norte',
+    tag: 'huaripampa',
+    name: 'Huaripampa',
+    place: spot(P.huaripampa, 2, 0),
+    bridge: {
+      name: 'Huaripampa',
+      at: { x: 76, z: 139 },
+      reward: 'La columna del norte no llegará a tiempo',
+    },
+    beacon: { x: 44, z: 152 },
+    forge: spot(P.huaripampa, -2, 6),
+    watch: BRENA_NORTH_BRIDGE.a,
+  },
+  {
+    id: 'a2_sur',
+    tag: 'chongos',
+    name: 'Chongos',
+    place: spot(P.chongos, 2, 0),
+    bridge: { name: 'Chacahuaro', at: { x: 93, z: 273 }, reward: 'La columna del sur tendrá que buscar un vado' },
+    beacon: { x: 48, z: 266 },
+    forge: spot(P.chongos, -1, -4),
+    watch: BRENA_SOUTH_BRIDGE.a,
+  },
+] as const;
+const TASKS = ['puente', 'fogata', 'lanzas'] as const;
+/** Up the river from Huaripampa, where a patrol mends the bridge of Llocllapampa, and its way back. */
+const PATROL = { x: 20, z: 116 } as const;
+const PATROL_WAY = { x: 50, z: 128 } as const;
 
 /** The four ways into Concepción's plaza and the officer or sergeant's party that closes each. */
 const C = P.concepcion;
@@ -204,6 +255,9 @@ export const mBrena: MissionDef = {
       { text: 'Alturas de Tayacaja', ...norm(P.tayacaja), kind: 'region' },
       { text: 'Sicaya', ...norm(P.sicaya), kind: 'settlement' },
       { text: 'Chupaca', ...norm(P.chupaca), kind: 'settlement' },
+      { text: 'Huaripampa', ...norm(P.huaripampa), kind: 'settlement' },
+      { text: 'Chongos', ...norm(P.chongos), kind: 'settlement' },
+      { text: 'Llano de Carato', ...norm(P.carato), kind: 'region' },
       { text: 'Río Mantaro', ...norm({ x: 122, z: 250 }), kind: 'region' },
       { text: 'Camino de Jauja', ...norm(P.jauja), kind: 'region' },
       { text: 'Tarmatambo', ...norm(P.tarmatambo), kind: 'region' },
@@ -228,6 +282,8 @@ export const mBrena: MissionDef = {
         { ...norm({ x: 204, z: 288 }), rx: 0.11, rz: 0.09 },
         { ...norm(P.sicaya), rx: 0.07, rz: 0.07 },
         { ...norm(P.chupaca), rx: 0.08, rz: 0.08 },
+        { ...norm(P.huaripampa), rx: 0.06, rz: 0.055 },
+        { ...norm(P.chongos), rx: 0.06, rz: 0.055 },
         { ...norm(P.tarma), rx: 0.08, rz: 0.07 },
         { ...norm(P.tarmatambo), rx: 0.05, rz: 0.05 },
         { ...norm(P.sanJuanCruz), rx: 0.045, rz: 0.05 },
@@ -259,6 +315,11 @@ export const mBrena: MissionDef = {
       { from: at(P.chupaca, 2, -8), to: at(P.sicaya, 0, 8), width: 3 },
       { from: at(P.sicaya, 6, -2), to: at(BRENA_HANGING_BRIDGE.a, -2, 1), width: 3 },
       { from: at(P.chupaca, -10, -2), to: at(P.refugio), width: 2 },
+      { from: at(P.sicaya, -4, -4), to: at(P.huaripampa, 2, 4), width: 3 },
+      { from: at(P.huaripampa, 6, 0), to: at(BRENA_NORTH_BRIDGE.a), width: 3 },
+      { from: at(P.huaripampa, -4, -4), to: { dx: PATROL.x, dz: PATROL.z }, width: 2 },
+      { from: at(P.chupaca, 4, 9), to: at(P.chongos, 2, -5), width: 3 },
+      { from: at(P.chongos, 6, 0), to: at(BRENA_SOUTH_BRIDGE.a), width: 3 },
       { from: at(C, -10, -4), to: at(P.jauja), width: 3 },
       { from: at(P.jauja), to: at(P.tarmatambo), width: 3 },
       { from: at(P.tarmatambo), to: at(P.tarma, 6, 4), width: 3 },
@@ -313,6 +374,8 @@ export const mBrena: MissionDef = {
           { x: P.comas.x - 6, z: P.comas.z - 8, label: 'Comas', side: 'player' },
           { x: P.sicaya.x, z: P.sicaya.z - 6, label: 'Sicaya', side: 'player' },
           { x: P.chupaca.x, z: P.chupaca.z + 6, label: 'Chupaca', side: 'player' },
+          { x: P.huaripampa.x, z: P.huaripampa.z, label: 'Huaripampa', side: 'player' },
+          { x: P.chongos.x, z: P.chongos.z, label: 'Chongos', side: 'player' },
           { x: C.x, z: C.z, label: 'Concepción', side: 'enemy' },
           { x: P.huancayo.x, z: P.huancayo.z, label: 'Huancayo', side: 'enemy' },
           { x: P.marcavalle.x, z: P.marcavalle.z, label: 'Marcavalle', side: 'enemy' },
@@ -341,7 +404,7 @@ export const mBrena: MissionDef = {
     {
       kicker: 'Tu mando',
       title: 'Piedras y paciencia',
-      text: 'Empiezas con los comuneros de Comas y Ambrosio Salazar: rejones, unos pocos rifles viejos y una ladera llena de piedras. Cada pueblo que protejas dará hombres. En julio volverá Cáceres, y todo lo que hayas guardado contará.',
+      text: 'Empiezas con los comuneros de Comas y Ambrosio Salazar: rejones, unos pocos rifles viejos y una ladera llena de piedras. Cada pueblo que prepares o protejas dará hombres. En julio volverá Cáceres, y todo lo que hayas guardado contará.',
       seconds: 15,
       source: 'docs/historia/campanas/brena.md',
       image: 'media/brena/cine-sierralumi.webp',
@@ -373,7 +436,11 @@ export const mBrena: MissionDef = {
   tagNames: {
     salazar: SALAZAR,
     comunero: 'Comunero con rifle',
-    samaniego: SAMANIEGO,
+    flores: FLORES,
+    chasqui: 'Chasqui',
+    huaripampa: 'Gente de Huaripampa',
+    chongos: 'Gente de Chongos',
+    patrulla: 'Patrulla chilena',
     gasto: GASTO,
     carabineros: 'Carabinero de Yungay',
     reses: 'Res requisada',
@@ -389,12 +456,13 @@ export const mBrena: MissionDef = {
     ...Object.fromEntries(STRETCHERS.flatMap((s) => [s.front, s.back]).map((tag) => [tag, 'Camillero'])),
   },
   // Each of them has more to do, or a death of his own that this mission only tells.
-  fates: { caceres: 'wounded', salazar: 'wounded', gasto: 'wounded', samaniego: 'wounded' },
+  fates: { caceres: 'wounded', salazar: 'wounded', gasto: 'wounded', flores: 'wounded' },
   bystanders: [
     { tag: 'reses' },
     { tag: 'piezas' },
     { tag: 'enfermos' },
     ...TOWNS.map((t) => ({ tag: t.tag })),
+    ...VILLAGES.flatMap((v) => ('tag' in v ? [{ tag: v.tag, until: `${v.id}_aviso` }] : [])),
     ...STRETCHERS.flatMap((s) => [{ tag: s.front }, { tag: s.back }]),
   ],
   ammunition: {
@@ -420,17 +488,57 @@ export const mBrena: MissionDef = {
   covers: [
     { pos: at(P.galgas), radius: 13, spot: 5, from: 'a1_trinchera', until: 'a1_ahora' },
     { pos: at(BEHIND_THE_TRENCH), radius: 13, spot: 6, from: 'a1_trinchera', until: 'a1_ahora' },
+    // The ditch by the road up the river from Huaripampa.
+    { pos: at(PATROL_WAY), radius: 10, spot: 6, from: 'a2_norte_aviso', until: 'a2_llegan' },
+  ],
+  // The adobe walls of Chupaca, for those who wait behind them.
+  shelters: [
+    {
+      x0: P.chupaca.x - 20,
+      x1: P.chupaca.x + 20,
+      z0: P.chupaca.z - 18,
+      z1: P.chupaca.z + 18,
+      share: 0.4,
+      from: 'a2_casas',
+    },
   ],
   lookouts: [
+    // The men by a beacon see who comes to their crossing, wherever the rest are.
+    ...VILLAGES.map((v) => ({
+      pos: at(v.watch),
+      radius: 18,
+      from: BRENA_SIZE,
+      opens: `${v.id}_fogata`,
+      closes: 'a2_alturas',
+    })),
     // From the slopes over the road out of Tarma, even in the fog, a column is heard and then seen.
     { pos: at(P.oroya, 14, -2), radius: 24, from: 44, opens: 'a5_noche', closes: 'a5_tarma' },
   ],
   fires: [
     { objectiveId: 'a1_ollas', pos: at(POTS), count: 2, until: 'a1_batir' },
+    // The beacons, where somebody stacked one, and the smiths who beat hoes into lances.
+    ...VILLAGES.flatMap((v) => [
+      {
+        objectiveId: 'a2_llegan',
+        requires: `${v.id}_fogata`,
+        pos: at(v.beacon),
+        count: 7,
+        height: 1.4,
+        until: 'a2_alturas',
+      },
+      { objectiveId: `${v.id}_lanzas`, pos: at(v.forge), count: 1, height: 0.2, until: 'a2_llegan' },
+    ]),
     // Chupaca: the thatch of three houses goes first, while the village is held; then the whole of it, to the walls.
     ...BRENA_ROOFS.chupaca
       .filter((_, i) => i % 2 === 0)
-      .map((h) => ({ objectiveId: 'a2_llegan', pos: at(h), count: 5, height: 4.6, until: 'a2_resiste' })),
+      .flatMap((h) => {
+        const roof = { pos: at(h), count: 5, height: 4.6, until: 'a2_resiste' };
+        // Only once they are in the town: after Carato, or at once where nobody went out to meet them.
+        return [
+          { objectiveId: 'a2_llano', ...roof },
+          { objectiveId: 'a2_llegan', requires: 'a2_casas', ...roof },
+        ];
+      }),
     ...BRENA_ROOFS.chupaca.map((h) => ({
       objectiveId: 'a2_resiste',
       pos: at(h),
@@ -443,11 +551,23 @@ export const mBrena: MissionDef = {
   markers: [
     { kind: 'sown', plots: BRENA_PLOTS },
     // Straw in the villages, tile in the towns of the road; the two that burn lose theirs with the walls.
-    { kind: 'roofs', tile: false, houses: [...BRENA_ROOFS.comas, ...BRENA_ROOFS.sicaya, ...BRENA_ROOFS.pucara] },
+    {
+      kind: 'roofs',
+      tile: false,
+      houses: (['comas', 'sicaya', 'huaripampa', 'chongos', 'pucara'] as const).flatMap((town) => BRENA_ROOFS[town]),
+    },
     { kind: 'roofs', tile: true, houses: [...BRENA_ROOFS.huancayo, ...BRENA_ROOFS.tarma] },
     { kind: 'roofs', tile: false, houses: BRENA_ROOFS.chupaca, until: 'a2_resiste' },
     { kind: 'roofs', tile: true, houses: BRENA_ROOFS.concepcion, until: 'a4_cerco' },
-    { kind: 'hanging_bridge', ...BRENA_HANGING_BRIDGE, until: 'a2_puente' },
+    { kind: 'hanging_bridge', ...BRENA_HANGING_BRIDGE, until: 'a2_centro_puente' },
+    { kind: 'hanging_bridge', ...BRENA_NORTH_BRIDGE, until: 'a2_norte_puente' },
+    { kind: 'hanging_bridge', ...BRENA_SOUTH_BRIDGE, until: 'a2_sur_puente' },
+    ...VILLAGES.map((v) => ({
+      kind: 'beacon' as const,
+      at: [v.beacon],
+      from: `${v.id}_fogata`,
+      until: 'a2_alturas',
+    })),
     ...TRENCH.map((t) => ({ kind: 'pirca' as const, ...t, from: 'a1_trinchera', until: 'a1_batir' })),
     { kind: 'flag', nation: 'chile', at: spot(P.marcavalle, -1, -4), until: 'a3_marcavalle' },
     { kind: 'flag', nation: 'peru', at: spot(P.marcavalle, -1, -4), from: 'a3_marcavalle' },
@@ -518,41 +638,134 @@ export const mBrena: MissionDef = {
         hint: 'Tiradores en Chupaca en abril y en Marcavalle en julio. Comas se queda con rejones.',
       },
     },
-    // --- Act II: the valley rises ---
+    // --- Act II: every village its own band ---
     {
-      ...work('a2_puente', at(BRIDGE_END), 9, 3, 12, 'Acto II · Corta el puente colgante de Sicaya: 3 comuneros'),
+      id: 'a2_dias',
+      kind: 'wait',
+      time: 105,
+      countdown: 'always',
+      hidden: true,
+      title: 'Acto II · Prepara los pueblos: cada uno tiene manos para una sola tarea',
+    },
+    ...VILLAGES.flatMap((v): ObjectiveDef[] => [
+      ...('tag' in v
+        ? [
+            {
+              id: `${v.id}_aviso`,
+              kind: 'reach' as const,
+              pos: at(v.place),
+              radius: 9,
+              hidden: true,
+              optional: true,
+              tracked: true,
+              title: `Acto II · Alza a ${v.name}: manda un chasqui`,
+              reward: `6 guerrilleros y 4 comuneros de ${v.name}`,
+            },
+          ]
+        : []),
+      {
+        ...work(
+          `${v.id}_puente`,
+          at(v.bridge.at),
+          8,
+          3,
+          20,
+          `Acto II · Corta el puente de ${v.bridge.name}: 3 comuneros a la cabecera`,
+        ),
+        hidden: true,
+        optional: true,
+        reward: v.bridge.reward,
+      },
+      {
+        ...work(
+          `${v.id}_fogata`,
+          at(v.beacon),
+          8,
+          3,
+          16,
+          `Acto II · Prepara la fogata de ${v.name}: 3 comuneros al cerro`,
+        ),
+        hidden: true,
+        optional: true,
+        reward: 'Verás quién cruza por ese lado, y el humo juntará 6 hombres en Chupaca',
+      },
+      {
+        ...work(
+          `${v.id}_lanzas`,
+          at(v.forge),
+          7,
+          3,
+          20,
+          `Acto II · Forja lanzas en ${v.name}: 3 comuneros a la fragua`,
+        ),
+        hidden: true,
+        optional: true,
+        reward: '4 guerrilleros más, desde ahora',
+      },
+    ]),
+    {
+      id: 'a2_patrulla',
+      kind: 'destroy',
+      entityTag: 'patrulla',
+      routCounts: true,
       hidden: true,
       optional: true,
-      deadline: 55,
-      reward: 'La división tendrá que buscar el vado y tardará más',
+      title: 'Acto II · Embosca a la patrulla: escóndete junto al camino, río arriba de Huaripampa',
+      reward: 'Sus rifles arman a 3 comuneros',
+    },
+    {
+      id: 'a2_carato',
+      kind: 'signal',
+      group: 'parte',
+      hidden: true,
+      title: 'Acto II · Da batalla en el llano de Carato',
+      call: {
+        label: 'A Carato',
+        hint: 'Lejos de las casas: las familias y el grano ganan tiempo. Pero en el llano no hay dónde cubrirse de los cañones.',
+      },
+    },
+    {
+      id: 'a2_casas',
+      kind: 'signal',
+      group: 'parte',
+      hidden: true,
+      title: 'Acto II · Espera entre las casas de Chupaca',
+      call: {
+        label: 'En Chupaca',
+        hint: 'Las tapias paran más de la mitad de las balas. Pero llegarán antes al pueblo.',
+      },
     },
     ...TOWNS.map((t): ObjectiveDef => ({
       id: t.id,
       kind: 'reach',
       pos: at(t.place),
-      radius: 9,
+      radius: 6,
       hidden: true,
       optional: true,
-      deadline: t.deadline,
       title: `Acto II · Saca a las familias de ${t.name}: manda a alguien a avisar`,
-      reward: `${t.count} familias a salvo, y 4 guerrilleros más en julio`,
+      reward: `${t.count} familias a salvo, y 3 guerrilleros más en julio`,
     })),
     {
-      ...work('a2_grano', at(P.chupaca, -4, 6), 9, 3, 14, 'Acto II · Esconde el grano de Chupaca: 3 comuneros'),
+      ...work('a2_grano', at(P.chupaca, -4, 6), 9, 3, 24, 'Acto II · Esconde el grano de Chupaca: 3 comuneros'),
       hidden: true,
       optional: true,
-      deadline: 115,
       reward: 'Con qué comer: 4 soldados más se quedan con Cáceres',
     },
     {
       id: 'a2_llegan',
       kind: 'wait',
-      time: 80,
-      countdown: true,
+      time: 60,
+      countdown: 'always',
       hidden: true,
-      title: 'Acto II · La división chilena cruza el Mantaro',
+      title: 'Acto II · Tres columnas chilenas buscan cómo cruzar el Mantaro',
     },
-    stand('a2_resiste', at(P.chupaca, 6, 0), 26, 4, 35, 'Acto II · Aguanta en Chupaca para que las familias se alejen'),
+    {
+      ...stand('a2_llano', at(P.carato), 17, 4, 24, 'Acto II · Aguanta en el llano de Carato'),
+      optional: true,
+      tracked: true,
+      reward: 'Cada minuto aquí es un minuto más para las familias',
+    },
+    stand('a2_resiste', at(P.chupaca, 6, 0), 26, 4, 30, 'Acto II · Aguanta en Chupaca para que las familias se alejen'),
     stand('a2_alturas', at(P.refugio, 6, 4), 20, 4, 4, 'Acto II · Retira a los tuyos a las alturas del poniente'),
     // --- Act III: 9 July ---
     {
@@ -831,42 +1044,223 @@ export const mBrena: MissionDef = {
         ...clear(0, 'salazar'),
         {
           type: 'act',
-          kicker: 'Acto II · 18 de abril de 1882',
-          title: 'El valle se levanta',
-          image: 'media/brena/intro-chupaca.webp',
-          text: 'La noticia de Sierralumi corre de pueblo en pueblo. Los cabildos nombran jefes y se niegan a pagar cupos. En Huancayo, Del Canto prepara el castigo: cruzará el Mantaro contra Sicaya y Chupaca.',
+          kicker: 'Acto II · 10 de abril de 1882',
+          title: 'Cada pueblo, su guerrilla',
+          image: 'media/brena/intro-cabildo.webp',
+          text: 'La noticia de Sierralumi corre por el valle. En la orilla oeste los pueblos se reúnen en cabildo, nombran jefes y se niegan a pagar cupos. Chupaca elige a Manuel María Flores. En Huancayo, al otro lado del río, Del Canto prepara el castigo.',
         },
-        join(at(MUSTER), [{ kind: RIFLEMAN, count: 1, tag: 'samaniego' }], 1),
-        join(at(MUSTER, 2, 3), [{ kind: SOLDIER, count: 14 }], 5),
+        join(at(MUSTER), [{ kind: RIFLEMAN, count: 1, tag: 'flores' }], 1),
+        join(at(MUSTER, 2, 3), [{ kind: SOLDIER, count: 10 }], 5),
         join(at(MUSTER, 5, -2), [{ kind: RIFLEMAN, count: way === 'a1_valle' ? 10 : 5, tag: 'comunero' }], 4),
-        join(at(MUSTER, 4, -6), [{ kind: WORKER, count: 7 }], 4),
+        join(at(MUSTER, 4, -6), [{ kind: WORKER, count: 4 }], 3),
+        join(at(MUSTER, -5, -1), [{ kind: WORKER, count: 2, tag: 'chasqui' }], 1.5),
         ...TOWNS.map((t) => join(at(t.place, -4, 0), [{ kind: WORKER, count: t.count, tag: t.tag }], 5)),
+        ...VILLAGES.flatMap((v) =>
+          'tag' in v
+            ? [
+                join(
+                  at(v.place, -1, 1),
+                  [
+                    { kind: SOLDIER, count: 6, tag: v.tag },
+                    { kind: WORKER, count: 4, tag: v.tag },
+                  ],
+                  5,
+                ),
+              ]
+            : [],
+        ),
+        post(at(PATROL), [{ kind: CHILE_INFANTE, count: 4, tag: 'patrulla' }], 3),
         look(MUSTER),
         say(
-          SAMANIEGO,
-          '—Mañana los tenemos aquí. El puente, abajo. Y las familias, al cerro, ahora que pueden andar.',
-          7,
+          FLORES,
+          '—Si vienen, vendrán por tres sitios. Un chasqui a Huaripampa y otro a Chongos: que cada pueblo haga lo suyo, y que lo haga ya.',
+          8,
         ),
+        open('a2_dias'),
+        open('a2_norte_aviso'),
+        open('a2_sur_aviso'),
+        ...TASKS.map((task) => open(`a2_centro_${task}`)),
+      ],
+    })),
+    ...VILLAGES.flatMap((v): TriggerDef[] =>
+      'tag' in v
+        ? [
+            {
+              id: `t_${v.id}_aviso`,
+              condition: done(`${v.id}_aviso`),
+              effects: [
+                ...TASKS.map((task) => open(`${v.id}_${task}`)),
+                v.id === 'a2_norte'
+                  ? say(
+                      MENDOZA,
+                      '—Huaripampa está en pie. Río arriba hay una patrulla arreglando el puente de Llocllapampa. Volverá por la orilla.',
+                      7,
+                    )
+                  : say(ALIAGA, '—Chongos responde. Decidnos qué queréis: el puente, la fogata o lanzas.', 5),
+              ],
+            },
+          ]
+        : [],
+    ),
+    // One task for each village: the hands that did it have no time for another.
+    ...VILLAGES.flatMap((v) =>
+      TASKS.map((task): TriggerDef => {
+        const others = TASKS.filter((other) => other !== task).map((other) => `${v.id}_${other}`);
+        return {
+          id: `t_${v.id}_${task}`,
+          condition: done(`${v.id}_${task}`),
+          unlessAny: others,
+          effects: [
+            ...others.map((id) => close(id, 'fail')),
+            ...(task === 'lanzas' ? [join(at(v.forge), [{ kind: SOLDIER, count: 4 }], 3)] : []),
+            say(
+              'Comuneros',
+              {
+                puente:
+                  v.id === 'a2_centro'
+                    ? '—Tres generaciones cruzando por él. Ahí va, al río.'
+                    : `—El puente de ${v.bridge.name}, abajo. Que se mojen.`,
+                fogata: '—Leña seca, y encima ichu mojado. Se verá el humo desde Chupaca.',
+                lanzas: '—Rejas, picos, lo que haya. Con un palo largo, todo es lanza.',
+              }[task],
+              5,
+            ),
+          ],
+        };
+      }),
+    ),
+    // --- The patrol of Llocllapampa
+    {
+      id: 't_patrulla',
+      condition: done('a2_norte_aviso'),
+      unlessAny: ['a2_llegan'],
+      effects: [open('a2_patrulla')],
+    },
+    {
+      id: 't_patrulla_vuelve',
+      condition: { type: 'objective', objectiveId: 'a2_patrulla', state: 'activate', after: 26 },
+      effects: [
+        walk(1, 'patrulla', at(BRENA_NORTH_BRIDGE.a, -3, 1), { pace: 1.1 }),
+        say(MENDOZA, '—Ya vuelven, con las herramientas al hombro. Quietos hasta que pasen por delante.', 5),
+      ],
+    },
+    {
+      id: 't_patrulla_cae',
+      condition: done('a2_patrulla'),
+      effects: [
+        join(at(PATROL_WAY, 2, 6), [{ kind: RIFLEMAN, count: 3, tag: 'comunero' }], 3),
+        say(MENDOZA, '—Cuatro rifles menos allá y tres más aquí. Ahora sí que vendrán.', 5),
+      ],
+    },
+    {
+      id: 't_patrulla_pasa',
+      condition: { type: 'unit_near', entityTag: 'patrulla', pos: at(BRENA_NORTH_BRIDGE.a), radius: 7 },
+      unlessAny: ['a2_patrulla'],
+      effects: [
+        { type: 'withdraw', owner: 1, entityTag: 'patrulla', pos: at(BRENA_NORTH_BRIDGE.b), disband: true },
+        close('a2_patrulla', 'fail'),
+        say(MENDOZA, '—Han pasado. En Jauja sabrán esta noche que estamos en armas.', 5),
+      ],
+    },
+    // --- The news of the 16th
+    {
+      id: 't_parte',
+      condition: done('a2_dias'),
+      effects: [
+        say(
+          ALIAGA,
+          '—¡Parte de la Comandancia, 16 de abril! Tomás Patiño viene por Ñahuinpuquio y el general Cáceres se ha puesto en marcha contra Huancayo.',
+          9,
+        ),
+        say(FLORES, '—¿Quién los ha visto? —Nadie. Lo dice el papel.', 5),
         open('a2_llegan'),
-        open('a2_puente'),
+        open('a2_carato'),
+        open('a2_casas'),
         ...TOWNS.map((t) => open(t.id)),
         open('a2_grano'),
       ],
-    })),
-    {
-      id: 't_puente',
-      condition: done('a2_puente'),
-      effects: [say('Comuneros', '—Tres generaciones cruzando por él. Ahí va, al río.', 5)],
     },
-    // The bridge stands: they are across it before anyone expects them.
     {
-      id: 't_cruzan_puente',
-      condition: { type: 'objective', objectiveId: 'a2_puente', state: 'failed' },
+      id: 't_a_carato',
+      condition: done('a2_carato'),
+      unlessAny: ['a2_casas'],
       effects: [
-        say('Comuneros', '—¡Están pasando por el puente!', 4),
-        column(at(BRIDGE_END, 2, -1), at(MUSTER), [{ kind: CHILE_INFANTE, count: 3, tag: 'castigo' }]),
+        close('a2_casas', 'fail'),
+        say(
+          FLORES,
+          '—Si el general viene, que nos encuentre en el campo. ¡A Carato! Las familias, mientras, al cerro.',
+          6,
+        ),
       ],
     },
+    {
+      id: 't_en_las_casas',
+      condition: done('a2_casas'),
+      unlessAny: ['a2_carato'],
+      effects: [
+        close('a2_carato', 'fail'),
+        say(FLORES, '—Un papel no pelea. Los esperamos aquí, detrás de las tapias, y que la gente salga ya.', 6),
+      ],
+    },
+    // Nobody gave the word: they are caught in the town.
+    {
+      id: 't_sin_decidir',
+      condition: done('a2_llegan'),
+      unlessAny: ['a2_carato', 'a2_casas'],
+      effects: [close('a2_casas')],
+    },
+    // The bridge of Sicaya stands: they are across it before anyone expects them.
+    {
+      id: 't_cruzan_puente',
+      condition: { type: 'objective', objectiveId: 'a2_llegan', state: 'activate', after: 44 },
+      unlessAny: ['a2_centro_puente'],
+      effects: [
+        say('Comuneros', '—¡Están pasando por el puente de Sicaya!', 4),
+        column(at(P.sicaya, 15, -6), at(P.chupaca, 4, -4), [{ kind: CHILE_INFANTE, count: 2, tag: 'castigo' }]),
+      ],
+    },
+    {
+      id: 't_columna_norte',
+      condition: { type: 'objective', objectiveId: 'a2_llegan', state: 'activate', after: 54 },
+      unlessAny: ['a2_norte_puente'],
+      effects: [
+        column(at(BRENA_NORTH_BRIDGE.a), at(P.chupaca, 2, -4), [{ kind: CHILE_INFANTE, count: 2, tag: 'castigo' }]),
+      ],
+    },
+    {
+      id: 't_columna_sur',
+      condition: { type: 'objective', objectiveId: 'a2_llegan', state: 'activate', after: 58 },
+      unlessAny: ['a2_sur_puente'],
+      effects: [
+        column(at(BRENA_SOUTH_BRIDGE.a), at(P.carato), [
+          { kind: CHILE_INFANTE, count: 2, tag: 'castigo' },
+          { kind: CAVALRY, count: 1, tag: 'castigo' },
+        ]),
+      ],
+    },
+    // Chacahuaro is down: the southern column fords the river and comes last.
+    {
+      id: 't_columna_sur_vado',
+      condition: { type: 'objective', objectiveId: 'a2_resiste', state: 'activate', after: 12 },
+      requiresAll: ['a2_sur_puente'],
+      effects: [
+        say('Comuneros', '—¡Los del sur han encontrado un vado!', 4),
+        column(at(P.carato, 24, 10), at(P.chupaca, 4, 6), [{ kind: CHILE_INFANTE, count: 2, tag: 'castigo' }]),
+      ],
+    },
+    ...VILLAGES.map((v): TriggerDef => ({
+      id: `t_${v.id}_humo`,
+      condition: done('a2_llegan'),
+      requiresAll: [`${v.id}_fogata`],
+      effects: [
+        join(at(CALLED, 0, (VILLAGES.indexOf(v) - 1) * 5), [{ kind: SOLDIER, count: 6 }], 3),
+        say(
+          'Comuneros',
+          v.id === 'a2_centro' ? '—¡Fuego en el cerro! ¡A Chupaca todos!' : `—¡Humo en ${v.name}! ¡Vienen por ahí!`,
+          4,
+        ),
+      ],
+    })),
     ...TOWNS.map((t, i): TriggerDef => ({
       id: `t_salen_${i}`,
       condition: done(t.id),
@@ -881,10 +1275,12 @@ export const mBrena: MissionDef = {
     })),
     ...TOWNS.map((t, i): TriggerDef => ({
       id: `t_quedan_${i}`,
-      condition: { type: 'objective', objectiveId: t.id, state: 'failed' },
+      condition: { type: 'objective', objectiveId: 'a2_resiste', state: 'activate', after: 8 },
+      unlessAny: [t.id],
       effects: [
+        close(t.id, 'fail'),
         { type: 'withdraw', owner: 0, entityTag: t.tag, pos: at(P.comas), disband: true },
-        say(SAMANIEGO, `—En ${t.name} no dio tiempo. Que cada uno se esconda donde pueda.`, 5),
+        say(FLORES, `—En ${t.name} no dio tiempo. Que cada uno se esconda donde pueda.`, 5),
       ],
     })),
     {
@@ -896,38 +1292,96 @@ export const mBrena: MissionDef = {
       id: 't_llegan',
       condition: done('a2_llegan'),
       effects: [
-        say(SAMANIEGO, '—¡La caballería ha encontrado el vado! ¡A Chupaca todos! Hay que darles tiempo.', 6),
-        column(at(BRENA_FORD, 14, -2), at(P.chupaca, 6, 0), [{ kind: CAVALRY, count: 3, tag: 'castigo' }]),
-        column(at(BRENA_FORD, 20, -4), at(P.chupaca, 4, 2), [{ kind: CHILE_INFANTE, count: 3, tag: 'castigo' }]),
+        ...VILLAGES.flatMap((v) => [
+          ...('tag' in v ? [close(`${v.id}_aviso`, 'fail')] : []),
+          ...TASKS.map((task) => close(`${v.id}_${task}`, 'fail')),
+        ]),
+        close('a2_patrulla', 'fail'),
+        say(FLORES, '—La caballería ha encontrado el vado. ¿Y Cáceres? —En Ayacucho. No viene nadie.', 6),
+      ],
+    },
+    // Nobody called them: some come by themselves, with nothing prepared.
+    ...VILLAGES.flatMap((v, i) =>
+      'tag' in v
+        ? [
+            {
+              id: `t_${v.id}_solos`,
+              condition: done('a2_llegan'),
+              unlessAny: [`${v.id}_aviso`],
+              effects: [
+                { type: 'withdraw', owner: 0, entityTag: v.tag, pos: at(P.refugio), disband: true },
+                join(at(CALLED, 4, (i - 1) * 4), [{ kind: SOLDIER, count: 6 }], 3),
+                say('Comuneros', `—Los de ${v.name} vienen sin que nadie los llamara.`, 4),
+              ],
+            } satisfies TriggerDef,
+          ]
+        : [],
+    ),
+    // Carato: a pitched battle against guns.
+    {
+      id: 't_batalla',
+      condition: done('a2_llegan'),
+      requiresAll: ['a2_carato'],
+      unlessAny: ['a2_casas'],
+      effects: [
+        column(at(BRENA_FORD, -14, 6), at(P.carato), [{ kind: CAVALRY, count: 3, tag: 'castigo' }]),
+        column(at(BRENA_FORD, -12, 0), at(P.carato), [{ kind: CHILE_INFANTE, count: 5, tag: 'castigo' }]),
+        open('a2_llano'),
+      ],
+    },
+    {
+      id: 't_canones',
+      condition: opened('a2_llano'),
+      repeat: true,
+      cooldown: 8,
+      maxFires: 3,
+      unlessAny: ['a2_llano'],
+      effects: [shell(P.carato, 4, -4, 18), shell(P.carato, -5, 5, 18)],
+    },
+    {
+      id: 't_repliegue',
+      condition: done('a2_llano'),
+      effects: [say(FLORES, '—¡No hay más que hacer aquí! ¡A las casas, y sin dar la espalda!', 5), open('a2_resiste')],
+    },
+    {
+      id: 't_a_las_casas',
+      condition: done('a2_llegan'),
+      requiresAll: ['a2_casas'],
+      unlessAny: ['a2_carato'],
+      effects: [
+        close('a2_llano', 'fail'),
+        column(at(BRENA_FORD, -10, -2), at(P.chupaca, 6, 0), [{ kind: CAVALRY, count: 3, tag: 'castigo' }]),
+        column(at(BRENA_FORD, -8, 4), at(P.chupaca, 4, 2), [{ kind: CHILE_INFANTE, count: 3, tag: 'castigo' }]),
         open('a2_resiste'),
       ],
     },
     {
       id: 't_mas_castigo',
-      condition: opened('a2_resiste'),
+      condition: { type: 'objective', objectiveId: 'a2_resiste', state: 'activate', after: 6 },
       repeat: true,
       cooldown: 22,
-      maxFires: 3,
+      maxFires: 2,
       unlessAny: ['a2_alturas'],
       effects: [
-        column(at(BRENA_FORD, 20, -4), at(P.chupaca, 4, 2), [{ kind: CHILE_INFANTE, count: 2, tag: 'castigo' }]),
+        column(at(BRENA_FORD, -10, 0), at(P.chupaca, 4, 2), [{ kind: CHILE_INFANTE, count: 2, tag: 'castigo' }]),
       ],
     },
     {
       id: 't_arde',
       condition: done('a2_resiste'),
       effects: [
+        close('a2_grano', 'fail'),
         { type: 'site_phase', phase: 'chupaca' },
         // They stay to sack the town.
         walk(1, 'castigo', at(P.chupaca, 4, 0)),
-        say(SAMANIEGO, '—Están quemando las casas. Ya no hay nada que guardar aquí. ¡Al cerro!', 6),
+        say(FLORES, '—Están quemando las casas. Ya no hay nada que guardar aquí. ¡Al cerro!', 6),
         open('a2_alturas'),
       ],
     },
     {
       id: 't_sin_valle',
       condition: { type: 'army_below', count: 3 },
-      requiresAll: ['a2_llegan'],
+      requiresAll: ['a2_dias'],
       unlessAny: ['a2_alturas'],
       effects: [
         {
@@ -941,10 +1395,8 @@ export const mBrena: MissionDef = {
       id: 't_acto3',
       condition: done('a2_alturas'),
       effects: [
-        ...TOWNS.map((t) => close(t.id, 'fail')),
-        close('a2_grano', 'fail'),
         ...clear(1),
-        ...clear(0, 'samaniego', ...TOWNS.map((t) => t.tag)),
+        ...clear(0, 'flores', ...TOWNS.map((t) => t.tag)),
         { type: 'environment', event: 'nightfall' },
         {
           type: 'act',
@@ -952,9 +1404,9 @@ export const mBrena: MissionDef = {
           title: 'Las cinco y media',
           image: 'media/brena/intro-marcavalle.webp',
           closing: {
-            act: 'Acto II · El valle se levanta',
-            text: 'Chupaca ardió varios días. A Vicente Samaniego y a dos de los suyos los apresaron esa noche y los fusilaron en Huancayo.',
-            basis: 'Documentado: Milón Duarte; los «tres héroes de Sicaya» se recuerdan cada abril.',
+            act: 'Acto II · Cada pueblo, su guerrilla',
+            text: 'Chupaca ardió varios días. Murieron unos cuatrocientos comuneros. A Vicente Samaniego y a otros dos jefes de Sicaya los fusilaron en Huancayo. La orilla oeste no volvió a alzarse hasta julio.',
+            basis: 'Documentado: Manrique (1978) da la cifra; los «tres héroes de Sicaya» se recuerdan cada abril.',
           },
           text: 'Cáceres ha rehecho su ejército en Ayacucho y ha vuelto. En los cuarteles chilenos el tifus mata más que las balas, y Del Canto tiene orden de replegarse. Cáceres quiere golpear antes, en todas partes a la vez: Máximo Tafur en el puente de La Oroya, Gastó en Concepción y él aquí, en Marcavalle.',
         },
@@ -982,8 +1434,19 @@ export const mBrena: MissionDef = {
       id: `t_hombres_${i}`,
       condition: opened('a3_fuego'),
       requiresAll: [t.id],
-      effects: [join(at(P.flanco, 10 + i * 6, 30), [{ kind: SOLDIER, count: 4 }], 3)],
+      effects: [join(at(P.flanco, 10 + i * 6, 30), [{ kind: SOLDIER, count: 3 }], 3)],
     })),
+    // And so do the two that had something ready, whatever it was.
+    ...VILLAGES.flatMap((v, i) =>
+      'tag' in v
+        ? TASKS.map((task): TriggerDef => ({
+            id: `t_julio_${v.id}_${task}`,
+            condition: opened('a3_fuego'),
+            requiresAll: [`${v.id}_${task}`],
+            effects: [join(at(P.flanco, 4 + i * 6, 26), [{ kind: SOLDIER, count: 3 }], 3)],
+          }))
+        : [],
+    ),
     {
       id: 't_soldados',
       condition: opened('a3_fuego'),

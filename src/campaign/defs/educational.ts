@@ -732,8 +732,14 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
     context:
       'El 2 de marzo de 1882 los comuneros de Comas emboscaron en Sierralumi a unos treinta y cinco Carabineros de ' +
       'Yungay; las bajas chilenas van de tres, según su parte, a treinta y cinco, según los relatos de Comas. En abril ' +
-      'los pueblos del oeste del Mantaro se negaron a pagar cupos: Sicaya cortó su puente colgante el 18, y Chupaca fue ' +
-      'tomada al día siguiente y ardió varios días. Vicente Samaniego y otros dos jefes de Sicaya murieron fusilados. ' +
+      'los pueblos del oeste del Mantaro se negaron a pagar cupos y eligieron jefes en cabildo: Manuel María Flores en ' +
+      'Chupaca, el cura Buenaventura Mendoza en Huaripampa. Se avisaban con chasquis y fogatas, cortaron los puentes, ' +
+      'forjaron lanzas y mandaron a los viejos, las mujeres y los niños a las alturas. El 16 corrió la noticia, falsa, de ' +
+      'que Cáceres venía. El 19 tres columnas chilenas cayeron sobre Chupaca, que ardió varios días. El historiador ' +
+      'Nelson Manrique cuenta unos 400 comuneros muertos, y cree que aquel parte los llevó a dar batalla en el llano de ' +
+      'Carato; otro relato habla allí solo de una escaramuza. Una tradición dice que Del Canto exigió 200 doncellas a ' +
+      'Chupaca: Manrique duda de que jefe alguno firmara esa orden, no de que hubiera abusos. Vicente Samaniego y otros ' +
+      'dos jefes de Sicaya murieron fusilados. ' +
       'El 9 de julio Cáceres atacó Marcavalle y Pucará, mientras Juan Gastó y Ambrosio Salazar cercaban en Concepción a ' +
       'los 77 hombres de Ignacio Carrera Pinto, que murieron todos, y con ellos dos mujeres y un recién nacido. La ' +
       'división de Estanislao del Canto fusiló a vecinos, quemó el pueblo y se retiró a Tarma con cientos de enfermos ' +
@@ -741,8 +747,9 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
       'El puente de La Oroya seguía en sus manos: el ataque de Máximo Tafur había fracasado. La división perdió 534 ' +
       'hombres entre combates, enfermedad y deserción, casi la mitad por el tifus. Un año después, en Huamachuco (10 de ' +
       'julio de 1883), Cáceres fue derrotado y Gorostiaga hizo fusilar a prisioneros y heridos. El Tratado de Ancón ' +
-      '(20 de octubre de 1883) cerró la guerra. Son del juego: avisar a los pueblos antes del incendio, elegir el destino ' +
-      'de las carabinas y un solo ataque en Tarma, donde hubo dos, y las distancias, muy comprimidas.',
+      '(20 de octubre de 1883) cerró la guerra. Son del juego: la tarea única de cada pueblo y lo que ' +
+      'da, que Flores los mande a todos, decidir si se cree la noticia, los hombres que esos pueblos envían en julio, el ' +
+      'destino de las carabinas y un solo ataque en Tarma, donde hubo dos, y las distancias, muy comprimidas.',
     didYouKnow:
       'En Sierralumi, los de Comas pusieron en la plaza cuatro ollas con agua y paja mojada: tanto humo debía de parecer ' +
       'el rancho de un ejército. En el juego las ollas hacen que la columna entre más deprisa en la trampa.',
@@ -764,6 +771,18 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
       {
         text: 'Parte de Ambrosio Salazar sobre Concepción, 1882',
         url: 'https://es.wikisource.org/wiki/Parte_oficial_de_la_batalla_de_Concepci%C3%B3n_de_Ambrosio_Salazar_y_M%C3%A1rquez',
+      },
+      {
+        text: 'Manrique, Los movimientos campesinos en la Guerra del Pacífico (Allpanchis, 1978)',
+        url: 'https://revistas.ucsp.edu.pe/index.php/Allpanchis/article/download/1100/783/6404',
+      },
+      {
+        text: 'Batalla de Chupaca (Municipalidad de Chupaca)',
+        url: 'https://munichupaca.gob.pe/wp-content/uploads/2024/12/BATALLA-DE-CHUPACA-Y-GUIA-TURISTICA.pdf',
+      },
+      {
+        text: 'Sobre Antonia Moreno, que enviaba armas desde Lima: Las mujeres en la Guerra del Pacífico (CEMHAL, 2023)',
+        url: 'https://cemhal.org/Las_mujeres_en_guerra_del_Pacifico.pdf',
       },
       { text: 'Manrique, Campesinado y nación; Mallon, The Defense of Community' },
     ],
