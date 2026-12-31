@@ -81,6 +81,11 @@ try {
           hideRings();
           let t = 1;
           for (const id of shot.done ?? []) g.mission.objState.set(id, 'completed');
+          // Work turns under way, each so far along (0 to 1): their crews dig instead of standing about.
+          for (const [id, ratio] of Object.entries(shot.working ?? {})) {
+            g.mission.objState.set(id, 'activo');
+            g.mission.holdTimers.set(id, ratio * g.mission.def.objectives.find((o) => o.id === id).time);
+          }
           // A shot can play a moment of the mission itself (`triggers`, then `seconds`) before it is framed.
           if (shot.triggers) {
             if (g.getPaused()) g.togglePause();

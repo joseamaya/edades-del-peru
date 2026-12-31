@@ -717,11 +717,11 @@ re-encoded as Vorbis 112 kbps, 44.1 kHz stereo. Licence: <https://creativecommon
 ### Los reductos intro, chapter and epilogue images (in-engine recreations)
 
 - **Location**: `public/media/miraflores/intro-{tregua,carga,cartuchos,camino,epilogo}.webp` and
-  `cine-{lima,linea}.webp` (1920x1080 WebP, 2026-12-29).
+  `cine-{lima,linea}.webp` (1920x1080 WebP, 2026-12-29); `cine-obras.webp` (same format, 2026-12-30).
 - **Source**: captured from the game itself on the mission's 320 m plain by
   `node scripts/capture_cinema.mjs --mission=m_miraflores [--only=ID] --gpu`.
-- **Runtime**: `cine-lima` and `cine-linea` open the mission, and `cine-linea` is its menu card; `intro-tregua`,
-  `intro-carga`, `intro-cartuchos` and `intro-camino` are the cards of Acts II to V; the epilogue uses `intro-epilogo`.
+- **Runtime**: `cine-obras` and `cine-linea` open the mission, and `cine-linea` is its menu card; `cine-lima` and
+  `intro-tregua` are the two cards of Act II, and `intro-carga`, `intro-cartuchos` and `intro-camino` those of Acts III to V; the epilogue uses `intro-epilogo`.
 - **Content**: project-owned game renders (authored terrain, the Republican kit and the procedural ships, railway,
   olive trees and flags of `src/rendering/warScenery.ts`). Recreations, never historical photographs.
 - **Review**: no human art-review gate applies to in-engine captures.
