@@ -59,6 +59,16 @@
 8. **Los diálogos** son inventados, salvo la proclama de Rancas, la arenga de Sucre y el «paso de vencedores» de Córdova, que recogen
    las fuentes.
 
+Acordadas el 31 de diciembre de 2026:
+
+9. **Quinua.** Casas de adobe y paja en torno a una plaza de tierra. Miller habla de habitaciones miserables y de un muro
+   de barro (t. 2, p. 205), pero no dice de qué eran los techos: la paja es del juego. La iglesia queda como estaba.
+10. **El vivac.** Los patriotas duermen al raso, junto a sus fuegos (Miller, t. 2, pp. 151 y 154). Cuántos corros y cómo se
+    ordenan es del juego. Las tiendas quedan para los jefes realistas en la cumbre (p. 201).
+11. **La ropa de los cargadores.** Ropa de trabajo llana; ni el corte ni los colores constan.
+
+El lago de Reyes tiene su orla de pantano (Miller, t. 2, p. 139). La totora que crece en ella es una inferencia.
+
 También son del juego: los tiempos de cada resistencia, el número de hombres de cada unidad, la casa y los muros de la pampa, y el
 trazado de Quinua.
 

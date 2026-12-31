@@ -56,6 +56,21 @@
   1826. Es del juego que salga a plazo fijo, que ciegue la zanja o queme la leña de la batería si nadie las defiende, que
   esos parapetados esperen fuera del Santa Rosa, y que una salida sin oposición llegue hasta Salom en Bellavista.
 
+### Los tres castillos (acordado el 31 de diciembre de 2026)
+
+Documentado: el pentágono irregular; los muros de piedra con cal, de unos 4,2 m de alto y en talud; el parapeto de adobe,
+muy grueso; los dos torreones redondos de tres cuerpos en los baluartes que miran a la bahía y el rectangular en el
+opuesto, con la casa del gobernador y una batería de doce cañones; San Miguel, cuadrado, al norte, y Santa Rosa,
+triangular, en la orilla. Es del juego:
+
+- **Tamaño**: los fuertes son mucho menores que los reales y los torreones, más sencillos.
+- **Color y aspecto**: ni el color de la piedra ni el aspecto de la casa del gobernador constan en lo consultado.
+- **Foso**: no se dibuja. El estudio de 2025 dice que no llegó a hacerse; Wikipedia habla de uno con agua. Se sigue el
+  estudio.
+- **San Miguel**: su lugar exacto es aproximado, y ninguna escena ocurre en él.
+- **Casa de mando**: una casa de adobe con techo plano de cañas y barro, como las que Stevenson vio en Lima y el Callao.
+  Qué casa ocupó cada mando, y su planta, son del juego.
+
 ## Tabla de certeza
 
 | Elemento                                                    | Estado                     | Fuente / nota                                                                                                                                                                                                                                                                                                                                       |
@@ -71,7 +86,7 @@
 | Capitulación del 22–23 de enero de 1826                     | Documentado                | Partes y bibliografía; las fechas exactas varían según la fuente.                                                                                                                                                                                                                                                                                   |
 | Rodil sale con honores y dos banderas                       | Documentado                | Bibliografía.                                                                                                                                                                                                                                                                                                                                       |
 | «El heroísmo no es digno de castigo»                        | Tradición                  | Frase atribuida a Bolívar en la literatura; se cita como tradición, no como documento.                                                                                                                                                                                                                                                              |
-| Fortaleza del Real Felipe                                   | Documentado                | Pentágono irregular con cinco baluartes (Rey, Reina, San Felipe, San Carlos y San José) y los torreones del Rey y de la Reina; obra iniciada en 1747 bajo José Amich (UNESCO, lista indicativa). El juego dibuja un pentágono regular de cinco baluartes con el kit republicano, sin los torreones (pendientes en el kit); no es una planta exacta. |
+| Fortaleza del Real Felipe                                   | Documentado                | Pentágono irregular con cinco baluartes (Rey, Reina, San Felipe, San Carlos y San José) y los torreones del Rey y de la Reina; obra iniciada en 1747 bajo José Amich (UNESCO, lista indicativa). El juego dibuja un pentágono irregular reducido, con los dos torreones hacia la bahía y la casa del gobernador en el baluarte opuesto; no es una planta exacta. |
 | Baterías Bolívar y Puller                                   | Inferido                   | Los cuatro nombres están documentados (Rodríguez Aldana; Stiglich); el lugar y el trazado de las dos dibujadas son una reconstrucción.                                                                                                                                                                                                              |
 | Ganado disputado en enero de 1825                           | Documentado                | Rodríguez Aldana; Stiglich.                                                                                                                                                                                                                                                                                                                         |
 | Civiles rechazados por ambos lados y acogidos después       | Documentado                | Stiglich; Rodríguez Aldana.                                                                                                                                                                                                                                                                                                                         |
@@ -83,6 +98,11 @@
 
 ## Fuentes
 
+- Celis-Estrada y otros, «Real Felipe Fortress», _Heritage_ 8(1), 23 (2025): [texto](https://mdpi.com/2571-9408/8/1/23).
+- Wikipedia: [Fortaleza del Real Felipe](https://es.wikipedia.org/wiki/Fortaleza_del_Real_Felipe) ·
+  [Castillos del Callao](https://es.wikipedia.org/wiki/Castillos_del_Callao).
+- Stevenson, W. B. _A Historical and Descriptive Narrative_, t. 1 (1825), pp. 135 y 213–215:
+  [texto](https://archive.org/stream/historicaldescri01stev/historicaldescri01stev_djvu.txt).
 - Rodríguez Aldana, C. «Resistencia, hambre y capitulación: la última etapa de la Independencia en el Perú (1823-1826)»,
   _Tiempos de América_ 21 (2025):
   [texto](https://www.e-revistes.uji.es/index.php/tiemposamerica/article/download/8990/9130/49505).

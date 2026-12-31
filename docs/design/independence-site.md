@@ -68,10 +68,10 @@ Maximum 4 materials per piece; LOD0 ≤ 5k and LOD1 ≤ 1.5k triangles, with the
 ## Compositions
 
 - **La Independencia (`m8_independencia`).** Four places on one 320 m map (2026-12-29), in
-  `src/model/defs/independenceWorks.ts`: the review ground at Rancas with its tents, the hacienda that shoes the horses and a shed
+  `src/model/defs/independenceWorks.ts`: the review ground at Rancas with the army's messes in the open, the forge that shoes the horses and a shed
   of maize; the mouth of the mine; the church, square and houses of Quinua; and the farmhouse of the northern ravine. Site phases
-  `rancas → sierra → vivac` strike and pitch the tents. Straw and tile roofs are laid by `MissionMarkers`
-  (`INDEPENDENCE_ROOFS`). Everything that stands blocks (`independenceWorksBlockers`); the parade grounds stay walkable.
+  `rancas → sierra → vivac` change the camps. The straw houses are the colonial kit's (`INDEPENDENCE_HOUSES_LAYOUT`), the messes a `camp` marker
+  with `open`, and the totora `environs.reeds`. Everything that stands blocks (`independenceWorksBlockers`); the squares are bare ground (`ESPLANADES`).
 - **Breña (`m_brena`).** Seven towns of the Mantaro on one 320 m map (2026-12-29): Comas, Sicaya, Chupaca, Concepción,
   Huancayo, Pucará and Tarma, plus the outpost of Marcavalle and the ruins of Tarmatambo. Chupaca and Concepción swap
   their houses for burnt walls by site phase; `MissionMarkers` lays the pitched roofs.
@@ -81,7 +81,7 @@ Maximum 4 materials per piece; LOD0 ≤ 5k and LOD1 ≤ 1.5k triangles, with the
 | Element                               | Source status                                  | In game                                             |
 | ------------------------------------- | ---------------------------------------------- | --------------------------------------------------- |
 | Church of Quinua                      | Documented village; plan not reproduced        | Nave, three-arch front, bell tower and tile roof.   |
-| Camps of Rancas and Quinua            | Campaign context                               | Tents, hacienda, low walls and parade ground.       |
+| Camps of Rancas and Quinua            | Campaign context                               | Men asleep round their fires; tents on the summit.  |
 | Farmhouse and walls on the pampa      | Inferred                                       | A straw-roofed house and a low pirca.               |
 | Towns of the Mantaro                  | Documented places, inferred plans              | Houses, chapels, a hacienda and tents.              |
 | Exact chapel, camp plan or tent count | Not reproduced                                 | Marked plausible in the manifests; never a survey.  |
