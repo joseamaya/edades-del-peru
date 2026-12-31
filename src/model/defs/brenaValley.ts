@@ -25,7 +25,12 @@ export const BRENA_PLACES = {
   flanco: { x: 234, z: 266 },
   sicaya: { x: 88, z: 178 },
   chupaca: { x: 78, z: 226 },
-  /** The heights of the west bank, where the people of both towns take shelter. */
+  /** Upstream and down of them on the same bank, facing Jauja and the crossing of Chacahuaro. */
+  huaripampa: { x: 62, z: 142 },
+  chongos: { x: 72, z: 274 },
+  /** The plain of Carato, between Chupaca and Chongos, where April's battle was given. */
+  carato: { x: 90, z: 250 },
+  /** The heights of the west bank, where the people of the villages take shelter. */
   refugio: { x: 22, z: 206 },
   jauja: { x: 132, z: 92 },
   tarmatambo: { x: 88, z: 66 },
@@ -37,6 +42,12 @@ export const BRENA_PLACES = {
 
 /** The hanging bridge of Sicaya, from bank to bank. Its people cut it on 18 April. */
 export const BRENA_HANGING_BRIDGE = { a: { x: 105, z: 169 }, b: { x: 135, z: 160 } } as const;
+/**
+ * The bridges the villages up and down the river cut that same week, at Huaripampa and at Chacahuaro. Their form is not
+ * documented: the game hangs them like Sicaya's.
+ */
+export const BRENA_NORTH_BRIDGE = { a: { x: 79, z: 137 }, b: { x: 100, z: 115 } } as const;
+export const BRENA_SOUTH_BRIDGE = { a: { x: 96, z: 274 }, b: { x: 124, z: 286 } } as const;
 /** The ford the Chilean horse found below it. */
 export const BRENA_FORD = { x: 131, z: 214 } as const;
 

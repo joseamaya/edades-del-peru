@@ -119,7 +119,9 @@ describe('dialogue speakers', () => {
       'Familias de Chupaca',
       'Ambrosio Salazar',
       'Juan Gastó',
-      'Vicente Samaniego',
+      'Manuel María Flores',
+      'Buenaventura Mendoza',
+      'Ceferino Aliaga',
       'Manuel Tafur',
       // La Defensa de Arica: its narrator, the council, and officers of both sides the sources name who have no portrait.
       'Defensa de Arica',

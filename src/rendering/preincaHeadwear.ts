@@ -193,15 +193,132 @@ export function featheredBand(skull: Skull, color: number): Pieces {
   return pieces;
 }
 
-/** Inca: a bowl of wood down to the eyes over a thick lining of cotton (Xerez). Its outline is the game's. */
-function woodHelmet(skull: Skull): Pieces {
-  const wood = new THREE.Color(0x6e4c30);
-  const y = skull.brow + (skull.crown - skull.brow) * 0.14;
-  return [
-    [wrap(skull, skull.radius * 1.24, skull.crown + 0.045, 0.1), wood],
-    [ring(skull, skull.radius * 1.24, 0.014, y), wood.clone().multiplyScalar(0.72)],
-    [ring(skull, skull.radius * 1.13, 0.02, y - 0.018), new THREE.Color(0xc6b998)],
-  ];
+/** One cell of a ribbed cap: a colour for its column and row, both counted from 0 (front of the head, rim up). */
+type CapPattern = (column: number, row: number) => THREE.Color;
+
+/**
+ * A cap whose surface runs in ribs from the rim to the crown, as canes bound with wool or braids lying on the skull
+ * do. Every cell takes one flat colour, so a woven design is drawn by the cells themselves and needs no texture.
+ */
+function ribbedCap(
+  skull: Skull,
+  outline: readonly (readonly [radius: number, y: number])[],
+  columns: number,
+  relief: number,
+  pattern: CapPattern,
+): Pieces {
+  const cells = new Map<THREE.Color, number[]>();
+  const point = (column: number, row: number, raised: number): [number, number, number] => {
+    const [radius, y] = outline[row]!;
+    const theta = (column / columns) * Math.PI * 2;
+    const r = radius * (1 + raised);
+    return [Math.sin(theta) * r, y, skull.centreZ - 0.012 + Math.cos(theta) * r * 1.2];
+  };
+  for (let row = 0; row < outline.length - 1; row++) {
+    for (let column = 0; column < columns; column++) {
+      const color = pattern(column, row);
+      let out = cells.get(color);
+      if (!out) cells.set(color, (out = []));
+      // A ridge down the middle of each rib, a groove on both sides.
+      for (const [from, to, a, b] of [
+        [column, column + 0.5, 0, relief],
+        [column + 0.5, column + 1, relief, 0],
+      ] as const) {
+        const [p, q, r, s] = [point(from, row, a), point(to, row, b), point(to, row + 1, b), point(from, row + 1, a)];
+        out.push(...p, ...q, ...r, ...p, ...r, ...s);
+      }
+    }
+  }
+  return [...cells].map(([color, positions]) => {
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    geometry.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array((positions.length / 3) * 2), 2));
+    geometry.computeVertexNormals();
+    return [geometry, color];
+  });
+}
+
+/** The hooked fret of the Berlin helmet, one side of the head wide, from the crown down. */
+const FRET = [
+  '..........',
+  '.########.',
+  '.#......#.',
+  '.#.###..#.',
+  '.#.#....#.',
+  '.#.######.',
+  '.#........',
+  '..........',
+];
+
+/**
+ * Inca: a helmet of canes bound close together with wool, its fret in the natural brown and white of the fibre and a
+ * fringed band at each side (Ethnologisches Museum Berlin, V A 42023, Pachacámac, Inca 1450-1550). Pedro Pizarro has
+ * them of cane so tightly woven that no stone harmed the head. The disc on the brow and the plumes behind are those of
+ * the soldier in Guaman Poma's drawing on p. 153.
+ */
+function caneHelmet(skull: Skull): Pieces {
+  const brown = new THREE.Color(0x4a3426);
+  const white = new THREE.Color(0xcfc2a2);
+  const red = new THREE.Color(0x8a3528);
+  const low = skull.brow + (skull.crown - skull.brow) * 0.17;
+  const high = skull.crown + 0.075;
+  const rows = FRET.length;
+  // Steep sides that draw in to a narrow flat top: the outline of the piece, not a half sphere.
+  const outline = Array.from({ length: rows + 1 }, (_, i): [number, number] => {
+    const t = i / rows;
+    return [skull.radius * (1.24 - 0.3 * t - 0.62 * t ** 3), low + (high - low) * t ** 0.92];
+  });
+  const width = FRET[0]!.length;
+  const pieces = ribbedCap(skull, outline, width * 4, 0.035, (column, row) =>
+    FRET[rows - 1 - row]![(column + width / 2) % width] === '#' ? white : brown,
+  );
+  const top = outline[rows]!;
+  pieces.push([
+    new THREE.CircleGeometry(top[0], 12)
+      .rotateX(-Math.PI / 2)
+      .scale(1, 1, 1.2)
+      .translate(0, top[1], skull.centreZ - 0.012),
+    brown,
+  ]);
+  pieces.push([ring(skull, skull.radius * 1.24, 0.007, low, 24), red]);
+  for (const side of [-1, 1]) {
+    // The band hangs before the ear and ends in a fringe of loose yarn.
+    const x = side * skull.radius * 1.14;
+    const z = skull.centreZ - 0.02;
+    pieces.push([new THREE.BoxGeometry(0.01, 0.15, 0.042).translate(x, low - 0.07, z), brown]);
+    pieces.push([new THREE.BoxGeometry(0.013, 0.13, 0.008).translate(x, low - 0.066, z), white]);
+    for (let i = -1; i <= 1; i++) {
+      pieces.push([
+        new THREE.ConeGeometry(0.009, 0.075, 4).rotateX(Math.PI + i * 0.12).translate(x, low - 0.178, z + i * 0.015),
+        i ? brown : red,
+      ]);
+    }
+  }
+  pieces.push([
+    new THREE.CylinderGeometry(0.026, 0.026, 0.01, 12)
+      .rotateX(Math.PI / 2 - 0.12)
+      .translate(0, low + 0.045, skull.centreZ + skull.radius * 1.42),
+    new THREE.Color(0xa8803c),
+  ]);
+  // Three plumes with a blade to them, broad past the middle and bent back at the tip.
+  for (let i = -1; i <= 1; i++) {
+    const length = 0.2 - Math.abs(i) * 0.03;
+    const plume = new THREE.PlaneGeometry(1, length, 2, 5).translate(0, length / 2, 0);
+    const at = plume.getAttribute('position');
+    for (let v = 0; v < at.count; v++) {
+      const t = at.getY(v) / length;
+      const half = 0.024 * Math.sin(Math.PI * Math.min(1, 0.12 + t * 0.86)) ** 0.7;
+      // The quill stands a little proud of the vane, and the tip leans back.
+      at.setXYZ(v, at.getX(v) * 2 * half, at.getY(v), (at.getX(v) === 0 ? 0.005 : 0) - 0.05 * t * t);
+    }
+    plume.computeVertexNormals();
+    plume
+      .rotateX(-0.35)
+      .rotateZ(-i * 0.3)
+      .translate(i * 0.022, high - 0.055, skull.centreZ - skull.radius * 0.8);
+    pieces.push([plume, i ? white : red]);
+  }
+  return pieces;
 }
 
 /**
@@ -210,31 +327,47 @@ function woodHelmet(skull: Skull): Pieces {
  */
 function woundCords(skull: Skull, look: DressLook): Pieces {
   const wool = new THREE.Color(look.band);
-  const dark = wool.clone().multiplyScalar(0.74);
+  const dark = wool.clone().multiplyScalar(0.62);
   const hair = new THREE.Color(0x1d1713);
-  const y = skull.brow + (skull.crown - skull.brow) * 0.42;
-  const pieces: Pieces = [0, 1, 2].map((turn) => [
-    ring(skull, skull.radius * (1.17 - turn * 0.02), 0.013, y + turn * 0.021, 16),
-    turn % 2 ? dark : wool,
+  const sheen = new THREE.Color(0x3a2d24);
+  const span = skull.crown - skull.brow;
+  const y = skull.brow + span * 0.42;
+  // The hair itself: braids drawn back from the crown, close to the skull.
+  const outline = [0, 0.3, 0.55, 0.78, 0.93, 1].map((t): [number, number] => [
+    skull.radius * 1.15 * Math.sqrt(Math.max(0, 1 - t ** 3.4)),
+    skull.brow + span * (0.3 + t * 0.78),
   ]);
+  const pieces = ribbedCap(skull, outline, 30, 0.05, (column) => (column % 2 ? sheen : hair));
+  // Many thin turns, each lying a little askew on the last, not one thick hoop.
+  for (let turn = 0; turn < 5; turn++) {
+    pieces.push([
+      new THREE.TorusGeometry(skull.radius * 1.21, 0.0075, 4, 22)
+        .rotateX(Math.PI / 2)
+        .rotateZ((turn % 2 ? 1 : -1) * 0.05)
+        .scale(1, 1, 1.2)
+        .translate(0, y - 0.024 + turn * 0.012, skull.centreZ - 0.012),
+      turn % 2 ? dark : wool,
+    ]);
+  }
   /** A cord or braid hanging `drop` from the ring at an angle from the front. */
   const hang = (theta: number, drop: number, thick: number, lean: number, color: THREE.Color): void => {
-    const r = skull.radius * 1.15;
     pieces.push([
-      new THREE.CylinderGeometry(thick, thick * 0.8, drop, 5, 1)
+      new THREE.CylinderGeometry(thick, thick * 0.7, drop, 5, 1)
         .translate(0, -drop / 2, 0)
         .rotateX(-lean)
-        .translate(0, y, r)
+        .translate(0, y - 0.01, skull.radius * 1.16)
         .rotateY(theta)
-        .scale(1, 1, 1.14)
-        .translate(0, 0, skull.centreZ),
+        .scale(1, 1, 1.2)
+        .translate(0, 0, skull.centreZ - 0.012),
       color,
     ]);
   };
   for (const side of [-1, 1]) {
-    hang(side * 1.12, 0.27, 0.011, 0.05, wool);
-    hang(side * 1.3, 0.24, 0.011, 0.05, dark);
-    for (let i = 0; i < 4; i++) hang(side * (1.75 + i * 0.36), 0.3 - i * 0.012, 0.014, 0.16, hair);
+    // The cords fall beside the jaw, clear of the face, and end in a tassel.
+    hang(side * 1.42, 0.25, 0.007, 0.02, wool);
+    hang(side * 1.54, 0.22, 0.007, 0.02, dark);
+    for (let i = 0; i < 6; i++)
+      hang(side * (1.72 + i * 0.25), 0.29 + (i % 2) * 0.025, 0.0105, 0.04, i % 2 ? sheen : hair);
   }
   return pieces;
 }
@@ -245,7 +378,7 @@ export function headwearPieces(skull: Skull, look: DressLook): Pieces | null {
   if (look.head === 'fibre') return fibreHeaddress(skull);
   if (look.head === 'forehead') return foreheadBand(skull, look);
   if (look.head === 'corners') return fourCorneredHat(skull);
-  if (look.head === 'wood_helmet') return woodHelmet(skull);
+  if (look.head === 'cane_helmet') return caneHelmet(skull);
   if (look.head === 'cords') return woundCords(skull, look);
   if (look.head === 'cropped' || look.head === 'bare') return [];
   return null;
@@ -253,7 +386,7 @@ export function headwearPieces(skull: Skull, look: DressLook): Pieces | null {
 
 /** Whether the hair is out of sight under the headwear. */
 export function coversHair(look: DressLook): boolean {
-  return look.head === 'headcloth' || look.head === 'wood_helmet' || look.head === 'cropped';
+  return ['headcloth', 'cane_helmet', 'cords', 'cropped'].includes(look.head ?? '');
 }
 
 /** Two discs at the ears, bone or shell: no metal is claimed for these. */

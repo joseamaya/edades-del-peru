@@ -435,6 +435,15 @@ describe('save migrations', () => {
     expect(migrateSave(other).status).toBe('migrated');
   });
 
+  it('drops the saves of the Breña from before its villages, and keeps the rest', () => {
+    const april = snapshot(71);
+    april.settings = { missionId: 'm_brena' } as never;
+    expect(migrateSave(april).status).toBe('too-old');
+    const other = snapshot(71);
+    other.settings = { missionId: 'm9_guerra_pacifico' } as never;
+    expect(migrateSave(other).status).toBe('migrated');
+  });
+
   it('reports a stored save the current build cannot load', () => {
     const raw = JSON.stringify({ version: 4, settings: { missionId: 'm9_guerra_pacifico' } });
     const store = { getItem: () => raw, removeItem: () => {}, setItem: () => {} };

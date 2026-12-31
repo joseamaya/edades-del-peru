@@ -5,6 +5,7 @@ import { CAMP_CLOTH, CAMP_TENT, CHIEFS_TENT, tentCloth, tentDoor, tentFlap, type
 import type { FieldCamp, FieldTent } from '../model/defs/fieldCamp';
 import { canalFlowTexture } from './canal';
 import {
+  beaconGeometry,
   brookGeometry,
   coalGeometry,
   corvetteGeometry,
@@ -168,6 +169,7 @@ export class MissionMarkers {
       else if (def.kind === 'felled') this.buildPainted(group, felledGeometry(def.at, groundAt));
       else if (def.kind === 'sown') this.buildPainted(group, sownGeometry(def.plots, groundAt)).castShadow = false;
       else if (def.kind === 'earthworks') this.buildPainted(group, earthworksGeometry(def.runs, groundAt));
+      else if (def.kind === 'beacon') this.buildPainted(group, beaconGeometry(def.at, groundAt));
       else if (def.kind === 'crates') this.buildPainted(group, cratesGeometry(def.at, groundAt));
       else if (def.kind === 'hanging_bridge') this.buildPainted(group, hangingBridgeGeometry(def.a, def.b, groundAt));
       else if (def.kind === 'pirca') this.buildPainted(group, pircaGeometry(def.a, def.b, groundAt));

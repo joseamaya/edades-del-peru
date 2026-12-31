@@ -11,8 +11,11 @@ certainty and the agreed licences: [`docs/historia/campanas/brena.md`](../histor
 1. **Sierralumi.** Comuneros stack the stones, close the road and set the pots smoking; the men hide on the ledge. The
    player lets the stones go with a signal (`a1_ahora`); left too late, they fall by themselves. Decision: the captured
    carbines stay in Comas (seven rifles in Act IV) or go to the valley (five in Act II, five in Act III).
-2. **The valley rises.** The hanging bridge, two villages to warn, the grain. Chupaca is held until the families are away,
-   and it burns: its houses become walls for the rest of the mission.
+2. **Every village its own band.** 10–19 April. Flores sends a messenger up and down the river; Huaripampa and Chongos
+   only look on until he arrives. Each village (`a2_centro`, `a2_norte`, `a2_sur`) has hands for one of three tasks: its
+   bridge (a column late or shut out), a beacon (a lookout on that crossing, and six men called by the smoke) or lances
+   (four men now). A patrol can be ambushed on its way back. Then false news of Cáceres: give battle at Carato, which
+   wins time for the families under the guns, or wait behind the walls of Chupaca (`shelters`). It burns either way.
 3. **Half past five.** Optional flank with Tafur, then the first shot (`a3_fuego`), Marcavalle, the relief from Huancayo
    and Pucará. Cartridges are picked up from the abandoned loads.
 4. **Concepción.** Four street mouths, the riders who go for help, and the siege until night falls. The end of the garrison
@@ -29,6 +32,8 @@ certainty and the agreed licences: [`docs/historia/campanas/brena.md`](../histor
 - The villages wear civilian dress in this mission; a rifleman tagged `comunero` does too. Only Cáceres's and Gastó's
   soldiers are in uniform.
 
+- A `beacon` marker, and `MissionFire.requires`: the beacons burn only where somebody stacked one.
+
 ## Map and site
 
 - A 320 m valley of its own (`mantaro` in `scripts/build_geographic_heightmaps.py`), places in
@@ -44,7 +49,7 @@ certainty and the agreed licences: [`docs/historia/campanas/brena.md`](../histor
   decisions and also without any optional goal, and every place can be reached on foot.
 - `tests/brena-acts.test.ts`, `tests/independence-architecture-kit.test.ts`, `tests/geographic-heightfields.test.ts`.
 - Browser: the five-act playtest in `tests/e2e/campaign-playtest.spec.ts`, `tests/e2e/brena.spec.ts` (the galgas, from the
-  HUD), and a save while the stones go up in `tests/e2e/save-campaign.spec.ts`. Save 64 and replay 108 reject older matches
+  HUD), and a save while the stones go up in `tests/e2e/save-campaign.spec.ts`. Save 72 and replay 120 reject older matches
   of this mission.
 - Stills: `node scripts/capture_cinema.mjs --mission=m_brena [--only=ID,ID]`.
 - Open: human playtest.

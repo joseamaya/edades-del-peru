@@ -17,8 +17,8 @@ export type Headwear =
   | 'forehead'
   /** Wari high-ranking men's hat with a point at each corner. */
   | 'corners'
-  /** Inca: a large helmet of wood lined with cotton, down to the eyes. */
-  | 'wood_helmet'
+  /** Inca: a helmet of canes bound with wool, with a woven fret, side bands and plumes. */
+  | 'cane_helmet'
   /** Chanca: woollen cords wound round the head that hang below the chin, over long hair in fine braids. */
   | 'cords'
   /** Hair out of the way: the commander's own headdress goes on top. */

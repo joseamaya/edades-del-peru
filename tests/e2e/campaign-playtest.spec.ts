@@ -2204,7 +2204,7 @@ test('plays El brujo de los Andes in five acts through the HUD: Sierralumi, the 
   });
   const why = JSON.stringify(out);
   expect(out.won, why).toBe(true);
-  expect(out.pressed, why).toEqual(['a1_ahora', 'a1_comas', 'a3_fuego', 'a5_tarmatambo']);
+  expect(out.pressed, why).toEqual(['a1_ahora', 'a1_comas', 'a2_casas', 'a3_fuego', 'a5_tarmatambo']);
   expect(out.phases, why).toEqual(['comas', 'galgas', 'valle', 'chupaca', 'concepcion']);
   expect(out.states.a5_tarma, why).toBe('completed');
   expect(out.mapSize, 'the Mantaro runs on its own 320 m valley').toBe(320);
