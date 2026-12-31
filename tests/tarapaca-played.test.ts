@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { setAutoStart } from '../src/core/Game';
 import { UnitKind } from '../src/core/types';
 import { TARAPACA_HEIGHTFIELD } from '../src/model/defs/tarapacaHeightmap';
-import { TARAPACA_PLACES, TARAPACA_STREAM, TARAPACA_VILLAGE } from '../src/model/defs/tarapacaValley';
+import { TARAPACA_CUESTA, TARAPACA_PLACES, TARAPACA_STREAM, TARAPACA_VILLAGE } from '../src/model/defs/tarapacaValley';
 import { sampleAuthoredHeight } from '../src/model/defs/authoredTerrain';
 import { headlessMission } from './headless';
 import { tarapacaBot, type TarapacaPlan } from './tarapaca-bot';
@@ -39,7 +39,7 @@ describe('La quebrada, played', () => {
         expect(game.mission.won, JSON.stringify(left.map((o: { id: string }) => o.id))).toBe(true);
         // The player here never hesitates.
         expect(minutes).toBeGreaterThan(8);
-        expect(minutes).toBeLessThan(16);
+        expect(minutes).toBeLessThan(19);
         expect(bot.state(front ? 'a1_rodeo' : 'a1_frente')).toBe('failed');
         expect(bot.state(shut ? 'a4_pampa' : 'a4_visagra')).toBe('failed');
         expect(tagged('entregados')).toHaveLength(6);
@@ -48,8 +48,36 @@ describe('La quebrada, played', () => {
   it('leaves the wounded behind if the march is called at once', () => {
     const { bot } = play({ front: true, shut: false, hurry: true }, (state) => state('a5_salir') === 'activo');
     expect(bot.state('a5_pampa')).toBe('failed');
-    expect(bot.state('bonus_muchos')).toBe('activo');
+    expect(bot.state('carga_agua_1')).toBe('failed');
     expect(tagged('heridos_pampa').every((u) => u.bystander)).toBe(true);
+  }, 90_000);
+
+  it('still wins with nothing loaded and nobody helped, and says so', () => {
+    const { bot } = play({ front: true, shut: false, hurry: true, cold: true });
+    expect(game.mission.won).toBe(true);
+    expect(bot.state('bonus_muchos')).not.toBe('completed');
+    const told = game.mission.aftermath().join(' ');
+    expect(told).toContain('Otros 9 se quedaron en ella');
+    expect(told).toContain('con los cirujanos, como en 1879');
+    expect(told).toContain('apenas queda con qué disparar');
+  }, 90_000);
+
+  it('lets water and the rearguard bring everybody up, but for the two who shoulder the load', () => {
+    const { bot } = play({ front: true, shut: true, loads: ['agua', 'agua', 'cartuchos'], shoulder: true });
+    expect(game.mission.won).toBe(true);
+    for (const n of [1, 2, 3]) expect(bot.state(`a5_rendidos_${n}`), String(n)).toBe('completed');
+    expect(tagged('mula_agua')).toHaveLength(2);
+    const told = game.mission.aftermath().join(' ');
+    expect(told).toContain('Otros 2 se quedaron en ella');
+    expect(told).toContain('todavía le quedan cartuchos');
+  }, 90_000);
+
+  it('keeps what the other pair carries when one is left on the slope', () => {
+    play({ front: true, shut: false, loads: ['cartuchos', 'cartuchos', 'heridos'] });
+    expect(tagged('mula_cartuchos')).toHaveLength(2);
+    const told = game.mission.aftermath().join(' ');
+    expect(told).toContain('todavía le quedan cartuchos');
+    expect(told).toContain('siguieron la marcha con el ejército');
   }, 90_000);
 
   it('never fires the captured guns, on either side', () => {
@@ -77,6 +105,15 @@ describe('the quebrada', () => {
     // Sheer between the ways up: a man on the brow above the village cannot step down to it.
     const down = paths.findPath?.({ x: 140, z: 128 }, { x: 166, z: 128 });
     if (down) expect(down.length).toBeGreaterThan(3);
+  });
+
+  it('climbs to the sierra by the bends of the cuesta, not across the scree', () => {
+    game = headlessMission('m_tarapaca');
+    const [foot, top] = [TARAPACA_CUESTA[0], TARAPACA_CUESTA[TARAPACA_CUESTA.length - 1]!];
+    const way = [foot, ...game.pathfinder.pathfind(foot.x, foot.z, top.x, top.z)];
+    const length = way.slice(1).reduce((sum, p, i) => sum + Math.hypot(p.x - way[i]!.x, p.z - way[i]!.z), 0);
+    expect(length).toBeGreaterThan(130);
+    expect(y(top) - y(foot)).toBeGreaterThan(18);
   });
 
   it('keeps the real order of its places down the stream', () => {

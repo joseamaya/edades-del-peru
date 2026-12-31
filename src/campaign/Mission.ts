@@ -339,6 +339,37 @@ export class Mission {
     return [...units, ...buildings];
   }
 
+  /** The `count` living units nearest a place; ties by id, so a replay picks the same ones. */
+  private nearest(units: readonly Unit[], to: { x: number; z: number }, count: number): Unit[] {
+    const off = (u: Unit): number => distance2D(u.pos.x, u.pos.z, to.x, to.z);
+    return units
+      .filter((u) => !u.dead)
+      .sort((a, b) => off(a) - off(b) || a.id - b.id)
+      .slice(0, count);
+  }
+
+  /** The closing lines of what the player did (`MissionDef.aftermath`), with their numbers in. */
+  aftermath(): string[] {
+    const after = this.def.aftermath;
+    if (!after) return [];
+    const met = (id: string): boolean => this.objState.get(id) === 'completed';
+    const behind = [...this.game.units.values()].filter(
+      (u) => !u.dead && u.bystander && after.behind.includes(u.tag ?? ''),
+    ).length;
+    const carried = (after.also ?? []).reduce(
+      (sum, a) => sum + (met(a.goal) && !(a.unless && met(a.unless)) ? a.men : 0),
+      0,
+    );
+    return after.lines
+      .filter(
+        (l) =>
+          (l.requiresAll ?? []).every(met) &&
+          !(l.unlessAny ?? []).some(met) &&
+          (l.left === undefined || l.left === behind > 0),
+      )
+      .map((l) => l.text.replace('{men}', String(this.playerFighters() + carried)).replace('{behind}', String(behind)));
+  }
+
   private countAlive(tag: string): number {
     return this.byTag(tag).filter((e) => !e.dead).length;
   }
@@ -1014,6 +1045,7 @@ export class Mission {
       !u.dead &&
       !u.bystander &&
       (!o.handsFree || !u.orderQueue?.length || u.orderQueue[0].kind === OrderKind.MOVE) &&
+      (!o.crewTag || u.tag === o.crewTag) &&
       (!o.fighters || ['infantry', 'ranged', 'cavalry'].includes(unitClassFor(u.kind))) &&
       (!o.unitKind ||
         u.kind === o.unitKind ||
@@ -1670,7 +1702,9 @@ export class Mission {
         }
         if (fx.blast) this.blowUp(p);
         const owner = fx.owner ?? 1;
-        for (const unit of this.game.units.values()) {
+        let struck = this.game.units.values() as Iterable<Unit>;
+        if (fx.entityTag && fx.count !== undefined) struck = this.nearest(this.unitsTagged(fx.entityTag), p, fx.count);
+        for (const unit of struck) {
           if (unit.owner !== owner || unit.dead) continue;
           if (fx.unitKinds && !fx.unitKinds.includes(unit.kind)) continue;
           if (fx.entityTag) {
@@ -1716,16 +1750,23 @@ export class Mission {
         break;
       case 'desert': {
         const to = this.resolvePoint(fx.pos);
-        [...this.game.units.values()]
-          .filter(
-            (u) => u.owner === 0 && !u.dead && !u.tag && !u.bystander && SIEGE_FIGHTERS.includes(unitClassFor(u.kind)),
-          )
-          .sort(
-            (a, b) =>
-              distance2D(a.pos.x, a.pos.z, to.x, to.z) - distance2D(b.pos.x, b.pos.z, to.x, to.z) || a.id - b.id,
-          )
-          .slice(0, fx.count)
-          .forEach((u) => this.leaveRanks(u, fx.as, to));
+        const ranks = [...this.game.units.values()].filter(
+          (u) =>
+            u.owner === 0 &&
+            (!u.tag || !!fx.tags?.includes(u.tag)) &&
+            !u.bystander &&
+            SIEGE_FIGHTERS.includes(unitClassFor(u.kind)),
+        );
+        this.nearest(ranks, to, fx.count).forEach((u) => this.leaveRanks(u, fx.as, to));
+        break;
+      }
+      case 'load': {
+        this.nearest(this.unitsTagged(fx.from), this.resolvePoint(fx.pos), fx.count).forEach((u) => (u.tag = fx.as));
+        if (this.countAlive(fx.from) > 0) {
+          if (fx.next) this.activate(fx.next, false);
+          break;
+        }
+        for (const id of fx.spent) if (this.objState.get(id) === 'activo') this.objState.set(id, 'failed');
         break;
       }
       case 'advance':

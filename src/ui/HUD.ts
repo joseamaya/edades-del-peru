@@ -2428,10 +2428,16 @@ export class HUD {
              ${t('hud.victory.epilogueHint')}
            </div>`
       : '';
+    const after = victory ? (this.game.mission?.aftermath() ?? []) : [];
+    const aftermath = after.length
+      ? `<div class="ed-hist" data-testid="aftermath"><b style="color:var(--gold)">${t('hud.victory.aftermath')}</b> ${after
+          .map(escapeHtml)
+          .join(' ')}</div>`
+      : '';
     const optional = victory
       ? (this.game.mission?.activeObjectives ?? []).filter(
           // A quake or a rain that ran its course is not something the player achieved.
-          ({ def, state }) => def.optional && def.kind !== 'wait' && state !== 'pendiente',
+          ({ def, state }) => def.optional && !def.unlisted && def.kind !== 'wait' && state !== 'pendiente',
         )
       : [];
     const optionalSummary = optional.length
@@ -2465,6 +2471,7 @@ export class HUD {
       <h2 class="epilogue-title ${victory ? 'win' : 'lose'}">${title}</h2>
       ${sub ? `<div class="sub" style="white-space:pre-line;line-height:1.6">${sub}</div>` : ''}
       ${epilogue}
+      ${aftermath}
       ${optionalSummary}
       <div style="font-size:12px;color:var(--text-dim);line-height:1.7;margin-bottom:14px">${stats}</div>
       <div id="ed-stats-panel" class="ed-stats"></div>

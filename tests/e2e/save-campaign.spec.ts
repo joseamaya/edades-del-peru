@@ -1151,17 +1151,26 @@ test('saves and loads Tarapacá by night, with the wounded still out', async ({ 
       if (g.hud.isMissionCardOpen()) document.querySelector<HTMLElement>('.ed-mission-card')?.click();
       g.update(1 / 60, i / 60);
     }
+    // Two mules have their water: what they carry is their tag, and it comes back with the save.
+    const mules = [...g.units.values()].filter((u: any) => u.tag === 'mula') as any[];
+    const well = g.resolveMissionPoint(m.def.objectives.find((o: any) => o.id === 'carga_agua_1').pos);
+    for (const u of mules.slice(0, 2)) u.pos.set(well.x, u.pos.y, well.z);
+    for (let i = 0; i < 480; i++) g.update(1 / 60, 3 + i / 60);
     g.saveMatch();
     return {
       silver: Math.round(g.players[0].resources.silver),
       night: g.isNight,
       medianoche: m.getObjectiveState('a5_medianoche'),
+      loads: ['carga_agua_1', 'carga_agua_2'].map((id) => m.getObjectiveState(id)),
+      mules: [...g.units.values()].filter((u: any) => u.kind === 'caravan').map((u: any) => u.tag),
       wounded: [...g.units.values()].filter((u: any) => u.tag?.startsWith('heridos_') && u.bystander).length,
       prisoners: [...g.units.values()].filter((u: any) => u.tag === 'entregados' && u.bystander).length,
     };
   });
   expect(before.medianoche).toBe('activo');
   expect(before.wounded).toBe(16);
+  expect(before.loads).toEqual(['completed', 'activo']);
+  expect(before.mules.filter((t) => t === 'mula_agua')).toHaveLength(2);
   expect(before.prisoners).toBe(6);
 
   await page.goto('/?load=1');
@@ -1181,6 +1190,8 @@ test('saves and loads Tarapacá by night, with the wounded still out', async ({ 
       silver: Math.round(g.players[0].resources.silver),
       night: g.isNight,
       medianoche: m.getObjectiveState('a5_medianoche'),
+      loads: ['carga_agua_1', 'carga_agua_2'].map((id) => m.getObjectiveState(id)),
+      mules: [...g.units.values()].filter((u: any) => u.kind === 'caravan').map((u: any) => u.tag),
       wounded: [...g.units.values()].filter((u: any) => u.tag?.startsWith('heridos_') && u.bystander).length,
       prisoners: [...g.units.values()].filter((u: any) => u.tag === 'entregados' && u.bystander).length,
     };

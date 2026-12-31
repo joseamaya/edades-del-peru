@@ -263,6 +263,7 @@ export const es = {
   'hud.victory.win': 'La partida termina con la victoria.',
   'hud.victory.lose': 'Tu civilización ha caído ante el avance enemigo.',
   'hud.victory.epilogue': 'Epílogo.',
+  'hud.victory.aftermath': 'Lo que hiciste.',
   'hud.victory.epilogueHint': 'Puedes ampliar el contexto y las fuentes en el Códice desde el menú.',
   'hud.victory.optional': 'Logros opcionales.',
   'hud.victory.created': 'Unidades creadas: <b>{count}</b>',

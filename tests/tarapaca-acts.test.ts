@@ -14,8 +14,9 @@ describe('La quebrada in five acts', () => {
       'Acto III',
       'Acto IV',
       'Acto V',
+      'Acto V',
     ]);
-    expect(new Set(acts.map((e) => e.type === 'act' && e.image)).size).toBe(4);
+    expect(new Set(acts.map((e) => e.type === 'act' && e.image)).size).toBe(5);
   });
 
   it('fights the heights before the village, and brings Ramírez up the valley, never from Pachica', () => {
@@ -61,5 +62,32 @@ describe('La quebrada in five acts', () => {
     const sees = (p: { dx: number; dz: number }) =>
       known.some((e) => e.type === 'explore' && Math.hypot(e.pos.dx - p.dx, e.pos.dz - p.dz) < e.radius);
     for (const id of ['a1_norte', 'a1_alturas', 'a3_salir', 'a4_tapon']) expect(sees(goal(id).pos!), id).toBe(true);
+  });
+
+  it('offers every load to every pair, and settles any split of the six mules with one fall at most', () => {
+    const loads = ['agua', 'heridos', 'cartuchos'];
+    for (const load of loads)
+      for (const turn of [1, 2, 3])
+        expect(goal(`carga_${load}_${turn}`)).toMatchObject({ crewTag: 'mula', minUnits: 2, optional: true });
+    const falls = m.triggers.filter((t) => t.id.startsWith('t_caen_'));
+    const pairs = [0, 1, 2, 3];
+    for (const a of pairs)
+      for (const h of pairs)
+        for (const c of pairs) {
+          if (a + h + c > 3) continue;
+          const met = new Set(
+            [a, h, c].flatMap((n, i) => Array.from({ length: n }, (_, k) => `carga_${loads[i]}_${k + 1}`)),
+          );
+          const fired = falls.filter(
+            (t) => t.requiresAll!.every((id) => met.has(id)) && !t.unlessAny!.some((id) => met.has(id)),
+          );
+          expect(fired.length, `${a} ${h} ${c}`).toBe(a + h + c > 0 ? 1 : 0);
+        }
+  });
+
+  it('never loses the march with the mules, and gives the figure of Codpa as a report', () => {
+    for (const o of m.objectives.filter((o) => /^(carga|a5_(dejar|subir|rendidos|retaguardia))_?/.test(o.id)))
+      expect(o.optional, o.id).toBe(true);
+    expect(getEducational('m_tarapaca')!.epilogue).toMatch(/Codpa, dice, faltaban más de 650/);
   });
 });
