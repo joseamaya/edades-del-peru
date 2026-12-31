@@ -29,6 +29,27 @@ export interface BodyPaintOptions {
    * otherwise pull it into the tunic's box.
    */
   dominant?: boolean;
+  /**
+   * Metres the covered skin draws in, by region. Under a patterned cloth no single colour hides the thigh that breaks
+   * through in a stride, so there it stays inside the cloth instead.
+   */
+  sink?: Partial<Record<string, number>>;
+}
+
+/** Metres per unit of a geometry's own positions, measured between its two most distant corners in height. */
+function metresPerUnit(body: THREE.SkinnedMesh, position: THREE.BufferAttribute | THREE.InterleavedBufferAttribute) {
+  const raw = [new THREE.Vector3(), new THREE.Vector3()];
+  const posed = [new THREE.Vector3(), new THREE.Vector3()];
+  const ends = [0, 0];
+  for (let i = 1; i < position.count; i++) {
+    if (position.getY(i) < position.getY(ends[0]!)) ends[0] = i;
+    if (position.getY(i) > position.getY(ends[1]!)) ends[1] = i;
+  }
+  ends.forEach((index, k) => {
+    raw[k]!.fromBufferAttribute(position, index);
+    body.getVertexPosition(index, posed[k]!).applyMatrix4(body.matrixWorld);
+  });
+  return posed[0]!.distanceTo(posed[1]!) / raw[0]!.distanceTo(raw[1]!);
 }
 
 const geometryCache = new Map<string, THREE.BufferGeometry>();
@@ -95,7 +116,8 @@ export function paintBodyUnderGarments<R extends string>(
   options: BodyPaintOptions = {},
 ): BodyPaintHandle<R> {
   const source = originalGeometry(body);
-  const cacheKey = `${source.uuid}|${key}|${colorKey(colors)}`;
+  const { sink } = options;
+  const cacheKey = `${source.uuid}|${key}|${colorKey(colors)}|${sink ? JSON.stringify(sink) : ''}`;
   let geometry = geometryCache.get(cacheKey);
   if (!geometry) {
     const skinIndex = source.getAttribute('skinIndex');
@@ -109,7 +131,12 @@ export function paintBodyUnderGarments<R extends string>(
     }
     body.updateMatrixWorld(true);
     body.skeleton.update();
+    const surface = source.getAttribute('position');
+    const normal = source.getAttribute('normal');
+    const sunk = sink ? new Float32Array(count * 3) : null;
+    const perMetre = sink ? 1 / metresPerUnit(body, surface) : 0;
     const position = new THREE.Vector3();
+    if (sunk) for (let i = 0; i < count; i++) position.fromBufferAttribute(surface, i).toArray(sunk, i * 3);
     for (let i = 0; i < count; i++) {
       let best: R | null = null;
       body.getVertexPosition(i, position).applyMatrix4(body.matrixWorld);
@@ -146,9 +173,16 @@ export function paintBodyUnderGarments<R extends string>(
       if (!best) continue;
       const c = linear[best];
       paint.set([c.r, c.g, c.b, 1], i * 4);
+      const depth = (sink?.[best] ?? 0) * perMetre;
+      if (sunk && depth) {
+        sunk[i * 3]! -= normal.getX(i) * depth;
+        sunk[i * 3 + 1]! -= normal.getY(i) * depth;
+        sunk[i * 3 + 2]! -= normal.getZ(i) * depth;
+      }
     }
     geometry = new THREE.BufferGeometry();
     for (const [name, attribute] of Object.entries(source.attributes)) geometry.setAttribute(name, attribute);
+    if (sunk) geometry.setAttribute('position', new THREE.BufferAttribute(sunk, 3));
     geometry.setAttribute('paint', new THREE.BufferAttribute(paint, 4));
     geometry.setIndex(source.index);
     for (const group of source.groups) geometry.addGroup(group.start, group.count, group.materialIndex);

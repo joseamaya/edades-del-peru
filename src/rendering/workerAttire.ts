@@ -1454,7 +1454,7 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
       `andean:${variant}`,
       { tunic: tintedCotton(tunicTint, weave), skirt: tintedCotton(skirtTint, weave) },
       regionOf,
-      { dominant: true },
+      { dominant: true, sink: look?.painted ? { skirt: 0.035 } : undefined },
     );
   };
 
