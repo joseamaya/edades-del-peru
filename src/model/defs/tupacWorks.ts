@@ -1,4 +1,5 @@
 import { layoutBlockers, type ArchFootprint, type ArchPlacement } from './architectureKit';
+import { COLONIAL_KIT_FOOTPRINTS } from './colonialCity';
 import { INDEPENDENCE_KIT_FOOTPRINTS } from './independenceCity';
 import { REPUBLIC_KIT_FOOTPRINTS } from './republicCity';
 import type { SitePhasePlan } from './sitePhases';
@@ -41,50 +42,78 @@ export const TUPAC_EXITS = {
 
 const CHURCH_SCALE: [number, number, number] = [1.35, 1.35, 1.35];
 
-const HOUSE: [number, number, number] = [1.15, 1.15, 1.15];
-/** Four thatched houses round a small open ground. */
-const hamlet = (p: Place): ArchPlacement[] => [
-  { asset: 'community_house', ...from(p, -7, -4), rotY: 0.35, scale: HOUSE },
-  { asset: 'community_house', ...from(p, 6, -6), rotY: -0.3, scale: HOUSE },
-  { asset: 'community_house', ...from(p, 8, 5), rotY: -HALF_PI, scale: HOUSE },
-  { asset: 'community_house', ...from(p, -8, 6), rotY: HALF_PI, scale: HOUSE },
-];
+/**
+ * A hamlet of adobe and ichu round a small open ground: a family's two houses with their yard and three single ones.
+ * `turn` is the quarter the whole hamlet is turned, so no two villages repeat one plan.
+ */
+const hamlet = (p: Place, turn: number): ArchPlacement[] => {
+  const yaw = turn * HALF_PI;
+  const [cos, sin] = [Math.round(Math.cos(yaw)), Math.round(Math.sin(yaw))];
+  const house = (asset: string, dx: number, dz: number, rotY: number): ArchPlacement => ({
+    asset,
+    ...from(p, dx * cos + dz * sin, dz * cos - dx * sin),
+    rotY: rotY + yaw,
+    scale: ONE,
+  });
+  return [
+    house('casas_paja', -8, -4, 0.08),
+    house('casa_paja', 5, -8, -0.12),
+    house('casa_paja', 9, 3, -HALF_PI + 0.1),
+    house('casa_paja', -8, 8, HALF_PI - 0.1),
+  ];
+};
 
-/** The church and the thatched houses of the communities (Independence kit). */
+/** Sangarará's church (Independence kit). */
 export const TUPAC_INDEPENDENCE_LAYOUT: readonly ArchPlacement[] = [
   { asset: 'chapel', ...TUPAC_CHURCH, rotY: 0, scale: CHURCH_SCALE },
-  { asset: 'community_house', ...from(TUPAC_SANGARARA, -30, -10), rotY: HALF_PI, scale: HOUSE },
-  { asset: 'community_house', ...from(TUPAC_SANGARARA, 30, -8), rotY: -HALF_PI, scale: HOUSE },
-  { asset: 'community_house', ...from(TUPAC_SANGARARA, -29, 14), rotY: HALF_PI, scale: HOUSE },
-  { asset: 'community_house', ...from(TUPAC_SANGARARA, 29, 16), rotY: -HALF_PI, scale: HOUSE },
-  ...hamlet(REBELLION.pomacanchi),
-  ...hamlet(REBELLION.acomayo),
-  ...hamlet(REBELLION.acos),
-  { asset: 'community_house', ...from(REBELLION.tungasuca, 24, 2), rotY: -HALF_PI, scale: HOUSE },
-  { asset: 'community_house', ...from(REBELLION.tungasuca, 22, 14), rotY: -HALF_PI, scale: HOUSE },
-  { asset: 'hacienda', ...from(REBELLION.obraje, 7, 1), rotY: -HALF_PI, scale: ONE },
 ];
 
-/** Sangarará's streets, the obraje's sheds and yard walls, and the stones of the fallen wall (Republican kit). */
+/** The villages' houses of adobe and straw, and the obraje's workrooms round its patio (colonial kit). */
+export const TUPAC_COLONIAL_LAYOUT: readonly ArchPlacement[] = [
+  // Sangarará: a street of houses on each side of the square, two on the south and families' yards behind.
+  ...([-1, 1] as const).flatMap((side) =>
+    [-7, 2, 11].map((dz, i): ArchPlacement => ({
+      asset: 'casa_paja',
+      ...from(TUPAC_SANGARARA, side * (20 + 0.4 * (i % 2)), dz),
+      rotY: -side * (HALF_PI + 0.05 * (i - 1)),
+      scale: ONE,
+    })),
+  ),
+  { asset: 'casa_paja', ...from(TUPAC_SANGARARA, -10, 21), rotY: Math.PI - 0.06, scale: ONE },
+  { asset: 'casa_paja', ...from(TUPAC_SANGARARA, 10, 21), rotY: Math.PI + 0.08, scale: ONE },
+  { asset: 'casas_paja', ...from(TUPAC_SANGARARA, -31, -9), rotY: HALF_PI, scale: ONE },
+  { asset: 'casas_paja', ...from(TUPAC_SANGARARA, 31, -7), rotY: -HALF_PI, scale: ONE },
+  { asset: 'casa_paja', ...from(TUPAC_SANGARARA, -29, 14), rotY: HALF_PI, scale: ONE },
+  { asset: 'casa_paja', ...from(TUPAC_SANGARARA, 29, 16), rotY: -HALF_PI, scale: ONE },
+  ...hamlet(REBELLION.pomacanchi, 0),
+  ...hamlet(REBELLION.acomayo, 1),
+  ...hamlet(REBELLION.acos, 2),
+  { asset: 'casas_paja', ...from(REBELLION.tungasuca, 25, 1), rotY: -HALF_PI, scale: ONE },
+  { asset: 'casa_paja', ...from(REBELLION.tungasuca, 22, 14), rotY: -HALF_PI, scale: ONE },
+  // The obraje: workrooms and their corridor on three sides of the patio, the front closed by a wall.
+  ...[-8.64, 0, 8.64].map((dx): ArchPlacement => ({
+    asset: 'galeria',
+    ...from(REBELLION.obraje, dx, -10),
+    rotY: 0,
+    scale: [0.9, 1, 1],
+  })),
+  ...([-1, 1] as const).flatMap((side) =>
+    [-2, 7.6].map((dz): ArchPlacement => ({
+      asset: 'galeria',
+      ...from(REBELLION.obraje, side * 10, dz),
+      rotY: -side * HALF_PI,
+      scale: ONE,
+    })),
+  ),
+];
+
+/** Walls of yards and the stones of the church's fallen wall (Republican kit). */
 export const TUPAC_REPUBLIC_LAYOUT: readonly ArchPlacement[] = [
-  { asset: 'adobe_row', ...from(TUPAC_SANGARARA, -20, 2), rotY: HALF_PI, scale: ONE },
-  { asset: 'adobe_row', ...from(TUPAC_SANGARARA, 20, 2), rotY: -HALF_PI, scale: ONE },
-  { asset: 'adobe_house', ...from(TUPAC_SANGARARA, -10, 21), rotY: Math.PI, scale: ONE },
-  { asset: 'adobe_house', ...from(TUPAC_SANGARARA, 10, 21), rotY: Math.PI, scale: ONE },
   { asset: 'corral_wall', ...from(TUPAC_SANGARARA, -18.5, 19), rotY: 0, scale: ONE },
   { asset: 'corral_wall', ...from(TUPAC_SANGARARA, 18.5, 19), rotY: 0, scale: ONE },
   { asset: 'outcrop', ...from(TUPAC_CHURCH, -7.5, 7.2), rotY: 0.4, scale: [1.1, 0.7, 1], since: 'sangarara' },
   { asset: 'outcrop', ...from(TUPAC_CHURCH, -10.6, 5.4), rotY: 1.9, scale: [0.9, 0.55, 0.8], since: 'sangarara' },
   { asset: 'outcrop', ...from(TUPAC_CHURCH, -11.4, 1.6), rotY: 2.7, scale: [0.8, 0.8, 0.9], since: 'sangarara' },
-  { asset: 'adobe_row', ...from(REBELLION.obraje, 0, -10), rotY: 0, scale: ONE },
-  ...[-13, 13].flatMap((dx) =>
-    [-1.5, 8].map((dz): ArchPlacement => ({
-      asset: 'corral_wall',
-      ...from(REBELLION.obraje, dx, dz),
-      rotY: HALF_PI,
-      scale: ONE,
-    })),
-  ),
   ...[-8, 8].map((dx): ArchPlacement => ({
     asset: 'corral_wall',
     ...from(REBELLION.obraje, dx, 13),
@@ -130,6 +159,7 @@ export const TUPAC_WORKS_FOOTPRINTS: Partial<Record<string, ArchFootprint>> = {
 export function tupacWorksBlockers() {
   return [
     ...layoutBlockers(TUPAC_INDEPENDENCE_LAYOUT, INDEPENDENCE_KIT_FOOTPRINTS),
+    ...layoutBlockers(TUPAC_COLONIAL_LAYOUT, COLONIAL_KIT_FOOTPRINTS),
     ...layoutBlockers(TUPAC_REPUBLIC_LAYOUT, REPUBLIC_KIT_FOOTPRINTS),
     ...layoutBlockers(TUPAC_WORKS_LAYOUT, TUPAC_WORKS_FOOTPRINTS),
     ...TUPAC_WALL_RUNS.map(({ a, b }) => ({

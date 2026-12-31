@@ -13,11 +13,13 @@ import {
 } from './andeanCharacters';
 import {
   ENSLAVED_VARIANTS,
+  PEASANT_VARIANTS,
   POST_COLONIAL_CULTURES,
   POST_COLONIAL_ROLES,
   postColonialCultureForCiv,
   realistaHatFor,
   type EnslavedRigVariant,
+  type PeasantRigVariant,
   type PostColonialRigVariant,
   type PostColonialRole,
   type RealistaHat,
@@ -136,6 +138,7 @@ export type RigVariant =
   | AndeanRigVariant
   | PostColonialRigVariant
   | EnslavedRigVariant
+  | PeasantRigVariant
   | RebeldeRigVariant
   | ModernRigVariant
   | MountedRigVariant
@@ -299,7 +302,9 @@ const ANDEAN_VARIANT_CLIPS = variantClips(
 export const RIG_VARIANT_CLIPS: Partial<Record<RigVariant, Partial<Record<RigClipState, string | null>>>> = {
   ...ANDEAN_VARIANT_CLIPS,
   ...POST_COLONIAL_VARIANT_CLIPS,
-  ...Object.fromEntries(ENSLAVED_VARIANTS.map((variant) => [variant, POST_COLONIAL_ROLE_CLIPS.worker])),
+  ...Object.fromEntries(
+    [...ENSLAVED_VARIANTS, ...PEASANT_VARIANTS].map((variant) => [variant, POST_COLONIAL_ROLE_CLIPS.worker]),
+  ),
   ...REBELDE_VARIANT_CLIPS,
   ...MODERN_VARIANT_CLIPS,
   ...MOUNTED_VARIANT_CLIPS,

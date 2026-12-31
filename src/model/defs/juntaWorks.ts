@@ -1,5 +1,5 @@
 import { layoutBlockers, type ArchFootprint, type ArchPlacement } from './architectureKit';
-import { INDEPENDENCE_KIT_FOOTPRINTS } from './independenceCity';
+import { COLONIAL_KIT_FOOTPRINTS } from './colonialCity';
 import { JUNTA_CUARTEL, JUNTA_FUNDICION, JUNTA_PLACES } from './juntaValley';
 import { REPUBLIC_KIT_FOOTPRINTS } from './republicCity';
 import type { SitePhasePlan } from './sitePhases';
@@ -32,13 +32,8 @@ export const JUNTA_FUNDICION_YARD = from(JUNTA_FUNDICION, 0, 5);
 /** The two furnaces, against the workshop's back wall. */
 export const JUNTA_FURNACES = [from(JUNTA_FUNDICION, -4, -1.5), from(JUNTA_FUNDICION, 4, -1.5)] as const;
 
-const HOUSE: [number, number, number] = [1.15, 1.15, 1.15];
-
-/** The barracks round its yard, the foundry's workshop and furnaces, and Ramírez's crags (Republican kit). */
+/** The barracks' front wall and well, the foundry's workshop and furnaces, and Ramírez's crags (Republican kit). */
 export const JUNTA_REPUBLIC_LAYOUT: readonly ArchPlacement[] = [
-  { asset: 'adobe_row', ...from(JUNTA_CUARTEL, 0, 12), rotY: Math.PI, scale: ONE },
-  { asset: 'adobe_row', ...from(JUNTA_CUARTEL, -15, 0), rotY: HALF_PI, scale: ONE },
-  { asset: 'adobe_row', ...from(JUNTA_CUARTEL, 15, 0), rotY: -HALF_PI, scale: ONE },
   { asset: 'corral_wall', ...from(JUNTA_CUARTEL, -9, -13), rotY: 0, scale: ONE },
   { asset: 'corral_wall', ...from(JUNTA_CUARTEL, 9, -13), rotY: 0, scale: ONE },
   { asset: 'well', ...from(JUNTA_CUARTEL, 7, -4), rotY: 0, scale: ONE },
@@ -68,11 +63,16 @@ export const JUNTA_REPUBLIC_LAYOUT: readonly ArchPlacement[] = [
   })),
 ];
 
-/** Chinchero's thatched houses (Independence kit). */
-export const JUNTA_INDEPENDENCE_LAYOUT: readonly ArchPlacement[] = [
-  { asset: 'community_house', ...from(JUNTA_PLACES.chinchero, -6, -5), rotY: 0.35, scale: HOUSE },
-  { asset: 'community_house', ...from(JUNTA_PLACES.chinchero, 5, -7), rotY: -0.3, scale: HOUSE },
-  { asset: 'community_house', ...from(JUNTA_PLACES.chinchero, -8, 6), rotY: HALF_PI, scale: HOUSE },
+/** The barracks' runs of rooms round the yard, under tile, and Chinchero's houses of straw (colonial kit). */
+export const JUNTA_COLONIAL_LAYOUT: readonly ArchPlacement[] = [
+  ...[-6.4, 6.4].flatMap((d): ArchPlacement[] => [
+    { asset: 'crujia', ...from(JUNTA_CUARTEL, d, 12), rotY: Math.PI, scale: ONE },
+    { asset: 'crujia', ...from(JUNTA_CUARTEL, -15, d), rotY: HALF_PI, scale: ONE },
+    { asset: 'crujia', ...from(JUNTA_CUARTEL, 15, d), rotY: -HALF_PI, scale: ONE },
+  ]),
+  { asset: 'casas_paja', ...from(JUNTA_PLACES.chinchero, -7, -5), rotY: 0.08, scale: ONE },
+  { asset: 'casa_paja', ...from(JUNTA_PLACES.chinchero, 5, -8), rotY: -0.15, scale: ONE },
+  { asset: 'casa_paja', ...from(JUNTA_PLACES.chinchero, -8, 7), rotY: HALF_PI - 0.1, scale: ONE },
 ];
 
 /** The furnace wall going up (Cusco kit). */
@@ -95,7 +95,7 @@ export const JUNTA_WORKS_FOOTPRINTS: Partial<Record<string, ArchFootprint>> = {
 export function juntaWorksBlockers() {
   return [
     ...layoutBlockers(JUNTA_REPUBLIC_LAYOUT, REPUBLIC_KIT_FOOTPRINTS),
-    ...layoutBlockers(JUNTA_INDEPENDENCE_LAYOUT, INDEPENDENCE_KIT_FOOTPRINTS),
+    ...layoutBlockers(JUNTA_COLONIAL_LAYOUT, COLONIAL_KIT_FOOTPRINTS),
     ...layoutBlockers(JUNTA_CUSCO_WORKS_LAYOUT, JUNTA_WORKS_FOOTPRINTS),
   ];
 }

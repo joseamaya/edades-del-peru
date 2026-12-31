@@ -444,7 +444,12 @@ export const mJuntaCusco: MissionDef = {
     [UnitKind.PATRIOTA_MONTONERA]: 'Jinetes de las milicias y comunidades, con lanza: rápidos para hostigar.',
     [UnitKind.ARTILLERY]: 'Cañón fundido en el Cusco. Los realistas los llamaron «vivorones». Lentos y pocos.',
   },
-  buildingModels: { [BuildingKind.FARM]: { type: 'anden' } },
+  buildingModels: {
+    [BuildingKind.FARM]: { type: 'anden' },
+    [BuildingKind.CENTER]: { type: 'casona_cusco' },
+    [BuildingKind.HOUSE]: { type: 'casa_paja' },
+  },
+  openingBuildingModels: true,
   buildingNames: {
     [BuildingKind.CENTER]: 'Casa de la Junta',
     [BuildingKind.BARRACKS]: 'Cuartel de milicias',

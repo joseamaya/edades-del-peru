@@ -58,9 +58,10 @@ import type { BuildingKind, CombatStance, Order, OrderTarget, UnitKind } from '.
  * 113: El último Inca in five acts, from the forest of Cuyauchaca to the fire by the river;
  * 114: Tambotoco's acequia on falling ground, the vale under Carmenca and the cleared coast road;
  * 115: the hill set behind Sacsayhuamán's walls and the river as wide under the archers' bridge as above it;
- * 116: the post, the adobe yard and the tying rail of Lima's square, and the ordinances cried there).
+ * 116: the post, the adobe yard and the tying rail of Lima's square, and the ordinances cried there;
+ * 117: the Vilcanota's ford under water, and the straw villages, the obraje and the barracks round Cusco).
  */
-export const REPLAY_VERSION = 116;
+export const REPLAY_VERSION = 117;
 
 /** Stable localStorage key (see AGENTS: keep storage keys stable). */
 const STORAGE_KEY = 'peru-replay';

@@ -424,7 +424,11 @@ export const m7TupacAmaru: MissionDef = {
   ],
   allowedTechs: ['irrigation_canal'],
   // The farm is named an andén here, so it is drawn as one.
-  buildingModels: { [BuildingKind.FARM]: { type: 'anden' } },
+  buildingModels: {
+    [BuildingKind.FARM]: { type: 'anden' },
+    [BuildingKind.CENTER]: { type: 'casa_tungasuca' },
+  },
+  openingBuildingModels: true,
   buildingNames: { [BuildingKind.BARRACKS]: 'Cuartel', [BuildingKind.FARM]: 'Andén' },
   // 1780 infantry carried the flintlock fusil: «Fusilero», not the early-colonial «Mosquetero».
   unitNames: {

@@ -208,3 +208,24 @@ export const ENSLAVED_SPEC: PostColonialSpec = {
 export function isEnslavedVariant(variant: string): variant is EnslavedRigVariant {
   return (ENSLAVED_VARIANTS as readonly string[]).includes(variant);
 }
+
+/**
+ * Working people of the Cusco's country in 1780 and 1814: founders, porters and diggers (`tupac_amaru.md`,
+ * `junta_cusco.md`). No source read describes what they wore: a plain shirt of undyed wool, brown breeches or skirt and
+ * bare feet are an approved licence, with no sign of rank, army or people.
+ */
+export const PEASANT_VARIANTS = ['paisano_worker_m', 'paisano_worker_f'] as const;
+export type PeasantRigVariant = (typeof PEASANT_VARIANTS)[number];
+
+export const PEASANT_SPEC: PostColonialSpec = {
+  ...POST_COLONIAL_SPECS.realistas,
+  hat: 'none',
+  sidearm: 'none',
+  civilianCoat: 0xb3a88f,
+  civilianLower: 0x5b4836,
+  barefoot: true,
+};
+
+export function isPeasantVariant(variant: string): variant is PeasantRigVariant {
+  return (PEASANT_VARIANTS as readonly string[]).includes(variant);
+}
