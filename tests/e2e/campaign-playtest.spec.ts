@@ -3003,7 +3003,7 @@ test('plays La Ciudad de los Reyes in five acts, from the cords of the plaza to 
   expect(out.won, why).toBe(true);
   // Every decision is a button on the HUD.
   expect(out.pressed, why).toEqual(['a1_casas', 'a2_muchos', 'a3_avisar', 'a4_guardar', 'a5_ahora']);
-  expect(out.phases, why).toEqual(['valle', 'traza', 'casas', 'ciudad']);
+  expect(out.phases, why).toEqual(['valle', 'traza', 'casas', 'pregon', 'ciudad', 'cerco']);
   expect(out.quizu, why).toBe('completed');
   expect(out.mapSize).toBe(320);
   expect(out.minutes, why).toBeGreaterThan(8.5);
