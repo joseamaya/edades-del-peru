@@ -5,9 +5,12 @@
 export interface BrenaPlan {
   /** Act I: the carbines stay in Comas, or go to the valley. */
   comas: boolean;
+  /** Act II: what every village does with its hands (its bridge without it), and whether the battle is given at Carato. */
+  task?: 'puente' | 'fogata' | 'lanzas';
+  carato?: boolean;
   /** Act V: down the road through Tarmatambo, or up San Juan Cruz. */
   road: boolean;
-  /** Does only what the story cannot do without: no pots, no bridge, no families, no flank. */
+  /** Does only what the story cannot do without: no pots, no messengers, no families, no flank. */
   bare?: boolean;
 }
 
@@ -23,7 +26,7 @@ export function brenaBot(g: any, plan: BrenaPlan, press: (id: string) => void) {
       .filter((u) => !u.dead && u.owner === 0 && !u.bystander)
       .sort((a, b) => a.id - b.id);
   const foes = () => ([...g.units.values()] as any[]).filter((u) => !u.dead && u.owner === 1 && !u.bystander);
-  const chiefs = ['caceres', 'salazar', 'gasto', 'samaniego'];
+  const chiefs = ['caceres', 'salazar', 'gasto', 'flores'];
   const men = () => mine().filter((u) => u.kind !== 'worker' && !chiefs.includes(u.tag));
   const lead = () => mine().filter((u) => chiefs.includes(u.tag));
   const hands = () => mine().filter((u) => u.kind === 'worker');
@@ -41,6 +44,34 @@ export function brenaBot(g: any, plan: BrenaPlan, press: (id: string) => void) {
     const last = foes().find((u) => far(u, to) < reach);
     const there = units.filter((u) => far(u, to) < 16).length > units.length / 2;
     go(units, last && there ? { x: Math.round(last.pos.x), z: Math.round(last.pos.z) } : to, 'attack_move', 3);
+  };
+
+  /** April: a messenger to each village, a task for its hands, the patrol, and then the families and the battle. */
+  const act2 = (all: any[]) => {
+    const near = (id: string) => (u: any) => u.tag === id;
+    const task = plan.task ?? 'puente';
+    const runners = hands().filter(near('chasqui'));
+    const crew = hands().filter((u) => !u.tag);
+    const north = all.filter(near('huaripampa'));
+    if (!plan.bare) {
+      if (on('a2_norte_aviso')) go(runners.slice(0, 1), spot('a2_norte_aviso'), 'move', 4);
+      if (on('a2_sur_aviso')) go(runners.slice(1), spot('a2_sur_aviso'), 'move', 4);
+      if (on(`a2_centro_${task}`)) go(crew, spot(`a2_centro_${task}`), 'move', 5);
+      if (on(`a2_norte_${task}`)) go(hands().filter(near('huaripampa')), spot(`a2_norte_${task}`), 'move', 5);
+      if (on(`a2_sur_${task}`)) go(hands().filter(near('chongos')), spot(`a2_sur_${task}`), 'move', 5);
+      if (on('a2_patrulla')) {
+        const foe = foes().find((u) => u.tag === 'patrulla' && Math.hypot(u.pos.x - 50, u.pos.z - 128) < 9);
+        if (foe) go(north, { x: Math.round(foe.pos.x), z: Math.round(foe.pos.z) }, 'attack_move', 1);
+        else go(north, { x: 50, z: 130 }, 'move', 5);
+      }
+      if (on('a2_grano')) go(crew, spot('a2_grano'), 'move', 6);
+      if (on('a2_sicaya')) go(all.slice(0, 1), spot('a2_sicaya'), 'move', 5);
+      if (on('a2_chupaca')) go(all.slice(1, 2), spot('a2_chupaca'), 'move', 5);
+    }
+    if (on('a2_carato')) press(plan.carato ? 'a2_carato' : 'a2_casas');
+    const rest = all.slice(on('a2_sicaya') ? 2 : 0).filter((u) => !on('a2_patrulla') || u.tag !== 'huaripampa');
+    const field = on('a2_llano') || (on('a2_llegan') && done('a2_carato'));
+    go([...rest, ...lead()], spot(field ? 'a2_llano' : 'a2_resiste'), 'attack_move', field ? 9 : 12);
   };
 
   const think = () => {
@@ -61,17 +92,7 @@ export function brenaBot(g: any, plan: BrenaPlan, press: (id: string) => void) {
     }
     if (on('a1_comas')) press(plan.comas ? 'a1_comas' : 'a1_valle');
     // --- II
-    if (on('a2_llegan') || on('a2_resiste')) {
-      const crew = hands().filter((u) => !String(u.tag ?? '').startsWith('familias'));
-      if (!plan.bare) {
-        if (on('a2_puente')) go(crew.slice(0, 4), spot('a2_puente'), 'move', 6);
-        if (on('a2_grano')) go(crew.slice(4), spot('a2_grano'), 'move', 6);
-        if (on('a2_sicaya')) go(all.slice(0, 1), spot('a2_sicaya'), 'move', 5);
-        if (on('a2_chupaca')) go(all.slice(1, 2), spot('a2_chupaca'), 'move', 5);
-      }
-      if (done('a2_puente') || state('a2_puente') === 'failed') go(crew.slice(0, 4), { x: 28, z: 210 }, 'move', 8);
-      go([...all.slice(2), ...lead()], spot('a2_resiste'), 'attack_move', 12);
-    }
+    if (on('a2_dias') || on('a2_llegan') || on('a2_llano') || on('a2_resiste')) act2(all);
     if (on('a2_alturas')) go(mine(), spot('a2_alturas'), 'move', 10);
     // --- III
     if (on('a3_fuego')) {
