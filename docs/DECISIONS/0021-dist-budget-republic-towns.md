@@ -9,7 +9,7 @@
 ## Context
 
 The streets, San Marcos, the customs house, the works of sacks and the valley houses of the Mantaro take the building and
-site kits to 14.75 of 13.5 MB and the whole `dist/` to 69.59 of 68 MB.
+site kits to 13.70 of 13.5 MB and the whole `dist/` to 68.55 of 68 MB.
 
 ## Decision
 
