@@ -164,6 +164,28 @@ const EAR_FIT = { x: 0.088, y: 0.115, z: 0.02 } as const;
  */
 export const COTTON_WEAVE = 0xc3b18b;
 
+/** The Chimú warrior's small square shield (silver vessel, Met 1978.412.162); the canes and the cloth edge are the game's. */
+function squareShield(): [THREE.BufferGeometry, THREE.Color][] {
+  const side = 0.34;
+  const canes = 8;
+  const pieces: [THREE.BufferGeometry, THREE.Color][] = [];
+  for (let i = 0; i < canes; i++) {
+    const width = side / canes;
+    pieces.push([
+      new THREE.CylinderGeometry(width * 0.52, width * 0.52, side, 6)
+        .rotateX(Math.PI / 2)
+        .translate((i + 0.5) * width - side / 2, 0.018, 0),
+      new THREE.Color(i % 2 ? 0x9a7a4c : 0x876a40),
+    ]);
+  }
+  const edge = new THREE.Color(0x5f3a28);
+  for (const end of [-1, 1]) {
+    pieces.push([new THREE.BoxGeometry(side + 0.03, 0.05, 0.026).translate(0, 0.018, (end * side) / 2), edge]);
+    pieces.push([new THREE.BoxGeometry(0.026, 0.05, side + 0.03).translate((end * side) / 2, 0.018, 0), edge]);
+  }
+  return pieces;
+}
+
 type AndeanPaintRegion = 'tunic' | 'skirt';
 
 /** The colour a cotton garment renders at, for a material tint: the weave mean times the tint. */
@@ -1156,10 +1178,14 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
     // Xerez: the Inca slingers carried a rodela of narrow boards too.
     if ((soldier || (ranked && incaArmy)) && boneL && spec.shield) {
       // Wooden disc and stone umbo in one vertex-coloured mesh: still reads as two materials, one draw.
-      const shieldGeometry = mergeColoredGeometry([
-        [rodela(), new THREE.Color(0x7a4a2a)],
-        [new THREE.SphereGeometry(0.035, 10, 6).translate(0, 0.055, 0), stoneMat.color],
-      ]);
+      const shieldGeometry = mergeColoredGeometry(
+        look?.squareShield
+          ? squareShield()
+          : [
+              [rodela(), new THREE.Color(0x7a4a2a)],
+              [new THREE.SphereGeometry(0.035, 10, 6).translate(0, 0.055, 0), stoneMat.color],
+            ],
+      );
       if (shieldGeometry) {
         // Grip it at the hand, facing forward and a little outward: the old piece hung 0.28 below the
         // wrist and faced sideways, so it read as a plate floating at the thigh. The shield sits outboard

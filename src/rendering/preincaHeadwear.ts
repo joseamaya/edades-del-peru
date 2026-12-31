@@ -372,9 +372,138 @@ function woundCords(skull: Skull, look: DressLook): Pieces {
   return pieces;
 }
 
+/** One end of the turban, five cells wide, from the head down: the lozenges of the piece in the Met. */
+const TURBAN_END = ['#####', '..#..', '.#.#.', '#.#.#', '.#.#.', '..#..', '.#.#.', '#.#.#', '.#.#.', '..#..', '#####'];
+
+/**
+ * Chimú: a strip of cotton several metres long wound round the head, dark and pale threads flecking the cloth, its
+ * ends woven with lozenges and fringed in red (Metropolitan Museum, 1979.206.596, 12th-15th century; 4.57 m by 16.5 cm).
+ * How it was wound is not recorded: the crossing turns are the game's. The half-moon edged with beads is the one on
+ * the silver warrior of the same museum (1978.412.162).
+ */
+function chimuTurban(skull: Skull, look: DressLook): Pieces {
+  const cloth = new THREE.Color(look.cloth ?? 0xb7a27c);
+  const pale = cloth.clone().lerp(new THREE.Color(0xe0d4b6), 0.3);
+  const deep = cloth.clone().multiplyScalar(0.8);
+  const pieces: Pieces = [];
+  const span = skull.crown - skull.brow;
+  const back = skull.centreZ - 0.014;
+  const cells = new Map<THREE.Color, number[]>();
+  const quad = (color: THREE.Color, p: number[], q: number[], r: number[], s: number[]): void => {
+    let out = cells.get(color);
+    if (!out) cells.set(color, (out = []));
+    out.push(...p, ...q, ...r, ...p, ...r, ...s);
+  };
+  // Each turn is a flat band that bulges a little and lies askew on the last, so its edge shows over the one below.
+  const COLUMNS = 60;
+  const turn = (radius: number, y: number, width: number, lean: number, roll: number): void => {
+    const section = [
+      [0.985, 0],
+      [1.035, 0.28],
+      [1.03, 0.7],
+      [0.955, 1],
+    ] as const;
+    const at = (column: number, row: number): number[] => {
+      const theta = (column / COLUMNS) * Math.PI * 2;
+      const [bulge, up] = section[row]!;
+      const slack = 1 + 0.012 * Math.sin(theta * 3 + roll * 5);
+      const r = radius * bulge * slack;
+      const tilt = lean * Math.sin(theta) + roll * Math.cos(theta);
+      return [Math.sin(theta) * r, y + up * width + tilt * radius, back + Math.cos(theta) * r * 1.2];
+    };
+    for (let row = 0; row < section.length - 1; row++)
+      for (let column = 0; column < COLUMNS; column++) {
+        const fleck = (column + row * 2) % 4;
+        const color = row === 0 ? deep : fleck === 0 ? pale : fleck === 2 ? deep : cloth;
+        quad(color, at(column, row), at(column + 1, row), at(column + 1, row + 1), at(column, row + 1));
+      }
+  };
+  const low = skull.brow + span * 0.2;
+  turn(skull.radius * 1.24, low, 0.058, 0.09, 0.05);
+  turn(skull.radius * 1.2, low + 0.034, 0.056, -0.13, 0.03);
+  turn(skull.radius * 1.1, low + 0.068, 0.054, 0.12, -0.05);
+  turn(skull.radius * 0.93, low + 0.1, 0.05, -0.1, -0.02);
+  // The crown shows between the turns, drawn in to a flat top.
+  pieces.push([
+    latheProfile(
+      [
+        [skull.radius * 1.12, low + 0.02],
+        [skull.radius * 1.04, low + 0.1],
+        [skull.radius * 0.78, skull.crown + 0.012],
+        [skull.radius * 0.4, skull.crown + 0.03],
+        [0, skull.crown + 0.026],
+      ],
+      16,
+    )
+      .scale(1, 1, 1.2)
+      .translate(0, 0, back),
+    deep,
+  ]);
+  const rear = back - skull.radius * 1.42;
+  const figure = look.turbanEnds === undefined ? null : new THREE.Color(look.turbanEnds);
+  const red = new THREE.Color(0x8f3036);
+  const cream = new THREE.Color(0xcfc2a2);
+  for (const side of [-1, 1]) {
+    const cell = 0.0125;
+    const rows = figure ? TURBAN_END.length : 5;
+    const long = rows * 0.0165;
+    // Falls from under the first turn and swings a little outwards.
+    const at = (column: number, down: number): number[] => {
+      const x = (column - 2.5) * cell;
+      return [side * (0.04 + down * 0.1) + x, low + 0.03 - down, rear - 0.05 * down - 0.004 * Math.cos(column * 1.3)];
+    };
+    for (let row = 0; row < rows; row++)
+      for (let column = 0; column < 5; column++) {
+        const [top, bottom] = [row * 0.0165, (row + 1) * 0.0165];
+        const color = figure ? (TURBAN_END[row]![column] === '#' ? figure : cream) : (row + column) % 2 ? cloth : pale;
+        quad(color, at(column, top), at(column + 1, top), at(column + 1, bottom), at(column, bottom));
+      }
+    if (!figure) continue;
+    for (let i = 0; i < 5; i++) {
+      const [x, y, z] = at(i + 0.5, long) as [number, number, number];
+      const yarn = 0.05 + ((i * 7) % 3) * 0.006;
+      pieces.push([new THREE.ConeGeometry(0.0062, yarn, 4).rotateX(Math.PI).translate(x, y - yarn / 2, z), red]);
+    }
+  }
+  for (const [color, positions] of cells) {
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    geometry.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array((positions.length / 3) * 2), 2));
+    geometry.computeVertexNormals();
+    pieces.push([geometry, color]);
+  }
+  if (look.halfMoon) {
+    const metal = new THREE.Color(0xa8803c);
+    const radius = skull.radius * 0.98;
+    const front = back + skull.radius * 1.5;
+    const stand = (geometry: THREE.BufferGeometry): THREE.BufferGeometry =>
+      geometry.rotateX(-0.14).translate(0, low + 0.045, front);
+    pieces.push([
+      stand(
+        new THREE.CylinderGeometry(radius, radius, 0.008, 18, 1, false, 0, Math.PI)
+          .rotateX(Math.PI / 2)
+          .rotateZ(Math.PI / 2),
+      ),
+      metal,
+    ]);
+    pieces.push([stand(new THREE.TorusGeometry(radius, 0.006, 4, 18, Math.PI)), metal.clone().multiplyScalar(0.7)]);
+    for (let i = 0; i <= 10; i++) {
+      const theta = (i / 10) * Math.PI;
+      const bead = new THREE.SphereGeometry(0.0085, 6, 4).translate(
+        Math.cos(theta) * radius * 0.82,
+        Math.sin(theta) * radius * 0.82 + 0.004,
+        0.006,
+      );
+      pieces.push([stand(bead), metal.clone().lerp(new THREE.Color(0xffe2a0), 0.35)]);
+    }
+  }
+  return pieces;
+}
+
 /** The look's headwear in head-local space; null keeps the woven band. */
 export function headwearPieces(skull: Skull, look: DressLook): Pieces | null {
   if (look.head === 'headcloth') return headcloth(skull, look);
+  if (look.head === 'turban') return chimuTurban(skull, look);
   if (look.head === 'fibre') return fibreHeaddress(skull);
   if (look.head === 'forehead') return foreheadBand(skull, look);
   if (look.head === 'corners') return fourCorneredHat(skull);
@@ -386,7 +515,7 @@ export function headwearPieces(skull: Skull, look: DressLook): Pieces | null {
 
 /** Whether the hair is out of sight under the headwear. */
 export function coversHair(look: DressLook): boolean {
-  return ['headcloth', 'cane_helmet', 'cords', 'cropped'].includes(look.head ?? '');
+  return ['headcloth', 'turban', 'cane_helmet', 'cords', 'cropped'].includes(look.head ?? '');
 }
 
 /** Two discs at the ears, bone or shell: no metal is claimed for these. */
