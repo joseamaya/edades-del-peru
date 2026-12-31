@@ -130,7 +130,7 @@ export const ESPLANADES: Partial<Record<AuthoredSiteId, Esplanade>> = {
       { points: line(TARAPACA_VILLAGE, [-17, 5], [20, 5]), width: 6, strength: 0.9 },
     ],
     // The gravel bed the brook moves about in.
-    stony: [{ points: TARAPACA_STREAM.map((p) => [p.x, p.z] as const), width: 9, strength: 0.7 }],
+    stony: [{ points: TARAPACA_STREAM.map((p) => [p.x, Math.max(1, p.z)] as const), width: 9, strength: 0.7 }],
     pale: [],
   },
   arica_site: {
@@ -147,6 +147,9 @@ export const ESPLANADES: Partial<Record<AuthoredSiteId, Esplanade>> = {
     tracks: [],
     roads: [
       { points: line(MIRAFLORES_VILLAGE, [-11, 0], [14, 0]), width: 19, strength: 1 },
+      // The lanes between the rows of `citySkirts.ts`.
+      { points: line({ x: 82, z: 29 }, [-28, 0], [28, 0]), width: 7, strength: 0.9 },
+      { points: line({ x: 208, z: 62 }, [-28, 0], [28, 0]), width: 7, strength: 0.9 },
       { points: line({ x: 104, z: 290 }, [-14, 2], [18, 2]), width: 13, strength: 0.9 },
     ],
     stony: [],

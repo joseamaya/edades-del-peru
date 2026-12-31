@@ -2,9 +2,9 @@ import { mirafloresWorksBlockers } from '../src/model/defs/mirafloresWorks';
 import { describe, it, expect } from 'vitest';
 import { realFelipeWorksBlockers } from '../src/model/defs/realFelipeWorks';
 import { BRENA_HOUSES_LAYOUT } from '../src/model/defs/independenceCity';
-import { ARICA_FARMS, ARICA_PLACES } from '../src/model/defs/aricaPlaza';
+import { ARICA_FARMS, ARICA_PLACES, ARICA_RAILWAY } from '../src/model/defs/aricaPlaza';
 import { BRENA_PLOTS } from '../src/model/defs/brenaValley';
-import { MIRAFLORES_PLOTS } from '../src/model/defs/mirafloresValley';
+import { MIRAFLORES_PLOTS, MIRAFLORES_RAILWAY } from '../src/model/defs/mirafloresValley';
 import { TARAPACA_PLOTS, TARAPACA_STREAM } from '../src/model/defs/tarapacaValley';
 import { aricaWorksBlockers } from '../src/model/defs/aricaWorks';
 import fs from 'node:fs';
@@ -271,6 +271,19 @@ describe('republican layouts', () => {
         const [x, z] = [a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t];
         expect(blockersCover(tarapacaCityBlockers(), x, z), `stream at ${x},${z}`).toBe(false);
       }
+  });
+
+  it('keeps the railways clear of buildings', () => {
+    for (const [id, path] of [
+      ['miraflores_site', MIRAFLORES_RAILWAY],
+      ['arica_site', ARICA_RAILWAY],
+    ] as const)
+      for (let i = 1; i < path.length; i++)
+        for (let t = 0; t <= 1; t += 0.01) {
+          const [a, b] = [path[i - 1]!, path[i]!];
+          const [x, z] = [a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t];
+          expect(blockersCover(AUTHORED_SITES[id].blockers, x, z), `${id} rails at ${x},${z}`).toBe(false);
+        }
   });
 
   it('stands every house on level ground', () => {

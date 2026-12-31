@@ -24,6 +24,7 @@ import {
   wariCityBlockers,
 } from '../src/model/defs/wariChancaCity';
 import { LIMA_1821_CITY } from '../src/model/defs/lima1821Valley';
+import { MIRAFLORES_RAILWAY } from '../src/model/defs/mirafloresValley';
 import { mirafloresWorksBlockers } from '../src/model/defs/mirafloresWorks';
 import { lima1821WorksBlockers } from '../src/model/defs/lima1821Works';
 import { LIMA_1821_COLONIAL, colonialHouseBlockers } from '../src/model/defs/colonialLayout';
@@ -55,10 +56,14 @@ type Kit = 'colonial' | 'cusco' | 'republic' | 'wari';
 
 interface RowSpec {
   asset: string;
+  /** The row that alternates with `asset`, for a kit whose streets have two. */
+  other?: string;
   /** Row half-length along its street front. */
   halfLength: number;
   /** Row half-depth (the walls, not the eaves). */
   halfDepth: number;
+  /** Depth behind the row's middle when its yards make it deeper than the front. */
+  back?: number;
 }
 
 /** A row's street-front size, read from the kit's own footprint so a resized kit cannot drift. */
@@ -78,7 +83,14 @@ function rowOf(
 export const ROWS: Record<Kit, RowSpec> = {
   colonial: rowOf('casona_row', COLONIAL_KIT_FOOTPRINTS),
   cusco: rowOf('wasi_row', CUSCO_KIT_FOOTPRINTS),
-  republic: rowOf('adobe_row', REPUBLIC_KIT_FOOTPRINTS),
+  // The houses front the street and their walled yards lie behind.
+  republic: {
+    asset: 'calle_a',
+    other: 'calle_b',
+    halfLength: REPUBLIC_KIT_FOOTPRINTS.calle_a!.maxX,
+    halfDepth: REPUBLIC_KIT_FOOTPRINTS.calle_a!.maxZ,
+    back: -REPUBLIC_KIT_FOOTPRINTS.calle_a!.minZ,
+  },
   wari: rowOf('room_row', WARI_KIT_FOOTPRINTS),
 };
 
@@ -142,7 +154,10 @@ export const PLANS: readonly SitePlan[] = [
     // A hamlet of houses set back from the road, not a grid: its blocks stand further out. The line, the ground
     // behind it and the whole field in front stay open.
     contiguity: 40,
-    keepFree: [{ x: 160, z: 235, w: 320, d: 190 }],
+    keepFree: [
+      { x: 160, z: 235, w: 320, d: 190 },
+      ...MIRAFLORES_RAILWAY.slice(1).flatMap((to, i) => segmentRects(MIRAFLORES_RAILWAY[i]!, to, 3)),
+    ],
   },
   {
     id: 'wari_site',
@@ -298,24 +313,33 @@ function segmentRects(from: { x: number; z: number }, to: { x: number; z: number
 const round = (value: number): number => Math.round(value * 100) / 100;
 
 /** Two rows facing each other across a street, centred on (x, z); `axis` is the row's long side. */
-function manzana(kit: Kit, x: number, z: number, axis: 'x' | 'z', since?: string): ArchPlacement[] {
+function manzana(
+  kit: Kit,
+  x: number,
+  z: number,
+  axis: 'x' | 'z',
+  since: string | undefined,
+  odd: boolean,
+): ArchPlacement[] {
   const row = ROWS[kit];
+  const pair = [row.asset, row.other ?? row.asset];
+  if (odd) pair.reverse();
   const offset = row.halfDepth + STREET / 2;
-  const placement = (dx: number, dz: number, rotY: number): ArchPlacement => ({
-    asset: row.asset,
+  const placement = (asset: string, dx: number, dz: number, rotY: number): ArchPlacement => ({
+    asset,
     x: round(x + dx),
     z: round(z + dz),
     rotY,
     scale: [1, 1, 1],
     ...(since ? { since } : {}),
   });
-  if (axis === 'x') return [placement(0, -offset, 0), placement(0, offset, Math.PI)];
-  return [placement(-offset, 0, Math.PI / 2), placement(offset, 0, -Math.PI / 2)];
+  if (axis === 'x') return [placement(pair[0]!, 0, -offset, 0), placement(pair[1]!, 0, offset, Math.PI)];
+  return [placement(pair[0]!, -offset, 0, Math.PI / 2), placement(pair[1]!, offset, 0, -Math.PI / 2)];
 }
 
 export function manzanaRect(kit: Kit, x: number, z: number, axis: 'x' | 'z'): Rect {
   const row = ROWS[kit];
-  const half = row.halfDepth + STREET / 2 + row.halfDepth;
+  const half = row.halfDepth + STREET / 2 + (row.back ?? row.halfDepth);
   return axis === 'x' ? { x, z, w: row.halfLength * 2, d: half * 2 } : { x, z, w: half * 2, d: row.halfLength * 2 };
 }
 
@@ -347,7 +371,7 @@ function candidates(
   const row = ROWS[kit];
   const ring = ringOf(anchor, blockers);
   /** Half a manzana across its street front and along it. */
-  const across = 2 * row.halfDepth + STREET / 2;
+  const across = row.halfDepth + (row.back ?? row.halfDepth) + STREET / 2;
   const along = 2 * row.halfLength + STREET;
   const slots: { x: number; z: number; axis: 'x' | 'z'; dist: number; order: number }[] = [];
   const push = (x: number, z: number, axis: 'x' | 'z', order: number): void => {
@@ -453,7 +477,7 @@ export function skirtFor(plan: SitePlan): SkirtData {
     const city = plan.cityBlockers ?? plan.baseBlockers;
     if (Math.min(...city.map((other) => gapBetween(rect, other))) > (plan.contiguity ?? CONTIGUITY)) continue;
     const since = plan.early && manzanas < plan.early ? undefined : plan.since;
-    placements.push(...manzana(plan.kit, candidate.x, candidate.z, candidate.axis, since));
+    placements.push(...manzana(plan.kit, candidate.x, candidate.z, candidate.axis, since, manzanas % 2 === 1));
     taken.push(rect);
     manzanas += 1;
   }

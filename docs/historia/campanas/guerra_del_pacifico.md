@@ -92,6 +92,15 @@
 
 También son del juego la forma de la corbeta, las lanchas y el islote, y las distancias entre los barcos.
 
+## Licencias del pueblo y los fuertes (2026-12-31)
+
+1. **Las calles, el número de casas y su reparto** son del juego. Constan casas de un piso, de adobe y caña, con techo
+   plano o de mojinete.
+2. **San Marcos y la aduana** tienen fuente para su forma y su fecha; tamaño, color y sitio exacto son aproximados.
+3. **Los fosos** constan, pero solo se dibujan: no cambian el combate.
+4. **Las chacras de Azapa** dibujadas al borde del mapa: su trazado y sus cultivos son del juego.
+5. **La ropa de quien no combate**: camisa sin teñir y pantalón o falda oscuros. Ninguna fuente consultada la describe.
+
 ## Tabla de certeza
 
 | Elemento                                                               | Estado                   | Fuente / nota                                                                                                                       |
@@ -110,7 +119,10 @@ También son del juego la forma de la corbeta, las lanchas y el islote, y las di
 | Tiradores que cortan la subida si cae Cerro Gordo                      | Abstracción              | Consecuencia jugable.                                                                                                               |
 | Voladura de las baterías del norte, mina fallida, cañones inutilizados | Documentado              | Partes de los dos bandos.                                                                                                           |
 | Hundimiento del _Manco Cápac_                                          | Documentado              | Hacia las 7:30–8:00, por su tripulación.                                                                                            |
-| Forma de los fuertes y trincheras                                      | Descritos, no levantados | Molinare describe muros de sacos y fosos; medidas, puertas y trazado de casas son inferidos (`aricaWorks.ts`, `republicCity.ts`).   |
+| Muros de sacos y fosos de los fuertes                                  | Documentado              | Molinare. Medidas, puertas y trazado, inferidos (`aricaWorks.ts`). |
+| San Marcos, de hierro, montada en 1875 sobre terreno elevado           | Documentado              | Gutiérrez-Pinto (2020). |
+| Aduana de ladrillo y sillería, 1871–74                                 | Documentado              | Wikipedia (_Arica House of Culture_). |
+| Casas bajas de adobe y caña, planas o de mojinete                      | Documentado              | Pizarro (2007), con un testigo de 1868; del mojinete solo se leyó el resumen de un estudio. |
 | Casco del _Wateree_ en la playa                                        | Documentado              | Varado por el maremoto de 1868; situación aproximada.                                                                               |
 | Fuertes de La Lisera y torpedera _Alianza_                             | Documentado, no aparecen | Los fuertes, fuera del mapa; la torpedera, solo en la ficha.                                                                                                              |
 | Uniformes por batallón; More de paisano                                | No reproducido           | Todos llevan el uniforme común del juego.                                                                                           |
@@ -132,4 +144,7 @@ También son del juego la forma de la corbeta, las lanchas y el islote, y las di
 - Sater, W. (2007). _Andean Tragedy: Fighting the War of the Pacific, 1879–1884_.
 - Vicuña Mackenna, B. (1881). _Historia de la campaña de Tacna y Arica_.
 - Wikipedia: [Batalla de Arica](https://es.wikipedia.org/wiki/Batalla_de_Arica).
+- Gutiérrez-Pinto (2020), [sobre la iglesia de San Marcos](https://www.redalyc.org/journal/1251/125166907007/html/).
+- Pizarro (2007), [Arica y el terremoto de 1868](https://www.redalyc.org/pdf/3713/371336239005.pdf).
+- Wikipedia: [Arica House of Culture](https://en.wikipedia.org/wiki/Arica_House_of_Culture), la antigua aduana.
 - Investigación previa: [`docs/historia/propuestas/independencia-republica.md`](../propuestas/independencia-republica.md).

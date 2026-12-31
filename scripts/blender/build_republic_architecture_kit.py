@@ -16,10 +16,16 @@ docs/design/real-felipe-model-mission.md, docs/design/tarapaca-model-mission.md)
   the guns of each bastion, the stone's colour and that there was no moat (the sources disagree).
 - Tarapacá village. Documented: an adobe village in the quebrada with a chapel, flat-roofed houses and a
   stone corral; Pachica was a hamlet on the road. Assumed: house sizes, roof pitch, the chapel's espadaña.
+- Streets (`calle_a`, `calle_b`, `casa_plana`, `casa_mojinete`). Documented: joined one-storey fronts of adobe and cane
+  under flat or truncated-gable roofs (Devilat, 2010; Pizarro, 2007). Assumed: the bays, the yards and their contents.
+- San Marcos and the customs house. Documented: the iron church of 1875 on raised ground (Gutiérrez-Pinto, 2020); brick
+  with ashlar, a two-storey centre and one-storey wings (1871-74). Assumed: sizes and colours.
+- Works (`sacos`, `foso`, `bateria_sacos`, `tapia`). Documented: walls of earth sacks, ditches and mud garden walls
+  (Molinare; El Peruano, 2021). Assumed: every measure.
 - Heights. Documented: a low trench/parapet line on the crest. Assumed: the segment length and the outcrops.
 
 Game-safe output follows the Caral/Cusco/colonial kits: Principled BSDF only, flat colours, irregularity in
-geometry and a COLOR_0 tint, at most 8 materials for the whole kit. Units are game metres (a person is
+geometry and a COLOR_0 tint, at most 10 materials for the whole kit. Units are game metres (a person is
 1.86). +Z up in Blender, exported Y-up; the front (guns, doors, arcades) faces -Y in Blender, i.e. +Z in the
 game. Origin at the footprint centre, ground level.
 

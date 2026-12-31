@@ -89,7 +89,7 @@ export const MIRAFLORES_PLOTS: readonly { x: number; z: number; w: number; d: nu
   { x: 204, z: 134, w: 34, d: 20, yaw: -0.06 },
   { x: 214, z: 98.5, w: 40, d: 26, yaw: 0.04 },
   { x: 268, z: 78, w: 42, d: 28, yaw: 0.1 },
-  { x: 229, z: 48, w: 44, d: 28, yaw: 0 },
+  { x: 214, z: 31, w: 44, d: 28, yaw: 0 },
   { x: 72, z: 192, w: 22, d: 13, yaw: 0.05 },
   { x: 206, z: 196, w: 44, d: 22, yaw: -0.05 },
   { x: 262, z: 192, w: 40, d: 24, yaw: -0.16 },

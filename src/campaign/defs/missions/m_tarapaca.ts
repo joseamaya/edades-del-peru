@@ -241,7 +241,10 @@ export const mTarapaca: MissionDef = {
     fogDensity: 0.0012,
     sunWarmth: 1.0,
     skyTint: '#d9dcd8',
-    naturalLight: { bounce: '#a89070', ground: { trodden: '#a68e6e', tilled: '#75624a', pale: '#b8a07a' } },
+    naturalLight: {
+      bounce: '#a89070',
+      ground: { trodden: '#a68e6e', tilled: '#75624a', pale: '#b8a07a', stony: '#958b7a' },
+    },
   },
   timeOfDay: 'morning',
   startingEra: Era.REPUBLIC,

@@ -189,6 +189,7 @@ aliados yungas y las demás partidas conservan sus trajes.
 > macana); no se postulan prendas específicas. El Amauta (`commissar`) usa la variante `amauta` sin armas de su
 > cultura andina; en la práctica el tech lo limita al Horizonte Tardío inca (§5bis). Los trabajadores y exploradores post-1532 usan la paleta de su cultura sin tocado
 > ni arma, y el trabajador conserva el bulto de carga; es una abstracción de indumentaria civil no documentada.
+> En las misiones de la República, el trabajador lleva camisa sin teñir y pantalón o falda oscuros, también sin fuente directa.
 > La República contemporánea usa una abstracción de uniforme de campaña moderno (verde) para sus humanoides:
 > soldados y tiradores llevan casco, chaleco y fusil de asalto; el misionero, el trabajador y el explorador
 > usan la indumentaria base sin casco ni armas. La infantería de línea ataca con `Sword_Regular_A` y las

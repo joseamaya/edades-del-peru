@@ -47,6 +47,14 @@ Otras abstracciones menores:
 - La planta de los pueblos, las chacras y los árboles no siguen ningún plano de 1879.
 - Solo hay tres subidas a la pampa. Las paredes eran a pique y las subidas pocas; su número y trazado son del juego.
 
+De los pueblos, las chacras y la ropa (aprobadas el 2026-12-31):
+
+- **La forma de las calles y las casas sale de fuente; su número y su reparto, no.** Devilat describe fachadas seguidas de
+  adobe y quincha, techos planos o de poca pendiente, casi ninguno a dos aguas empinado, plaza de tierra y casas fuera del
+  cauce. Sobre unas doscientas casas, el juego levanta unas pocas.
+- **Las capillas de Tarapacá y de San Lorenzo** son genéricas: no se halló descripción.
+- **La ropa de quien no combate**: camisa sin teñir y pantalón o falda oscuros. Ninguna fuente consultada la describe.
+
 ## San Lorenzo
 
 El hospital chileno estaba en San Lorenzo. Las casas ardieron con Ramírez y decenas de heridos dentro. Fuentes chilenas
@@ -87,6 +95,7 @@ lado chileno y toma partido.
 
 - Molinare, N., [_Batalla de Tarapacá_](https://www.laguerradelpacifico.cl/Biblioteca/Batalla%20de%20Tarapaca%20Nicanor%20Molinare.pdf) (1911).
 - Ibarra, F., [_La batalla de Tarapacá_](https://www.laguerradelpacifico.cl/Biblioteca/La%20Batalla%20de%20Tarapaca%20de%20Fernando%20Ibarra.pdf).
+- Devilat, B. (2010), [sobre las casas de San Lorenzo de Tarapacá](https://dialnet.unirioja.es/descarga/articulo/5231466.pdf): fachadas, techos y canales.
 - [Relato del sargento Gustavo Angulo](https://www.laguerradelpacifico.cl/Biblioteca/Batalla%20de%20Tarpac.%20Version%20del%20Sargento%20Gustavo%20Angulo.pdf), batallón Lima N.º 8.
 - [Relato del cabo Juan Plata](https://revistas.udec.cl/index.php/historia/article/download/4133/4059/8624), prisionero
   chileno que hizo la marcha a Arica.

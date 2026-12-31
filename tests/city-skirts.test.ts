@@ -179,7 +179,7 @@ describe('city skirts', () => {
     for (const plan of PLANS) {
       const row = ROWS[plan.kit];
       for (const placement of citySkirtPlacements(plan.id)) {
-        expect(placement.asset).toBe(row.asset);
+        expect([row.asset, row.other]).toContain(placement.asset);
         expect(placement.scale).toEqual([1, 1, 1]);
         expect([0, Math.PI, Math.PI / 2, -Math.PI / 2]).toContain(placement.rotY);
       }
