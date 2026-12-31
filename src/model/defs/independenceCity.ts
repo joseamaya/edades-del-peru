@@ -101,6 +101,23 @@ export const BRENA_CITY_LAYOUT: readonly ArchPlacement[] = [
       [6, 10, 6.5, 4.5, Math.PI],
     ] as House[]
   ).map((h) => house(PLACES.sicaya, h)),
+  // Huaripampa and Chongos, up and down the same bank.
+  { asset: 'chapel', ...at(PLACES.huaripampa, -2, -10), rotY: 0, scale: [0.55, 0.65, 0.65] },
+  ...(
+    [
+      [-11, 3, 6, 4, Math.PI / 2],
+      [9, -5, 6, 4, 0],
+      [5, 9, 6, 4, Math.PI],
+    ] as House[]
+  ).map((h) => house(PLACES.huaripampa, h)),
+  { asset: 'chapel', ...at(PLACES.chongos, 1, 11), rotY: Math.PI, scale: [0.55, 0.65, 0.65] },
+  ...(
+    [
+      [-10, -5, 6, 4, Math.PI / 2],
+      [8, -9, 6, 4, 0],
+      [-9, 7, 6, 4, Math.PI],
+    ] as House[]
+  ).map((h) => house(PLACES.chongos, h)),
   ...CHUPACA_HOUSES.flatMap((h) => burnt(PLACES.chupaca, h, 'chupaca')),
   // Huancayo, the Chilean headquarters, along its long street.
   { asset: 'chapel', ...at(PLACES.huancayo, 0, -13), rotY: 0, scale: [0.75, 0.9, 0.8] },
@@ -146,6 +163,8 @@ export const BRENA_ROOFS = {
   comas: roofs(PLACES.comas),
   sicaya: roofs(PLACES.sicaya),
   chupaca: roofs(PLACES.chupaca),
+  huaripampa: roofs(PLACES.huaripampa),
+  chongos: roofs(PLACES.chongos),
   concepcion: roofs(PLACES.concepcion),
   huancayo: roofs(PLACES.huancayo),
   pucara: roofs(PLACES.pucara),

@@ -411,7 +411,7 @@ const REBELDE_MISSION_ID = 'm7_tupac_amaru';
 const JUNTA_MISSION_ID = 'm_junta_cusco';
 /** 1882: the comuneros of the Mantaro, and those of them who carry an old rifle or a carbine taken in Sierralumi. */
 const BRENA_MISSION_ID = 'm_brena';
-const BRENA_VILLAGE_RIFLES = new Set(['comunero', 'salazar', 'samaniego']);
+const BRENA_VILLAGE_RIFLES = new Set(['comunero', 'salazar', 'flores']);
 
 /** Andean rig choice shared by the pre-Hispanic path and the post-1532 Inca override. */
 function andeanRigChoice(culture: AndeanCulture, kind: UnitKind, unitGender: PersonGender): RigModelChoice | null {

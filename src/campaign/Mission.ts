@@ -816,6 +816,7 @@ export class Mission {
     for (const fire of fires) {
       if (this.objState.get(fire.objectiveId) !== 'completed') continue;
       if (fire.until && this.objState.get(fire.until) === 'completed') continue;
+      if (fire.requires && this.objState.get(fire.requires) !== 'completed') continue;
       const p = this.resolvePoint(fire.pos);
       const y = (this.game.terrain?.getHeight(p.x, p.z) ?? 0) + (fire.height ?? 0);
       const count = fire.count ?? 1;
