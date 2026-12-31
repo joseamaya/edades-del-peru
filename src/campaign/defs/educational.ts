@@ -672,13 +672,17 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
       'bajaron a beber y a dormir sin poner guardias, y hacia las cuatro cayeron sobre ellos las divisiones de Dávila y ' +
       'Herrera. Ramírez murió en San Lorenzo, donde estaba el hospital chileno. Las casas ardieron con heridos dentro; ' +
       'fuentes chilenas acusan a soldados peruanos de haberlos matado, y el acta que reconoció el cuerpo de Ramírez lo ' +
-      'describe a medio carbonizar. Chile perdió más de 500 muertos y el Perú más de 230; las cifras varían.',
+      'describe a medio carbonizar. Chile perdió más de 500 muertos y el Perú más de 230; las cifras varían. ' +
+      'Una junta de guerra decidió ir a Arica por la sierra. Los heridos graves quedaron con los cirujanos y, según un ' +
+      'relato peruano, al ejército le restaban seis mulas; no consta qué cargaron. Tampoco hay acuerdo sobre la salida: ' +
+      'esa misma noche, según un prisionero, o pasado el mediodía del 28, según Molinare.',
     didYouKnow:
       'Mariano Santos, un soldado del Guardias de Arequipa, tomó el estandarte del 2.º de Línea chileno. Chile lo ' +
       'recuperó en Tacna en 1880. El 27 de noviembre es en el Perú el Día de la Infantería.',
     epilogue:
       'El ejército llega a Pachica y sigue por la sierra: Mocha, Jaiña, Camiña, Codpa. Un prisionero chileno que hizo ' +
       'la misma marcha contó que un trago de agua se pagaba a un sol y que Buendía repartió pan con su propia mano. ' +
+      'En Codpa, dice, faltaban más de 650 hombres; a la mayoría los encontraron después. ' +
       'Entra en Arica el 18 de diciembre. Buendía y Suárez pierden el mando y van a proceso. Tarapacá no volverá a ' +
       'ser peruana.',
     sources: [
@@ -686,6 +690,10 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
       {
         text: 'N. Molinare, Batalla de Tarapacá, 1911 (chileno, muy parcial)',
         url: 'https://www.laguerradelpacifico.cl/Biblioteca/Batalla%20de%20Tarapaca%20Nicanor%20Molinare.pdf',
+      },
+      {
+        text: 'F. Ibarra, La batalla de Tarapacá, 1895',
+        url: 'https://www.laguerradelpacifico.cl/Biblioteca/La%20Batalla%20de%20Tarapaca%20de%20Fernando%20Ibarra.pdf',
       },
       {
         text: 'Relato del sargento Gustavo Angulo, batallón Lima N.º 8',

@@ -9,6 +9,12 @@ export interface TarapacaPlan {
   shut: boolean;
   /** Act V: march at once and leave the wounded. */
   hurry?: boolean;
+  /** Act V: what each pair of mules takes; one of each by default. */
+  loads?: readonly ('agua' | 'heridos' | 'cartuchos')[];
+  /** Act V: the men shoulder the load of the pair that falls. */
+  shoulder?: boolean;
+  /** Act V: walk on past whoever sits down. */
+  cold?: boolean;
 }
 
 export function tarapacaBot(g: any, plan: TarapacaPlan, press: (id: string) => void) {
@@ -97,9 +103,29 @@ export function tarapacaBot(g: any, plan: TarapacaPlan, press: (id: string) => v
         if (on(id)) go(all.slice(i * 3, i * 3 + 3), spot(id), 'move', 3);
       });
       if (on('a5_canones')) go(hands(), spot('a5_canones'), 'move', 6);
+      const loads = plan.loads ?? ['agua', 'heridos', 'cartuchos'];
+      const next = loads[3 - tagged('mula').length / 2];
+      const berth = [1, 2, 3].map((turn) => `carga_${next}_${turn}`).find(on);
+      if (berth) go(tagged('mula').slice(0, 2), spot(berth), 'move', 3);
       go([...all.slice(12), ...chief, ...tagged('bolognesi')], { x: 236, z: 60 }, 'move', 10);
     }
-    if (done('a5_medianoche')) go([...all, ...chief, ...tagged('bolognesi')], spot('a5_salir'), 'move', 12);
+    const column = [...all, ...chief, ...tagged('bolognesi')];
+    if (on('a5_salir') || on('a5_caceres')) go(column, spot('a5_salir'), 'move', 12);
+    if (on('a5_media')) go(column, spot('a5_media'), 'move', 5);
+    for (const load of ['agua', 'heridos', 'cartuchos'])
+      if (on(`a5_dejar_${load}`)) press(`a5_${plan.shoulder ? 'subir' : 'dejar'}_${load}`);
+    const sat = plan.cold ? undefined : [1, 2, 3].map((n) => `a5_rendidos_${n}`).find(on);
+    if (sat && done('a5_salir')) go(tagged('mula_agua').slice(0, 1), spot(sat), 'move', 4);
+    if (on('a5_arriba') || on('a5_cumbre')) {
+      const guard = on('a5_retaguardia') && !plan.cold ? all.slice(0, 7) : [];
+      go(guard, spot('a5_retaguardia'), 'move', 6);
+      // The chief goes up last: with him at the top the march is over.
+      const rest = [...all.filter((u) => !guard.includes(u)), ...tagged('bolognesi')];
+      go(rest, spot('a5_arriba'), 'move', 9);
+      if (!sat && !guard.length && rest.every((u) => far(u, spot('a5_arriba')) < 13))
+        go(chief, spot('a5_arriba'), 'move', 6);
+      else go(chief, spot('a5_retaguardia'), 'move', 7);
+    }
   };
 
   return { think, state, men };

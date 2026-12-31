@@ -476,7 +476,7 @@ describe('campaign educational content', () => {
       ['m8_independencia', 5],
       ['m_real_felipe', 4],
       ['m9_guerra_pacifico', 6],
-      ['m_tarapaca', 5],
+      ['m_tarapaca', 6],
       ['m_miraflores', 5],
       ['m_brena', 6],
     ] as const) {
