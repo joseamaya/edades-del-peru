@@ -182,6 +182,46 @@ lado contrario: en el modelo va en la sien derecha.
 La lámina pintó el canesú de un rojo vivo: en el modelo va más apagado. La versión gastada es una abstracción
 de presentación: las fuentes lo citan como capitán, no describen su ropa.
 
+### Chalcuchímac — `m6b_guerra_civil` (hacia 1532) (hecho)
+
+> Personaje: Chalcuchímac, general veterano del ejército de Atahualpa hacia 1532, hombre andino de unos 50
+> años, alto, enjuto y nervudo, rostro largo y anguloso, mejillas hundidas, nariz aguileña, mirada astuta,
+> arrugas marcadas junto a la boca, sin barba, cabello gris muy corto.
+>
+> Vestimenta: uncu de tela cumbi color crema claro, túnica recta de una sola pieza, sin mangas, hasta las
+> rodillas, lisa y sin cinturón, con una sola banda horizontal ancha de tocapus (cuadrados con motivos
+> geométricos en ocre dorado, marrón, negro y crema) a la altura de la cintura. Sobre los hombros, un
+> manto corto de lana color ocre tostado que cae solo por la espalda hasta la cintura, anudado con un nudo
+> sencillo en el pecho y sin tapar los brazos. En la cabeza, un llautu: cordón trenzado de lana de varios
+> colores que da cuatro o cinco vueltas ceñidas alrededor de la cabeza como una vincha, sin ninguna borla
+> ni adorno. Orejeras de oro en forma de disco. Brazos desnudos, piernas desnudas bajo la túnica,
+> sandalias andinas de cuero (usuta) atadas al tobillo. Sin casco, sin plumas, sin corona, sin borlas, sin
+> flecos sobre la frente, sin collar, sin capa larga.
+
+La lámina pintó la banda como un cinturón de escalones: en el modelo son cuadrados de tocapu tejidos en la túnica
+(`pattern.inlay.tocapus`). El color del manto y los tocapus son una abstracción de presentación.
+
+### Túpac Amaru I — `m_vilcabamba` (1572) (hecho)
+
+> Personaje: Túpac Amaru I, último Inca de Vilcabamba en 1572, hombre andino de unos 28 años, delgado,
+> rostro ovalado y sereno, mirada grave, pómulos marcados, sin barba, cabello negro liso y corto por
+> encima de las orejas.
+>
+> Vestimenta: uncu de terciopelo rojo carmesí oscuro, túnica recta de una sola pieza, sin mangas, hasta
+> las rodillas, lisa, sin dibujos y sin cinturón. Sobre los hombros, un manto corto del mismo terciopelo
+> carmesí, un tono más oscuro que la túnica, que cae solo por la espalda hasta la cintura, anudado con un
+> nudo sencillo en el pecho y sin tapar los brazos. En la cabeza, un llautu: cordón trenzado de lana de
+> varios colores que da cuatro o cinco vueltas ceñidas alrededor de la cabeza como una vincha, y colgando
+> de él una mascapaicha: un fleco corto y recto de lana roja que cubre la frente de sien a sien y termina
+> por encima de las cejas, sin tapar los ojos. Orejeras de oro en forma de disco. Brazos desnudos, piernas
+> desnudas bajo la túnica, zapatos andinos bajos de lana tejida con listas de varios colores. Sin casco,
+> sin plumas, sin corona de metal, sin collar, sin bordados de oro, sin capa larga.
+
+El traje sigue a Baltasar de Ocampo (1610; en Markham, _History of the Incas_, Hakluyt Society, 1907, p. 224): manto y
+camiseta de terciopelo carmesí, zapatos de lana de la tierra de varios colores y la mascapaicha con su fleco sobre la
+frente. Ocampo lo describe entrando preso al Cusco; que lo llevara en Vilcabamba es una suposición del juego. La lámina
+dio el pelo hasta la mandíbula, que se queda, y una suela de esparto en los zapatos, que se quita.
+
 ## Siglo XVI y Junta del Cusco
 
 ### Pizarro — `m_lima` (1536)

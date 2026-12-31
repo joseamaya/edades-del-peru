@@ -30,6 +30,7 @@ and mark the old one `Superseded by NNNN`. Statuses: `Proposed` (waiting for the
 | 0017 | [A 14 MB character cap for the heroes built for close-ups](./0017-dist-budget-close-up-heroes.md)         | Proposed    |
 | 0018 | [A 64 MB `dist/` budget once the eight siblings are built](./0018-dist-budget-64mb.md)                    | Proposed    |
 | 0019 | [A 20 MB character cap for the captains of the Inca missions](./0019-dist-budget-inca-captains.md)        | Accepted    |
+| 0020 | [A 68 MB `dist/` budget and a 23 MB character cap](./0020-dist-budget-68mb.md)                            | Accepted    |
 
 ## Writing a new record
 

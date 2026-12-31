@@ -172,6 +172,33 @@ def strip(sheet, spec):
     return np.concatenate([half, half[:, ::-1]], 1), 2 * length / spec.get('scale', 1)
 
 
+MOTIFS = (  # a tocapu's inside on a 6 x 6 loom: a, b and c are its three colours
+    ('aaaaaa', 'abbbba', 'abccba', 'abccba', 'abbbba', 'aaaaaa'),  # a square within a square
+    ('aaabbb', 'aaabbb', 'aaabbb', 'cccaaa', 'cccaaa', 'cccaaa'),  # four quarters
+    ('bbaaaa', 'bbbbaa', 'ccbbbb', 'ccccbb', 'aacccc', 'aaaacc'),  # a stepped diagonal
+    ('aabbaa', 'aabbaa', 'bbccbb', 'bbccbb', 'aabbaa', 'aabbaa'),  # a cross
+    ('bbbbbb', 'baaaab', 'babbab', 'baabab', 'bbbbab', 'aaaaab'),  # a key
+    ('accbba', 'caabbc', 'baacca', 'baacca', 'caabbc', 'accbba'),  # an eight-pointed figure
+)
+
+
+def tocapus(colors, spec, k=8):
+    """A band of framed squares, each with a geometric motif, drawn here and not read off the sheet. `cell` is a square's
+    side in sheet pixels; `colors` names the frame first and then the dyes. Returns the picture and its length."""
+    frame, *dyes = [colors[name] for name in spec['colors']]
+    count, n = 10, 8  # squares before it repeats; loom threads per square, one of frame on each side
+    tile = np.empty((n + 2, count * n, 3))
+    tile[:] = frame
+    tile[[0, -1]] = dyes[0]
+    for i in range(count):
+        inks = [dyes[(i * 5 + j * (1 + i % 2)) % len(dyes)] for j in range(3)]
+        if len({tuple(ink) for ink in inks}) < 3:
+            inks = [dyes[(i + j) % len(dyes)] for j in range(3)]
+        motif = np.array([['abc'.index(ch) for ch in line] for line in MOTIFS[(i * 5) % len(MOTIFS) if i < 6 else (i * 5 + 1) % len(MOTIFS)]])
+        tile[2:8, i * n + 1 : i * n + 7] = np.array(inks)[motif]
+    return np.repeat(np.repeat(tile, k, 0), k, 1), count * spec['cell']
+
+
 def woven(points, sheet, spec, size=(1024, 2048), seed=5):
     """The garment's picture woven afresh round the body, for a pattern an arm hides at the sides.
 
@@ -184,8 +211,9 @@ def woven(points, sheet, spec, size=(1024, 2048), seed=5):
     - stripes: `pair`, `centred`;
     - plain: `ground`.
     `border`: see `strip`; it follows the hem, or fills the whole piece with `fit`. `steps` cuts a zigzag into stairs.
-    `inlay`: a `strip` woven across the cloth between two `rows` of the sheet (a tocapu band).
-    `fringe`: threads in `bands` [[share of the length, colour], ...], for a tassel.
+    `inlay`: a `strip` (or, with `tocapus`, a band drawn by that function) woven across the cloth between two `rows` of the sheet (a tocapu band).
+    `fringe`: threads in `bands` [[share of the length, colour], ...], for a tassel; `threads` counts its cords and `grain`
+    roughens the bands' edges.
     `yoke`: {"color", "front", "back"}: a V over the chest and the back; each is [half width, its row, the tip's row].
     `fade`: {colour: share}, a dye duller than the sheet's.
     `trim`: [[neck | hem | arm, width in pixels, colour], ...].
@@ -247,12 +275,14 @@ def woven(points, sheet, spec, size=(1024, 2048), seed=5):
     tone = np.ones((h, w))
     run_down = np.cumsum(np.concatenate([np.zeros((1, down.shape[1])), down]), 0)
     if spec['kind'] == 'fringe':
-        length = fine(run_down / run_down[-1:]) + noise(2) * 0.012
+        length = fine(run_down / run_down[-1:]) + noise(2) * spec.get('grain', 0.012)
         out = np.zeros((h, w, 3))
         for start, name in spec['bands']:
             out[length >= start] = colors[name]
         thread = ndi.gaussian_filter(rng.standard_normal((h, w)), (60, 5), mode=('nearest', 'wrap'))
         tone = 1 + 0.13 * thread / thread.std()
+        if 'threads' in spec:  # dark gaps between that many cords round the piece
+            tone *= 0.5 + 0.5 * np.abs(np.sin(np.pi * spec['threads'] * u / (points.shape[1] - 1))) ** 0.6
     elif spec['kind'] == 'plain':
         out = np.broadcast_to(colors[spec['ground']], (h, w, 3)).copy()
     elif spec['kind'] == 'zigzag':
@@ -273,7 +303,8 @@ def woven(points, sheet, spec, size=(1024, 2048), seed=5):
     run = run_down
     out = ndi.gaussian_filter(out, (0.8, 0.8, 0), mode=('nearest', 'wrap', 'nearest'))
     if 'inlay' in spec:
-        tile, length = strip(sheet, spec['inlay'])
+        own = spec['inlay'].get('tocapus')
+        tile, length = tocapus(colors, own) if own else strip(sheet, spec['inlay'])
         (top, bottom), line = spec['inlay']['rows'], int(np.argmin(np.abs(height[:, 0] - np.mean(spec['inlay']['rows']))))
         repeats = max(1, round(float(girth[line, 0]) / length))
         print('INLAY', repeats, 'motifs')

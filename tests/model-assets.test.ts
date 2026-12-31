@@ -310,10 +310,26 @@ describe('rigged model assets', () => {
     }
   });
 
-  it('gives Micaela Bastidas and Curi Paucar their sheet-built rigs, each in their own mission', () => {
+  it('gives Micaela Bastidas, Curi Paucar, Chalcuchímac and Túpac Amaru I their sheet-built rigs, each in their own mission', () => {
     for (const [tag, mission, kind, era, period, gender] of [
       ['micaela_bastidas', 'm7_tupac_amaru', UnitKind.WORKER, Era.VICEROYALTY, HistoricalPeriod.VICEROYALTY, 'female'],
       ['curi_paucar', 'm_vilcabamba', UnitKind.INCA_WARRIOR, Era.TAHUANTINSUYO, HistoricalPeriod.LATE_HORIZON, 'male'],
+      [
+        'chalcuchimac',
+        'm6b_guerra_civil',
+        UnitKind.INCA_WARRIOR,
+        Era.TAHUANTINSUYO,
+        HistoricalPeriod.LATE_HORIZON,
+        'male',
+      ],
+      [
+        'tupac_amaru_i',
+        'm_vilcabamba',
+        UnitKind.INCA_WARRIOR,
+        Era.TAHUANTINSUYO,
+        HistoricalPeriod.LATE_HORIZON,
+        'male',
+      ],
     ] as const) {
       const asset = `${tag}_hero`;
       const choice = (missionId?: string) => unitModelAsset(kind, era, CivId.INCA, 9, gender, tag, missionId);

@@ -62,6 +62,8 @@
     "models:quizquiz": "sh scripts/blender/hero_sheet/build.sh quizquiz",
     "models:micaela-bastidas": "sh scripts/blender/hero_sheet/build.sh micaela_bastidas",
     "models:curi-paucar": "sh scripts/blender/hero_sheet/build.sh curi_paucar",
+    "models:chalcuchimac": "sh scripts/blender/hero_sheet/build.sh chalcuchimac",
+    "models:tupac-amaru-i": "sh scripts/blender/hero_sheet/build.sh tupac_amaru_i",
     "models:ayar-cachi": "sh scripts/blender/hero_sheet/build.sh ayar_cachi",
     "models:ayar-uchu": "sh scripts/blender/hero_sheet/build.sh ayar_uchu",
     "models:ayar-auca": "sh scripts/blender/hero_sheet/build.sh ayar_auca",
