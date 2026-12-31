@@ -33,7 +33,7 @@ export const TARAPACA_CITY_ANCHOR = TARAPACA_VILLAGE;
 export const REPUBLIC_KIT_FOOTPRINTS: Partial<Record<string, ArchFootprint>> = {
   battery: { minX: -6.5, maxX: 6.5, minZ: -3.7, maxZ: 3.7 },
   warehouse: { minX: -5, maxX: 5, minZ: -3, maxZ: 3 },
-  curtain: { minX: -6, maxX: 6, minZ: -1.05, maxZ: 1.05 },
+  curtain: { minX: -2, maxX: 2, minZ: -1, maxZ: 1.35 },
   bastion: { minX: -5, maxX: 5, minZ: -3.5, maxZ: 5 },
   magazine: { minX: -4, maxX: 4, minZ: -3, maxZ: 3 },
   well: { minX: -1.1, maxX: 1.1, minZ: -1.1, maxZ: 1.1 },
@@ -75,120 +75,143 @@ export const ARICA_CITY_LAYOUT: readonly ArchPlacement[] = [
 ];
 
 /**
- * Real Felipe: a pentagonal bastioned trace around a paved courtyard. The fortress (begun 1747 under José
- * Amich) is an irregular pentagon with five bastions (Rey, Reina, San Felipe, San Carlos and San José); this
- * is a regular pentagon from the shared kit, not a survey. The Rey and Reina towers (torreones) are not in
- * the kit yet. One vertex points north; each curtain is laid as short segments so the axis-aligned blockers
- * of the slanted sides stay close to the wall. The south and east-south-east curtains open a 4 m sally gate
- * toward the Bellavista siege camp (the sortie leaves through them). The magazine sits in the north-west
- * quadrant and the well in the south-east one, clear of the gates.
+ * Real Felipe: an irregular pentagon of five bastions (Rey, Reina, San Felipe, San Carlos and San José) round its
+ * courtyard. Documented: the shape, the two round towers of the bastions on the bay and the governor's house with its
+ * battery on the opposite one. Reduced to about a twelfth in plan, with the exact sides of no survey. Each curtain is
+ * laid in short segments so the axis-aligned blockers of the slanted sides stay close to the wall. The south and
+ * east-south-east curtains open a 4 m sally gate toward the Bellavista siege camp (the sorties leave through them).
+ * The magazine sits in the north-west quadrant and the well in the south-east one, clear of the gates.
  */
-export const REAL_FELIPE_VERTEX_RADIUS = 16;
-const REAL_FELIPE_SIDES = 5;
-/** Curtain run between the two bastion flanks of one side. */
-const REAL_FELIPE_CURTAIN = 10.8;
-const REAL_FELIPE_GATE = 4;
+const REAL_FELIPE_TRACE = [
+  [1.5, -17.5],
+  [15.2, -4.9],
+  [9.4, 12.9],
+  [-9.4, 12.9],
+  [-17, -4],
+] as const;
+/** The vertices with a tower: the governor's house looks inland, the Reina and the Rey over the bay. */
+const REAL_FELIPE_TOWERS: Partial<Record<number, string>> = { 1: 'casa_gobernador', 3: 'torreon', 4: 'torreon' };
+/** The top of a bastion, where its tower stands. */
+const BASTION_TOP = 2.7;
 /** Sides (0 = north-east, clockwise in screen space) that carry a sally gate: east-south-east and south. */
 const REAL_FELIPE_GATED_SIDES = new Set([1, 2]);
+const FORT_GATE = 4;
 
-/** Centre of side `k` (between vertex k and k+1) as an angle in the x-z plane (+x east, +z south). */
-export function realFelipeSideAngle(k: number): number {
-  return -Math.PI / 2 + ((k + 0.5) * 2 * Math.PI) / REAL_FELIPE_SIDES;
+interface FortTrace {
+  anchor: { x: number; z: number };
+  /** Offsets of its corners from the anchor, clockwise on the screen. */
+  corners: readonly (readonly [number, number])[];
+  /** The sides, from corner k to the next, with a gate in the middle. */
+  gated: ReadonlySet<number>;
+  /** Scale of the bastions in plan, and of the walls in height and thickness. */
+  bastion?: number;
+  wall?: number;
 }
 
-/** The trace at any anchor; `shut` raises the drawbridges, so no gate is left in the walls. */
-export function realFelipeLayoutAt(a: { x: number; z: number }, shut = false): readonly ArchPlacement[] {
-  const inradius = REAL_FELIPE_VERTEX_RADIUS * Math.cos(Math.PI / REAL_FELIPE_SIDES);
-  const out: ArchPlacement[] = [
-    // The 30 x 24 m courtyard scaled to 18 x 18 so its corners stay inside the pentagon.
-    { asset: 'fort_plaza', ...a, rotY: 0, scale: [0.6, 1, 0.75], lift: 0.02 },
-  ];
-  for (let k = 0; k < REAL_FELIPE_SIDES; k++) {
-    // Bastion on vertex k, its salient (+Z in model space) turned outward: rotY = pi/2 - theta.
-    const theta = -Math.PI / 2 + (k * 2 * Math.PI) / REAL_FELIPE_SIDES;
+/** A bastion on every corner, its salient turned outward, and the curtains between their flanks. */
+function bastionedTrace({ anchor, corners, gated, bastion = 1, wall = 1 }: FortTrace): ArchPlacement[] {
+  const out: ArchPlacement[] = [];
+  const n = corners.length;
+  corners.forEach(([x, z], k) => {
+    const [px, pz] = corners[(k + n - 1) % n]!;
+    const [qx, qz] = corners[(k + 1) % n]!;
+    // Outward: away from the two neighbours, halfway between both sides.
+    const unit = (dx: number, dz: number) => [dx / Math.hypot(dx, dz), dz / Math.hypot(dx, dz)] as const;
+    const [ax, az] = unit(x - px, z - pz);
+    const [bx, bz] = unit(x - qx, z - qz);
     out.push({
       asset: 'bastion',
-      ...at(a, REAL_FELIPE_VERTEX_RADIUS * Math.cos(theta), REAL_FELIPE_VERTEX_RADIUS * Math.sin(theta)),
-      rotY: Math.PI / 2 - theta,
-      scale: ONE,
+      ...at(anchor, x, z),
+      rotY: Math.atan2(ax + bx, az + bz),
+      scale: [bastion, wall, bastion],
     });
-    // Curtain segments along side k: the model's +X runs along the side when rotY = -phi - pi/2.
-    const phi = realFelipeSideAngle(k);
-    const mx = inradius * Math.cos(phi);
-    const mz = inradius * Math.sin(phi);
-    const tx = -Math.sin(phi);
-    const tz = Math.cos(phi);
-    const rotY = -phi - Math.PI / 2;
-    const pieces: Array<[number, number]> =
-      !shut && REAL_FELIPE_GATED_SIDES.has(k)
-        ? (() => {
-            const len = (REAL_FELIPE_CURTAIN - REAL_FELIPE_GATE) / 2;
-            const off = REAL_FELIPE_GATE / 2 + len / 2;
-            return [
-              [-off, len],
-              [off, len],
-            ];
-          })()
-        : (() => {
-            const len = REAL_FELIPE_CURTAIN / 3;
-            return [
-              [-len, len],
-              [0, len],
-              [len, len],
-            ];
-          })();
-    for (const [offset, len] of pieces) {
-      out.push({
-        asset: 'curtain',
-        ...at(a, mx + tx * offset, mz + tz * offset),
-        rotY,
-        scale: [len / 12, 1, 1],
-      });
-    }
-  }
-  out.push({ asset: 'magazine', ...at(a, -5, -5), rotY: 0, scale: ONE });
-  out.push({ asset: 'well', ...at(a, 6, 6), rotY: 0, scale: ONE });
+    const side = Math.hypot(qx - x, qz - z);
+    const run = side - 8 * bastion;
+    const [tx, tz] = [(qx - x) / side, (qz - z) / side];
+    // Clockwise on the screen, the field is on the left of the way: the front (+Z) looks along (tz, -tx).
+    const rotY = Math.atan2(tz, -tx);
+    const lay = (from: number, to: number) => {
+      const pieces = Math.max(1, Math.round((to - from) / 3.8));
+      const length = (to - from) / pieces;
+      for (let i = 0; i < pieces; i++) {
+        const d = side / 2 + from + length * (i + 0.5);
+        out.push({
+          asset: 'curtain',
+          ...at(anchor, x + tx * d, z + tz * d),
+          rotY,
+          scale: [length / 4, wall, wall],
+        });
+      }
+    };
+    if (gated.has(k)) {
+      lay(-run / 2, -FORT_GATE / 2);
+      lay(FORT_GATE / 2, run / 2);
+    } else lay(-run / 2, run / 2);
+  });
   return out;
+}
+
+/** The trace at any anchor; `shut` closes the gates, so none is left in the walls. */
+export function realFelipeLayoutAt(anchor: { x: number; z: number }, shut = false): readonly ArchPlacement[] {
+  const gated = shut ? new Set<number>() : REAL_FELIPE_GATED_SIDES;
+  const trace = bastionedTrace({ anchor, corners: REAL_FELIPE_TRACE, gated });
+  const bastions = trace.filter((p) => p.asset === 'bastion');
+  return [
+    // The 30 x 24 m courtyard scaled to 18 x 18 so its corners stay inside the pentagon.
+    { asset: 'fort_plaza', ...anchor, rotY: 0, scale: [0.6, 1, 0.75], lift: 0.02 },
+    ...trace,
+    ...bastions.flatMap((p, k): ArchPlacement[] => {
+      const asset = REAL_FELIPE_TOWERS[k];
+      return asset ? [{ ...p, asset, lift: BASTION_TOP }] : [];
+    }),
+    { asset: 'magazine', ...at(anchor, -5, -5), rotY: 0, scale: ONE },
+    { asset: 'well', ...at(anchor, 6, 6), rotY: 0, scale: ONE },
+  ];
 }
 
 /**
  * The castle of Santa Rosa (the royalists' San Rafael), the smaller fort south-west of the Real Felipe that the
- * squadron's men stormed on the night of 8 January 1826. Its plan is not known to us: a small square with a bastion on
- * each corner, its gate to the south, and its place near Chucuito are an abstraction.
+ * squadron's men stormed on the night of 8 January 1826. Documented: a triangle on the shore. Its sides, its corner
+ * bastions, the gate to the south and its place near Chucuito are an abstraction.
  */
 export const SANTA_ROSA_ANCHOR = { x: 136, z: 135 } as const;
-const SANTA_ROSA_HALF = 7;
+const SANTA_ROSA_LAYOUT: readonly ArchPlacement[] = [
+  { asset: 'fort_plaza', ...at(SANTA_ROSA_ANCHOR, 0, 2), rotY: 0, scale: [0.36, 1, 0.3], lift: 0.02 },
+  ...bastionedTrace({
+    anchor: SANTA_ROSA_ANCHOR,
+    corners: [
+      [0, -12.5],
+      [11.5, 7],
+      [-11.5, 7],
+    ],
+    gated: new Set([1]),
+    bastion: 0.6,
+    wall: 0.85,
+  }),
+];
 
-function santaRosaLayout(): readonly ArchPlacement[] {
-  const wall = (dx: number, dz: number, rotY: number, length: number): ArchPlacement => ({
-    asset: 'curtain',
-    ...at(SANTA_ROSA_ANCHOR, dx, dz),
-    rotY,
-    scale: [length / 12, 0.85, 0.8],
-  });
-  const h = SANTA_ROSA_HALF;
-  return [
-    { asset: 'fort_plaza', ...SANTA_ROSA_ANCHOR, rotY: 0, scale: [0.4, 1, 0.5], lift: 0.02 },
-    ...([1, 3, 5, 7] as const).map((k): ArchPlacement => {
-      const theta = (k * Math.PI) / 4;
-      return {
-        asset: 'bastion',
-        ...at(SANTA_ROSA_ANCHOR, h * Math.SQRT2 * Math.cos(theta), h * Math.SQRT2 * Math.sin(theta)),
-        rotY: Math.PI / 2 - theta,
-        scale: [0.6, 0.85, 0.6],
-      };
-    }),
-    wall(0, -h, Math.PI, 9),
-    wall(-h, 0, -Math.PI / 2, 9),
-    wall(h, 0, Math.PI / 2, 9),
-    wall(-3.5, h, 0, 2.6),
-    wall(3.5, h, 0, 2.6),
-  ];
-}
+/** San Miguel, the square fort on the shore north of the Real Felipe. No act goes there: its gates are shut. */
+export const SAN_MIGUEL_ANCHOR = { x: 172, z: 45 } as const;
+const SAN_MIGUEL_LAYOUT: readonly ArchPlacement[] = [
+  { asset: 'fort_plaza', ...SAN_MIGUEL_ANCHOR, rotY: 0, scale: [0.36, 1, 0.45], lift: 0.02 },
+  ...bastionedTrace({
+    anchor: SAN_MIGUEL_ANCHOR,
+    corners: [
+      [-7, -7],
+      [7, -7],
+      [7, 7],
+      [-7, 7],
+    ],
+    gated: new Set(),
+    bastion: 0.6,
+    wall: 0.85,
+  }),
+];
 
 export const REAL_FELIPE_CITY_LAYOUT: readonly ArchPlacement[] = [
   ...realFelipeLayoutAt(REAL_FELIPE_CITY_ANCHOR),
-  ...santaRosaLayout(),
+  ...SANTA_ROSA_LAYOUT,
+  ...SAN_MIGUEL_LAYOUT,
 ];
 
 /** The villages of the quebrada (1879), on their own 320 m map (`tarapacaValley.ts`). Representative, not surveys. */

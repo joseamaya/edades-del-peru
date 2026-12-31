@@ -10,6 +10,7 @@ import { layoutBlockers } from '../src/model/defs/architectureKit';
 import {
   ARICA_CITY_LAYOUT,
   REAL_FELIPE_CITY_LAYOUT,
+  SAN_MIGUEL_ANCHOR,
   SANTA_ROSA_ANCHOR,
   REPUBLIC_KIT_FOOTPRINTS,
   TARAPACA_CITY_LAYOUT,
@@ -85,6 +86,7 @@ describe('republican architecture kit', () => {
       'apron',
       'bastion',
       'battery',
+      'casa_gobernador',
       'chapel',
       'corral_wall',
       'curtain',
@@ -93,11 +95,16 @@ describe('republican architecture kit', () => {
       'outcrop',
       'parapet',
       'pier',
+      'torreon',
       'warehouse',
       'well',
     ]);
     for (const [name, manifest] of manifests) {
-      const budget = name === 'chapel' || name === 'bastion' ? MONUMENT : name === 'adobe_row' ? BLOCK : { LOD0, LOD1 };
+      const budget = ['chapel', 'bastion', 'torreon', 'casa_gobernador'].includes(name)
+        ? MONUMENT
+        : name === 'adobe_row'
+          ? BLOCK
+          : { LOD0, LOD1 };
       for (const lod of ['LOD0', 'LOD1'] as const) {
         const stats = manifest.lods[lod];
         expect(stats.triangles, `${name} ${lod}`).toBeLessThanOrEqual(budget[lod]);
@@ -181,13 +188,20 @@ describe('republican layouts', () => {
   it('closes the pentagonal Real Felipe curtains and keeps the sally gates open', () => {
     const blockers = realFelipeCityBlockers();
     const anchor = AUTHORED_SITES.real_felipe_site.anchor;
-    // The fortress's twenty pieces and the nine of the small Santa Rosa beside it.
-    expect(blockers).toHaveLength(29);
     // A pentagon with five bastions (Rey, Reina, San Felipe, San Carlos, San José), not a square.
     const near = (p: { x: number; z: number }) => Math.hypot(p.x - anchor.x, p.z - anchor.z) < 22;
     expect(REAL_FELIPE_CITY_LAYOUT.filter((p) => p.asset === 'bastion' && near(p))).toHaveLength(5);
     expect(blockersCover(blockers, SANTA_ROSA_ANCHOR.x, SANTA_ROSA_ANCHOR.z + 7), 'Santa Rosa gate').toBe(false);
-    expect(blockersCover(blockers, SANTA_ROSA_ANCHOR.x, SANTA_ROSA_ANCHOR.z - 7), 'Santa Rosa wall').toBe(true);
+    expect(blockersCover(blockers, SANTA_ROSA_ANCHOR.x, SANTA_ROSA_ANCHOR.z - 12), 'Santa Rosa salient').toBe(true);
+    // The other two castles: a triangle on the shore and a square to the north.
+    const bastions = (p: { x: number; z: number }) =>
+      REAL_FELIPE_CITY_LAYOUT.filter((b) => b.asset === 'bastion' && Math.hypot(b.x - p.x, b.z - p.z) < 16).length;
+    expect([bastions(SANTA_ROSA_ANCHOR), bastions(SAN_MIGUEL_ANCHOR)]).toEqual([3, 4]);
+    // Two round towers over the bay, to the west, and the governor's house on the bastion opposite.
+    const towers = REAL_FELIPE_CITY_LAYOUT.filter((p) => p.asset === 'torreon');
+    expect(towers).toHaveLength(2);
+    for (const t of towers) expect(t.x).toBeLessThan(anchor.x - 8);
+    expect(REAL_FELIPE_CITY_LAYOUT.find((p) => p.asset === 'casa_gobernador')!.x).toBeGreaterThan(anchor.x + 8);
     expect(blockersCover(blockers, anchor.x, anchor.z - 16), 'north bastion').toBe(true);
     expect(blockersCover(blockers, anchor.x, anchor.z + 12.9), 'south gate').toBe(false);
     expect(blockersCover(blockers, anchor.x + 12.3, anchor.z + 4), 'east-south-east gate').toBe(false);
