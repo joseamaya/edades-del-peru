@@ -41,7 +41,7 @@ const inca = (mantle?: number): Partial<Record<DressRole, RoleDress>> => {
     },
     // Levies fight in the wool they came in.
     soldier: [uncu(0x8a7052, over(0.24)), uncu(0x755d45, over(0.24)), uncu(0x947c5c, over(0.24))],
-    elite: [uncu(0x7a7060, { painted: 'inca_checks', head: 'wood_helmet', ...over(0.24) })],
+    elite: [uncu(0x7a7060, { painted: 'inca_checks', head: 'cane_helmet', ...over(0.24) })],
     ranged: [uncu(0xc6b998, { painted: 'inca_quilt', ...over(0.16) })],
     amauta: {
       m: [uncu(0xc9bc9c, { painted: 'inca_tocapu', mantle: { color: 0x5a4636, length: 0.42 } })],

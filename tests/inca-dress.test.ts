@@ -81,6 +81,41 @@ describe('dress by rank in the Inca missions', () => {
     rig.dispose();
   });
 
+  it('gives the Inca warrior a woven helmet with its fret and plumes, not a plain bowl', () => {
+    setNaturalLook(true);
+    expect(incaLooks('inca', 'elite', true)![0]!.head).toBe('cane_helmet');
+    const rig = acquireRig('human_base', 'inca_elite_m')!;
+    const helmet = (rig.root.getObjectByName('attire_headband') as THREE.Mesh).geometry;
+    const color = helmet.getAttribute('color');
+    const tones = new Set<string>();
+    for (let i = 0; i < color.count; i++) tones.add([color.getX(i), color.getY(i), color.getZ(i)].join());
+    // Brown, white, the red binding and the disc on the brow.
+    expect(tones.size).toBeGreaterThanOrEqual(4);
+    // An army wears it: the woven design may not cost more than a small prop.
+    expect((helmet.index?.count ?? color.count) / 3).toBeLessThan(2200);
+    helmet.computeBoundingBox();
+    expect(helmet.boundingBox!.max.y).toBeGreaterThan(0.42);
+    expect(rig.root.getObjectByName('Hair_m')?.visible ?? false).toBe(false);
+    rig.dispose();
+  });
+
+  it('draws the thigh in under a patterned skirt, where no one colour would hide it', () => {
+    setNaturalLook(true);
+    const thigh = (variant: RigVariant): THREE.BufferAttribute => {
+      const rig = acquireRig('human_base', variant)!;
+      const position = (rig.root.getObjectByName('Body_m') as THREE.Mesh).geometry.getAttribute('position');
+      rig.dispose();
+      return position as THREE.BufferAttribute;
+    };
+    const plain = thigh('inca_soldier_m');
+    const checked = thigh('inca_elite_m');
+    expect(checked.count).toBe(plain.count);
+    let moved = 0;
+    for (let i = 0; i < plain.count; i++) if (Math.abs(plain.getX(i) - checked.getX(i)) > 1e-4) moved++;
+    expect(moved).toBeGreaterThan(20);
+    expect(moved).toBeLessThan(plain.count / 2);
+  });
+
   it('bares the thighs of the men of Chimor', () => {
     setNaturalLook(true);
     const triangles = (variant: RigVariant) => {
