@@ -106,6 +106,23 @@ trae: el **viento** y el **presagio de los dos sebos**. La nota histórica del j
 | Todos los Guerreros Inca con uncu de damero                                                   | Licencia: Xerez lo vio en un solo escuadrón                                                                           | `docs/historia/atuendos.md` §2ter                                                                                                                                                                  |
 | El número de soldados y la duración de los relojes                                            | Abstracción jugable                                                                                                   | Este dossier                                                                                                                                                                                       |
 
+## Cierre de la campaña: Cajamarca
+
+Cuatro escenas narradas al ganar la misión (`INCA_ENDING`). No se juega: fue una matanza de gente casi desarmada.
+
+| Afirmación | Certeza | Base |
+| --- | --- | --- |
+| Atahualpa acampado junto a Cajamarca y Huáscar preso | Documentado | Xerez; Sarmiento cap. LXVIII |
+| Entra en la plaza al caer la tarde | Documentado | Xerez: el sol se ponía |
+| Séquito «casi todo desarmado» | Discutido | Titu Cusi dice que sin armas; Xerez habla de armas escondidas bajo las camisetas |
+| Dos mil muertos en la plaza, en poco más de media hora | Una sola fuente | Xerez. Otras cifras son mayores; el juego dice «miles» y cita la suya |
+| Atahualpa manda matar a Huáscar en Antamarca, junto al Yanamayu, en 1533 | Una crónica | Sarmiento cap. LXIX |
+| Rescate en oro y plata, y ejecución de Atahualpa en 1533 | Documentado | El día exacto se discute y el juego no lo da |
+| Las imágenes: la plaza y la litera son las del Cusco y Huáscar; el río, el Cotabamba | Licencia del juego | Recreaciones con los mapas de la campaña |
+
+Leídos para este cierre: [Sarmiento, trad. Markham](https://www.gutenberg.org/files/20218/20218.txt) y
+[Xerez, ed. de 1891](https://archive.org/stream/verdaderarelaci00xere/verdaderarelaci00xere_djvu.txt).
+
 ## Fuentes
 
 - Sarmiento de Gamboa, P. _Historia de los Incas_ (1572), caps. LXIII–LXVIII. Trad. Markham, 1907:

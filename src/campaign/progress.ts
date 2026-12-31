@@ -1,4 +1,4 @@
-import { CAMPAIGNS, campaignIsReleased, type CampaignId } from './defs/campaigns';
+import { CAMPAIGNS, campaignIsReleased, type CampaignDef, type CampaignId } from './defs/campaigns';
 import { OPEN_ALL_MISSIONS } from '../core/release';
 
 export interface CampaignProgress {
@@ -123,4 +123,10 @@ function isCampaignOpening(missionId: string): boolean {
 /** The first unfinished mission on the series path, or null once the whole path is done. */
 export function nextSeriesMission(progress: CampaignProgress): SeriesMission | null {
   return seriesMissions().find((m) => !isMissionCompleted(progress, m.missionId)) ?? null;
+}
+
+/** A campaign is finished once its last mission is won: its closing scenes can be told. */
+export function isCampaignFinished(progress: CampaignProgress, campaign: CampaignDef): boolean {
+  const last = campaign.releasedMissionIds.at(-1);
+  return last !== undefined && isMissionCompleted(progress, last);
 }

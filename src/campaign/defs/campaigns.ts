@@ -2,9 +2,11 @@ import { MISSIONS, getMission } from './campaign';
 import type { MissionDef } from '../types';
 import type { CinematicBeat } from './cinematics';
 import {
+  INCA_ENDING,
   INDEPENDENCIA_PROLOGUE,
   INCA_PROLOGUE,
   PREINCA_PROLOGUE,
+  REPUBLICA_ENDING,
   REPUBLICA_PROLOGUE,
   VIRREINATO_PROLOGUE,
 } from './cinematics';
@@ -29,6 +31,8 @@ export interface CampaignDef {
   era: string;
   accent: string;
   prologue: CinematicBeat[];
+  /** Told once the last mission is won, and again from the campaign path. */
+  ending?: CinematicBeat[];
   /**
    * The launch catalogue in play order: four entries per campaign, released and planned
    * interleaved. Planned entries are shown in the menu as in development and are never playable.
@@ -68,6 +72,7 @@ export const CAMPAIGNS: CampaignDef[] = [
     era: 'Leyenda — 1532',
     accent: '#d8b35a',
     prologue: INCA_PROLOGUE,
+    ending: INCA_ENDING,
     path: ['m_tambotoco', 'm5_yahuar_pampa', 'm6_chimu_inca', 'm6b_guerra_civil'],
   },
   {
@@ -110,6 +115,7 @@ export const CAMPAIGNS: CampaignDef[] = [
     era: '1879 — 1883',
     accent: '#7a6a52',
     prologue: REPUBLICA_PROLOGUE,
+    ending: REPUBLICA_ENDING,
     path: ['m_tarapaca', 'm9_guerra_pacifico', 'm_miraflores', 'm_brena'],
   },
 ];

@@ -2235,3 +2235,13 @@ Used only as FLUX.2 multi-reference inputs (never redistributed) for the Andean 
 - [VOIDSTRIKE](https://github.com/braedonsaunders/voidstrike) (MIT): only the **idea** of the
   slot-based PBR terrain pipeline (albedo + packed surface) with blending by slope/elevation is taken.
   No files or assets from it are copied.
+
+## Closing scenes of the campaigns
+
+- **Location**: `public/media/cusco-inca/cierre-{campamento,plaza,emboscada,yanamayu}.webp`,
+  `public/media/brena/cierre-{marcha,sazon,retirada}.webp` and `public/media/arica/cierre-{paz,procesion,regreso}.webp`
+  (1920x1080 WebP, 2026-12-30).
+- **Source**: in-engine captures by `node scripts/capture_cinema.mjs --mission=<id> --only=<shot>`, with the shots in
+  `scripts/cinema-shots/`. They borrow the maps of the campaign (Cusco stands for Cajamarca; Arica for Tacna and Ancón)
+  and are neither photographs nor reconstruction claims.
+- **Runtime**: `INCA_ENDING`, `REPUBLICA_ENDING` and `SERIES_ENDING` in `src/campaign/defs/cinematics.ts`.

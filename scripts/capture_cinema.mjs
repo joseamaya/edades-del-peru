@@ -20,7 +20,8 @@ import { CINEMA_SHOTS } from './cinema-shots/index.mjs';
  * A row with `hold: true` stands where it is put, facing `face`: named people (`tag`) already on the map are moved
  * there. `triggers` + `seconds` play a moment of the mission first, `done` marks objectives (what they build shows),
  * `builds` and `stones` raise a site's own works and memory stones,
- * `posts` raises pircas on those objectives' nodes and `march` keeps the troops walking for that many ticks.
+ * `flags` plants the war's own flags (`{ nation, at: [x, z], lift?, yaw?, scale? }`),
+ * `plain` dresses the Republic's workers as townspeople, `posts` raises pircas on those objectives' nodes and `march` keeps the troops walking for that many ticks.
  *
  * Usage: node scripts/capture_cinema.mjs [--mission=ID] [--only=SHOT_ID,SHOT_ID] [--out=DIR] [--gpu]
  */
@@ -111,6 +112,11 @@ try {
           // and the fire tick runs by hand, since the ended mission no longer updates.
           const fireIds = shot.fires ? [...new Set((g.mission.def.fires ?? []).map((f) => f.objectiveId))] : [];
           for (const id of fireIds) g.mission.objState.set(id, 'completed');
+          // `plain` dresses the Republic's workers as townspeople: undyed linen instead of the army's blue.
+          if (shot.plain) {
+            const { POST_COLONIAL_SPECS } = await import('/src/model/defs/postColonialCharacters.ts');
+            Object.assign(POST_COLONIAL_SPECS.republica, { civilianCoat: 0xcfc3a8, civilianLower: 0x3a3328 });
+          }
           // `empty` leaves on the map only those the shot stages.
           if (shot.empty) for (const unit of [...g.units.values()]) g.dismissUnit(unit.id);
           // Named people already on the map are moved to their place, not doubled.
@@ -219,6 +225,27 @@ try {
               const p = g.resolveMissionPoint(n);
               g.spawnScriptedBuilding('wall', 0, p.x, p.z);
             }
+          if (shot.flags) {
+            const { flagGeometry } = await import('/src/rendering/warScenery.ts');
+            let sample = null;
+            g.scene.traverse((o) => {
+              if (!sample && o.type === 'Mesh' && !o.isInstancedMesh && !o.isSkinnedMesh) sample = o;
+            });
+            let cloth = null;
+            g.scene.traverse((o) => {
+              if (!cloth && o.material?.type === 'MeshStandardMaterial') cloth = o.material;
+            });
+            const Mesh = Object.getPrototypeOf(sample).constructor;
+            const material = new (Object.getPrototypeOf(cloth).constructor)({ vertexColors: true, roughness: 0.9 });
+            for (const f of shot.flags) {
+              const flag = new Mesh(flagGeometry(f.nation), material);
+              flag.position.set(f.at[0], g.terrain.getHeight(f.at[0], f.at[1]) + (f.lift ?? 0), f.at[1]);
+              flag.rotation.y = f.yaw ?? 0;
+              flag.scale.setScalar(f.scale ?? 1);
+              flag.castShadow = true;
+              g.scene.add(flag);
+            }
+          }
           for (const b of shot.buildings ?? []) g.spawnScriptedBuilding(b.kind, b.owner, b.at[0], b.at[1]);
           const c = g.camera.camera;
           const ey = g.terrain.getHeight(center[0] + eye[0], center[1] + eye[2]) + eye[1];
@@ -257,6 +284,7 @@ try {
             }
             col.needsUpdate = true;
           }
+          for (const u of g.units.values()) if (u.view?.healthBar) u.view.healthBar.visible = false;
           hideRings();
           // Shots fired during the staging ticks leave tracer and impact glows (pooled spheres added to
           // the scene by ProjectileView); an expanding impact reads as a translucent disc on a still.
@@ -274,7 +302,10 @@ try {
       );
       await page.waitForTimeout(600);
       const png = await page.screenshot({ type: 'png' });
-      const file = path.join(out, `${shot.id}.webp`);
+      // A campaign's closing may borrow another mission's ground: `out` names the folder the still belongs to.
+      const dir = shot.out ? path.join(out, '..', shot.out) : out;
+      fs.mkdirSync(dir, { recursive: true });
+      const file = path.join(dir, `${shot.id}.webp`);
       // ADR 0008 fits forty stills in about 3 MB, so each aims at ~80 KB (the test allows 160 KB). Busy ground (forest,
       // grass) compresses badly, so the quality steps down until the still fits.
       let quality = 80;
