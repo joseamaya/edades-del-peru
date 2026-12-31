@@ -1,8 +1,8 @@
 import { test, expect } from '@playwright/test';
 import { startMission } from './mission-start';
 
-/** Los reductos 1881: the men who come back are found, the grove is cut and the cartridges run down. */
-test('m_miraflores gathers the dispersed men and shows its cartridges', async ({ page }) => {
+/** Los reductos: the grove is cut in December, the men who come back are found and the cartridges run down. */
+test('m_miraflores raises its line, gathers the dispersed men and shows its cartridges', async ({ page }) => {
   test.setTimeout(300_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -38,9 +38,16 @@ test('m_miraflores gathers the dispersed men and shows its cartridges', async ({
         ? g.missionMarkers.group.children.map((c: any, i: number) => [`${i}:${c.name}`, c.visible])
         : [],
     );
-    send(mine('cavalry'), 'a1_quebrada');
-    send(mine('worker'), 'a1_olivar');
-    run(75);
+    send(mine('worker').slice(0, 6), 'a1_olivar');
+    send(mine('worker').slice(6), 'a1_sacos_mar');
+    run(110);
+    const ditch = g.missionMarkers.group.children
+      .filter((c: any) => c.name.startsWith('mission-marker:earthworks'))
+      .map((c: any) => c.visible);
+    document.querySelector<HTMLElement>('#ed-signals [data-signal="a1_basta"]')?.click();
+    run(2);
+    send(mine('cavalry'), 'a2_quebrada');
+    run(60);
     // A volley from the wall spends the common store.
     const stock = g.players[0].resources.silver;
     g.mission.ammunition.spend(mine('rifleman')[0]);
@@ -50,14 +57,16 @@ test('m_miraflores gathers the dispersed men and shows its cartridges', async ({
       red: document.querySelectorAll('.ed-res.res-low').length,
       before,
       after: mine('rifleman').length,
-      quebrada: g.mission.getObjectiveState('a1_quebrada'),
+      ditch,
+      quebrada: g.mission.getObjectiveState('a2_quebrada'),
       olivar: g.mission.getObjectiveState('a1_olivar'),
       spent,
       markers: Object.keys(markers).length,
     };
   });
 
-  expect(out.before, 'only Cáceres among the infantry of the line').toBe(1);
+  expect(out.before, 'in December the line has no regular infantry').toBe(0);
+  expect(out.ditch, 'only the ditch that was dug shows').toEqual([true, false]);
   expect(out.quebrada).toBe('completed');
   expect(out.after, 'the men of the ravine did not join').toBe(10);
   expect(out.olivar, 'the grove still stands').toBe('completed');

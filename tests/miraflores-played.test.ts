@@ -33,20 +33,43 @@ describe('Los reductos, played', () => {
         const left = game.mission.def.objectives.filter((o: { id: string }) => bot.state(o.id) === 'activo');
         expect(game.mission.won, JSON.stringify(left.map((o: { id: string }) => o.id))).toBe(true);
         // The player here never hesitates.
-        expect(minutes).toBeGreaterThan(8);
-        expect(minutes).toBeLessThan(16);
+        expect(minutes).toBeGreaterThan(9);
+        expect(minutes).toBeLessThan(18);
         expect(bot.state(sea ? 'a2_a_las_vias' : 'a2_al_mar')).toBe('failed');
         expect(bot.state(chase ? 'a3_volver' : 'a3_perseguir')).toBe('failed');
         expect(bot.state('a5_caceres')).toBe('completed');
       }, 90_000);
 
   it('sends the horse straight at the retreat if the grove was left standing', () => {
-    const { bot } = play({ sea: false, chase: false, noGrove: true }, (state) => state('a5_cubrir') === 'activo', 900);
+    const { bot } = play(
+      { sea: false, chase: false, works: ['a1_sacos_mar', 'a1_reducto', 'a1_sacos_vias'] },
+      (state) => state('a5_cubrir') === 'activo',
+      900,
+    );
     expect(bot.state('a1_olivar')).toBe('failed');
     for (let i = 0; i < 40; i++) game.update(1 / 20, 0);
     expect(bot.state('a5_olivos')).toBe('pendiente');
     const horse = [...game.units.values()].filter((u: any) => u.tag === 'caballeria_chilena');
     expect(horse.length).toBeGreaterThan(0);
+  }, 90_000);
+
+  it('has hands for three of the four works before San Juan falls', () => {
+    const { bot, minutes } = play({ sea: true, chase: false }, (state) => state('a2_quebrada') === 'activo', 300);
+    const works = ['a1_sacos_mar', 'a1_reducto', 'a1_olivar', 'a1_sacos_vias'];
+    expect(works.map(bot.state)).toEqual(['completed', 'completed', 'completed', 'failed']);
+    expect(bot.state('a1_canon')).toBe('completed');
+    expect(minutes).toBeCloseTo(2.5, 0);
+    expect(bot.hands(), 'the neighbours went home').toHaveLength(6);
+    // Behind the finished ditch a third gets through; where nothing was dug, the wall alone stops half.
+    const share = (x: number) => game.mission.shelter({ owner: 0, pos: { x, y: 0, z: 165 } }, { x, z: 185 });
+    expect([share(109), share(142), share(178)]).toEqual([0.33, 0.33, 0.5]);
+  }, 60_000);
+
+  it('can still be won by who raised nothing: redoubt 2 is closed during the truce', () => {
+    const { bot } = play({ sea: true, chase: false, works: [] });
+    expect(bot.state('a1_reducto')).toBe('failed');
+    expect(bot.state('a2_reducto')).toBe('completed');
+    expect(game.mission.won).toBe(true);
   }, 90_000);
 
   it('never touches the enemy during the truce', () => {

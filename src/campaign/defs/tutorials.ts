@@ -952,9 +952,15 @@ export const TUTORIALS: Record<string, TutorialDef> = {
     advisor: { name: 'Andrés A. Cáceres', portrait: 'caceres' },
     steps: [
       {
+        id: 'obras',
+        text: 'Reparte los picos entre los círculos dorados, cuatro en cada uno: trabajan solos mientras estén dentro. No da tiempo a las cuatro obras. El cañón de la estación se lleva como a cualquier unidad.',
+        check: { type: 'objectiveCompleted', objectiveId: 'a1_plazo' },
+      },
+      {
         id: 'dispersos',
+        gateObjective: 'a2_quebrada',
         text: 'Los que vuelven de San Juan esperan en los círculos: acércate con unos pocos hombres y se pondrán a tus órdenes. Llévalos después a las tapias, detrás del muro.',
-        check: { type: 'objectiveCompleted', objectiveId: 'a1_quebrada' },
+        check: { type: 'objectiveCompleted', objectiveId: 'a2_quebrada' },
       },
       {
         id: 'cartuchos',
@@ -964,7 +970,7 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
       {
         id: 'tapias',
-        text: 'Detrás de las tapias y los reductos tu gente recibe la mitad del daño: deja que se acerquen. Sal solo cuando toque cargar, y vuelve enseguida.',
+        text: 'Detrás de las tapias y los reductos tu gente recibe la mitad del daño, y donde acabaste el foso y los sacos, un tercio: deja que se acerquen. Sal solo cuando toque cargar, y vuelve enseguida.',
         gateObjective: 'a3_linea',
         check: { type: 'objectiveCompleted', objectiveId: 'a3_contra1' },
       },

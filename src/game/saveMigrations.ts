@@ -459,6 +459,12 @@ const STEPS: Record<number, Step> = {
     if (settings?.missionId === 'm_vilcabamba') return null;
     return { ...save, version: 69 };
   },
+  // Los reductos opens with the works of December: its goals were renumbered and Cáceres arrives in Act II.
+  69: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm_miraflores') return null;
+    return { ...save, version: 70 };
+  },
 };
 
 export type MigrationResult =

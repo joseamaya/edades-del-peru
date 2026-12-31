@@ -851,7 +851,7 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     sector: 'República',
     role: 'El reducto del Batallón 4 de la Reserva, junto a los rieles de Chorrillos',
     summary:
-      'Lo guarnecía el Batallón 4 de la Reserva, mandado por Ramón Ribeyro: vecinos de Lima, entre 300 y 400 hombres. Ribeyro escribió que la obra estaba sin terminar el día de la batalla. Era de tierra, abierta por detrás, con un foso delante. Entre los combatientes de la línea hubo también niños y muchachos; de tres se conserva el nombre: Agustín Salas, Alejandro Tirado Báscones y Manuel Bonilla, de 13 años. El trazado del reducto en el juego es una reconstrucción, y que se cierre durante la tregua es una licencia.',
+      'Lo guarnecía el Batallón 4 de la Reserva, mandado por Ramón Ribeyro: vecinos de Lima, entre 300 y 400 hombres. Ribeyro escribió que la obra estaba sin terminar el día de la batalla. Era de tierra, abierta por detrás, con un foso delante. Entre los combatientes de la línea hubo también niños y muchachos; de tres se conserva el nombre: Agustín Salas, Alejandro Tirado Báscones y Manuel Bonilla, de 13 años. El trazado del reducto en el juego es una reconstrucción, y que su frente se acabe, en diciembre o durante la tregua, es una licencia.',
     confidence:
       'batallón, jefe y obra incompleta documentados; trazado y cierre inferidos; los tres nombres, de una sola fuente',
     citation: 'R. Ribeyro, 1916; CEHMP; Basadre',
