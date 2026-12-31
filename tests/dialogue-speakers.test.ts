@@ -57,6 +57,12 @@ describe('dialogue speakers', () => {
       'Cochrane',
       // Los reductos: the townspeople who came with their own shovels, whom no source names.
       'Vecinos de Lima',
+      // La Defensa de Arica: the captains of the Unión and the Manco Cápac, and three unnamed voices of the port.
+      'Manuel Villavicencio',
+      'José Sánchez Lagomarsino',
+      'Artillero del Morro',
+      'Vigía de la «Unión»',
+      'Vecinos de Arica',
       // La Ciudad de los Reyes: its narrator, the curaca of the valley, two captains and a survivor, without a portrait.
       'Crónica de la Ciudad de los Reyes',
       'Taulichusco',

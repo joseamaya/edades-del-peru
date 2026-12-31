@@ -426,6 +426,15 @@ describe('save migrations', () => {
     expect(migrateSave(controlV45).status).toBe('migrated');
   });
 
+  it('drops the saves of Arica from before the Unión, and keeps the rest', () => {
+    const answer = snapshot(70);
+    answer.settings = { missionId: 'm9_guerra_pacifico' } as never;
+    expect(migrateSave(answer).status).toBe('too-old');
+    const other = snapshot(70);
+    other.settings = { missionId: 'm_miraflores' } as never;
+    expect(migrateSave(other).status).toBe('migrated');
+  });
+
   it('reports a stored save the current build cannot load', () => {
     const raw = JSON.stringify({ version: 4, settings: { missionId: 'm9_guerra_pacifico' } });
     const store = { getItem: () => raw, removeItem: () => {}, setItem: () => {} };

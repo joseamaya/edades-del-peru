@@ -912,19 +912,26 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
     ],
   },
-  // A garrison shared out among its forts, guns aimed by hand, and knowing when to leave a wall.
+  // Gangs shared out between two works under fire, a garrison among its forts, guns aimed by hand, and knowing when to leave a wall.
   m9_guerra_pacifico: {
-    advisor: { name: 'Francisco Bolognesi', portrait: 'bolognesi' },
+    // It opens in March, before Bolognesi has the command.
+    advisor: { name: 'Cómo se juega', guide: true },
     steps: [
       {
         id: 'select',
-        text: 'Haz clic en Bolognesi y después clic derecho en el círculo dorado para llevarlo. Para mover a varios, arrastra un recuadro sobre ellos.',
-        check: { type: 'objectiveCompleted', objectiveId: 'a1_salvo' },
+        text: 'Haz clic en More y después clic derecho en el círculo dorado para llevarlo. Para mover a varios, arrastra un recuadro sobre ellos.',
+        check: { type: 'objectiveCompleted', objectiveId: 'a1_vigia' },
+      },
+      {
+        id: 'cuadrillas',
+        text: 'Reparte a los descargadores entre los dos círculos: trabajan solos mientras estén dentro, y cuantos más, antes acaban. Sin carbón el barco no sale; los cartuchos son para junio. Las bombas caen siempre en los mismos sitios.',
+        gateObjective: 'a1_carbon',
+        check: { type: 'objectiveCompleted', objectiveId: 'a1_lleno' },
       },
       {
         id: 'reparto',
         text: 'La 7.ª División espera entre los fuertes: 24 hombres con Inclán al frente. Cada círculo pide un mínimo; los que sobren, donde creas que hará más falta. Detrás de los sacos reciben menos daño.',
-        gateObjective: 'a1_cerro',
+        gateObjective: 'a2_cerro',
         check: { type: 'objectiveCompleted', objectiveId: 'a2_abren_1' },
       },
       {

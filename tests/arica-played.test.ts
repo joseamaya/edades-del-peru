@@ -1,7 +1,16 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { setAutoStart } from '../src/core/Game';
 import { ARICA_HEIGHTFIELD } from '../src/model/defs/aricaHeightmap';
-import { ARICA_PLACES, ARICA_COURSE, ARICA_MONITOR } from '../src/model/defs/aricaPlaza';
+import {
+  ARICA_COCHRANE,
+  ARICA_COURSE,
+  ARICA_HUASCAR,
+  ARICA_LIGHTERS,
+  ARICA_MONITOR,
+  ARICA_PLACES,
+  ARICA_SORTIE,
+  ARICA_UNION,
+} from '../src/model/defs/aricaPlaza';
 import { sampleAuthoredHeight } from '../src/model/defs/authoredTerrain';
 import { aricaBot, type AricaPlan } from './arica-bot';
 import { headlessMission } from './headless';
@@ -36,14 +45,18 @@ describe('La Defensa de Arica, played', () => {
         const left = game.mission.def.objectives.filter((o: { id: string }) => bot.state(o.id) === 'activo');
         expect(game.mission.won, JSON.stringify(left.map((o: { id: string }) => o.id))).toBe(true);
         // The player here never hesitates.
-        expect(minutes).toBeGreaterThan(6);
-        expect(minutes).toBeLessThan(13);
+        expect(minutes).toBeGreaterThan(8);
+        expect(minutes).toBeLessThan(18);
+        for (const n of [1, 2, 3]) expect(bot.state(`a1_cajas_${n}`), `boxes ${n}`).toBe('completed');
         expect(bot.state(half ? 'a2_norte' : 'a2_medio')).toBe('failed');
         for (const n of [1, 2, 3]) expect(bot.state(`a2_impacto_${n}`) === 'completed', `round ${n}`).toBe(sea);
       }, 90_000);
 
   it('falls too soon for whoever leaves the forts to die', () => {
     const { bot } = play({ sea: true, half: false, bare: true });
+    // The Unión got away all the same.
+    expect(bot.state('a1_fin')).toBe('completed');
+    expect(bot.state('a1_cajas_1')).toBe('failed');
     expect(bot.state('a3_repliega')).toBe('failed');
     expect(game.mission.ended).toBe(true);
     expect(game.mission.won).toBe(false);
@@ -62,7 +75,18 @@ describe('the plaza', () => {
 
   it('floats every ship', () => {
     game = headlessMission('m9_guerra_pacifico');
-    for (const p of [ARICA_MONITOR, ...ARICA_COURSE.path])
+    const courses = [
+      ARICA_COURSE,
+      ARICA_COCHRANE,
+      ARICA_SORTIE,
+      ARICA_HUASCAR.comes,
+      ARICA_HUASCAR.goes,
+      ARICA_UNION.sighted,
+      ARICA_UNION.enters,
+      ARICA_UNION.leaves,
+    ].flatMap((c): readonly { x: number; z: number }[] => c.path);
+    const boats = Object.values(ARICA_LIGHTERS).flatMap((l) => [l.a, l.b]);
+    for (const p of [ARICA_MONITOR, ...courses, ...boats])
       expect(game.terrain.isWater(p.x, p.z), JSON.stringify(p)).toBe(true);
   });
 

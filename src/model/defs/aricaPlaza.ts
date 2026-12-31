@@ -1,5 +1,5 @@
 /**
- * La Defensa de Arica (`m9_guerra_pacifico`): the plaza of 5–7 June 1880 on the mission's own 320 m map, in world
+ * La Defensa de Arica (`m9_guerra_pacifico`): the plaza of March and June 1880 on the mission's own 320 m map, in world
  * metres (+x east, +z south). More than three kilometres are pressed into it and the order is the real one: the Morro
  * falls sheer to the sea south of the town and stretches east as one long back, with Cerro Gordo half way and a hollow
  * before the headland; the Ciudadela and the fuerte Este close its eastern end, over the mouth of the Azapa valley; the
@@ -75,14 +75,112 @@ export const ARICA_COURSE = {
 /** The water the guns of the Morro reach. */
 export const ARICA_GUN_REACH = { x: 17, z: 199, radius: 13 } as const;
 
-const legs = ARICA_COURSE.path.slice(1).map((to, i) => {
-  const from = ARICA_COURSE.path[i]!;
-  return { from, to, length: Math.hypot(to.x - from.x, to.z - from.z) };
-});
+interface Course {
+  readonly path: readonly { readonly x: number; readonly z: number }[];
+  readonly seconds: number;
+}
+
+/**
+ * 17 March 1880: the corvette *Unión* runs the blockade. She lies off the Morro in the dark, comes round to anchor
+ * between the monitor and the mole with her port side to the beach, and leaves at five close by the Alacrán.
+ */
+export const ARICA_UNION = {
+  sighted: {
+    path: [
+      { x: 3, z: 262 },
+      { x: 7, z: 204 },
+    ],
+    seconds: 10,
+  },
+  enters: {
+    path: [
+      { x: 7, z: 204 },
+      { x: 8, z: 150 },
+      { x: 9, z: 122 },
+      { x: 14, z: 114 },
+      { x: 17, z: 122 },
+      { x: 17, z: 140 },
+    ],
+    seconds: 25,
+  },
+  leaves: {
+    path: [
+      { x: 17, z: 140 },
+      { x: 15, z: 176 },
+      { x: 19, z: 202 },
+      { x: 18, z: 240 },
+      { x: 10, z: 316 },
+    ],
+    seconds: 36,
+  },
+  anchor: { x: 17, z: 140 },
+} as const satisfies Record<string, Course | { x: number; z: number }>;
+
+/** The *Huáscar*, under Chilean colours since Angamos: in from the south, and away by it. */
+export const ARICA_HUASCAR = {
+  comes: {
+    path: [
+      { x: 3, z: 306 },
+      { x: 9, z: 250 },
+      { x: 11, z: 226 },
+    ],
+    seconds: 26,
+  },
+  goes: {
+    path: [
+      { x: 11, z: 226 },
+      { x: 7, z: 217 },
+      { x: 3, z: 226 },
+      { x: 3, z: 308 },
+    ],
+    seconds: 36,
+  },
+} as const satisfies Record<string, Course>;
+
+/** The *Cochrane* crosses from north to south and is turned back. */
+export const ARICA_COCHRANE = {
+  path: [
+    { x: 3, z: 60 },
+    { x: 5, z: 112 },
+    { x: 5, z: 136 },
+    { x: 2, z: 130 },
+    { x: 2, z: 60 },
+  ],
+  seconds: 54,
+} as const satisfies Course;
+
+/** The *Manco Cápac* leaves her moorings to meet the *Huáscar*, and comes back. */
+export const ARICA_SORTIE = {
+  path: [
+    { x: 25, z: 170 },
+    { x: 19, z: 188 },
+    { x: 15, z: 200 },
+    { x: 20, z: 186 },
+    { x: 25, z: 170 },
+  ],
+  seconds: 60,
+} as const satisfies Course;
+
+/** The water the batteries of the north reach. */
+export const ARICA_NORTH_REACH = { x: 6, z: 116, radius: 13 } as const;
+/** Where the boxes come ashore, at the foot of the mole, and the coal waits, on the beach beside it. */
+export const ARICA_LANDING = { x: 48, z: 151 } as const;
+export const ARICA_COAL = { x: 47, z: 135 } as const;
+/** The lighters: from the ship's side to the mole, and from the beach to her side. */
+export const ARICA_LIGHTERS = {
+  boxes: { a: { x: 24, z: 144 }, b: { x: 34, z: 146.5 } },
+  coal: { a: { x: 37.5, z: 133 }, b: { x: 24.5, z: 132 } },
+} as const;
+/** The islet at the foot of the Morro, joined to the shore today. */
+export const ARICA_ALACRAN = { x: 31, z: 201, rx: 3.6, rz: 5 } as const;
 
 /** Where a ship is `seconds` after she weighs anchor. */
-export function aricaShipAt(seconds: number): { x: number; z: number } {
-  let left = Math.max(0, Math.min(1, seconds / ARICA_COURSE.seconds)) * legs.reduce((sum, l) => sum + l.length, 0);
+export function aricaShipAt(seconds: number, course: Course = ARICA_COURSE): { x: number; z: number } {
+  const legs = course.path.slice(1).map((to, i) => {
+    const from = course.path[i]!;
+    return { from, to, length: Math.hypot(to.x - from.x, to.z - from.z) };
+  });
+  let left = Math.max(0, Math.min(1, seconds / course.seconds)) * legs.reduce((sum, l) => sum + l.length, 0);
   for (const { from, to, length } of legs) {
     if (left <= length) {
       const k = left / length;
@@ -90,14 +188,19 @@ export function aricaShipAt(seconds: number): { x: number; z: number } {
     }
     left -= length;
   }
-  return ARICA_COURSE.path[ARICA_COURSE.path.length - 1]!;
+  return course.path[course.path.length - 1]!;
 }
 
-/** The seconds between which she can be hit. */
-export const ARICA_IN_REACH = (() => {
-  const inside = Array.from({ length: ARICA_COURSE.seconds * 10 }, (_, i) => i / 10).filter((s) => {
-    const ship = aricaShipAt(s);
-    return Math.hypot(ship.x - ARICA_GUN_REACH.x, ship.z - ARICA_GUN_REACH.z) < ARICA_GUN_REACH.radius;
-  });
-  return { from: inside[0]!, to: inside[inside.length - 1]! };
-})();
+/** The seconds of her first crossing of a ring of water, between which she can be hit. */
+function crossing(course: Course, ring: { x: number; z: number; radius: number }): { from: number; to: number } {
+  const times = Array.from({ length: course.seconds * 10 }, (_, i) => i / 10);
+  const inside = (s: number) => {
+    const ship = aricaShipAt(s, course);
+    return Math.hypot(ship.x - ring.x, ship.z - ring.z) < ring.radius;
+  };
+  const from = times.find(inside)!;
+  return { from, to: (times.find((s) => s > from && !inside(s)) ?? course.seconds) - 0.1 };
+}
+
+export const ARICA_IN_REACH = crossing(ARICA_COURSE, ARICA_GUN_REACH);
+export const ARICA_COCHRANE_IN_REACH = crossing(ARICA_COCHRANE, ARICA_NORTH_REACH);

@@ -2028,7 +2028,7 @@ test('plays m6b in five acts through the HUD: the road, Huanacu-pampa, the night
   expect(errors).toEqual([]);
 });
 
-test('plays La Defensa de Arica in five acts through the HUD: the answer, the bombardment, the forts, the race, the last cartridge', async ({
+test('plays La Defensa de Arica in five acts through the HUD: the Unión, the answer, the bombardment, the forts, the race, the last cartridge', async ({
   page,
 }) => {
   test.setTimeout(480_000);
@@ -2076,7 +2076,17 @@ test('plays La Defensa de Arica in five acts through the HUD: the answer, the bo
   });
   const why = JSON.stringify(out);
   expect(out.won, why).toBe(true);
-  expect(out.pressed, why).toEqual(['a1_respuesta', 'a2_mar_1', 'a2_mar_2', 'a2_mar_3', 'a2_norte', 'a5_mina']);
+  expect(out.pressed, why).toEqual([
+    'a1_monitor',
+    'a1_salva',
+    'a1_ahora',
+    'a2_respuesta',
+    'a2_mar_1',
+    'a2_mar_2',
+    'a2_mar_3',
+    'a2_norte',
+    'a5_mina',
+  ]);
   expect(out.phases, why).toEqual(['plaza', 'brechas', 'ciudadela', 'norte']);
   for (const n of [1, 2, 3]) expect(out.states[`a2_impacto_${n}`], why).toBe('completed');
   expect(out.states.a5_cumbre, why).toBe('completed');

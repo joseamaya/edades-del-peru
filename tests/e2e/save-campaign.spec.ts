@@ -1196,7 +1196,7 @@ test('saves and loads Arica in the middle of the bombardment', async ({ page }) 
     g.loop.stop();
     if (g.getPaused()) g.togglePause();
     const m = g.mission;
-    for (const id of ['a1_salvo', 'a1_consejo', 'a1_respuesta', 'a1_ciudadela', 'a1_este', 'a1_cerro'])
+    for (const id of ['a2_salvo', 'a2_consejo', 'a2_respuesta', 'a2_ciudadela', 'a2_este', 'a2_cerro'])
       m.objState.set(id, 'completed');
     for (let i = 0; i < 600; i++) {
       if (g.hud.isMissionCardOpen()) document.querySelector<HTMLElement>('.ed-mission-card')?.click();

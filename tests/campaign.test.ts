@@ -422,7 +422,9 @@ describe('campaign educational content', () => {
   it('m9 is the Arica land defense, not a naval promise', () => {
     const m9 = MISSIONS.find((m) => m.id === 'm9_guerra_pacifico')!;
     expect(m9.title).toContain('Arica');
-    expect(m9.start.units?.some((u) => u.tag === 'bolognesi')).toBe(true);
+    // March belongs to More and the people of the port; Bolognesi commands from Act II on.
+    expect(m9.start.units?.some((u) => u.tag === 'bolognesi')).toBe(false);
+    expect(JSON.stringify(m9.triggers.find((t) => t.id === 't_acto2')!.effects)).toContain('"bolognesi"');
     // Ships are fired on from the Morro, never steered.
     expect(m9.start.units?.some((u) => u.kind.includes('ship'))).toBe(false);
     expect(m9.objectives.map((o) => o.title).join(' ')).not.toMatch(/Huáscar|escuadra/i);
@@ -470,7 +472,7 @@ describe('campaign educational content', () => {
       ['m_lima_1821', 4],
       ['m8_independencia', 5],
       ['m_real_felipe', 4],
-      ['m9_guerra_pacifico', 5],
+      ['m9_guerra_pacifico', 6],
       ['m_tarapaca', 5],
       ['m_miraflores', 5],
       ['m_brena', 5],

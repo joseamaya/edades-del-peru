@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { m9GuerraPacifico as m } from '../src/campaign/defs/missions/m9_guerra_pacifico';
 import { getEducational } from '../src/campaign/defs/educational';
-import { ARICA_COURSE, ARICA_GUN_REACH, ARICA_IN_REACH, aricaShipAt } from '../src/model/defs/aricaPlaza';
+import {
+  ARICA_COCHRANE,
+  ARICA_COCHRANE_IN_REACH,
+  ARICA_COURSE,
+  ARICA_GUN_REACH,
+  ARICA_IN_REACH,
+  ARICA_NORTH_REACH,
+  aricaShipAt,
+} from '../src/model/defs/aricaPlaza';
 import { getAuthoredSite } from '../src/model/defs/sites';
 
 const goal = (id: string) => m.objectives.find((o) => o.id === id)!;
@@ -19,15 +27,48 @@ describe('La Defensa de Arica in five acts', () => {
       'Acto V',
     ]);
     expect(new Set(acts.filter((e) => e.pause).map((e) => e.kicker)).size).toBe(1);
-    expect(new Set(acts.map((e) => e.image)).size).toBe(4);
+    expect(new Set(acts.map((e) => e.image)).size).toBe(5);
   });
 
   it('opens every goal it hides, the first apart', () => {
     const opened = new Set(effects.flatMap((e) => (e.type === 'objective' ? [e.objectiveId] : [])));
     for (const o of m.objectives) {
-      if (o.id === 'a1_salvo') expect(o.hidden).toBe(false);
+      if (o.id === 'a1_vigia') expect(o.hidden).toBe(false);
       else expect(opened.has(o.id), o.id).toBe(true);
     }
+  });
+
+  it('lets the Unión go whatever the player does, and pays the boxes in cartridges for June', () => {
+    for (const n of [1, 2, 3]) {
+      expect(goal(`a1_cajas_${n}`).optional).toBe(true);
+      expect(trigger(`t_cajas_${n}`).effects).toContainEqual({ type: 'resources', amount: { silver: 45 } });
+    }
+    // Neither a dead gang nor a player who never gives the word keeps her in the port.
+    expect(goal('a1_carbon').survivable).toBe(true);
+    expect(trigger('t_lleno').condition).toMatchObject({ objectiveId: 'a1_carbon', state: 'over' });
+    expect(trigger('t_se_acaba').effects).toContainEqual(
+      expect.objectContaining({ objectiveId: 'a1_ahora', state: 'complete' }),
+    );
+    const march = m.triggers.slice(
+      0,
+      m.triggers.findIndex((t) => t.id === 't_acto2'),
+    );
+    expect(march.flatMap((t) => t.effects).some((e) => e.type === 'defeat')).toBe(false);
+    // Bolognesi did not command the plaza yet.
+    expect(JSON.stringify(march)).not.toMatch(/Bolognesi/);
+  });
+
+  it('turns the Cochrane only while she crosses the water of the northern batteries', () => {
+    const away = (s: number) => {
+      const ship = aricaShipAt(s, ARICA_COCHRANE);
+      return Math.hypot(ship.x - ARICA_NORTH_REACH.x, ship.z - ARICA_NORTH_REACH.z) - ARICA_NORTH_REACH.radius;
+    };
+    const { from, to } = ARICA_COCHRANE_IN_REACH;
+    expect(to - from).toBeGreaterThan(4);
+    expect(away(from + 0.5)).toBeLessThan(0);
+    expect(away(to - 0.5)).toBeLessThan(0);
+    expect(away(from - 1)).toBeGreaterThan(0);
+    expect(trigger('t_salva').requiresAll).toEqual(['a1_a_tiro']);
   });
 
   it('gives each ship one salvo, which only hits while she crosses the ring', () => {
