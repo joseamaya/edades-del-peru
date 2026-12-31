@@ -632,6 +632,7 @@ export function streamGeometry(
   width: number,
   ground: Ground,
   spread = 0,
+  drape = false,
 ): THREE.BufferGeometry {
   const curve = new THREE.CatmullRomCurve3(path.map((p) => new THREE.Vector3(p.x, 0, p.z)));
   const length = curve.getLength();
@@ -647,7 +648,10 @@ export function streamGeometry(
     const [p, way] = [curve.getPointAt(t), curve.getTangentAt(t)];
     const opened = 0.12 + 0.88 * THREE.MathUtils.smoothstep(t * length, 0, 14);
     const half = (width / 2) * opened * (0.92 + 0.12 * Math.sin(k * 0.92)) + spread;
-    level = Math.min(level, ground(p.x, p.z));
+    // A trickle over uneven ground lies on it; a stream runs level or down, never up.
+    level = drape
+      ? Math.max(...ACROSS.map((a) => ground(p.x - way.z * a * half, p.z + way.x * a * half))) - 0.08
+      : Math.min(level, ground(p.x, p.z));
     for (const a of ACROSS) {
       position.push(p.x - way.z * a * half, level + (spread ? 0.1 : 0.22), p.z + way.x * a * half);
       uv.push(a * half, t * length);
