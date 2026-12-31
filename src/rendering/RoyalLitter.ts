@@ -15,7 +15,7 @@ const IMAGE_TRAIL = 3.4;
 /** Heights in the bearers' own metres: the poles on their shoulders, and the bed resting on its feet. */
 const SHOULDER = 1.43;
 const RESTING = 0.3;
-const SEAT = 0.24;
+const SEAT = 0.42;
 const BEARERS = [
   [-0.62, 1.55],
   [0.62, 1.55],
@@ -157,7 +157,7 @@ function litterGeometry(): THREE.BufferGeometry {
   }
   pieces.push([box(1.0, 0.08, 1.5, 0, 0.07, 0), wood]);
   pieces.push([box(1.06, 0.05, 1.56, 0, 0.12, 0), red]);
-  pieces.push([box(0.56, 0.1, 0.5, 0, 0.19, -0.1), cream]);
+  pieces.push([box(0.56, 0.28, 0.5, 0, 0.28, -0.1), cream]);
   // The backrest, stepped like the painted ones of the coast.
   for (const [w, y] of [
     [0.98, 0.3],
@@ -214,7 +214,7 @@ function imageGeometry(): THREE.BufferGeometry {
 }
 
 /** Height of the canopy over the poles. */
-const CANOPY = 1.42;
+const CANOPY = 2;
 
 /** Four posts and a feathered roof over the seat; Guaman Poma draws the Inca's litter with one. */
 function canopyGeometry(): THREE.BufferGeometry {
