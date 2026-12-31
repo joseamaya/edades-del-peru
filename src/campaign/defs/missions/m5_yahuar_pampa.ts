@@ -4,6 +4,7 @@ import { YAHUAR_MAP_SIZE, chancaLength, yahuarLength, yahuarPoint } from '../../
 import {
   YAHUAR_CARMENCA,
   YAHUAR_IMAGE,
+  YAHUAR_INTICANCHA,
   YAHUAR_INTICANCHA_GATE,
   YAHUAR_PIRCA_NODES,
   YAHUAR_PIRCA_NODE_RADIUS,
@@ -129,6 +130,8 @@ const townKeepout = (x: number, z: number, rx: number, rz: number) => ({
   rx: rx / YAHUAR_MAP_SIZE,
   rz: rz / YAHUAR_MAP_SIZE,
 });
+/** The House of the Sun's terrace from corner to corner, and how near the plaza the player's people look over it. */
+const INTICANCHA_VIEW = { radius: 32, from: 60 } as const;
 const TOWN_KEEPOUTS = [
   townKeepout(172.5, 137.5, 22.5, 22),
   townKeepout(216, 160, 19.5, 11),
@@ -139,13 +142,15 @@ const TOWN_KEEPOUTS = [
 ];
 /**
  * Open ground no tree or outcrop is scattered on: the plaza (Huacaypata) round the opening base and the pampa
- * west and south of it, where the columns fight, and Ichupampa, where the two hosts meet in the open. The stone is
+ * west and south of it, where the columns fight, the parley, and Ichupampa, where the two hosts meet in the open. The stone is
  * cut up the hill (`quarries`).
  */
 const OPEN_GROUND = [
   townKeepout(211, 206, 25, 26),
   townKeepout(153, 213, 33, 27),
   townKeepout(ICHUPAMPA_FIELD.dx - 2, ICHUPAMPA_FIELD.dz, 28, 27),
+  // The parley, and the ground south of it, on the camera's side: a crown there covers the two men talking.
+  townKeepout(PARLEY.dx - 3, PARLEY.dz + 1, 10, 10),
 ];
 /** The player's seat on the plaza, in world metres (`CHANCA_CUSCO` on the 320 m map). */
 const YAHUAR_SEAT = { x: CHANCA_CUSCO.x * YAHUAR_MAP_SIZE, z: CHANCA_CUSCO.z * YAHUAR_MAP_SIZE };
@@ -211,6 +216,9 @@ const say = (text: string, speaker?: string, duration = Math.max(5, Math.ceil(te
   duration,
   ...(speaker ? { speaker } : {}),
 });
+/** A line that holds only while these goals are open: events may overtake it before its turn to be read. */
+const whileOpen = (until: string[], line: TriggerEffect): TriggerEffect =>
+  line.type === 'dialogue' ? { ...line, until } : line;
 const activate = (...ids: string[]): TriggerEffect[] =>
   ids.map((objectiveId) => ({ type: 'objective', objectiveId, state: 'activate', announce: true }));
 const objective = (objectiveId: string, state: 'complete' | 'fail'): TriggerEffect => ({
@@ -237,7 +245,12 @@ const toArms = (): TriggerEffect[] => [
     pos: { ref: 'player', dx: 6, dz: -10 },
     objective: 'position',
   },
-  say('¡A las armas! ¡Los chancas están encima! Yo los he visto.', 'Un quilliscachi'),
+  {
+    type: 'dialogue',
+    speaker: 'Un quilliscachi',
+    text: '¡A las armas! ¡Los chancas están encima! Yo los he visto.',
+    urgent: true,
+  },
   ...activate('a1_alarma'),
 ];
 const pits = (id: string, maxFires: number, gate: Partial<TriggerDef>): TriggerDef => ({
@@ -345,6 +358,8 @@ export const m5YahuarPampa: MissionDef = {
   defeat: 'El Cusco cae ante los chancas y el imperio no llega a nacer.',
   period: HistoricalPeriod.LATE_HORIZON,
   statsPeriod: true,
+  // The city is his: the House of the Sun is in plain view from the fringe to the last stone, not a black patch.
+  lookouts: [{ pos: point(YAHUAR_INTICANCHA), ...INTICANCHA_VIEW, opens: 'a5_retorno' }],
   tutorial: true,
   modelMission: true,
   fates: {
@@ -869,7 +884,7 @@ export const m5YahuarPampa: MissionDef = {
     },
     // Dark comes with the blows; a player who never went to the meeting sees it fall all the same.
     { id: 'a1_oscurece', kind: 'wait', time: 75, optional: true, hidden: true, title: 'Cae la noche' },
-    { id: 'a1_alarma', kind: 'wait', time: 5, hidden: true, title: '¡A las armas!' },
+    { id: 'a1_alarma', kind: 'wait', tracked: true, time: 5, hidden: true, title: '¡A las armas!' },
     // --- Act II: por cuatro partes (Sarmiento ch. XXVII) ---
     {
       id: 'obj_defend',
@@ -1338,7 +1353,10 @@ export const m5YahuarPampa: MissionDef = {
     ]),
     after('t_acceso', 'a1_acceso', [
       ...activate('a1_listo'),
-      say('Carmenca está cerrada. Usa el tiempo que queda, o reúnenos aquí si ya quieres esperarlos.'),
+      whileOpen(
+        ['a1_listo'],
+        say('Carmenca está cerrada. Usa el tiempo que queda, o reúnenos aquí si ya quieres esperarlos.'),
+      ),
     ]),
     after('t_hoyos_listos', 'a1_hoyos', [
       say('Los hoyos están cavados y cubiertos. Que nadie de los nuestros los pise.'),
@@ -1382,7 +1400,10 @@ export const m5YahuarPampa: MissionDef = {
       objective('a1_esperar', 'fail'),
       objective('a1_plazo', 'fail'),
       ...activate('a1_noche', 'a1_encuentro', 'a1_oscurece'),
-      say('Saldré a hablar con él ante la línea. Que venga una escolta conmigo: no me fío.', undefined, 7),
+      whileOpen(
+        ['a1_encuentro'],
+        say('Saldré a hablar con él ante la línea. Que venga una escolta conmigo: no me fío.', undefined, 7),
+      ),
       {
         type: 'wave',
         owner: 1,
@@ -1551,7 +1572,10 @@ export const m5YahuarPampa: MissionDef = {
       unlessAny: ['obj_defend'],
       effects: [
         ...activate('a2_cede'),
-        say('¡Han pasado Carmenca! Replegaos a la plaza, bajo los pucarás: aún no nos han vencido.'),
+        whileOpen(
+          ['obj_defend'],
+          say('¡Han pasado Carmenca! Replegaos a la plaza, bajo los pucarás: aún no nos han vencido.'),
+        ),
       ],
     },
     {
@@ -1560,7 +1584,7 @@ export const m5YahuarPampa: MissionDef = {
       condition: { type: 'objective', objectiveId: 'a2_paso_oeste', state: 'completed' },
       effects: [
         ...activate('a2_oeste'),
-        say('¡Otra columna sube por el oeste! Busca el pucará de la plaza.'),
+        whileOpen(['a2_oeste'], say('¡Otra columna sube por el oeste! Busca el pucará de la plaza.')),
         {
           type: 'wave',
           owner: 1,
@@ -1582,7 +1606,10 @@ export const m5YahuarPampa: MissionDef = {
       condition: { type: 'objective', objectiveId: 'a2_paso_sur', state: 'completed' },
       effects: [
         ...activate('a2_sur'),
-        say('¡Entran por Chocos-chacona! Somos pocos, pero de aquí no pasan.', 'chanan_curi_coca'),
+        whileOpen(
+          ['a2_sur'],
+          say('¡Entran por Chocos-chacona! Somos pocos, pero de aquí no pasan.', 'chanan_curi_coca'),
+        ),
         {
           type: 'wave',
           owner: 1,
@@ -1682,11 +1709,11 @@ export const m5YahuarPampa: MissionDef = {
     },
     after('t_apu', 'a3_apu', [
       { type: 'withdraw', owner: 1, entityTag: 'guardia_sur', pos: ICHUPAMPA_FIELD, rout: true },
-      say('¡El lado del sur cede! Apu Mayta los ha roto.'),
+      whileOpen(['a3_imagen'], say('¡El lado del sur cede! Apu Mayta los ha roto.')),
     ]),
     after('t_vica', 'a3_vica', [
       { type: 'withdraw', owner: 1, entityTag: 'guardia_norte', pos: ICHUPAMPA_FIELD, rout: true },
-      say('¡Vicaquirao los echa por el norte!'),
+      whileOpen(['a3_imagen'], say('¡Vicaquirao los echa por el norte!')),
     ]),
     {
       // The sinchis get away as soon as the men of Cusco come on: they have a second battle to lead. That they
@@ -1697,7 +1724,7 @@ export const m5YahuarPampa: MissionDef = {
       effects: [
         { type: 'withdraw', owner: 1, entityTag: 'tomay_huaraca', pos: ICHUPAMPA_TOMAY_POST, rout: true },
         { type: 'withdraw', owner: 1, entityTag: 'asto_huaraca', pos: ICHUPAMPA_ASTO_POST, rout: true },
-        say('Asto Huaraca y Tomay Huaraca se retiran, pero su guardia no suelta la imagen.'),
+        whileOpen(['a3_imagen'], say('Asto Huaraca y Tomay Huaraca se retiran, pero su guardia no suelta la imagen.')),
       ],
     },
     // Sarmiento's order: the prince charges, «great numbers of men» come down from the hills, the Chancas give
@@ -1731,7 +1758,7 @@ export const m5YahuarPampa: MissionDef = {
     after('t_persigue', 'a3_huida', [
       { type: 'withdraw', owner: 1, entityTag: 'andas_uscovilca', pos: ICHUPAMPA_FIELD, disband: true },
       ...activate('a3_persigue'),
-      say('Seguidlos por la pampa, que no se junten tan pronto.'),
+      whileOpen(['a3_persigue'], say('Seguidlos por la pampa, que no se junten tan pronto.')),
     ]),
     after('t_contra', 'a3_persigue', [
       // Time passes: the wounded recover, and the beaten columns are not a second enemy scattered over the pampa.
@@ -1752,8 +1779,14 @@ export const m5YahuarPampa: MissionDef = {
         image: 'media/chanca/intro-ichupampa.webp',
         text: 'Los chancas vuelven a Ichupampa y juntan más gente. Al Cusco llegan los pueblos que habían prometido ayuda, y Betanzos cuenta que el príncipe hizo cuatro escuadrones: uno para él y tres para sus amigos.',
       },
-      say('Que el Cusco se haga vasallo de los chancas, o teñiré mi lanza con sangre de inca.', 'asto_huaraca', 7),
-      say('Guardo esta ciudad por Ticci Viracocha, no por mí. No gastemos más palabras.', undefined, 6),
+      whileOpen(
+        ['obj_kill'],
+        say('Que el Cusco se haga vasallo de los chancas, o teñiré mi lanza con sangre de inca.', 'asto_huaraca', 7),
+      ),
+      whileOpen(
+        ['obj_kill'],
+        say('Guardo esta ciudad por Ticci Viracocha, no por mí. No gastemos más palabras.', undefined, 6),
+      ),
       ...activate('a4_marcha', 'a4_reconocer', 'a4_corte'),
       // The two bodies, with the long lances Sarmiento gives them.
       {
@@ -1792,35 +1825,46 @@ export const m5YahuarPampa: MissionDef = {
       neighbours(4, 2),
     ]),
     // The lords round Cusco keep their word, if they were asked; and more of them if they saw Carmenca hold.
-    after('t_vecinos', 'a3_persigue', [neighbours(6, 3), say('Llegan los pueblos vecinos, como prometieron.')], {
-      requiresAll: ['a1_mensajeros'],
-    }),
+    after(
+      't_vecinos',
+      'a3_persigue',
+      [neighbours(6, 3), whileOpen(['obj_kill'], say('Llegan los pueblos vecinos, como prometieron.'))],
+      {
+        requiresAll: ['a1_mensajeros'],
+      },
+    ),
     after(
       't_vecinos_mas',
       'a3_persigue',
-      [neighbours(6, 3), say('Vieron que Carmenca no cayó, y han traído a todos los suyos.')],
+      [neighbours(6, 3), whileOpen(['obj_kill'], say('Vieron que Carmenca no cayó, y han traído a todos los suyos.'))],
       { requiresAll: ['a1_mensajeros'], unlessAny: ['a2_cede'] },
     ),
     after('t_reconocer', 'a4_reconocer', [
       { type: 'explore', pos: ICHUPAMPA_TOMAY, radius: 20 },
       { type: 'explore', pos: ICHUPAMPA_ASTO, radius: 20 },
-      say(
-        'Son dos cuerpos. Tomay Huaraca está al sur, con menos gente; Asto Huaraca, al norte, con las lanzas.',
-        undefined,
-        7,
+      whileOpen(
+        ['a4_tomay', 'obj_kill'],
+        say(
+          'Son dos cuerpos. Tomay Huaraca está al sur, con menos gente; Asto Huaraca, al norte, con las lanzas.',
+          undefined,
+          7,
+        ),
       ),
       { type: 'camera', pos: ICHUPAMPA_FIELD, zoom: 52, seconds: 3 },
     ]),
     after('t_corte', 'a4_corte', [
       objective('a4_paso_refuerzo', 'fail'),
-      say('Vicaquirao tiene el camino del campamento. Nadie más llegará a Ichupampa.'),
+      whileOpen(['obj_kill'], say('Vicaquirao tiene el camino del campamento. Nadie más llegará a Ichupampa.')),
     ]),
     after('t_marcha', 'a4_marcha', [
       ...activate('obj_kill', 'a4_tomay'),
-      say(
-        'Si cae Tomay Huaraca, su ala huirá, pero daremos tiempo a que lleguen más chancas. Ir de frente contra Asto Huaraca es más corto y más duro.',
-        undefined,
-        8,
+      whileOpen(
+        ['a4_tomay', 'obj_kill'],
+        say(
+          'Si cae Tomay Huaraca, su ala huirá, pero daremos tiempo a que lleguen más chancas. Ir de frente contra Asto Huaraca es más corto y más duro.',
+          undefined,
+          8,
+        ),
       ),
       { type: 'camera', pos: ICHUPAMPA_FIELD, zoom: 52, seconds: 3 },
     ]),
@@ -1834,7 +1878,7 @@ export const m5YahuarPampa: MissionDef = {
     },
     after('t_refuerzo', 'a4_paso_refuerzo', [
       objective('a4_corte', 'fail'),
-      say('¡Llega más gente del campamento chanca!'),
+      whileOpen(['obj_kill'], say('¡Llega más gente del campamento chanca!')),
       {
         type: 'wave',
         owner: 1,
@@ -1851,7 +1895,7 @@ export const m5YahuarPampa: MissionDef = {
     ]),
     after('t_tomay', 'a4_tomay', [
       { type: 'withdraw', owner: 1, entityTag: 'ala_tomay', pos: CHANCA_FLIGHT, rout: true },
-      say('Tomay Huaraca ha caído y su ala huye. Queda Asto Huaraca.'),
+      whileOpen(['obj_kill'], say('Tomay Huaraca ha caído y su ala huye. Queda Asto Huaraca.')),
     ]),
     after('t_kill', 'obj_kill', [
       objective('a4_reconocer', 'fail'),
@@ -1869,10 +1913,13 @@ export const m5YahuarPampa: MissionDef = {
         rout: true,
       })),
       ...activate('a4_ruta'),
-      say(
-        'Asto Huaraca y Tomay Huaraca han muerto, y los suyos lo han visto. Seguidlos hacia Andahuaylas.',
-        undefined,
-        7,
+      whileOpen(
+        ['a4_ruta'],
+        say(
+          'Asto Huaraca y Tomay Huaraca han muerto, y los suyos lo han visto. Seguidlos hacia Andahuaylas.',
+          undefined,
+          7,
+        ),
       ),
     ]),
     after('t_ruta', 'a4_ruta', [
@@ -1897,7 +1944,10 @@ export const m5YahuarPampa: MissionDef = {
         text: 'Cusi Yupanqui lleva los despojos y los prisioneros al inca Viracocha para que los pise, como manda la costumbre. Tras la primera batalla, Viracocha había querido dar ese honor a Urco, su heredero. Los cronistas no coinciden en el lugar.',
       },
       ...activate('a5_despojos'),
-      say('Llevaré los despojos a mi padre. Que me acompañe una escolta: la gente de Urco no nos quiere bien.'),
+      whileOpen(
+        ['a5_despojos'],
+        say('Llevaré los despojos a mi padre. Que me acompañe una escolta: la gente de Urco no nos quiere bien.'),
+      ),
       { type: 'camera', pos: at(VIRACOCHA_CAMP), zoom: 50, seconds: 3, reveal: 20 },
     ]),
     after('t_despojos', 'a5_despojos', [
@@ -1910,10 +1960,13 @@ export const m5YahuarPampa: MissionDef = {
       { type: 'ritual', pos: at(VIRACOCHA_CAMP) },
       ...activate('a5_seguir', 'a5_rodear'),
       say('Los pisaré yo, por no ofenderte. Pero no volveré al Cusco: soy viejo.', 'inca_viracocha', 5),
-      say(
-        'Han escondido gente de Urco en el monte de la quebrada, camino del Cusco. ¿Seguimos, o los rodeamos?',
-        'vicaquirao',
-        8,
+      whileOpen(
+        ['a5_seguir', 'a5_rodear'],
+        say(
+          'Han escondido gente de Urco en el monte de la quebrada, camino del Cusco. ¿Seguimos, o los rodeamos?',
+          'vicaquirao',
+          8,
+        ),
       ),
       { type: 'camera', pos: at(YAHUAR_WOOD), zoom: 46, seconds: 2.5, reveal: 14 },
     ]),
@@ -1922,7 +1975,7 @@ export const m5YahuarPampa: MissionDef = {
     after('t_seguir', 'a5_seguir', [
       objective('a5_rodear', 'fail'),
       ...activate('a5_retorno'),
-      say('No me detendré por mi hermano. Cubridme, y al Cusco.'),
+      whileOpen(['a5_retorno'], say('No me detendré por mi hermano. Cubridme, y al Cusco.')),
     ]),
     {
       id: 't_emboscada',
@@ -1933,14 +1986,17 @@ export const m5YahuarPampa: MissionDef = {
       effects: [
         urcosMen(6, 3, WOOD_NORTH, INTICANCHA_GATE),
         urcosMen(6, 3, WOOD_SOUTH, INTICANCHA_GATE),
-        say('¡Una piedra desde el monte! Salen por los dos lados: no me detengo, cubridme.'),
+        whileOpen(['a5_retorno'], say('¡Una piedra desde el monte! Salen por los dos lados: no me detengo, cubridme.')),
       ],
     },
     // Betanzos (ch. IX): warned by his friends, he sent two parts of his men round the wood and rode into it with the third.
     after('t_rodear', 'a5_rodear', [
       objective('a5_seguir', 'fail'),
       ...activate('a5_cerco_norte', 'a5_cerco_sur', 'a5_retorno'),
-      say('Dos partes de la gente, una por cada lado del monte, sin ruido. Yo entraré por el camino.', undefined, 7),
+      whileOpen(
+        ['a5_cercado', 'a5_cerco_roto', 'a5_retorno'],
+        say('Dos partes de la gente, una por cada lado del monte, sin ruido. Yo entraré por el camino.', undefined, 7),
+      ),
     ]),
     after(
       't_cerco',
@@ -1950,7 +2006,7 @@ export const m5YahuarPampa: MissionDef = {
         urcosMen(8, 4, at(YAHUAR_WOOD)),
         // Betanzos: taken from both sides while they waited for one man on the road.
         { type: 'strike', pos: at(YAHUAR_WOOD), radius: 14, damage: 40, entityTag: 'gente_urco', quiet: true },
-        say('¡Ahora, por los dos lados! No esperaban a nadie a su espalda.'),
+        whileOpen(['a5_monte', 'a5_retorno'], say('¡Ahora, por los dos lados! No esperaban a nadie a su espalda.')),
       ],
       { requiresAll: ['a5_cerco_sur'], unlessAny: ['a5_cerco_roto'] },
     ),
@@ -1965,7 +2021,7 @@ export const m5YahuarPampa: MissionDef = {
         objective('a5_cerco_norte', 'fail'),
         objective('a5_cerco_sur', 'fail'),
         urcosMen(9, 5, at(YAHUAR_WOOD)),
-        say('¡Entramos antes de tiempo! Salen del monte: ¡a ellos!'),
+        whileOpen(['a5_monte', 'a5_retorno'], say('¡Entramos antes de tiempo! Salen del monte: ¡a ellos!')),
       ],
     },
     after('t_retorno', 'a5_retorno', [
@@ -2019,7 +2075,10 @@ export const m5YahuarPampa: MissionDef = {
         text: 'Cusi Yupanqui recibe la borla en la casa del Sol, sin el consentimiento de su padre. Pasan los años. Reina como Pachacútec y los chancas luchan ya a su lado. Rehace el Cusco con piedra labrada: la vieja Inticancha se desmonta para levantar otra sobre su planta.',
       },
       { type: 'site_phase', phase: 'desmonte' },
-      say("Llegan las cuadrillas de la mit'a. Levanta el depósito y acopia piedra de las canteras, madera y comida."),
+      whileOpen(
+        ['a5_acopio'],
+        say("Llegan las cuadrillas de la mit'a. Levanta el depósito y acopia piedra de las canteras, madera y comida."),
+      ),
       // Years have passed and the works are the state's: crews come by turns (mit'a), not only the townspeople
       // who carried stone to Carmenca and may have fallen in the assault (D'Altroy, The Incas, on labour duty).
       {
@@ -2038,7 +2097,10 @@ export const m5YahuarPampa: MissionDef = {
       't_acopio',
       'a5_acopio',
       [
-        say('Los materiales están en el depósito. Abre la ficha de la Inticancha y pulsa «Iniciar la casa del Sol».'),
+        whileOpen(
+          ['a5_muros'],
+          say('Los materiales están en el depósito. Abre la ficha de la Inticancha y pulsa «Iniciar la casa del Sol».'),
+        ),
         { type: 'camera', pos: INTICANCHA_GATE, zoom: 46, seconds: 2.5 },
       ],
       { requiresAll: ['a5_deposito'] },
@@ -2046,13 +2108,19 @@ export const m5YahuarPampa: MissionDef = {
     after('t_muros', 'a5_muros', [
       { type: 'site_phase', phase: 'muros' },
       ...activate('a5_recintos'),
-      say('Los muros se levantan sobre la planta antigua. Las cuadrillas siguen con las salas.'),
+      whileOpen(
+        ['a5_recintos'],
+        say('Los muros se levantan sobre la planta antigua. Las cuadrillas siguen con las salas.'),
+      ),
     ]),
     after('t_recintos', 'a5_recintos', [
       { type: 'site_phase', phase: 'recintos' },
       ...activate('a5_plaza'),
-      say(
-        'Falta la piedra fina, y esa la verá la ciudad entera. Reuníos en el patio: desde aquí empieza el Tahuantinsuyo.',
+      whileOpen(
+        ['a5_plaza'],
+        say(
+          'Falta la piedra fina, y esa la verá la ciudad entera. Reuníos en el patio: desde aquí empieza el Tahuantinsuyo.',
+        ),
       ),
     ]),
     after('t_plaza', 'a5_plaza', [{ type: 'site_phase', phase: 'coricancha' }]),

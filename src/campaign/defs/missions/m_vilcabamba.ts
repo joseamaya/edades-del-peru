@@ -787,6 +787,7 @@ export const mVilcabamba: MissionDef = {
     })),
     {
       ...wait('a4_gente', 9999, `Acto IV · Lleva al monte a ${NEEDED} familias: por el oeste o por el norte`),
+      tracked: true,
       optional: false,
     },
     load(
@@ -853,7 +854,7 @@ export const mVilcabamba: MissionDef = {
         title: `Acto V · Lleva al Inca hasta ${s.name}`,
         reward: 'Su esposa lo alcanza y descansa',
       },
-      wait(s.wife, 9999, 'Acto V · Espera a su mujer y cubre el camino'),
+      { ...wait(s.wife, 9999, 'Acto V · Espera a su mujer y cubre el camino'), tracked: true },
     ]),
     {
       ...wait('a5_sale', 24, 'Acto V · Loyola sale detrás de vosotros'),

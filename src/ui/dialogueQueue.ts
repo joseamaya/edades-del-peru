@@ -4,6 +4,8 @@ export interface DialogueLine {
   /** Shortest time on screen (s); a long line stays for as long as it takes to read. */
   duration: number;
   portrait?: string;
+  /** Whether events have overtaken the line: it is not worth saying any more. */
+  stale?: () => boolean;
 }
 
 /** Comfortable reading speed while playing (characters per second) and the time to notice the line. */
@@ -52,6 +54,7 @@ export class DialogueQueue {
   /** Drop the line on screen and move to the next one. */
   next(): void {
     this.lines.shift();
+    while (this.lines[0]?.stale?.()) this.lines.shift();
     this.start();
   }
 
@@ -77,6 +80,7 @@ export class DialogueQueue {
     if (!this.lines.length) return false;
     this.shown += dt;
     this.left -= dt;
+    if (this.lines[0]!.stale?.()) this.left = Math.min(this.left, HURRIED_SECONDS);
     if (this.left > 0) return false;
     this.next();
     return true;

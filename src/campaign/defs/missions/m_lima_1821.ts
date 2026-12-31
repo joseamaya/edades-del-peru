@@ -475,6 +475,7 @@ export const mLima1821: MissionDef = {
     {
       id: 'a4_entra',
       kind: 'wait',
+      tracked: true,
       time: 80,
       hidden: true,
       requires: 'a4_mirones',

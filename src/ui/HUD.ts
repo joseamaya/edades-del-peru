@@ -112,6 +112,7 @@ import {
 } from '../core/hotkeys';
 import { DialogueQueue } from './dialogueQueue';
 import { bonusOfTheAct, ACT_TITLE, latestAct, namesWait, objectiveTitles, splitGoalTitle } from './objectiveTitle';
+import { isStoryBeat } from '../campaign/storyBeat';
 import {
   BANNER_GOALS,
   bannerSeconds,
@@ -1632,8 +1633,15 @@ export class HUD {
   }
 
   /** Character dialogue (commander/narrator): lines wait their turn, stay long enough to read and can be skipped. */
-  showDialogue(name: string, text: string, duration = 5, portrait?: PortraitId, urgent = false): void {
-    this.dialogue.push({ name, text, duration, portrait }, urgent);
+  showDialogue(
+    name: string,
+    text: string,
+    duration = 5,
+    portrait?: PortraitId,
+    urgent = false,
+    stale?: () => boolean,
+  ): void {
+    this.dialogue.push({ name, text, duration, portrait, stale }, urgent);
     this.renderDialogue();
   }
 
@@ -1848,8 +1856,7 @@ export class HUD {
     };
     const isBonus = (row: (typeof rows)[number]): boolean => !!row.def.optional && row.def.kind !== 'wait';
     // A beat named only because nothing but «keep him alive» is open.
-    const isBeat = (row: (typeof rows)[number]): boolean =>
-      row.def.kind === 'wait' && !row.def.countdown && open.length > 0;
+    const isBeat = (row: (typeof rows)[number]): boolean => isStoryBeat(row.def) && open.length > 0;
     const main = current.filter((row) => !isBonus(row));
     const bonus = current.filter(isBonus);
     // One goal always shows its details: the player's pick, else the main one with the ring, else the first main

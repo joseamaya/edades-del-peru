@@ -575,7 +575,14 @@ export const m7TupacAmaru: MissionDef = {
       hidden: true,
       title: 'Acto II · Disputa en la iglesia',
     },
-    { id: 'a2_duelo', kind: 'wait', time: 9, hidden: true, title: 'Acto II · Entierra a los muertos de Sangarará' },
+    {
+      id: 'a2_duelo',
+      kind: 'wait',
+      tracked: true,
+      time: 9,
+      hidden: true,
+      title: 'Acto II · Entierra a los muertos de Sangarará',
+    },
     // --- Act III: «harto te he encargado» ---
     {
       id: 'a3_viveres',

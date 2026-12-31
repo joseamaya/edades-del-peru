@@ -580,6 +580,7 @@ export const mMiraflores: MissionDef = {
     {
       id: 'a2_tregua',
       kind: 'wait',
+      tracked: true,
       time: 14,
       hidden: true,
       title: 'Acto II · Espera en la línea: la tregua sigue en pie',

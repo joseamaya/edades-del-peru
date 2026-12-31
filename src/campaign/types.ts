@@ -529,7 +529,10 @@ export interface ObjectiveDef {
    * `minUnits`. An order to the whole army, met by the army that is left and not by the few who were near.
    */
   crewShare?: number;
-  /** An optional goal the tracker names beside the main one: an order given in the middle of a fight. */
+  /**
+   * An optional goal the tracker names beside the main one: an order given in the middle of a fight. On a `wait`
+   * without a clock, the beat asks something of the player («hold the line»): it is announced and leads as a goal.
+   */
   tracked?: boolean;
   /**
    * For a `hold`: only hands taken off their trade count, standing there or on their way. Fields and trees inside
@@ -820,7 +823,15 @@ export type TriggerEffect =
    */
   | { type: 'rest'; owner?: 0 | 1; entityTag?: string; pos?: MissionPoint; radius?: number }
   /** `urgent` puts the line on screen at once, over whatever was being told: a quake, a raid on its way. */
-  | { type: 'dialogue'; text: string; duration?: number; speaker?: string; urgent?: boolean }
+  /** `until`: the line is dropped if its turn comes once one of these goals has closed (advice for a fight already won). */
+  | {
+      type: 'dialogue';
+      text: string;
+      duration?: number;
+      speaker?: string;
+      urgent?: boolean;
+      until?: readonly string[];
+    }
   /**
    * A new act of the mission. A plaque under the top bar names it, `speaker` (the narrator by default) tells
    * `text`, and play goes on. `pause` stops the mission clock behind a full-screen card painted with `image`: at
@@ -993,9 +1004,9 @@ export interface MissionLookout {
   pos: MissionPoint;
   radius: number;
   from: number;
-  /** Watched from this goal's completion to the other's. */
+  /** Watched from this goal's completion to the other's; without `closes`, to the end of the mission. */
   opens: string;
-  closes: string;
+  closes?: string;
 }
 
 /**

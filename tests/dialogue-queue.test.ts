@@ -88,4 +88,24 @@ describe('a new act', () => {
     queue.startAct();
     expect(queue.current).toBeUndefined();
   });
+
+  it('drops the advice events have overtaken, and hurries it if it is on screen', () => {
+    const queue = new DialogueQueue();
+    let won = false;
+    queue.push(line('a'.repeat(340)));
+    queue.push({ ...line('Rodead el monte'), stale: () => won });
+    queue.push(line('Al Cusco'));
+    won = true;
+    queue.next();
+    expect(queue.current?.text).toBe('Al Cusco');
+    queue.push({ ...line('b'.repeat(340)), stale: () => won });
+    won = false;
+    queue.next();
+    expect(queue.current?.text).toBe('b'.repeat(340));
+    queue.update(1);
+    won = true;
+    queue.update(0.1);
+    queue.update(3.1);
+    expect(queue.current).toBeUndefined();
+  });
 });

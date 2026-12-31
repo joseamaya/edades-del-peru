@@ -27,6 +27,7 @@ import { t } from '../i18n';
 import { commanderFor } from '../model/defs/commanders';
 import { BUILDING_DEFS } from '../model/defs/buildings';
 import { splitSpeaker } from './dialogueLine';
+import { isStoryBeat } from './storyBeat';
 import { unitBaseKind, unitClassFor, unitTrainableInPeriod } from '../model/defs/units';
 import { phaseOrder } from '../model/defs/sitePhases';
 import type { MissionSave } from '../game/saveTypes';
@@ -580,7 +581,8 @@ export class Mission {
   /** The ground watched from the heights now (`MissionDef.lookouts`), for the fog of war. */
   watched(): { x: number; z: number; radius: number }[] {
     return (this.def.lookouts ?? []).flatMap((l) => {
-      if (this.objState.get(l.opens) !== 'completed' || this.objState.get(l.closes) === 'completed') return [];
+      if (this.objState.get(l.opens) !== 'completed' || (l.closes && this.objState.get(l.closes) === 'completed'))
+        return [];
       const at = this.resolvePoint(l.pos);
       const manned = [...this.game.units.values()].some(
         (u) => u.owner === 0 && !u.dead && distance2D(u.pos.x, u.pos.z, at.x, at.z) <= l.from,
@@ -1767,7 +1769,7 @@ export class Mission {
         break;
       }
       case 'dialogue':
-        this.triggerDialogue(fx.text, fx.duration ?? 5, fx.speaker, fx.urgent);
+        this.triggerDialogue(fx.text, fx.duration ?? 5, fx.speaker, fx.urgent, this.closedCheck(fx.until));
         break;
       case 'act':
         if (fx.pause) this.game.hud.showActCard(fx.kicker, fx.title, fx.text, fx.image, fx.closing);
@@ -1859,25 +1861,31 @@ export class Mission {
   }
 
   /** Show a line under a speaker, with that commander's portrait when the name resolves. */
-  private speak(name: string, text: string, duration: number, urgent?: boolean): void {
+  private speak(name: string, text: string, duration: number, urgent?: boolean, stale?: () => boolean): void {
     const cmd = commanderFor(name);
-    this.game.hud.showDialogue(cmd?.name ?? name, text, duration, cmd?.id, urgent);
+    this.game.hud.showDialogue(cmd?.name ?? name, text, duration, cmd?.id, urgent, stale);
   }
 
-  private triggerDialogue(text: string, duration = 5, speaker?: string, urgent?: boolean): void {
+  /** Whether any of these goals has closed, met or lost: what was said about them is old news. */
+  private closedCheck(ids?: readonly string[]): (() => boolean) | undefined {
+    if (!ids?.length) return undefined;
+    return () => ids.some((id) => ['completed', 'failed'].includes(this.objState.get(id) ?? ''));
+  }
+
+  private triggerDialogue(text: string, duration = 5, speaker?: string, urgent?: boolean, stale?: () => boolean): void {
     if (speaker) {
       // A named speaker keeps their (stylized) portrait even when the mission has a narrator.
-      this.speak(speaker, text, duration, urgent);
+      this.speak(speaker, text, duration, urgent, stale);
       return;
     }
     // A line may be written as `Nombre: —texto`. Only a prefix that resolves to a commander is a speaker:
     // anything else is prose and stays with the narrator.
     const line = splitSpeaker(text);
     if (line) {
-      this.game.hud.showDialogue(line.commander.name, line.text, duration, line.commander.id);
+      this.game.hud.showDialogue(line.commander.name, line.text, duration, line.commander.id, urgent, stale);
       return;
     }
-    this.speak(this.def.narrator ?? 'Comandante', text, duration, urgent);
+    this.speak(this.def.narrator ?? 'Comandante', text, duration, urgent, stale);
   }
 
   private win(): void {
@@ -2320,7 +2328,9 @@ export class Mission {
       this.complete(id);
       return true;
     }
-    if (announce) this.game.hud?.announceObjective('new', def.title, this.getObjectiveAnchor(id), id);
+    // A beat of the story («night falls») asks nothing of the player: it is no new goal.
+    if (announce && !isStoryBeat(def))
+      this.game.hud?.announceObjective('new', def.title, this.getObjectiveAnchor(id), id);
     return true;
   }
 
