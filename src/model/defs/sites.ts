@@ -54,7 +54,7 @@ import {
 import { ARICA_PLACES, ARICA_PLAZA_SIZE } from './aricaPlaza';
 import { ARICA_LAST_LINE, ARICA_MORRO_GUNS, ARICA_PHASE_PLAN, aricaWorksBlockers } from './aricaWorks';
 import { TARAPACA_HEIGHTFIELD } from './tarapacaHeightmap';
-import { TARAPACA_PLACES, TARAPACA_SIZE } from './tarapacaValley';
+import { TARAPACA_PLACES, tarapacaScree, TARAPACA_SIZE } from './tarapacaValley';
 import { BRENA_PHASE_PLAN, brenaWorksBlockers } from './brenaWorks';
 import { BRENA_HANGING_BRIDGE, BRENA_PLACES, BRENA_SIZE } from './brenaValley';
 import { MANTARO_HEIGHTFIELD } from './mantaroHeightmap';
@@ -1463,7 +1463,7 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
         h: 5,
       },
     ],
-    blockers: [...tarapacaCityBlockers()],
+    blockers: [...tarapacaCityBlockers(), ...tarapacaScree()],
     simulationCollision: true,
     blockerPadding: 0.5,
     buildKeepout: [
