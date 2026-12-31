@@ -315,7 +315,12 @@ export const mJuntaCusco: MissionDef = {
       groundCoverWeights: { grass: 0.4, ichu: 1.6, pebble: 0.4, gravel: 0.3 },
     },
   },
-  atmosphere: { fogDensity: 0.001, sunWarmth: 1.0, skyTint: '#c9d3d5' },
+  atmosphere: {
+    fogDensity: 0.001,
+    sunWarmth: 1.0,
+    skyTint: '#c9d3d5',
+    naturalLight: { bounce: '#8a8468', ground: { trodden: '#8f7752', tilled: '#6c5a3d' } },
+  },
   timeOfDay: 'morning',
   startingEra: Era.REPUBLIC,
   unitSpeedScale: 0.8,

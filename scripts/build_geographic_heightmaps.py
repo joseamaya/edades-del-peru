@@ -262,10 +262,11 @@ def tupac(x: float, z: float) -> float:
     h += smooth(30.0, 4.0, x) * (5.0 + 1.4 * math.sin(z * 0.07)) * (1.0 - smooth(180.0, 206.0, z))
     m = 1.0 - smooth(34.0, 58.0, math.hypot(max(0.0, abs(x - TUPAC_CUSCO[0]) - 30.0), z - TUPAC_CUSCO[1]))
     h = h * (1.0 - m) + TUPAC_CUSCO_Y * m
-    # The Vilcanota, with a gravel bar where the road crosses; the Apurimac in its gorge, crossed by one bridge.
+    # The Vilcanota, with a gravel bar where the road crosses, half a metre under water so the river runs whole; the
+    # Apurimac in its gorge, crossed by one bridge.
     bar = max(1.0 - smooth(half - 3.0, half + 4.0, abs(z - fz)) for fz, half in TUPAC_FORDS)
-    mask = 1.0 - smooth(3.0, 8.0 + 6.0 * bar, path_distance(x, z, VILCANOTA))
-    h = h * (1.0 - mask) + min(h, 1.0 + 2.0 * bar) * mask
+    mask = 1.0 - smooth(3.0, 8.0 + 4.0 * bar, path_distance(x, z, VILCANOTA))
+    h = h * (1.0 - mask) + min(h, 1.0 + 0.72 * bar) * mask
     deck = 1.0 - smooth(2.6, 4.2, abs(x - TUPAC_BRIDGE[0]))
     mask = 1.0 - smooth(4.0, 11.0, path_distance(x, z, APURIMAC))
     h = h * (1.0 - mask) + min(h, 0.8 + 2.4 * deck) * mask

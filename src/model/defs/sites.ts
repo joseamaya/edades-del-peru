@@ -56,8 +56,16 @@ import { MIRAFLORES_REDOUBTS, MIRAFLORES_SIZE, MIRAFLORES_VILLAGE } from './mira
 import { INDEPENDENCE_WORKS_PHASES, QUINUA_CHURCH, QUINUA_TENTS, independenceWorksBlockers } from './independenceWorks';
 import { INDEPENDENCE_PLACES, INDEPENDENCE_SIZE } from './independenceValley';
 import { TUPAC_CHURCH, TUPAC_PHASE_PLAN, TUPAC_VIVERES, tupacWorksBlockers } from './tupacWorks';
-import { REBELLION, TUPAC_COMBAPATA, TUPAC_CUSCO, TUPAC_PILPINTO, TUPAC_SANGARARA, TUPAC_SIZE } from './tupacValley';
-import { TUPAC_HEIGHTFIELD } from './tupacHeightmap';
+import {
+  REBELLION,
+  TUPAC_APURIMAC_PATH,
+  TUPAC_COMBAPATA,
+  TUPAC_CUSCO,
+  TUPAC_PILPINTO,
+  TUPAC_SANGARARA,
+  TUPAC_SIZE,
+} from './tupacValley';
+import { TUPAC_HEIGHTFIELD, TUPAC_RIVER_PATH } from './tupacHeightmap';
 import { VILCABAMBA_1572_PLACES, VILCABAMBA_1572_SIZE } from './vilcabamba1572Valley';
 import { VILCABAMBA1572_HEIGHTFIELD } from './vilcabamba1572Heightmap';
 import { VILCABAMBA_1572_BOULDERS, VILCABAMBA_1572_PHASE_PLAN, vilcabamba1572Blockers } from './vilcabamba1572Works';
@@ -137,7 +145,7 @@ import { ARICA_HEIGHTFIELD } from './aricaHeightmap';
 import { CALLAO_HEIGHTFIELD } from './callaoHeightmap';
 import { aricaLength } from './aricaSite';
 import { cuscoIncaLength } from './cuscoIncaSite';
-import { JUNTA_HEIGHTFIELD } from './juntaHeightmap';
+import { JUNTA_HEIGHTFIELD, JUNTA_RIVER_PATH } from './juntaHeightmap';
 import {
   TAMBOTOCO_GROUND,
   TAMBOTOCO_GROUND_SIZE,
@@ -1241,6 +1249,23 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       ...DEFAULT_SITE_TERRAIN,
       flatNormals: true,
       suppressSnow: true,
+      // The Vilcanota and the Apurímac in the dry months: cold and shallow over cobbles.
+      water: {
+        deep: '#2a4a46',
+        shallow: '#577f76',
+        sheen: 0.12,
+        foam: 0.1,
+        fog: 0.24,
+        refraction: 0.15,
+        river: {
+          path: TUPAC_RIVER_PATH,
+          halfWidth: 6,
+          deep: '#38544c',
+          shallow: '#7d9180',
+          speed: 1.2,
+          tributaries: [TUPAC_APURIMAC_PATH],
+        },
+      },
     },
   },
   independence_site: {
@@ -1618,7 +1643,17 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       suppressSnow: true,
       // The Cusco basin (5.7 m) reads wet, the altiplano (4.0 m) reads as puna grass.
       moisture: { valleyHeight: 7.6, valleyRange: 3.4, bankStart: 0.12, bankRange: 0.1 },
-      water: { deep: '#1c3a44', shallow: '#4f7a74', sheen: 0.12, foam: 0.1, fog: 0.22, refraction: 0.15, grid: 64 },
+      // The Llalli and the Umachiri in the rains: brown with silt and running fast.
+      water: {
+        deep: '#2c4744',
+        shallow: '#66796a',
+        sheen: 0.12,
+        foam: 0.1,
+        fog: 0.22,
+        refraction: 0.15,
+        grid: 64,
+        river: { path: JUNTA_RIVER_PATH, halfWidth: 6, deep: '#4d5244', shallow: '#8c8566', speed: 1.5 },
+      },
     },
   },
   // La Ciudad de los Reyes (`m_lima`): the founding of 1535 and the siege of 1536, drawn from `lima1535Works.ts`.
