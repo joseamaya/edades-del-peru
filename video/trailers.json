@@ -3176,6 +3176,1488 @@
         }
       ]
     },
+    "m5_yahuar_pampa": {
+      "number": 6,
+      "act": "EL TAHUANTINSUYO",
+      "title": "Yahuar Pampa",
+      "place": "Cusco · 1438",
+      "hero": "Cusi Yupanqui",
+      "titleShot": "titulo",
+      "endLine": "MISIÓN 6 · YAHUAR PAMPA",
+      "shots": [
+        {
+          "name": "gancho",
+          "seconds": 3.6,
+          "time": 0.4,
+          "phases": [[0, "defences"]],
+          "fov": 46,
+          "clearLens": true,
+          "daylight": 0.6,
+          "build": [
+            {
+              "kind": "wall",
+              "at": [167.07, 186.86],
+              "search": 0,
+              "from": 1,
+              "to": 1
+            },
+            {
+              "kind": "wall",
+              "at": [168.4, 184.99],
+              "search": 0,
+              "from": 1,
+              "to": 1
+            },
+            {
+              "kind": "wall",
+              "at": [169.74, 183.12],
+              "search": 0,
+              "from": 1,
+              "to": 1
+            },
+            {
+              "kind": "wall",
+              "at": [171.08, 181.24],
+              "search": 0,
+              "from": 1,
+              "to": 1
+            },
+            {
+              "kind": "wall",
+              "at": [172.41, 179.37],
+              "search": 0,
+              "from": 1,
+              "to": 1
+            },
+            {
+              "kind": "wall",
+              "at": [175.09, 175.63],
+              "search": 0,
+              "from": 1,
+              "to": 1
+            },
+            {
+              "kind": "wall",
+              "at": [176.42, 173.76],
+              "search": 0,
+              "from": 1,
+              "to": 1
+            },
+            {
+              "kind": "wall",
+              "at": [177.76, 171.88],
+              "search": 0,
+              "from": 1,
+              "to": 1
+            },
+            {
+              "kind": "wall",
+              "at": [179.1, 170.01],
+              "search": 0,
+              "from": 1,
+              "to": 1
+            },
+            {
+              "kind": "wall",
+              "at": [180.43, 168.14],
+              "search": 0,
+              "from": 1,
+              "to": 1
+            }
+          ],
+          "stock": {
+            "wood": 900,
+            "stone": 900,
+            "food": 900,
+            "silver": 300
+          },
+          "warmup": 0.1,
+          "rows": [
+            {
+              "kind": "inca_warrior",
+              "owner": 0,
+              "count": 14,
+              "at": [173, 178.5],
+              "to": [168, 175],
+              "order": "attack_move"
+            },
+            {
+              "kind": "soldier",
+              "owner": 0,
+              "count": 10,
+              "at": [177, 181.5],
+              "to": [171, 177],
+              "order": "attack_move"
+            },
+            {
+              "kind": "inca_slinger",
+              "owner": 0,
+              "count": 8,
+              "at": [182, 184],
+              "to": [179, 182],
+              "order": "hold"
+            }
+          ],
+          "setup": {
+            "party": {
+              "from": [210, 198],
+              "radius": 42,
+              "to": [290, 280],
+              "keepRows": true
+            },
+            "cast": [
+              {
+                "tag": "cusi_yupanqui",
+                "at": [171.5, 180],
+                "to": [167.5, 177],
+                "order": "attack_move"
+              }
+            ],
+            "effectsAt": [
+              {
+                "at": -1,
+                "trigger": "t_columna_furia",
+                "types": ["wave"]
+              }
+            ],
+            "ordersAt": [
+              {
+                "at": -1,
+                "owner": 1,
+                "near": [136.8, 158.4],
+                "radius": 16,
+                "order": "attack_move",
+                "to": [174, 178.5],
+                "from": [160, 169.5]
+              }
+            ],
+            "settle": 0.9
+          },
+          "eye": [
+            [163.6, 2.4, 187.5],
+            [164.6, 2.1, 185]
+          ],
+          "look": [
+            [166.8, 1.5, 175],
+            [166.5, 1.5, 174]
+          ],
+          "v": {
+            "eye": [
+              [175, 3.7, 182.8],
+              [174, 3.5, 182]
+            ],
+            "look": [
+              [165, 1.2, 173.6],
+              [164.4, 1.2, 173.2]
+            ],
+            "fov": 54
+          }
+        },
+        {
+          "name": "titulo",
+          "seconds": 4,
+          "time": 0.42,
+          "phases": [[0, "killke"]],
+          "fov": 46,
+          "daylight": 1,
+          "fauna": true,
+          "eye": [
+            [190, 15, 232],
+            [197, 12, 226]
+          ],
+          "look": [
+            [236, 3, 182],
+            [238, 3, 182]
+          ],
+          "setup": {
+            "party": {
+              "from": [210, 198],
+              "radius": 42,
+              "to": [212, 205],
+              "keepRows": true
+            }
+          },
+          "v": {
+            "keep": true
+          }
+        },
+        {
+          "name": "huida",
+          "seconds": 2.8,
+          "time": 0.3,
+          "phases": [[0, "killke"]],
+          "fov": 40,
+          "daylight": 0.3,
+          "clearLens": true,
+          "setup": {
+            "party": {
+              "from": [210, 198],
+              "radius": 42,
+              "to": [290, 280],
+              "keepRows": true
+            },
+            "cast": [
+              {
+                "tag": "cusi_yupanqui",
+                "at": [212.9, 225.9],
+                "to": [211.9, 225.1],
+                "order": "move",
+                "pace": 0.6
+              },
+              {
+                "tag": "inca_viracocha",
+                "at": [206.4, 223.6],
+                "to": [190, 217],
+                "order": "move",
+                "pace": 1
+              },
+              {
+                "tag": "inca_urco",
+                "at": [204.6, 221.6],
+                "to": [188, 215],
+                "order": "move",
+                "pace": 1
+              }
+            ]
+          },
+          "rows": [
+            {
+              "kind": "soldier",
+              "owner": 0,
+              "count": 3,
+              "at": [201, 221],
+              "to": [185, 215],
+              "order": "move"
+            },
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 4,
+              "at": [203, 224.6],
+              "to": [187, 218],
+              "order": "move"
+            }
+          ],
+          "eye": [
+            [214.4, 2.2, 228.6],
+            [214.0, 2.2, 228.2]
+          ],
+          "look": [
+            [205, 1.5, 221.5],
+            [204, 1.5, 221]
+          ],
+          "texts": [
+            {
+              "str": "EL INCA HUYE",
+              "font": "display",
+              "size": 64,
+              "y": "h*0.18",
+              "pop": true
+            }
+          ],
+          "v": {
+            "eye": [
+              [215.6, 2.4, 230.4],
+              [215.2, 2.3, 229.8]
+            ],
+            "look": [
+              [206.6, 1.6, 221.3],
+              [205.9, 1.6, 220.8]
+            ],
+            "fov": 56
+          }
+        },
+        {
+          "name": "heroe",
+          "seconds": 3.2,
+          "time": 0.36,
+          "phases": [[0, "killke"]],
+          "fov": 38,
+          "daylight": 0.6,
+          "clearLens": true,
+          "setup": {
+            "party": {
+              "from": [210, 198],
+              "radius": 42,
+              "to": [290, 280],
+              "keepRows": true
+            },
+            "cast": [
+              {
+                "tag": "cusi_yupanqui",
+                "at": [206, 221],
+                "to": [202.5, 221.3],
+                "pace": 0.8
+              }
+            ]
+          },
+          "rows": [
+            {
+              "kind": "inca_warrior",
+              "owner": 0,
+              "count": 12,
+              "at": [209.6, 221],
+              "to": [206.1, 221.3],
+              "order": "move"
+            },
+            {
+              "kind": "soldier",
+              "owner": 0,
+              "count": 14,
+              "at": [215, 221],
+              "to": [211.5, 221.3],
+              "order": "move"
+            }
+          ],
+          "eye": [
+            [197.6, 1.7, 223],
+            [196, 1.9, 223.8]
+          ],
+          "look": [
+            [205, 2.05, 221.2],
+            [204, 2, 221.2]
+          ],
+          "texts": [
+            {
+              "str": "TÚ TE QUEDAS",
+              "font": "display",
+              "size": 64,
+              "y": "h*0.18",
+              "pop": true
+            }
+          ],
+          "v": {
+            "eye": [
+              [196.6, 1.8, 223.2],
+              [194.4, 2, 223.8]
+            ],
+            "look": [
+              [204.5, 1.7, 221.2],
+              [203.5, 1.7, 221.2]
+            ],
+            "fov": 50
+          }
+        },
+        {
+          "name": "chancas",
+          "seconds": 3,
+          "time": 0.33,
+          "phases": [[0, "killke"]],
+          "fov": 36,
+          "daylight": 0.2,
+          "clearLens": true,
+          "setup": {
+            "party": {
+              "from": [210, 198],
+              "radius": 42,
+              "to": [290, 280],
+              "keepRows": true
+            },
+            "effectsAt": [
+              {
+                "at": -1,
+                "trigger": "t_columna_furia",
+                "types": ["wave"]
+              },
+              {
+                "at": -1,
+                "trigger": "t_oeste",
+                "types": ["wave"]
+              }
+            ],
+            "ordersAt": [
+              {
+                "at": -1,
+                "owner": 1,
+                "near": [136.8, 158.4],
+                "radius": 16,
+                "order": "move",
+                "to": [156, 188],
+                "from": [137, 185.5]
+              },
+              {
+                "at": -1,
+                "owner": 1,
+                "near": [124.8, 206.4],
+                "radius": 16,
+                "order": "move",
+                "to": [146, 188],
+                "from": [127, 185.5]
+              }
+            ]
+          },
+          "eye": [
+            [146.5, 1.7, 190],
+            [148, 2.6, 191.5]
+          ],
+          "look": [
+            [132, 1.7, 184.6],
+            [132, 1.7, 184.6]
+          ],
+          "texts": [
+            {
+              "str": "LOS CHANCAS YA VIENEN",
+              "font": "display",
+              "size": 64,
+              "y": "h*0.18",
+              "pop": true
+            }
+          ],
+          "v": {
+            "eye": [
+              [148.5, 2, 191.6],
+              [151.2, 3.2, 193.8]
+            ],
+            "look": [
+              [132, 1.7, 184.6],
+              [132, 1.5, 184.6]
+            ]
+          }
+        },
+        {
+          "name": "pircas",
+          "seconds": 2.8,
+          "time": 0.42,
+          "phases": [[0, "killke"]],
+          "hud": true,
+          "objectives": {
+            "through": "a1_pircas"
+          },
+          "stock": {
+            "wood": 900,
+            "stone": 900,
+            "food": 900,
+            "silver": 300
+          },
+          "build": [
+            {
+              "kind": "wall",
+              "at": [167.07, 186.86],
+              "search": 0,
+              "from": 0.1,
+              "to": 1
+            },
+            {
+              "kind": "wall",
+              "at": [168.4, 184.99],
+              "search": 0,
+              "from": 0.1,
+              "to": 1
+            },
+            {
+              "kind": "wall",
+              "at": [169.74, 183.12],
+              "search": 0,
+              "from": 0.1,
+              "to": 1
+            },
+            {
+              "kind": "wall",
+              "at": [171.08, 181.24],
+              "search": 0,
+              "from": 0.1,
+              "to": 1
+            },
+            {
+              "kind": "wall",
+              "at": [172.41, 179.37],
+              "search": 0,
+              "from": 0.1,
+              "to": 1
+            },
+            {
+              "kind": "wall",
+              "at": [175.09, 175.63],
+              "search": 0,
+              "from": 0.1,
+              "to": 1
+            },
+            {
+              "kind": "wall",
+              "at": [176.42, 173.76],
+              "search": 0,
+              "from": 0.1,
+              "to": 1
+            },
+            {
+              "kind": "wall",
+              "at": [177.76, 171.88],
+              "search": 0,
+              "from": 0.1,
+              "to": 1
+            },
+            {
+              "kind": "wall",
+              "at": [179.1, 170.01],
+              "search": 0,
+              "from": 0.1,
+              "to": 1
+            },
+            {
+              "kind": "wall",
+              "at": [180.43, 168.14],
+              "search": 0,
+              "from": 0.1,
+              "to": 1
+            }
+          ],
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 10,
+              "at": [178, 182],
+              "to": [176, 180],
+              "order": "move",
+              "select": true
+            }
+          ],
+          "setup": {
+            "party": {
+              "from": [210, 198],
+              "radius": 42,
+              "to": [290, 280],
+              "keepRows": true
+            },
+            "cast": [
+              {
+                "tag": "apu_mayta",
+                "at": [178, 184],
+                "to": [177, 183],
+                "order": "move"
+              }
+            ],
+            "settle": 0.5
+          },
+          "rts": {
+            "at": [172.5, 183.5],
+            "to": [172.5, 182.5],
+            "height": [17, 15.5]
+          },
+          "texts": [
+            {
+              "str": "CIERRA EL PASO",
+              "font": "display",
+              "size": 64,
+              "y": "h*0.18",
+              "pop": true
+            }
+          ]
+        },
+        {
+          "name": "hoyos",
+          "seconds": 2.6,
+          "time": 0.42,
+          "phases": [[0, "defences"]],
+          "fov": 46,
+          "daylight": 0.6,
+          "clearLens": true,
+          "markers": true,
+          "setup": {
+            "party": {
+              "from": [210, 198],
+              "radius": 42,
+              "to": [290, 280],
+              "keepRows": true
+            },
+            "completeAt": [
+              {
+                "at": -1,
+                "objective": "a1_hoyos"
+              }
+            ],
+            "effectsAt": [
+              {
+                "at": -1,
+                "trigger": "t_columna_furia",
+                "types": ["wave"]
+              },
+              {
+                "at": -0.9,
+                "trigger": "t_hoyos",
+                "types": ["strike"]
+              },
+              {
+                "at": 0.8,
+                "trigger": "t_hoyos",
+                "types": ["strike"]
+              }
+            ],
+            "ordersAt": [
+              {
+                "at": -1,
+                "owner": 1,
+                "near": [136.8, 158.4],
+                "radius": 16,
+                "order": "attack_move",
+                "to": [174, 176],
+                "from": [163.5, 167]
+              }
+            ]
+          },
+          "eye": [
+            [173, 2.6, 178],
+            [172.2, 2.4, 177.2]
+          ],
+          "look": [
+            [163, 0.8, 167],
+            [163, 0.8, 167]
+          ],
+          "shake": {
+            "at": 0.8,
+            "seconds": 0.8,
+            "size": 0.1
+          },
+          "texts": [
+            {
+              "str": "CAVA TRAMPAS",
+              "font": "display",
+              "size": 64,
+              "y": "h*0.18",
+              "pop": true
+            }
+          ]
+        },
+        {
+          "name": "parlamento",
+          "seconds": 3,
+          "time": 0.5,
+          "phases": [[0, "killke"]],
+          "rows": [
+            {
+              "kind": "inca_warrior",
+              "owner": 0,
+              "count": 3,
+              "at": [145, 190],
+              "to": [142.6, 190],
+              "order": "move"
+            }
+          ],
+          "fov": 36,
+          "daylight": 0.4,
+          "clearLens": true,
+          "setup": {
+            "party": {
+              "from": [210, 198],
+              "radius": 42,
+              "to": [290, 280],
+              "keepRows": true
+            },
+            "cast": [
+              {
+                "tag": "cusi_yupanqui",
+                "at": [140.2, 192],
+                "to": [139.4, 192],
+                "order": "move",
+                "pace": 0.6
+              }
+            ],
+            "effectsAt": [
+              {
+                "at": -1,
+                "trigger": "t_parlamento",
+                "types": ["wave"]
+              }
+            ],
+            "ordersAt": [
+              {
+                "at": -1,
+                "owner": 1,
+                "near": [116, 172],
+                "radius": 12,
+                "order": "move",
+                "to": [133, 191],
+                "from": [131, 191]
+              },
+              {
+                "at": -1,
+                "owner": 1,
+                "tag": "asto_huaraca",
+                "from": [136.4, 192],
+                "order": "move",
+                "face": [140, 192]
+              }
+            ]
+          },
+          "eye": [
+            [137.6, 1.8, 199.8],
+            [137.8, 1.8, 198.8]
+          ],
+          "look": [
+            [138, 1.6, 192],
+            [138, 1.6, 192]
+          ],
+          "texts": [
+            {
+              "str": "¿PACTAS O PELEAS?",
+              "font": "display",
+              "size": 64,
+              "y": "h*0.18",
+              "pop": true
+            }
+          ],
+          "v": {
+            "eye": [
+              [145.6, 2, 196.4],
+              [144.8, 1.95, 195.8]
+            ],
+            "look": [
+              [137.8, 1.6, 192],
+              [137.8, 1.6, 192]
+            ],
+            "fov": 46
+          }
+        },
+        {
+          "name": "asalto",
+          "seconds": 3,
+          "time": 0.42,
+          "phases": [[0, "defences"]],
+          "hud": true,
+          "objectives": {
+            "through": "obj_defend"
+          },
+          "build": [
+            {
+              "kind": "wall",
+              "at": [167.07, 186.86],
+              "search": 0,
+              "from": 1,
+              "to": 1
+            },
+            {
+              "kind": "wall",
+              "at": [168.4, 184.99],
+              "search": 0,
+              "from": 1,
+              "to": 1
+            },
+            {
+              "kind": "wall",
+              "at": [169.74, 183.12],
+              "search": 0,
+              "from": 1,
+              "to": 1
+            },
+            {
+              "kind": "wall",
+              "at": [171.08, 181.24],
+              "search": 0,
+              "from": 1,
+              "to": 1
+            },
+            {
+              "kind": "wall",
+              "at": [172.41, 179.37],
+              "search": 0,
+              "from": 1,
+              "to": 1
+            },
+            {
+              "kind": "wall",
+              "at": [175.09, 175.63],
+              "search": 0,
+              "from": 1,
+              "to": 1
+            },
+            {
+              "kind": "wall",
+              "at": [176.42, 173.76],
+              "search": 0,
+              "from": 1,
+              "to": 1
+            },
+            {
+              "kind": "wall",
+              "at": [177.76, 171.88],
+              "search": 0,
+              "from": 1,
+              "to": 1
+            },
+            {
+              "kind": "wall",
+              "at": [179.1, 170.01],
+              "search": 0,
+              "from": 1,
+              "to": 1
+            },
+            {
+              "kind": "wall",
+              "at": [180.43, 168.14],
+              "search": 0,
+              "from": 1,
+              "to": 1
+            }
+          ],
+          "stock": {
+            "wood": 900,
+            "stone": 900,
+            "food": 900,
+            "silver": 300
+          },
+          "warmup": 0.1,
+          "rows": [
+            {
+              "kind": "inca_warrior",
+              "owner": 0,
+              "count": 12,
+              "at": [173.5, 178.5],
+              "to": [168, 175],
+              "order": "attack_move",
+              "select": true
+            },
+            {
+              "kind": "soldier",
+              "owner": 0,
+              "count": 10,
+              "at": [177, 181.5],
+              "to": [171, 177],
+              "order": "attack_move",
+              "select": true
+            },
+            {
+              "kind": "inca_slinger",
+              "owner": 0,
+              "count": 8,
+              "at": [182, 184],
+              "to": [177, 181],
+              "order": "attack_move",
+              "select": true
+            }
+          ],
+          "setup": {
+            "party": {
+              "from": [210, 198],
+              "radius": 42,
+              "to": [290, 280],
+              "keepRows": true
+            },
+            "cast": [
+              {
+                "tag": "cusi_yupanqui",
+                "at": [172, 180.5],
+                "to": [167, 177],
+                "order": "attack_move"
+              }
+            ],
+            "effectsAt": [
+              {
+                "at": -1,
+                "trigger": "t_columna_furia",
+                "types": ["wave"]
+              }
+            ],
+            "ordersAt": [
+              {
+                "at": -1,
+                "owner": 1,
+                "near": [136.8, 158.4],
+                "radius": 16,
+                "order": "attack_move",
+                "to": [176, 179],
+                "from": [161, 170]
+              }
+            ],
+            "settle": 0.9
+          },
+          "rts": {
+            "at": [170, 180],
+            "to": [170, 179],
+            "height": [17, 15.5]
+          },
+          "texts": [
+            {
+              "str": "RESISTE EL ASALTO",
+              "font": "display",
+              "size": 64,
+              "y": "h*0.18",
+              "pop": true
+            }
+          ],
+          "v": {
+            "rts": {
+              "at": [167, 180],
+              "to": [166.5, 179],
+              "height": [20, 18.5]
+            }
+          }
+        },
+        {
+          "name": "chanan",
+          "seconds": 3,
+          "time": 0.45,
+          "phases": [[0, "defences"]],
+          "fov": 40,
+          "daylight": 0.6,
+          "clearLens": true,
+          "setup": {
+            "party": {
+              "from": [210, 198],
+              "radius": 42,
+              "to": [290, 280],
+              "keepRows": true
+            },
+            "effectsAt": [
+              {
+                "at": -1,
+                "trigger": "t_asalto",
+                "types": ["wave"]
+              },
+              {
+                "at": -1,
+                "trigger": "t_sur",
+                "types": ["wave"]
+              }
+            ],
+            "ordersAt": [
+              {
+                "at": -1,
+                "owner": 0,
+                "near": [201, 222],
+                "radius": 9,
+                "order": "attack_move",
+                "to": [171, 237],
+                "from": [185.2, 236]
+              },
+              {
+                "at": -1,
+                "owner": 0,
+                "tag": "chanan_curi_coca",
+                "from": [182.5, 238],
+                "order": "attack_move",
+                "to": [168, 237.6]
+              },
+              {
+                "at": -1,
+                "owner": 1,
+                "near": [152.8, 238.4],
+                "radius": 16,
+                "order": "attack_move",
+                "to": [178, 236],
+                "from": [169.8, 237.5]
+              }
+            ],
+            "settle": 0.3
+          },
+          "eye": [
+            [177, 2, 245.6],
+            [176, 2, 244.6]
+          ],
+          "look": [
+            [177.6, 1.5, 237.6],
+            [175.6, 1.5, 237.4]
+          ],
+          "texts": [
+            {
+              "str": "DEFIENDE CADA BARRIO",
+              "font": "display",
+              "size": 64,
+              "y": "h*0.18",
+              "pop": true
+            }
+          ],
+          "v": {
+            "eye": [
+              [184.6, 2.5, 242],
+              [180.4, 2.4, 241.6]
+            ],
+            "look": [
+              [177, 1.7, 237.6],
+              [172, 1.7, 237.3]
+            ],
+            "fov": 50
+          }
+        },
+        {
+          "name": "imagen",
+          "seconds": 3.2,
+          "time": 0.45,
+          "phases": [[0, "defences"]],
+          "fov": 38,
+          "daylight": 0.7,
+          "clearLens": true,
+          "rows": [
+            {
+              "kind": "inca_warrior",
+              "owner": 0,
+              "count": 10,
+              "at": [155.5, 196],
+              "to": [146, 192.6],
+              "order": "attack_move"
+            }
+          ],
+          "setup": {
+            "party": {
+              "from": [210, 198],
+              "radius": 42,
+              "to": [290, 280],
+              "keepRows": true
+            },
+            "cast": [
+              {
+                "tag": "cusi_yupanqui",
+                "at": [154, 195],
+                "to": [144, 192],
+                "order": "attack_move"
+              }
+            ],
+            "effectsAt": [
+              {
+                "at": -1,
+                "trigger": "t_imagen",
+                "types": ["wave"]
+              }
+            ],
+            "ordersAt": [
+              {
+                "at": -1,
+                "owner": 1,
+                "near": [99, 196],
+                "radius": 14,
+                "order": "attack_move",
+                "to": [146, 193],
+                "from": [141, 192]
+              }
+            ],
+            "settle": 0.6
+          },
+          "eye": [
+            [156.5, 3, 201.5],
+            [153, 3, 199]
+          ],
+          "look": [
+            [147, 2.2, 193],
+            [144, 2.6, 192.3]
+          ],
+          "texts": [
+            {
+              "str": "TOMA SU IMAGEN SAGRADA",
+              "font": "display",
+              "size": 64,
+              "y": "h*0.18",
+              "pop": true
+            }
+          ]
+        },
+        {
+          "name": "ichupampa",
+          "seconds": 3,
+          "time": 0.42,
+          "phases": [[0, "defences"]],
+          "hud": true,
+          "objectives": {
+            "through": "obj_kill"
+          },
+          "warmup": 0.1,
+          "rows": [
+            {
+              "kind": "inca_warrior",
+              "owner": 0,
+              "count": 14,
+              "at": [118, 215],
+              "to": [109, 221],
+              "order": "attack_move",
+              "select": true
+            },
+            {
+              "kind": "soldier",
+              "owner": 0,
+              "count": 12,
+              "at": [122, 212],
+              "to": [113, 218],
+              "order": "attack_move",
+              "select": true
+            },
+            {
+              "kind": "inca_slinger",
+              "owner": 0,
+              "count": 8,
+              "at": [126, 210],
+              "to": [118, 215],
+              "order": "attack_move",
+              "select": true
+            }
+          ],
+          "setup": {
+            "party": {
+              "from": [210, 198],
+              "radius": 42,
+              "to": [290, 280],
+              "keepRows": true
+            },
+            "cast": [
+              {
+                "tag": "cusi_yupanqui",
+                "at": [116, 217],
+                "to": [109, 221],
+                "order": "attack_move"
+              },
+              {
+                "tag": "apu_mayta",
+                "at": [119.5, 218.5],
+                "to": [111, 223],
+                "order": "attack_move"
+              },
+              {
+                "tag": "vicaquirao",
+                "at": [114.5, 213],
+                "to": [107, 218],
+                "order": "attack_move"
+              }
+            ],
+            "effectsAt": [
+              {
+                "at": -1,
+                "trigger": "t_contra",
+                "types": ["wave"]
+              }
+            ],
+            "ordersAt": [
+              {
+                "at": -1,
+                "owner": 1,
+                "near": [108, 222],
+                "radius": 14,
+                "order": "attack_move",
+                "to": [117, 215]
+              }
+            ],
+            "settle": 1.2
+          },
+          "rts": {
+            "at": [113, 221.5],
+            "to": [112.5, 220.5],
+            "height": [17, 15.5]
+          },
+          "texts": [
+            {
+              "str": "CONTRAATACA EN ICHUPAMPA",
+              "font": "display",
+              "size": 54,
+              "y": "h*0.18",
+              "pop": true
+            }
+          ]
+        },
+        {
+          "name": "emboscada",
+          "seconds": 3,
+          "time": 0.55,
+          "phases": [[0, "defences"]],
+          "rows": [
+            {
+              "kind": "soldier",
+              "owner": 0,
+              "count": 5,
+              "at": [204, 110.4],
+              "to": [210.2, 119.6],
+              "order": "move"
+            }
+          ],
+          "fov": 46,
+          "daylight": 0.4,
+          "setup": {
+            "party": {
+              "from": [210, 198],
+              "radius": 42,
+              "to": [290, 280],
+              "keepRows": true
+            },
+            "cast": [
+              {
+                "tag": "cusi_yupanqui",
+                "at": [206, 113],
+                "to": [212, 122],
+                "pace": 2
+              }
+            ],
+            "effectsAt": [
+              {
+                "at": -1,
+                "trigger": "t_emboscada",
+                "types": ["wave"]
+              }
+            ],
+            "ordersAt": [
+              {
+                "at": -1,
+                "owner": 1,
+                "near": [214, 103],
+                "radius": 8,
+                "order": "attack_move",
+                "to": [209, 116]
+              },
+              {
+                "at": -1,
+                "owner": 1,
+                "near": [209, 130],
+                "radius": 8,
+                "order": "attack_move",
+                "to": [210, 118]
+              }
+            ]
+          },
+          "eye": [
+            [216, 2.6, 124.5],
+            [215.6, 2.5, 124.1]
+          ],
+          "look": [
+            [207, 1.6, 115],
+            [208.2, 1.6, 116.5]
+          ],
+          "texts": [
+            {
+              "str": "TU HERMANO TE EMBOSCA",
+              "font": "display",
+              "size": 64,
+              "y": "h*0.18",
+              "pop": true
+            }
+          ],
+          "v": {
+            "eye": [
+              [216.9, 2, 125.7],
+              [216.7, 2, 125.5]
+            ],
+            "look": [
+              [208.3, 2.8, 116.5],
+              [209.4, 2.6, 118]
+            ],
+            "fov": 46
+          }
+        },
+        {
+          "name": "obra",
+          "seconds": 3,
+          "time": 0.42,
+          "phases": [
+            [0, "desmonte"],
+            [0.1, "acopio"],
+            [0.24, "muros"],
+            [0.42, "recintos"],
+            [0.6, "coricancha"]
+          ],
+          "hud": true,
+          "objectives": {
+            "through": "a5_muros"
+          },
+          "stock": {
+            "wood": 900,
+            "stone": 900,
+            "food": 900,
+            "silver": 300
+          },
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 8,
+              "at": [236, 190],
+              "to": [239, 188],
+              "order": "move",
+              "select": true
+            }
+          ],
+          "setup": {
+            "party": {
+              "from": [210, 198],
+              "radius": 42,
+              "to": [290, 280],
+              "keepRows": true
+            },
+            "settle": 0.5,
+            "cast": [
+              {
+                "tag": "cusi_yupanqui",
+                "at": [236, 184],
+                "to": [237, 184],
+                "order": "move"
+              }
+            ]
+          },
+          "rts": {
+            "at": [250, 190],
+            "to": [252, 189],
+            "height": [34, 31]
+          },
+          "texts": [
+            {
+              "str": "LEVANTA LA CASA DEL SOL",
+              "font": "display",
+              "size": 64,
+              "y": "h*0.18",
+              "pop": true
+            }
+          ],
+          "v": {
+            "rts": {
+              "at": [254, 189],
+              "to": [255, 188],
+              "height": [46, 44]
+            }
+          }
+        },
+        {
+          "name": "climax",
+          "seconds": 5,
+          "time": 0.58,
+          "phases": [[0, "defences"]],
+          "fov": 46,
+          "daylight": 0.4,
+          "clearLens": true,
+          "warmup": 0.1,
+          "rows": [
+            {
+              "kind": "inca_warrior",
+              "owner": 0,
+              "count": 18,
+              "at": [104.5, 204],
+              "to": [95, 198],
+              "order": "attack_move"
+            },
+            {
+              "kind": "soldier",
+              "owner": 0,
+              "count": 18,
+              "at": [109, 207],
+              "to": [99, 201],
+              "order": "attack_move"
+            },
+            {
+              "kind": "inca_slinger",
+              "owner": 0,
+              "count": 8,
+              "at": [113, 210],
+              "to": [107, 206],
+              "order": "hold"
+            }
+          ],
+          "setup": {
+            "party": {
+              "from": [210, 198],
+              "radius": 42,
+              "to": [290, 280],
+              "keepRows": true
+            },
+            "cast": [
+              {
+                "tag": "cusi_yupanqui",
+                "at": [102, 204.5],
+                "to": [95, 200],
+                "order": "attack_move"
+              },
+              {
+                "tag": "apu_mayta",
+                "at": [103.5, 207],
+                "to": [97, 203],
+                "order": "attack_move"
+              }
+            ],
+            "effectsAt": [
+              {
+                "at": -1,
+                "trigger": "t_contra",
+                "types": ["wave"]
+              }
+            ],
+            "ordersAt": [
+              {
+                "at": -1,
+                "owner": 1,
+                "near": [88, 194],
+                "radius": 16,
+                "order": "attack_move",
+                "to": [104, 204],
+                "from": [95.5, 198.5]
+              }
+            ],
+            "settle": 0.8
+          },
+          "eye": [
+            [94.5, 2.4, 213.5],
+            [96, 2, 210.5]
+          ],
+          "look": [
+            [100.5, 1.5, 202],
+            [100, 1.4, 201.5]
+          ],
+          "texts": [
+            {
+              "str": "¿SALVARÁS EL CUSCO?",
+              "font": "display",
+              "size": 64,
+              "y": "h*0.18",
+              "pop": true
+            }
+          ],
+          "v": {
+            "eye": [
+              [93, 2.6, 216],
+              [94.5, 2.3, 213]
+            ],
+            "look": [
+              [98.6, 1.6, 202],
+              [97.4, 1.5, 201.5]
+            ],
+            "fov": 52
+          }
+        },
+        {
+          "name": "cierre",
+          "seconds": 6,
+          "time": 0.5,
+          "phases": [[0, "coricancha"]],
+          "fov": 44,
+          "daylight": 1,
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 10,
+              "at": [229, 187],
+              "to": [236, 185],
+              "order": "move"
+            },
+            {
+              "kind": "inca_warrior",
+              "owner": 0,
+              "count": 8,
+              "at": [224, 190],
+              "to": [231, 188],
+              "order": "move"
+            }
+          ],
+          "setup": {
+            "party": {
+              "from": [210, 198],
+              "radius": 42,
+              "to": [290, 280],
+              "keepRows": true
+            },
+            "cast": [
+              {
+                "tag": "cusi_yupanqui",
+                "at": [230, 191],
+                "to": [236, 187],
+                "order": "move",
+                "pace": 1.6
+              }
+            ]
+          },
+          "eye": [
+            [226, 9, 200],
+            [196, 32, 226]
+          ],
+          "look": [
+            [252, 4, 186],
+            [250, 4, 186]
+          ],
+          "v": {
+            "keep": true
+          }
+        }
+      ]
+    },
     "m_cusco_1536": {
       "number": 10,
       "act": "EL VIRREINATO",

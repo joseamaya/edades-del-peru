@@ -85,6 +85,8 @@ interface Entry {
 }
 
 /** Many small pieces of one material, drawn as one mesh. */
+const UP = new THREE.Vector3(0, 1, 0);
+
 class Pieces {
   private readonly parts: THREE.BufferGeometry[] = [];
 
@@ -779,22 +781,72 @@ export class MissionMarkers {
     brush.into(group, this, new THREE.MeshStandardMaterial({ color: 0x5d4a30, roughness: 1, flatShading: true }));
   }
 
+  /** Covered pits: a dark mouth level with the slope, the spoil banked low round it and boughs laid across. */
   private buildPits(group: THREE.Group, def: Extract<MissionMarker, { kind: 'pits' }>): void {
-    const earth = new Pieces();
+    const spoil = new Pieces();
+    const mouths = new Pieces();
     const brush = new Pieces();
     def.at.forEach((p, i) => {
-      const y = this.groundAt(p.x, p.z);
-      earth.add(new THREE.CylinderGeometry(0.95, 1.5, 0.9, 11).rotateY(i), p.x, y - 0.37, p.z);
-      // Boughs thrown over it any way they fell, thicker towards the middle.
+      const uneven = (k: number) => Math.sin(k * 2.3 + i * 1.9);
+      mouths.add(
+        this.drapedRings(p, [0, 0.55, 1.05], (ring, k) => (ring === 2 ? 0.05 * uneven(k) : 0), 0.07),
+        0,
+        0,
+        0,
+      );
+      const bank = [0.05, 0.17, -0.04];
+      spoil.add(
+        this.drapedRings(p, [0.95, 1.2, 1.75], (_, k) => 0.09 * uneven(k), bank),
+        0,
+        0,
+        0,
+      );
+      // Boughs thrown over it any way they fell, thicker towards the middle, each one resting on the slope.
       for (let k = 0; k < 22; k++) {
         const angle = i * 1.7 + k * 2.4;
         const out = 0.2 * (k % 5);
-        const bough = new THREE.CylinderGeometry(0.02, 0.05, 1.5 - (k % 4) * 0.2, 4).rotateZ(Math.PI / 2 - 0.05);
-        brush.add(bough.rotateY(angle), p.x + Math.cos(angle * 1.3) * out, y + 0.13, p.z + Math.sin(angle * 1.3) * out);
+        const length = 2.1 - (k % 4) * 0.25;
+        const [x, z] = [p.x + Math.cos(angle * 1.3) * out, p.z + Math.sin(angle * 1.3) * out];
+        const [dx, dz] = [(Math.cos(angle) * length) / 2, (Math.sin(angle) * length) / 2];
+        const from = new THREE.Vector3(x - dx, this.groundAt(x - dx, z - dz), z - dz);
+        const to = new THREE.Vector3(x + dx, this.groundAt(x + dx, z + dz), z + dz);
+        const bough = new THREE.CylinderGeometry(0.02, 0.05, from.distanceTo(to), 4);
+        const lie = new THREE.Quaternion().setFromUnitVectors(UP, to.clone().sub(from).normalize());
+        const mid = from.add(to).multiplyScalar(0.5);
+        brush.add(bough.applyQuaternion(lie), mid.x, mid.y + 0.16 + (k % 3) * 0.03, mid.z);
       }
     });
-    earth.into(group, this, new THREE.MeshStandardMaterial({ color: 0x8a7a55, roughness: 1 }));
+    spoil.into(group, this, new THREE.MeshStandardMaterial({ color: 0x7c6d4d, roughness: 1 }));
+    mouths.into(group, this, new THREE.MeshStandardMaterial({ color: 0x1d1610, roughness: 1 }));
     brush.into(group, this, new THREE.MeshStandardMaterial({ color: 0x6b6638, roughness: 1, flatShading: true }));
+  }
+
+  /** Concentric rings laid on the ground round `p`, so what they draw follows a slope instead of standing out of it. */
+  private drapedRings(
+    p: { x: number; z: number },
+    radii: readonly number[],
+    wobble: (ring: number, k: number) => number,
+    lift: number | readonly number[],
+  ): THREE.BufferGeometry {
+    const sides = 18;
+    const at: number[] = [];
+    const index: number[] = [];
+    radii.forEach((radius, ring) => {
+      for (let k = 0; k < sides; k++) {
+        const angle = (k / sides) * Math.PI * 2;
+        const r = radius + (radius ? wobble(ring, k) : 0);
+        const [x, z] = [p.x + Math.cos(angle) * r, p.z + Math.sin(angle) * r];
+        at.push(x, this.groundAt(x, z) + (typeof lift === 'number' ? lift : lift[ring]!), z);
+        if (!ring) continue;
+        const [a, b] = [ring * sides + k, ring * sides + ((k + 1) % sides)];
+        index.push(a - sides, b, a, a - sides, b - sides, b);
+      }
+    });
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(at, 3));
+    geometry.setIndex(index);
+    geometry.computeVertexNormals();
+    return geometry;
   }
 
   private buildCamp(group: THREE.Group, def: Extract<MissionMarker, { kind: 'camp' }>): void {

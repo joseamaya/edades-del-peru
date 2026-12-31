@@ -518,7 +518,7 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     sector: 'Cusco',
     role: 'Pircas y hoyos en la entrada del noroeste',
     summary:
-      'Los chancas entraron al Cusco por Carmenca, la ladera del noroeste. Cieza cuenta que los defensores cavaron en los accesos hoyos con piedras ocultos. En el juego tus obreros levantan pircas bajas de piedra suelta en esa entrada, por donde tú decides; los hoyos no se ven.',
+      'Los chancas entraron al Cusco por Carmenca, la ladera del noroeste. Cieza cuenta que los defensores cavaron en los accesos hoyos con piedras ocultos. En el juego tus obreros levantan pircas bajas de piedra suelta en esa entrada, por donde tú decides, y también pueden cavar hoyos y cubrirlos con ramas.',
     confidence: 'defensa documentada por Cieza; trazado y pircas abstraídos, a cargo del jugador',
     citation: 'Cieza de León, El señorío de los Incas, cap. XLV; Sarmiento, cap. XXVII',
     sources: ['docs/historia/campanas/yahuar_pampa.md'],
