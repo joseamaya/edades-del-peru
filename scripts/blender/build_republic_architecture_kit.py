@@ -9,9 +9,11 @@ docs/design/real-felipe-model-mission.md, docs/design/tarapaca-model-mission.md)
   embrasures, the terreplein and the small magazine, compressed for the RTS scale.
 - Warehouse and pier. Documented: the port's storage and landing functions. Assumed: the warehouse bay
   count, the pier length and its piles.
-- Real Felipe. Documented: a large bastioned fort of brick and stone with four corner bastions, a curtain
-  wall and a dry ditch; the sally gates opened onto the esplanade. Assumed: the 24 m side, one magazine and
-  the gate positions, compressed for the RTS scale; it is not a survey.
+- Real Felipe. Documented: an irregular pentagon with five bastions; walls of stone with lime, about 4.2 m high and
+  sloping, under a very thick parapet of adobe; two round cavaliers of three storeys on the bastions that face the bay,
+  and a rectangular one on the opposite bastion, the governor's house with twelve guns over it (Celis-Estrada et al.,
+  2025; es.wikipedia, Fortaleza del Real Felipe). Assumed: a scale of about one to twelve in plan, the storeys' sizes,
+  the guns of each bastion, the stone's colour and that there was no moat (the sources disagree).
 - Tarapacá village. Documented: an adobe village in the quebrada with a chapel, flat-roofed houses and a
   stone corral; Pachica was a hamlet on the road. Assumed: house sizes, roof pitch, the chapel's espadaña.
 - Heights. Documented: a low trench/parapet line on the crest. Assumed: the segment length and the outcrops.
@@ -341,31 +343,157 @@ def apron(mats, lod):
     return kit
 
 
+def loft(kit, lo, hi, z0, z1, key, top_key=None):
+    """A closed outline drawn in on its way up: the batter of a fortress wall."""
+    n = len(lo)
+    lv = [kit.bm.verts.new((x, y, z0)) for x, y in lo]
+    hv = [kit.bm.verts.new((x, y, z1)) for x, y in hi]
+    kit.bm.faces.new(hv).material_index = kit.mat(top_key or key)
+    for i in range(n):
+        j = (i + 1) % n
+        kit.bm.faces.new((lv[i], lv[j], hv[j], hv[i])).material_index = kit.mat(key)
+
+
+WALK = 2.7  # the height of the walk behind the parapet
+PARAPET = 0.95
+
+
+def rampart(kit, p0, p1, depth, batter, inner=True):
+    """A stretch of the Real Felipe's wall from p0 to p1, its outer face on the right of the way: stone with lime
+    drawn in as it rises, a rounded cordon, and over it a thick parapet of adobe whose top falls outwards."""
+    a, b = Vector((*p0, 0)), Vector((*p1, 0))
+    d = (b - a).normalized()
+    out = Vector((d.y, -d.x, 0))
+    up = Vector((0, 0, 1))
+
+    def run(profile, key, tops=None):
+        """Sweep a closed profile of (outwards, up) points along the stretch."""
+        def build():
+            ends = [[kit.bm.verts.new(p + out * u + up * v) for u, v in profile] for p in (a, b)]
+            n = len(profile)
+            for i in range(n):
+                j = (i + 1) % n
+                f = kit.bm.faces.new((ends[0][i], ends[0][j], ends[1][j], ends[1][i]))
+                f.material_index = kit.mat(tops if tops and i == 1 else key)
+            for end in ends:
+                kit.bm.faces.new(end).material_index = kit.mat(key)
+        kit.shell(build)
+
+    run([(batter, 0.0), (0.0, WALK), (-depth, WALK), (-depth, 0.0)], 'stone', 'earth')
+    if kit.lod == 0:
+        run([(0.0, WALK - 0.12), (0.12, WALK - 0.02), (0.12, WALK + 0.06), (0.0, WALK + 0.14)], 'stone')
+    run([(0.0, WALK), (0.0, WALK + PARAPET - 0.28), (-1.0, WALK + PARAPET), (-1.0, WALK)], 'adobe')
+
+
+def gun(kit, x, y, z, yaw, size=1.0):
+    """A garrison gun on its low carriage, firing over the parapet."""
+    c, s = math.cos(yaw), math.sin(yaw)
+    def at(u, v):
+        return x + u * c - v * s, y + u * s + v * c
+    def bar(u0, u1, half, z0, z1):
+        kit.prism([at(-half, u0), at(half, u0), at(half, u1), at(-half, u1)], z0, z1, 'dark')
+    bar(-0.1 * size, 0.95 * size, 0.3 * size, z, z + 0.42 * size)
+    bar(-1.15 * size, 0.8 * size, 0.13 * size, z + 0.42 * size, z + 0.68 * size)
+
+
 def curtain(mats, lod):
-    """One 12 m curtain wall of the Real Felipe: a battered stone base, brick body and crenellated parapet."""
+    """Four metres of the Real Felipe's curtain: sloping stone, the walk and the adobe parapet. The front (-Y) looks
+    to the field."""
     kit = Kit(mats, lod, 241)
-    length, thick, h = 12.0, 1.7, 3.0
-    kit.box(0.0, 0.0, 0.0, length, thick + 0.35, 0.6, 'stone')
-    kit.box(0.0, 0.0, 0.6, length - 0.2, thick, h - 0.6, 'brick')
-    kit.box(0.0, 0.0, h, length, thick + 0.2, 0.45, 'stone')
-    crenellations(kit, length, h + 0.45, 5, 1.0, 0.65, thick + 0.25, 'brick')
-    for x in (-3.0, 3.0):
-        kit.box(x, -thick / 2 - 0.02, 1.25, 1.1, 0.08, 0.75, 'dark')
+    rampart(kit, (-2.0, -0.85), (2.0, -0.85), 1.85, 0.5)
     return kit
 
 
+BASTION = [(-5.0, -1.5), (0.0, -5.0), (5.0, -1.5), (4.5, 3.5), (-4.5, 3.5)]
+
+
 def bastion(mats, lod):
-    """A Real Felipe corner bastion: a pentagonal brick trace with a stone base and three embrasures."""
+    """A bastion: two faces and two flanks of the same wall round an earth platform, its guns firing over the parapet."""
     kit = Kit(mats, lod, 251)
-    outline = [(-5.0, -1.5), (0.0, -5.0), (5.0, -1.5), (4.5, 3.5), (-4.5, 3.5)]
-    kit.prism(outline, 0.0, 0.6, 'stone')
-    kit.prism([(x * 0.94, y * 0.94) for x, y in outline], 0.6, 3.0, 'brick')
-    kit.prism([(x * 0.91, y * 0.91) for x, y in outline], 3.0, 3.5, 'stone')
-    # Merlons around the parapet, one on the salient and one on each shoulder.
-    for x, y in ((0.0, -4.5), (-4.0, -1.2), (4.0, -1.2), (-3.8, 2.8), (3.8, 2.8)):
-        kit.box(x, y, 3.5, 1.1, 1.1, 0.65, 'brick')
-    for x, y, ry in ((-2.6, -2.6, 0.6), (2.6, -2.6, -0.6)):
-        kit.box(x, y, 1.6, 1.0, 0.12, 0.7, 'dark')
+    top = [(-4.5, -1.3), (0.0, -4.4), (4.5, -1.3), (4.1, 3.4), (-4.1, 3.4)]
+    kit.shell(lambda: loft(kit, BASTION, top, 0.0, WALK, 'stone', 'earth'))
+    # The parapet, as one band along the faces and the flanks, open at the gorge.
+    outer = [(-4.1, 3.4), (-4.5, -1.3), (0.0, -4.4), (4.5, -1.3), (4.1, 3.4)]
+    inner = [(-3.2, 3.4), (-3.55, -0.8), (0.0, -3.25), (3.55, -0.8), (3.2, 3.4)]
+    hi_out, hi_in = WALK + PARAPET - 0.28, WALK + PARAPET
+
+    def band():
+        rows = [[kit.bm.verts.new((x, y, z)) for x, y in line]
+                for line, z in ((outer, WALK), (outer, hi_out), (inner, hi_in), (inner, WALK))]
+        for r in range(3):
+            for i in range(4):
+                kit.bm.faces.new((rows[r][i], rows[r][i + 1], rows[r + 1][i + 1], rows[r + 1][i])).material_index = \
+                    kit.mat('adobe')
+        for i in (0, 4):
+            kit.bm.faces.new([row[i] for row in rows]).material_index = kit.mat('adobe')
+        for i in range(4):
+            kit.bm.faces.new((rows[3][i], rows[3][i + 1], rows[0][i + 1], rows[0][i])).material_index = kit.mat('adobe')
+    kit.shell(band)
+    for x, y, yaw in ((-1.55, -1.35, 0.6), (1.55, -1.35, -0.6)):
+        gun(kit, x, y, WALK, yaw)
+    return kit
+
+
+def tower(kit, levels, sides):
+    """Round storeys, each drawn in from the one below, with a ledge and an adobe breastwork round every top."""
+    z = 0.0
+    for i, (r, h) in enumerate(levels):
+        ring = lambda q: [(q * math.cos(2 * math.pi * k / sides), q * math.sin(2 * math.pi * k / sides))
+                          for k in range(sides)]
+        kit.shell(lambda r=r, h=h, z=z: loft(kit, ring(r + 0.16), ring(r), z, z + h, 'stone', 'earth'))
+        ports = 8 - i * 2
+        for k in range(ports):
+            a = 2 * math.pi * (k + 0.5) / ports
+            c, s = math.cos(a), math.sin(a)
+            x, y, w = (r + 0.02) * c, (r + 0.02) * s, 0.26
+            kit.prism([(x - 0.14 * c + w * s, y - 0.14 * s - w * c), (x + 0.12 * c + w * s, y + 0.12 * s - w * c),
+                       (x + 0.12 * c - w * s, y + 0.12 * s + w * c), (x - 0.14 * c - w * s, y - 0.14 * s + w * c)],
+                      z + h * 0.42, z + h * 0.42 + 0.5, 'dark')
+
+        def breast(r=r, top=z + h):
+            rows = [[kit.bm.verts.new((x, y, zz)) for x, y in ring(q)]
+                    for q, zz in ((r + 0.04, top - 0.08), (r + 0.04, top + 0.5), (r - 0.38, top + 0.6), (r - 0.38, top - 0.08))]
+            for m in range(4):
+                for k in range(sides):
+                    j = (k + 1) % sides
+                    lo, hi = rows[m], rows[(m + 1) % 4]
+                    kit.bm.faces.new((lo[k], lo[j], hi[j], hi[k])).material_index = kit.mat('adobe')
+        kit.shell(breast)
+        z += h
+    return z
+
+
+def torreon(mats, lod):
+    """One of the two round cavaliers of the bastions on the bay, of three storeys. It stands on a bastion."""
+    kit = Kit(mats, lod, 253)
+    top = tower(kit, ((3.05, 2.3), (2.3, 1.9), (1.5, 1.6)), 20 if lod == 0 else 10)
+    if lod == 0:
+        gun(kit, 0.0, -0.1, top, 0.0, 0.8)
+    return kit
+
+
+def casa_gobernador(mats, lod):
+    """The rectangular cavalier over the bastion on the land side: the governor's house, with a battery of twelve guns
+    on its roof."""
+    kit = Kit(mats, lod, 257)
+    w, d, h = 6.0, 4.6, 2.7
+    def ring(q):
+        return [(-w / 2 - q, -d / 2 - q), (w / 2 + q, -d / 2 - q), (w / 2 + q, d / 2 + q), (-w / 2 - q, d / 2 + q)]
+    kit.shell(lambda: loft(kit, ring(0.12), ring(0.0), 0.0, h, 'stone', 'earth'))
+    for sx, sy, lx, ly in ((0, -1, w, 0.45), (0, 1, w, 0.45), (-1, 0, 0.45, d - 0.9), (1, 0, 0.45, d - 0.9)):
+        kit.box(sx * (w / 2 - 0.22), sy * (d / 2 - 0.22), h, lx, ly, 0.5, 'adobe')
+    # The door and windows look to the courtyard.
+    kit.box(0.0, d / 2 + 0.05, 0.0, 0.95, 0.12, 1.7, 'dark')
+    for x in (-1.9, 1.9):
+        kit.box(x, d / 2 + 0.05, 0.75, 0.7, 0.12, 1.0, 'dark')
+        for side in (-1, 1):
+            kit.box(side * (w / 2 + 0.05), x * 0.55, 0.9, 0.12, 0.6, 0.8, 'dark')
+    for x in (-2.1, -0.7, 0.7, 2.1):
+        gun(kit, x, -1.25, h, 0.0, 0.7)
+        gun(kit, x, 1.25, h, math.pi, 0.7)
+    for y in (-0.45, 0.45):
+        gun(kit, -2.1, y, h, math.pi / 2, 0.7)
+        gun(kit, 2.1, y, h, -math.pi / 2, 0.7)
     return kit
 
 
@@ -480,6 +608,8 @@ ASSETS = {
     'apron': apron,
     'curtain': curtain,
     'bastion': bastion,
+    'torreon': torreon,
+    'casa_gobernador': casa_gobernador,
     'magazine': magazine,
     'fort_plaza': fort_plaza,
     'well': well,
@@ -498,6 +628,8 @@ CONFIDENCE = {
     'apron': 'documented',
     'curtain': 'inferred',
     'bastion': 'inferred',
+    'torreon': 'inferred',
+    'casa_gobernador': 'inferred',
     'magazine': 'inferred',
     'fort_plaza': 'documented',
     'well': 'inferred',
@@ -509,7 +641,7 @@ CONFIDENCE = {
     'outcrop': 'documented',
 }
 
-BUDGET = {'chapel': MONUMENT_BUDGET, 'bastion': MONUMENT_BUDGET, 'adobe_row': ak.BLOCK_BUDGET}
+BUDGET = {'chapel': MONUMENT_BUDGET, 'bastion': MONUMENT_BUDGET, 'torreon': MONUMENT_BUDGET, 'casa_gobernador': MONUMENT_BUDGET, 'adobe_row': ak.BLOCK_BUDGET}
 
 
 def assign_uvs(bm, materials):
