@@ -23,6 +23,7 @@ describe('La Gran Rebelión', () => {
     expect(site.phases?.phases).toEqual(['alzamiento', 'sangarara', 'muro_obras', 'muro']);
     expect(site.heritageProxies.map((p) => p.id)).toEqual([
       'colonial_church',
+      'cusco_catedral',
       'tupac_viveres',
       'tupac_obraje',
       'tupac_muro',

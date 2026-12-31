@@ -33,7 +33,6 @@ import {
   REPUBLIC_KIT_FOOTPRINTS,
   mirafloresCityBlockers,
 } from '../src/model/defs/republicCity';
-import { juntaWorksBlockers } from '../src/model/defs/juntaWorks';
 import { AUTHORED_SITES } from '../src/model/defs/sites';
 
 export const MAP_SIZE = 256;

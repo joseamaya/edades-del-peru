@@ -571,7 +571,7 @@ export const mJuntaCusco: MissionDef = {
       pos: at(JUNTA_CUSCO, CUSCO_CABILDO.dx, CUSCO_CABILDO.dz),
       radius: 20,
       hidden: true,
-      title: 'Acto I · Proclama la Junta en el Cabildo, en la plaza del Regocijo',
+      title: 'Acto I · Proclama la Junta en el Cabildo del Regocijo',
     },
     // --- Act II: three columns ---
     {

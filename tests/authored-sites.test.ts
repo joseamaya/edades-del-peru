@@ -125,6 +125,7 @@ describe('authored campaign sites', () => {
     expect(painted.reduce((sum, w) => sum + w, 0)).toBeCloseTo(1, 2);
     expect(site.heritageProxies.map((p) => p.id)).toEqual([
       'colonial_church',
+      'cusco_catedral',
       'tupac_viveres',
       'tupac_obraje',
       'tupac_muro',
