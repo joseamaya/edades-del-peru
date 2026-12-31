@@ -39,7 +39,7 @@ export class CourtPoser {
   private readonly pose: RigPose;
   private readonly hip: number;
 
-  constructor(private readonly rig: RigInstance) {
+  constructor(rig: RigInstance) {
     this.pose = createRigPose(rig, BONES);
     const pelvis = rig.root.getObjectByName('pelvis');
     let hip = 0.95;
@@ -54,20 +54,23 @@ export class CourtPoser {
     this.pose.reset();
   }
 
-  /** `scale` is the world size of one of the rig's metres. */
-  apply(court: CourtPose, scale: number): void {
+  /**
+   * Turn the joints. `scale` is the world size of one of the rig's metres. Returns how far the figure goes up (or
+   * down) from where it stands, in world metres: the rig's root is the unit's own group, which is placed after this.
+   */
+  apply(court: CourtPose, scale: number): number {
     const { seated, prostrate, squat = 0 } = court;
     const { pose } = this;
     for (const side of ['l', 'r'] as const) {
       const out = side === 'l' ? 1 : -1;
       pose.turn(`thigh_${side}`, 'z', 9 * out * seated);
-      pose.turn(`thigh_${side}`, 'x', -84 * seated - 42 * prostrate - 118 * squat);
-      pose.turn(`calf_${side}`, 'x', 84 * seated + 128 * prostrate + 138 * squat);
+      pose.turn(`thigh_${side}`, 'x', -96 * seated - 42 * prostrate - 118 * squat);
+      pose.turn(`calf_${side}`, 'x', 96 * seated + 128 * prostrate + 138 * squat);
       pose.turn(`upperarm_${side}`, 'x', -22 * seated - 78 * prostrate - 46 * squat);
       pose.turn(`lowerarm_${side}`, 'x', -46 * seated - 18 * prostrate - 38 * squat);
     }
     for (const spine of ['spine_01', 'spine_02', 'spine_03']) pose.turn(spine, 'x', 19 * prostrate + 7 * squat);
     const seatLift = court.seatHeight / scale + 0.1 - this.hip;
-    this.rig.root.position.y = seated * seatLift - this.hip * (prostrate * KNEEL_DROP + squat * SQUAT_DROP);
+    return (seated * seatLift - this.hip * (prostrate * KNEEL_DROP + squat * SQUAT_DROP)) * scale;
   }
 }

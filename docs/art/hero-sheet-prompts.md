@@ -222,6 +222,24 @@ camiseta de terciopelo carmesí, zapatos de lana de la tierra de varios colores 
 frente. Ocampo lo describe entrando preso al Cusco; que lo llevara en Vilcabamba es una suposición del juego. La lámina
 dio el pelo hasta la mandíbula, que se queda, y una suela de esparto en los zapatos, que se quita.
 
+### Huáscar — `m6b_guerra_civil` (1532) (hecho)
+
+> Personaje: Huáscar, Inca del Cusco en 1532, hombre andino de unos 25 años, alto, delgado y de piernas
+> largas, piel morena, rostro largo y poco agraciado, mandíbula estrecha, nariz larga, ceño duro y mirada
+> desconfiada, sin barba, cabello negro liso y muy corto. Vestimenta: uncu de tela cumbi, túnica recta de
+> una sola pieza, sin mangas, hasta las rodillas y sin cinturón: la mitad de arriba lisa de color azul
+> intenso, en la cintura tres filas horizontales seguidas de tocapus (cuadrados pequeños iguales con motivos
+> geométricos en rojo, amarillo, negro y crema) tejidas en la misma túnica, y la parte de abajo lisa de
+> color verde. Sobre los hombros, un manto corto de lana fina azul claro liso que cae solo por la espalda
+> hasta la cintura, anudado con un nudo sencillo en el pecho y sin tapar los brazos. En la cabeza, un
+> llautu: cordón trenzado de lana de varios colores que da cuatro o cinco vueltas ceñidas alrededor de la
+> cabeza como una vincha, y colgando de él una mascapaicha: un fleco corto y recto de lana roja que cubre la
+> frente de sien a sien y termina por encima de las cejas, sin tapar los ojos. Orejeras de oro grandes en
+> forma de disco. Brazos desnudos, piernas desnudas bajo la túnica, con cuatro ataderos: una cinta estrecha
+> de lana roja con fleco corto debajo de cada rodilla y otra igual en cada tobillo. Sandalias andinas de
+> cuero (usuta). Sin casco, sin plumas, sin corona de metal, sin collar, sin cinturón, sin capa larga, sin
+> armas.
+
 ## Siglo XVI y Junta del Cusco
 
 ### Pizarro — `m_lima` (1536)

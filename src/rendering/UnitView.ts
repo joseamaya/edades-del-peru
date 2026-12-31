@@ -678,7 +678,6 @@ export class UnitView {
     if (this.court && this.rig) this.courtPoser ??= new CourtPoser(this.rig);
     else if (this.courtPoser && this.rig) {
       this.courtPoser.reset();
-      this.rig.root.position.y = 0;
       this.courtPoser = null;
     }
   }
@@ -779,9 +778,8 @@ export class UnitView {
       this.rig.setPlaybackRate(reference ? clamp(speed / reference, WALK_CLIP_RATE_MIN, maxRate) : 1);
       this.courtPoser?.reset();
       this.rig.update(dt);
-      if (this.court) this.courtPoser?.apply(this.court, this.view.group.scale.y);
+      this.bobY = (this.court && this.courtPoser?.apply(this.court, this.view.group.scale.y)) || 0;
       if (!u.dead) this.heroStaff?.(state);
-      this.bobY = 0;
       return;
     }
     const walk = u.walkCycle;
