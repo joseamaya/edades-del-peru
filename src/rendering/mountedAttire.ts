@@ -11,7 +11,7 @@ import type { RigVariantHandle } from './rigVariants';
  * The rider is the infantry's shared body in the same uniform, seated on the mount. Without the shared body
  * (an asset that failed to load) the horse goes riderless rather than showing a placeholder.
  */
-export const MOUNTED_RIDER_VARIANTS: Record<MountedRigVariant, RigVariant> = {
+export const MOUNTED_RIDER_VARIANTS: Record<MountedRigVariant, RigVariant | null> = {
   mounted_realistas: 'realistas_soldier_m',
   mounted_realistas_tricorn: 'realistas_tricorn_soldier_m',
   mounted_realistas_bicorn: 'realistas_bicorn_soldier_m',
@@ -24,6 +24,7 @@ export const MOUNTED_RIDER_VARIANTS: Record<MountedRigVariant, RigVariant> = {
   mounted_montonera: 'patriotas_scout_m',
   // Unku and headband; only the lance is added.
   mounted_inca: 'inca_worker_m',
+  mounted_riderless: null,
 };
 
 /**
@@ -105,7 +106,8 @@ export function dressMounted(rig: RigInstance, variant: RigVariant): RigVariantH
   tools.ownedMaterials.push(...consolidated.materials);
   addSaddle(tools, spec.trim);
 
-  const rider = seatRider(rig, MOUNTED_RIDER_VARIANTS[variant]);
+  const riderVariant = MOUNTED_RIDER_VARIANTS[variant];
+  const rider = riderVariant && seatRider(rig, riderVariant);
   if (!rider) return { dispose };
   if (variant === 'mounted_montonera' || variant === 'mounted_inca')
     dressLancer(tools, rider.root, variant === 'mounted_montonera');

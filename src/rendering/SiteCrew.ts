@@ -15,12 +15,17 @@ export function crewCountForPhase(phase: string): number {
   return 0;
 }
 
+/** What a walker brings. */
+export type CrewLoad = 'stone' | 'food' | 'wood' | 'grass' | 'adobe';
+
 /** One figure of a crew: the rig asset, its variant, and whether it walks the route or works at a station. */
 export interface CrewCast {
   asset: ModelAssetId;
   variant?: RigVariant;
   /** Something in the figure's right hand. */
   prop?: 'shell_trumpet';
+  /** What this figure carries, when it is not the crew's load. */
+  load?: CrewLoad;
 }
 
 export interface SiteCrewOptions {
@@ -36,7 +41,7 @@ export interface SiteCrewOptions {
   /** The rig of figure `index`. */
   cast?: (index: number) => CrewCast;
   /** What the walkers' load holds (dressed stone by default). */
-  load?: 'stone' | 'food';
+  load?: CrewLoad;
   /** Walkers carry a load (masons) or walk empty-handed (pilgrims). */
   carry?: boolean;
   /** Metres per second along the route. */
@@ -125,7 +130,7 @@ export class SiteCrew {
   private readonly workersFor: (target: number) => number;
   private readonly cast: (index: number) => CrewCast;
   private readonly carry: boolean;
-  private readonly cargo: 'stone' | 'food';
+  private readonly cargo: CrewLoad;
   private readonly speed: number;
   private readonly dwellTimes: [number, number];
   private readonly dwellClip: 'build' | 'idle';
@@ -357,7 +362,7 @@ export class SiteCrew {
       this.actors.push(actor);
       // Masons carry stone (shicras at Caral, dressed stone at Chavín); pilgrims walk empty-handed.
       // A pilgrims' llama always travels with its bales.
-      rig.setCarrying(cast.variant === 'caravan' || (mode === 'carry' && carrying), undefined, this.cargo);
+      rig.setCarrying(cast.variant === 'caravan' || (mode === 'carry' && carrying), undefined, cast.load ?? this.cargo);
       if (mode === 'carry') {
         rig.play(actor.walkClip);
         this.placeWalker(actor);

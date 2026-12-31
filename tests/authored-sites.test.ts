@@ -157,7 +157,7 @@ describe('authored campaign sites', () => {
     expect(site.anchor).toEqual({ ...LIMA_1535_PLACES.plaza });
     expect(site.heightField?.worldSize).toBe(320);
     expect(site.heritageProxies.map((p) => p.id)).toEqual(['lima_plaza']);
-    expect(site.phases).toEqual({ phases: ['valle', 'traza', 'casas', 'ciudad'], initial: 'valle' });
+    expect(site.phases).toEqual({ phases: ['valle', 'traza', 'casas', 'pregon', 'ciudad', 'cerco'], initial: 'valle' });
     const mission = MISSIONS.find((m) => m.id === 'm_lima')!;
     expect(mission.layout?.site?.id).toBe('lima_site');
   });

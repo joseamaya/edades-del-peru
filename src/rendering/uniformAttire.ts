@@ -201,7 +201,7 @@ export function dressUniform(
     for (const side of ['l', 'r']) {
       limbTube(`thigh_${side}`, `calf_${side}`, 0.15, 0.1, trouserMat, `attire_post_breeches_${side}`, -0.12, 1.04);
       jointCap(`calf_${side}`, 0.094, trouserMat, `attire_post_knee_${side}`);
-      if (!rebel) {
+      if (!rebel && !spec.barefoot) {
         limbTube(
           `calf_${side}`,
           `foot_${side}`,
@@ -676,6 +676,7 @@ export function dressUniform(
   });
   tools.ownedGeometries.push(...consolidated.geometries);
   tools.ownedMaterials.push(...consolidated.materials);
+  if (spec.skin !== undefined) tintSkin(root, male, spec.skin);
   if (!civilian) paintCoveredBody(rig, variant, male, coatColor, trouserColor);
   // A civilian's skin shows at the arms and the shins; under the tunic, the skirt or the breeches the body takes
   // the cloth's colour, so a hip or a thigh through the skinned skirt never reads as bare skin.
@@ -744,6 +745,23 @@ function paintCoveredBody(rig: RigInstance, variant: RigVariant, male: boolean, 
     return null;
   };
   paintBodyUnderGarments(body, `uniform:${variant}`, { coat, trousers, boots: 0x2a1e16 }, regionOf);
+}
+
+const tintedSkins = new Map<string, THREE.Material>();
+
+/** Tint the shared body's skin. Before the garments are painted on it, for the paint keeps the material it finds. */
+function tintSkin(root: THREE.Object3D, male: boolean, skin: number): void {
+  const body = root.getObjectByName(male ? 'Body_m' : 'Body_f') as THREE.SkinnedMesh | undefined;
+  if (!body?.isSkinnedMesh || Array.isArray(body.material)) return;
+  const source = body.material as THREE.MeshStandardMaterial;
+  const key = `${source.uuid}|${skin}`;
+  let tinted = tintedSkins.get(key);
+  if (!tinted) {
+    const material = source.clone();
+    material.color.multiply(new THREE.Color(skin));
+    tintedSkins.set(key, (tinted = material));
+  }
+  body.material = tinted;
 }
 
 /** The civilian counterpart of `paintCoveredBody`: torso and hips only (the friar's arms too, under the sleeves). */

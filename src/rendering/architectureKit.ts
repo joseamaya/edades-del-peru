@@ -308,7 +308,8 @@ export const ARCH_SURFACES: Record<
     natural: { set: 'plaster_hand', tint: 0xb09a78, saturation: 0.72, worn: { under: 0x927a58, amount: 0.25 } },
   },
   'MAT-Arch_ColonialTile': TILE_SURFACE,
-  'MAT-Arch_ColonialWood': { set: 'wood', tint: 0x7a5c46, normal: 0.7 },
+  // Weathered timber under natural light, not the red of varnished wood.
+  'MAT-Arch_ColonialWood': { set: 'wood', tint: 0x7a5c46, normal: 0.7, natural: { saturation: 0.45, tint: 0x8a7c6c } },
   'MAT-Arch_ColonialStone': { set: 'wall_cutstone', tint: 0xd8d2c2, normal: 0.8, lift: 1.25 },
   'MAT-Arch_ColonialPaving': { set: 'ground_plaza', tint: 0xf0e6d6, normal: 0.5, lift: 1.25 },
   // The mats of cane of the first roofs, bleached by the sun.

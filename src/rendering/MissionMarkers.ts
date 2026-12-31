@@ -15,7 +15,9 @@ import {
   monitorGeometry,
   olivesGeometry,
   raftsGeometry,
+  saplingsGeometry,
   pircaGeometry,
+  puddlesGeometry,
   pouchGeometry,
   roofsGeometry,
   railsGeometry,
@@ -132,9 +134,12 @@ export class MissionMarkers {
         group.rotation.y = def.yaw;
       } else if (def.kind === 'rails') this.buildPainted(group, railsGeometry(def.path, groundAt));
       else if (def.kind === 'brook' && def.look === 'stream') this.buildStream(group, def);
-      else if (def.kind === 'brook') this.buildBrook(group, def);
+      else if (def.kind === 'brook')
+        this.buildWater(group, (wide) => brookGeometry(def.path, def.width * wide, groundAt), 2.3);
+      else if (def.kind === 'puddles') this.buildWater(group, (wide) => puddlesGeometry(def.at, wide, groundAt), 1.25);
       else if (def.kind === 'olives') this.buildPainted(group, olivesGeometry(def.at, groundAt));
       else if (def.kind === 'rafts') this.buildPainted(group, raftsGeometry(def.at, groundAt));
+      else if (def.kind === 'saplings') this.buildPainted(group, saplingsGeometry(def.at, groundAt));
       else if (def.kind === 'felled') this.buildPainted(group, felledGeometry(def.at, groundAt));
       else if (def.kind === 'sown') this.buildPainted(group, sownGeometry(def.plots, groundAt)).castShadow = false;
       else if (def.kind === 'crates') this.buildPainted(group, cratesGeometry(def.at, groundAt));
@@ -239,7 +244,8 @@ export class MissionMarkers {
     );
   }
 
-  private buildBrook(group: THREE.Group, def: Extract<MissionMarker, { kind: 'brook' }>): void {
+  /** Still or slow water, and its wet margin `spread` times as wide. */
+  private buildWater(group: THREE.Group, shape: (wide: number) => THREE.BufferGeometry, spread: number): void {
     const water = this.material(
       new THREE.MeshStandardMaterial({
         color: 0x6b7563,
@@ -252,11 +258,11 @@ export class MissionMarkers {
     const margin = this.material(
       new THREE.MeshStandardMaterial({ color: 0x55602f, roughness: 1, transparent: true, opacity: 0.55 }),
     );
-    const banks = new THREE.Mesh(this.geometry(brookGeometry(def.path, def.width * 2.3, this.groundAt)), margin);
+    const banks = new THREE.Mesh(this.geometry(shape(spread)), margin);
     banks.position.y = -0.04;
     banks.receiveShadow = true;
     group.add(banks);
-    const mesh = new THREE.Mesh(this.geometry(brookGeometry(def.path, def.width, this.groundAt)), water);
+    const mesh = new THREE.Mesh(this.geometry(shape(1)), water);
     mesh.receiveShadow = true;
     group.add(mesh);
   }
