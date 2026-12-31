@@ -1254,6 +1254,88 @@ def plaza_regocijo(mats, lod):
     return kit
 
 
+# The towns of the Mantaro in 1882 (`src/model/defs/independenceCity.ts`). Documented: the barracks of Concepción, an
+# ordinary building roofed with straw. Assumed: the rest, houses of adobe under straw or tile with their yards.
+def valley_roof(kit, x, y, w, d, eave, rise, straw):
+    if straw:
+        straw_roof(kit, x, y, w, d, eave, rise)
+    else:
+        placed_roof(kit, x, y, w, d, eave, rise, overhang=0.5, end_overhang=0.3)
+
+
+def valley_house(mats, lod, seed, straw):
+    """One room of adobe, 6 by 4 m, its door in the long side."""
+    kit = Kit(mats, lod, seed)
+    eave, rise = (2.2, 1.7) if straw else (2.5, 1.25)
+    gabled(kit, 0.0, 0.0, 6.0, 4.0, eave, rise, 'adobe', door=(-0.4, 1.0, 1.7), windows=((1.8, 1.2, 0.5),))
+    valley_roof(kit, 0.0, 0.0, 6.0, 4.0, eave, rise, straw)
+    if lod == 0:
+        kit.box(1.8, -2.2, 0.0, 1.6, 0.4, 0.4, 'adobe')
+        jars(kit, ((-2.3, -2.45),))
+    return kit
+
+
+def valley_yard(mats, lod, seed, straw):
+    """A family's house and kitchen round a yard with its oven, closed by a wall of mud."""
+    kit = Kit(mats, lod, seed)
+    eave, rise = (2.2, 1.7) if straw else (2.5, 1.2)
+    gabled(kit, 0.0, -2.0, 7.0, 4.0, eave, rise, 'adobe', door=(0.8, 1.0, 1.7), windows=((-1.7, 1.2, 0.5),))
+    valley_roof(kit, 0.0, -2.0, 7.0, 4.0, eave, rise, straw)
+    side = Kit(mats, lod, seed + 1)
+    gabled(side, 0.0, 0.0, 3.8, 3.0, 1.9, 1.2, 'adobe', door=(0.2, 0.9, 1.5))
+    valley_roof(side, 0.0, 0.0, 3.8, 3.0, 1.9, 1.2 if straw else 0.9, straw)
+    bmesh.ops.rotate(side.bm, verts=side.bm.verts, cent=(0, 0, 0), matrix=Matrix.Rotation(-math.pi / 2, 3, 'Z'))
+    ak.merge_kit(kit, side, (2.0, 2.1, 0.0))
+    rng = kit.rng
+    for x, y, sx, sy in ((-3.3, 1.0, 0.4, 2.0), (-3.3, 2.9, 0.4, 1.8), (-2.2, 3.8, 2.6, 0.4), (-0.3, 3.8, 1.2, 0.4)):
+        kit.box(x, y, 0.0, sx, sy, 1.25 + (rng.uniform(-0.18, 0.08) if lod == 0 else 0.0), 'adobe')
+    oven(kit, -1.9, 2.5)
+    if lod == 0:
+        woodpile(kit, -0.9, 1.0)
+        jars(kit, ((-2.7, 0.6),))
+    return kit
+
+
+def valle_paja(mats, lod):
+    return valley_house(mats, lod, 821, True)
+
+
+def valle_teja(mats, lod):
+    return valley_house(mats, lod, 822, False)
+
+
+def valle_patio_paja(mats, lod):
+    return valley_yard(mats, lod, 831, True)
+
+
+def valle_patio_teja(mats, lod):
+    return valley_yard(mats, lod, 834, False)
+
+
+def valle_ruina(mats, lod):
+    """The same room after the fire: walls broken at the top and the charred poles of its roof across them."""
+    kit = Kit(mats, lod, 841)
+    rng = kit.rng
+    for p0, p1, door in (((-3.0, -1.78), (3.0, -1.78), True), ((2.78, -2.0), (2.78, 2.0), False),
+                         ((3.0, 1.78), (-3.0, 1.78), False), ((-2.78, 2.0), (-2.78, -2.0), False)):
+        length = math.dist(p0, p1)
+        n = max(3, round(length / 0.7))
+        crest = [(length * i / n, rng.uniform(1.2, 2.3)) for i in range(n + 1)]
+        foot = [(0, 0), (2.1, 0), (2.1, 1.15), (3.1, 1.15), (3.1, 0), (length, 0)] if door else [(0, 0), (length, 0)]
+        kit.slab(p0, p1, 0.45, foot + list(reversed(crest)), 'adobe')
+    for i in range(5):
+        x = -2.2 + 1.1 * i
+        a, b = Vector((x, -1.7, rng.uniform(0.2, 1.7))), Vector((x + rng.uniform(-0.9, 0.9), 1.7, rng.uniform(0.2, 2.0)))
+
+        def pole(a=a, b=b):
+            v = [kit.bm.verts.new(p + Vector((s * 0.08, 0, z))) for p in (a, b) for s in (-1, 1) for z in (0, 0.15)]
+            for q in ((0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (1, 5, 7, 3), (0, 2, 6, 4)):
+                kit.bm.faces.new([v[k] for k in q]).material_index = kit.mat('dark')
+        kit.shell(pole)
+    kit.box(0.3, 0.2, 0.0, 4.2, 2.4, 0.14, 'dark')
+    return kit
+
+
 ASSETS = {
     'catedral': catedral,
     'cabildo': cabildo,
@@ -1286,6 +1368,11 @@ ASSETS = {
     'plaza_cusco': plaza_cusco,
     'plaza_regocijo': plaza_regocijo,
     'acequia': acequia,
+    'valle_paja': valle_paja,
+    'valle_teja': valle_teja,
+    'valle_patio_paja': valle_patio_paja,
+    'valle_patio_teja': valle_patio_teja,
+    'valle_ruina': valle_ruina,
 }
 
 CONFIDENCE = {
@@ -1321,6 +1408,11 @@ CONFIDENCE = {
     'plaza_cusco': 'inferred',
     'plaza_regocijo': 'inferred',
     'acequia': 'inferred',
+    'valle_paja': 'inferred',
+    'valle_teja': 'inferred',
+    'valle_patio_paja': 'inferred',
+    'valle_patio_teja': 'inferred',
+    'valle_ruina': 'inferred',
 }
 
 BUDGET = {
@@ -1455,7 +1547,8 @@ def main():
                     'confidence': CONFIDENCE[asset],
                     'sources': ['docs/historia/arquitectura.md', 'docs/design/colonial-site.md',
                                 'docs/historia/campanas/lima.md', 'docs/historia/campanas/lima_1821.md',
-                                'docs/historia/campanas/junta_cusco.md', 'docs/historia/campanas/miraflores.md'],
+                                'docs/historia/campanas/junta_cusco.md', 'docs/historia/campanas/miraflores.md',
+                                'docs/historia/campanas/brena.md'],
                     'license': 'project-owned procedural geometry (no third-party asset)',
                     'budget': {'LOD0': budgets[0], 'LOD1': budgets[1]}, 'reviewed': False, 'lods': {}}
         for lod in (0, 1):

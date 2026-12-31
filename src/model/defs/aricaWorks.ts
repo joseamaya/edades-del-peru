@@ -1,6 +1,6 @@
 import { layoutBlockers, type ArchPlacement } from './architectureKit';
 import { ARICA_PLACES } from './aricaPlaza';
-import { REPUBLIC_KIT_FOOTPRINTS } from './republicCity';
+import { ditch, REPUBLIC_KIT_FOOTPRINTS, sackWall } from './republicCity';
 import type { SitePhasePlan } from './sitePhases';
 
 /**
@@ -11,7 +11,7 @@ import type { SitePhasePlan } from './sitePhases';
  * - `norte`: the gunners have blown the three batteries of the beach.
  *
  * The two square forts of sandbags, the half moon of Cerro Gordo, the entrenchments of the Morro and the three low
- * batteries are documented (`docs/historia/campanas/guerra_del_pacifico.md`); the length of each wall, its gate and
+ * batteries are documented, and so are their sacks and ditches (`docs/historia/campanas/guerra_del_pacifico.md`); the length of each wall, its gate and
  * the place of every trench are inferred.
  */
 export const ARICA_PHASE_PLAN: SitePhasePlan = {
@@ -26,33 +26,26 @@ const EAST = Math.PI / 2;
 /** Half the side of the two square forts. */
 export const ARICA_FORT_HALF = 8.5;
 
-/** A wall of sandbags of `length` metres; its front looks along `yaw` (0 is south, a quarter turn is east). */
-const wall = (x: number, z: number, length: number, yaw: number, when: Partial<ArchPlacement> = {}): ArchPlacement => ({
-  asset: 'parapet',
-  x,
-  z,
-  rotY: yaw,
-  scale: [length / 20, 1.15, 1.1],
-  ...when,
-});
-
 /** Square, closed but for its gate on the side of the Morro; the middle of the front is where it is broken into. */
 const fort = (p: Place, rear: Partial<ArchPlacement> = {}): ArchPlacement[] => {
   const h = ARICA_FORT_HALF;
   return [
-    wall(p.x, p.z - h, 2 * h, Math.PI),
-    wall(p.x, p.z + h, 2 * h, 0),
-    wall(p.x + h, p.z - 5.7, 5.7, EAST),
-    wall(p.x + h, p.z, 5.7, EAST, { until: 'brechas' }),
-    wall(p.x + h, p.z + 5.7, 5.7, EAST),
-    wall(p.x - h, p.z - 5.8, 5.4, -EAST, rear),
-    wall(p.x - h, p.z + 5.8, 5.4, -EAST, rear),
+    ...sackWall(p.x, p.z - h, 2 * h, Math.PI),
+    ...sackWall(p.x, p.z + h, 2 * h, 0),
+    ...sackWall(p.x + h, p.z - 5.7, 5.7, EAST),
+    ...sackWall(p.x + h, p.z, 5.7, EAST, { until: 'brechas' }),
+    ...sackWall(p.x + h, p.z + 5.7, 5.7, EAST),
+    ...sackWall(p.x - h, p.z - 5.8, 5.4, -EAST, rear),
+    ...sackWall(p.x - h, p.z + 5.8, 5.4, -EAST, rear),
+    ...ditch(p.x + h, p.z, 2 * h, EAST),
+    ...ditch(p.x, p.z - h, 2 * h, Math.PI),
+    ...ditch(p.x, p.z + h, 2 * h, 0),
   ];
 };
 
 /** A gun platform that looks out over the bay. */
 const seaBattery = (p: Place, when: Partial<ArchPlacement> = {}): ArchPlacement => ({
-  asset: 'battery',
+  asset: 'bateria_sacos',
   ...p,
   rotY: -EAST,
   scale: [1, 1, 1],
@@ -70,20 +63,20 @@ export const ARICA_WORKS_LAYOUT: readonly ArchPlacement[] = [
   ...fort(P.ciudadela, { until: 'ciudadela' }),
   ...fort(P.este),
   // Two short trenches between the fuerte Este and Cerro Gordo.
-  wall(188, 224, 8, EAST),
-  wall(174, 233, 8, EAST),
+  ...sackWall(188, 224, 8, EAST),
+  ...sackWall(174, 233, 8, EAST),
   // Cerro Gordo, a half moon open to the Morro.
-  wall(P.cerroGordo.x + 10, P.cerroGordo.z, 12, EAST),
-  wall(P.cerroGordo.x + 5.5, P.cerroGordo.z - 9.5, 9, EAST + 0.8),
-  wall(P.cerroGordo.x + 5.5, P.cerroGordo.z + 9.5, 9, EAST - 0.8),
+  ...sackWall(P.cerroGordo.x + 10, P.cerroGordo.z, 12, EAST),
+  ...sackWall(P.cerroGordo.x + 5.5, P.cerroGordo.z - 9.5, 9, EAST + 0.8),
+  ...sackWall(P.cerroGordo.x + 5.5, P.cerroGordo.z + 9.5, 9, EAST - 0.8),
   // The last line, with the way up from the town at its northern end.
-  wall(ARICA_LAST_LINE.x, ARICA_LAST_LINE.z - 6, 9, EAST),
-  wall(ARICA_LAST_LINE.x, ARICA_LAST_LINE.z + 6, 9, EAST),
-  wall(ARICA_LAST_LINE.x - 6, ARICA_LAST_LINE.z + 15, 9, EAST - 0.8),
+  ...sackWall(ARICA_LAST_LINE.x, ARICA_LAST_LINE.z - 6, 9, EAST),
+  ...sackWall(ARICA_LAST_LINE.x, ARICA_LAST_LINE.z + 6, 9, EAST),
+  ...sackWall(ARICA_LAST_LINE.x - 6, ARICA_LAST_LINE.z + 15, 9, EAST - 0.8),
   seaBattery(ARICA_MORRO_GUNS),
   ...ARICA_NORTH_BATTERIES.map((p) => seaBattery(p, { until: 'norte' })),
   // The garrison's barracks and its magazine.
-  { asset: 'adobe_house', x: 68, z: 240, rotY: 0, scale: [1.1, 0.8, 0.8] },
+  { asset: 'casa_plana', x: 68, z: 240, rotY: 0, scale: [1.1, 0.8, 0.8] },
   { asset: 'magazine', x: 80, z: 236, rotY: 0, scale: [0.6, 0.6, 0.6] },
 ];
 

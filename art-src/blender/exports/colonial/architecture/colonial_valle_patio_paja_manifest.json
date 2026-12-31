@@ -1,0 +1,86 @@
+{
+  "asset_id": "colonial_valle_patio_paja",
+  "source_scene": "scenes/colonial_architecture_kit.blend",
+  "script": "scripts/blender/build_colonial_architecture_kit.py",
+  "scale": 1.0,
+  "up": "Y",
+  "front": "+Z",
+  "pivot": "footprint centre at ground level",
+  "collision": "colonialCityBlockers(anchor) in src/model/defs/colonialCity.ts",
+  "confidence": "inferred",
+  "sources": [
+    "docs/historia/arquitectura.md",
+    "docs/design/colonial-site.md",
+    "docs/historia/campanas/lima.md",
+    "docs/historia/campanas/lima_1821.md",
+    "docs/historia/campanas/junta_cusco.md",
+    "docs/historia/campanas/miraflores.md",
+    "docs/historia/campanas/brena.md"
+  ],
+  "license": "project-owned procedural geometry (no third-party asset)",
+  "budget": {
+    "LOD0": 5000,
+    "LOD1": 1500
+  },
+  "reviewed": false,
+  "lods": {
+    "LOD0": {
+      "triangles": 983,
+      "draw_calls": 4,
+      "materials": [
+        "MAT-Arch_ColonialAdobe",
+        "MAT-Arch_ColonialDark",
+        "MAT-Arch_ColonialMat",
+        "MAT-Arch_ColonialWood"
+      ],
+      "bounds": {
+        "min": [
+          -3.83,
+          -4.51,
+          0.0
+        ],
+        "max": [
+          4.005,
+          4.33,
+          4.34
+        ],
+        "size": [
+          7.835,
+          8.84,
+          4.34
+        ]
+      },
+      "file": "colonial_valle_patio_paja_lod0.glb",
+      "bytes": 85344
+    },
+    "LOD1": {
+      "triangles": 380,
+      "draw_calls": 4,
+      "materials": [
+        "MAT-Arch_ColonialAdobe",
+        "MAT-Arch_ColonialDark",
+        "MAT-Arch_ColonialMat",
+        "MAT-Arch_ColonialWood"
+      ],
+      "bounds": {
+        "min": [
+          -3.83,
+          -4.42,
+          0.0
+        ],
+        "max": [
+          3.92,
+          4.33,
+          4.34
+        ],
+        "size": [
+          7.75,
+          8.75,
+          4.34
+        ]
+      },
+      "file": "colonial_valle_patio_paja_lod1.glb",
+      "bytes": 33996
+    }
+  }
+}

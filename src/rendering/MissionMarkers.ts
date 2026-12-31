@@ -28,7 +28,6 @@ import {
   pircaGeometry,
   puddlesGeometry,
   pouchGeometry,
-  roofsGeometry,
   railsGeometry,
   sownGeometry,
   sownPlot,
@@ -178,7 +177,6 @@ export class MissionMarkers {
       else if (def.kind === 'hanging_bridge') this.buildPainted(group, hangingBridgeGeometry(def.a, def.b, groundAt));
       else if (def.kind === 'pirca') this.buildPainted(group, pircaGeometry(def.a, def.b, groundAt));
       else if (def.kind === 'ladders') this.buildPainted(group, laddersGeometry(def.at, def.height, groundAt));
-      else if (def.kind === 'roofs') this.buildPainted(group, roofsGeometry(def.houses, def.tile, groundAt));
       else if (def.kind === 'stretcher') this.buildPainted(group, stretcherGeometry());
       else if (def.kind === 'flag') this.buildFlag(group, def);
       else if (def.kind === 'field_camp') this.buildFieldCamp(group, def.camp);
@@ -295,7 +293,7 @@ export class MissionMarkers {
       streamGeometry(def.path, def.width, this.groundAt, silty ? 1.8 : 0.9, draped, silty),
       streamGeometry(def.path, def.width, this.groundAt, 0, draped, silty),
       'stream_water',
-      silty ? 0x7f8570 : undefined,
+      silty ? 0x86836a : undefined,
     );
   }
 

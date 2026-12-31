@@ -63,11 +63,11 @@ export const BRENA_GULLY = [
 
 /** Stubble and late fields of the valley floor: rows, `yaw` to the map. */
 export const BRENA_PLOTS: readonly { x: number; z: number; w: number; d: number; yaw: number }[] = [
-  { x: 146, z: 120, w: 16, d: 22, yaw: 0.2 },
-  { x: 148, z: 186, w: 14, d: 22, yaw: -0.1 },
+  { x: 143.5, z: 120, w: 16, d: 22, yaw: 0.2 },
+  { x: 143.5, z: 186, w: 12, d: 22, yaw: -0.1 },
   { x: 156, z: 226, w: 16, d: 18, yaw: 0.15 },
   { x: 104, z: 200, w: 18, d: 14, yaw: 0.1 },
   { x: 62, z: 200, w: 16, d: 20, yaw: -0.2 },
   { x: 96, z: 246, w: 18, d: 16, yaw: 0.25 },
-  { x: 40, z: 52, w: 14, d: 12, yaw: 0.3 },
+  { x: 40, z: 54, w: 14, d: 12, yaw: 0.3 },
 ];

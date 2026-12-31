@@ -1143,8 +1143,6 @@ export type MissionMarker = { from?: string; until?: string } & (
   | { kind: 'crates'; at: readonly { x: number; z: number }[] }
   /** A hanging bridge of cables and boughs from bank to bank. Drawn, never walked: the river is crossed at its fords. */
   | { kind: 'hanging_bridge'; a: { x: number; z: number }; b: { x: number; z: number } }
-  /** Pitched roofs over the flat adobe houses of a kit: straw, or clay tile in the larger towns. */
-  | { kind: 'roofs'; tile: boolean; houses: readonly { x: number; z: number; w: number; d: number; yaw: number }[] }
   /** Scaling ladders against a wall, each from its foot to where it rests `height` metres up. */
   | { kind: 'ladders'; at: readonly { x: number; z: number; yaw: number }[]; height: number }
   /** A breast-high heap of field stones from `a` to `b`. It stops no one. */

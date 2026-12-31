@@ -1,0 +1,82 @@
+{
+  "asset_id": "colonial_valle_ruina",
+  "source_scene": "scenes/colonial_architecture_kit.blend",
+  "script": "scripts/blender/build_colonial_architecture_kit.py",
+  "scale": 1.0,
+  "up": "Y",
+  "front": "+Z",
+  "pivot": "footprint centre at ground level",
+  "collision": "colonialCityBlockers(anchor) in src/model/defs/colonialCity.ts",
+  "confidence": "inferred",
+  "sources": [
+    "docs/historia/arquitectura.md",
+    "docs/design/colonial-site.md",
+    "docs/historia/campanas/lima.md",
+    "docs/historia/campanas/lima_1821.md",
+    "docs/historia/campanas/junta_cusco.md",
+    "docs/historia/campanas/miraflores.md",
+    "docs/historia/campanas/brena.md"
+  ],
+  "license": "project-owned procedural geometry (no third-party asset)",
+  "budget": {
+    "LOD0": 5000,
+    "LOD1": 1500
+  },
+  "reviewed": false,
+  "lods": {
+    "LOD0": {
+      "triangles": 238,
+      "draw_calls": 2,
+      "materials": [
+        "MAT-Arch_ColonialAdobe",
+        "MAT-Arch_ColonialDark"
+      ],
+      "bounds": {
+        "min": [
+          -3.005,
+          -2.005,
+          0.0
+        ],
+        "max": [
+          3.005,
+          2.005,
+          2.272
+        ],
+        "size": [
+          6.01,
+          4.01,
+          2.272
+        ]
+      },
+      "file": "colonial_valle_ruina_lod0.glb",
+      "bytes": 20564
+    },
+    "LOD1": {
+      "triangles": 238,
+      "draw_calls": 2,
+      "materials": [
+        "MAT-Arch_ColonialAdobe",
+        "MAT-Arch_ColonialDark"
+      ],
+      "bounds": {
+        "min": [
+          -3.005,
+          -2.005,
+          0.0
+        ],
+        "max": [
+          3.005,
+          2.005,
+          2.272
+        ],
+        "size": [
+          6.01,
+          4.01,
+          2.272
+        ]
+      },
+      "file": "colonial_valle_ruina_lod1.glb",
+      "bytes": 20564
+    }
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "asset_id": "republic_san_marcos",
+  "source_scene": "scenes/republic_architecture_kit.blend",
+  "script": "scripts/blender/build_republic_architecture_kit.py",
+  "scale": 1.0,
+  "up": "Y",
+  "front": "+Z",
+  "pivot": "footprint centre at ground level",
+  "collision": "republicCityBlockers in src/model/defs/republicCity.ts",
+  "confidence": "inferred",
+  "sources": [
+    "docs/historia/arquitectura.md",
+    "docs/design/arica-site.md",
+    "docs/design/real-felipe-model-mission.md",
+    "docs/design/tarapaca-model-mission.md",
+    "docs/historia/campanas/guerra_del_pacifico.md",
+    "docs/historia/campanas/real_felipe.md",
+    "docs/historia/campanas/tarapaca.md"
+  ],
+  "license": "project-owned procedural geometry (no third-party asset)",
+  "budget": {
+    "LOD0": 8000,
+    "LOD1": 2400
+  },
+  "reviewed": false,
+  "lods": {
+    "LOD0": {
+      "triangles": 1496,
+      "draw_calls": 3,
+      "materials": [
+        "MAT-Arch_RepublicDark",
+        "MAT-Arch_RepublicSmooth",
+        "MAT-Arch_RepublicWood"
+      ],
+      "bounds": {
+        "min": [
+          -4.7,
+          -9.855,
+          0.0
+        ],
+        "max": [
+          4.7,
+          8.8,
+          17.3
+        ],
+        "size": [
+          9.4,
+          18.655,
+          17.3
+        ]
+      },
+      "file": "republic_san_marcos_lod0.glb",
+      "bytes": 123884
+    },
+    "LOD1": {
+      "triangles": 824,
+      "draw_calls": 3,
+      "materials": [
+        "MAT-Arch_RepublicDark",
+        "MAT-Arch_RepublicSmooth",
+        "MAT-Arch_RepublicWood"
+      ],
+      "bounds": {
+        "min": [
+          -4.7,
+          -9.855,
+          0.0
+        ],
+        "max": [
+          4.7,
+          8.8,
+          17.3
+        ],
+        "size": [
+          9.4,
+          18.655,
+          17.3
+        ]
+      },
+      "file": "republic_san_marcos_lod1.glb",
+      "bytes": 70640
+    }
+  }
+}

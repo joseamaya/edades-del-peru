@@ -32,6 +32,12 @@ export const COLONIAL_KIT_FOOTPRINTS: Partial<Record<string, ArchFootprint>> = {
   pileta: { minX: -1.8, maxX: 1.8, minZ: -1.8, maxZ: 1.8 },
   patio_wall: { minX: -5.1, maxX: 5.1, minZ: -0.35, maxZ: 0.35 },
   casa_paja: { minX: -3.3, maxX: 3.3, minZ: -2.2, maxZ: 2.6 },
+  // The valley of the Mantaro.
+  valle_paja: { minX: -3, maxX: 3, minZ: -2, maxZ: 2 },
+  valle_teja: { minX: -3, maxX: 3, minZ: -2, maxZ: 2 },
+  valle_ruina: { minX: -3, maxX: 3, minZ: -2, maxZ: 2 },
+  valle_patio_paja: { minX: -3.6, maxX: 3.6, minZ: -4, maxZ: 4 },
+  valle_patio_teja: { minX: -3.6, maxX: 3.6, minZ: -4, maxZ: 4 },
   casas_paja: { minX: -3.9, maxX: 4.6, minZ: -4.5, maxZ: 5.1 },
   galeria: { minX: -4.8, maxX: 4.8, minZ: -3.1, maxZ: 3 },
   // The Cusco. A run of portales blocks whole: men under the arches could not be seen or picked.

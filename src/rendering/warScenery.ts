@@ -655,7 +655,13 @@ export function sownPlot(
       at.updateMatrix();
       spots.push(at.matrix.clone());
     }
-  const mesh = new THREE.InstancedMesh(plantGeometry(crop), material, spots.length);
+  const plant = plantGeometry(crop);
+  // The pale ears and tassels, this large, would read as a field of yellow flowers.
+  const tones = plant.getAttribute('color');
+  for (let i = 0; i < tones.count; i++)
+    if (tones.getX(i) > tones.getY(i) * 1.02)
+      tones.setXYZ(i, tones.getX(i) * 0.5, tones.getY(i) * 0.55, tones.getZ(i) * 0.6);
+  const mesh = new THREE.InstancedMesh(plant, material, spots.length);
   spots.forEach((m, i) => mesh.setMatrixAt(i, m));
   mesh.name = 'sown_plot';
   mesh.receiveShadow = true;
@@ -953,53 +959,6 @@ export function laddersGeometry(
         0x86683f,
       );
   }
-  return m.finish();
-}
-
-/** Height that clears the parapet of the kit's flat adobe house, and how far a roof stands out over its walls. */
-const HOUSE_TOP = 3.65;
-const EAVES = 0.5;
-
-/** A gable roof on each house, its ridge along the house, in courses of tile or combed straw. */
-export function roofsGeometry(
-  houses: readonly { x: number; z: number; w: number; d: number; yaw: number }[],
-  tile: boolean,
-  ground: Ground,
-): THREE.BufferGeometry {
-  const m = new Model();
-  const TONES = tile ? [0x86543f, 0x784a38, 0x916047] : [0xa08a5a, 0x8f7a4e, 0xac9666];
-  houses.forEach((h, n) => {
-    const rise = h.d * (tile ? 0.34 : 0.46);
-    const base = ground(h.x, h.z) + HOUSE_TOP - 0.25;
-    const place = (g: THREE.BufferGeometry): THREE.BufferGeometry => g.rotateY(h.yaw).translate(h.x, base, h.z);
-    const half = h.d / 2 + EAVES;
-    const slope = Math.atan2(rise, h.d / 2);
-    const run = half / Math.cos(slope);
-    const ROWS = 5;
-    for (const side of [-1, 1])
-      for (let i = 0; i < ROWS; i++) {
-        // Each course lies on the one below it.
-        const along = ((i + 0.5) / ROWS) * run;
-        const course = new THREE.BoxGeometry(h.w + EAVES * 2, tile ? 0.12 : 0.24, run / ROWS + 0.1)
-          .rotateX(side * (slope + 0.05))
-          .translate(0, rise - Math.sin(slope) * along + 0.1, side * Math.cos(slope) * along);
-        m.add(place(course), TONES[(i + n) % TONES.length]!);
-      }
-    m.add(
-      place(new THREE.BoxGeometry(h.w + EAVES * 2, 0.24, 0.42).translate(0, rise + 0.16, 0)),
-      tile ? 0x6c4232 : 0x7a673f,
-    );
-    // The adobe gables under it.
-    const gable = new THREE.Shape([
-      new THREE.Vector2(-h.d / 2, 0),
-      new THREE.Vector2(h.d / 2, 0),
-      new THREE.Vector2(0, rise),
-    ]);
-    const wall = new THREE.ExtrudeGeometry(gable, { depth: h.w - 0.1, bevelEnabled: false })
-      .translate(0, 0, -(h.w - 0.1) / 2)
-      .rotateY(Math.PI / 2);
-    m.add(place(wall), 0xa98a5e);
-  });
   return m.finish();
 }
 

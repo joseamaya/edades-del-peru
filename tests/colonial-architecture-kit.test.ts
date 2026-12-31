@@ -96,6 +96,11 @@ describe('colonial architecture kit', () => {
       'rancho',
       'solar',
       'traza',
+      'valle_paja',
+      'valle_patio_paja',
+      'valle_patio_teja',
+      'valle_ruina',
+      'valle_teja',
     ]);
     for (const [name, manifest] of manifests) {
       const budget = MONUMENTS.includes(name) ? MONUMENT : BLOCKS.includes(name) ? BLOCK : { LOD0, LOD1 };
