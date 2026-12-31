@@ -889,7 +889,7 @@ export class Mission {
         continue;
       }
       // More hands raise the works faster, with diminishing returns (only missions tuned for it).
-      const hands = o.workAt ? 1 : this.def.crewSpeed ? holdSpeed(crew, need) : 1;
+      const hands = o.workAt ? 1 : this.def.crewSpeed || o.crewSpeed ? holdSpeed(crew, need) : 1;
       // A content city raises its monuments faster; a neglected one drags its feet.
       const speed = (o.raisesPhase || o.raisesBuild) && this.city ? hands * this.city.workPace() : hands;
       const paid = current >= (o.time ?? 0) ? 1 : this.payHoldCost(o, dt * speed, (o.time ?? 0) - current);
@@ -1642,6 +1642,7 @@ export class Mission {
         const k = (this.game.rng.float() - 0.5) * (fx.radius ?? 6) * 2;
         const tag = 'tag' in u ? u.tag : undefined;
         const unit = this.game.spawnScriptedUnit(u.kind, fx.owner, origin.x + jitter, origin.z + k, tag);
+        if (fx.type === 'wave' && fx.stance) unit.setCombatStance(fx.stance);
         if (tag) this.spawnedCount.set(tag, (this.spawnedCount.get(tag) ?? 0) + 1);
         if (fx.owner === 1) {
           // enemy waves attack a target: an explicit point, the objective position, or the player base
@@ -1807,7 +1808,7 @@ export class Mission {
         break;
       }
       case 'environment':
-        this.game.startEnvironmentalEvent(fx.event);
+        this.game.startEnvironmentalEvent(fx.event, fx.instant);
         break;
       case 'city':
         this.city?.suffer(fx);

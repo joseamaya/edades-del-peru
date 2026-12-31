@@ -6,13 +6,19 @@ import type { FieldCamp, FieldTent } from '../model/defs/fieldCamp';
 import { canalFlowTexture } from './canal';
 import {
   brookGeometry,
+  coalGeometry,
+  corvetteGeometry,
   cratesGeometry,
   earthworksGeometry,
   felledGeometry,
   flagGeometry,
   hangingBridgeGeometry,
+  huascarGeometry,
   hulkGeometry,
+  isletGeometry,
   laddersGeometry,
+  lighterGeometry,
+  lighterLoadGeometry,
   monitorGeometry,
   olivesGeometry,
   raftsGeometry,
@@ -39,10 +45,19 @@ const RAINBOW_BAND = 0.34;
 const RAINBOW_BANDS = [0xd8574a, 0xe0954a, 0xe6d169, 0x6fb06a, 0x5b8fc4, 0x7a68b0] as const;
 
 /** What lies on the water, clear of the fog of war. */
-const AFLOAT: ReadonlySet<MissionMarker['kind']> = new Set(['warships', 'steamer', 'monitor']);
+const AFLOAT: ReadonlySet<MissionMarker['kind']> = new Set(['warships', 'steamer', 'monitor', 'lighters', 'islet']);
 /** Seconds a scuttled ship takes to settle, and how deep she goes. */
 const SINK_SECONDS = 16;
 const SINK_DEPTH = 5.2;
+/** The lighters of one lane, following each other. */
+const LIGHTERS = 2;
+
+const SHIPS = {
+  warship: warshipGeometry,
+  corvette: corvetteGeometry,
+  huascar: huascarGeometry,
+  monitor: monitorGeometry,
+} as const;
 
 export type MarkerState = (objectiveId: string) => string | undefined;
 
@@ -125,13 +140,18 @@ export class MissionMarkers {
       else if (def.kind === 'sap') this.buildSap(group, def);
       else if (def.kind === 'warships') this.buildWarships(group, def);
       else if (def.kind === 'steamer') {
-        this.buildShip(group, warshipGeometry());
+        this.buildShip(group, SHIPS[def.ship ?? 'warship']());
         this.buildSmoke(group);
       } else if (def.kind === 'monitor') {
         this.buildShip(group, monitorGeometry());
         group.position.set(def.at.x, waterLevel, def.at.z);
         group.rotation.y = def.yaw;
-      } else if (def.kind === 'hulk') {
+      } else if (def.kind === 'lighters') this.buildLighters(group, def);
+      else if (def.kind === 'islet') {
+        this.buildShip(group, isletGeometry(def.rx, def.rz));
+        group.position.set(def.at.x, waterLevel, def.at.z);
+      } else if (def.kind === 'coal') this.buildPainted(group, coalGeometry(def.at, groundAt));
+      else if (def.kind === 'hulk') {
         this.buildPainted(group, hulkGeometry());
         group.position.set(def.at.x, groundAt(def.at.x, def.at.z), def.at.z);
         group.rotation.y = def.yaw;
@@ -198,6 +218,7 @@ export class MissionMarkers {
         geometry.setDrawRange(0, Math.floor((geometry.getAttribute('position').count * ratio) / 3) * 3);
         group.visible = ratio > 0;
       }
+      if (def.kind === 'lighters' && shown) this.rowLighters(entry, dt, state);
       if (def.kind === 'flag' && def.tag && shown) {
         const hand = field.bearer?.(def.tag);
         group.visible = !!hand;
@@ -317,6 +338,46 @@ export class MissionMarkers {
       const turn = Math.atan2(b.x - a.x, b.z - a.z) - group.rotation.y;
       group.rotation.y += Math.atan2(Math.sin(turn), Math.cos(turn)) * (t === 0 || t === 1 ? 1 : 0.04);
       return;
+    }
+  }
+
+  /** Loaded one way and empty the other, for as long as any of the works they serve is under way. */
+  private rowLighters({ def, group }: Entry, dt: number, state: MarkerState): void {
+    if (def.kind !== 'lighters') return;
+    const working = def.works.some((id) => state(id) === 'activo');
+    const clock = (group.userData.clock = ((group.userData.clock as number | undefined) ?? 0) + (working ? dt : 0));
+    const { a, b } = def;
+    const yaw = Math.atan2(b.x - a.x, b.z - a.z);
+    group.children.forEach((boat, i) => {
+      // There and back in one turn: a pause at each end, while she is loaded and emptied.
+      const turn = (clock / def.seconds + i / LIGHTERS) % 1;
+      const out = turn < 0.5;
+      const leg = (out ? turn : turn - 0.5) * 2;
+      const k = THREE.MathUtils.smoothstep(leg, 0.12, 0.88);
+      const way = out ? k : 1 - k;
+      const side = (out ? 1 : -1) * 1.5 * Math.sin(Math.PI * k);
+      boat.position.set(
+        a.x + (b.x - a.x) * way + Math.cos(yaw) * side,
+        this.waterLevel + Math.sin(clock * 1.7 + i * 2) * 0.05,
+        a.z + (b.z - a.z) * way - Math.sin(yaw) * side,
+      );
+      boat.rotation.y = out ? yaw : yaw + Math.PI;
+      boat.children[1]!.visible = out;
+    });
+  }
+
+  private buildLighters(group: THREE.Group, def: Extract<MissionMarker, { kind: 'lighters' }>): void {
+    const paint = this.material(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92 }));
+    const hull = this.geometry(lighterGeometry());
+    const load = this.geometry(lighterLoadGeometry(def.cargo));
+    for (let i = 0; i < LIGHTERS; i++) {
+      const boat = new THREE.Group();
+      for (const geometry of [hull, load]) {
+        const mesh = new THREE.Mesh(geometry, paint);
+        mesh.castShadow = true;
+        boat.add(mesh);
+      }
+      group.add(boat);
     }
   }
 

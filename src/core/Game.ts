@@ -1902,9 +1902,18 @@ export class Game {
     const definition = ENVIRONMENT_EVENTS[event as EnvironmentEventId];
     if (!definition) return;
     if (!instant && !('quiet' in definition)) this.hud.showToast(t(definition.labelKey), 'info');
+    // A second night after a whole day starts from that day.
+    if (event === 'nightfall' && this.environment.daylight !== undefined)
+      for (const past of ['nightfall', 'dawn', 'daylight']) {
+        delete this.environment[past];
+        delete this.environmentTargets[past];
+      }
     this.environmentTargets[event] = 1;
     this.environment[event] ??= 0;
-    if (event === 'drought') {
+    if (event === 'nightfall' && instant) {
+      this.environment.nightfall = 1;
+      this.applyEnvironmentalEvent('nightfall', 1);
+    } else if (event === 'drought') {
       this.droughtBaseAtmosphere ??= this.missionAtmosphere;
       if (instant) {
         // A loaded save already holds the dried harvests: rebuild the dry grove and the look.
