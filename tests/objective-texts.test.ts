@@ -42,6 +42,33 @@ describe('objective texts', () => {
     expect(isStoryBeat({ kind: 'hold' })).toBe(false);
   });
 
+  it('never speaks a line that is already old news', () => {
+    const born = MISSIONS.flatMap((m) =>
+      m.triggers.flatMap((tr) => {
+        const closed = [
+          ...(tr.condition.type === 'objective' && tr.condition.state !== 'activate' ? [tr.condition.objectiveId] : []),
+          ...(tr.requiresAll ?? []),
+          ...tr.effects.flatMap((fx) => (fx.type === 'objective' && fx.state !== 'activate' ? [fx.objectiveId] : [])),
+        ];
+        return tr.effects.flatMap((fx) =>
+          fx.type === 'dialogue' && fx.until?.some((id) => closed.includes(id)) ? [`${m.id}/${tr.id}`] : [],
+        );
+      }),
+    );
+    expect(born).toEqual([]);
+  });
+
+  it('says the urgent line first in the Inca missions: it wipes whatever was said before it in the same moment', () => {
+    const inca = MISSIONS.filter((m) => m.startingEra === Era.TAHUANTINSUYO);
+    const wiped = inca.flatMap((m) =>
+      m.triggers.flatMap((tr) => {
+        const lines = tr.effects.filter((fx) => fx.type === 'dialogue' || (fx.type === 'act' && !fx.pause));
+        return lines.some((fx, i) => i > 0 && fx.type === 'dialogue' && fx.urgent) ? [`${m.id}/${tr.id}`] : [];
+      }),
+    );
+    expect(wiped).toEqual([]);
+  });
+
   it('drops a line only on goals its mission has', () => {
     const lost = MISSIONS.flatMap((m) =>
       m.triggers.flatMap((tr) =>
