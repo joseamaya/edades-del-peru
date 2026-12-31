@@ -29,6 +29,7 @@ import micaelaBastidasHeroUrl from '../assets/models/micaela_bastidas_hero.glb?u
 import curiPaucarHeroUrl from '../assets/models/curi_paucar_hero.glb?url';
 import chalcuchimacHeroUrl from '../assets/models/chalcuchimac_hero.glb?url';
 import tupacAmaruIHeroUrl from '../assets/models/tupac_amaru_i_hero.glb?url';
+import huascarHeroUrl from '../assets/models/huascar_hero.glb?url';
 import mountedHorseUrl from '../assets/models/mounted_rig.glb?url';
 import siegeRigUrl from '../assets/models/siege_rig.glb?url';
 import vehicleRigUrl from '../assets/models/vehicle_rig.glb?url';
@@ -528,6 +529,29 @@ export const MODEL_ASSET_DEFS: Record<ModelAssetId, ModelAssetDefinition> = {
    */
   tupac_amaru_i_hero: {
     url: tupacAmaruIHeroUrl,
+    scale: 1,
+    yawOffset: 0,
+    ground: true,
+    groundClearance: 0.01,
+    runReferenceSpeed: 3,
+    shadowSkipMeshes: CARAL_WORKER_SHADOW_SKIP_MESHES,
+    clips: {
+      idle: 'Idle_Loop',
+      walk: 'Walk_Loop',
+      walk_carry: 'Walk_Loop',
+      run: 'Jog_Fwd_Loop',
+      attack: 'Sword_Regular_A',
+    },
+    deathClip: 'Death01',
+    hitClip: 'Hit_Chest',
+  },
+  /**
+   * Huáscar for m6b_guerra_civil: the hero base in the light blue mantle, the blue and green tunic with three rows of
+   * tocapus, the royal fringe and the four ties on the legs that Guaman Poma gives him, built from
+   * `scripts/blender/heroes/huascar.json`. The face, the hair, the tocapus and the llautu's colours are the game's.
+   */
+  huascar_hero: {
+    url: huascarHeroUrl,
     scale: 1,
     yawOffset: 0,
     ground: true,

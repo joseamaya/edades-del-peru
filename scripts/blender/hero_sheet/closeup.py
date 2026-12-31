@@ -7,7 +7,7 @@ Measures are sheet pixels, read off the sheet with a pixel grid.
 """
 
 import numpy as np
-from scipy.spatial import cKDTree
+from scipy.spatial import ConvexHull, cKDTree
 
 from calib import cameras
 
@@ -519,6 +519,58 @@ def shoe(ctx, foot, top_row, slices=26, segments=28, clearance=0.005):
     return verts, (slices, segments, True), w / w.sum(1, keepdims=True)
 
 
+def wrap(ctx, foot, profile, row=None, ahead=0.0, height=0.0, tilt=0.0, segments=48, jag=0.0, reach=0.012, seed=5):
+    """A band tied round one leg or foot ("l" or "r"): a fringed garter, or a strap of a sandal.
+
+    It lies in a plane through the leg's middle at `row` of the front panel, or through the point `ahead` metres in front
+    of the ankle and `height` metres over the ground. `tilt` = degrees the plane's front goes up from level (90 = a strap
+    square to the foot). `profile` = [[metres along the leg, metres off the skin], ...], from the band's top edge to its
+    bottom edge; `jag` roughens the bottom one. `reach` = how far along the leg
+    each row of the band looks for skin to clear.
+    """
+    co, W, bi = ctx['co'], ctx['w'], ctx['bi']
+    own = np.flatnonzero(W[:, [bi[f'{n}_{foot}'] for n in ('foot', 'ball', 'calf', 'thigh')]].sum(1) > 0.6)
+    p = co[own]
+    sole = p[p[:, 2] < p[:, 2].min() + 0.03, :2]
+    axis = np.linalg.eigh(np.cov(sole.T))[1][:, -1]
+    axis = axis if axis[1] < 0 else -axis  # towards the toes
+    if row is None:
+        shin = p[np.abs(p[:, 2] - p[:, 2].min() - 0.12) < 0.02, :2].mean(0)
+        middle = np.array([*(shin + axis * ahead), p[:, 2].min() + height])
+    else:
+        z = row_z(cameras()['front'], row)
+        middle = np.array([*p[np.abs(p[:, 2] - z) < 0.02, :2].mean(0), z])
+    t = np.radians(tilt)
+    fore = np.array([*(axis * np.cos(t)), np.sin(t)])
+    side = np.array([-axis[1], axis[0], 0])
+    up = np.cross(side, fore)
+    up = up if up[2] > 0 or (up[2] > -1e-6 and up[:2] @ axis < 0) else -up
+    away = p - middle
+    reached = np.linalg.norm(away, axis=1) < 0.14
+    phi = np.arange(segments) / segments * TAU
+    ray = np.stack([np.sin(phi), np.cos(phi)], 1)
+    rng = np.random.default_rng(seed)
+    grid = []
+    for k, (along, off) in enumerate(profile):
+        wide = reach
+        while True:  # few points at a level: look wider until they go all the way round
+            near = reached & (np.abs(away @ up - along) < wide)
+            flat = np.stack([away[near] @ side, away[near] @ fore], 1)
+            hull = ConvexHull(flat).equations if len(flat) > 5 else np.zeros((1, 3))
+            if hull[:, 2].max() < -0.012 or wide > 0.05:
+                break
+            wide *= 1.3
+        toward = ray @ hull[:, :2].T
+        far = np.where(toward > 1e-6, -hull[:, 2] / np.maximum(toward, 1e-6), np.inf).min(1) + off
+        ragged = rng.uniform(-jag, jag, segments) if k >= len(profile) - 2 else np.zeros(segments)
+        grid.append(middle + far[:, None] * (ray[:, :1] * side + ray[:, 1:] * fore) + (along + ragged)[:, None] * up)
+    verts = np.array(grid).reshape(-1, 3)
+    dist, near = cKDTree(p).query(verts, k=8)
+    share = 1 / np.maximum(dist, 0.01) ** 2
+    w = (W[own][near] * share[..., None]).sum(1)
+    return verts, (len(profile), segments, True), w / w.sum(1, keepdims=True)
+
+
 def surface_y(points, co, front, reach=0.018):
     """Depth of the foremost (or rearmost) surface at each point's x and z; nan where there is none."""
     found = cKDTree(co[:, [0, 2]]).query_ball_point(points[:, [0, 2]], reach)
@@ -824,7 +876,7 @@ def fringe(ctx, top, bottom, half, back, front, span=84.0, strands=34, columns=1
 
 
 BUILDERS = {'tunic': tunic, 'mane': mane, 'headband': headband, 'turban': turban, 'sash': sash, 'shawl': shawl, 'pin': pin, 'braid': braid,
-            'knot': knot, 'tail': tail, 'ear_disc': ear_disc, 'tassel': tassel, 'sleeve': sleeve, 'shoe': shoe, 'fringe': fringe}
+            'knot': knot, 'tail': tail, 'ear_disc': ear_disc, 'tassel': tassel, 'sleeve': sleeve, 'shoe': shoe, 'fringe': fringe, 'wrap': wrap}
 CLOTH = ('tunic', 'sash', 'shawl', 'sleeve')
 
 

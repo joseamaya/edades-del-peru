@@ -194,7 +194,7 @@ model would be seen. Budget: see the end of section 8.
 | `m_tambotoco`        | The eight Ayar siblings (done)          |
 | `m5_yahuar_pampa`    | Cusi Yupanqui (done)                    |
 | `m6_chimu_inca`      | Túpac Yupanqui (done)                   |
-| `m6b_guerra_civil`   | Quizquiz, Chalcuchímac (done)           |
+| `m6b_guerra_civil`   | Quizquiz, Chalcuchímac, Huáscar (done)  |
 | `m_lima`             | Pizarro                                 |
 | `m_cusco_1536`       | Manco Inca (done)                       |
 | `m_vilcabamba`       | Curi Paucar, Túpac Amaru I (done)       |
@@ -263,6 +263,9 @@ Uchu and Mama Huaco). Ayar Manco, Ayar Uchu, Ayar Auca, Mama Ocllo and Mama Huac
   built before it (take its `half`, `back`, `front` and `bend`). `headband.bend` near 1 tilts a llautu in a straight line
   from the brow to the nape. `pattern.inlay.tocapus` draws a band of tocapus when the sheet's are not usable;
   `materials.hair.open` keeps a llautu's dark strands out of the hair; `threads` and `grain` shape a `fringe` pattern.
+- For Huáscar: `wrap` ties a band round one leg or foot, a fringed garter (`row`) or a strap of a sandal (`ahead`,
+  `height`, `tilt`); a low `shoe` makes the sole. `tocapus.lines` sets several bands one under another, and
+  `pattern.lower` changes the cloth's colour below a row.
 - In the bake: `pattern.yoke` (a V of one colour over the pattern), `pattern.fade` (washes a colour out),
   `border.narrow` (a border whose width changes round the body), `cloth.<piece>.below` (a skirt of another cloth in the
   same piece), `materials.tints` (more garments told apart by colour), `hand_blend` and `one_tone` (wrists and ankles

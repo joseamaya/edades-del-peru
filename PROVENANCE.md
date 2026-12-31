@@ -1749,6 +1749,20 @@ docs/art/character-visual-pilot.md §19"`. No Blender
   - **Review**: both are mythic figures (`abstraction`): the faces are representations and the Killke women's dress a
     presentation reconstruction (`docs/historia/atuendos.md`). The hanging end of Ipacura's belt on the sheet is left
     out. The digging stick is the runtime hero prop.
+- **`huascar_hero.glb` (m6b_guerra_civil)**: since 2026-12-31, built for close-ups by `scripts/blender/hero_sheet/` with
+  `scripts/blender/heroes/huascar.json` (`HERO_SHEET=… yarn models:huascar`) over `art-src/heroes/hero_base_m_hi.glb`
+  (the CC0 Quaternius male body, 65-bone skeleton and six clips). The garments (`closeup.py`) and everything else are
+  **project-authored**.
+  - **Reference sheet**: one front/side/back/close-up character sheet, generated in the author's ChatGPT account
+    (OpenAI's terms assign the output to the user) from the prompt in `docs/art/hero-sheet-prompts.md`. It is **not in
+    the repo**. The baked colour atlas is derived from it.
+  - SHA-256 `d6f0358a984d3a30bac2ae4816fbb35568f095e7d14f1df207cfdd931a60e36e` (1,206,260 bytes); 1 skinned mesh
+    (`GEO-Huascar_Body`, 39,281 triangles), 6 clips, 2048² JPEG. Silhouette IoU: front 0.90, side 0.93, back 0.89.
+  - **Review**: `abstraction`. The light blue mantle, the tunic blue above and green below with three rows of tocapus
+    between, and the four ties on the legs follow Guaman Poma (*Nueva corónica*, 1615, p. 116), who writes some eighty
+    years later and is hostile to him. The fringe is the Inca's. The face, the hair, the drawing of the tocapus, the
+    llautu's colours, the red of the ties, the sandals, the size of the ear discs and his going without helmet, mace
+    and shield are the game's. The tocapus are drawn by `cloth.py`, not read off the sheet.
 - **`chalcuchimac_hero.glb` (m6b_guerra_civil) and `tupac_amaru_i_hero.glb` (m_vilcabamba)**: since 2026-12-30, built for
   close-ups by `scripts/blender/hero_sheet/` with `scripts/blender/heroes/chalcuchimac.json` and `tupac_amaru_i.json`
   (`HERO_SHEET=… yarn models:chalcuchimac`, `models:tupac-amaru-i`) over `art-src/heroes/hero_base_m_hi.glb` (the CC0

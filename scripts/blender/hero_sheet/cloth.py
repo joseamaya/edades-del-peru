@@ -184,7 +184,8 @@ MOTIFS = (  # a tocapu's inside on a 6 x 6 loom: a, b and c are its three colour
 
 def tocapus(colors, spec, k=8):
     """A band of framed squares, each with a geometric motif, drawn here and not read off the sheet. `cell` is a square's
-    side in sheet pixels; `colors` names the frame first and then the dyes. Returns the picture and its length."""
+    side in sheet pixels; `colors` names the frame first and then the dyes; `lines` sets that many bands one under another.
+    Returns the picture and its length."""
     frame, *dyes = [colors[name] for name in spec['colors']]
     count, n = 10, 8  # squares before it repeats; loom threads per square, one of frame on each side
     tile = np.empty((n + 2, count * n, 3))
@@ -196,6 +197,9 @@ def tocapus(colors, spec, k=8):
             inks = [dyes[(i + j) % len(dyes)] for j in range(3)]
         motif = np.array([['abc'.index(ch) for ch in line] for line in MOTIFS[(i * 5) % len(MOTIFS) if i < 6 else (i * 5 + 1) % len(MOTIFS)]])
         tile[2:8, i * n + 1 : i * n + 7] = np.array(inks)[motif]
+    if 'lines' in spec:  # each band starts at another square; they share the line between them
+        bands = [np.roll(tile, i * 3 * n, axis=1)[min(i, 1) :] for i in range(spec['lines'])]
+        tile = np.concatenate(bands)
     return np.repeat(np.repeat(tile, k, 0), k, 1), count * spec['cell']
 
 
@@ -214,6 +218,7 @@ def woven(points, sheet, spec, size=(1024, 2048), seed=5):
     `inlay`: a `strip` (or, with `tocapus`, a band drawn by that function) woven across the cloth between two `rows` of the sheet (a tocapu band).
     `fringe`: threads in `bands` [[share of the length, colour], ...], for a tassel; `threads` counts its cords and `grain`
     roughens the bands' edges.
+    `lower`: {"row", "color"}: the cloth is of another colour below that row of the sheet.
     `yoke`: {"color", "front", "back"}: a V over the chest and the back; each is [half width, its row, the tip's row].
     `fade`: {colour: share}, a dye duller than the sheet's.
     `trim`: [[neck | hem | arm, width in pixels, colour], ...].
@@ -302,6 +307,8 @@ def woven(points, sheet, spec, size=(1024, 2048), seed=5):
             tone = 1 + rng.uniform(-0.05, 0.05, (64, count))[line % 64, col]
     run = run_down
     out = ndi.gaussian_filter(out, (0.8, 0.8, 0), mode=('nearest', 'wrap', 'nearest'))
+    if 'lower' in spec:
+        out[fine(rows) > spec['lower']['row']] = colors[spec['lower']['color']]
     if 'inlay' in spec:
         own = spec['inlay'].get('tocapus')
         tile, length = tocapus(colors, own) if own else strip(sheet, spec['inlay'])

@@ -310,10 +310,11 @@ describe('rigged model assets', () => {
     }
   });
 
-  it('gives Micaela Bastidas, Curi Paucar, Chalcuchímac and Túpac Amaru I their sheet-built rigs, each in their own mission', () => {
+  it('gives Micaela Bastidas, Curi Paucar, Chalcuchímac, Huáscar and Túpac Amaru I their sheet-built rigs, each in their own mission', () => {
     for (const [tag, mission, kind, era, period, gender] of [
       ['micaela_bastidas', 'm7_tupac_amaru', UnitKind.WORKER, Era.VICEROYALTY, HistoricalPeriod.VICEROYALTY, 'female'],
       ['curi_paucar', 'm_vilcabamba', UnitKind.INCA_WARRIOR, Era.TAHUANTINSUYO, HistoricalPeriod.LATE_HORIZON, 'male'],
+      ['huascar', 'm6b_guerra_civil', UnitKind.INCA_WARRIOR, Era.TAHUANTINSUYO, HistoricalPeriod.LATE_HORIZON, 'male'],
       [
         'chalcuchimac',
         'm6b_guerra_civil',
