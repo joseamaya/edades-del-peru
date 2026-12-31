@@ -2284,8 +2284,10 @@ export class Game {
     const sitting = assembly ? (this.environment[assembly.event] ?? 0) : 0;
     if (assembly && sitting > 0) {
       for (const u of this.units.values()) {
-        if (!u.dead && assembly.tags.includes(u.tag ?? ''))
-          u.unitView?.setCourtPose({ seated: 0, seatHeight: 0, prostrate: 0, squat: sitting });
+        if (u.dead || !assembly.tags.includes(u.tag ?? '')) continue;
+        // On their way to the place, or back on their feet once somebody came for them.
+        const up = Math.hypot(u.vel.x, u.vel.z) > 0.3 || (!u.bystander && !!this.missionDef?.bystanders?.some((b) => b.tag === u.tag));
+        u.unitView?.setCourtPose({ seated: 0, seatHeight: 0, prostrate: 0, squat: up ? 0 : sitting });
       }
     }
     this.leavers?.update(dt);
