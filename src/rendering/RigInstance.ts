@@ -13,6 +13,7 @@ import type { LoadedModelAsset } from './ModelAssets';
 import { applyRigVariant, type RigVariantHandle } from './rigVariants';
 import { BRISK_WALK_CLIP } from './briskWalk';
 import { CRAFT_CLIP, createCraftProp, type CraftId } from './craftProps';
+import type { WorkTool } from '../campaign/types';
 import { isNaturalLook } from './naturalLook';
 import { buildWorkClip, type WorkClipName } from './workClips';
 import { limitShadowCasters } from './shadowCasters';
@@ -26,6 +27,8 @@ const PREINCA_WORK: Partial<Record<RigClipState, WorkClipName>> = {
   hunt: 'Hunt_Loop',
   build: 'Lay_Loop',
 };
+/** The swing of each tool a Republican crew takes up (`setWorkTool`). */
+const TOOL_CLIP: Record<WorkTool, WorkClipName> = { pick: 'Quarry_Loop', axe: 'Fell_Loop' };
 const PREINCA_WORKER = /^(caral|chavin|moche|wari)_worker_/;
 
 /** A solved gesture, built the first time a figure needs it and shared with the asset's own clips. */
@@ -45,6 +48,7 @@ function workClip(asset: LoadedModelAsset, name: WorkClipName): THREE.AnimationC
  */
 export class RigInstance {
   readonly root = new THREE.Group();
+  private workTool: WorkTool | null = null;
   private readonly asset: LoadedModelAsset;
   private readonly model: THREE.Object3D;
   private readonly mixer: THREE.AnimationMixer;
@@ -276,6 +280,14 @@ export class RigInstance {
     this.variant?.setGatherKind?.(kind);
   }
 
+  /** Take up a pick or an axe for a work turn, with its two-handed swing, or put it away. */
+  setWorkTool(tool: WorkTool | null): void {
+    if (this.disposed || tool === this.workTool || !this.variant?.setWorkTool) return;
+    this.workTool = tool;
+    if (tool) this.setClip(tool === 'pick' ? 'quarry' : 'chop', workClip(this.asset, TOOL_CLIP[tool]));
+    this.variant.setWorkTool(tool);
+  }
+
   setNetInHand(inHand: boolean): void {
     this.variant?.setNetInHand?.(inHand);
   }
@@ -292,8 +304,15 @@ export class RigInstance {
   setClipOverride(state: RigClipState, clipName: string): void {
     if (this.disposed) return;
     const clip = this.asset.clipNames.get(clipName);
-    if (!clip) return;
-    this.actions.set(state, this.mixer.clipAction(clip));
+    if (clip) this.setClip(state, clip);
+  }
+
+  private setClip(state: RigClipState, clip: THREE.AnimationClip): void {
+    const action = this.mixer.clipAction(clip);
+    if (this.actions.get(state) === action) return;
+    // The clip it replaces must not go on pulling at the pose.
+    if (this.current === state) this.actions.get(state)?.stop();
+    this.actions.set(state, action);
     if (this.current === state) {
       this.current = null;
       this.play(state, 0);

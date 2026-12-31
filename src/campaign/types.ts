@@ -426,6 +426,9 @@ export interface MissionGoal {
   faint?: boolean;
 }
 
+/** The iron tools of a Republican crew: the pick that breaks ground and the felling axe. */
+export type WorkTool = 'pick' | 'axe';
+
 export interface ObjectiveDef {
   id: string;
   kind: ObjectiveKind;
@@ -497,6 +500,8 @@ export interface ObjectiveDef {
    * standing idle (presentation only).
    */
   raisesPhase?: string;
+  /** What the crew of a work turn swings (presentation only); without it they work with their hands. */
+  tool?: WorkTool;
   /**
    * A work turn that raises one building of the site (Caral's smaller complexes), not a whole phase: it
    * grows while the crew works and stands once the turn completes (`Game.addSiteBuild`).
@@ -1031,6 +1036,8 @@ export interface MissionShelter {
   z0: number;
   z1: number;
   share: number;
+  /** The work that raises it; the first shelter standing over a man is the one that counts. */
+  from?: string;
 }
 
 /**
@@ -1083,6 +1090,8 @@ export type MissionMarker = { from?: string; until?: string } & (
   | { kind: 'felled'; at: readonly { x: number; z: number }[] }
   /** Fields sown in rows `yaw` to the map, trodden or not: scenery that stops no one. */
   | { kind: 'sown'; plots: readonly { x: number; z: number; w: number; d: number; yaw: number }[] }
+  /** A ditch with its spoil and a row of sandbags behind it, `a` to `b` with the enemy on the left hand; it lengthens with the work turn `grows`. */
+  | { kind: 'earthworks'; runs: readonly { a: { x: number; z: number }; b: { x: number; z: number } }[]; grows: string }
   /** Stacked cartridge boxes. */
   | { kind: 'crates'; at: readonly { x: number; z: number }[] }
   /** A hanging bridge of cables and boughs from bank to bank. Drawn, never walked: the river is crossed at its fords. */

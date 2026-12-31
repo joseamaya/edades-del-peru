@@ -215,3 +215,21 @@ describe('the herd and its hunter', () => {
     herd.dispose();
   });
 });
+
+describe('the iron tools of a Republican crew', () => {
+  it('swings the pick or the axe only while a work turn asks for it', () => {
+    const rig = figure('republica_worker_m', false);
+    const shown = () =>
+      ['attire_iron_pick', 'attire_iron_axe'].filter((name) => rig.root.getObjectByName(name)?.visible === true);
+    expect(shown()).toEqual([]);
+    rig.setWorkTool('pick');
+    rig.play('quarry', 0);
+    expect([rig.currentClipName, shown()]).toEqual(['Quarry_Loop', ['attire_iron_pick']]);
+    rig.setWorkTool('axe');
+    rig.play('chop', 0);
+    expect([rig.currentClipName, shown()]).toEqual(['Fell_Loop', ['attire_iron_axe']]);
+    rig.setWorkTool(null);
+    expect(shown()).toEqual([]);
+    rig.dispose();
+  });
+});

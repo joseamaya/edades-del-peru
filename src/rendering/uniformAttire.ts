@@ -16,10 +16,12 @@ import {
   extrudedPlate,
   mergeColoredGeometry,
   showSharedHumanoidBody,
+  type RigAttireTools,
 } from './rigAttire';
 import { consolidateRig } from './modelConsolidation';
 import { paintBodyUnderGarments, type PaintRegion } from './bodyPaint';
 import { createWorkerLoad, workerLoadFor, type WorkerLoad, type WorkerLoadHandle } from './workerLoads';
+import type { WorkTool } from '../campaign/types';
 import { HEAD_FIT, andeanSlingPieces } from './workerAttire';
 import { isRebeldeSlinger } from '../model/defs/rebeldeCharacters';
 
@@ -669,9 +671,11 @@ export function dressUniform(
     attach('spine_03', carry.group, new THREE.Vector3(spine.x, spine.y - 0.02, spine.z - 0.17));
   }
 
-  // The weapon and the carry bundle toggle visibility with the task, so they keep their own draw.
+  const workTools = variant.startsWith('republica_worker') && hand ? hangIronTools(tools, root, hand) : null;
+
+  // The weapon, the tools and the carry bundle toggle visibility with the task, so they keep their own draw.
   const consolidated = consolidateRig(root, {
-    dynamic: ['attire_post_weapon', 'attire_post_carry'],
+    dynamic: ['attire_post_weapon', 'attire_post_carry', 'attire_iron_pick', 'attire_iron_axe'],
     cacheKey: `uniform:${root.name}:${variant}`,
   });
   tools.ownedGeometries.push(...consolidated.geometries);
@@ -707,11 +711,57 @@ export function dressUniform(
       const weapon = root.getObjectByName('attire_post_weapon');
       if (weapon) weapon.visible = task !== 'build';
     },
+    ...(workTools && {
+      setWorkTool(tool: WorkTool | null): void {
+        for (const [kind, group] of workTools) group.visible = kind === tool;
+      },
+    }),
     update(): void {
       firearm?.update(task);
     },
     dispose,
   };
+}
+
+/**
+ * The pick and the axe of a Republican crew, hidden until a work turn asks for one. Each hangs from the right
+ * fist along -Y, and its haft runs on behind it to where the left hand closes, as the swings are posed.
+ */
+function hangIronTools(tools: RigAttireTools, root: THREE.Object3D, hand: THREE.Vector3): Map<WorkTool, THREE.Group> {
+  const [wood, iron] = [new THREE.Color(0x7a5a36), new THREE.Color(0x4a4d50)];
+  const haft = (): THREE.BufferGeometry => new THREE.CylinderGeometry(0.016, 0.019, 0.9, 6).translate(0, -0.12, 0);
+  const pieces: Record<WorkTool, [THREE.BufferGeometry, THREE.Color][]> = {
+    pick: [
+      [haft(), wood],
+      [new THREE.BoxGeometry(0.09, 0.055, 0.05).translate(0, -0.54, 0), iron],
+      ...[-1, 1].map((side): [THREE.BufferGeometry, THREE.Color] => [
+        new THREE.ConeGeometry(0.026, 0.27, 4)
+          .rotateX((side * Math.PI) / 2)
+          .rotateX(side * -0.18)
+          .translate(0, -0.52, side * 0.15),
+        iron,
+      ]),
+    ],
+    axe: [
+      [haft(), wood],
+      [new THREE.BoxGeometry(0.03, 0.09, 0.13).translate(0, -0.52, 0.05), iron],
+      [new THREE.BoxGeometry(0.014, 0.14, 0.05).translate(0, -0.52, 0.13), iron],
+    ],
+  };
+  const toBody = new THREE.Vector3(root.position.x - hand.x, 0, root.position.z - hand.z).normalize();
+  const hung = new Map<WorkTool, THREE.Group>();
+  for (const kind of ['pick', 'axe'] as const) {
+    const geometry = mergeColoredGeometry(pieces[kind]);
+    if (!geometry) continue;
+    const group = new THREE.Group();
+    group.name = `attire_iron_${kind}`;
+    group.add(new THREE.Mesh(tools.track(geometry), tools.vertexMaterial(0.8)));
+    group.rotation.set(-0.15, 0, 0);
+    group.visible = false;
+    tools.attach('hand_r', group, hand.clone().addScaledVector(toBody, 0.03));
+    hung.set(kind, group);
+  }
+  return hung;
 }
 
 /**

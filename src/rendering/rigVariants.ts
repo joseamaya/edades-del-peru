@@ -12,6 +12,7 @@ import { dressSiege } from './siegeAttire';
 import { isMountedVariant } from '../model/defs/mountedCharacters';
 import { isSiegeVariant } from '../model/defs/siegeCharacters';
 import { isVehicleVariant } from '../model/defs/vehicleCharacters';
+import type { WorkTool } from '../campaign/types';
 import type { RigInstance } from './RigInstance';
 import { dressVehicle } from './vehicleAttire';
 import { dressCaralWorker } from './workerAttire';
@@ -22,6 +23,8 @@ export interface RigVariantHandle {
   setTask?(state: RigClipState): void;
   /** Kind of the resource node being worked ('fishing' swaps the tool for a net), or null. */
   setGatherKind?(kind: string | null): void;
+  /** The iron tool in the hands during a work turn, or null; only the peoples that have one implement it. */
+  setWorkTool?(tool: WorkTool | null): void;
   /** Whether a fisher's net is back in the hand (it is hidden while cast; see FishingNetFx). */
   setNetInHand?(inHand: boolean): void;
   /** Re-tint the body painted under the Andean tunic/skirt after a hero accent changes the cloth. */

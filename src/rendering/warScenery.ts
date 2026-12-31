@@ -568,6 +568,42 @@ export function pircaGeometry(a: Point, b: Point, ground: Ground): THREE.BufferG
   return m.finish();
 }
 
+/** A ditch between its two banks of thrown earth, and three courses of sandbags behind it (on the right of `a` to `b`). */
+export function earthworksGeometry(runs: readonly { a: Point; b: Point }[], ground: Ground): THREE.BufferGeometry {
+  const m = new Model();
+  const EARTH = [0x8a7250, 0x7d6747, 0x957c58] as const;
+  const SACK = [0xb7a582, 0xab9874, 0xc0ae8b] as const;
+  const STEP = 0.8;
+  for (const { a, b } of runs) {
+    const length = Math.hypot(b.x - a.x, b.z - a.z);
+    // Towards the enemy: the left hand of whoever walks from `a` to `b` with +z to the south.
+    const [nx, nz] = [-(b.z - a.z) / length, (b.x - a.x) / length];
+    walk([a, b], STEP).forEach((p, i) => {
+      const put = (part: THREE.BufferGeometry, out: number, up: number, color: number) => {
+        const [x, z] = [p.x + nx * out, p.z + nz * out];
+        m.add(part.rotateY(p.yaw).translate(x, ground(x, z) + up, z), color);
+      };
+      const wobble = Math.sin(i * 2.7);
+      put(new THREE.BoxGeometry(1.5, 0.06, STEP + 0.05), 1.75, 0.03, 0x3f3122);
+      put(new THREE.DodecahedronGeometry(0.5, 0).scale(1, 0.62 + wobble * 0.08, 1.25), 0.75, 0.05, EARTH[i % 3]!);
+      put(
+        new THREE.DodecahedronGeometry(0.46, 0).scale(1.1, 0.5 - wobble * 0.08, 1.3),
+        2.75,
+        0.02,
+        EARTH[(i + 1) % 3]!,
+      );
+      for (let row = 0; row < 3; row++)
+        put(
+          new THREE.SphereGeometry(0.44, 7, 5).scale(0.62, 0.42, 1).translate(0, 0, row % 2 ? STEP / 2 : 0),
+          row * -0.05,
+          0.18 + row * 0.31,
+          SACK[(i + row) % 3]!,
+        );
+    });
+  }
+  return m.finish();
+}
+
 /** Ladders of two poles and lashed rungs, their feet out from the wall. */
 export function laddersGeometry(
   at: readonly { x: number; z: number; yaw: number }[],
