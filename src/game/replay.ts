@@ -59,9 +59,10 @@ import type { BuildingKind, CombatStance, Order, OrderTarget, UnitKind } from '.
  * 114: Tambotoco's acequia on falling ground, the vale under Carmenca and the cleared coast road;
  * 115: the hill set behind Sacsayhuamán's walls and the river as wide under the archers' bridge as above it;
  * 116: the post, the adobe yard and the tying rail of Lima's square, and the ordinances cried there;
- * 117: the Vilcanota's ford under water, and the straw villages, the obraje and the barracks round Cusco).
+ * 117: the Vilcanota's ford under water, and the straw villages, the obraje and the barracks round Cusco;
+ * 118: La Defensa de Arica opens on 17 March, with the Unión in the port).
  */
-export const REPLAY_VERSION = 117;
+export const REPLAY_VERSION = 118;
 
 /** Stable localStorage key (see AGENTS: keep storage keys stable). */
 const STORAGE_KEY = 'peru-replay';

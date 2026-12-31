@@ -465,6 +465,12 @@ const STEPS: Record<number, Step> = {
     if (settings?.missionId === 'm_miraflores') return null;
     return { ...save, version: 70 };
   },
+  // Arica opens with the Unión in March: the answer of June moved to Act II and its goals were renamed.
+  70: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm9_guerra_pacifico') return null;
+    return { ...save, version: 71 };
+  },
 };
 
 export type MigrationResult =

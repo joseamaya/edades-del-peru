@@ -27,7 +27,7 @@ test('Arica fires on the ships from the HUD: too soon falls short, in the ring i
     };
     const state = (id: string) => m.getObjectiveState(id) as string;
     const button = (id: string) => document.querySelector<HTMLElement>(`#ed-signals [data-signal="${id}"]`);
-    for (const id of ['a1_salvo', 'a1_consejo', 'a1_respuesta', 'a1_ciudadela', 'a1_este', 'a1_cerro'])
+    for (const id of ['a2_salvo', 'a2_consejo', 'a2_respuesta', 'a2_ciudadela', 'a2_este', 'a2_cerro'])
       m.objState.set(id, 'completed');
     until(() => !!button('a2_mar_1'), 20);
     const both = !!button('a2_mar_1') && !!button('a2_tierra_1');

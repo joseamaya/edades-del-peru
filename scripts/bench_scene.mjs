@@ -428,7 +428,8 @@ const BATTLE_STAGES = {
   m8_independencia: { triggers: ['t_acto2_a1_suarez', 't_canterac'], seconds: 15, focus: { x: 112, z: 122 } },
   m_real_felipe: { triggers: ['t_salidas_oleadas'], seconds: 15 },
   m_tarapaca: { triggers: ['t_acto2', 't_ramirez_sigue', 't_arteaga_sigue'], seconds: 15 },
-  m9_guerra_pacifico: { triggers: ['t_acto3_a2_norte'], seconds: 15 },
+  // March has to end first: its ships and gangs are gone by June.
+  m9_guerra_pacifico: { triggers: ['t_fuera', 't_acto2', 't_acto3_a2_norte'], seconds: 15 },
   m_miraflores: { triggers: ['t_fuego', 't_contra1', 't_rechazo1'], seconds: 15 },
   m_brena: { triggers: ['t_acto3'], seconds: 15 },
 };
@@ -721,6 +722,12 @@ try {
             g.spawnScriptedUnit(kind, 1, site.x + 10 + (i % 5) * 5, site.z - 8 + Math.floor(i / 5) * 4);
           }
         } else if (mission === 'm9_guerra_pacifico') {
+          // March has to end first: by the assault its ships, its coal and its gangs are gone.
+          g.isCinematicActive = () => false;
+          for (const id of ['t_fuera', 't_acto2'])
+            if (!g.mission.runTrigger(id)) throw new Error(`trigger '${id}' does not exist in ${mission}`);
+          if (g.getPaused()) g.togglePause();
+          for (let i = 1; i <= 20; i++) g.update(0.05, i * 0.05);
           // The garrison and the Chilean infantry in the town.
           for (let i = 0; i < 12; i++) {
             const kind = i % 3 === 0 ? 'republica_defensor' : 'rifleman';

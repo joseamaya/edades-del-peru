@@ -284,9 +284,11 @@ describe('campaign force contract', () => {
     const m9 = MISSIONS.find((m) => m.id === 'm9_guerra_pacifico')!;
     expect([m9.enemy.economy, m9.enemy.attacks, m9.start?.enemyBase]).toEqual([false, false, false]);
     // The seventh division holds its forts instead of chasing.
-    const seventh = (m9.start?.units ?? []).filter((u) => u.tag !== 'bolognesi');
-    expect(seventh.every((u) => u.stance === 'defensivo')).toBe(true);
-    expect(seventh.reduce((sum, u) => sum + (u.count ?? 1), 0)).toBe(25);
+    const seventh = m9.triggers
+      .find((t) => t.id === 't_acto2')!
+      .effects.flatMap((e) => (e.type === 'wave' && e.stance === 'defensivo' ? e.units : []));
+    expect(seventh.map((u) => u.tag)).toEqual(['inclan', 'granaderos', 'artesanos', 'cazadores']);
+    expect(seventh.reduce((sum, u) => sum + u.count, 0)).toBe(25);
     // Each regiment comes in once, by either way of the night: sixteen on the Ciudadela and fifteen on the Este.
     for (const id of ['t_acto3_a2_norte', 't_acto3_a2_medio']) {
       const columns = m9.triggers

@@ -1,13 +1,23 @@
 import { Era, CivId, HistoricalPeriod, UnitKind } from '../../../core/types';
 import { ARICA_HEIGHTFIELD } from '../../../model/defs/aricaHeightmap';
 import {
+  ARICA_ALACRAN,
+  ARICA_COAL,
+  ARICA_COCHRANE,
+  ARICA_COCHRANE_IN_REACH,
   ARICA_COURSE,
   ARICA_GUN_REACH,
+  ARICA_HUASCAR,
   ARICA_IN_REACH,
+  ARICA_LANDING,
+  ARICA_LIGHTERS,
   ARICA_MONITOR,
+  ARICA_NORTH_REACH,
   ARICA_PLACES,
   ARICA_PLAZA_SIZE,
   ARICA_RAILWAY,
+  ARICA_SORTIE,
+  ARICA_UNION,
 } from '../../../model/defs/aricaPlaza';
 import {
   ARICA_FORT_HALF,
@@ -17,12 +27,16 @@ import {
 } from '../../../model/defs/aricaWorks';
 import type { MissionDef, MissionMarker, MissionPoint, ObjectiveDef, TriggerDef, TriggerEffect } from '../../types';
 
-// La Defensa de Arica in five acts, 5–7 June 1880. Documented: Salvo's embassy and the council; the bombardment of the
+// La Defensa de Arica in five acts, 17 March and 5–7 June 1880. Documented: the Unión through the blockade by night,
+// taken for an enemy from the Morro until More and Espinoza knew her; boxes landed and coal taken in from lighters under
+// fire; the Manco Cápac going out against the Huáscar and the Cochrane turned by the guns of sea and land; the Chilean
+// commanders met aboard the Cochrane, and the Unión away close by the Alacrán. Then Salvo's embassy and the council; the bombardment of the
 // 6th, one hit on the Cochrane and two on the Covadonga, the Lautaro's feint by the north and Ugarte sent there;
 // Elmore back that night with a second offer; the 3rd and the 4th of the Line on the eastern forts in the dark, the
 // powder of the Ciudadela, the 8th Division at a run through the town, the northern batteries blown by their gunners,
 // the great mine that failed and the Manco Cápac sunk by her crew.
-// The game's own: who mans each fort, the guns aimed by the player, bringing half a division over the night before,
+// The game's own: the gangs of the mole and their hours, boxes landed by lighter, part of the cartridges staying in the
+// plaza, the monitor and the guns ordered by the player; who mans each fort, the guns aimed by the player, bringing half a division over the night before,
 // where the mines lay, the men saved from the forts, the counted cartridges of the last act and every number of men
 // (docs/historia/campanas/guerra_del_pacifico.md). How Bolognesi and Ugarte died is told, never staged.
 type Place = { readonly x: number; readonly z: number };
@@ -40,7 +54,10 @@ const SAENZ = 'Roque Sáenz Peña';
 const SALVO = 'Juan de la Cruz Salvo';
 const ELMORE = 'Teodoro Elmore';
 
-const { ARTILLERY, CAVALRY, CHILE_INFANTE, REPUBLICA_DEFENSOR, RIFLEMAN, SOLDIER } = UnitKind;
+const VILLAVICENCIO = 'Manuel Villavicencio';
+const LAGOMARSINO = 'José Sánchez Lagomarsino';
+
+const { ARTILLERY, CAVALRY, CHILE_INFANTE, REPUBLICA_DEFENSOR, RIFLEMAN, SOLDIER, WORKER } = UnitKind;
 
 const say = (speaker: string, text: string, duration = 7): TriggerEffect => ({
   type: 'dialogue',
@@ -156,6 +173,36 @@ const wait = (id: string, time: number, title: string): ObjectiveDef => ({
 /** Something that has happened, for what follows from it: completed by the script, never shown. */
 const mark = (id: string): ObjectiveDef => wait(id, 0, 'Arica');
 
+/** The gang's turns at the boxes, and what each one leaves in the plaza's store. */
+const BOXES = [1, 2, 3] as const;
+const BOX_ROUNDS = 45;
+/** Where More looks out from, over the bay. */
+const BORDE = { x: 63, z: 212 } as const;
+const gang = (id: string, p: Place, radius: number, time: number, title: string) =>
+  ({
+    id,
+    kind: 'hold',
+    pos: at(p),
+    radius,
+    time,
+    unitKind: WORKER,
+    minUnits: 3,
+    crewSpeed: true,
+    keepsTime: true,
+    hidden: true,
+    title,
+  }) satisfies ObjectiveDef;
+/** The defenders' places in June, who do not leave them to chase. */
+const garrison = (p: Place, units: Troops, radius: number): TriggerEffect => ({
+  type: 'wave',
+  owner: 0,
+  units,
+  pos: at(p),
+  radius,
+  stance: 'defensivo',
+  quiet: true,
+});
+
 /** Both forts, by the order in which the assault reaches them. */
 const FORTS = [
   { id: 'ciudadela', name: 'la Ciudadela', place: P.ciudadela, men: 6 },
@@ -201,9 +248,10 @@ export const m9GuerraPacifico: MissionDef = {
   id: 'm9_guerra_pacifico',
   commanders: ['bolognesi'],
   title: 'La Defensa de Arica',
-  subtitle: 'Arica · junio de 1880',
+  subtitle: 'Arica · marzo y junio de 1880',
   history:
-    'Tras la derrota aliada en el Alto de la Alianza, el 26 de mayo de 1880, Arica queda sola: el mar bloqueado, el ferrocarril cortado y ningún ejército que venga en su ayuda. Francisco Bolognesi manda unos 1.700 hombres, casi todos guardias nacionales recién levantados.\n' +
+    'El 17 de marzo de 1880 la corbeta «Unión» burla el bloqueo de Arica, descarga bajo el fuego y escapa.\n' +
+    'El 26 de mayo el ejército aliado es vencido junto a Tacna y la plaza queda sola, con Francisco Bolognesi y unos 1.700 hombres.\n' +
     'Del 5 al 7 de junio recibes al parlamentario, aguantas el bombardeo y peleas de los fuertes del este a la cumbre del Morro. La misión termina con la caída de la plaza, como terminó.',
   victory:
     'Arica cae la mañana del 7 de junio, en poco menos de dos horas. Mueren Bolognesi, More, Ugarte, Inclán, Zavala y Arias con centenares de los suyos. Los partes peruanos y chilenos no cuentan igual las últimas muertes, y hasta relatos chilenos admiten que se mató a hombres rendidos. Roque Sáenz Peña, herido y prisionero, será treinta años después presidente de la Argentina. El Perú guarda la respuesta que dio Bolognesi a Salvo.',
@@ -211,7 +259,7 @@ export const m9GuerraPacifico: MissionDef = {
     'La guarnición se deshace antes de tiempo. La plaza cae sin que nadie llegue a cerrar filas en la cumbre del Morro.',
   outcome: 'resistencia',
   period: HistoricalPeriod.REPUBLIC,
-  periodNote: 'La misión se sitúa entre el 5 y el 7 de junio de 1880',
+  periodNote: 'La misión va del 17 de marzo al 7 de junio de 1880',
   narrator: 'Defensa de Arica',
   playerCiv: CivId.REPUBLIC,
   enemyCiv: CivId.CHILE,
@@ -223,6 +271,7 @@ export const m9GuerraPacifico: MissionDef = {
     labels: [
       { text: 'Arica', ...norm(P.pueblo), kind: 'settlement' },
       { text: 'Morro de Arica', ...norm(P.morro), kind: 'region' },
+      { text: 'Isla del Alacrán', ...norm(ARICA_ALACRAN), kind: 'region' },
       { text: 'Cerro Gordo', ...norm(P.cerroGordo), kind: 'region' },
       { text: 'Fuerte Este', ...norm(P.este), kind: 'region' },
       { text: 'Ciudadela', ...norm(P.ciudadela), kind: 'region' },
@@ -234,7 +283,7 @@ export const m9GuerraPacifico: MissionDef = {
       { text: 'Baterías chilenas', ...norm(P.baterias), kind: 'region' },
     ],
     base: norm(P.casa),
-    opening: norm(spot(P.casa, 4, 6)),
+    opening: norm(spot(BORDE, 8, 4)),
     enemyBase: norm(P.buin),
     discoveries: [{ heritageId: 'arica_battery' }, { heritageId: 'arica_fuertes' }, { heritageId: 'arica_morro' }],
     site: {
@@ -278,18 +327,17 @@ export const m9GuerraPacifico: MissionDef = {
   timeOfDay: 'morning',
   startingEra: Era.REPUBLIC,
   unitSpeedScale: 0.75,
-  startingResources: { food: 0, wood: 0, silver: 400, stone: 0 },
+  startingResources: { food: 0, wood: 0, silver: 300, stone: 0 },
   start: {
     playerBase: false,
     enemyBase: false,
     enemyOpeningUnits: false,
     openingUnits: false,
     units: [
-      { kind: RIFLEMAN, dx: -14, dz: 0, count: 1, tag: 'bolognesi' },
-      { kind: RIFLEMAN, dx: 78, dz: 50, count: 1, tag: 'inclan', stance: 'defensivo' },
-      { kind: RIFLEMAN, dx: 80, dz: 46, count: 8, tag: 'granaderos', stance: 'defensivo' },
-      { kind: RIFLEMAN, dx: 72, dz: 52, count: 10, tag: 'artesanos', stance: 'defensivo' },
-      { kind: RIFLEMAN, dx: 64, dz: 56, count: 6, tag: 'cazadores', stance: 'defensivo' },
+      { kind: RIFLEMAN, dx: 88 - P.casa.x, dz: 222 - P.casa.z, count: 1, tag: 'more_marzo' },
+      { kind: REPUBLICA_DEFENSOR, dx: 65 - P.casa.x, dz: 221 - P.casa.z, count: 5, tag: 'guardia' },
+      { kind: WORKER, dx: 60 - P.casa.x, dz: 142 - P.casa.z, count: 14, tag: 'descargadores' },
+      { kind: WORKER, dx: 50 - P.casa.x, dz: 143 - P.casa.z, count: 6, tag: 'vecinos' },
     ],
   },
   enemy: { active: true, difficulty: 'normal', aggression: 0.8, economy: false, attacks: false, scripted: true },
@@ -298,45 +346,40 @@ export const m9GuerraPacifico: MissionDef = {
   introStyle: 'cinema',
   intro: [
     {
-      kicker: 'Arica · 5 de junio de 1880',
-      title: 'Una plaza sola',
-      text: 'El ejército aliado ha sido vencido junto a Tacna. Arica no tiene ya quién la socorra: la escuadra chilena cierra el puerto y las tropas de Baquedano ocupan el valle. Dentro quedan unos 1.700 hombres, casi todos vecinos con uniforme desde hace un año.',
+      kicker: 'Arica · 17 de marzo de 1880',
+      title: 'Un barco sin luces',
+      text: 'El «Huáscar», capturado en Angamos, vigila el puerto con la bandera de Chile. Esta madrugada la corbeta «Unión», al mando de Manuel Villavicencio, viene pegada a la costa con calzado, cartuchos y una lancha torpedera.',
       seconds: 17,
       source: 'docs/historia/campanas/guerra_del_pacifico.md',
-      image: 'media/arica/cine-puerto.webp',
+      image: 'media/arica/cine-union.webp',
       motion: 'push',
     },
     {
-      kicker: 'La defensa',
-      title: 'Del mar a los fuertes',
-      text: 'Las baterías del norte guardan la playa y las del Morro, el puerto. Por tierra, una cadena de fuertes de sacos de arena cierra el este: la Ciudadela, el Este y Cerro Gordo. Bolognesi tiene que repartir a su gente en más de tres kilómetros sin saber por dónde vendrán.',
-      seconds: 18,
+      kicker: 'El puerto',
+      title: 'Doce horas para descargar',
+      text: 'En la plaza nadie sabe que viene. Si entra, tendrá que fondear entre el monitor «Manco Cápac» y el muelle, dejar la carga, llenarse de carbón y volver a salir. Para entonces los blindados estarán esperándola.',
+      seconds: 16,
       source: 'docs/historia/campanas/guerra_del_pacifico.md',
       map: {
-        view: { x: 0, z: 0, size: 320 },
+        view: { x: 0, z: 60, size: 220 },
         marks: [
           { x: P.pueblo.x + 6, z: P.pueblo.z - 6, label: 'Arica', side: 'place' },
           { x: P.morro.x, z: P.morro.z + 8, label: 'El Morro', side: 'player' },
-          { x: P.cerroGordo.x, z: P.cerroGordo.z + 8, label: 'Cerro Gordo', side: 'player' },
-          { x: P.este.x, z: P.este.z + 8, label: 'Fuerte Este', side: 'player' },
-          { x: P.ciudadela.x, z: P.ciudadela.z - 8, label: 'Ciudadela', side: 'player' },
-          { x: P.dosDeMayo.x + 8, z: P.dosDeMayo.z, label: 'Baterías del norte', side: 'player' },
-          { x: P.baterias.x, z: P.baterias.z, label: 'Ejército chileno', side: 'enemy', delay: 1.2 },
+          { x: ARICA_MONITOR.x + 4, z: ARICA_MONITOR.z + 6, label: 'Manco Cápac', side: 'player' },
+          { x: P.sanJose.x + 8, z: P.sanJose.z, label: 'Baterías del norte', side: 'player' },
+          { x: 14, z: 90, label: 'Cochrane', side: 'enemy', delay: 5 },
+          { x: 14, z: 262, label: 'Huáscar', side: 'enemy', delay: 1.4 },
         ],
         routes: [
           {
-            side: 'enemy',
-            label: '¿Por la playa?',
-            dashed: true,
-            points: [P.chacalluta, P.wateree, P.santaRosa].map(({ x, z }) => ({ x, z })),
-            delay: 3,
-          },
-          {
-            side: 'enemy',
-            label: '¿Por Azapa?',
-            dashed: true,
-            points: [P.tercero, P.ciudadela].map(({ x, z }) => ({ x, z })),
-            delay: 5.4,
+            side: 'player',
+            label: 'La «Unión»',
+            points: [
+              { x: 4, z: 276 },
+              { x: 8, z: 204 },
+              { x: 17, z: 140 },
+            ],
+            delay: 2.6,
           },
         ],
       },
@@ -344,8 +387,8 @@ export const m9GuerraPacifico: MissionDef = {
     {
       kicker: 'Tu mando',
       title: 'Lo que cuesta cada muro',
-      text: 'No habrá refuerzos ni se levantan más tropas. Reparte la Séptima División, dirige los cañones del Morro y decide cuándo un fuerte ya no se puede sostener: cada hombre que repliegues peleará a tu lado en la cumbre.',
-      seconds: 15,
+      text: 'Los cartuchos que bajes en marzo contarán en junio, cuando el ejército chileno rodee la plaza. No habrá más ayuda ni se levantan más tropas. Reparte la Séptima División, dirige los cañones del Morro y decide cuándo un fuerte ya no se puede sostener: cada hombre que repliegues peleará a tu lado en la cumbre.',
+      seconds: 19,
       source: 'docs/historia/campanas/guerra_del_pacifico.md',
       image: 'media/arica/cine-linea.webp',
       motion: 'pan-left',
@@ -356,6 +399,7 @@ export const m9GuerraPacifico: MissionDef = {
   allowedBuildings: [],
   allowedTechs: [],
   unitNames: {
+    [WORKER]: 'Descargador',
     [RIFLEMAN]: 'Fusilero',
     [REPUBLICA_DEFENSOR]: 'Artillero del Morro',
     [CHILE_INFANTE]: 'Infante chileno',
@@ -364,6 +408,7 @@ export const m9GuerraPacifico: MissionDef = {
     [CAVALRY]: 'Parlamentario',
   },
   unitDescriptions: {
+    [WORKER]: 'Gente del puerto. Baja cajas y carga carbón donde la pongas; cuantos más juntos, antes acaban.',
     [RIFLEMAN]:
       'Infantería de la guarnición, con fusil de retrocarga; casi todos guardias nacionales de Tacna, Arica y Tarapacá.',
     [REPUBLICA_DEFENSOR]:
@@ -373,6 +418,9 @@ export const m9GuerraPacifico: MissionDef = {
   resourceIcons: { silver: '🧨' },
   commanderRoles: { bolognesi: 'Perú · jefe de la plaza de Arica' },
   tagNames: {
+    more_marzo: MORE,
+    guardia: 'Artillero del Morro',
+    vecinos: 'Vecino de Arica',
     inclan: INCLAN,
     granaderos: 'Granadero de Tacna',
     artesanos: 'Artesano de Tacna',
@@ -396,6 +444,7 @@ export const m9GuerraPacifico: MissionDef = {
   },
   // How each of them died is told by the epilogue: the reports of the two sides do not agree.
   fates: {
+    more_marzo: 'wounded',
     bolognesi: 'wounded',
     inclan: 'wounded',
     ugarte_dia: 'wounded',
@@ -404,6 +453,9 @@ export const m9GuerraPacifico: MissionDef = {
     more: 'wounded',
   },
   bystanders: [
+    { tag: 'guardia' },
+    // They came to the beach to cheer; under fire they lend a hand.
+    { tag: 'vecinos', until: 'a1_en_linea' },
     { tag: 'jefes' },
     { tag: 'salvo' },
     { tag: 'elmore' },
@@ -439,7 +491,7 @@ export const m9GuerraPacifico: MissionDef = {
     { pos: { dx: 110, dz: 140 }, radius: 150, from: 400, opens: 'a3_alba', closes: 'a5_cumbre' },
     { pos: { dx: 216, dz: 206 }, radius: 74, from: 400, opens: 'a2_noche', closes: 'a3_alba' },
     // From the height the batteries over Azapa are seen, and the beach as far as the wreck.
-    { pos: at(P.baterias, 0, 18), radius: 26, from: 130, opens: 'a1_cerro', closes: 'a2_canoneo' },
+    { pos: at(P.baterias, 0, 18), radius: 26, from: 130, opens: 'a2_cerro', closes: 'a2_canoneo' },
     { pos: at(P.wateree, 10, 6), radius: 26, from: 90, opens: 'a2_aviso', closes: 'a2_noche' },
   ],
   fires: [
@@ -450,10 +502,61 @@ export const m9GuerraPacifico: MissionDef = {
   markers: [
     { kind: 'rails', path: ARICA_RAILWAY },
     { kind: 'hulk', at: P.wateree, yaw: 0.5 },
-    { kind: 'monitor', at: ARICA_MONITOR, yaw: ARICA_MONITOR.yaw, sinks: 'a5_manco' },
-    { kind: 'warships', at: [{ x: 4, z: 60, yaw: 0.2 }] },
+    { kind: 'islet', at: ARICA_ALACRAN, rx: ARICA_ALACRAN.rx, rz: ARICA_ALACRAN.rz },
+    // 17 March: the corvette, the coal, the boxes and the ships that come for her.
+    { kind: 'steamer', ...ARICA_UNION.sighted, ship: 'corvette', from: 'a0_plaza', until: 'a1_vigia' },
+    {
+      kind: 'steamer',
+      ...ARICA_UNION.enters,
+      ship: 'corvette',
+      from: 'a1_vigia',
+      until: 'a1_parte',
+      burns: 'a1_norte_mal',
+    },
+    {
+      kind: 'steamer',
+      ...ARICA_UNION.leaves,
+      ship: 'corvette',
+      from: 'a1_parte',
+      until: 'a1_fin',
+      burns: 'a1_norte_mal',
+    },
+    { kind: 'coal', at: [spot(ARICA_COAL, -1.5, -2.5), spot(ARICA_COAL, 2.5, 1.5)], until: 'a1_fin' },
+    ...BOXES.map((n): MissionMarker => ({
+      kind: 'crates',
+      at: [spot(ARICA_LANDING, 4, n * 2.6 - 6), spot(ARICA_LANDING, 6.6, n * 2.6 - 6)],
+      from: `a1_cajas_${n}`,
+      until: 'a1_fin',
+    })),
+    {
+      kind: 'lighters',
+      ...ARICA_LIGHTERS.boxes,
+      cargo: 'boxes',
+      seconds: 13,
+      works: BOXES.map((n) => `a1_cajas_${n}`),
+      from: 'a1_fondea',
+      until: 'a1_parte',
+    },
+    {
+      kind: 'lighters',
+      ...ARICA_LIGHTERS.coal,
+      cargo: 'coal',
+      seconds: 19,
+      works: ['a1_carbon'],
+      from: 'a1_fondea',
+      until: 'a1_parte',
+    },
+    { kind: 'steamer', ...ARICA_HUASCAR.comes, ship: 'huascar', from: 'a1_sur', until: 'a1_huye' },
+    { kind: 'steamer', ...ARICA_HUASCAR.goes, ship: 'huascar', from: 'a1_huye', until: 'a1_fin' },
+    { kind: 'steamer', ...ARICA_COCHRANE, from: 'a1_norte', until: 'a1_fin' },
+    // At her moorings, out against the Huáscar if she is told to, and back at them in June.
+    { kind: 'monitor', at: ARICA_MONITOR, yaw: ARICA_MONITOR.yaw, sinks: 'a5_manco', until: 'a1_monitor' },
+    { kind: 'steamer', ...ARICA_SORTIE, ship: 'monitor', from: 'a1_monitor', until: 'a1_amarra' },
+    { kind: 'monitor', at: ARICA_MONITOR, yaw: ARICA_MONITOR.yaw, sinks: 'a5_manco', from: 'a1_amarra' },
+    // June.
+    { kind: 'warships', at: [{ x: 4, z: 60, yaw: 0.2 }], from: 'a1_fin' },
     // The ship that comes in: the Covadonga, the Cochrane, and the Covadonga again.
-    { kind: 'warships', at: [{ ...ARICA_COURSE.path[0], yaw: 0.05 }], until: 'a2_abren_1' },
+    { kind: 'warships', at: [{ ...ARICA_COURSE.path[0], yaw: 0.05 }], from: 'a1_fin', until: 'a2_abren_1' },
     steamer(1, 'a2_abren_1', 'a2_abren_2'),
     steamer(2, 'a2_abren_2', 'a2_abren_3'),
     steamer(3, 'a2_abren_3'),
@@ -470,47 +573,132 @@ export const m9GuerraPacifico: MissionDef = {
     },
   ],
   objectives: [
-    ...['a0_plaza', 'a2_aviso', 'a2_noche', 'a3_polvorin'].map(mark),
+    ...['a0_plaza', 'a1_lleno', 'a1_huye', 'a1_norte_bien', 'a1_norte_mal', 'a1_parte', 'a1_amarra', 'a1_fin'].map(
+      mark,
+    ),
+    ...['a2_aviso', 'a2_noche', 'a3_polvorin'].map(mark),
     ...ROUNDS.flatMap((r) => [
       mark(`a2_abren_${r.n}`),
       mark(`a2_agua_${r.n}`),
       mark(`a2_impacto_${r.n}`),
       mark(`a2_calla_${r.battery}`),
     ]),
-    // --- Act I: the answer ---
+    // --- Act I: the Unión ---
+    {
+      ...stand('a1_vigia', at(BORDE), 6, 1, 2, 'Acto I · Lleva a More al borde del Morro: hay un buque sin luces'),
+      hidden: false,
+      fighters: false,
+      leadTag: 'more_marzo',
+    },
+    wait('a1_fondea', ARICA_UNION.enters.seconds - 1, 'Acto I · La «Unión» busca el fondeadero'),
+    {
+      ...gang('a1_carbon', ARICA_COAL, 6, 220, 'Acto I · Lleva carbón a las lanchas: 3 hombres o más en la playa'),
+      survivable: true,
+    },
+    ...BOXES.map((n): ObjectiveDef => ({
+      ...gang(
+        `a1_cajas_${n}`,
+        ARICA_LANDING,
+        5.5,
+        85,
+        `Acto I · Baja cartuchos al pie del muelle: 3 hombres o más (tanda ${n} de ${BOXES.length})`,
+      ),
+      optional: true,
+      tracked: true,
+      reward: `${BOX_ROUNDS} cartuchos más para la cumbre del Morro, en junio`,
+    })),
+    wait('a1_sur', 40, 'Acto I · Humo al sur'),
+    wait('a1_en_linea', ARICA_HUASCAR.comes.seconds, 'Acto I · El enemigo se pone a tiro'),
+    {
+      id: 'a1_monitor',
+      kind: 'signal',
+      hidden: true,
+      optional: true,
+      title: 'Acto I · Adelanta al «Manco Cápac» contra el barco del sur',
+      reward: 'Dejarán de caer bombas sobre el carbón',
+      call: {
+        label: 'Adelante el «Manco Cápac»',
+        hint: 'El monitor es lento, pero sus dos cañones pesan. Mientras no salga, seguirán tirando sobre la playa.',
+      },
+    },
+    wait('a1_tiros', 12, 'Acto I · El monitor abre el fuego'),
+    wait('a1_norte', 118, 'Acto I · Humo al norte'),
+    wait('a1_a_tiro', ARICA_COCHRANE_IN_REACH.from, 'Acto I · El Cochrane se acerca'),
+    wait('a1_se_va', ARICA_COCHRANE_IN_REACH.to, 'Acto I · El Cochrane pasa de largo'),
+    {
+      id: 'a1_salva',
+      kind: 'signal',
+      pos: at(ARICA_NORTH_REACH),
+      radius: ARICA_NORTH_REACH.radius,
+      hidden: true,
+      optional: true,
+      deadline: ARICA_COCHRANE_IN_REACH.to + 1,
+      title: 'Acto I · Fuego al Cochrane: cuando cruce el círculo del mar',
+      reward: 'Virará sin tirar sobre el muelle',
+      call: { label: '¡Fuego al Cochrane!', hint: 'Una sola salva. Espera a que cruce el círculo del mar.' },
+    },
+    wait('a1_tarde', 205, 'Acto I · Cae la tarde'),
+    wait('a1_tope', 280, 'Acto I · La máquina no puede esperar más'),
+    {
+      id: 'a1_junta',
+      kind: 'wait',
+      time: 45,
+      countdown: 'always',
+      optional: true,
+      hidden: true,
+      title: 'Acto I · Los comandantes chilenos siguen reunidos',
+    },
+    {
+      id: 'a1_ahora',
+      kind: 'signal',
+      hidden: true,
+      title: 'Acto I · Da la salida a la «Unión»',
+      call: {
+        label: '¡Ahora!',
+        hint: 'Nadie manda en sus barcos mientras dure la reunión. Lo que no esté en tierra se irá con ella.',
+      },
+    },
+    wait('a1_sale', ARICA_UNION.leaves.seconds - 4, 'Acto I · La «Unión» gana la mar'),
+    // --- Act II: the answer ---
     {
       ...stand(
-        'a1_salvo',
+        'a2_salvo',
         at(P.casa, 6, -10),
         8,
         1,
         2,
-        'Acto I · Recibe al parlamentario: lleva a Bolognesi a la puerta de su casa',
+        'Acto II · Recibe al parlamentario: lleva a Bolognesi a la puerta de su casa',
       ),
-      hidden: false,
       fighters: false,
       leadTag: 'bolognesi',
     },
-    wait('a1_consejo', 13, 'Acto I · Bolognesi consulta a sus jefes'),
+    wait('a2_consejo', 13, 'Acto II · Bolognesi consulta a sus jefes'),
     {
-      id: 'a1_respuesta',
+      id: 'a2_respuesta',
       kind: 'signal',
       hidden: true,
-      title: 'Acto I · Da la respuesta de la plaza',
+      title: 'Acto II · Da la respuesta de la plaza',
       call: { label: 'Arica no se rinde', hint: 'Los jefes han hablado. Salvo espera de pie.' },
     },
     ...FORTS.map((f) =>
       stand(
-        `a1_${f.id}`,
+        `a2_${f.id}`,
         at(f.place),
         11,
         f.men,
         2,
-        `Acto I · Guarnece ${f.name}: ${f.men} hombres de la 7.ª División`,
+        `Acto II · Guarnece ${f.name}: ${f.men} hombres de la 7.ª División`,
       ),
     ),
-    stand('a1_cerro', at(P.cerroGordo), 12, 4, 2, 'Acto I · Guarnece Cerro Gordo: 4 hombres. Los demás, donde quieras'),
-    // --- Act II: the bombardment ---
+    stand(
+      'a2_cerro',
+      at(P.cerroGordo),
+      12,
+      4,
+      2,
+      'Acto II · Guarnece Cerro Gordo: 4 hombres. Los demás, donde quieras',
+    ),
+    // The bombardment, the day after.
     {
       id: 'a2_canoneo',
       kind: 'wait',
@@ -670,16 +858,246 @@ export const m9GuerraPacifico: MissionDef = {
       effects: [
         // The garrison has been here for months: the ground is known, not who walks on it.
         { type: 'explore', pos: WHOLE_PLAZA, radius: ARICA_PLAZA_SIZE },
+        { type: 'environment', event: 'nightfall', instant: true },
         close('a0_plaza'),
-        join(at(P.casa, 0, 8), [{ kind: RIFLEMAN, count: 4, tag: 'jefes' }], 3),
-        post(at({ x: 128, z: 156 }), [{ kind: CAVALRY, count: 1, tag: 'salvo' }], 1),
-        walk(1, 'salvo', at(P.casa, 9, -13)),
+        say('Artillero del Morro', '—¡Buque al frente, y sin una luz! ¡Son los chilenos! ¡A las piezas!', 6),
+        say(MORE, '—¡Quietos! Que nadie tire hasta que yo lo vea.', 5),
       ],
     },
     {
-      id: 't_salvo',
-      condition: { type: 'time', seconds: 3 },
+      id: 't_reconoce',
+      condition: done('a1_vigia'),
       effects: [
+        {
+          type: 'dialogue',
+          speaker: MORE,
+          text: '—¡Esos palos los conozco! ¡Es la «Unión»! ¡Ha pasado entre los dos que vigilan!',
+          duration: 7,
+          urgent: true,
+        },
+        { type: 'environment', event: 'dawn' },
+        beat('a1_fondea'),
+        look(spot(ARICA_UNION.anchor, 16, 6), 62),
+        tell('Son las cinco. La corbeta pasa por la proa del «Manco Cápac» y echa el ancla junto al muelle.', 7),
+      ],
+    },
+    {
+      id: 't_fondea',
+      condition: done('a1_fondea'),
+      effects: [
+        { type: 'environment', event: 'daylight' },
+        tell('El pueblo llena la playa y una banda toca dianas. A las ocho se iza la bandera en la corbeta.', 6),
+        say(
+          VILLAVICENCIO,
+          '—Calzado, lona y cartuchos. Bájenlos mientras me llenan las carboneras: sin carbón no salgo de aquí.',
+          7,
+        ),
+        open('a1_carbon'),
+        open('a1_cajas_1'),
+        beat('a1_sur'),
+        beat('a1_norte'),
+        beat('a1_tarde'),
+        beat('a1_tope'),
+      ],
+    },
+    ...BOXES.map((n): TriggerDef => ({
+      id: `t_cajas_${n}`,
+      condition: done(`a1_cajas_${n}`),
+      effects: [
+        { type: 'resources', amount: { silver: BOX_ROUNDS } },
+        ...(n < BOXES.length
+          ? [open(`a1_cajas_${n + 1}`)]
+          : [
+              // Nobody is left standing by the mole: there is coal to carry.
+              ...(['descargadores', 'vecinos'] as const).map((entityTag): TriggerEffect => ({
+                type: 'withdraw',
+                owner: 0,
+                entityTag,
+                from: at(ARICA_LANDING),
+                radius: 7,
+                pos: at(ARICA_COAL),
+              })),
+              say(VILLAVICENCIO, '—Eso era lo último. ¡Todos al carbón!', 4),
+            ]),
+      ],
+    })),
+    {
+      id: 't_sur',
+      condition: done('a1_sur'),
+      effects: [
+        beat('a1_en_linea'),
+        say(MORE, '—El «Huáscar» viene del sur. Era nuestro hace cinco meses. Hoy tira contra nosotros.', 7),
+      ],
+    },
+    {
+      id: 't_en_linea',
+      condition: done('a1_en_linea'),
+      effects: [
+        blast(ARICA_HUASCAR.goes.path[0], 0, -8),
+        splash(ARICA_UNION.anchor, 7, -9),
+        open('a1_monitor'),
+        say(LAGOMARSINO, '—Nos tira de lejos y no le alcanzamos. Si me lo ordenan, salgo a buscarlo.', 6),
+        say('Vecinos de Arica', '—¡A las lanchas! ¡Nosotros también cargamos!', 5),
+      ],
+    },
+    // Always on the same ground, so whoever is watching can keep his men off it.
+    {
+      id: 't_bombas_sur',
+      condition: done('a1_en_linea'),
+      repeat: true,
+      cooldown: 9,
+      maxFires: 9,
+      unlessAny: ['a1_huye', 'a1_parte'],
+      effects: [
+        blast(ARICA_HUASCAR.goes.path[0], 0, -8),
+        shell(ARICA_COAL, -3, 1, 9),
+        splash(ARICA_LIGHTERS.coal.b, 7, 2),
+      ],
+    },
+    {
+      id: 't_monitor',
+      condition: done('a1_monitor'),
+      effects: [beat('a1_tiros'), say(LAGOMARSINO, '—¡Leven! ¡A media milla y fuego con los dos cañones!', 5)],
+    },
+    {
+      id: 't_tiros',
+      condition: done('a1_tiros'),
+      unlessAny: ['a1_huye'],
+      effects: [
+        close('a1_huye'),
+        splash(ARICA_HUASCAR.goes.path[0], 4, -10),
+        splash(ARICA_HUASCAR.goes.path[0], -4, -3),
+        say(MORE, '—¡Se aparta! El monitor lo ha hecho virar.', 5),
+      ],
+    },
+    {
+      id: 't_norte',
+      condition: done('a1_norte'),
+      effects: [
+        beat('a1_a_tiro'),
+        beat('a1_se_va'),
+        open('a1_salva'),
+        say(MORE, '—¡El Cochrane, por el norte! Esperen a que cruce por delante de las baterías.', 6),
+      ],
+    },
+    {
+      id: 't_salva_corta',
+      condition: done('a1_salva'),
+      unlessAny: ['a1_a_tiro'],
+      effects: [
+        close('a1_norte_mal'),
+        splash(ARICA_NORTH_REACH, 0, -4),
+        say(MORE, '—¡Corta! Todavía no estaba a tiro.', 4),
+      ],
+    },
+    {
+      id: 't_salva',
+      condition: done('a1_salva'),
+      requiresAll: ['a1_a_tiro'],
+      unlessAny: ['a1_se_va', 'a1_norte_mal'],
+      effects: [
+        close('a1_norte_bien'),
+        blast(P.sanJose, -6, 0),
+        splash(ARICA_NORTH_REACH, -2, -2),
+        splash(ARICA_NORTH_REACH, 2, 5),
+        say(MORE, '—¡Encuadrado! ¡Vira! ¡El Cochrane vira!', 5),
+      ],
+    },
+    {
+      id: 't_sin_salva',
+      condition: done('a1_se_va'),
+      unlessAny: ['a1_norte_bien', 'a1_norte_mal'],
+      effects: [close('a1_norte_mal'), say(MORE, '—Se nos ha pasado. Ahora tira él.', 4)],
+    },
+    {
+      id: 't_bombas_norte',
+      condition: done('a1_norte_mal'),
+      repeat: true,
+      cooldown: 8,
+      maxFires: 4,
+      unlessAny: ['a1_parte'],
+      effects: [
+        shell(ARICA_LANDING, -1.5, 1, 9),
+        blast(ARICA_UNION.anchor, 0, -4),
+        splash(ARICA_LIGHTERS.boxes.a, 2, 4),
+      ],
+    },
+    {
+      id: 't_averia',
+      condition: done('a1_norte_mal'),
+      effects: [say(VILLAVICENCIO, '—¡Nos han dado en la chimenea! ¡Agua ahí! ¡Y que no pare el carbón!', 6)],
+    },
+    {
+      id: 't_lleno',
+      condition: { type: 'objective', objectiveId: 'a1_carbon', state: 'over' },
+      effects: [close('a1_lleno')],
+    },
+    {
+      id: 't_tope',
+      condition: done('a1_tope'),
+      unlessAny: ['a1_lleno'],
+      effects: [
+        close('a1_carbon'),
+        say(VILLAVICENCIO, '—Con lo que haya. La gente de a bordo acabará de cargarlo.', 5),
+      ],
+    },
+    {
+      id: 't_junta',
+      condition: done('a1_tarde'),
+      requiresAll: ['a1_lleno'],
+      effects: [
+        close('a1_tope'),
+        close('a1_huye'),
+        close('a1_monitor', 'fail'),
+        say('Vigía de la «Unión»', '—¡Un bote pasa del «Huáscar» al «Cochrane»!', 5),
+        say(VILLAVICENCIO, '—Los comandantes se reúnen. Es el momento de partir.', 5),
+        open('a1_ahora'),
+        beat('a1_junta'),
+      ],
+    },
+    { id: 't_se_acaba', condition: done('a1_junta'), effects: [close('a1_ahora')] },
+    {
+      id: 't_parte',
+      condition: done('a1_ahora'),
+      effects: [
+        close('a1_parte'),
+        close('a1_junta'),
+        ...BOXES.map((n) => close(`a1_cajas_${n}`, 'fail')),
+        beat('a1_sale'),
+        look(spot(ARICA_ALACRAN, 10, -8), 66),
+        say(VILLAVICENCIO, '—¡Corten la cadena! ¡Todo el vapor que aguante!', 5),
+        tell(
+          'Son las cinco de la tarde. Pasa rozando la isla del Alacrán, y la vitorean desde el muelle, la playa y el Morro.',
+          8,
+        ),
+      ],
+    },
+    { id: 't_fuera', condition: done('a1_sale'), effects: [close('a1_fin')] },
+    { id: 't_amarra', condition: done('a1_fin'), requiresAll: ['a1_monitor'], effects: [close('a1_amarra')] },
+    // --- Act II ---
+    {
+      id: 't_acto2',
+      condition: done('a1_fin'),
+      effects: [
+        ...gone(0, 'more_marzo', 'guardia', 'descargadores', 'vecinos'),
+        {
+          type: 'act',
+          kicker: 'Acto II · 5 de junio de 1880',
+          title: 'La respuesta',
+          pause: true,
+          image: 'media/arica/cine-puerto.webp',
+          text: 'La «Unión» llegó al Callao. El puerto sigue cerrado. El 26 de mayo el ejército aliado fue vencido junto a Tacna. Arica se queda sola, con Francisco Bolognesi al mando de unos 1.700 hombres.',
+        },
+        join(at({ x: 84, z: 164 }), [{ kind: RIFLEMAN, count: 1, tag: 'bolognesi' }], 1),
+        garrison({ x: 176, z: 214 }, [{ kind: RIFLEMAN, count: 1, tag: 'inclan' }], 1),
+        garrison({ x: 178, z: 210 }, [{ kind: RIFLEMAN, count: 8, tag: 'granaderos' }], 4),
+        garrison({ x: 170, z: 216 }, [{ kind: RIFLEMAN, count: 10, tag: 'artesanos' }], 4),
+        garrison({ x: 162, z: 220 }, [{ kind: RIFLEMAN, count: 6, tag: 'cazadores' }], 3),
+        join(at(P.casa, 0, 8), [{ kind: RIFLEMAN, count: 4, tag: 'jefes' }], 3),
+        post(at({ x: 128, z: 156 }), [{ kind: CAVALRY, count: 1, tag: 'salvo' }], 1),
+        walk(1, 'salvo', at(P.casa, 9, -13)),
+        look(P.casa, 50),
+        open('a2_salvo'),
         tell(
           'Un oficial chileno llega con bandera blanca: el mayor Juan de la Cruz Salvo trae un recado de Baquedano.',
           7,
@@ -688,7 +1106,7 @@ export const m9GuerraPacifico: MissionDef = {
     },
     {
       id: 't_oferta',
-      condition: done('a1_salvo'),
+      condition: done('a2_salvo'),
       effects: [
         say(
           SALVO,
@@ -696,45 +1114,44 @@ export const m9GuerraPacifico: MissionDef = {
           7,
         ),
         say(BOLOGNESI, '—Tengo deberes sagrados que cumplir. Pero no hablaré solo por mí: que pasen mis jefes.', 6),
-        beat('a1_consejo'),
+        beat('a2_consejo'),
       ],
     },
     {
       id: 't_consejo',
-      condition: done('a1_consejo'),
+      condition: done('a2_consejo'),
       effects: [
         say('Consejo de jefes', '—Inclán, Ugarte, More, Zavala, Varela… Uno por uno contestan lo mismo.', 6),
-        open('a1_respuesta'),
+        open('a2_respuesta'),
       ],
     },
     {
       id: 't_respuesta',
-      condition: done('a1_respuesta'),
+      condition: done('a2_respuesta'),
       effects: [
         say(BOLOGNESI, '—Dígale a su general que pelearemos hasta quemar el último cartucho.', 8),
         walk(1, 'salvo', at({ x: 190, z: 146 })),
         walk(0, 'jefes', at(P.subida, -14, -4)),
         say(INCLAN, '—La Séptima División está formada ahí arriba, mi coronel. ¿Cuántos a cada fuerte?', 7),
         look({ x: 184, z: 210 }, 62),
-        ...FORTS.map((f) => open(`a1_${f.id}`)),
-        open('a1_cerro'),
+        ...FORTS.map((f) => open(`a2_${f.id}`)),
+        open('a2_cerro'),
       ],
     },
     // The field guns felt for the range that same morning.
     {
       id: 't_tanteo',
-      condition: opened('a1_cerro'),
+      condition: opened('a2_cerro'),
       repeat: true,
       cooldown: 8,
       maxFires: 5,
-      unlessAny: ['a1_cerro'],
+      unlessAny: ['a2_cerro'],
       effects: [splash(P.ciudadela, 16, 9), splash(P.este, 18, -6)],
     },
-    // --- Act II ---
     {
-      id: 't_acto2',
-      condition: done('a1_cerro'),
-      requiresAll: ['a1_ciudadela', 'a1_este'],
+      id: 't_bombardeo',
+      condition: done('a2_cerro'),
+      requiresAll: ['a2_ciudadela', 'a2_este'],
       effects: [
         ...gone(1, 'salvo'),
         ...gone(0, 'jefes'),
@@ -921,7 +1338,6 @@ export const m9GuerraPacifico: MissionDef = {
           type: 'act',
           kicker: 'Acto III · 7 de junio, cinco y media de la mañana',
           title: 'A oscuras',
-          pause: true,
           image: 'media/arica/intro-morro.webp',
           text: 'Las hogueras del campamento chileno han ardido hasta medianoche, pero no había nadie junto a ellas. El 3.º y el 4.º de Línea han pasado la noche tendidos a un kilómetro de los fuertes, sin fumar y sin hablar. Contra la Ciudadela y el Este viene el triple de gente de la que hay dentro.',
         },
@@ -1153,6 +1569,12 @@ export const m9GuerraPacifico: MissionDef = {
           urgent: true,
         },
       ],
+    },
+    {
+      id: 't_de_la_union',
+      condition: done('a5_reune'),
+      requiresAll: ['a1_cajas_1'],
+      effects: [say(MORE, '—Estos cartuchos los trajo la «Unión». Que no se pierda uno.', 5)],
     },
     {
       id: 't_canones',

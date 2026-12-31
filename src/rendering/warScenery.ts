@@ -94,6 +94,177 @@ export function warshipGeometry(): THREE.BufferGeometry {
   return out;
 }
 
+/**
+ * A hull of `length` metres painted in bands, from the keel up: each one ends at the height `[top, colour]` where the next
+ * begins. Fine at both ends, `wide` metres to each side amidships, and a little fuller towards the rail.
+ */
+function shipHull(m: Model, length: number, wide: number, keel: number, bands: readonly [number, number][]): void {
+  const rail = bands[bands.length - 1]![0];
+  const full = (y: number) => 0.86 + (0.14 * (y - keel)) / (rail - keel);
+  let bottom = keel;
+  for (const [top, color] of bands) {
+    const g = new THREE.CylinderGeometry(full(top), full(bottom), top - bottom, 28, 1);
+    g.translate(0, (top + bottom) / 2, 0);
+    const p = g.getAttribute('position');
+    for (let i = 0; i < p.count; i++) {
+      const size = full(p.getY(i));
+      const end = p.getZ(i) / size;
+      p.setX(i, Math.sign(p.getX(i)) * wide * size * Math.pow(Math.max(0, 1 - end * end), 0.55));
+      p.setZ(i, (end * size * length) / 2);
+    }
+    g.computeVertexNormals();
+    m.add(g, color);
+    bottom = top;
+  }
+}
+
+/** Hull and flag in one geometry, the flag at the stern, `z` metres from amidships. */
+function underFlag(m: Model, nation: 'peru' | 'chile', y: number, z: number): THREE.BufferGeometry {
+  const hull = m.finish();
+  const flag = flagGeometry(nation)
+    .rotateY(Math.PI / 2)
+    .translate(0, y, z);
+  const out = mergeGeometries([hull, flag]);
+  hull.dispose();
+  flag.dispose();
+  return out;
+}
+
+/** The *Unión*, a wooden screw corvette of 1865: three masts, sails furled on their yards, one funnel and a row of
+ * gun ports along a pale band. Her lines are a type, not a survey. */
+export function corvetteGeometry(): THREE.BufferGeometry {
+  const m = new Model();
+  const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+  shipHull(m, 25.3, 2.6, -1.2, [
+    [0.4, 0x6d4631],
+    [1.5, 0x1f1d1c],
+    [2.05, 0xd8d0bc],
+    [2.6, 0x1f1d1c],
+  ]);
+  shipHull(m, 24.4, 2.4, 2.5, [[2.66, DECK]]);
+  for (const side of [-1, 1])
+    for (let k = -3; k <= 3; k++) {
+      m.box(0.12, 0.42, 0.62, 0x16130f, side * 2.52, 1.78, k * 1.75);
+      m.add(bar(v(side * 2, 1.8, k * 1.75), v(side * 3.05, 1.84, k * 1.75), 0.13, 0.1, 6), 0x16181a);
+    }
+  m.box(1.5, 0.7, 2.4, 0xb9a57e, 0, 3, -7.4).box(1.2, 0.5, 1.6, 0xb9a57e, 0, 2.9, 5);
+  m.add(new THREE.CylinderGeometry(0.52, 0.58, 3.6, 12).translate(0, 4.4, 1.9), 0x2b2622);
+  m.add(bar(v(0, 2.5, 11.6), v(0, 4.3, 16.4), 0.15, 0.07), SPAR);
+  const masts = [
+    [7.8, 10.6],
+    [-1.2, 11.6],
+    [-8.6, 8.6],
+  ] as const;
+  for (const [i, [z, h]] of masts.entries()) {
+    m.add(bar(v(0, 2.4, z), v(0, 2.4 + h, z - 0.5), 0.17, 0.06), SPAR);
+    // The mizzen carries only its gaff.
+    if (i < 2)
+      for (const [y, reach] of [
+        [0.42, 3],
+        [0.66, 2.3],
+        [0.85, 1.6],
+      ] as const) {
+        m.add(bar(v(-reach, 2.4 + h * y, z), v(reach, 2.4 + h * y, z), 0.07), SPAR);
+        m.add(bar(v(-reach * 0.88, 2.55 + h * y, z), v(reach * 0.88, 2.55 + h * y, z), 0.14, 0.14, 6), 0xd9d0b8);
+      }
+    else m.add(bar(v(0, 2.4 + h * 0.36, z), v(0, 2.4 + h * 0.7, z - 3), 0.08), SPAR);
+    for (const side of [-1, 1])
+      m.add(bar(v(side * 2.3, 2.5, z - 0.9), v(0, 2.4 + h * 0.86, z - 0.3), 0.025, 0.025, 3), 0x3b342a);
+  }
+  m.add(bar(v(0, 4.3, 16.2), v(0, 2.4 + 10.6 * 0.86, 7.4), 0.025, 0.025, 3), 0x3b342a);
+  return underFlag(m, 'peru', 2.4, -12);
+}
+
+/** The *Huáscar* under the Chilean flag: a low ram with one round turret, the tripod mast behind it and a funnel. */
+export function huascarGeometry(): THREE.BufferGeometry {
+  const m = new Model();
+  const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+  shipHull(m, 24, 2.5, -1.2, [
+    [0.3, BOOT],
+    [1.35, 0x2a2d31],
+  ]);
+  shipHull(m, 23.2, 2.3, 1.3, [[1.42, DECK]]);
+  // Raised at the bows and the stern.
+  m.box(2, 0.8, 2.6, 0x2a2d31, 0, 1.75, 8.6).box(2.4, 0.8, 3, 0x2a2d31, 0, 1.75, -7.8);
+  m.add(new THREE.CylinderGeometry(1.65, 1.65, 1.6, 20).translate(0, 2.1, 4.2), 0x3f4347);
+  for (const x of [-0.5, 0.5]) m.add(bar(v(x, 2.2, 5.4), v(x, 2.3, 7.4), 0.2, 0.15, 7), 0x141618);
+  m.box(1.5, 1.4, 1.2, 0x4a4e52, 0, 2.1, 1);
+  m.add(new THREE.CylinderGeometry(0.62, 0.7, 3.8, 12).translate(0, 3.2, -1.6), 0x3a332b);
+  m.add(bar(v(0, 1.4, 2.2), v(0, 9.6, 1.9), 0.17, 0.07), SPAR);
+  for (const side of [-1, 1]) m.add(bar(v(side * 1.5, 1.4, 0.4), v(0, 7.4, 1.95), 0.12, 0.08), SPAR);
+  m.add(bar(v(-1.7, 6.6, 2), v(1.7, 6.6, 2), 0.06), SPAR);
+  return underFlag(m, 'chile', 1.5, -11);
+}
+
+/** A harbour lighter with four men at her oars, bows along +z. */
+export function lighterGeometry(): THREE.BufferGeometry {
+  const m = new Model();
+  shipHull(m, 6.4, 1.05, -0.25, [[0.55, 0x5a3d27]]);
+  shipHull(m, 5.9, 0.88, 0.5, [[0.57, 0x3a2a1c]]);
+  for (const [i, z] of [-1.9, 1.7].entries())
+    for (const side of [-1, 1]) {
+      m.box(0.3, 0.55, 0.24, i ? 0xcfc3a8 : 0xb9ab8c, side * 0.42, 0.95, z);
+      m.add(new THREE.SphereGeometry(0.15, 8, 6).translate(side * 0.42, 1.38, z), 0x8a5c3f);
+      m.add(new THREE.CylinderGeometry(0.1, 0.24, 0.12, 8).translate(side * 0.42, 1.5, z), 0xc9ad72);
+      m.add(bar(new THREE.Vector3(side * 0.4, 0.95, z + 0.3), new THREE.Vector3(side * 2.4, 0.1, z), 0.04), SPAR);
+    }
+  return m.finish();
+}
+
+/** What a lighter carries amidships. */
+export function lighterLoadGeometry(cargo: 'coal' | 'boxes'): THREE.BufferGeometry {
+  const m = new Model();
+  if (cargo === 'boxes')
+    for (const [x, y, z] of [
+      [-0.38, 0.75, -0.45],
+      [0.38, 0.75, -0.45],
+      [-0.38, 0.75, 0.35],
+      [0.38, 0.75, 0.35],
+      [0, 1.15, 0],
+    ] as const)
+      m.box(0.72, 0.4, 0.6, 0x977649, x, y, z, x * 0.2);
+  else
+    for (let i = 0; i < 9; i++) {
+      const lump = new THREE.IcosahedronGeometry(0.34 + (i % 3) * 0.07, 0).rotateY(i * 1.3);
+      m.add(
+        lump.translate(((i % 3) - 1) * 0.42, 0.72 + (i % 4 === 0 ? 0.28 : 0), (Math.floor(i / 3) - 1) * 0.5),
+        0x1d1c1e,
+      );
+    }
+  return m.finish();
+}
+
+/** Heaps of coal on the ground, the lumps smaller towards the edge. */
+export function coalGeometry(at: readonly Point[], ground: Ground): THREE.BufferGeometry {
+  const m = new Model();
+  at.forEach((p, h) => {
+    for (let i = 0; i < 46; i++) {
+      const out = Math.sqrt(i / 46) * 2.1;
+      const angle = i * 2.39996 + h;
+      const [x, z] = [p.x + Math.cos(angle) * out, p.z + Math.sin(angle) * out];
+      const lump = new THREE.IcosahedronGeometry(0.46 - 0.12 * (out / 2.1) + (i % 3) * 0.05, 0).rotateY(i);
+      m.add(lump.translate(x, ground(x, z) + 1.1 * (1 - out / 2.3), z), [0x1c1b1d, 0x27262a, 0x161517][i % 3]!);
+    }
+  });
+  return m.finish();
+}
+
+/** A low islet of dark rock, whitened by the birds: `rx` by `rz` metres, its foot under the water. */
+export function isletGeometry(rx: number, rz: number): THREE.BufferGeometry {
+  const m = new Model();
+  for (let i = 0; i < 34; i++) {
+    const out = Math.sqrt(i / 34);
+    const angle = i * 2.39996;
+    const size = 1.9 - out * 0.9 + (i % 4) * 0.16;
+    const rock = new THREE.DodecahedronGeometry(size, 0).scale(1.2, 0.72, 1).rotateY(i * 1.7);
+    m.add(
+      rock.translate(Math.cos(angle) * out * rx, 0.95 * (1 - out * out) - 0.35, Math.sin(angle) * out * rz),
+      i % 5 === 1 ? 0xb8b1a0 : [0x5c554b, 0x6b6357, 0x4f4a43][i % 3]!,
+    );
+  }
+  return m.finish();
+}
+
 /** A turret ship: a raft of iron awash, one round turret with two guns, a pilot house on it and a single funnel. */
 export function monitorGeometry(): THREE.BufferGeometry {
   const m = new Model();

@@ -123,6 +123,25 @@ export const REPUBLICA_SHOTS = [
         stage: [],
       },
       {
+        id: 'cine-union',
+        // 17 March: the corvette at anchor off the mole, the lighters at her side, the gangs on the beach and the Morro.
+        center: [30, 142],
+        eye: [22, 7, -22],
+        look: [-8, 2, 14],
+        fov: 54,
+        time: 0.36,
+        day: true,
+        plain: true,
+        empty: true,
+        done: ['a1_vigia', 'a1_cajas_1'],
+        triggers: [],
+        seconds: 34,
+        stage: [
+          { kind: 'worker', owner: 0, hold: true, from: [43, 131], to: [48, 139], count: 6, face: [34, 134] },
+          { kind: 'worker', owner: 0, hold: true, from: [45, 147], to: [49, 154], count: 6, face: [38, 150] },
+        ],
+      },
+      {
         id: 'cierre-paz',
         // Closing: a shore under the Chilean flag. It stands for Ancón; the coast is Arica's.
         center: [84, 154],
@@ -200,7 +219,7 @@ export const REPUBLICA_SHOTS = [
         look: [-30, -3, -18],
         fov: 50,
         time: 0.5,
-        triggers: ['t_acto2'],
+        triggers: ['t_bombardeo'],
         seconds: 12,
         stage: [],
       },

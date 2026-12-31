@@ -500,6 +500,8 @@ export interface ObjectiveDef {
    * standing idle (presentation only).
    */
   raisesPhase?: string;
+  /** `hold`: more hands than it asks for shorten this one, at most to half, in a mission without `MissionDef.crewSpeed`. */
+  crewSpeed?: boolean;
   /** What the crew of a work turn swings (presentation only); without it they work with their hands. */
   tool?: WorkTool;
   /**
@@ -742,6 +744,8 @@ export type TriggerEffect =
        * only then plays its tactic. Needs `formation` and a tactic of `BattleGroups`.
        */
       waits?: boolean;
+      /** The stance they arrive with: a garrison put at its post does not chase (`defensivo`). */
+      stance?: CombatStance;
       /** No warning on screen: a column that slips in, people who come in peace. */
       quiet?: boolean;
     }
@@ -868,7 +872,8 @@ export type TriggerEffect =
   /** `form: 'boulder'` shuts a cave mouth with a rock instead of raising the marker slab; `'name'` only names the site's own stone. */
   | { type: 'memory'; tag: string; pos: MissionPoint; label: string; form?: 'slab' | 'boulder' | 'name' }
   /** A named environmental event (drought, flood, ...). */
-  | { type: 'environment'; event: string }
+  /** `instant`: it has already happened when the scene opens (a mission that begins at night). */
+  | { type: 'environment'; event: string; instant?: boolean }
   /** A blow or a relief for the living city: families who leave, bonds that cool, spirits that rise (`City.suffer`). */
   | ({ type: 'city' } & CityBlow)
   | { type: 'resources'; player?: 0 | 1; amount: Partial<Resources> }
@@ -1074,7 +1079,28 @@ export type MissionMarker = { from?: string; until?: string } & (
   | { kind: 'warships'; at: readonly { x: number; z: number; yaw: number }[] }
   /** A ship of the squadron that steams from `path` point to point in `seconds`, and lies there; `burns`: once
    *  that goal completes, smoke pours from her. */
-  | { kind: 'steamer'; path: readonly { x: number; z: number }[]; seconds: number; burns?: string }
+  | {
+      kind: 'steamer';
+      path: readonly { x: number; z: number }[];
+      seconds: number;
+      burns?: string;
+      /** Whose lines she has; an ironclad of the squadron by default. */
+      ship?: 'warship' | 'corvette' | 'huascar' | 'monitor';
+    }
+  /** Two harbour lighters that carry `cargo` from `a` to `b` and come back empty, in `seconds` a round, while any of
+   *  the goals in `works` is open. */
+  | {
+      kind: 'lighters';
+      a: { x: number; z: number };
+      b: { x: number; z: number };
+      cargo: 'coal' | 'boxes';
+      seconds: number;
+      works: readonly string[];
+    }
+  /** Heaps of steam coal waiting on a beach. */
+  | { kind: 'coal'; at: readonly { x: number; z: number }[] }
+  /** A low islet of rock off the shore. */
+  | { kind: 'islet'; at: { x: number; z: number }; rx: number; rz: number }
   /** The low turret ship of Arica at her moorings; once `sinks` completes she goes down in front of everyone. */
   | { kind: 'monitor'; at: { x: number; z: number }; yaw: number; sinks: string }
   /** The hull of a wooden steamer the sea left on dry land. */

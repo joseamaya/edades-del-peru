@@ -20,8 +20,23 @@
 - **Desenlace documentado**: Chile obtiene el dominio del mar y, tras la guerra, la región de Tarapacá y la
   provincia de Arica se incorporan a Chile. En el Perú, Grau y Bolognesi se convierten en héroes nacionales.
 - **Mapa**: `coast`, relieve propio de 320 m (`arica` en `scripts/build_geographic_heightmaps.py`).
-- **En el juego**: la misión representa la **defensa terrestre de Arica (5–7 de junio de 1880)**, no un combate naval; Grau y
+- **En el juego**: la misión representa la **defensa de Arica desde tierra (17 de marzo y 5–7 de junio de 1880)**, no un combate naval; Grau y
   Angamos quedan como contexto. Se juega en cinco actos y termina, siempre, con la caída de la plaza.
+
+## La «Unión» en Arica, 17 de marzo de 1880
+
+- **Entrada.** El _Huáscar_ (Condell) y el _Matías Cousiño_ bloquean. Manuel Villavicencio llega sin que la plaza lo sepa y manda un bote
+  a avisar al _Manco Cápac_. En el Morro la toman por enemiga y se preparan a tirar, hasta que More y Espinoza la reconocen. Hacia las
+  cinco de la mañana fondea a babor del monitor, junto al muelle.
+- **Puerto.** El pueblo llena la playa y el muelle, una banda toca dianas y a las ocho se iza la bandera. Se descargan calzado, lona, dos
+  ametralladoras, 100.000 tiros y la torpedera _Alianza_, y se carga carbón desde lanchas por babor.
+- **Combate.** El _Huáscar_ tira desde antes de las nueve; llegan el _Cochrane_ (Latorre) y el _Amazonas_. Por la tarde el _Manco Cápac_ sale y
+  el _Huáscar_ se aparta; el _Cochrane_ cruza de norte a sur y el fuego lo desvía: el parte peruano lo atribuye a dos tiros
+  de las baterías del norte. La corbeta pierde un cañón y tiene
+  la chimenea atravesada; estallan bombas sobre las lanchas de carbón.
+- **Salida.** Hacia las cinco de la tarde los comandantes chilenos se reúnen en el _Cochrane_. Villavicencio lo ve, corta la cadena del ancla y
+  sale hacia el sur pegado a la isla del Alacrán, entre vítores.
+- Bolognesi no mandaba todavía la plaza.
 
 ## La defensa, 2–7 de junio de 1880
 
@@ -51,6 +66,10 @@
 | Duración                        | 55 minutos (Molinare); más de una hora solo en el Morro (parte peruano).                                                                            | «Poco menos de dos horas» para todo el asalto.                       |
 | Centro eléctrico en el hospital | Solo versión chilena.                                                                                                                              | No aparece.                                                          |
 
+| La «Unión»: fin del combate     | 14:20 (parte de La Torre); casi las cuatro (Gamio).                                                                                                | No se da la hora.                                                    |
+| La «Unión»: quién decide salir  | Villavicencio, al ver reunirse a los comandantes (Gamio); La Torre se lo ordenó (su propio parte).                                                  | Lo dice Villavicencio y la señal la da quien juega.                  |
+| La «Unión»: bajas               | Un muerto y ocho heridos (La Torre); dos heridos de muerte y varios más (Gamio).                                                                   | Las dos cifras en la ficha, ninguna en la partida.                   |
+
 ## Licencias acordadas (2026-12-29)
 
 1. **Escala.** Decenas de soldados por miles; el Morro mide 18 m, no 130; tres kilómetros caben en trescientos metros.
@@ -62,11 +81,25 @@
 7. **Los cartuchos** solo se agotan en el último acto.
 8. **Tiempo comprimido y diálogos inventados**; solo la respuesta de Bolognesi sigue a las fuentes.
 
+## Licencias del acto de la «Unión» (2026-12-30)
+
+1. **Parte de los cartuchos se queda en Arica** y cuenta en la cumbre. El cargamento era para el ejército del sur; no consta reparto.
+2. **Las cajas bajan en lancha** hasta el muelle. La fuente solo habla de lanchas para el carbón.
+3. **Las cuadrillas**, su número y sus plazos. Doce horas caben en unos tres minutos.
+4. **El monitor y los cañones reciben órdenes de quien juega**; momento e impactos, del juego.
+5. **More, protagonista del acto.** Reconoció el barco junto con Espinoza; el resto de lo que hace y dice es inventado.
+6. **La «Unión» siempre escapa.** Hacerlo mal cuesta hombres y cartuchos, nunca el barco.
+
+También son del juego la forma de la corbeta, las lanchas y el islote, y las distancias entre los barcos.
+
 ## Tabla de certeza
 
 | Elemento                                                               | Estado                   | Fuente / nota                                                                                                                       |
 | ---------------------------------------------------------------------- | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
 | Guerra del Pacífico; Iquique y Angamos (1879)                          | Documentado              | Sater (2007); Basadre; Marina de Guerra del Perú.                                                                                   |
+| Entrada, descarga, carboneo y salida de la _Unión_                     | Documentado              | Gamio (1949), que cita el parte de Villavicencio y a un cronista de a bordo; parte de La Torre. Gamio es un homenaje: hechos, no elogios. |
+| Vecinos que ayudan a cargar                                            | Abstracción              | Trabajaron marineros, soldados y descargadores; el pueblo estaba en la playa.                                                       |
+| El _Manco Cápac_, media milla afuera; tiros del norte al _Cochrane_    | Documentado              | Parte de La Torre, que dio la orden al monitor. En el juego la da quien juega.                                                      |
 | Embajada de Salvo, consulta a los jefes y rechazo                      | Documentado              | Vicuña Mackenna; Molinare.                                                                                                          |
 | «Hasta quemar el último cartucho»                                      | Atribuido                | La recoge Vicuña Mackenna (1881); no es un parte oficial.                                                                           |
 | Bombardeo del 6 e impactos en el _Cochrane_ y la _Covadonga_           | Documentado              | Cifras de bajas, discutidas. Número de pasadas y orden de los barcos, inventados.                                                    |
@@ -79,12 +112,15 @@
 | Hundimiento del _Manco Cápac_                                          | Documentado              | Hacia las 7:30–8:00, por su tripulación.                                                                                            |
 | Forma de los fuertes y trincheras                                      | Descritos, no levantados | Molinare describe muros de sacos y fosos; medidas, puertas y trazado de casas son inferidos (`aricaWorks.ts`, `republicCity.ts`).   |
 | Casco del _Wateree_ en la playa                                        | Documentado              | Varado por el maremoto de 1868; situación aproximada.                                                                               |
-| Fuertes de La Lisera y torpedera _Alianza_                             | Documentado, no aparecen | Quedan fuera del mapa.                                                                                                              |
+| Fuertes de La Lisera y torpedera _Alianza_                             | Documentado, no aparecen | Los fuertes, fuera del mapa; la torpedera, solo en la ficha.                                                                                                              |
 | Uniformes por batallón; More de paisano                                | No reproducido           | Todos llevan el uniforme común del juego.                                                                                           |
 | Cifras de tropas                                                       | Aproximado               | Las fuentes difieren; no se muestran como dato duro.                                                                                |
 
 ## Fuentes
 
+- Gamio Palacio, F. (1949). [_El vicealmirante Villavicencio, comandante de la corbeta «Unión»_](https://archivohistoricodemarina.mil.pe/repo/data/DOCUMENTOS/BIBLIOTECA/LIBROS%20Y%20MISCELANEOS/MISCELANEOS/pdf/EL%20VicealmiranteVillavicencio%20comandante%20la%20Corbeta%20Uni%C3%B3n.pdf).
+- La Torre, J. de (18 de marzo de 1880), jefe de estado mayor del Primer Ejército del Sur. [Parte sobre la defensa de la _Unión_](https://www.grau.pe/docs/panizo/1880-03-18-defensa-de-corbeta-union.pdf).
+- Wikipedia: [Rupture of the blockade of Arica](https://en.wikipedia.org/wiki/Rupture_of_the_Blockade_of_Arica).
 - Marina de Guerra del Perú: [Combate de Angamos](https://marina.mil.pe/info/combate-de-angamos/).
 - Armada de Chile: [Batalla Naval de Angamos](https://www.armada.cl/).
 - BBC Mundo (2022). _Batalla de Angamos: por qué Perú conmemora todos los años una derrota_.

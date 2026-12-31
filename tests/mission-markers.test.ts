@@ -18,6 +18,51 @@ function setup(states: Record<string, string>) {
 }
 
 describe('mission markers', () => {
+  it('rows the lighters only while the work they serve is open, loaded one way', () => {
+    const states: Record<string, string> = { coal: 'activo' };
+    const [a, b] = [
+      { x: 0, z: 0 },
+      { x: 20, z: 0 },
+    ];
+    const def: MissionMarker = { kind: 'lighters', a, b, cargo: 'coal', seconds: 10, works: ['coal'] };
+    const markers = new MissionMarkers(new THREE.Scene(), [def], () => 0, undefined, 2);
+    const [boat] = markers.group.children[0]!.children;
+    const row = (dt: number) => markers.update(dt, (id) => states[id]);
+    row(0);
+    expect(boat!.position.x).toBeCloseTo(0, 1);
+    row(4.9);
+    expect(boat!.position.x).toBeGreaterThan(18);
+    expect(boat!.children[1]!.visible).toBe(true);
+    row(2);
+    expect(boat!.children[1]!.visible).toBe(false);
+    const x = boat!.position.x;
+    states.coal = 'completed';
+    row(1);
+    expect(boat!.position.x).toBe(x);
+    markers.dispose();
+  });
+
+  it('gives each ship her own lines, afloat at the water level', () => {
+    for (const ship of ['corvette', 'huascar', 'monitor', undefined] as const) {
+      const def: MissionMarker = {
+        kind: 'steamer',
+        path: [
+          { x: 0, z: 0 },
+          { x: 0, z: 40 },
+        ],
+        seconds: 4,
+        ship,
+      };
+      const markers = new MissionMarkers(new THREE.Scene(), [def], () => 0, undefined, 2);
+      markers.update(0, () => undefined);
+      const box = new THREE.Box3().setFromObject(markers.group.children[0]!.children[0]!);
+      expect(box.min.y, ship).toBeLessThan(2);
+      expect(box.max.y, ship).toBeGreaterThan(3);
+      expect(box.max.z - box.min.z, ship).toBeGreaterThan(20);
+      markers.dispose();
+    }
+  });
+
   it('pitches the ridge tents of the camp where the mission asks for cloth, and the plain shelters elsewhere', () => {
     const at = [{ x: 10, z: 10 }];
     const build = (cloth?: boolean) =>

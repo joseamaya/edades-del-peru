@@ -836,12 +836,17 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
   },
   m9_guerra_pacifico: {
     briefing:
-      'Arica, 5 al 7 de junio de 1880. Rota la alianza en Tacna, la plaza queda sin socorro por tierra ni por mar. ' +
+      'Arica, 17 de marzo de 1880. La corbeta «Unión» burla el bloqueo, descarga bajo el fuego y escapa. En junio, vencido ' +
+      'el ejército aliado junto a Tacna, la plaza queda sin socorro. ' +
       'Francisco Bolognesi rechaza la rendición, aguanta el bombardeo y cae el día 7 en la cumbre del Morro.',
     context:
       'En la Guerra del Pacífico (1879–1883), nacida de la disputa por el salitre de Antofagasta y de la alianza ' +
       'defensiva peruano-boliviana de 1873, el Perú y Bolivia se enfrentaron a Chile. La derrota de Miguel Grau en ' +
       'Angamos (8 de octubre de 1879) entregó el mar, y la del Alto de la Alianza (26 de mayo de 1880) dejó sola a Arica. ' +
+      'El 17 de marzo la «Unión», mandada por Manuel Villavicencio, había entrado de noche en el puerto bloqueado. Desde el ' +
+      'Morro la tomaron por enemiga, hasta que More y Espinoza la reconocieron. Bajó calzado, lona, dos ametralladoras, cien ' +
+      'mil tiros y la torpedera «Alianza» mientras cargaba carbón desde lanchas, con el «Huáscar» y el «Cochrane» tirándole. ' +
+      'Hacia las cinco de la tarde, reunidos los comandantes chilenos en el «Cochrane», salió pegada a la isla del Alacrán. ' +
       'El 2 de junio cayó preso Teodoro Elmore, el ingeniero que había minado los accesos. El 5, el mayor Juan de la Cruz ' +
       'Salvo pidió la plaza y Bolognesi consultó a sus jefes antes de responder. El 6 bombardearon el ejército y la ' +
       'escuadra: un tiro del Morro entró en el Cochrane y le causó una treintena de bajas, y la Covadonga recibió dos. ' +
@@ -850,7 +855,10 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
       'cayeron sobre la Ciudadela y el fuerte Este. Voló el polvorín de la Ciudadela, sin que las fuentes acuerden quién ' +
       'le prendió fuego. La Octava cruzó la ciudad a la carrera; solo una parte llegó arriba. La mina grande del Morro no ' +
       'estalló, los artilleros inutilizaron sus cañones y la tripulación del Manco Cápac echó a pique el monitor.\n' +
-      'En el juego hay decenas de soldados por miles, el Morro mide 18 metros en vez de unos 130 y los tres días caben en ' +
+      'En el juego la jornada de la «Unión» dura unos tres minutos. Las cuadrillas y sus plazos, las cajas bajadas en lancha ' +
+      'y las órdenes al monitor y a los cañones son del juego. No consta que el cargamento, destinado al ejército del sur, ' +
+      'se quedara en Arica: que parte de los cartuchos sirva en junio es una licencia. El parte del jefe de estado mayor cuenta ' +
+      'un muerto y ocho heridos; otro relato peruano, dos muertos y varios heridos. Hay decenas de soldados por miles, el Morro mide 18 metros en vez de unos 130 y los tres días caben en ' +
       'una partida. El reparto de la Séptima División, la puntería de los cañones, la opción de traer media división la ' +
       'noche antes, el sitio de las minas y los cartuchos contados del final son decisiones del juego. También los ' +
       'diálogos, menos la respuesta de Bolognesi.',
@@ -864,6 +872,14 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
       'heridos o rendidos: lo cuentan los peruanos y lo admiten relatos chilenos, que lo atribuyen a la ira por las minas. ' +
       'Roque Sáenz Peña, argentino y voluntario, quedó herido y prisionero. La guerra siguió hasta 1883.',
     sources: [
+      {
+        text: 'Gamio Palacio, F. (1949). El vicealmirante Villavicencio, comandante de la corbeta Unión (conferencia de homenaje).',
+        url: 'https://archivohistoricodemarina.mil.pe/repo/data/DOCUMENTOS/BIBLIOTECA/LIBROS%20Y%20MISCELANEOS/MISCELANEOS/pdf/EL%20VicealmiranteVillavicencio%20comandante%20la%20Corbeta%20Uni%C3%B3n.pdf',
+      },
+      {
+        text: 'La Torre, J. de (18 de marzo de 1880). Parte oficial sobre la defensa de la corbeta Unión en Arica.',
+        url: 'https://www.grau.pe/docs/panizo/1880-03-18-defensa-de-corbeta-union.pdf',
+      },
       {
         text: 'De la Torre, M. C. (1880). Parte oficial de la batalla de Arica (extractos en Correo).',
         url: 'https://diariocorreo.pe/miscelanea/batalla-de-arica-el-parte-militar-de-manuel-c-de-la-torre-tras-la-gesta-heroica-peruana-593128/',

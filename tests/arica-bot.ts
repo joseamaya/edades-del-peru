@@ -7,7 +7,7 @@ export interface AricaPlan {
   sea: boolean;
   /** The night of the 6th: half a division brought over to Cerro Gordo. */
   half: boolean;
-  /** Does only what the story cannot do without: no salvo, no retreat from the forts, no guns spiked. */
+  /** Does only what the story cannot do without: no boxes landed, no order to the monitor, no salvo, no retreat from the forts, no guns spiked. */
   bare?: boolean;
 }
 
@@ -36,15 +36,27 @@ export function aricaBot(g: any, plan: AricaPlan, press: (id: string) => void) {
 
   const think = () => {
     // --- I
-    if (on('a1_salvo')) go(tagged('bolognesi'), spot('a1_salvo'), 'move', 4);
-    if (on('a1_respuesta')) press('a1_respuesta');
-    const seventh = tagged('granaderos', 'artesanos', 'cazadores');
-    if (!done('a2_noche') && (on('a1_ciudadela') || on('a1_este') || on('a1_cerro'))) {
-      go(seventh.slice(0, 9), spot('a1_ciudadela'), 'move', 6);
-      go(seventh.slice(9, 18), spot('a1_este'), 'move', 6);
-      go([...seventh.slice(18), ...tagged('inclan')], spot('a1_cerro'), 'move', 6);
+    if (on('a1_vigia')) go(tagged('more_marzo'), spot('a1_vigia'), 'move', 4);
+    const gangs = tagged('descargadores', 'vecinos');
+    const boxes = [1, 2, 3].map((n) => `a1_cajas_${n}`).find(on);
+    if (on('a1_carbon') || boxes) {
+      const landing = !boxes || plan.bare ? 0 : on('a1_carbon') ? Math.floor(gangs.length / 2) : gangs.length;
+      if (landing) go(gangs.slice(0, landing), spot(boxes!), 'move', 4);
+      go(gangs.slice(landing), spot('a1_carbon'), 'move', 4);
     }
-    // --- II
+    if (on('a1_monitor') && !plan.bare) press('a1_monitor');
+    if (on('a1_salva') && done('a1_a_tiro') && !plan.bare) press('a1_salva');
+    if (on('a1_ahora')) press('a1_ahora');
+    // --- II, the answer
+    if (on('a2_salvo')) go(tagged('bolognesi'), spot('a2_salvo'), 'move', 4);
+    if (on('a2_respuesta')) press('a2_respuesta');
+    const seventh = tagged('granaderos', 'artesanos', 'cazadores');
+    if (!done('a2_noche') && (on('a2_ciudadela') || on('a2_este') || on('a2_cerro'))) {
+      go(seventh.slice(0, 9), spot('a2_ciudadela'), 'move', 6);
+      go(seventh.slice(9, 18), spot('a2_este'), 'move', 6);
+      go([...seventh.slice(18), ...tagged('inclan')], spot('a2_cerro'), 'move', 6);
+    }
+    // The bombardment.
     for (const n of plan.bare ? [] : [1, 2, 3]) {
       if (plan.sea && on(`a2_mar_${n}`) && done(`a2_a_tiro_${n}`)) press(`a2_mar_${n}`);
       if (!plan.sea && on(`a2_tierra_${n}`)) press(`a2_tierra_${n}`);
