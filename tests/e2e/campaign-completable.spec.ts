@@ -66,6 +66,7 @@ for (const mis of COMPLETABLE_MISSIONS) {
         }
       };
       const words = new Set<string>();
+      const rationed = def.triggers.some((k: any) => k.effects.some((e: any) => e.type === 'ration'));
       const dt = 1 / 60;
       // The longest `survive`/`defend` timer is 600 s; the Chimú war's marches and waits add up to more than 660.
       const maxSteps = Math.ceil(960 / dt);
@@ -77,6 +78,8 @@ for (const mis of COMPLETABLE_MISSIONS) {
         // keep the player alive: waves would otherwise defeat it during the clock
         for (const u of g.units.values()) if (u.owner === 0 && !u.dead) u.hp = u.maxHp;
         for (const b of g.buildings.values()) if (b.owner === 0 && !b.dead) b.hp = b.maxHp;
+        // An army on rations (m7) deserts when the store is empty; the player keeps it stocked.
+        if (rationed) g.players[0].resources.food = Math.max(g.players[0].resources.food, 100);
 
         // A work turn the monument card offers (`awaitsCall`) is the player's call: press it when it is ready.
         for (const o of def.objectives) {
@@ -262,6 +265,8 @@ for (const mis of COMPLETABLE_MISSIONS) {
                   (unit: any) =>
                     unit.owner === 0 &&
                     !unit.dead &&
+                    // Men who have left the player's hands (m7's deserters) hold nothing for him.
+                    !unit.bystander &&
                     !claimed.has(unit.id) &&
                     (o.entityTag ? unit.tag === o.entityTag : !protectedTags.has(unit.tag)) &&
                     (!o.unitKind || unit.kind === o.unitKind) &&

@@ -425,7 +425,9 @@ test('the Caral dwellings read at unit scale and keep the central plaza dominant
     // Precise bounds: a consolidated worker mesh keeps its merged parts in the anchor's bind space, so
     // only the skinned vertex positions tell how tall the drawn worker is.
     const height = (obj: any) => {
-      obj.updateWorldMatrix(true, true);
+      obj.updateWorldMatrix(true, false);
+      // The full update, as a render does it: only this one refreshes the skinned meshes' inverse bind.
+      obj.updateMatrixWorld(true);
       return new window.THREE.Box3().setFromObject(obj, true).getSize(new window.THREE.Vector3()).y;
     };
     return {
