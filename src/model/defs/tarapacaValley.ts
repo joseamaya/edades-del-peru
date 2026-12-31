@@ -2,7 +2,8 @@
  * La quebrada (`m_tarapaca`): the places of 27 November 1879 on the mission's own 320 m map, in world metres (+x east,
  * +z south). Distances are much compressed (Pachica is some 12 km up the real valley) and the order is the real one:
  * the stream comes down from the north-east past Quillahuasa, Tarapacá, the cuesta of Visagra and San Lorenzo to
- * Huarasiña, where the walls open; the dry pampa lies above to the west and the hills to the east.
+ * Huarasiña, where the walls open; the dry pampa lies above to the west and the hills to the east. The road to the sierra
+ * climbs those hills from Pachica in zigzags; its shape is the game's own.
  * The relief is `tarapaca` in `scripts/build_geographic_heightmaps.py`, which repeats these places.
  */
 export const TARAPACA_SIZE = 320;
@@ -43,6 +44,15 @@ export const TARAPACA_PLACES = {
   pachica: { x: 256, z: 16 },
 } as const;
 
+/** The cuesta over Pachica, from its foot to the edge of the high pampa, bend by bend. */
+export const TARAPACA_CUESTA = [
+  { x: 270, z: 31 },
+  { x: 254, z: 89 },
+  { x: 288, z: 36 },
+  { x: 274, z: 94 },
+  { x: 303, z: 59 },
+] as const;
+
 /** The four guns that change hands on the pampa. */
 export const TARAPACA_GUNS = [
   { x: 100, z: 104 },
@@ -61,3 +71,51 @@ export const TARAPACA_PLOTS: readonly { x: number; z: number; w: number; d: numb
   { x: 160, z: 220, w: 12, d: 24, yaw: -0.56 },
   { x: 128, z: 264, w: 12, d: 20, yaw: -0.58 },
 ];
+
+/** Metres from the middle of the cuesta's road. */
+export function offTheCuesta(x: number, z: number): number {
+  return nearestOn(TARAPACA_CUESTA, x, z);
+}
+
+function nearestOn(path: readonly { x: number; z: number }[], x: number, z: number): number {
+  let best = Infinity;
+  for (let i = 1; i < path.length; i++) {
+    const [a, b] = [path[i - 1]!, path[i]!];
+    const [dx, dz] = [b.x - a.x, b.z - a.z];
+    const t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz)));
+    best = Math.min(best, Math.hypot(x - a.x - t * dx, z - a.z - t * dz));
+  }
+  return best;
+}
+
+/** The open ground at the top of the cuesta. */
+export const TARAPACA_TOP_RADIUS = 13;
+
+/**
+ * The loose scree on both sides of the cuesta, which no loaded column climbs: rows of rectangles over the eastern hills,
+ * all but the road and the top.
+ */
+export function tarapacaScree(): { x: number; z: number; w: number; d: number }[] {
+  const cell = 2;
+  const top = TARAPACA_CUESTA[TARAPACA_CUESTA.length - 1]!;
+  const loose = (x: number, z: number): boolean => {
+    const bank = TARAPACA_STREAM.findIndex((p) => p.z > z);
+    const [a, b] = [TARAPACA_STREAM[bank - 1]!, TARAPACA_STREAM[bank]!];
+    if (x < a.x + ((b.x - a.x) * (z - a.z)) / (b.z - a.z) || nearestOn(TARAPACA_STREAM, x, z) < 21) return false;
+    return offTheCuesta(x, z) > 4.4 && Math.hypot(x - top.x, z - top.z) > TARAPACA_TOP_RADIUS;
+  };
+  const rows: { x: number; z: number; w: number; d: number }[] = [];
+  for (let z = cell / 2; z < 140; z += cell) {
+    let from: number | null = null;
+    for (let x = 210 + cell / 2; x <= TARAPACA_SIZE + cell; x += cell) {
+      const blocked = x < TARAPACA_SIZE && loose(x, z);
+      if (blocked) from ??= x - cell / 2;
+      else if (from !== null) {
+        const to = x - cell / 2;
+        rows.push({ x: (from + to) / 2, z, w: to - from, d: cell });
+        from = null;
+      }
+    }
+  }
+  return rows;
+}

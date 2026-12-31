@@ -64,9 +64,10 @@ import type { BuildingKind, CombatStance, Order, OrderTarget, UnitKind } from '.
  * 119: the Cusco of 1780 and 1814 has its own squares, blocks and river, and the patrol watches its bridges;
  * 120: April in the Mantaro: Huaripampa and Chongos on the valley's ground, and an Act II of their own;
  * 121: the whole Rímac, the open bay of the Callao and its three forts, and Quinua's straw houses without tents;
- * 122: softer guns at the Callao and twelve men more at Mendoza in El cerco de Lima).
+ * 122: softer guns at the Callao and twelve men more at Mendoza in El cerco de Lima;
+ * 123: six mules, the cuesta of Pachica and its road in La quebrada).
  */
-export const REPLAY_VERSION = 122;
+export const REPLAY_VERSION = 123;
 
 /** Stable localStorage key (see AGENTS: keep storage keys stable). */
 const STORAGE_KEY = 'peru-replay';

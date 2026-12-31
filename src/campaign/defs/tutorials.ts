@@ -906,9 +906,15 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
       {
         id: 'noche',
-        text: 'Reparte a tu gente en grupos pequeños: cada círculo tiene heridos que se unirán a ti. Los arrieros pueden esconder los cañones. Si ya no quieres esperar, da la orden de marcha.',
+        text: 'Cada círculo de la quebrada tiene heridos que se unirán a ti. Lleva las seis mulas de dos en dos a cargar agua, heridos o cartuchos: puedes repetir. Los arrieros esconden los cañones.',
         gateObjective: 'a5_medianoche',
         check: { type: 'objectiveCompleted', objectiveId: 'a5_medianoche' },
+      },
+      {
+        id: 'cuesta',
+        text: 'En la cuesta habrá hombres que no puedan más. Una mula con agua los levanta. Si llevas cartuchos, deja a seis en la última vuelta y esperarán a los rezagados. Sube a Cáceres el último.',
+        gateObjective: 'a5_media',
+        check: { type: 'objectiveCompleted', objectiveId: 'a5_cumbre' },
       },
     ],
   },

@@ -27,9 +27,19 @@ export const MOUNTED_VARIANTS = [
   'mounted_inca',
   // A saddled horse nobody rides, tied at the square of Lima.
   'mounted_riderless',
+  // A mule under a pack saddle; what it carries follows its tag (`PACK_LOADS`).
+  'mounted_mule',
 ] as const;
 
 export type MountedRigVariant = (typeof MOUNTED_VARIANTS)[number];
+
+/** What a mission's mule carries, by the tag it takes when it is loaded (`load` effect). */
+export type PackLoad = 'water' | 'cartridges' | 'wounded';
+export const PACK_LOADS: Readonly<Record<string, PackLoad>> = {
+  mula_agua: 'water',
+  mula_cartuchos: 'cartridges',
+  mula_heridos: 'wounded',
+};
 
 /** Presentation-only horse coat and points (mane, tail, lower legs). */
 export interface HorsePalette {
@@ -78,6 +88,8 @@ export const MOUNTED_SPECS: Record<MountedRigVariant, MountedSpec> = {
     hat: 'none',
     ...HORSE_COATS.montonera,
   },
+  // Dark bay with a pale muzzle and a sackcloth pad; a presentation abstraction, like the horses' coats.
+  mounted_mule: { ...specFromCulture('republica'), trim: 0x8a7656, horseCoat: 0x4e3b2c, horsePoints: 0x1e1712 },
   mounted_riderless: { ...specFromCulture('realistas'), trim: 0x5a4030, ...HORSE_COATS.chile },
   // Red unku with a yellow band, bare legs; the horse is one of theirs.
   mounted_inca: {

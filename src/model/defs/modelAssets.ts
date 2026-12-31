@@ -618,6 +618,7 @@ function baseModelAsset(
   const andeanCulture = andeanCultureForEra(civ, era);
   if (kind === UnitKind.CARAVAN) {
     // A herd out at pasture carries nothing.
+    if (missionId === 'm_tarapaca') return { asset: MOUNTED_RIG_ASSET_ID, variant: 'mounted_mule' };
     if (tag === 'ganado' || tag === 'reses') return { asset: 'llama' };
     return { asset: 'llama', variant: 'caravan' };
   }

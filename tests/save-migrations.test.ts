@@ -223,6 +223,13 @@ describe('save migrations', () => {
     const controlV62 = snapshot(62);
     controlV62.settings = { missionId: 'skirmish' } as never;
     expect(migrateSave(controlV62).status).toBe('migrated');
+    // La quebrada got the cuesta of Pachica and a night with other goals.
+    const oldNight = snapshot(72);
+    oldNight.settings = { missionId: 'm_tarapaca' } as never;
+    expect(migrateSave(oldNight).status).toBe('too-old');
+    const controlV72 = snapshot(72);
+    controlV72.settings = { missionId: 'skirmish' } as never;
+    expect(migrateSave(controlV72).status).toBe('migrated');
     // El brujo de los Andes was rewritten in five acts on its own valley.
     const oldBrujo = snapshot(63);
     oldBrujo.settings = { missionId: 'm_brena' } as never;

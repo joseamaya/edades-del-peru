@@ -24,6 +24,7 @@ import { AUTHORED_SITES } from '../src/model/defs/sites';
 import { blockersCover } from './site-blockers';
 import { setAutoStart } from '../src/core/Game';
 import { headlessMission } from './headless';
+import { tarapacaScree } from '../src/model/defs/tarapacaValley';
 
 interface LodStats {
   triangles: number;
@@ -243,7 +244,8 @@ describe('republican layouts', () => {
       ...realFelipeCityBlockers(),
       ...realFelipeWorksBlockers(),
     ]);
-    expect(AUTHORED_SITES.tarapaca_site.blockers).toEqual(tarapacaCityBlockers());
+    // Tarapacá adds the scree on both sides of the cuesta, which nobody climbs.
+    expect(AUTHORED_SITES.tarapaca_site.blockers).toEqual([...tarapacaCityBlockers(), ...tarapacaScree()]);
     expect(AUTHORED_SITES.miraflores_site.blockers).toEqual([
       ...mirafloresCityBlockers(),
       ...citySkirtBlockers('miraflores_site'),

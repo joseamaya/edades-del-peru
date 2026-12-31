@@ -477,6 +477,12 @@ const STEPS: Record<number, Step> = {
     if (settings?.missionId === 'm_brena') return null;
     return { ...save, version: 72 };
   },
+  // La quebrada de Tarapacá: the cuesta of Pachica on its ground, and a night with other goals.
+  72: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm_tarapaca') return null;
+    return { ...save, version: 73 };
+  },
 };
 
 export type MigrationResult =
