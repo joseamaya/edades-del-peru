@@ -1233,6 +1233,14 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     pathCellSize: 1,
     heritageProxies: [
       { id: 'colonial_church', ...TUPAC_CHURCH, w: 19, d: 11, h: 10 },
+      {
+        id: 'cusco_catedral',
+        x: CUSCO_1780_PLAZA.x + CUSCO_CATEDRAL.dx,
+        z: CUSCO_1780_PLAZA.z + CUSCO_CATEDRAL.dz,
+        w: 42,
+        d: 15,
+        h: 13,
+      },
       { id: 'tupac_viveres', ...TUPAC_VIVERES, w: 6.6, d: 5.6, h: 2.5 },
       { id: 'tupac_obraje', x: REBELLION.obraje.x, z: REBELLION.obraje.z - 10, w: 26, d: 6.4, h: 4 },
       { id: 'tupac_muro', ...TUPAC_COMBAPATA, w: 54, d: 4, h: 1.8 },
@@ -1612,7 +1620,7 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     pathCellSize: 1,
     heritageProxies: [
       {
-        id: 'colonial_church',
+        id: 'cusco_catedral',
         x: CUSCO_1814_PLAZA.x + CUSCO_CATEDRAL.dx,
         z: CUSCO_1814_PLAZA.z + CUSCO_CATEDRAL.dz,
         w: 42,

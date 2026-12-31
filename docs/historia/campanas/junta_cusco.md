@@ -88,6 +88,22 @@ Aprobadas en diciembre de 2026, al redibujar la misión:
 - **Chinchero** y las casas que levanta el jugador son de adobe con techo de ichu a dos aguas. Tamaño y número son del juego.
 - **Los fundidores** visten camisa de lana sin teñir, calzón pardo y van descalzos. No consta su ropa.
 
+Aprobadas en diciembre de 2026, al dar al Cusco su propia ciudad (1814, la misma de 1780):
+
+- **Orientación**: la ciudad está girada un octavo de vuelta para que sus calles sigan el mapa. La catedral, al noreste de
+  la plaza real, queda al norte; la Compañía, del sureste al este; el Regocijo, del suroeste al sur y al oeste.
+- **Tamaño**: la plaza real mide hoy unos 155 × 95 m y la del juego, 50 × 32. Las iglesias también son más pequeñas.
+- **Portales**: consta que rodeaban la plaza menos delante de la catedral y del colegio de los jesuitas, y que las casas de
+  la plaza eran las peores de la ciudad. Los arcos, las columnas y el piso de encima son del juego.
+- **Pileta**: había una fuente en el centro; no se ha encontrado cómo era.
+- **Suelo**: no consta. Se dibuja de canto pequeño y tierra, en lugar de las losas grandes de antes.
+- **Manzanas y río**: constan las casas con patio y corredores, el agua por medio de las calles y el río en un cauce de
+  piedra, tapado con losas bajo la plaza y cruzado por puentes de una pieza. Cuántas manzanas hay, dónde están y en qué
+  tramos se ve el agua es del juego. Tampoco se sabe cómo era el cabildo de entonces, porque el de hoy se rehízo en el
+  siglo XIX.
+- **Las rondas** vigilan los dos puentes del río. La casa del presidente está en la calle al oeste de la plaza y la del
+  regente, junto a la catedral: dónde vivían no consta.
+
 ### Se cuenta, pero no se juega
 
 - La muerte de Picoaga y de Moscoso, prisioneros.
@@ -110,7 +126,9 @@ Aprobadas en diciembre de 2026, al redibujar la misión:
 | Cifras de tropas                                    | Aproximado                  | De 12.000 a 36.000 rebeldes según la fuente; 500 a 800 fusiles.                                                            |
 | Ejecución de Pumacahua                              | Documentado; fecha debatida | Sicuani, 17 o 18 de marzo; fusilado o ahorcado según la fuente.                                                            |
 | Independencia o autonomía                           | Debatido                    | La historiografía no coincide; el juego no lo resuelve.                                                                    |
-| Traza y edificios del Cusco de 1814                 | Inferido                    | Kit colonial genérico (`colonialCity.ts`), no una planta concreta.                                                         |
+| Lugar de catedral, Compañía, La Merced y cabildo    | Documentado                 | _Lazarillo_ (1773) y Squier (1877); la ciudad está girada un octavo de vuelta.                                             |
+| Portales, río bajo la plaza, casas con patio        | Documentado                 | Las mismas fuentes. Su forma y su número, del juego.                                                                       |
+| Fuente, suelo y cabildo de 1814                     | Sin fuente de su aspecto    | Constan la fuente y el cabildo; cómo eran, no.                                                                             |
 | Casona como sede de la Junta                        | Documentado el tipo         | Casonas del Cusco: muro inca abajo, adobe arriba, teja. La sede es una licencia.                                           |
 | Casas de adobe y paja en Chinchero                  | Documentado el tipo         | _Lazarillo_ (1773) y Squier (1877). Tamaño y número, del juego.                                                            |
 | Ropa de los fundidores                              | Licencia                    | Prendas lisas de trabajo, sin insignias.                                                                                   |
@@ -133,6 +151,10 @@ Aprobadas en diciembre de 2026, al redibujar la misión:
 - [Las casonas del Cusco](http://apuntesdearquitecturadigital.blogspot.com/2019/01/las-casonas-del-cusco-permanencia-y.html) (Apuntes de Arquitectura Digital, 2019).
 - Concolorcorvo (1773). _El lazarillo de ciegos caminantes_: [Internet Archive](https://archive.org/stream/ellazarillodecie00conc_0/ellazarillodecie00conc_0_djvu.txt).
 - Squier, E. G. (1877). _Peru: Incidents of Travel_, p. 262: [Internet Archive](https://archive.org/stream/peruincidentsoft00squi/peruincidentsoft00squi_djvu.txt).
+- Sobre el Cusco colonial: _Lazarillo_ (1773), la plaza con portales, el Regocijo y los «guatanayes» ([texto](https://archive.org/stream/ellazarillodecie00conc_0/ellazarillodecie00conc_0_djvu.txt)); Squier (1877), pp. 423–462, la fuente, el Huatanay en su cauce de piedra, los patios y La Merced ([texto](https://kuprienko.info/george-squier-peru-incidents-of-travel-and-exploration-in-the-land-of-the-incas-1877/)).
+- Wikipedia: [Catedral del Cusco](https://es.wikipedia.org/wiki/Catedral_del_Cusco), [Plaza de Armas del Cusco](https://es.wikipedia.org/wiki/Plaza_de_Armas_del_Cusco), [Iglesia de la Compañía](<https://es.wikipedia.org/wiki/Iglesia_de_la_Compa%C3%B1%C3%ADa_de_Jes%C3%BAs_(Cusco)>). Las fechas de la Compañía no coinciden entre versiones.
+- No se ha encontrado un plano de la época.
+- Wikipedia: [Palacio del Cabildo del Cusco](https://es.wikipedia.org/wiki/Palacio_del_Cabildo_de_Cusco), en el Regocijo desde 1560.
 - Sin consultar: _1814: la junta de gobierno del Cuzco y el sur andino_ (PUCP/IFEA), la obra de referencia, no estaba
   accesible.
 - Investigación previa: [`docs/historia/propuestas/independencia-republica.md`](../propuestas/independencia-republica.md).

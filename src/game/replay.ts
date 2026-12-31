@@ -60,9 +60,10 @@ import type { BuildingKind, CombatStance, Order, OrderTarget, UnitKind } from '.
  * 115: the hill set behind Sacsayhuamán's walls and the river as wide under the archers' bridge as above it;
  * 116: the post, the adobe yard and the tying rail of Lima's square, and the ordinances cried there;
  * 117: the Vilcanota's ford under water, and the straw villages, the obraje and the barracks round Cusco;
- * 118: La Defensa de Arica opens on 17 March, with the Unión in the port).
+ * 118: La Defensa de Arica opens on 17 March, with the Unión in the port;
+ * 119: the Cusco of 1780 and 1814 has its own squares, blocks and river, and the patrol watches its bridges).
  */
-export const REPLAY_VERSION = 118;
+export const REPLAY_VERSION = 119;
 
 /** Stable localStorage key (see AGENTS: keep storage keys stable). */
 const STORAGE_KEY = 'peru-replay';

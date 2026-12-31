@@ -205,7 +205,7 @@ describe('authored campaign sites', () => {
     expect(site.heightField?.ground?.size).toBe(128);
     expect(site.heightField?.river?.halfWidth).toBe(5);
     expect(site.heritageProxies.map((p) => p.id)).toEqual([
-      'colonial_church',
+      'cusco_catedral',
       'cusco_cabildo_1814',
       'junta_cuartel',
       'junta_fundicion',

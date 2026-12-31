@@ -43,6 +43,7 @@ export type HeritageBuildingId =
   | 'chimu_paramonga'
   | 'colonial_church'
   | 'cusco_cabildo_1814'
+  | 'cusco_catedral'
   | 'independence_chapel'
   | 'arica_battery'
   | 'cusco_ushnu'
@@ -575,10 +576,21 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     sector: 'Independencia',
     role: 'Sede del cabildo y de la Junta de 1814',
     summary:
-      'El cabildo cusqueño fue el marco institucional de la Junta de los hermanos Angulo. La reconstrucción usa la tipología del cabildo colonial de la plaza; no reproduce su planta histórica ni el interior de sus salas.',
-    confidence: 'tipología documentada; planta y fachada plausibles',
+      'El cabildo cusqueño fue el marco institucional de la Junta de los hermanos Angulo. Estaba en la plaza del Regocijo, frente a La Merced. El edificio de hoy se rehízo en el siglo XIX y no se sabe cómo era el de entonces: el juego dibuja un cabildo colonial típico.',
+    confidence: 'lugar documentado; planta y fachada del juego',
     citation: 'Dossier de la Junta del Cusco · actas del cabildo',
     sources: ['docs/historia/campanas/junta_cusco.md', 'docs/historia/arquitectura.md'],
+  },
+  cusco_catedral: {
+    id: 'cusco_catedral',
+    name: 'Catedral del Cusco',
+    sector: 'Virreinato',
+    role: 'Iglesia mayor, entre el Triunfo y la Sagrada Familia',
+    summary:
+      'De andesita y con dos torres, cierra la Plaza Mayor con sus dos templos menores a los lados. En 1773 la plaza estaba rodeada de portales menos delante de la catedral y del colegio de los jesuitas. En el juego es más pequeña y mira al sur; la real mira al suroeste.',
+    confidence: 'lugar, piedra y torres documentados; tamaño y detalle del juego',
+    citation: 'Lazarillo de ciegos caminantes (1773); Squier (1877)',
+    sources: ['docs/historia/campanas/tupac_amaru.md', 'docs/historia/campanas/junta_cusco.md'],
   },
   independence_chapel: {
     id: 'independence_chapel',

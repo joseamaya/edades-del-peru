@@ -14,8 +14,9 @@ const DIST = path.join(ROOT, 'dist');
 // ADR 0020 raises the total to 68 MB and the character cap to 23 MB for the remaining heroes on foot.
 const TOTAL_LIMIT = 68 * 1024 * 1024;
 // Proposed ADR 0013 category caps: kits and characters have separate budgets; heroes have a per-file cap.
-// Proposed ADR 0014 splits the kit cap: buildings and sites keep 12.5 MB, vegetation and props get 2.5 MB.
-const KIT_LIMIT = 12.5 * 1024 * 1024;
+// Proposed ADR 0014 splits the kit cap: buildings and sites had 12.5 MB, vegetation and props get 2.5 MB.
+// 13.5 MB since the Cusco of 1780 and 1814 has its own churches, portales and blocks.
+const KIT_LIMIT = 13.5 * 1024 * 1024;
 const LANDSCAPE_KIT_LIMIT = 2.5 * 1024 * 1024;
 /** `src/assets/<folder>` of each kit cap (ADR 0014). */
 const KIT_FOLDERS = {

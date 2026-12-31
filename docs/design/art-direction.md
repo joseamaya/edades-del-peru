@@ -172,7 +172,8 @@ The Tambotoco site uses a **domestic Killke/ayllu language**, not imperial Inca 
 
 - 3–5 readable masses per building. Detail lives in material and props, not in geometry noise.
 - Edges are slightly bevelled and irregular. No polished ashlar, niches, double-jamb doors or ushnu.
-- Maximum 4 materials per building; maximum 8 materials and 12 draw calls per kit.
+- Maximum 4 materials per building; maximum 8 materials and 12 draw calls per kit. The colonial kit has ten, for two
+  cities that never stand together: a site draws eight or nine of them.
 - LOD0 ≤ 5k triangles and LOD1 ≤ 1.5k per piece; a monument piece (a whole terrace section with its
   tower, a cathedral) may use the Caral Pyramid Mayor allowance, LOD0 ≤ 8k and LOD1 ≤ 2.4k; a block piece
   (a row of three houses with a party gap, one placement for a street front) gets three buildings' worth, LOD0 ≤

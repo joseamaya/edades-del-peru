@@ -76,6 +76,22 @@ Aprobadas en diciembre de 2026, al redibujar los pueblos:
 - **Ropa de trabajo** de cargadores y comuneros: camisa de lana sin teñir, calzón o falda pardos y pies descalzos. No se ha
   leído ninguna descripción de su ropa; solo que en 1781 Areche prohibió los trajes de tiempos de los incas.
 
+Aprobadas en diciembre de 2026, al dar al Cusco su propia ciudad (1780, la misma de 1814):
+
+- **Orientación**: la ciudad está girada un octavo de vuelta para que sus calles sigan el mapa. La catedral, al noreste de
+  la plaza real, queda al norte; la Compañía, del sureste al este; el Regocijo, del suroeste al sur y al oeste.
+- **Tamaño**: la plaza real mide hoy unos 155 × 95 m y la del juego, 50 × 32. Las iglesias también son más pequeñas.
+- **Portales**: consta que rodeaban la plaza menos delante de la catedral y del colegio de los jesuitas, y que las casas de
+  la plaza eran las peores de la ciudad. Los arcos, las columnas y el piso de encima son del juego.
+- **Pileta**: había una fuente en el centro; no se ha encontrado cómo era.
+- **Suelo**: no consta. Se dibuja de canto pequeño y tierra, en lugar de las losas grandes de antes.
+- **Manzanas y río**: constan las casas con patio y corredores, el agua por medio de las calles y el río en un cauce de
+  piedra, tapado con losas bajo la plaza y cruzado por puentes de una pieza. Cuántas manzanas hay, dónde están y en qué
+  tramos se ve el agua es del juego. Tampoco se sabe cómo era el cabildo de entonces, porque el de hoy se rehízo en el
+  siglo XIX.
+
+La ejecución del 18 de mayo de 1781 no se representa: solo la cuenta el epílogo.
+
 ## Dudas abiertas
 
 - Si había también casas de techo plano de tierra en estos pueblos: no se ha encontrado nada a favor ni en contra.
@@ -119,7 +135,9 @@ Aprobadas en diciembre de 2026, al redibujar los pueblos:
 | Tricornio realista y «Fusilero»                         | Documentado                     | Tricornio reglamentario hacia 1780; fusil de chispa en la infantería. Las milicias del Cusco apenas vestían uniforme: la casaca es una abstracción.                 |
 | Orientación del mapa                                    | Inferido                        | Orden real de los lugares, con las distancias comprimidas.                                                                                                          |
 | Caballería rebelde                                      | Plausible                       | Documentada en la campaña; el juego la abstrae.                                                                                                                     |
-| Traza y edificios del Cusco de 1780                     | Inferido                        | La plaza y el templo colonial son una abstracción tipológica.                                                                                                       |
+| Lugar de catedral, Compañía, La Merced y cabildo        | Documentado                     | _Lazarillo_ (1773), Squier (1877) y fichas de cada edificio; girado un octavo de vuelta.                                                                            |
+| Portales, río bajo la plaza, casas con patio            | Documentado                     | _Lazarillo_ (1773) y Squier (1877). Su forma y su número, del juego.                                                                                                |
+| Fuente, suelo y cabildo de 1780                         | Sin fuente de su aspecto        | Constan la fuente y el cabildo; cómo eran, no.                                                                                                                      |
 | Casas de adobe y paja                                   | Documentado el tipo             | _Lazarillo_ (1773) y Squier (1877). Tamaño y número, del juego.                                                                                                     |
 | Obraje con patio y corredores                           | Documentado el tipo             | _Lazarillo_ (1773). Planta y techo, del juego.                                                                                                                      |
 | Casa de Tungasuca de dos pisos                          | Documentado el cuerpo principal | Andina, sobre su declaración como patrimonio. Fachada, techo y ala, del juego.                                                                                      |
@@ -142,3 +160,6 @@ Aprobadas en diciembre de 2026, al redibujar los pueblos:
 - Concolorcorvo (1773). _El lazarillo de ciegos caminantes_, sobre las casas de los indios, los obrajes y el valle de Tinta: [Internet Archive](https://archive.org/stream/ellazarillodecie00conc_0/ellazarillodecie00conc_0_djvu.txt).
 - Squier, E. G. (1877). _Peru: Incidents of Travel_, p. 262 (casas de adobe a dos aguas con ichu, en Santiago de Machaca): [Internet Archive](https://archive.org/stream/peruincidentsoft00squi/peruincidentsoft00squi_djvu.txt).
 - Andina: [la casa de Túpac Amaru II en Tungasuca](https://andina.pe/agencia/noticia-ya-es-oficial-casa-tupac-amaru-ii-tungasuca-es-patrimonio-cultural-de-nacion-778887.aspx).
+- Sobre el Cusco colonial: _Lazarillo_ (1773), la plaza con portales, el Regocijo y los «guatanayes» ([texto](https://archive.org/stream/ellazarillodecie00conc_0/ellazarillodecie00conc_0_djvu.txt)); Squier (1877), pp. 423–462, la fuente, el Huatanay en su cauce de piedra, los patios y La Merced ([texto](https://kuprienko.info/george-squier-peru-incidents-of-travel-and-exploration-in-the-land-of-the-incas-1877/)).
+- Wikipedia: [Catedral del Cusco](https://es.wikipedia.org/wiki/Catedral_del_Cusco), [Plaza de Armas del Cusco](https://es.wikipedia.org/wiki/Plaza_de_Armas_del_Cusco), [Iglesia de la Compañía](<https://es.wikipedia.org/wiki/Iglesia_de_la_Compa%C3%B1%C3%ADa_de_Jes%C3%BAs_(Cusco)>). Las fechas de la Compañía no coinciden entre versiones.
+- No se ha encontrado un plano de la época.
