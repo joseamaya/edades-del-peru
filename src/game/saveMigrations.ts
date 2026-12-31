@@ -471,6 +471,12 @@ const STEPS: Record<number, Step> = {
     if (settings?.missionId === 'm9_guerra_pacifico') return null;
     return { ...save, version: 71 };
   },
+  // El brujo de los Andes: two more villages on its ground, and an Act II with other goals and another captain.
+  71: (save) => {
+    const settings = save.settings as { missionId?: unknown } | undefined;
+    if (settings?.missionId === 'm_brena') return null;
+    return { ...save, version: 72 };
+  },
 };
 
 export type MigrationResult =

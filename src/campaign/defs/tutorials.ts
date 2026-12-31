@@ -1006,7 +1006,13 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       },
       {
         id: 'valle',
-        text: 'No llegarás a todo: reparte a tu gente antes de que crucen el río. Basta un hombre para avisar a un pueblo, y tres comuneros para el puente o el grano. En Chupaca no se gana: se aguanta y se sale.',
+        text: 'Manda un chasqui a Huaripampa y otro a Chongos: sus vecinos se ponen a tus órdenes. Cada pueblo solo tiene tiempo para una tarea: cortar el puente, preparar la fogata o forjar lanzas. Pon a tres comuneros en su círculo.',
+        gateObjective: 'a2_dias',
+        check: { type: 'objectiveCompleted', objectiveId: 'a2_dias' },
+      },
+      {
+        id: 'columnas',
+        text: 'Elige con los botones del panel dónde esperas a las columnas, y saca antes a las familias: basta un hombre en cada pueblo. Aquí no se gana: se aguanta y se sale hacia el cerro.',
         gateObjective: 'a2_llegan',
         check: { type: 'objectiveCompleted', objectiveId: 'a2_alturas' },
       },

@@ -989,6 +989,8 @@ export interface MissionFire {
   height?: number;
   /** The fire dies down once this objective completes (a burnt-out grass fire); omitted, it burns on. */
   until?: string;
+  /** Lit only where this goal was completed too: a beacon needs somebody to have stacked it. */
+  requires?: string;
 }
 
 /**
@@ -1136,6 +1138,8 @@ export type MissionMarker = { from?: string; until?: string } & (
   | { kind: 'stretcher'; front: string; back: string }
   /** The flag of 1881 on its pole; `tag` puts it in the hands of that man, wherever he goes. */
   | { kind: 'flag'; nation: 'peru' | 'chile'; at: { x: number; z: number }; tag?: string }
+  /** Firewood and ichu stacked on a height, ready to be lit. */
+  | { kind: 'beacon'; at: readonly { x: number; z: number }[] }
 );
 
 export interface MissionUnitTraining {

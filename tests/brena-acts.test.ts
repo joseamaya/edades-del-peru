@@ -26,6 +26,27 @@ describe('El brujo de los Andes in five acts', () => {
     for (const id of ['t_galgas', 't_galgas_humo']) expect(trigger(id).repeat).toBeUndefined();
   });
 
+  it('gives each village one task, and never the fruit of two', () => {
+    for (const village of ['a2_centro', 'a2_norte', 'a2_sur']) {
+      const tasks = ['puente', 'fogata', 'lanzas'].map((task) => `${village}_${task}`);
+      for (const id of tasks) {
+        const others = tasks.filter((other) => other !== id);
+        expect(goal(id).optional).toBe(true);
+        expect(trigger(`t_${id}`).unlessAny).toEqual(others);
+        for (const other of others)
+          expect(trigger(`t_${id}`).effects).toContainEqual({ type: 'objective', objectiveId: other, state: 'fail' });
+      }
+    }
+  });
+
+  it('burns Chupaca whether or not the news was believed, and says it was false', () => {
+    expect(trigger('t_batalla').unlessAny).toEqual(['a2_casas']);
+    expect(trigger('t_a_las_casas').unlessAny).toEqual(['a2_carato']);
+    expect(JSON.stringify(trigger('t_llegan').effects)).toContain('No viene nadie');
+    expect(goal('a2_llano').optional).toBe(true);
+    expect(trigger('t_arde').condition).toMatchObject({ objectiveId: 'a2_resiste', state: 'completed' });
+  });
+
   it('gives Concepción to Gastó and Salazar, never to Cáceres', () => {
     const act = JSON.stringify(trigger('t_acto4').effects);
     expect(act).toContain('"tag":"gasto"');

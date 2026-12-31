@@ -249,6 +249,23 @@ export function coalGeometry(at: readonly Point[], ground: Ground): THREE.Buffer
   return m.finish();
 }
 
+/** A beacon not yet lit: poles leaning on each other over a bed of ichu, as tall as a man. */
+export function beaconGeometry(at: readonly Point[], ground: Ground): THREE.BufferGeometry {
+  const m = new Model();
+  for (const p of at) {
+    const y = ground(p.x, p.z);
+    m.add(new THREE.ConeGeometry(1.05, 0.9, 9).translate(p.x, y + 0.4, p.z), 0xb79a58);
+    for (let i = 0; i < 11; i++) {
+      const angle = i * 2.39996;
+      const [c, s] = [Math.cos(angle), Math.sin(angle)];
+      const foot = new THREE.Vector3(p.x + c * 1.25, y - 0.1, p.z + s * 1.25);
+      const tip = new THREE.Vector3(p.x - c * 0.22, y + 2.1 + (i % 3) * 0.22, p.z - s * 0.22);
+      m.add(bar(foot, tip, 0.1, 0.06), [0x6b5138, 0x5a4430, 0x7a5f42][i % 3]!);
+    }
+  }
+  return m.finish();
+}
+
 /** A low islet of dark rock, whitened by the birds: `rx` by `rz` metres, its foot under the water. */
 export function isletGeometry(rx: number, rz: number): THREE.BufferGeometry {
   const m = new Model();

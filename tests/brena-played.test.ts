@@ -46,14 +46,44 @@ describe('El brujo de los Andes, played', () => {
   it('can still be won by whoever skips every optional goal', () => {
     const { bot } = play({ comas: true, road: false, bare: true });
     expect(game.mission.won).toBe(true);
-    for (const id of ['a1_ollas', 'a2_puente', 'a3_flanco', 'a5_retaguardia']) expect(bot.state(id), id).toBe('failed');
+    for (const id of ['a1_ollas', 'a2_centro_puente', 'a2_norte_aviso', 'a3_flanco', 'a5_retaguardia'])
+      expect(bot.state(id), id).toBe('failed');
+  }, 90_000);
+
+  it('can be won with any task in the villages, at Carato or in Chupaca', () => {
+    for (const [task, carato] of [
+      ['fogata', false],
+      ['lanzas', true],
+    ] as const) {
+      const { bot } = play({ comas: true, road: true, task, carato }, (state) => state('a3_fuego') === 'activo', 500);
+      expect(bot.state('a3_fuego'), task).toBe('activo');
+      expect(bot.state(`a2_norte_${task}`)).toBe('completed');
+      expect(bot.state('a2_norte_puente')).toBe('failed');
+      expect(bot.state('a2_llano')).toBe(carato ? 'completed' : 'failed');
+      game.destroy();
+      game = null;
+    }
+  }, 90_000);
+
+  it('leaves the villages to themselves until a messenger arrives', () => {
+    play({ comas: true, road: true, bare: true }, (state) => state('a2_dias') === 'activo', 500);
+    for (const tag of ['huaripampa', 'chongos']) {
+      expect(tagged(tag)).toHaveLength(10);
+      for (const u of tagged(tag)) expect(u.bystander).toBe(true);
+    }
+    const [runner] = tagged('chasqui');
+    const { x, z } = BRENA_PLACES.huaripampa;
+    runner.pos.set(x + 2, runner.pos.y, z);
+    for (let i = 0; i < 40; i++) game.update(1 / 20, 0);
+    expect(tagged('huaripampa').some((u) => u.bystander)).toBe(false);
+    expect(tagged('chongos').every((u) => u.bystander)).toBe(true);
   }, 90_000);
 
   it('gives the carbines to one side only', () => {
     const men = (comas: boolean, goal: string) => {
       const { bot } = play({ comas, road: true }, (state) => state(goal) === 'activo', 500);
       for (let i = 0; i < 5; i++) game.update(1 / 20, 0);
-      const count = bot.men().filter((u) => u.kind === 'rifleman').length;
+      const count = bot.men().filter((u) => u.tag === 'comunero').length;
       game.destroy();
       game = null;
       return count;
@@ -97,8 +127,8 @@ describe('the valley', () => {
   it('is crossed by one ford', () => {
     expect(y(BRENA_FORD)).toBeGreaterThan(1.45);
     expect(y(BRENA_FORD)).toBeLessThan(2.2);
-    const { sicaya, chupaca, concepcion, huancayo } = BRENA_PLACES;
-    for (const west of [sicaya, chupaca]) expect(west.x).toBeLessThan(BRENA_FORD.x);
+    const { sicaya, chupaca, huaripampa, chongos, concepcion, huancayo } = BRENA_PLACES;
+    for (const west of [sicaya, chupaca, huaripampa, chongos]) expect(west.x).toBeLessThan(BRENA_FORD.x);
     for (const east of [concepcion, huancayo]) expect(east.x).toBeGreaterThan(BRENA_FORD.x);
   });
 });
