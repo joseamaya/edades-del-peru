@@ -79,6 +79,15 @@ todo el día, hasta que por la noche dejó de perseguir. Es del juego:
 - El plazo para formar en Umachiri y para elegir qué hace la caballería: si se agota, cruza igual.
 - El número de ataques a los cerros antes de la noche, y perder si no se aguanta en ellos.
 
+Aprobadas en diciembre de 2026, al redibujar la misión:
+
+- **La Casa de la Junta** es una casona cusqueña: piedra abajo, adobe arriba, teja y patio. El tipo consta; en qué casa se
+  reunía la Junta, no.
+- **El cuartel** lleva techo de teja y ventanas con rejas de madera, y sigue al sur de la ciudad, aunque el cuartel general
+  ocupaba el antiguo convento de los jesuitas.
+- **Chinchero** y las casas que levanta el jugador son de adobe con techo de ichu a dos aguas. Tamaño y número son del juego.
+- **Los fundidores** visten camisa de lana sin teñir, calzón pardo y van descalzos. No consta su ropa.
+
 ### Se cuenta, pero no se juega
 
 - La muerte de Picoaga y de Moscoso, prisioneros.
@@ -102,6 +111,9 @@ todo el día, hasta que por la noche dejó de perseguir. Es del juego:
 | Ejecución de Pumacahua                              | Documentado; fecha debatida | Sicuani, 17 o 18 de marzo; fusilado o ahorcado según la fuente.                                                            |
 | Independencia o autonomía                           | Debatido                    | La historiografía no coincide; el juego no lo resuelve.                                                                    |
 | Traza y edificios del Cusco de 1814                 | Inferido                    | Kit colonial genérico (`colonialCity.ts`), no una planta concreta.                                                         |
+| Casona como sede de la Junta                        | Documentado el tipo         | Casonas del Cusco: muro inca abajo, adobe arriba, teja. La sede es una licencia.                                           |
+| Casas de adobe y paja en Chinchero                  | Documentado el tipo         | _Lazarillo_ (1773) y Squier (1877). Tamaño y número, del juego.                                                            |
+| Ropa de los fundidores                              | Licencia                    | Prendas lisas de trabajo, sin insignias.                                                                                   |
 | Armas y ropa de milicias y jinetes                  | Reconstruido                | Lanza, honda, macana y pocos fusiles constan; las prendas exactas, no.                                                     |
 | Altiplano sin árboles, con ichu                     | Documentado                 | Unos 3.900 m de altitud.                                                                                                   |
 
@@ -118,6 +130,9 @@ todo el día, hasta que por la noche dejó de perseguir. Es del juego:
 - Centro de Estudios Histórico Militares del Perú, notas sobre La Apacheta: [2021](https://cehmp.wordpress.com/2021/11/10/) ·
   [2024](https://cehmp.wordpress.com/2024/11/10/).
 - El Búho (2015), sobre Melgar; EcuRed, [Francisco Picoaga](https://www.ecured.cu/Francisco_Picoaga).
+- [Las casonas del Cusco](http://apuntesdearquitecturadigital.blogspot.com/2019/01/las-casonas-del-cusco-permanencia-y.html) (Apuntes de Arquitectura Digital, 2019).
+- Concolorcorvo (1773). _El lazarillo de ciegos caminantes_: [Internet Archive](https://archive.org/stream/ellazarillodecie00conc_0/ellazarillodecie00conc_0_djvu.txt).
+- Squier, E. G. (1877). _Peru: Incidents of Travel_, p. 262: [Internet Archive](https://archive.org/stream/peruincidentsoft00squi/peruincidentsoft00squi_djvu.txt).
 - Sin consultar: _1814: la junta de gobierno del Cuzco y el sur andino_ (PUCP/IFEA), la obra de referencia, no estaba
   accesible.
 - Investigación previa: [`docs/historia/propuestas/independencia-republica.md`](../propuestas/independencia-republica.md).

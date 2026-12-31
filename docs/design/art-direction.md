@@ -181,17 +181,17 @@ The Tambotoco site uses a **domestic Killke/ayllu language**, not imperial Inca 
 
 **Procedural or Blender?** Use the cheapest tool that passes the quality gate:
 
-| Element                                       | Authoring                         | Why                                                       |
-| --------------------------------------------- | --------------------------------- | --------------------------------------------------------- |
-| Cave mouth, rock ring, Huanacaure monolith    | Blender GLB                       | Hero silhouettes; the procedural versions read as blobs   |
-| Inticancha hero house, altar, plaza furniture | Blender GLB or hybrid modules     | Unique forms that carry the foundation moment             |
-| Ayar headdresses, props, garments             | Blender GLB + runtime accessories | Identity at close range; shared skeleton                  |
-| Highland trees, shrubs, reeds                 | Blender GLB kit                   | Organic silhouettes and wind; two LODs                    |
-| Repeated huts, qollqas, ramadas               | Blender kit modules from data     | The §4.2 standard: one source for look and collision      |
-| Cancha paving, terrace faces                  | Procedural (ground)               | Ground the player builds and walks on; follows the relief |
-| Fields                                        | Procedural                        | Variation, terrain-conformity and per-material merging    |
-| Paths, ground cover, wear, decals             | Terrain paint / procedural        | Cheap, continuous and easy to revise                      |
-| Stone outcrops and quarry props               | Blender GLB kit                   | Readable material break; instanced                        |
+| Element                                           | Authoring                         | Why                                                       |
+| ------------------------------------------------- | --------------------------------- | --------------------------------------------------------- |
+| Cave mouth, rock ring, Huanacaure monolith        | Blender GLB                       | Hero silhouettes; the procedural versions read as blobs   |
+| Inticancha hero house, altar, plaza furniture     | Blender GLB or hybrid modules     | Unique forms that carry the foundation moment             |
+| Ayar headdresses, props, garments                 | Blender GLB + runtime accessories | Identity at close range; shared skeleton                  |
+| Highland trees, shrubs, reeds                     | Blender GLB kit                   | Organic silhouettes and wind; two LODs                    |
+| Repeated huts, qollqas, ramadas                   | Blender kit modules from data     | The §4.2 standard: one source for look and collision      |
+| Cancha paving, terrace faces                      | Procedural (ground)               | Ground the player builds and walks on; follows the relief |
+| Fields                                            | Procedural                        | Variation, terrain-conformity and per-material merging    |
+| Paths, ground cover, wear, decals                 | Terrain paint / procedural        | Cheap, continuous and easy to revise                      |
+| Stone outcrops and quarry props                   | Blender GLB kit                   | Readable material break; instanced                        |
 
 **Hybrid is the preferred production path** for a kit: author modules in Blender, assemble and conform them in
 the engine. Do not rebuild the whole site as one GLB.

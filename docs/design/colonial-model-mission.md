@@ -35,6 +35,11 @@ Every place is named in [`tupacValley.ts`](../../src/model/defs/tupacValley.ts),
 | `muro_obras` | Act V opens     | The wall of Combapata going up                                             |
 | `muro`       | Act V work turn | The adobe wall with its thorns (`thorn_wall` marker), which blocks the way |
 
+The villages are `casa_paja` and `casas_paja` (adobe under a gable of ichu) and the obraje is seven runs of `galeria` round
+its patio, all in the colonial kit (`TUPAC_COLONIAL_LAYOUT`). The player's centre is the `casa_tungasuca` building model.
+The Vilcanota's ford is a bar half a metre under water: above the surface it cut the river in two. It has to stay within
+0.75 m of the surface (`Game.isFordAt`) and inside the river's half-width plus 2 m, or the crossing closes.
+
 ## Engine pieces the mission added
 
 - Conditions and effects: `stock_below`, `ration`, `desert`, and `strike` with `miss` for a shot that falls short.
@@ -56,4 +61,4 @@ Every place is named in [`tupacValley.ts`](../../src/model/defs/tupacValley.ts),
 - The bot (`tests/tupac-amaru-bot.ts`) won 18 of 18 games over three time steps, three opening delays and both
   answers, in 12.4 to 14.1 simulated minutes. A person is expected to take longer; a human playtest is still needed.
 - Stills: `node scripts/capture_cinema.mjs --mission=m7_tupac_amaru [--only=ID] --gpu`.
-- `SAVE_VERSION` 60 drops older saves of this mission; `REPLAY_VERSION` 104.
+- `SAVE_VERSION` 60 drops older saves of this mission; `REPLAY_VERSION` 104, and 117 for the ford and the villages.

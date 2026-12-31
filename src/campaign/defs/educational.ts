@@ -460,7 +460,9 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
       '1781, con su hijo Hipólito, la cacica Tomasa Tito Condemayta y varios capitanes. Diego Cristóbal siguió ' +
       'la guerra hasta el indulto de enero de 1782; fue apresado y ejecutado en 1783. El Virreinato abolió el ' +
       'reparto y los corregimientos, y la Gran Rebelión quedó como antecedente central de la independencia. ' +
-      'Las raciones, los desertores de cada noche y las salidas de la ciudad son cuentas del juego.',
+      'Las raciones, los desertores de cada noche y las salidas de la ciudad son cuentas del juego. También lo son cuántas ' +
+      'casas tiene cada pueblo, la planta y la teja del obraje, la fachada de la casa de Tungasuca y la ropa de los ' +
+      'cargadores.',
     sources: [
       { text: "O'Phelan Godoy, S. (2021). La gran rebelión de Túpac Amaru II y la temprana independencia del Perú." },
       { text: 'Serulnikov, S. (2010). Revolution in the Andes: The Age of Túpac Amaru.' },
@@ -469,6 +471,14 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
       {
         text: 'Wikipedia: Rebelión de Túpac Amaru II',
         url: 'https://es.wikipedia.org/wiki/Rebeli%C3%B3n_de_T%C3%BApac_Amaru_II',
+      },
+      {
+        text: 'Concolorcorvo, El lazarillo de ciegos caminantes (1773): casas de paja y obrajes',
+        url: 'https://archive.org/stream/ellazarillodecie00conc_0/ellazarillodecie00conc_0_djvu.txt',
+      },
+      {
+        text: 'La casa de Túpac Amaru II en Tungasuca (Andina)',
+        url: 'https://andina.pe/agencia/noticia-ya-es-oficial-casa-tupac-amaru-ii-tungasuca-es-patrimonio-cultural-de-nacion-778887.aspx',
       },
     ],
   },
@@ -494,7 +504,8 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
       'Umachiri fue una derrota: murieron más de mil rebeldes. Mariano Melgar fue fusilado al día siguiente; Pumacahua fue ' +
       'ejecutado en Sicuani el 17 o 18 de marzo, y los hermanos Angulo y Béjar, en el Cusco, el 29 de mayo de 1815. ' +
       'Salvar a parte de la gente no cambia ese desenlace. Cuántos escaparon no se sabe: ese recuento es del juego, igual ' +
-      'que los plazos de la carrera por los vados y que las balsas de Ramírez puedan deshacerse a cañonazos.',
+      'que los plazos de la carrera por los vados y que las balsas de Ramírez puedan deshacerse a cañonazos. Tampoco consta en ' +
+      'qué casa se reunía la Junta ni cómo vestían los fundidores, y el cuartel estaba en realidad junto a la plaza.',
     sources: [
       {
         text: 'Wikipedia: Rebelión del Cuzco de 1814',
@@ -503,6 +514,10 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
       { text: 'Wikipedia: Batalla de Umachiri', url: 'https://es.wikipedia.org/wiki/Batalla_de_Umachiri' },
       { text: "O'Phelan Godoy, S. La independencia en los Andes (2014)." },
       { text: 'Basadre, J. Historia de la República del Perú.' },
+      {
+        text: 'Las casonas del Cusco (Apuntes de Arquitectura Digital, 2019)',
+        url: 'http://apuntesdearquitecturadigital.blogspot.com/2019/01/las-casonas-del-cusco-permanencia-y.html',
+      },
     ],
   },
   m_lima_1821: {

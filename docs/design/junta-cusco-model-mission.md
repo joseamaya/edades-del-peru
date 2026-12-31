@@ -37,6 +37,9 @@ Places are named in [`juntaValley.ts`](../../src/model/defs/juntaValley.ts), wor
 The fords are gravel bars that stay under water: a metre deep once the wet season raises the river in Act IV, so the men
 who cross are seen in it to the chest.
 
+The barracks are six runs of `crujia` (whitewash and tile) and Chinchero is `casa_paja` / `casas_paja`, all in the colonial
+kit (`JUNTA_COLONIAL_LAYOUT`). The player's centre is the `casona_cusco` building model and their houses are `casa_paja`.
+
 ## Engine pieces the mission added
 
 - `MissionSite.treeless`: ground above the tree line. No tree grows there and the ichu stays.
