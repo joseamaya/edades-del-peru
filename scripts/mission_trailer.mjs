@@ -213,7 +213,13 @@ async function main() {
       for (const raw of plan.shots) {
         if (only.length && !only.includes(raw.name)) continue;
         const shot = resolveShot(mission, raw);
-        const context = await browser.newContext({ viewport: { width, height } });
+        // `density` (a shot's `v`): a phone shows the 9:16 frame at a third of its size, so the HUD is laid out for a
+        // smaller page and drawn that much denser, and its panels can be read. The frame keeps its pixels.
+        const density = (vertical && shot.v?.density) || 1;
+        const context = await browser.newContext({
+          viewport: { width: width / density, height: height / density },
+          deviceScaleFactor: density,
+        });
         const page = await context.newPage();
         page.on('pageerror', (e) => console.error(`[mission] ${mission}/${shot.name} PAGEERROR`, e.message));
         await page.goto(`${base}/?mission=${mission}&seed=777&fog=0&cine=${cine}&intro=0&noloop=1`, {
@@ -228,6 +234,7 @@ async function main() {
         // Tambotoco's highland tree kits load a beat after the match starts.
         if (plan.highlandKits) await waitForHighlandKits(page);
         await stageShot(page, shot, { vertical });
+        if (density !== 1) await page.evaluate((ratio) => window.game.renderer.setPixelRatio(ratio), density);
         // Cinematic shots: no x-ray silhouettes (#777) of units behind trees or buildings; they read as ghosts.
         if (!shot.hud) {
           await page.evaluate(() => {
