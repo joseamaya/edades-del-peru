@@ -252,9 +252,14 @@ export const mMiraflores: MissionDef = {
   mapOverrides: {
     resources: { tree: 0, mine: 0, well: 0, berry: 0, hunt: 0, fishing: 0, scatter: 60 },
     culturalLandscape: null,
-    vegetation: { density: 0.14, variants: { sauce: 0.5, molle: 0.5, algarrobo: 0, pacay: 0 } },
+    vegetation: { density: 0.14, coverStyle: 'caral', variants: { sauce: 0.5, molle: 0.5, algarrobo: 0, pacay: 0 } },
   },
-  atmosphere: { fogDensity: 0.0012, sunWarmth: 1.05, skyTint: '#deddd2' },
+  atmosphere: {
+    fogDensity: 0.0012,
+    sunWarmth: 1.02,
+    skyTint: '#deddd2',
+    naturalLight: { bounce: '#a09474', ground: { trodden: '#968462', tilled: '#6f5c42' } },
+  },
   timeOfDay: 'noon',
   startingEra: Era.REPUBLIC,
   unitSpeedScale: 0.75,
@@ -443,7 +448,7 @@ export const mMiraflores: MissionDef = {
     // The squadron comes with the army: in December the sea in front is empty.
     { kind: 'warships', at: MIRAFLORES_SHIPS, from: 'a1_plazo' },
     { kind: 'rails', path: MIRAFLORES_RAILWAY },
-    { kind: 'sown', plots: MIRAFLORES_PLOTS },
+    { kind: 'sown', plots: MIRAFLORES_PLOTS, crops: ['alfalfa', 'maize', 'bean'] },
     { kind: 'olives', at: MIRAFLORES_OLIVES, until: 'a1_olivar' },
     { kind: 'felled', at: MIRAFLORES_OLIVES, from: 'a1_olivar' },
     { kind: 'earthworks', runs: MIRAFLORES_EARTHWORKS.mar, grows: 'a1_sacos_mar' },

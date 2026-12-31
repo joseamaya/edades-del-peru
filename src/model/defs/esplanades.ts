@@ -3,7 +3,11 @@ import { distanceToPath } from '../../util/math';
 import type { GroundCoverPlacement } from './groundCover';
 import type { AuthoredSiteId } from './sites';
 import { CUSCO_1780_PLAZA, CUSCO_1814_PLAZA, cuscoStreets } from './cuscoColonialCity';
+import { ARICA_PLACES } from './aricaPlaza';
+import { BRENA_PLACES } from './brenaValley';
 import { INDEPENDENCE_PLACES } from './independenceValley';
+import { MIRAFLORES_VILLAGE } from './mirafloresValley';
+import { TARAPACA_STREAM, TARAPACA_VILLAGE } from './tarapacaValley';
 import { LIMA_1535_PLACES } from './lima1535Valley';
 import { VILCABAMBA_1572_PLACES } from './vilcabamba1572Valley';
 import { YAHUAR_COURT, YAHUAR_INTICANCHA_GATE } from './yahuarCusco';
@@ -40,6 +44,10 @@ export const CHIMU_COAST_ROAD: readonly (readonly [number, number])[] = Array.fr
   const z = 96 + i * 10;
   return [130 + 5 * Math.sin(z * 0.045), z] as const;
 });
+
+/** Points given in metres from a town's centre. */
+const line = (at: { x: number; z: number }, ...points: readonly (readonly [number, number])[]) =>
+  points.map(([dx, dz]) => [at.x + dx, at.z + dz] as const);
 
 export const ESPLANADES: Partial<Record<AuthoredSiteId, Esplanade>> = {
   // The court before the House of the Sun: the level ground between the plaza and its gateway, trodden by those who come.
@@ -110,6 +118,53 @@ export const ESPLANADES: Partial<Record<AuthoredSiteId, Esplanade>> = {
         width: 16,
         strength: 0.6,
       },
+    ],
+    stony: [],
+    pale: [],
+  },
+  // The squares and streets of the republican towns: bare earth, with no paving in any source read.
+  tarapaca_site: {
+    tracks: [],
+    roads: [
+      { points: line(TARAPACA_VILLAGE, [-9, -1], [11, -1]), width: 15, strength: 1 },
+      { points: line(TARAPACA_VILLAGE, [-17, 5], [20, 5]), width: 6, strength: 0.9 },
+    ],
+    // The gravel bed the brook moves about in.
+    stony: [{ points: TARAPACA_STREAM.map((p) => [p.x, p.z] as const), width: 9, strength: 0.7 }],
+    pale: [],
+  },
+  arica_site: {
+    tracks: [],
+    roads: [
+      { points: line(ARICA_PLACES.pueblo, [-30, 8.5], [32, 8.5]), width: 9, strength: 1 },
+      { points: line(ARICA_PLACES.pueblo, [11, -20], [11, 22]), width: 7, strength: 0.9 },
+      { points: line(ARICA_PLACES.pueblo, [-34, -3], [11, -3]), width: 7, strength: 0.8 },
+    ],
+    stony: [],
+    pale: [],
+  },
+  miraflores_site: {
+    tracks: [],
+    roads: [
+      { points: line(MIRAFLORES_VILLAGE, [-11, 0], [14, 0]), width: 19, strength: 1 },
+      { points: line({ x: 104, z: 290 }, [-14, 2], [18, 2]), width: 13, strength: 0.9 },
+    ],
+    stony: [],
+    pale: [],
+  },
+  // The towns of the Mantaro, their squares and the long street of Huancayo.
+  brena_site: {
+    tracks: [],
+    roads: [
+      { points: line(BRENA_PLACES.concepcion, [-6, 0], [6, 0]), width: 20, strength: 1 },
+      { points: line(BRENA_PLACES.huancayo, [0, -14], [0, 17]), width: 13, strength: 1 },
+      { points: line(BRENA_PLACES.chupaca, [-4, 0], [4, 0]), width: 17, strength: 0.9 },
+      { points: line(BRENA_PLACES.tarma, [-3, 0], [4, 0]), width: 17, strength: 0.9 },
+      { points: line(BRENA_PLACES.sicaya, [-3, 0], [3, 0]), width: 12, strength: 0.8 },
+      { points: line(BRENA_PLACES.comas, [-3, 0], [3, 0]), width: 11, strength: 0.8 },
+      { points: line(BRENA_PLACES.huaripampa, [-3, 0], [3, 0]), width: 11, strength: 0.8 },
+      { points: line(BRENA_PLACES.chongos, [-3, 0], [3, 0]), width: 11, strength: 0.8 },
+      { points: line(BRENA_PLACES.pucara, [-3, 0], [3, 0]), width: 10, strength: 0.7 },
     ],
     stony: [],
     pale: [],

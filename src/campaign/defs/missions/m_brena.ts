@@ -331,7 +331,12 @@ export const mBrena: MissionDef = {
     vegetation: highValleyVegetation(0.35),
     resources: { tree: 0, mine: 0, well: 0, berry: 0, hunt: 0, fishing: 0, scatter: 0 },
   },
-  atmosphere: { fogDensity: 0.001, sunWarmth: 1, skyTint: '#c8d1d2' },
+  atmosphere: {
+    fogDensity: 0.001,
+    sunWarmth: 1,
+    skyTint: '#c8d1d2',
+    naturalLight: { bounce: '#8a8468', ground: { trodden: '#8f7b5c', tilled: '#6c5a3d' } },
+  },
   timeOfDay: 'noon',
   startingEra: Era.REPUBLIC,
   unitSpeedScale: 0.75,
@@ -549,7 +554,7 @@ export const mBrena: MissionDef = {
     { objectiveId: 'a4_cerco', pos: at(BARRACKS), count: 6, height: 2.6, until: 'a5_noche' },
   ],
   markers: [
-    { kind: 'sown', plots: BRENA_PLOTS },
+    { kind: 'sown', plots: BRENA_PLOTS, crops: ['maize', 'potato', 'bean'] },
     // Straw in the villages, tile in the towns of the road; the two that burn lose theirs with the walls.
     {
       kind: 'roofs',

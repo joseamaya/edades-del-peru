@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { CivId } from '../core/types';
 
 /** Crops drawn plant by plant in the natural-light missions. Sources: `docs/historia/paisaje-preinca.md`. */
-export type CropId = 'maize' | 'cotton' | 'squash' | 'bean' | 'potato' | 'quinoa';
+export type CropId = 'maize' | 'cotton' | 'squash' | 'bean' | 'potato' | 'quinoa' | 'alfalfa';
 
 /** One part of a plant: shared geometry, and the colour the model builder bakes into it. */
 export interface CropPart {
@@ -36,6 +36,7 @@ export const CROP_STEP: Record<CropId, number> = {
   bean: 0.32,
   potato: 0.36,
   quinoa: 0.3,
+  alfalfa: 0.3,
 };
 
 type V3 = readonly [number, number, number];
@@ -160,6 +161,8 @@ const PLANTS: Record<CropId, readonly CropPart[]> = {
       geometry: () => new Leaves().bud(0.06, 0.32, -0.04, 0.03, 0.04).bud(-0.07, 0.3, 0.05, 0.03, 0.04).build(),
     },
   ],
+  // Forage brought by the Spaniards: the republican missions only.
+  alfalfa: [{ key: 'leaf', color: '#5f7a3c', geometry: () => bush(6, 0.26, 0.26, 0.1) }],
   quinoa: [
     {
       key: 'leaf',
@@ -181,6 +184,26 @@ const PLANTS: Record<CropId, readonly CropPart[]> = {
 
 export function cropParts(crop: CropId): readonly CropPart[] {
   return PLANTS[crop];
+}
+
+/** A whole plant in one geometry, its colours in the vertices. */
+export function plantGeometry(crop: CropId): THREE.BufferGeometry {
+  const position: number[] = [];
+  const normal: number[] = [];
+  const color: number[] = [];
+  for (const part of cropParts(crop)) {
+    const geometry = part.geometry();
+    const tone = new THREE.Color(part.color);
+    position.push(...geometry.getAttribute('position').array);
+    normal.push(...geometry.getAttribute('normal').array);
+    for (let i = 0; i < geometry.getAttribute('position').count; i++) color.push(tone.r, tone.g, tone.b);
+    geometry.dispose();
+  }
+  const plant = new THREE.BufferGeometry();
+  plant.setAttribute('position', new THREE.Float32BufferAttribute(position, 3));
+  plant.setAttribute('normal', new THREE.Float32BufferAttribute(normal, 3));
+  plant.setAttribute('color', new THREE.Float32BufferAttribute(color, 3));
+  return plant;
 }
 
 /** Metres between two rows on a painted terrace: every second furrow of `plantEarth`. */

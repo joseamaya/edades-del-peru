@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { plantGeometry, type CropId } from '../model/preincaCrops';
 
 type Point = { readonly x: number; readonly z: number };
 type Ground = (x: number, z: number) => number;
@@ -238,12 +239,12 @@ export function lighterLoadGeometry(cargo: 'coal' | 'boxes'): THREE.BufferGeomet
 export function coalGeometry(at: readonly Point[], ground: Ground): THREE.BufferGeometry {
   const m = new Model();
   at.forEach((p, h) => {
-    for (let i = 0; i < 46; i++) {
-      const out = Math.sqrt(i / 46) * 2.1;
-      const angle = i * 2.39996 + h;
+    for (let i = 0; i < 110; i++) {
+      const out = Math.sqrt(i / 110) * 2.2;
+      const angle = i * 2.39996 + h + scatter(i, h, 1) * 0.9;
       const [x, z] = [p.x + Math.cos(angle) * out, p.z + Math.sin(angle) * out];
-      const lump = new THREE.IcosahedronGeometry(0.46 - 0.12 * (out / 2.1) + (i % 3) * 0.05, 0).rotateY(i);
-      m.add(lump.translate(x, ground(x, z) + 1.1 * (1 - out / 2.3), z), [0x1c1b1d, 0x27262a, 0x161517][i % 3]!);
+      const lump = new THREE.IcosahedronGeometry(0.34 - 0.12 * (out / 2.2) + (i % 3) * 0.05, 0).rotateY(i);
+      m.add(lump.translate(x, ground(x, z) + 1.1 * (1 - out / 2.3), z), [0x2c2a28, 0x3f3c39, 0x201f1e][i % 3]!);
     }
   });
   return m.finish();
@@ -382,13 +383,13 @@ function walk(path: readonly Point[], step: number): { x: number; z: number; yaw
   return out;
 }
 
-/** Sleepers and two rails on a low bank; where the ground falls away the track keeps its level on trestles. */
+/** Sleepers and two rails on a low bank of gravel; where the ground falls away the track keeps its level on trestles. */
 export function railsGeometry(path: readonly Point[], ground: Ground): THREE.BufferGeometry {
   const m = new Model();
-  const STEP = 1.1;
+  const STEP = 0.75;
   const track = walk(path, STEP);
   // Bridge a dip by holding the higher of the two banks within a span.
-  const SPAN = 15;
+  const SPAN = 22;
   const own = track.map((p) => ground(p.x, p.z));
   const level = own.map((y, i) => {
     const before = Math.max(...own.slice(Math.max(0, i - SPAN), i + 1));
@@ -397,7 +398,8 @@ export function railsGeometry(path: readonly Point[], ground: Ground): THREE.Buf
   });
   track.forEach((p, i) => {
     const y = level[i]! + 0.1;
-    m.box(2.3, 0.14, 0.34, i % 3 ? 0x4a3828 : 0x574433, p.x, y, p.z, p.yaw);
+    if (i % 2 === 0) m.box(3, 0.1, STEP * 2 + 0.1, i % 4 ? 0x9a8c76 : 0x8f826d, p.x, y - 0.06, p.z, p.yaw);
+    m.box(2.3, 0.14, 0.3, i % 3 ? 0x4a3828 : 0x574433, p.x, y, p.z, p.yaw);
     const next = track[i + 1];
     if (next) {
       const nx = Math.cos(p.yaw) * 0.72;
@@ -407,15 +409,15 @@ export function railsGeometry(path: readonly Point[], ground: Ground): THREE.Buf
           bar(
             new THREE.Vector3(p.x + nx * side, y + 0.13, p.z + nz * side),
             new THREE.Vector3(next.x + nx * side, level[i + 1]! + 0.23, next.z + nz * side),
-            0.055,
-            0.055,
+            0.07,
+            0.07,
             4,
           ),
-          0x6f6a66,
+          0x5d5a58,
         );
     }
     const drop = level[i]! - own[i]!;
-    if (drop > 0.45 && i % 4 === 0)
+    if (drop > 0.45 && i % 6 === 0)
       for (const side of [-0.8, 0.8])
         m.box(
           0.24,
@@ -433,6 +435,39 @@ export function railsGeometry(path: readonly Point[], ground: Ground): THREE.Buf
 
 const BARK = 0x6b5c49;
 const LEAVES = [0x677050, 0x5b6647, 0x75805c] as const;
+const OLIVE = [0x6f785c, 0x666f54, 0x788164] as const;
+
+/** Sprays of narrow leaves over a dark heart, `r` by `h`: light passes between them, as through an olive. */
+function spray(m: Model, at: THREE.Vector3, r: number, h: number, seed: number, count = 96): void {
+  const heart = new THREE.IcosahedronGeometry(r * 0.62, 1).scale(1, h / r, 1).rotateY(seed);
+  m.add(heart.translate(at.x, at.y, at.z), 0x555e47);
+  for (let tone = 0; tone < 3; tone++) {
+    const position: number[] = [];
+    const normal: number[] = [];
+    for (let i = tone; i < count; i += 3) {
+      const up = 1 - (2 * (i + 0.5)) / count;
+      const a = i * 2.39996 + seed;
+      const flat = Math.sqrt(1 - up * up);
+      const out = 0.72 + 0.34 * scatter(i, tone, seed);
+      const n = new THREE.Vector3(Math.cos(a) * flat, up, Math.sin(a) * flat);
+      const p = new THREE.Vector3(at.x + n.x * r * out, at.y + n.y * h * out, at.z + n.z * r * out);
+      const along = new THREE.Vector3(-n.z, 0.35 - scatter(i, 7, seed), n.x).normalize().multiplyScalar(r * 0.2);
+      const wide = new THREE.Vector3()
+        .crossVectors(along, n)
+        .normalize()
+        .multiplyScalar(r * 0.075);
+      const quad = [p.clone().sub(along), p.clone().add(wide), p.clone().add(along), p.clone().sub(wide)];
+      for (const k of [0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2]) {
+        position.push(quad[k]!.x, quad[k]!.y, quad[k]!.z);
+        normal.push(n.x, n.y * 0.7 + 0.4, n.z);
+      }
+    }
+    const leaves = new THREE.BufferGeometry();
+    leaves.setAttribute('position', new THREE.Float32BufferAttribute(position, 3));
+    leaves.setAttribute('normal', new THREE.Float32BufferAttribute(normal, 3));
+    m.add(leaves, OLIVE[tone]!);
+  }
+}
 
 /** Low grey-green crowns on short, forked, twisted trunks. */
 export function olivesGeometry(at: readonly Point[], ground: Ground): THREE.BufferGeometry {
@@ -447,10 +482,9 @@ export function olivesGeometry(at: readonly Point[], ground: Ground): THREE.Buff
       const out = 1.05 + 0.2 * Math.sin(i * 3 + k);
       const tip = new THREE.Vector3(p.x + Math.cos(a) * out, y + 2.5 + 0.3 * Math.sin(k + i), p.z + Math.sin(a) * out);
       m.add(bar(fork, tip, 0.2, 0.09, 5), BARK);
-      const crown = new THREE.IcosahedronGeometry(1.15 + 0.16 * Math.sin(i + k * 2), 1).scale(1, 0.72, 1);
-      m.add(crown.rotateY(a * 3).translate(tip.x, tip.y + 0.35, tip.z), LEAVES[(i + k) % 3]!);
+      spray(m, tip.setY(tip.y + 0.35), 1.2 + 0.16 * Math.sin(i + k * 2), 0.85, i * 3 + k);
     }
-    m.add(new THREE.IcosahedronGeometry(1.1, 1).scale(1, 0.7, 1).translate(p.x, y + 3.2, p.z), LEAVES[i % 3]!);
+    spray(m, new THREE.Vector3(p.x, y + 3.25, p.z), 1.15, 0.8, i * 5 + 1);
   });
   return m.finish();
 }
@@ -497,8 +531,7 @@ export function felledGeometry(at: readonly Point[], ground: Ground): THREE.Buff
       const [x, z] = [top.x + Math.cos(b) * 1.3, top.z + Math.sin(b) * 1.3];
       const tip = new THREE.Vector3(x, ground(x, z) + 0.45 + 0.35 * (k % 2), z);
       m.add(bar(top, tip, 0.12, 0.05, 5), BARK);
-      const bough = new THREE.IcosahedronGeometry(0.8, 1).scale(1, 0.6, 1).rotateY(b);
-      m.add(bough.translate(tip.x, tip.y, tip.z), LEAVES[(i + k) % 3]!);
+      spray(m, tip, 0.85, 0.5, i * 4 + k, 60);
     }
   });
   return m.finish();
@@ -551,19 +584,24 @@ export function pouchGeometry(): THREE.BufferGeometry {
     .finish();
 }
 
-const CROPS = [0x56683a, 0x6c7443, 0x49603a, 0x777a4c] as const;
-
 /** A steady scatter in 0..1 for the plant `i` of a row. */
 const scatter = (i: number, row: number, salt: number): number => {
   const v = Math.sin(i * 12.9898 + row * 78.233 + salt * 37.719) * 43758.5453;
   return v - Math.floor(v);
 };
 
+const CROPS = [0x56683a, 0x6c7443, 0x49603a, 0x777a4c] as const;
+
+export interface SownPlot {
+  x: number;
+  z: number;
+  w: number;
+  d: number;
+  yaw: number;
+}
+
 /** Rows of low plants, uneven and thin in patches, as a field trodden by an army is. */
-export function sownGeometry(
-  plots: readonly { x: number; z: number; w: number; d: number; yaw: number }[],
-  ground: Ground,
-): THREE.BufferGeometry {
+export function sownGeometry(plots: readonly SownPlot[], ground: Ground): THREE.BufferGeometry {
   const m = new Model();
   const STEP = 1.25;
   const ROW = 1.9;
@@ -583,6 +621,46 @@ export function sownGeometry(
       }
   });
   return m.finish();
+}
+
+/** Metres between rows and between the plants of one, and how much larger than on a building's plot each stands. */
+const SOWN: Partial<Record<CropId, { row: number; step: number; size: number }>> = {
+  maize: { row: 1.2, step: 0.75, size: 1.9 },
+  alfalfa: { row: 1, step: 0.95, size: 1.8 },
+};
+const SOWN_LOW = { row: 1.3, step: 0.95, size: 1.8 };
+
+/** One plot sown plant by plant, uneven and thin in patches, as a field trodden by an army is. One draw call. */
+export function sownPlot(
+  plot: SownPlot,
+  crop: CropId,
+  k: number,
+  material: THREE.Material,
+  ground: Ground,
+): THREE.InstancedMesh {
+  const { row: ROW, step: STEP, size } = SOWN[crop] ?? SOWN_LOW;
+  const [c, s] = [Math.cos(plot.yaw), Math.sin(plot.yaw)];
+  const at = new THREE.Object3D();
+  const spots: THREE.Matrix4[] = [];
+  for (let row = 0; (row + 0.5) * ROW < plot.d; row++)
+    for (let i = 0; i * STEP < plot.w; i++) {
+      const patch = 0.5 + 0.5 * Math.sin(i * 0.23 + k * 2.1) * Math.cos(row * 0.55 + k);
+      if (scatter(i, row, k) > 0.72 + 0.28 * patch) continue;
+      const u = -plot.w / 2 + (i + 0.3 + 0.4 * scatter(i, row, k + 1)) * STEP;
+      const v = -plot.d / 2 + (row + 0.5) * ROW + (scatter(i, row, k + 2) - 0.5) * 0.2;
+      const [x, z] = [plot.x + u * c + v * s, plot.z - u * s + v * c];
+      at.position.set(x, ground(x, z) - 0.03, z);
+      at.rotation.y = scatter(i, row, k + 4) * 6.28;
+      at.scale.setScalar(size * (0.75 + 0.45 * scatter(i, row, k + 3)));
+      at.updateMatrix();
+      spots.push(at.matrix.clone());
+    }
+  const mesh = new THREE.InstancedMesh(plantGeometry(crop), material, spots.length);
+  spots.forEach((m, i) => mesh.setMatrixAt(i, m));
+  mesh.name = 'sown_plot';
+  mesh.receiveShadow = true;
+  mesh.computeBoundingSphere();
+  return mesh;
 }
 
 /** A trickle that wanders a little about its path, wider here and thinner there. */
@@ -642,7 +720,7 @@ export function puddlesGeometry(
 /**
  * A stream down its own bed, from a thread at its source to the breadth of the river it becomes. Its water never
  * climbs, and it is level from bank to bank. UVs in metres with V along the flow; the vertex alpha thins the source and
- * the edges. `spread` widens it, for the wet ground beside the water.
+ * the edges. `spread` widens it, for the wet ground beside the water; `wild` runs it wider here and thinner there.
  */
 export function streamGeometry(
   path: readonly Point[],
@@ -650,6 +728,7 @@ export function streamGeometry(
   ground: Ground,
   spread = 0,
   drape = false,
+  wild = false,
 ): THREE.BufferGeometry {
   const curve = new THREE.CatmullRomCurve3(path.map((p) => new THREE.Vector3(p.x, 0, p.z)));
   const length = curve.getLength();
@@ -664,7 +743,11 @@ export function streamGeometry(
     const t = k / steps;
     const [p, way] = [curve.getPointAt(t), curve.getTangentAt(t)];
     const opened = 0.12 + 0.88 * THREE.MathUtils.smoothstep(t * length, 0, 14);
-    const half = (width / 2) * opened * (0.92 + 0.12 * Math.sin(k * 0.92)) + spread;
+    const half =
+      (width / 2) *
+        opened *
+        (0.92 + (wild ? 0.2 * Math.sin(k * 0.31) + 0.16 * Math.sin(k * 0.83 + 1) : 0.12 * Math.sin(k * 0.92))) +
+      spread;
     // A trickle over uneven ground lies on it; a stream runs level or down, never up.
     level = drape
       ? Math.max(...ACROSS.map((a) => ground(p.x - way.z * a * half, p.z + way.x * a * half))) - 0.08

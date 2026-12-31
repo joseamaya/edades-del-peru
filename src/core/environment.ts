@@ -81,11 +81,15 @@ export function tremor(environment: Readonly<Record<string, number>>): number {
  */
 export const NIGHT_SKY = { night: 0.262, dawn: 0.33 } as const;
 
-/** Sky hour for the night events at their current levels, from the mission's own hour. */
-export function nightSkyHour(base: number, environment: Record<string, number>): number {
+/** Sky hour for the night events at their current levels, from the mission's own hour; `hour` is how dark it gets. */
+export function nightSkyHour(
+  base: number,
+  environment: Record<string, number>,
+  hour: number = NIGHT_SKY.night,
+): number {
   const night = Math.max(0, Math.min(1, environment.nightfall ?? 0));
   const dawn = Math.max(0, Math.min(1, environment.dawn ?? 0));
-  const dark = base + (NIGHT_SKY.night - base) * night;
+  const dark = base + (hour - base) * night;
   const early = dark + (NIGHT_SKY.dawn - dark) * dawn;
   const day = Math.max(0, Math.min(1, environment.daylight ?? 0));
   return early + (base - early) * day;

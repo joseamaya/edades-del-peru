@@ -714,6 +714,7 @@ const HAMLET_SOWN: Record<CropId, { step: number; size: number }> = {
   bean: { step: 0.7, size: 1.5 },
   cotton: { step: 0.8, size: 1.5 },
   squash: { step: 1, size: 1.5 },
+  alfalfa: { step: 0.7, size: 1.5 },
 };
 
 /** One row of a plot, plant by plant, each turned and sized by its place. */

@@ -27,6 +27,7 @@ import type { SetpieceId } from '../model/defs/setpieces';
 import type { HeritageBuildingId } from '../model/defs/heritage';
 import type { AuthoredSiteId, DecorModelId } from '../model/defs/sites';
 import type { ModelSpec } from '../model/defs/units';
+import type { CropId } from '../model/preincaCrops';
 import type { WaveOrder, WaveTactic } from './waveFormation';
 import type { FaunaOverride } from '../model/defs/wildlife';
 
@@ -937,6 +938,8 @@ export interface MissionAtmosphere {
    * the shade. Missions without it keep the previous light.
    */
   naturalLight?: { bounce: string; ground: NaturalGround };
+  /** Sky hour of `nightfall` here, for a night with work to do in it; absent: `NIGHT_SKY.night`. */
+  nightHour?: number;
 }
 
 export type TutorialBuildBaseline = 'houses' | 'barracks' | 'farms' | 'mills' | 'markets';
@@ -1111,8 +1114,13 @@ export type MissionMarker = { from?: string; until?: string } & (
   /** A railway, on trestles where the ground falls away. */
   | { kind: 'rails'; path: readonly { x: number; z: number }[] }
   /** A trickle, or with `look: 'stream'` a stream that rises at the path's start and runs into the site's river.
-   *  `rivulet`: a trickle that lies on uneven ground. */
-  | { kind: 'brook'; path: readonly { x: number; z: number }[]; width: number; look?: 'stream' | 'rivulet' }
+   *  `rivulet`: a trickle that lies on uneven ground. `quebrada`: a silty brook, wide here and thin there. */
+  | {
+      kind: 'brook';
+      path: readonly { x: number; z: number }[];
+      width: number;
+      look?: 'stream' | 'rivulet' | 'quebrada';
+    }
   /** Standing water, each pool within `r` metres. */
   | { kind: 'puddles'; at: readonly { x: number; z: number; r: number }[] }
   | { kind: 'olives'; at: readonly { x: number; z: number }[] }
@@ -1123,7 +1131,12 @@ export type MissionMarker = { from?: string; until?: string } & (
   /** The same trees cut down and left lying with their boughs. */
   | { kind: 'felled'; at: readonly { x: number; z: number }[] }
   /** Fields sown in rows `yaw` to the map, trodden or not: scenery that stops no one. */
-  | { kind: 'sown'; plots: readonly { x: number; z: number; w: number; d: number; yaw: number }[] }
+  | {
+      kind: 'sown';
+      plots: readonly { x: number; z: number; w: number; d: number; yaw: number }[];
+      /** What grows on them, a crop a plot in turn, plant by plant; absent: rows of plain low plants. */
+      crops?: readonly CropId[];
+    }
   /** A ditch with its spoil and a row of sandbags behind it, `a` to `b` with the enemy on the left hand; it lengthens with the work turn `grows`. */
   | { kind: 'earthworks'; runs: readonly { a: { x: number; z: number }; b: { x: number; z: number } }[]; grows: string }
   /** Stacked cartridge boxes. */

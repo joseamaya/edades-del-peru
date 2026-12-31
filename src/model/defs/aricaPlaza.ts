@@ -58,6 +58,15 @@ export const ARICA_RIVER = [
   { x: 40, z: 122 },
 ] as const;
 
+/** The farms of Azapa, upstream where the river still runs: rows of crops, `yaw` to the map. */
+export const ARICA_FARMS: readonly { x: number; z: number; w: number; d: number; yaw: number }[] = [
+  { x: 254, z: 97, w: 16, d: 9, yaw: 0.05 },
+  { x: 262, z: 113, w: 20, d: 10, yaw: -0.08 },
+  { x: 280, z: 98, w: 22, d: 10, yaw: -0.14 },
+  { x: 290, z: 117, w: 20, d: 10, yaw: -0.14 },
+  { x: 306, z: 103, w: 18, d: 11, yaw: -0.16 },
+];
+
 /** The *Manco Cápac* at her moorings, half a kilometre off the Morro in fact. */
 export const ARICA_MONITOR = { x: 25, z: 170, yaw: 0.15 } as const;
 
