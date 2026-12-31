@@ -2822,8 +2822,8 @@ test('plays La quebrada in five acts through the HUD: the pampa, two fronts, the
   });
   const why = JSON.stringify(out);
   expect(out.won, why).toBe(true);
-  expect(out.pressed, why).toEqual(['a1_frente', 'a4_visagra']);
-  expect(out.states.a5_caceres, why).toBe('completed');
+  expect(out.pressed, why).toEqual(['a1_frente', 'a4_visagra', 'a5_dejar_cartuchos']);
+  expect(out.states.a5_cumbre, why).toBe('completed');
   expect(out.mapSize, 'La quebrada runs on its own 320 m valley').toBe(320);
   // Pacing lock: the player here never hesitates.
   expect(out.minutes, why).toBeGreaterThanOrEqual(8);

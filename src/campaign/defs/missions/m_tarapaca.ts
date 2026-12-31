@@ -747,7 +747,7 @@ export const mTarapaca: MissionDef = {
         unlisted: true,
         tracked: turn === 1,
         hidden: true,
-        title: `Acto V · Lleva ${turn === 1 ? 'dos mulas' : 'otras dos mulas'} a cargar ${l.title}`,
+        title: `Acto V · Lleva ${turn === 1 ? 'dos mulas' : 'otras dos'} a cargar ${l.title}`,
         reward: l.reward,
       })),
     ),
@@ -783,6 +783,7 @@ export const mTarapaca: MissionDef = {
         tracked: true,
         hidden: true,
         title: 'Acto V · Dos mulas han caído: deja su carga',
+        reward: 'Nadie más se agota',
         call: {
           label: 'Dejar la carga',
           hint: {
@@ -799,7 +800,8 @@ export const mTarapaca: MissionDef = {
         unlisted: true,
         tracked: true,
         hidden: true,
-        title: 'Acto V · Dos mulas han caído: que la suban los hombres',
+        title: 'Acto V · Dos mulas han caído: sube su carga a hombros',
+        reward: 'Se conserva lo que llevaban',
         call: { label: 'Subirla a hombros', hint: 'No se pierde nada, pero dos hombres más no podrán seguir.' },
       },
     ]),
@@ -843,7 +845,7 @@ export const mTarapaca: MissionDef = {
     },
     {
       ...stand('a5_arriba', at(TOP), 14, 3, 4, 'Acto V · Reúne arriba a la columna'),
-      crewShare: 0.8,
+      crewShare: 0.6,
     },
     {
       ...stand('bonus_muchos', at(TOP), 14, 36, 1, 'Acto V · Corona la cuesta con 36 hombres'),
