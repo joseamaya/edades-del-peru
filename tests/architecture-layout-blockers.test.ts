@@ -1,3 +1,4 @@
+import { cusco1780Blockers, cusco1814Blockers } from '../src/model/defs/cuscoColonialCity';
 import { mirafloresWorksBlockers } from '../src/model/defs/mirafloresWorks';
 import { describe, expect, it } from 'vitest';
 import { juntaWorksBlockers } from '../src/model/defs/juntaWorks';
@@ -7,7 +8,7 @@ import { LIMA_1821_CITY } from '../src/model/defs/lima1821Valley';
 import { layoutBlockers } from '../src/model/defs/architectureKit';
 import { CUSCO_CITY_BLOCKERS, CUSCO_CITY_LAYOUT, CUSCO_KIT_FOOTPRINTS } from '../src/model/defs/cuscoCity';
 import { COLONIAL_KIT_FOOTPRINTS, colonialCityBlockers, colonialLayoutAt } from '../src/model/defs/colonialCity';
-import { LIMA_1821_COLONIAL, CUSCO_COLONIAL, colonialHouseBlockers } from '../src/model/defs/colonialLayout';
+import { LIMA_1821_COLONIAL, colonialHouseBlockers } from '../src/model/defs/colonialLayout';
 import { mirafloresCityBlockers } from '../src/model/defs/republicCity';
 import { AUTHORED_SITES } from '../src/model/defs/sites';
 import { citySkirtBlockers } from '../src/model/defs/cityFabric';
@@ -86,17 +87,8 @@ describe('colonial city', () => {
       ...citySkirtBlockers('miraflores_site'),
       ...mirafloresWorksBlockers(),
     ]);
-    expect(AUTHORED_SITES.cusco_junta_site.blockers).toEqual([
-      ...colonialCityBlockers(AUTHORED_SITES.cusco_junta_site.anchor, 'ciudad'),
-      ...colonialHouseBlockers(CUSCO_COLONIAL, 'ciudad'),
-      ...juntaWorksBlockers(),
-      ...citySkirtBlockers('cusco_junta_site'),
-    ]);
-    expect(AUTHORED_SITES.colonial_site.blockers).toEqual([
-      ...colonialCityBlockers(AUTHORED_SITES.colonial_site.anchor),
-      ...tupacWorksBlockers(),
-      ...citySkirtBlockers('colonial_site'),
-    ]);
+    expect(AUTHORED_SITES.cusco_junta_site.blockers).toEqual([...cusco1814Blockers(), ...juntaWorksBlockers()]);
+    expect(AUTHORED_SITES.colonial_site.blockers).toEqual([...cusco1780Blockers(), ...tupacWorksBlockers()]);
     // The cathedral closes the north side; the plaza centre holds the fountain, not a building.
     const blockers = colonialCityBlockers(anchor);
     expect(blockers.some((b) => b.z < anchor.z - 10)).toBe(true);

@@ -1,5 +1,6 @@
 import { Era, CivId, HistoricalPeriod, UnitKind, BuildingKind } from '../../../core/types';
 import { JUNTA_HEIGHTFIELD } from '../../../model/defs/juntaHeightmap';
+import { CUSCO_CABILDO } from '../../../model/defs/cuscoColonialCity';
 import {
   JUNTA_APACHETA,
   JUNTA_CUARTEL,
@@ -104,16 +105,17 @@ const column = (spawn: MissionPoint, target: MissionPoint, units: Troops): Trigg
 
 // --- Act I: the streets of the Cusco by night ---
 const PLAZA = { x: JUNTA_CUSCO.x, z: JUNTA_CUSCO.z + 7 } as const;
-/** The street between the two eastern blocks: its southern mouth is watched, the northern one is not. */
-const CAJA = { x: JUNTA_CUSCO.x + 39, z: JUNTA_CUSCO.z - 4 } as const;
-/** The patrol warms its hands at two corners. */
+/** The street behind the Compañía: the bridge at its southern end is watched, the northern end is not. */
+const CAJA = { x: JUNTA_CUSCO.x + 51, z: JUNTA_CUSCO.z - 4 } as const;
+/** The patrol warms its hands at the two bridges over the river. */
 const RONDAS = [
-  { x: JUNTA_CUSCO.x - 12, z: JUNTA_CUSCO.z + 30 },
-  { x: JUNTA_CUSCO.x + 39, z: JUNTA_CUSCO.z + 24 },
+  { x: JUNTA_CUSCO.x - 35, z: JUNTA_CUSCO.z + 28 },
+  { x: JUNTA_CUSCO.x + 52.8, z: JUNTA_CUSCO.z + 27 },
 ] as const;
 const RONDA_SEES = 10;
-const PRESIDENTE = { x: JUNTA_CUSCO.x - 39, z: JUNTA_CUSCO.z - 2 } as const;
-const REGENTE = { x: JUNTA_CUSCO.x, z: JUNTA_CUSCO.z - 34 } as const;
+/** The president's door is on the street west of the square; the regent's, on the one east of the cathedral. */
+const PRESIDENTE = { x: JUNTA_CUSCO.x - 36, z: JUNTA_CUSCO.z - 2 } as const;
+const REGENTE = { x: JUNTA_CUSCO.x + 24, z: JUNTA_CUSCO.z - 30 } as const;
 
 const GUARDS = [
   {
@@ -276,7 +278,7 @@ export const mJuntaCusco: MissionDef = {
         { ...norm({ x: 66, z: 264 }), rx: 0.24, rz: 0.24 },
       ],
       keepout: [
-        { ...norm(JUNTA_CUSCO), rx: 0.23, rz: 0.12 },
+        { ...norm(JUNTA_CUSCO), rx: 0.27, rz: 0.16 },
         { ...norm(JUNTA_CUARTEL), rx: 0.07, rz: 0.065 },
         { ...norm(JUNTA_FUNDICION), rx: 0.055, rz: 0.055 },
         { ...norm(P.chinchero), rx: 0.045, rz: 0.045 },
@@ -292,7 +294,7 @@ export const mJuntaCusco: MissionDef = {
     },
     roads: [
       { from: at(P.base), to: at(JUNTA_CUARTEL_GATE, -20, -6), width: 3 },
-      { from: at(JUNTA_CUARTEL_GATE, -20, -6), to: at(JUNTA_CUSCO, -22, 30), width: 3 },
+      { from: at(JUNTA_CUARTEL_GATE, -20, -6), to: at(JUNTA_CUSCO, -22, 40.5), width: 3 },
       { from: at(P.base), to: at(P.chinchero), width: 2.5 },
       { from: at(P.base), to: at(JUNTA_FUNDICION, -16, 14), width: 3 },
       { from: at(JUNTA_FUNDICION, -16, 14), to: at(P.abra, -56, 4), width: 3.5 },
@@ -556,16 +558,20 @@ export const mJuntaCusco: MissionDef = {
       reward: 'La ronda se suma al amanecer con 6 fusiles',
     },
     house('a1_presidente', PRESIDENTE, 'Acto I · Entra en casa del presidente Concha, al oeste: manda allí a un grupo'),
-    house('a1_regente', REGENTE, 'Acto I · Entra en casa del regente Pardo, al norte: manda allí a otro grupo'),
+    house(
+      'a1_regente',
+      REGENTE,
+      'Acto I · Entra en casa del regente Pardo, junto a la catedral: manda allí a otro grupo',
+    ),
     {
       id: 'a1_cabildo',
       kind: 'inspect',
       heritageIds: ['cusco_cabildo_1814'],
       inspectRadius: 16,
-      pos: at(JUNTA_CUSCO, 0, 18.5),
+      pos: at(JUNTA_CUSCO, CUSCO_CABILDO.dx, CUSCO_CABILDO.dz),
       radius: 20,
       hidden: true,
-      title: 'Acto I · Proclama la Junta en el Cabildo',
+      title: 'Acto I · Proclama la Junta en el Cabildo, en la plaza del Regocijo',
     },
     // --- Act II: three columns ---
     {

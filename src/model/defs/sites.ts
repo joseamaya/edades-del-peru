@@ -3,6 +3,14 @@ import type { GroundPbrSlot } from './profiles';
 import type { TerrainPaletteId } from './terrainPalettes';
 import type { HeritageBuildingId } from './heritage';
 import type { Polyline } from '../../util/math';
+import {
+  CUSCO_1780_PLAZA,
+  CUSCO_1814_PLAZA,
+  CUSCO_CABILDO,
+  CUSCO_CATEDRAL,
+  cusco1780Blockers,
+  cusco1814Blockers,
+} from './cuscoColonialCity';
 import { CARAL_PHASE_PLAN } from './caralPhases';
 import {
   CHAVIN_CITY_BLOCKERS,
@@ -1229,11 +1237,11 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       { id: 'tupac_obraje', x: REBELLION.obraje.x, z: REBELLION.obraje.z - 10, w: 26, d: 6.4, h: 4 },
       { id: 'tupac_muro', ...TUPAC_COMBAPATA, w: 54, d: 4, h: 1.8 },
     ],
-    blockers: [...colonialCityBlockers(TUPAC_CUSCO), ...tupacWorksBlockers(), ...citySkirtBlockers('colonial_site')],
+    blockers: [...cusco1780Blockers(), ...tupacWorksBlockers()],
     simulationCollision: true,
     blockerPadding: 0.5,
     buildKeepout: [
-      { ...tupacNorm(TUPAC_CUSCO), rx: 0.18, rz: 0.1 },
+      { ...tupacNorm(CUSCO_1780_PLAZA), rx: 0.25, rz: 0.16 },
       { ...tupacNorm(TUPAC_SANGARARA), rx: 0.11, rz: 0.1 },
       { ...tupacNorm(REBELLION.obraje), rx: 0.05, rz: 0.055 },
       { ...tupacNorm(TUPAC_COMBAPATA), rx: 0.09, rz: 0.03 },
@@ -1603,14 +1611,21 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     heightField: JUNTA_HEIGHTFIELD,
     pathCellSize: 1,
     heritageProxies: [
-      { id: 'colonial_church', x: CUSCO_COLONIAL.center.x, z: CUSCO_COLONIAL.center.z, w: 25, d: 13.5, h: 15 },
-      // The cabildo south of the plaza, the same placement the colonial kit draws (`colonialCity.ts`).
+      {
+        id: 'colonial_church',
+        x: CUSCO_1814_PLAZA.x + CUSCO_CATEDRAL.dx,
+        z: CUSCO_1814_PLAZA.z + CUSCO_CATEDRAL.dz,
+        w: 42,
+        d: 15,
+        h: 13,
+      },
+      // The cabildo on the Regocijo, the same placement the kit draws (`cuscoColonialCity.ts`).
       {
         id: 'cusco_cabildo_1814',
-        x: CUSCO_COLONIAL.center.x,
-        z: CUSCO_COLONIAL.center.z + 18.5,
-        w: 16,
-        d: 9,
+        x: CUSCO_1814_PLAZA.x + CUSCO_CABILDO.dx,
+        z: CUSCO_1814_PLAZA.z + CUSCO_CABILDO.dz,
+        w: 9,
+        d: 16,
         h: 8,
       },
       { id: 'junta_cuartel', x: JUNTA_CUARTEL.x, z: JUNTA_CUARTEL.z + 12, w: 26, d: 6.4, h: 4 },
@@ -1618,16 +1633,11 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     ],
     // The city stands from the start; the foundry follows Act II (`juntaWorks.ts`).
     phases: JUNTA_PHASE_PLAN,
-    blockers: [
-      ...colonialCityBlockers(CUSCO_COLONIAL.center, 'ciudad'),
-      ...colonialHouseBlockers(CUSCO_COLONIAL, 'ciudad'),
-      ...juntaWorksBlockers(),
-      ...citySkirtBlockers('cusco_junta_site'),
-    ],
+    blockers: [...cusco1814Blockers(), ...juntaWorksBlockers()],
     simulationCollision: true,
     blockerPadding: 0.5,
     buildKeepout: [
-      { ...juntaNorm(CUSCO_COLONIAL.center), rx: 0.18, rz: 0.1 },
+      { ...juntaNorm(CUSCO_COLONIAL.center), rx: 0.25, rz: 0.15 },
       { ...juntaNorm(JUNTA_CUARTEL), rx: 0.065, rz: 0.06 },
       { ...juntaNorm(JUNTA_FUNDICION), rx: 0.045, rz: 0.045 },
       { ...juntaNorm(JUNTA_PLACES.chinchero), rx: 0.04, rz: 0.04 },

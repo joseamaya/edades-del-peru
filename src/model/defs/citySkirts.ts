@@ -14,28 +14,6 @@ const ONE: [number, number, number] = [1, 1, 1];
 export type CitySkirtKit = 'colonial' | 'cusco' | 'republic' | 'wari';
 
 export const CITY_SKIRTS = {
-  colonial_site: {
-    kit: 'colonial',
-    placements: [
-      { asset: 'casona_row', x: 84, z: 134.2, rotY: 0, scale: ONE },
-      { asset: 'casona_row', x: 84, z: 148.4, rotY: Math.PI, scale: ONE },
-      { asset: 'casona_row', x: 48.6, z: 134.2, rotY: 0, scale: ONE },
-      { asset: 'casona_row', x: 48.6, z: 148.4, rotY: Math.PI, scale: ONE },
-      { asset: 'casona_row', x: 119.4, z: 134.2, rotY: 0, scale: ONE },
-      { asset: 'casona_row', x: 119.4, z: 148.4, rotY: Math.PI, scale: ONE },
-    ],
-  },
-  cusco_junta_site: {
-    kit: 'colonial',
-    placements: [
-      { asset: 'casona_row', x: 172.4, z: 62, rotY: Math.PI / 2, scale: ONE },
-      { asset: 'casona_row', x: 186.6, z: 62, rotY: -Math.PI / 2, scale: ONE },
-      { asset: 'casona_row', x: 200.8, z: 62, rotY: Math.PI / 2, scale: ONE },
-      { asset: 'casona_row', x: 215, z: 62, rotY: -Math.PI / 2, scale: ONE },
-      { asset: 'casona_row', x: 200.8, z: 97.4, rotY: Math.PI / 2, scale: ONE },
-      { asset: 'casona_row', x: 215, z: 97.4, rotY: -Math.PI / 2, scale: ONE },
-    ],
-  },
   lima_1821_site: {
     kit: 'colonial',
     placements: [

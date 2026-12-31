@@ -335,6 +335,8 @@ export class Game {
   canalCrossings: { x: number; z: number }[] = [];
   canalGroup: THREE.Group | null = null;
   canalWater: THREE.Mesh | null = null;
+  /** The water of a colonial city's river, which always runs. */
+  streamWater: THREE.Mesh | null = null;
   canalGate: THREE.Mesh | null = null;
   canalOpen = false;
   /** The secondary acequias of the canal network, in layout order. */
@@ -3482,6 +3484,7 @@ export class Game {
       this.canalSite = null;
       this.canalPath = null;
     }
+    this.streamWater = null;
     this.departureSite = null;
     if (this.scenarioDecor) {
       this.scene.remove(this.scenarioDecor);

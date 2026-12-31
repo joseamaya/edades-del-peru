@@ -293,6 +293,7 @@ export class RuntimeController {
   /** Scroll the acequia's ripples while the gate is open; visual only, no simulation state. */
   updateCanalFlow(dt: number): void {
     if (this.game.canalOpen) this.scrollCanalWater(this.game.canalWater, dt);
+    this.scrollCanalWater(this.game.streamWater, dt);
     this.game.canalBranches.forEach((branch) => {
       if (branch.open) this.scrollCanalWater(branch.water, dt);
     });

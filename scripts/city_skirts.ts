@@ -26,7 +26,7 @@ import {
 import { LIMA_1821_CITY } from '../src/model/defs/lima1821Valley';
 import { mirafloresWorksBlockers } from '../src/model/defs/mirafloresWorks';
 import { lima1821WorksBlockers } from '../src/model/defs/lima1821Works';
-import { CUSCO_COLONIAL, LIMA_1821_COLONIAL, colonialHouseBlockers } from '../src/model/defs/colonialLayout';
+import { LIMA_1821_COLONIAL, colonialHouseBlockers } from '../src/model/defs/colonialLayout';
 import { CUSCO_KIT_FOOTPRINTS } from '../src/model/defs/cuscoCity';
 import {
   MIRAFLORES_CITY_ANCHOR,
@@ -34,7 +34,6 @@ import {
   mirafloresCityBlockers,
 } from '../src/model/defs/republicCity';
 import { juntaWorksBlockers } from '../src/model/defs/juntaWorks';
-import { TUPAC_CUSCO } from '../src/model/defs/tupacValley';
 import { AUTHORED_SITES } from '../src/model/defs/sites';
 
 export const MAP_SIZE = 256;
@@ -84,8 +83,7 @@ export const ROWS: Record<Kit, RowSpec> = {
   wari: rowOf('room_row', WARI_KIT_FOOTPRINTS),
 };
 
-export type SkirtSiteId =
-  'colonial_site' | 'quipaipan_site' | 'cusco_junta_site' | 'lima_1821_site' | 'miraflores_site';
+export type SkirtSiteId = 'quipaipan_site' | 'lima_1821_site' | 'miraflores_site';
 
 export interface SitePlan {
   id: SkirtSiteId;
@@ -113,32 +111,6 @@ export interface SitePlan {
 }
 
 export const PLANS: readonly SitePlan[] = [
-  {
-    id: 'colonial_site',
-    kit: 'colonial',
-    anchor: TUPAC_CUSCO,
-    baseBlockers: colonialCityBlockers(TUPAC_CUSCO),
-    target: 4,
-    // The hill of the siege and the slope down to the city, where its sorties climb; and open country before Acomayo.
-    keepFree: [
-      { x: 90, z: 48, w: 180, d: 72 },
-      { x: 90, z: 240, w: 180, d: 170 },
-    ],
-  },
-  {
-    id: 'cusco_junta_site',
-    kit: 'colonial',
-    anchor: CUSCO_COLONIAL.center,
-    baseBlockers: [
-      ...colonialCityBlockers(CUSCO_COLONIAL.center, 'ciudad'),
-      ...colonialHouseBlockers(CUSCO_COLONIAL, 'ciudad'),
-      ...juntaWorksBlockers(),
-    ],
-    cityBlockers: colonialCityBlockers(CUSCO_COLONIAL.center, 'ciudad'),
-    target: 3,
-    // The hills close the other three sides: the quarter grows eastward, street behind street.
-    contiguity: 53,
-  },
   {
     // El cerco de Lima: the built city on its own valley, clear of the fort and of the battery.
     id: 'lima_1821_site',

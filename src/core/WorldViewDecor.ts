@@ -23,6 +23,13 @@ import { AYLLU_HERD } from '../model/defs/aylluHerd';
 import { ColonialLife } from '../rendering/ColonialLife';
 import { COLONIAL_LAYOUTS } from '../model/defs/colonialLayout';
 import {
+  CUSCO_1780_LAYOUT,
+  CUSCO_1780_PLAZA,
+  CUSCO_1814_LAYOUT,
+  CUSCO_1814_PLAZA,
+  cuscoStream,
+} from '../model/defs/cuscoColonialCity';
+import {
   ASPERO_LAYOUT,
   CARAL_CAMP_ROUTE,
   CARAL_CAMP_STATIONS,
@@ -164,6 +171,14 @@ interface CanalMeshes {
 const TOWN_CROWD = 2;
 /** Width (m) of the road a town crowd walks abreast on; a work crew keeps a narrow file to its heap. */
 const TOWN_LANES = 3;
+/** The Cusco has its own city and river; the other colonial sites share the composition of `colonialLayoutAt`. */
+const OWN_COLONIAL_CITIES: Partial<
+  Record<string, { layout: readonly ArchPlacement[]; plaza: typeof CUSCO_1780_PLAZA }>
+> = {
+  colonial_site: { layout: CUSCO_1780_LAYOUT, plaza: CUSCO_1780_PLAZA },
+  cusco_junta_site: { layout: CUSCO_1814_LAYOUT, plaza: CUSCO_1814_PLAZA },
+};
+
 /** The villages and other places a colonial site draws from the city's own kit. */
 const VILLAGE_LAYOUTS: Partial<Record<string, readonly ArchPlacement[]>> = {
   colonial_site: TUPAC_COLONIAL_LAYOUT,
@@ -481,10 +496,16 @@ export class WorldViewDecor {
       // people, and no longer draws the houses the kit replaced.
       // A plan may name the `ciudad` phase; a standing city (Cusco 1780) draws from the start.
       const since = def.phases?.phases.includes(COLONIAL_CITY_PHASE) ? COLONIAL_CITY_PHASE : undefined;
+      const own = OWN_COLONIAL_CITIES[def.id];
+      if (own) this.spawnCityStream(group, own.plaza);
       spawnKitCity(
         'colonial_city',
         'colonial',
-        [...colonialLayoutAt(def.anchor, since), ...(VILLAGE_LAYOUTS[def.id] ?? []), ...skirtFor(def.id)],
+        [
+          ...(own?.layout ?? colonialLayoutAt(def.anchor, since)),
+          ...(VILLAGE_LAYOUTS[def.id] ?? []),
+          ...skirtFor(def.id),
+        ],
         def.phases ?? COLONIAL_PHASE_PLAN,
         (city) => {
           this.game.colonialCity = city;
@@ -1999,6 +2020,35 @@ export class WorldViewDecor {
       state.gate = meshes.gate;
     });
     return true;
+  }
+
+  /** The river of a colonial city, in its bed of cut stone. Only drawing: it waters no field and has no gate. */
+  private spawnCityStream(site: THREE.Group, plaza: { x: number; z: number }): void {
+    if (this.game.headless) return;
+    const { path, width, covered, crossings } = cuscoStream(plaza);
+    const geometry = buildCanalGeometry(
+      [...path],
+      width,
+      (x, z) => this.game.terrain.getHeight(x, z),
+      this.game.terrain.waterLevel,
+      (x, z) => covered.some((r) => Math.abs(x - r.x) <= r.halfX && Math.abs(z - r.z) <= r.halfZ),
+      crossings,
+      'stone',
+      isNaturalLook(),
+    );
+    if (!geometry) return;
+    const meshes = this.canalMeshes(geometry, '', 'stone');
+    // It carried off the city's waste: brown-green, not the clear water of an acequia.
+    (meshes.water.material as THREE.MeshStandardMaterial).color.set(0x5c6b66);
+    // It comes out from under the houses, so there is no sluice and no white water.
+    for (const mesh of [meshes.gate, meshes.jambs, meshes.foam]) mesh.geometry.dispose();
+    const stream = new THREE.Group();
+    stream.name = 'city_stream';
+    stream.position.y = -site.position.y;
+    stream.add(meshes.bed, meshes.water, meshes.banks, ...meshes.crossings);
+    applyFowToObject(stream, this.game.fowUniforms);
+    site.add(stream);
+    this.game.streamWater = meshes.water;
   }
 
   /**
