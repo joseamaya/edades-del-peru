@@ -115,3 +115,50 @@ export function groundClip(
   const rest = clip.tracks.filter((t) => t.name !== track.name);
   return new THREE.AnimationClip(clip.name, clip.duration, [...rest, track]);
 }
+
+/**
+ * The clip with both feet laid flat, as they were modelled: the source's idle stands on the balls of the feet, heels
+ * three centimetres up. Only for a clip that never lifts a foot.
+ */
+export function levelFeet(root: THREE.Object3D, clip: THREE.AnimationClip): THREE.AnimationClip {
+  let skeleton: THREE.Skeleton | undefined;
+  root.traverse((o) => (skeleton ??= (o as THREE.SkinnedMesh).skeleton));
+  if (!skeleton) return clip;
+  const { bones, boneInverses } = skeleton;
+  const mixer = new THREE.AnimationMixer(root);
+  const action = mixer.clipAction(clip);
+  action.play();
+  const flat = new THREE.Quaternion();
+  const held = new THREE.Quaternion();
+  const up = new THREE.Vector3();
+  const upright = new THREE.Vector3(0, 1, 0);
+  const tracks: THREE.KeyframeTrack[] = [];
+  for (const side of ['l', 'r']) {
+    const i = bones.findIndex((bone) => bone.name === `foot_${side}`);
+    const foot = bones[i];
+    if (!foot?.parent) continue;
+    // Which way the modelled sole faces up, as the foot bone sees it.
+    const sole = upright.clone().transformDirection(boneInverses[i]!);
+    const times = new Float32Array(SAMPLES + 1);
+    const values = new Float32Array((SAMPLES + 1) * 4);
+    for (let s = 0; s <= SAMPLES; s++) {
+      action.time = ((s % SAMPLES) / SAMPLES) * clip.duration;
+      mixer.update(0);
+      root.updateMatrixWorld(true);
+      foot.getWorldQuaternion(held);
+      flat.setFromUnitVectors(up.copy(sole).applyQuaternion(held), upright).multiply(held);
+      foot.parent
+        .getWorldQuaternion(held)
+        .invert()
+        .multiply(flat)
+        .toArray(values, s * 4);
+      times[s] = (s / SAMPLES) * clip.duration;
+    }
+    tracks.push(new THREE.QuaternionKeyframeTrack(`${foot.name}.quaternion`, times, values));
+  }
+  mixer.stopAllAction();
+  mixer.uncacheRoot(root);
+  const names = new Set(tracks.map((track) => track.name));
+  const rest = clip.tracks.filter((track) => !names.has(track.name));
+  return new THREE.AnimationClip(clip.name, clip.duration, [...rest, ...tracks]);
+}

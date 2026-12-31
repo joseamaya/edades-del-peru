@@ -238,6 +238,12 @@ function ribbedCap(
   });
 }
 
+/** How far the back of the helmet comes down below its front. */
+const NAPE = 0.07;
+const HAIR = new THREE.Color(0x1d1713);
+const HAIR_SHEEN = new THREE.Color(0x3a2d24);
+const SKIP = new THREE.Color();
+
 /** The hooked fret of the Berlin helmet, one side of the head wide, from the crown down. */
 const FRET = [
   '..........',
@@ -256,13 +262,27 @@ const FRET = [
  * them of cane so tightly woven that no stone harmed the head. The disc on the brow and the plumes behind are those of
  * the soldier in Guaman Poma's drawing on p. 153.
  */
-function caneHelmet(skull: Skull): Pieces {
+function caneHelmet(head: Skull): Pieces {
+  // The skull as modelled is centred on its bone: the shared fit stands 4 cm ahead of it, which left the back of the
+  // helmet clear of the head like a loose bowl.
+  const skull: Skull = { ...head, centreZ: 0.014, radius: 0.094 };
   const brown = new THREE.Color(0x4a3426);
   const white = new THREE.Color(0xcfc2a2);
   const red = new THREE.Color(0x8a3528);
   const low = skull.brow + (skull.crown - skull.brow) * 0.17;
-  const high = skull.crown + 0.075;
+  const high = skull.crown + 0.06;
   const rows = FRET.length;
+  /** The rim comes down behind to the nape: every height below the crown sinks with it, brow untouched. */
+  const sink = (geometry: THREE.BufferGeometry): THREE.BufferGeometry => {
+    const at = geometry.getAttribute('position');
+    for (let i = 0; i < at.count; i++) {
+      const [x, y, z] = [at.getX(i), at.getY(i), at.getZ(i) - skull.centreZ];
+      const back = 0.5 - (0.5 * z) / (Math.hypot(x, z) || 1);
+      at.setY(i, y - NAPE * back * back * Math.max(0, Math.min(1, (high - y) / (high - low))));
+    }
+    geometry.computeVertexNormals();
+    return geometry;
+  };
   // Steep sides that draw in to a narrow flat top: the outline of the piece, not a half sphere.
   const outline = Array.from({ length: rows + 1 }, (_, i): [number, number] => {
     const t = i / rows;
@@ -272,6 +292,14 @@ function caneHelmet(skull: Skull): Pieces {
   const pieces = ribbedCap(skull, outline, width * 4, 0.035, (column, row) =>
     FRET[rows - 1 - row]![(column + width / 2) % width] === '#' ? white : brown,
   );
+  for (const [cap] of pieces) sink(cap);
+  // His own hair, cropped at the nape, shows under the rim behind the ears.
+  const nape = [0, 0.5, 1].map((t): [number, number] => [skull.radius * (0.94 + 0.12 * t), low - 0.055 + 0.075 * t]);
+  for (const [hair, tone] of ribbedCap(skull, nape, 28, 0.04, (column) =>
+    column < 8 || column >= 20 ? SKIP : column % 2 ? HAIR_SHEEN : HAIR,
+  ))
+    if (tone === SKIP) hair.dispose();
+    else pieces.push([sink(hair), tone]);
   const top = outline[rows]!;
   pieces.push([
     new THREE.CircleGeometry(top[0], 12)
@@ -280,19 +308,21 @@ function caneHelmet(skull: Skull): Pieces {
       .translate(0, top[1], skull.centreZ - 0.012),
     brown,
   ]);
-  pieces.push([ring(skull, skull.radius * 1.24, 0.007, low, 24), red]);
+  pieces.push([sink(ring(skull, skull.radius * 1.24, 0.007, low, 24)), red]);
   for (const side of [-1, 1]) {
-    // The band hangs before the ear and ends in a fringe of loose yarn.
-    const x = side * skull.radius * 1.14;
-    const z = skull.centreZ - 0.02;
-    pieces.push([new THREE.BoxGeometry(0.01, 0.15, 0.042).translate(x, low - 0.07, z), brown]);
-    pieces.push([new THREE.BoxGeometry(0.013, 0.13, 0.008).translate(x, low - 0.066, z), white]);
-    for (let i = -1; i <= 1; i++) {
+    // The band lies on the cheek before the ear, drawn in with it to the jaw, and ends in a fringe of loose yarn.
+    const hang = (geometry: THREE.BufferGeometry, down: number, z: number): THREE.BufferGeometry =>
+      geometry
+        .translate(0, -down, z)
+        .rotateZ(-side * 0.26)
+        .translate(side * skull.radius * 1.16, low - 0.005, 0.03);
+    pieces.push([hang(new THREE.BoxGeometry(0.01, 0.115, 0.036), 0.055, 0), brown]);
+    pieces.push([hang(new THREE.BoxGeometry(0.013, 0.1, 0.008), 0.052, 0), white]);
+    for (let i = -1; i <= 1; i++)
       pieces.push([
-        new THREE.ConeGeometry(0.009, 0.075, 4).rotateX(Math.PI + i * 0.12).translate(x, low - 0.178, z + i * 0.015),
+        hang(new THREE.ConeGeometry(0.008, 0.05, 4).rotateX(Math.PI + i * 0.12), 0.132, i * 0.012),
         i ? brown : red,
       ]);
-    }
   }
   pieces.push([
     new THREE.CylinderGeometry(0.026, 0.026, 0.01, 12)
@@ -325,13 +355,15 @@ function caneHelmet(skull: Skull): Pieces {
  * Chanca of Andahuaylas: long hair in fine braids, and woollen cords wound round the head whose ends hang below the
  * chin (Cieza, I, ch. XC; Cobo, XII, 24).
  */
-function woundCords(skull: Skull, look: DressLook): Pieces {
+function woundCords(head: Skull, look: DressLook): Pieces {
+  // On the skull itself, like the helmet: four centimetres ahead of it, the cords fell over the eyes.
+  const skull: Skull = { ...head, centreZ: 0.016 };
   const wool = new THREE.Color(look.band);
   const dark = wool.clone().multiplyScalar(0.62);
   const hair = new THREE.Color(0x1d1713);
   const sheen = new THREE.Color(0x3a2d24);
   const span = skull.crown - skull.brow;
-  const y = skull.brow + span * 0.42;
+  const y = skull.brow + span * 0.52;
   // The hair itself: braids drawn back from the crown, close to the skull.
   const outline = [0, 0.3, 0.55, 0.78, 0.93, 1].map((t): [number, number] => [
     skull.radius * 1.15 * Math.sqrt(Math.max(0, 1 - t ** 3.4)),

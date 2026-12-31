@@ -79,8 +79,11 @@ async function applySetup(page, setup) {
       u.clearOrders?.();
       const to = c.to ?? c.at;
       const face = c.face ?? to;
-      if (face[0] !== c.at[0] || face[1] !== c.at[1])
+      if (face[0] !== c.at[0] || face[1] !== c.at[1]) {
         u.view?.setRotationY?.(Math.atan2(face[0] - c.at[0], face[1] - c.at[1]));
+        // The unit turns its figure back to its own heading on the next frame.
+        u.yaw = u.targetYaw = Math.atan2(face[1] - c.at[1], face[0] - c.at[0]);
+      }
       if (c.pace) u.moveSpeedLimit = c.pace;
       if (c.to && c.order !== 'hold') order(u, { kind: c.order ?? 'move', target: { x: c.to[0], z: c.to[1] } });
       if (c.select) cast.push(u.id);

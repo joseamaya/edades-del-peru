@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import { rigClipStateFor } from '../src/model/defs/modelAssets';
-import { BRISK_WALK_CLIP, briskWalkClip, groundClip } from '../src/rendering/briskWalk';
+import { BRISK_WALK_CLIP, briskWalkClip, groundClip, levelFeet } from '../src/rendering/briskWalk';
 
 const X = new THREE.Vector3(1, 0, 0);
 
@@ -78,5 +78,22 @@ describe('brisk walk', () => {
     const down = Math.min(...lowest(walk));
     for (const height of lowest(clip)) expect(height).toBeCloseTo(down, 3);
     expect(pelvis.position.y, 'the rig is left in its own pose').toBeCloseTo(1, 5);
+  });
+
+  it('lays a foot flat that the clip holds on its toes', () => {
+    const root = new THREE.Group();
+    const foot = new THREE.Bone();
+    foot.name = 'foot_l';
+    root.add(foot);
+    const mesh = new THREE.SkinnedMesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial());
+    root.add(mesh);
+    mesh.bind(new THREE.Skeleton([foot]));
+    const tiptoe = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), 0.4).toArray();
+    const idle = new THREE.AnimationClip('Idle_Loop', 1, [
+      new THREE.QuaternionKeyframeTrack('foot_l.quaternion', [0, 1], [...tiptoe, ...tiptoe]),
+    ]);
+    const track = levelFeet(root, idle).tracks.find((t) => t.name === 'foot_l.quaternion')!;
+    const held = new THREE.Quaternion().fromArray(track.values as unknown as number[]);
+    expect(new THREE.Vector3(0, 1, 0).applyQuaternion(held).y).toBeCloseTo(1, 5);
   });
 });

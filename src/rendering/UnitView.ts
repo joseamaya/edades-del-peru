@@ -1,3 +1,4 @@
+import { usutaPieces } from './usuta';
 import { CourtPoser, type CourtPose } from './courtPose';
 import { CHARACTER_SCALE } from './characterScale';
 import * as THREE from 'three';
@@ -511,27 +512,16 @@ export class UnitView {
       tools.enableShadows(mesh);
       tools.attach('spine_03', mesh, new THREE.Vector3(spine.x, spine.y - 0.02, spine.z));
     }
-    // Usuta sandals: the Ayar walked barefoot beside a sheet-built Ayar Manco who wears his. The foot bone is
-    // the ankle, so the sole is dropped to the ground under it and runs forward under the toes.
-    const leather = new THREE.Color(0x2a1e16);
-    const ground = root.getWorldPosition(new THREE.Vector3()).y;
+    // Usuta sandals: the Ayar walked barefoot beside a sheet-built Ayar Manco who wears his.
     for (const side of ['l', 'r'] as const) {
-      const foot = tools.bonePosition(`foot_${side}`);
-      if (!foot) continue;
-      const drop = ground - foot.y;
-      // The feet turn a little outwards: the sole follows the line from the ankle to the ball of the foot.
-      const ball = tools.bonePosition(`ball_${side}`);
-      const turn = ball ? Math.atan2(ball.x - foot.x, ball.z - foot.z) : 0;
-      const sandal = mergeColoredGeometry([
-        [new THREE.BoxGeometry(0.12, 0.022, 0.3).translate(0, drop + 0.011, 0.07), leather],
-        [new THREE.BoxGeometry(0.125, 0.07, 0.022).translate(0, drop + 0.05, 0.13), leather],
-        [new THREE.BoxGeometry(0.125, 0.022, 0.13).translate(0, drop + 0.085, -0.005), leather],
-      ]);
-      if (!sandal) continue;
-      sandal.rotateY(turn);
+      const foot = root.getObjectByName(`foot_${side}`);
+      const usuta = foot && usutaPieces(root, side);
+      const sandal = usuta && mergeColoredGeometry(usuta);
+      if (!foot || !sandal) continue;
       const mesh = new THREE.Mesh(tools.track(sandal), accessoryMaterial());
       mesh.name = `attire_hero_sandal_${side}`;
-      tools.attach(`foot_${side}`, mesh, foot);
+      tools.enableShadows(mesh);
+      foot.add(mesh);
     }
     this.attachHeroProp(tools, commander, { accent, dark, stone, wood }, accessoryMaterial);
   }

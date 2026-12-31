@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { RigClipState, RigVariant } from '../model/defs/modelAssets';
 import type { RigInstance } from './RigInstance';
 import type { RigVariantHandle } from './rigVariants';
+import { usutaPieces } from './usuta';
 import {
   HERO_HIDDEN_PARTS,
   HERO_WEAPON_PARTS,
@@ -186,7 +187,9 @@ function squareShield(): [THREE.BufferGeometry, THREE.Color][] {
   return pieces;
 }
 
-type AndeanPaintRegion = 'tunic' | 'skirt';
+type AndeanPaintRegion = 'tunic' | 'skirt' | 'hair';
+/** The scalp under the hair: the shade the hair material shows, not its raw near-black. */
+const SCALP = 0x241a14;
 
 /** The colour a cotton garment renders at, for a material tint: the weave mean times the tint. */
 function tintedCotton(tint: THREE.Color, weave = COTTON_WEAVE): number {
@@ -218,6 +221,16 @@ function growSection(section: BodySection, margin: number, depthMargin = margin)
 
 function headFit(male: boolean): HeadFit {
   return HEAD_FIT[male ? 'm' : 'f'];
+}
+
+/** The same section, narrower from side to side and as deep. */
+function narrowed(section: BodySection, share: number): BodySection {
+  if (!section.radii) return { ...section, hw: section.hw * share };
+  const radii = section.radii.map((r, i) => {
+    const theta = (i / section.radii!.length) * Math.PI * 2;
+    return r * Math.hypot(Math.sin(theta) * share, Math.cos(theta));
+  });
+  return { ...section, hw: section.hw * share, radii };
 }
 
 /** A fitted cap from the brow to the crown, as `[radius, y]` pairs; the caller scales and centres it. */
@@ -735,7 +748,7 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
         new THREE.Color(bandColor).multiplyScalar(0.8),
       ]);
     }
-    if (spec?.facePaint && (fighter || role === 'ranged')) {
+    if (spec?.facePaint && !look && (fighter || role === 'ranged')) {
       for (const side of [-1, 1]) {
         pieces.push([
           new THREE.BoxGeometry(0.026, 0.012, 0.006).translate(side * 0.034, 0.035, 0.1),
@@ -749,7 +762,7 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
       (details.material as THREE.MeshStandardMaterial).vertexColors = true;
       (details.material as THREE.MeshStandardMaterial).side = THREE.DoubleSide;
       details.name = 'attire_headband';
-      details.userData.facePaint = !!(spec?.facePaint && (fighter || role === 'ranged'));
+      details.userData.facePaint = !!(spec?.facePaint && !look && (fighter || role === 'ranged'));
       head.add(details);
       enableShadows(details);
     }
@@ -771,12 +784,19 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
     const sections = [0.015, 0.06, 0.11, 0.19].map(at);
     const [neck, slope, shoulder, arm] = sections;
     if (!neck || !slope || !shoulder || !arm) return null;
+    // A man who fights throws it back over both shoulders: closed round the arms, a stiff bell stood out from him and
+    // the sleeves broke through it at every swing. It hangs from the shoulder blades, as wide as his back.
+    const fights = fighter || role === 'ranged';
+    const open = fights ? [0.34, 0.66, 0.98, 1, 1] : [0.3, 0.42, 0.55, 0.7, 0.8];
+    const fall = (grow: number): BodySection =>
+      fights ? narrowed(growSection(shoulder, 0.02 + grow), 0.66) : growSection(arm, 0.024 + grow);
+    const slung = growSection(shoulder, 0.022);
     return [
-      { y: top + 0.012, section: growSection(neck, -0.01), gap: Math.PI * 0.3 },
-      { y: top - 0.04, section: growSection(slope, 0.015), gap: Math.PI * 0.42 },
-      { y: top - 0.1, section: growSection(shoulder, 0.022), gap: Math.PI * 0.55 },
-      { y: top - 0.19, section: growSection(arm, 0.024), gap: Math.PI * 0.7 },
-      { y: top - 0.19 - length, section: growSection(arm, 0.035), gap: Math.PI * 0.8 },
+      { y: top + 0.012, section: growSection(neck, -0.01), gap: Math.PI * open[0]! },
+      { y: top - 0.04, section: growSection(slope, 0.015), gap: Math.PI * open[1]! },
+      { y: top - 0.1, section: fights ? narrowed(slung, 0.78) : slung, gap: Math.PI * open[2]! },
+      { y: top - 0.19, section: fall(0), gap: Math.PI * open[3]! },
+      { y: top - 0.19 - length, section: fall(0.011), gap: Math.PI * open[4]! },
     ];
   };
 
@@ -1324,35 +1344,17 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
         attach('spine_03', mesh, spineBone);
       }
     }
-    for (const [side, foot] of [
-      ['l', 'foot_l'],
-      ['r', 'foot_r'],
-    ]) {
-      const footPos = bonePosition(foot);
-      if (!footPos) continue;
-      const leatherColor = new THREE.Color(0x2a1e16);
-      // The foot bone is the ankle: the sole goes down to the ground under it.
-      const drop = root.position.y - footPos.y;
-      const usuta: [THREE.BufferGeometry, THREE.Color][] = [
-        [new THREE.BoxGeometry(0.11, 0.02, 0.27).translate(0, drop + 0.01, 0.07), leatherColor],
-        [new THREE.BoxGeometry(0.112, 0.06, 0.018).translate(0, drop + 0.045, 0.12), leatherColor],
-        [new THREE.BoxGeometry(0.112, 0.018, 0.12).translate(0, drop + 0.08, -0.005), leatherColor],
-      ];
-      const sandal = mergeColoredGeometry(
-        ranked
-          ? usuta
-          : [
-              [new THREE.BoxGeometry(0.11, 0.025, 0.24).translate(0, -0.02, 0.04), leatherColor],
-              [new THREE.BoxGeometry(0.12, 0.018, 0.035).translate(0, 0.035, -0.02), leatherColor],
-            ],
-      );
-      if (!sandal) continue;
+    for (const side of ['l', 'r'] as const) {
+      const foot = bone(`foot_${side}`);
+      const usuta = foot && usutaPieces(root, side);
+      const sandal = usuta && mergeColoredGeometry(usuta);
+      if (!foot || !sandal) continue;
       const mat = makeMaterial(0xffffff, 0.92);
       mat.vertexColors = true;
       const mesh = new THREE.Mesh(trackGeometry(sandal), mat);
       mesh.name = `attire_andean_sandal_${side}`;
       enableShadows(mesh);
-      attach(foot, mesh, footPos);
+      foot.add(mesh);
     }
   }
 
@@ -1464,6 +1466,24 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
     const tunicBones = longTunic
       ? /^(spine_0[123]|clavicle_[lr]|upperarm_[lr]|pelvis|thigh_[lr])$/
       : /^(spine_0[123]|clavicle_[lr]|upperarm_[lr])$/;
+    // The low-poly skull breaks through the low-poly hair in bald patches: what lies right under it takes its colour.
+    const hairMesh = root.getObjectByName(male ? 'Hair_m' : 'Hair_f') as THREE.SkinnedMesh | null;
+    const strands: THREE.Vector3[] = [];
+    if (natural && hairMesh?.isSkinnedMesh && hairMesh.visible) {
+      const count = hairMesh.geometry.getAttribute('position').count;
+      for (let i = 0; i < count; i++) {
+        strands.push(hairMesh.getVertexPosition(i, new THREE.Vector3()).applyMatrix4(hairMesh.matrixWorld));
+      }
+    }
+    const toHead = root.getObjectByName('Head')?.matrixWorld.clone().invert();
+    const local = new THREE.Vector3();
+    const underHair = (point: THREE.Vector3): boolean => {
+      if (!strands.length || !toHead) return false;
+      local.copy(point).applyMatrix4(toHead);
+      // The brow and the face stay bare whatever lock falls over them.
+      if (local.z > 0.05 && local.y < 0.205) return false;
+      return strands.some((strand) => strand.distanceToSquared(point) < 0.03 * 0.03);
+    };
     const regionOf = (bone: string, point: THREE.Vector3): AndeanPaintRegion | null => {
       const arm = /^upperarm_([lr])$/.exec(bone);
       if (arm && point.y < shoulder[arm[1] as 'l' | 'r'] - SHOULDER_PAINT) return null;
@@ -1478,9 +1498,9 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
     return paintBodyUnderGarments(
       body,
       `andean:${variant}`,
-      { tunic: tintedCotton(tunicTint, weave), skirt: tintedCotton(skirtTint, weave) },
-      regionOf,
-      { dominant: true, sink: look?.painted ? { skirt: 0.035 } : undefined },
+      { tunic: tintedCotton(tunicTint, weave), skirt: tintedCotton(skirtTint, weave), hair: SCALP },
+      (bone, point) => regionOf(bone, point) ?? (bone === 'Head' && underHair(point) ? 'hair' : null),
+      { dominant: true, sink: look ? { tunic: 0.02, skirt: look.painted ? 0.055 : 0.02 } : undefined },
     );
   };
 
@@ -1527,6 +1547,7 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
       clothPaint.setColors({
         tunic: tintedCotton(garmentTints.tunic.clone().multiply(cloth), weave),
         skirt: tintedCotton(garmentTints.skirt.clone().multiply(cloth), weave),
+        hair: SCALP,
       });
     },
     update(): void {
