@@ -163,7 +163,7 @@ Work files go to `review/hero_sheet/<hero_id>/` (gitignored), or `HERO_WORK`.
 
 - Silhouette IoU at stage C: front ≥ 0.9, side and back ≥ 0.85.
 - GLB ≤ 0.8 MB (Túpac: 0.61 MB, 7.2k triangles, one 1024² JPEG); `yarn dist:check` passes: the
-  per-hero cap is 1.5 MB and all rigged characters share 20 MB (ADRs 0013 and 0019).
+  per-hero cap is 1.5 MB and all rigged characters share 23 MB (ADRs 0013 and 0020).
 - `npx vitest run tests/model-assets.test.ts` passes.
 - In-game captures of the mission: close-up from five angles, the walk cycle and the RTS framing, no
   console errors.
@@ -194,10 +194,10 @@ model would be seen. Budget: see the end of section 8.
 | `m_tambotoco`        | The eight Ayar siblings (done)          |
 | `m5_yahuar_pampa`    | Cusi Yupanqui (done)                    |
 | `m6_chimu_inca`      | Túpac Yupanqui (done)                   |
-| `m6b_guerra_civil`   | Quizquiz (done)                         |
+| `m6b_guerra_civil`   | Quizquiz, Chalcuchímac (done)           |
 | `m_lima`             | Pizarro                                 |
 | `m_cusco_1536`       | Manco Inca (done)                       |
-| `m_vilcabamba`       | Curi Paucar (done)                      |
+| `m_vilcabamba`       | Curi Paucar, Túpac Amaru I (done)       |
 | `m7_tupac_amaru`     | Túpac Amaru II, Micaela Bastidas (done) |
 | `m_junta_cusco`      | Pumacahua, Melgar                       |
 | `m_lima_1821`        | San Martín                              |
@@ -259,6 +259,10 @@ Uchu and Mama Huaco). Ayar Manco, Ayar Uchu, Ayar Auca, Mama Ocllo and Mama Huac
   [front, back]) and `tunic.shoulder` limits how far out the arm's top lifts the cloth; `sleeve` is a loose sleeve down to
   a gathered cuff, started below the shawl's shoulder; `shoe` is a closed shoe over the bare foot (with `hide_feet_row`);
   `mane.ears` keeps the ears from pushing the hair out; `pin.follow` moves the pin with the cloth it holds.
+- For Chalcuchímac and Túpac Amaru I: `fringe` is a maskapaycha, threads from temple to temple under the `headband`
+  built before it (take its `half`, `back`, `front` and `bend`). `headband.bend` near 1 tilts a llautu in a straight line
+  from the brow to the nape. `pattern.inlay.tocapus` draws a band of tocapus when the sheet's are not usable;
+  `materials.hair.open` keeps a llautu's dark strands out of the hair; `threads` and `grain` shape a `fringe` pattern.
 - In the bake: `pattern.yoke` (a V of one colour over the pattern), `pattern.fade` (washes a colour out),
   `border.narrow` (a border whose width changes round the body), `cloth.<piece>.below` (a skirt of another cloth in the
   same piece), `materials.tints` (more garments told apart by colour), `hand_blend` and `one_tone` (wrists and ankles

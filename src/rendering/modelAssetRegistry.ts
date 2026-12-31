@@ -27,6 +27,8 @@ import tupacYupanquiHeroUrl from '../assets/models/tupac_yupanqui_hero.glb?url';
 import quizquizHeroUrl from '../assets/models/quizquiz_hero.glb?url';
 import micaelaBastidasHeroUrl from '../assets/models/micaela_bastidas_hero.glb?url';
 import curiPaucarHeroUrl from '../assets/models/curi_paucar_hero.glb?url';
+import chalcuchimacHeroUrl from '../assets/models/chalcuchimac_hero.glb?url';
+import tupacAmaruIHeroUrl from '../assets/models/tupac_amaru_i_hero.glb?url';
 import mountedHorseUrl from '../assets/models/mounted_rig.glb?url';
 import siegeRigUrl from '../assets/models/siege_rig.glb?url';
 import vehicleRigUrl from '../assets/models/vehicle_rig.glb?url';
@@ -480,6 +482,52 @@ export const MODEL_ASSET_DEFS: Record<ModelAssetId, ModelAssetDefinition> = {
    */
   curi_paucar_hero: {
     url: curiPaucarHeroUrl,
+    scale: 1,
+    yawOffset: 0,
+    ground: true,
+    groundClearance: 0.01,
+    runReferenceSpeed: 3,
+    shadowSkipMeshes: CARAL_WORKER_SHADOW_SKIP_MESHES,
+    clips: {
+      idle: 'Idle_Loop',
+      walk: 'Walk_Loop',
+      walk_carry: 'Walk_Loop',
+      run: 'Jog_Fwd_Loop',
+      attack: 'Sword_Regular_A',
+    },
+    deathClip: 'Death01',
+    hitClip: 'Hit_Chest',
+  },
+  /**
+   * Chalcuchímac for m6b_guerra_civil: the hero base in a cream uncu with a woven band of tocapus, an ochre mantle, a
+   * plaited llautu and gold ear discs, built from `scripts/blender/heroes/chalcuchimac.json`. The face, the greying hair,
+   * the colours and the tocapus are the game's.
+   */
+  chalcuchimac_hero: {
+    url: chalcuchimacHeroUrl,
+    scale: 1,
+    yawOffset: 0,
+    ground: true,
+    groundClearance: 0.01,
+    runReferenceSpeed: 3,
+    shadowSkipMeshes: CARAL_WORKER_SHADOW_SKIP_MESHES,
+    clips: {
+      idle: 'Idle_Loop',
+      walk: 'Walk_Loop',
+      walk_carry: 'Walk_Loop',
+      run: 'Jog_Fwd_Loop',
+      attack: 'Sword_Regular_A',
+    },
+    deathClip: 'Death01',
+    hitClip: 'Hit_Chest',
+  },
+  /**
+   * Túpac Amaru I for m_vilcabamba: the hero base in the crimson velvet tunic and mantle, the fringed crown and the shoes
+   * of coloured wool that Baltasar de Ocampo describes, built from `scripts/blender/heroes/tupac_amaru_i.json`. The face,
+   * the hair, the cut of the garments and the ear discs are the game's.
+   */
+  tupac_amaru_i_hero: {
+    url: tupacAmaruIHeroUrl,
     scale: 1,
     yawOffset: 0,
     ground: true,

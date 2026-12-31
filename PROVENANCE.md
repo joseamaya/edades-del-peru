@@ -1749,6 +1749,30 @@ docs/art/character-visual-pilot.md §19"`. No Blender
   - **Review**: both are mythic figures (`abstraction`): the faces are representations and the Killke women's dress a
     presentation reconstruction (`docs/historia/atuendos.md`). The hanging end of Ipacura's belt on the sheet is left
     out. The digging stick is the runtime hero prop.
+- **`chalcuchimac_hero.glb` (m6b_guerra_civil) and `tupac_amaru_i_hero.glb` (m_vilcabamba)**: since 2026-12-30, built for
+  close-ups by `scripts/blender/hero_sheet/` with `scripts/blender/heroes/chalcuchimac.json` and `tupac_amaru_i.json`
+  (`HERO_SHEET=… yarn models:chalcuchimac`, `models:tupac-amaru-i`) over `art-src/heroes/hero_base_m_hi.glb` (the CC0
+  Quaternius male body, 65-bone skeleton and six clips). The garments (`closeup.py`) and everything else are
+  **project-authored**.
+  - **Reference sheets**: one front/side/back/close-up character sheet each, generated in the author's ChatGPT
+    account (OpenAI's terms assign the output to the user) from the prompts in `docs/art/hero-sheet-prompts.md`.
+    They are **not in the repo**. Each baked colour atlas is derived from its sheet.
+  - `chalcuchimac_hero.glb` (Chalcuchímac): SHA-256 `7bc9e32002beb4368e0f7d604d952baa4b0e5bcb898a6807177f6572b6b3195b`
+    (1,194,772 bytes); 1 skinned mesh (`GEO-Chalcuchimac_Body`, 35,383 triangles), 6 clips, 2048² JPEG.
+    A one-piece cream uncu with one woven band of tocapus, an ochre mantle knotted at the breast, a plaited llautu, gold
+    ear discs and short greying hair. The tocapus are drawn by `cloth.py`, not read off the sheet. The macana is the
+    runtime hero prop.
+    Silhouette IoU: front 0.90, side 0.91, back 0.87.
+  - `tupac_amaru_i_hero.glb` (Túpac Amaru I): SHA-256 `34a94511cf20663a5b0e52ce55e3ba27780b1e495dcf1d7e30c4316ab8fdb904`
+    (1,169,280 bytes); 1 skinned mesh (`GEO-TupacAmaruI_Body`, 39,002 triangles), 6 clips, 2048² JPEG.
+    A crimson velvet uncu and mantle, a llautu with a red fringe over the brow, gold ear discs, striped wool shoes and
+    hair to the jaw.
+    Silhouette IoU: front 0.93, side 0.94, back 0.92.
+  - **Review**: `abstraction`. No portrait of either from life is known: the faces, the hair and the ages are
+    representations. Túpac Amaru I's velvet mantle and tunic, wool shoes of several colours and fringed crown follow
+    Baltasar de Ocampo (1610; Markham, *History of the Incas*, Hakluyt Society, 1907, p. 224), who describes him entering
+    Cusco as a prisoner; that he wore them in Vilcabamba, their cut, the ear discs and the llautu's colours are the
+    game's. Chalcuchímac's mantle colour and tocapus are the game's.
 - **`micaela_bastidas_hero.glb` (m7_tupac_amaru) and `curi_paucar_hero.glb` (m_vilcabamba)**: since 2026-12-30, built for
   close-ups by `scripts/blender/hero_sheet/` with `scripts/blender/heroes/micaela_bastidas.json` and `curi_paucar.json`
   (`HERO_SHEET=… yarn models:micaela-bastidas`, `models:curi-paucar`) over `art-src/heroes/hero_base_f_hi.glb` and

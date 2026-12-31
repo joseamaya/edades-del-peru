@@ -302,15 +302,16 @@ def row_z(cam, row):
 
 
 def headband(ctx, rows_front, rows_side, rows_back, half, back, front, segments=56, power=0.92, thickness=0.007, even=False,
-             ropes=0):
+             ropes=0, bend=2.0):
     """A woven band round the head: a closed strip with a rounded section, lower at the nape than at the brow.
-    `ropes` rounds it into that many turns of a plaited cord, one over the other (a llautu)."""
+    `ropes` rounds it into that many turns of a plaited cord, one over the other (a llautu).
+    `bend` = 1 tilts it as a flat ring; 2 keeps it level at the sides and drops it at the nape."""
     fc, sc = cameras()['front'], cameras()['side']
     phi = np.arange(segments) / segments * TAU
     s, c = np.sin(phi), -np.cos(phi)
     y0, y1 = -(front - sc.cx) / sc.s, -(back - sc.cx) / sc.s
     end = np.where(c < 0, 1, 0)[:, None] * rows_front + np.where(c < 0, 0, 1)[:, None] * rows_back
-    top, bottom = (np.array(rows_side) + (end - rows_side) * (c**2)[:, None]).T
+    top, bottom = (np.array(rows_side) + (end - rows_side) * (np.abs(c) ** bend)[:, None]).T
     head = ctx['head']
     section = ((0.0, -1.0), (0.04, 0.35), (0.25, 0.9), (0.5, 1.0), (0.75, 0.9), (0.96, 0.35), (1.0, -1.0))
     if ropes:
@@ -772,8 +773,58 @@ def tassel(ctx, path, segments=22, rows=26, strands=11, seed=7):
     return verts, (rows + 1, segments, True), w
 
 
+def fringe(ctx, top, bottom, half, back, front, span=84.0, strands=34, columns=103, rows=7, depth=0.0035, clearance=0.004,
+           power=0.92, seed=11, bend=2.0):
+    """A maskapaycha: a row of threads from temple to temple, hanging from the headband built before it.
+
+    `top` and `bottom` are its rows at [the brow, the temples] in the sheet; `half`, `back` and `front` are the headband's.
+    `span` = degrees from the brow to each end. It is a flat tube: the outer face from side to side, then the inner one.
+    """
+    fc, sc = cameras()['front'], cameras()['side']
+    u = np.linspace(-1, 1, columns)
+    phi = np.radians(span) * u
+    s, c = np.sin(phi), -np.cos(phi)
+    y0, y1 = -(front - sc.cx) / sc.s, -(back - sc.cx) / sc.s
+    middle = np.array([0, (y0 + y1) / 2])
+    jag = np.interp((u + 1) / 2 * strands, np.arange(strands + 1), np.random.default_rng(seed).uniform(-1.6, 1.6, strands + 1))
+    # between the brow and the temples the rows follow the band's own curve
+    fall = (1 - np.abs(c) ** bend) / (1 - np.cos(np.radians(span)) ** bend)
+    high, low = (ends[0] + (ends[1] - ends[0]) * fall for ends in (top, bottom))
+    sheet = []
+    for t in np.linspace(0, 1, rows):
+        row = high + (low - high) * t + jag * t**4
+        x = half / fc.s * np.sign(s) * np.abs(s) ** power
+        y = middle[1] + (y1 - y0) / 2 * np.sign(c) * np.abs(c) ** power
+        sheet.append(np.stack([x, y, (fc.by - row) / fc.s], 1))
+    sheet = np.array(sheet)
+    out = sheet[..., :2] - middle
+    reach = np.linalg.norm(out, axis=2)
+    ray = out / reach[..., None]
+    worn = np.concatenate([ctx['co'][ctx['head']], ctx['hair']]) if 'hair' in ctx else ctx['co'][ctx['head']]
+    flat = worn[:, :2] - middle
+    turn, far = np.arctan2(flat[:, 0], -flat[:, 1]), np.linalg.norm(flat, axis=1)
+    near = cKDTree(np.column_stack([turn * 0.1, worn[:, 2]])).query_ball_point(
+        np.column_stack([np.tile(phi, rows) * 0.1, sheet[..., 2].ravel()]), 0.009)
+    lie = np.array([far[k].max() if len(k) else 0 for k in near]).reshape(rows, columns) + clearance
+    reach = np.maximum(reach, lie)
+    for _ in range(6):  # threads hang straight from what holds them out furthest
+        reach[1:] = np.maximum(reach[1:], reach[:-1] - 0.0012)
+        reach[:, 1:-1] = np.maximum(reach[:, 1:-1], (reach[:, :-2] + reach[:, 2:]) / 2)
+    thread = np.abs(np.sin(np.pi * strands * (u + 1) / 2)) ** 0.6
+    grid = []
+    for i in range(rows):
+        lift = depth * (0.25 + 0.75 * thread) * (0.6 if i in (0, rows - 1) else 1)
+        faces = [np.column_stack([middle + ray[i] * (reach[i] + d)[:, None], sheet[i, :, 2]]) for d in (lift, -0.4 * depth + 0 * lift)]
+        grid.append(np.concatenate([faces[0], faces[1][::-1]]))
+    end = (grid[-1] + grid[-1][::-1]) / 2  # the threads' ends close
+    verts = np.array(grid + [end + [0, 0, -0.001]]).reshape(-1, 3)
+    w = np.zeros((len(verts), ctx['nb']), np.float32)
+    w[:, ctx['bi']['Head']] = 1
+    return verts, (rows + 1, 2 * columns, True), w
+
+
 BUILDERS = {'tunic': tunic, 'mane': mane, 'headband': headband, 'turban': turban, 'sash': sash, 'shawl': shawl, 'pin': pin, 'braid': braid,
-            'knot': knot, 'tail': tail, 'ear_disc': ear_disc, 'tassel': tassel, 'sleeve': sleeve, 'shoe': shoe}
+            'knot': knot, 'tail': tail, 'ear_disc': ear_disc, 'tassel': tassel, 'sleeve': sleeve, 'shoe': shoe, 'fringe': fringe}
 CLOTH = ('tunic', 'sash', 'shawl', 'sleeve')
 
 

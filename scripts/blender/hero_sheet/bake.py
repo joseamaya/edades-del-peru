@@ -95,6 +95,8 @@ def material_masks(sheet, masks):
         skin &= (hue > rule['skin']['hue'][0]) & (hue < rule['skin']['hue'][1])
     skin = ndi.binary_opening(ndi.median_filter(skin.astype(np.uint8), 7) > 0, iterations=rule['skin'].get('open', 2))
     hair = (top < rule['hair']['max']) & (px[..., 0] - px[..., 2] < rule['hair']['red'])
+    if 'open' in rule['hair']:  # the dark strands of a plaited headband are not hair
+        hair = ndi.binary_opening(ndi.binary_closing(hair, iterations=2), iterations=rule['hair']['open'])
     rows = np.zeros(skin.shape, bool)
     rows[rule['cloth_rows'][0] : rule['cloth_rows'][1]] = True
     dyed = np.ones(skin.shape, bool)

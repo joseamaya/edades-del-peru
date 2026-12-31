@@ -57,6 +57,8 @@ export type ModelAssetId =
   | 'quizquiz_hero'
   | 'micaela_bastidas_hero'
   | 'curi_paucar_hero'
+  | 'chalcuchimac_hero'
+  | 'tupac_amaru_i_hero'
   | 'mounted_rig'
   | 'siege_rig'
   | 'vehicle_rig';
@@ -88,6 +90,8 @@ export const QUIZQUIZ_HERO_ASSET_ID: ModelAssetId = 'quizquiz_hero';
 export const MICAELA_BASTIDAS_HERO_ASSET_ID: ModelAssetId = 'micaela_bastidas_hero';
 /** Curi Paucar for m_vilcabamba: the hero base in a worn checkered uncu with a red yoke. */
 export const CURI_PAUCAR_HERO_ASSET_ID: ModelAssetId = 'curi_paucar_hero';
+export const CHALCUCHIMAC_HERO_ASSET_ID: ModelAssetId = 'chalcuchimac_hero';
+export const TUPAC_AMARU_I_HERO_ASSET_ID: ModelAssetId = 'tupac_amaru_i_hero';
 /** `?rig=1` now previews the shipped worker instead of the 1.9 MB mannequin fixture. */
 export const RIG_DEMO_ASSET_ID: ModelAssetId = HUMAN_BASE_ASSET_ID;
 const MOUNTED_RIG_ASSET_ID: ModelAssetId = 'mounted_rig';
@@ -125,6 +129,8 @@ export type RigVariant =
   | 'quizquiz_hero'
   | 'micaela_bastidas_hero'
   | 'curi_paucar_hero'
+  | 'chalcuchimac_hero'
+  | 'tupac_amaru_i_hero'
   | AndeanRigVariant
   | PostColonialRigVariant
   | RebeldeRigVariant
@@ -449,8 +455,14 @@ const MISSION_HERO_RIGS: Readonly<Record<string, Readonly<Record<string, RigMode
   },
   m5_yahuar_pampa: { cusi_yupanqui: { asset: CUSI_YUPANQUI_HERO_ASSET_ID, variant: 'cusi_yupanqui_hero' } },
   m6_chimu_inca: { tupac_yupanqui: { asset: TUPAC_YUPANQUI_HERO_ASSET_ID, variant: 'tupac_yupanqui_hero' } },
-  m6b_guerra_civil: { quizquiz: { asset: QUIZQUIZ_HERO_ASSET_ID, variant: 'quizquiz_hero' } },
-  m_vilcabamba: { curi_paucar: { asset: CURI_PAUCAR_HERO_ASSET_ID, variant: 'curi_paucar_hero' } },
+  m6b_guerra_civil: {
+    quizquiz: { asset: QUIZQUIZ_HERO_ASSET_ID, variant: 'quizquiz_hero' },
+    chalcuchimac: { asset: CHALCUCHIMAC_HERO_ASSET_ID, variant: 'chalcuchimac_hero' },
+  },
+  m_vilcabamba: {
+    curi_paucar: { asset: CURI_PAUCAR_HERO_ASSET_ID, variant: 'curi_paucar_hero' },
+    tupac_amaru_i: { asset: TUPAC_AMARU_I_HERO_ASSET_ID, variant: 'tupac_amaru_i_hero' },
+  },
   // Pumacahua, cacique of Chinchero, rides in the poncho and felt hat of the montoneras, not in the line's coat.
   m_junta_cusco: { pumacahua: { asset: MOUNTED_RIG_ASSET_ID, variant: 'mounted_montonera' } },
 };
