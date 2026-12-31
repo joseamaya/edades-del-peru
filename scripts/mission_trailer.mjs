@@ -177,6 +177,28 @@ async function applySetup(page, setup) {
         },
       ]);
     }
+    // `hornAt: { at, tag }`: the commander gives his call (`heroCalls.ts`), the pututu of Túpac Yupanqui.
+    if (setup.hornAt) {
+      const spec = setup.hornAt;
+      beats.push([
+        spec.at,
+        () => {
+          const hero = [...g.units.values()].find((u) => u.tag === spec.tag && u.owner === 0 && !u.dead);
+          if (!hero || !g.heroCall(hero.id)) throw new Error(`hornAt: nobody hears ${spec.tag}`);
+        },
+      ]);
+    }
+    // `branchAt: { at, index }`: the water enters one of the mission's secondary acequias.
+    if (setup.branchAt) {
+      const { at, index } = setup.branchAt;
+      beats.push([
+        at,
+        () => {
+          g.canalBranches[index].open = true;
+          g.refreshCanalWater();
+        },
+      ]);
+    }
     beats.sort((a, b) => a[0] - b[0]);
     for (const beat of beats) {
       if (beat[0] >= 0) continue;
