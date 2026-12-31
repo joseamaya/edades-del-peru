@@ -20,10 +20,12 @@ estudio de la arquitectura colonial*; Gutiérrez, *Arquitectura virreinal*):
   `adobera`, `amarradero`): see the block
   that builds them. No tile, no paving and no fountain: those came later.
 
+- The city of the Cusco (`catedral_cusco`, `compania`, `merced`, `portales`, `manzana`, `manzana_adobe`, `plaza_cusco`,
+  `plaza_regocijo`, `acequia`): see the block that builds them.
 - The highland villages (`casa_paja`, `casas_paja`, `galeria`, `crujia`): see the block that builds them.
 
 Game-safe output follows the Caral/Cusco kits: Principled BSDF only, flat colours, irregularity in geometry
-and a COLOR_0 tint, at most 8 materials for the whole kit. Units are game metres (a person is 1.86). +Z up in
+and a COLOR_0 tint, at most 10 materials for the whole kit. Units are game metres (a person is 1.86). +Z up in
 Blender, exported Y-up; the front (doors, arcades) faces -Y in Blender, i.e. +Z in the game. Origin at the
 footprint centre, ground level.
 
@@ -72,6 +74,10 @@ MATERIALS = {
     # wall stone and the floor does not inherit its dark mortar.
     'paving': ('MAT-Arch_ColonialPaving', hex_rgb('#b8a98f'), 0.95),
     'dark': ('MAT-Arch_ColonialDark', hex_rgb('#241b15'), 1.0),
+    # The coursed blocks of the great churches.
+    'ashlar': ('MAT-Arch_ColonialAshlar', hex_rgb('#a99c8c'), 0.92),
+    # Small round stones set in earth: the squares of the Cusco.
+    'cobble': ('MAT-Arch_ColonialCobble', hex_rgb('#9c8a6e'), 0.97),
     # The cane mats («esteras») of the first roofs.
     'mat': ('MAT-Arch_ColonialMat', hex_rgb('#b79a66'), 0.96),
 }
@@ -86,6 +92,8 @@ TILE = {
     'MAT-Arch_ColonialWood': 1.2,
     'MAT-Arch_ColonialStone': 2.2,
     'MAT-Arch_ColonialPaving': 4.0,
+    'MAT-Arch_ColonialAshlar': 3.0,
+    'MAT-Arch_ColonialCobble': 4.2,
     'MAT-Arch_ColonialDark': 1.5,
     'MAT-Arch_ColonialMat': 1.6,
 }
@@ -890,6 +898,362 @@ def crujia(mats, lod):
     return kit
 
 
+# ------------------------------------------------------------------------------------------ the city of the Cusco
+# The Cusco of 1780 and 1814 (`src/model/defs/cuscoColonialCity.ts`). Documented: the stone cathedral with two towers
+# between the Triunfo and the Sagrada Familia; the Compania with two towers and a dome between its two chapels; portales
+# round the square except before the cathedral and the Jesuit college, and poor houses over them (Lazarillo, 1773);
+# houses round courts with open corridors, jalousies to the street and old stone at their feet, and the tower of La
+# Merced (Squier, 1877). Assumed: every size, the order of the fronts, the arches and columns of the portales, the
+# convent's wing, the plan of a block and the cobbles.
+
+def opening(kit, x, y, w, h, rise=0.0, z0=0.0, key='dark', thick=0.12):
+    """A flat, arched opening laid on a front that looks to -Y."""
+    outline = [(0, 0), (w, 0), (w, h)]
+    if rise > 0:
+        steps = 6 if kit.lod == 0 else 3
+        outline += [(w / 2 + w / 2 * math.cos(math.pi * i / steps), h + rise * math.sin(math.pi * i / steps))
+                    for i in range(1, steps)]
+    outline.append((0, h))
+    kit.slab((x - w / 2, y), (x + w / 2, y), thick, [(u, z0 + v) for u, v in outline], key)
+
+
+def vault(kit, cx, cy, w, d, eave, rise, key='tile'):
+    """A low barrel of brick along Y."""
+    steps = 8 if kit.lod == 0 else 4
+    def build():
+        rings = []
+        for y in (cy - d / 2, cy + d / 2):
+            rings.append([kit.bm.verts.new((cx - w / 2 * math.cos(math.pi * i / steps), y,
+                                            eave + rise * math.sin(math.pi * i / steps))) for i in range(steps + 1)])
+        for i in range(steps):
+            kit.bm.faces.new((rings[0][i], rings[0][i + 1], rings[1][i + 1], rings[1][i])).material_index = kit.mat(key)
+        for ring in rings:
+            kit.bm.faces.new(ring).material_index = kit.mat(key)
+        kit.bm.faces.new((rings[0][0], rings[1][0], rings[1][-1], rings[0][-1])).material_index = kit.mat(key)
+    kit.shell(build)
+
+
+def dome(kit, cx, cy, r, z, h, key='ashlar', lantern=True):
+    """A cupola on its drum's edge, with a lantern of stone."""
+    sides, rows = (12, 4) if kit.lod == 0 else (8, 2)
+    def build():
+        rings = []
+        for k in range(rows):
+            a = math.pi / 2 * k / rows
+            rings.append([kit.bm.verts.new((cx + r * math.cos(a) * math.cos(2 * math.pi * i / sides),
+                                            cy + r * math.cos(a) * math.sin(2 * math.pi * i / sides),
+                                            z + h * math.sin(a))) for i in range(sides)])
+        top = kit.bm.verts.new((cx, cy, z + h))
+        for a, b in zip(rings, rings[1:]):
+            for i in range(sides):
+                j = (i + 1) % sides
+                kit.bm.faces.new((a[i], a[j], b[j], b[i])).material_index = kit.mat(key)
+        for i in range(sides):
+            kit.bm.faces.new((rings[-1][i], rings[-1][(i + 1) % sides], top)).material_index = kit.mat(key)
+        kit.bm.faces.new(rings[0]).material_index = kit.mat(key)
+    kit.shell(build)
+    if lantern:
+        kit.box(cx, cy, z + h - 0.12, r * 0.34, r * 0.34, r * 0.4, 'ashlar')
+        pyramid(kit, cx, cy, r * 0.44, r * 0.44, z + h + r * 0.26, r * 0.36, 'ashlar')
+
+
+def cross(kit, x, y, z, size=0.9):
+    kit.box(x, y, z, 0.12, 0.12, size, 'ashlar')
+    kit.box(x, y, z + size * 0.55, size * 0.6, 0.12, 0.12, 'ashlar')
+
+
+def tower(kit, x, y, side, shaft, belfry, cap):
+    """A square tower of stone: a plain shaft, a belfry open on its four sides between columns, and a cupola with four
+    pinnacles."""
+    kit.box(x, y, 0.0, side, side, shaft, 'ashlar')
+    kit.box(x, y, shaft, side + 0.5, side + 0.5, 0.35, 'ashlar')
+    z = shaft + 0.35
+    kit.box(x, y, z, side - 0.3, side - 0.3, belfry, 'ashlar')
+    half = side / 2 - 0.13
+    w, h = side * 0.3, belfry * 0.62
+    for u in ((-0.2, 0.2) if side > 4.5 else (0.0,)):
+        for s in (-1, 1):
+            kit.box(x + u * side, y + s * half, z + belfry * 0.14, w, 0.08, h, 'dark')
+            kit.box(x + s * half, y + u * side, z + belfry * 0.14, 0.08, w, h, 'dark')
+    if kit.lod == 0:
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                kit.box(x + sx * half, y + sy * half, z, 0.42, 0.42, belfry, 'ashlar')
+    kit.box(x, y, z + belfry, side + 0.45, side + 0.45, 0.32, 'ashlar')
+    top = z + belfry + 0.32
+    dome(kit, x, y, side * 0.42, top, cap, 'ashlar')
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            pyramid(kit, x + sx * side * 0.44, y + sy * side * 0.44, 0.5, 0.5, top, 1.15, 'ashlar')
+    cross(kit, x, y, top + cap + side * 0.24)
+
+
+def retable(kit, x, y, w, tiers, door):
+    """The carved front of a church: tiers of paired columns round the door and the window over it."""
+    z = 0.0
+    for n, (h, share) in enumerate(tiers):
+        tw = w * share
+        kit.box(x, y - 0.22, z, tw, 0.7, h, 'ashlar')
+        kit.box(x, y - 0.42, z + h - 0.28, tw + 0.4, 0.95, 0.28, 'ashlar')
+        columns = (0.29, 0.44) if kit.lod == 0 else (0.42,)
+        for s in (-1, 1):
+            for u in columns:
+                kit.box(x + s * u * tw, y - 0.68, z, 0.32, 0.32, h - 0.28, 'ashlar')
+                if kit.lod == 0:
+                    kit.box(x + s * u * tw, y - 0.68, z, 0.5, 0.46, 0.5, 'ashlar')
+        z += h
+        if n == 0:
+            opening(kit, x, y - 0.6, door[0], door[1], door[0] * 0.42)
+        elif n == 1:
+            opening(kit, x, y - 0.6, door[0] * 0.55, h * 0.45, 0.4, z0=z - h * 0.8)
+    return z
+
+
+def crown(kit, x, y, w, z, h, thick=0.8):
+    """The curved gable that closes a front."""
+    steps = 10 if kit.lod == 0 else 5
+    arc = [(w / 2 + w / 2 * math.cos(math.pi * i / steps), h * math.sin(math.pi * i / steps)) for i in range(steps + 1)]
+    kit.slab((x - w / 2, y), (x + w / 2, y), thick, [(u, z + v) for u, v in [(0, -0.3), (w, -0.3), *arc[0:]]], 'ashlar')
+
+
+def buttresses(kit, x, y0, y1, h, count):
+    for i in range(count):
+        kit.box(x, y0 + (y1 - y0) * (i + 0.5) / count, 0.0, 0.7, 0.9, h, 'ashlar')
+
+
+def chapel(kit, x, y0, w, d, h, bells=2):
+    """One of the smaller churches that lean on a great one: a stone front with its door, a round window and bells."""
+    front = y0
+    kit.box(x, y0 + d / 2, 0.0, w, d, h, 'ashlar')
+    kit.box(x, y0 + d / 2, h, w + 0.3, d + 0.3, 0.25, 'ashlar')
+    vault(kit, x, y0 + d / 2 + 0.6, w - 0.8, d - 1.6, h + 0.25, 1.1)
+    retable(kit, x, front, w * 0.56, ((h * 0.62, 1.0), (h * 0.38, 0.8)), (1.5, 2.5))
+    gw = w * 0.5
+    kit.box(x, front + 0.2, h + 0.2, gw, 0.7, 1.9, 'ashlar')
+    for i in range(bells):
+        opening(kit, x + (i - (bells - 1) / 2) * gw * 0.42, front - 0.16, 0.62, 0.8, 0.3, z0=h + 0.5)
+    pyramid(kit, x, front + 0.2, gw + 0.2, 0.9, h + 2.1, 0.9, 'ashlar')
+    cross(kit, x, front + 0.2, h + 2.9, 0.7)
+
+
+def catedral_cusco(mats, lod):
+    """The cathedral between the Sagrada Familia (left) and the Triunfo (right)."""
+    kit = Kit(mats, lod, 501)
+    w, front, back, h = 23.0, -7.0, 7.4, 9.6
+    kit.box(0.0, (front + back) / 2, 0.0, w, back - front, h, 'ashlar')
+    kit.box(0.0, (front + back) / 2, h, w + 0.4, back - front + 0.4, 0.35, 'ashlar')
+    # Three naves under low vaults of brick, the middle one a little higher.
+    for x, vw, rise in ((-7.2, 6.2, 1.3), (0.0, 7.2, 2.0), (7.2, 6.2, 1.3)):
+        vault(kit, x, 1.3, vw, back - front - 3.6, h + 0.35, rise)
+    for s in (-1, 1):
+        tower(kit, s * 8.7, front + 2.4, 5.4, h + 0.2, 3.7, 2.1)
+        opening(kit, s * 4.6, front - 0.03, 1.7, 2.9, 0.7)
+        opening(kit, s * 4.6, front - 0.03, 1.0, 1.3, 0.4, z0=6.0)
+        opening(kit, s * 8.7, front - 0.33, 1.0, 1.4, 0.4, z0=5.6)
+        kit.box(s * 8.7, front + 2.4, 4.6, 5.7, 5.7, 0.25, 'ashlar')
+    top = retable(kit, 0.0, front, 6.6, ((5.2, 1.0), (4.0, 0.92)), (2.6, 3.3))
+    crown(kit, 0.0, front - 0.1, 6.4, top, 2.3)
+    cross(kit, 0.0, front - 0.1, top + 2.2)
+    chapel(kit, -16.3, front + 1.2, 8.8, 11.5, 6.6, bells=2)
+    chapel(kit, 16.3, front + 1.2, 8.8, 11.5, 6.2, bells=1)
+    # The Triunfo's own dome.
+    kit.box(16.3, 1.6, 6.2, 5.0, 5.0, 1.0, 'ashlar')
+    dome(kit, 16.3, 1.6, 2.4, 7.2, 2.0)
+    # The steps of the atrium.
+    for i in range(2):
+        kit.box(0.0, front - 1.25 + 0.4 * i, 0.0, 41.0 - i, 1.7, 0.16 + 0.16 * i, 'ashlar')
+    return kit
+
+
+def compania(mats, lod):
+    """The Jesuits' church between the chapels of Loreto (left) and San Ignacio (right)."""
+    kit = Kit(mats, lod, 502)
+    front, back, h = -8.6, 10.8, 10.2
+    kit.box(0.0, (front + back) / 2, 0.0, 9.4, back - front, h, 'ashlar')
+    kit.box(0.0, (front + back) / 2, h, 9.8, back - front, 0.3, 'ashlar')
+    vault(kit, 0.0, (front + back) / 2 + 0.8, 8.0, back - front - 2.4, h + 0.3, 1.7)
+    for s in (-1, 1):
+        # The side chapels, and the transept under the dome.
+        kit.box(s * 6.2, 0.8, 0.0, 3.0, 14.0, 6.0, 'ashlar')
+        vault(kit, s * 6.2, 0.8, 2.6, 13.4, 6.0, 0.8)
+        buttresses(kit, s * 7.7, -4.5, 7.5, 5.2, 3 if lod == 0 else 2)
+        kit.box(s * 5.6, 4.4, 0.0, 3.6, 6.4, 9.2, 'ashlar')
+        tower(kit, s * 5.9, front + 1.6, 3.7, 10.9, 3.5, 1.8)
+        for z in (3.4, 7.2):
+            kit.box(s * 5.9, front + 1.6, z, 4.0, 4.0, 0.25, 'ashlar')
+        opening(kit, s * 5.9, front - 0.33, 0.7, 1.2, 0.3, z0=8.2)
+    kit.box(0.0, 4.4, h, 6.8, 6.8, 2.4, 'ashlar')
+    for s in (-1, 1):
+        kit.box(s * 3.42, 4.4, h + 0.7, 0.08, 1.2, 1.2, 'dark')
+        kit.box(0.0, 4.4 + s * 3.42, h + 0.7, 1.2, 0.08, 1.2, 'dark')
+    dome(kit, 0.0, 4.4, 3.3, h + 2.4, 3.0)
+    top = retable(kit, 0.0, front, 7.6, ((5.6, 1.0), (4.2, 0.94), (1.7, 0.7)), (2.4, 3.4))
+    crown(kit, 0.0, front - 0.1, 6.6, top, 2.0)
+    cross(kit, 0.0, front - 0.1, top + 1.9)
+    chapel(kit, -10.7, front + 1.0, 5.4, 10.0, 5.6, bells=1)
+    chapel(kit, 10.7, front + 1.0, 5.4, 10.0, 5.6, bells=1)
+    for i in range(2):
+        kit.box(0.0, front - 1.0 + 0.4 * i, 0.0, 26.0 - i, 1.5, 0.16 + 0.16 * i, 'ashlar')
+    return kit
+
+
+def merced(mats, lod):
+    """La Merced: a plain church of stone, the tower at the corner of its front and the convent's wing of two arcades."""
+    kit = Kit(mats, lod, 503)
+    front, back = -11.0, 11.0
+    kit.box(-1.9, 0.0, 0.0, 7.6, back - front, 7.4, 'ashlar')
+    kit.box(-1.9, 0.0, 7.4, 8.0, back - front + 0.3, 0.3, 'ashlar')
+    vault(kit, -1.9, 0.9, 6.8, back - front - 2.4, 7.7, 1.7)
+    top = retable(kit, -2.7, front, 4.4, ((4.6, 1.0), (3.2, 0.9)), (1.9, 2.9))
+    crown(kit, -2.7, front - 0.1, 4.2, top, 1.5)
+    tower(kit, 2.2, front + 1.9, 3.8, 8.8, 3.9, 2.0)
+    # The convent looks south over two storeys of white arches.
+    x0, x1, y0, y1 = 1.9, 5.6, front + 4.0, back
+    length = y1 - y0
+    kit.box((x0 + x1 - 1.5) / 2, (y0 + y1) / 2, 0.0, x1 - x0 - 1.5, length, 6.0, 'plaster')
+    count = 7 if lod == 0 else 4
+    arches = [(length * (i + 0.5) / count, length / count * 0.66, 1.75, 0.6) for i in range(count)]
+    for z in (0.0, 3.05):
+        kit.slab((x1 - 0.2, y0), (x1 - 0.2, y1), 0.4, [(u, v + z) for u, v in opening_outline(length, 3.0, arches)],
+                 'ashlar')
+        kit.box((x1 - 0.9), (y0 + y1) / 2, z + 2.86, 1.6, length, 0.2, 'ashlar')
+    side = Kit(mats, lod, 504)
+    lean_tile(side, length + 0.5, -2.35, 5.95, 1.95, 7.3)
+    bmesh.ops.rotate(side.bm, verts=side.bm.verts, cent=(0, 0, 0), matrix=Matrix.Rotation(math.pi / 2, 3, 'Z'))
+    ak.merge_kit(kit, side, ((x0 + x1) / 2 - 0.1, (y0 + y1) / 2, 0.0))
+    return kit
+
+
+def street_front(kit, x, y, w, z, count, balcony_every=2):
+    """Shuttered windows along a front that looks to -Y, some of them behind a balcony of wood."""
+    for i in range(count):
+        u = x - w / 2 + w * (i + 0.5) / count
+        kit.box(u, y - 0.02, z + 0.35, 1.0, 0.12, 1.55, 'wood')
+        if i % balcony_every == 0:
+            kit.box(u, y - 0.45, z + 0.08, 1.9, 0.9, 0.12, 'wood')
+            kit.box(u, y - 0.86, z + 0.2, 1.9, 0.08, 0.85, 'wood')
+            if kit.lod == 0:
+                for s in (-1, 1):
+                    kit.box(u + s * 0.9, y - 0.45, z + 0.2, 0.08, 0.9, 0.85, 'wood')
+                    kit.box(u + s * 0.7, y - 0.3, z - 0.3, 0.14, 0.6, 0.4, 'wood')
+
+
+def gable_ends(kit, x, y, w, d, eave, rise, key, thick=0.4):
+    for s in (-1, 1):
+        at = x + s * (w / 2 - thick / 2)
+        a, b = ((at, y - d / 2), (at, y + d / 2)) if s > 0 else ((at, y + d / 2), (at, y - d / 2))
+        kit.slab(a, b, thick, [(0, eave - 0.05), (d, eave - 0.05), (d / 2, eave + rise - 0.1)], key)
+
+
+def placed_roof(kit, x, y, w, d, eave, rise, **options):
+    roof = Kit(MATS, kit.lod, kit.rng.randrange(999))
+    tile_roof(roof, w, d, eave, rise, **options)
+    ak.merge_kit(kit, roof, (x, y, 0.0))
+
+
+def portales(mats, lod):
+    """Three poor houses of the square over one run of stone arches."""
+    kit = Kit(mats, lod, 505)
+    front, back, walk = -3.5, 3.5, 2.5
+    floor = 3.55
+    x = -10.0
+    for w, h, count in ((6.6, 6.7, 3), (7.2, 7.15, 3), (6.2, 6.45, 3)):
+        cx = x + w / 2
+        arches = [(w * (i + 0.5) / 2, w / 2 - 0.85, 2.1, 0.85) for i in range(2)]
+        kit.slab((x, front + 0.25), (x + w, front + 0.25), 0.5, opening_outline(w, floor, arches), 'stone')
+        kit.box(cx, (front + walk + back) / 2, 0.0, w, back - front - walk, floor, 'plaster')
+        kit.box(cx, front + walk - 0.03, 0.0, 1.4, 0.1, 2.3, 'wood')
+        kit.box(cx, 0.0, floor, w, back - front, h - floor, 'plaster')
+        kit.box(cx, front - 0.02, floor - 0.06, w, 0.2, 0.18, 'stone')
+        street_front(kit, cx, front, w, floor + 0.1, count)
+        for u in (-w / 4, w / 4):
+            kit.box(cx + u, back + 0.02, floor + 0.7, 0.9, 0.1, 1.1, 'wood')
+        kit.box(cx, back + 0.02, 0.0, 1.3, 0.1, 2.2, 'wood')
+        gable_ends(kit, cx, 0.0, w, back - front, h, 1.55, 'plaster')
+        placed_roof(kit, cx, 0.0, w, back - front, h, 1.6, overhang=0.45, end_overhang=0.06)
+        x += w
+    # The ends of the walk are arches too.
+    return kit
+
+
+def wing(kit, x, y, w, d, h, key, turn, count, court=True):
+    """One side of a block: old stone at its foot, one or two storeys, and a corridor of posts to the court (+Y)."""
+    side = Kit(MATS, kit.lod, kit.rng.randrange(999))
+    side.box(0.0, 0.0, 0.0, w, d, 1.35, 'stone')
+    side.box(0.0, 0.0, 1.35, w - 0.16, d - 0.16, h - 1.35, key)
+    front = -d / 2
+    side.box(w * 0.08, front + 0.02, 0.0, 1.7, 0.16, 2.7, 'wood')
+    if h > 5:
+        street_front(side, 0.0, front + 0.08, w - 1.2, 3.3, count)
+    ground = count if kit.lod == 0 else max(2, count // 2)
+    for i in range(ground):
+        u = -w / 2 + w * (i + 0.5) / ground
+        if abs(u - w * 0.08) > 1.6:
+            side.box(u, front + 0.06, 1.6, 0.8, 0.1, 0.9, 'wood')
+    if court:
+        posts = 4 if kit.lod == 0 else 2
+        side.box(0.0, d / 2 + 0.55, min(h, 6.0) / 2, w * 0.4, 1.1, 0.14, 'wood')
+        for i in range(posts):
+            side.box(-w * 0.2 + w * 0.4 * i / (posts - 1), d / 2 + 1.0, 0.0, 0.16, 0.16, h - 0.2, 'wood')
+    gable_ends(side, 0.0, 0.0, w - 0.16, d - 0.16, h, 1.6, key)
+    tile_roof(side, w, d, h, 1.65, overhang=0.5, end_overhang=0.12)
+    if turn:
+        bmesh.ops.rotate(side.bm, verts=side.bm.verts, cent=(0, 0, 0), matrix=Matrix.Rotation(turn, 3, 'Z'))
+    ak.merge_kit(kit, side, (x, y, 0.0))
+
+
+def block(mats, lod, seed, heights, keys):
+    """A block of 26 x 22 m closed round its court. `heights` and `keys` run front, right, back, left."""
+    kit = Kit(mats, lod, seed)
+    wing(kit, 0.0, -8.2, 26.0, 5.6, heights[0], keys[0], 0.0, 6)
+    wing(kit, 10.2, 0.0, 10.6, 5.6, heights[1], keys[1], math.pi / 2, 3)
+    wing(kit, 0.0, 8.2, 26.0, 5.6, heights[2], keys[2], math.pi, 6)
+    wing(kit, -10.2, 0.0, 10.6, 5.6, heights[3], keys[3], -math.pi / 2, 3)
+    return kit
+
+
+def manzana(mats, lod):
+    """A block of limewashed houses."""
+    return block(mats, lod, 506, (6.4, 5.9, 3.7, 6.2), ('plaster',) * 4)
+
+
+def manzana_adobe(mats, lod):
+    """A block of houses of bare adobe."""
+    return block(mats, lod, 507, (6.1, 3.6, 6.3, 3.8), ('adobe',) * 4)
+
+
+def plaza_cusco(mats, lod):
+    """The square's floor: small cobbles worn to earth, inside a kerb."""
+    kit = Kit(mats, lod, 508)
+    w, d = 50.0, 32.0
+    nx, ny = (25, 16) if lod == 0 else (13, 8)
+    grid = [[kit.bm.verts.new((-w / 2 + w * i / nx, -d / 2 + d * j / ny, 0.07)) for j in range(ny + 1)]
+            for i in range(nx + 1)]
+    for i in range(nx):
+        for j in range(ny):
+            kit.bm.faces.new((grid[i][j], grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1])).material_index = \
+                kit.mat('cobble')
+    for sx, sy, lx, ly in ((0, -1, w, 0.4), (0, 1, w, 0.4), (-1, 0, 0.4, d), (1, 0, 0.4, d)):
+        kit.box(sx * (w / 2 - 0.2), sy * (d / 2 - 0.2), 0.0, lx, ly, 0.13, 'stone')
+    return kit
+
+
+def acequia(mats, lod):
+    """Ten metres of the channel that ran down the middle of a street, between two kerbs of stone."""
+    kit = Kit(mats, lod, 509)
+    kit.box(0.0, 0.0, 0.0, 10.0, 0.5, 0.1, 'dark')
+    for s in (-1, 1):
+        kit.box(0.0, s * 0.36, 0.0, 10.0, 0.24, 0.17, 'stone')
+    return kit
+
+
+def plaza_regocijo(mats, lod):
+    """The floor of the Regocijo, the same cobbles on a smaller square."""
+    kit = plaza_cusco(mats, lod)
+    bmesh.ops.scale(kit.bm, verts=kit.bm.verts, vec=(24 / 50, 14 / 32, 1.0))
+    return kit
+
+
 ASSETS = {
     'catedral': catedral,
     'cabildo': cabildo,
@@ -913,6 +1277,15 @@ ASSETS = {
     'casas_paja': casas_paja,
     'galeria': galeria,
     'crujia': crujia,
+    'catedral_cusco': catedral_cusco,
+    'compania': compania,
+    'merced': merced,
+    'portales': portales,
+    'manzana': manzana,
+    'manzana_adobe': manzana_adobe,
+    'plaza_cusco': plaza_cusco,
+    'plaza_regocijo': plaza_regocijo,
+    'acequia': acequia,
 }
 
 CONFIDENCE = {
@@ -939,9 +1312,38 @@ CONFIDENCE = {
     'casas_paja': 'inferred',
     'galeria': 'inferred',
     'crujia': 'inferred',
+    'catedral_cusco': 'inferred',
+    'compania': 'inferred',
+    'merced': 'inferred',
+    'portales': 'inferred',
+    'manzana': 'inferred',
+    'manzana_adobe': 'inferred',
+    'plaza_cusco': 'inferred',
+    'plaza_regocijo': 'inferred',
+    'acequia': 'inferred',
 }
 
-BUDGET = {'catedral': MONUMENT_BUDGET, 'casona_row': ak.BLOCK_BUDGET}
+BUDGET = {
+    'catedral': MONUMENT_BUDGET,
+    'casona_row': ak.BLOCK_BUDGET,
+    'catedral_cusco': MONUMENT_BUDGET,
+    'compania': MONUMENT_BUDGET,
+    'merced': MONUMENT_BUDGET,
+    # Three houses, and the four sides of a block.
+    'portales': ak.BLOCK_BUDGET,
+    'manzana': ak.BLOCK_BUDGET,
+    'manzana_adobe': ak.BLOCK_BUDGET,
+}
+
+# Colour of the stone by piece, over the shared surface: the Compania is of pink basalt and andesite, the cathedral of
+# andesite. The cobbles keep the shared surface.
+STONE_TINT = {
+    'catedral_cusco': (1.0, 0.92, 0.84),
+    'compania': (1.0, 0.85, 0.76),
+    'merced': (1.0, 0.96, 0.88),
+    'manzana': (0.86, 0.80, 0.74),
+    'manzana_adobe': (0.86, 0.80, 0.74),
+}
 
 
 def assign_uvs(bm, materials):
@@ -962,7 +1364,7 @@ def assign_uvs(bm, materials):
             loop[uv].uv = (u / size, v / size)
 
 
-def tint(mesh):
+def tint(mesh, stone=(1.0, 1.0, 1.0)):
     """COLOR_0 over the material: grime at the foot of the walls, a shade per roof tile and low-frequency
     weathering; openings and the undersides of the roofs stay dark. Horizontal paving and stone up-faces
     skip the wall-foot grime, which would make the plaza at z 0 read nearly black."""
@@ -983,7 +1385,9 @@ def tint(mesh):
             shade = 0.92
         # The paving is horizontal ground at z 0; the wall-foot grime would make the whole plaza nearly
         # black. Stone up-faces (kerb, bowls, copings) get the same reprieve, the verticals keep the dirt.
-        horizontal = name == 'MAT-Arch_ColonialPaving' or (
+        cobble = name == 'MAT-Arch_ColonialCobble'
+        paint = stone if name in ('MAT-Arch_ColonialStone', 'MAT-Arch_ColonialAshlar') else (1.0, 1.0, 1.0)
+        horizontal = cobble or name == 'MAT-Arch_ColonialPaving' or (
             name == 'MAT-Arch_ColonialStone' and poly.normal.z > 0.7
         )
         base, amp, noise_amp = (0.92, 0.08, 0.05) if horizontal else (0.74, 0.26, 0.10)
@@ -992,7 +1396,10 @@ def tint(mesh):
             grime = base + amp * max(0.0, min(1.0, co.z / 1.4))
             mottle = (1.0 - noise_amp) + noise_amp * (noise.noise(co * 0.35) * 0.5 + 0.5)
             c = grime * mottle * shade
-            col.data[li].color = (c, c, c, 1.0)
+            if cobble:
+                # Worn to earth in patches.
+                c *= 0.92 + 0.3 * noise.noise(co * 0.16)
+            col.data[li].color = (c * paint[0], c * paint[1], c * paint[2], 1.0)
     mesh.color_attributes.active_color = col
     mesh.color_attributes.render_color_index = mesh.color_attributes.find('Col')
 
@@ -1014,7 +1421,7 @@ def build_object(asset, lod, mats):
     bm.free()
     for mat in kept:
         mesh.materials.append(mat)
-    tint(mesh)
+    tint(mesh, STONE_TINT.get(asset, (1.0, 1.0, 1.0)))
     obj = bpy.data.objects.new(name, mesh)
     col = bpy.data.collections.get(f'COL-Arch_colonial_{asset}') or bpy.data.collections.new(f'COL-Arch_colonial_{asset}')
     if col.name not in bpy.context.scene.collection.children:
