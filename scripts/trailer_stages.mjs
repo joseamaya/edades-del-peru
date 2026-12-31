@@ -9,7 +9,8 @@
  *   time       hour of day 0..1 (0.25 dawn, 0.5 noon, 0.7 dusk)
  *   warmup     seconds of simulation before the first frame, so orders are already running
  *   rows       unit blocks: kind, owner, count, at, to, order (move|attack_move|hold), select, immortal
- *   hero       named unit by `tag`, placed at `at` and ordered to `to` (order defaults to move)
+ *   hero       named unit by `tag`, placed at `at` and ordered to `to` (order defaults to move);
+ *              `kind` calls him when the mission only brings him in a later act
  *   follow     the hero leads nearby soldiers toward `to`; the camera orbits from the face to the profile
  *   build      sites placed with the game's own command and raised on the shot's clock
  *   phases     [k, sitePhase] switches during the shot (k = 0..1)
@@ -231,7 +232,7 @@ export const SHOTS = {
     mission: 'm9_guerra_pacifico',
     time: 0.3,
     warmup: 0.4,
-    hero: { tag: 'bolognesi', at: [84, 222], to: [84, 222], order: 'hold', face: [100, 226] },
+    hero: { tag: 'bolognesi', kind: 'rifleman', at: [84, 222], to: [84, 222], order: 'hold', face: [100, 226] },
     // The defenders stand behind him, so the hero is the only figure in the foreground.
     rows: [{ kind: 'rifleman', owner: 0, count: 8, at: [79, 220], to: [79, 220], order: 'hold' }],
     eye: [

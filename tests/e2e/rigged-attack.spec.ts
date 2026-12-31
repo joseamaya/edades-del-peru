@@ -125,7 +125,9 @@ test('rigged firearm soldiers play the firearm clip and line infantry the stock 
       };
     };
 
-    // The tagged field commander keeps the sabre override; give the mission time for the tag to land.
+    // The tagged field commander keeps the sabre override; give the mission time for the tag to land. Bolognesi only
+    // takes the field in June (Act II), so he is called here.
+    g.spawnScriptedUnit('rifleman', 0, c.x - 6, c.z - 4, 'bolognesi');
     let time = 20;
     for (let i = 0; i < 180; i++) {
       time += 1 / 60;

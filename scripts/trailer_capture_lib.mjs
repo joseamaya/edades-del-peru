@@ -278,7 +278,10 @@ export async function stageShot(page, shot, { vertical }) {
       if (shot.hero) {
         const spec = shot.hero;
         const all = [...g.units.values()].filter((u) => !u.dead);
-        const h = all.find((u) => u.tag === spec.tag && u.owner === 0) ?? all.find((u) => u.tag === spec.tag);
+        const h =
+          all.find((u) => u.tag === spec.tag && u.owner === 0) ??
+          all.find((u) => u.tag === spec.tag) ??
+          (spec.kind && g.spawnScriptedUnit(spec.kind, 0, spec.at[0], spec.at[1], spec.tag));
         if (!h) throw new Error(`hero ${spec.tag} not on the field`);
         h.pos.x = spec.at[0];
         h.pos.z = spec.at[1];
