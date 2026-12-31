@@ -1,4 +1,5 @@
 import { Era, CivId, HistoricalPeriod, UnitKind, BuildingKind } from '../../../core/types';
+import { whileOpen } from '../lines';
 import type { MissionAnchor, MissionDef, MissionPoint, TriggerEffect } from '../../types';
 import {
   CHIMU_ACEQUIA,
@@ -131,11 +132,11 @@ const RELIEF: TriggerEffect[] = [
   },
   { type: 'explore', pos: at(CHIMU_GUARD), radius: 22 },
   { type: 'ritual', pos: at(CHIMU_VALLEY_SOUTH), sound: 'pututu' },
+  whileOpen(['a4_romper'], line(TUPAC, '¡Ahora! ¡Todos adelante!')),
   line(
     'Crónica',
     'Los veinte mil hombres pedidos al Cusco cruzan el vado. La gente de Chimu pierde el ánimo al verlos.',
   ),
-  line(TUPAC, '¡Ahora! ¡Todos adelante!'),
   { type: 'camera', pos: at(CHIMU_VALLEY_SOUTH), zoom: 52, seconds: 2 },
   objective('a4_romper', 'activate'),
 ];
@@ -821,7 +822,7 @@ export const m6ChimuInca: MissionDef = {
           press: true,
         },
         objective('a1_vado', 'activate'),
-        line(TUPAC, '¡Cruzan el vado! ¡Guerreros adelante, honderos detrás!'),
+        whileOpen(['a1_vado'], line(TUPAC, '¡Cruzan el vado! ¡Guerreros adelante, honderos detrás!')),
       ],
     },
     {
@@ -829,7 +830,10 @@ export const m6ChimuInca: MissionDef = {
       condition: { type: 'objective', objectiveId: 'a1_vado', state: 'completed' },
       effects: [
         objective('a1_entrada', 'activate'),
-        line(TUPAC, 'Ahora nosotros. Cruzad el vado: la entrada del valle tiene que ser nuestra.'),
+        whileOpen(
+          ['a1_entrada'],
+          line(TUPAC, 'Ahora nosotros. Cruzad el vado: la entrada del valle tiene que ser nuestra.'),
+        ),
       ],
     },
     {
@@ -837,7 +841,10 @@ export const m6ChimuInca: MissionDef = {
       condition: { type: 'objective', objectiveId: 'a1_entrada', state: 'completed' },
       effects: [
         objective('a1_paso1', 'activate'),
-        line(TUPAC, 'No nos dejarán la entrada tan fácil. ¡Formad de cara al norte, y vigilad el este!'),
+        whileOpen(
+          ['a1_sostener'],
+          line(TUPAC, 'No nos dejarán la entrada tan fácil. ¡Formad de cara al norte, y vigilad el este!'),
+        ),
       ],
     },
     {
@@ -879,7 +886,7 @@ export const m6ChimuInca: MissionDef = {
           press: true,
         },
         objective('a1_este', 'activate'),
-        line(TUPAC, '¡Más por el este! ¡Que no nos rodeen!'),
+        whileOpen(['a1_este'], line(TUPAC, '¡Más por el este! ¡Que no nos rodeen!')),
       ],
     },
     {
@@ -890,9 +897,12 @@ export const m6ChimuInca: MissionDef = {
         objective('a1_filas', 'activate'),
         objective('a1_cuartel', 'activate'),
         { type: 'rest', owner: 0 },
-        line(
-          TUPAC,
-          'Muchos han caído, de ellos y de los nuestros. Pedid al Cusco veinte mil hombres más, y rehaced las filas.',
+        whileOpen(
+          ['a1_filas'],
+          line(
+            TUPAC,
+            'Muchos han caído, de ellos y de los nuestros. Pedid al Cusco veinte mil hombres más, y rehaced las filas.',
+          ),
         ),
       ],
     },
@@ -971,7 +981,7 @@ export const m6ChimuInca: MissionDef = {
       effects: [
         { type: 'withdraw', owner: 1, pos: at(CHIMU_HUARMEY, 0, -46), rout: true },
         objective('a2_paso', 'activate'),
-        line('Cuismancu', 'No se han ido: se juntan más arriba. Volverán.'),
+        whileOpen(['a2_vuelven'], line('Cuismancu', 'No se han ido: se juntan más arriba. Volverán.')),
       ],
     },
     {
@@ -1000,8 +1010,11 @@ export const m6ChimuInca: MissionDef = {
         { type: 'site_phase', phase: 'cautivos' },
         { type: 'withdraw', owner: 1, pos: at(CHIMU_SANTA_FORD, 0, -20), rout: true },
         { type: 'explore', pos: at(CHIMU_CAPTIVES), radius: 20 },
-        line('Chuquimancu', 'Esta gente es nuestra. Se llevaron a nuestros hijos y mujeres: nos los cobraremos.'),
-        line(TUPAC, 'Decidiré yo.'),
+        whileOpen(
+          ['a2_libres', 'a2_llevados'],
+          line('Chuquimancu', 'Esta gente es nuestra. Se llevaron a nuestros hijos y mujeres: nos los cobraremos.'),
+        ),
+        whileOpen(['a2_libres', 'a2_llevados'], line(TUPAC, 'Decidiré yo.')),
         objective('a2_libres', 'activate'),
         objective('a2_llevados', 'activate'),
         { type: 'camera', pos: at(CHIMU_CAPTIVES), zoom: 46, seconds: 2.5 },
@@ -1053,7 +1066,10 @@ export const m6ChimuInca: MissionDef = {
         objective('a3_vispera', 'activate'),
         { type: 'explore', pos: at(CHIMU_SANTA_FORD), radius: 16 },
         { type: 'explore', pos: at(CHIMU_SANTA_UPSTREAM, 0, 16), radius: 16 },
-        line(TUPAC, 'Dos vados, y los dos son suyos. Partid el ejército antes de que crucen.'),
+        whileOpen(
+          ['a3_vispera'],
+          line(TUPAC, 'Dos vados, y los dos son suyos. Partid el ejército antes de que crucen.'),
+        ),
       ],
     },
     {
@@ -1086,7 +1102,10 @@ export const m6ChimuInca: MissionDef = {
         },
         objective('a3_frente', 'activate'),
         objective('a3_flanco', 'activate'),
-        line(TUPAC, '¡Vienen por el vado del camino, y otros por el de arriba! ¡Que no nos rodeen!'),
+        whileOpen(
+          ['a3_frente', 'a3_flanco'],
+          line(TUPAC, '¡Vienen por el vado del camino, y otros por el de arriba! ¡Que no nos rodeen!'),
+        ),
       ],
     },
     {
@@ -1114,7 +1133,7 @@ export const m6ChimuInca: MissionDef = {
     {
       id: 't_rancho',
       condition: { type: 'objective', objectiveId: 'a3_rancho', state: 'completed' },
-      effects: [{ type: 'rest', owner: 0 }, line(TUPAC, 'Comed y curad las heridas.')],
+      effects: [{ type: 'rest', owner: 0 }, whileOpen(['a3_paso1'], line(TUPAC, 'Comed y curad las heridas.'))],
     },
     {
       id: 't_paso1',
@@ -1124,7 +1143,7 @@ export const m6ChimuInca: MissionDef = {
         objective('a3_paso1', 'activate'),
         // The lull is for the camp: its food heals the army before the next attack.
         objective('a3_rancho', 'activate'),
-        line(TUPAC, 'Han huido, pero volverán. ¡Que los obreros den de comer a la gente!'),
+        whileOpen(['a3_paso1'], line(TUPAC, 'Han huido, pero volverán. ¡Que los obreros den de comer a la gente!')),
       ],
     },
     {
@@ -1133,7 +1152,12 @@ export const m6ChimuInca: MissionDef = {
       condition: { type: 'army_below', count: THIN_ARMY },
       requiresAll: ['a3_frente', 'a3_flanco'],
       unlessAny: ['a3_vuelta3'],
-      effects: [line(TUPAC, 'Quedamos pocos y volverán. Pedid gente nueva al cuartel; si no lo hay, levantadlo.')],
+      effects: [
+        whileOpen(
+          ['a3_vuelta3'],
+          line(TUPAC, 'Quedamos pocos y volverán. Pedid gente nueva al cuartel; si no lo hay, levantadlo.'),
+        ),
+      ],
     },
     {
       id: 't_vuelta1',
@@ -1282,7 +1306,10 @@ export const m6ChimuInca: MissionDef = {
       effects: [
         { type: 'explore', pos: at(CHIMU_VALLEY), radius: 28 },
         objective('a4_valle', 'activate'),
-        line(TUPAC, 'Al otro lado está el valle de Chimu. Que nadie cruce hasta que estemos todos.'),
+        whileOpen(
+          ['a4_valle'],
+          line(TUPAC, 'Al otro lado está el valle de Chimu. Que nadie cruce hasta que estemos todos.'),
+        ),
       ],
     },
     {
@@ -1294,21 +1321,27 @@ export const m6ChimuInca: MissionDef = {
         objective('a4_ola2', 'activate'),
         objective('a4_ola3', 'activate'),
         objective('a4_ola4', 'activate'),
-        line('Minchancaman', '¡Hombres de Chimor! ¡Que no beban de nuestro río!'),
-        line(TUPAC, '¡Formad aquí! El refuerzo del Cusco ya está en camino.'),
+        whileOpen(['a4_aguantar'], line('Minchancaman', '¡Hombres de Chimor! ¡Que no beban de nuestro río!')),
+        whileOpen(['a4_aguantar'], line(TUPAC, '¡Formad aquí! El refuerzo del Cusco ya está en camino.')),
       ],
     },
     {
       id: 't_ola2',
       condition: { type: 'objective', objectiveId: 'a4_ola2', state: 'completed' },
       unlessAny: ['a4_aguantar'],
-      effects: [hostWave(HOST_EAST, 13, 6, 3), line(TUPAC, '¡Más por el este! ¡Cerrad la línea!')],
+      effects: [
+        hostWave(HOST_EAST, 13, 6, 3),
+        whileOpen(['a4_aguantar'], line(TUPAC, '¡Más por el este! ¡Cerrad la línea!')),
+      ],
     },
     {
       id: 't_ola3',
       condition: { type: 'objective', objectiveId: 'a4_ola3', state: 'completed' },
       unlessAny: ['a4_aguantar'],
-      effects: [hostWave(HOST_WEST, 13, 6, 3), line(TUPAC, '¡No cedáis! ¡El refuerzo ya está cerca!')],
+      effects: [
+        hostWave(HOST_WEST, 13, 6, 3),
+        whileOpen(['a4_aguantar'], line(TUPAC, '¡No cedáis! ¡El refuerzo ya está cerca!')),
+      ],
     },
     {
       id: 't_ola4',
@@ -1317,7 +1350,10 @@ export const m6ChimuInca: MissionDef = {
       effects: [
         hostWave(HOST_WEST, 8, 4, 2),
         hostWave(HOST_EAST, 8, 4, 2),
-        line('Crónica', 'Vienen por los dos lados. Cieza cuenta que aquí estuvo a punto de perderse todo.'),
+        whileOpen(
+          ['a4_aguantar'],
+          line('Crónica', 'Vienen por los dos lados. Cieza cuenta que aquí estuvo a punto de perderse todo.'),
+        ),
       ],
     },
     {
@@ -1409,7 +1445,7 @@ export const m6ChimuInca: MissionDef = {
         { type: 'withdraw', owner: 1, entityTag: 'minchancaman', pos: at(CHIMU_LITTER_TURN) },
         { type: 'withdraw', owner: 1, entityTag: 'capitanes_chimu', pos: at(CHIMU_LITTER_TURN, 4, -1) },
         objective('a5_litera', 'activate'),
-        line('Crónica', 'Minchancaman sale de la ciudad en su litera, con sus capitanes.'),
+        whileOpen(['a5_litera'], line('Crónica', 'Minchancaman sale de la ciudad en su litera, con sus capitanes.')),
         { type: 'camera', pos: at(CHIMU_LITTER_HALT), zoom: 34, seconds: 3 },
       ],
     },
@@ -1451,7 +1487,7 @@ export const m6ChimuInca: MissionDef = {
       id: 't_acequia',
       condition: { type: 'objective', objectiveId: 'a5_homenaje', state: 'completed' },
       effects: [
-        line(TUPAC, 'Que se saquen acequias y se siembre la tierra que hoy es arena.'),
+        whileOpen(['a5_acequia'], line(TUPAC, 'Que se saquen acequias y se siembre la tierra que hoy es arena.')),
         objective('a5_acequia', 'activate'),
         { type: 'camera', pos: at(CHIMU_GATE), reveal: 26, zoom: 42, seconds: 2.5 },
       ],

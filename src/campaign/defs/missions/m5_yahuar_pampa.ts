@@ -1,4 +1,5 @@
 import { Era, CivId, HistoricalPeriod, UnitKind, BuildingKind } from '../../../core/types';
+import { whileOpen } from '../lines';
 import type { MissionDef, MissionPoint, TriggerDef, TriggerEffect } from '../../types';
 import { YAHUAR_MAP_SIZE, chancaLength, yahuarLength, yahuarPoint } from '../../../model/defs/chancaSite';
 import {
@@ -216,9 +217,6 @@ const say = (text: string, speaker?: string, duration = Math.max(5, Math.ceil(te
   duration,
   ...(speaker ? { speaker } : {}),
 });
-/** A line that holds only while these goals are open: events may overtake it before its turn to be read. */
-const whileOpen = (until: string[], line: TriggerEffect): TriggerEffect =>
-  line.type === 'dialogue' ? { ...line, until } : line;
 const activate = (...ids: string[]): TriggerEffect[] =>
   ids.map((objectiveId) => ({ type: 'objective', objectiveId, state: 'activate', announce: true }));
 const objective = (objectiveId: string, state: 'complete' | 'fail'): TriggerEffect => ({

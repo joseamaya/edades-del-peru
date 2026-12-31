@@ -1,4 +1,5 @@
 import type { EnvironmentEventId } from '../../../core/environment';
+import { whileOpen } from '../lines';
 import { Era, CivId, HistoricalPeriod, UnitKind, BuildingKind } from '../../../core/types';
 import { QUIPAIPAN_HEIGHTFIELD } from '../../../model/defs/quipaipanHeightmap';
 import type { MissionDef, TriggerDef, TriggerEffect } from '../../types';
@@ -885,7 +886,10 @@ export const m6bGuerraCivil: MissionDef = {
       effects: [
         // Atahualpa stayed in the north (Sarmiento ch. LXV): his word comes by chasqui.
         line('atahualpa', '—Por chasqui, desde el norte: el Cusco no reconocerá mi mando mientras Huáscar siga libre.'),
-        line('quizquiz', '—Las qollqas del camino están llenas. Que la gente coma: mañana no habrá tiempo.'),
+        whileOpen(
+          ['a1_qollqas'],
+          line('quizquiz', '—Las qollqas del camino están llenas. Que la gente coma: mañana no habrá tiempo.'),
+        ),
       ],
     },
     {
@@ -894,9 +898,12 @@ export const m6bGuerraCivil: MissionDef = {
       effects: [
         objective('a1_camino', 'activate'),
         { type: 'rest', owner: 0 },
-        line(
-          'chalcuchimac',
-          '—Huáscar guarda el puente del Apurímac. No iremos por el camino real: bajaremos por Cotabamba.',
+        whileOpen(
+          ['a1_camino'],
+          line(
+            'chalcuchimac',
+            '—Huáscar guarda el puente del Apurímac. No iremos por el camino real: bajaremos por Cotabamba.',
+          ),
         ),
         { type: 'explore', pos: at(QUIPAIPAN_ROAD), radius: 40 },
       ],
@@ -918,9 +925,12 @@ export const m6bGuerraCivil: MissionDef = {
           target: at(QUIPAIPAN_RAVINE, 10),
           radius: 6,
         },
-        line(
-          'Crónica',
-          'Tomay Rima se ha adelantado con su compañía. Gente de Huáscar cruza el vado: ya saben que venís.',
+        whileOpen(
+          ['a1_vado'],
+          line(
+            'Crónica',
+            'Tomay Rima se ha adelantado con su compañía. Gente de Huáscar cruza el vado: ya saben que venís.',
+          ),
         ),
       ],
     },
@@ -958,11 +968,14 @@ export const m6bGuerraCivil: MissionDef = {
         objective('a1_tomay', 'activate'),
         objective('a1_socorrer', 'activate'),
         objective('a1_formar', 'activate'),
-        line(
-          'quizquiz',
-          '—¡Los collas de Arampa Yupanqui han cerrado a Tomay Rima en una quebradilla! Decidid rápido.',
-          6,
-          true,
+        whileOpen(
+          ['a1_socorrer', 'a1_formar'],
+          line(
+            'quizquiz',
+            '—¡Los collas de Arampa Yupanqui han cerrado a Tomay Rima en una quebradilla! Decidid rápido.',
+            6,
+            true,
+          ),
         ),
       ],
     },
@@ -1020,7 +1033,7 @@ export const m6bGuerraCivil: MissionDef = {
       effects: [
         objective('a1_formar', 'fail'),
         objective('a1_rescate', 'activate'),
-        line('quizquiz', '—¡Pasad el vado! ¡A la quebradilla!'),
+        whileOpen(['a1_rescate'], line('quizquiz', '—¡Pasad el vado! ¡A la quebradilla!')),
       ],
     },
     {
@@ -1052,7 +1065,10 @@ export const m6bGuerraCivil: MissionDef = {
         objective('a1_linea', 'activate'),
         objective('a1_plazo', 'activate'),
         { type: 'rest', owner: 0 },
-        line('chalcuchimac', '—Ya no llegamos. Que nadie rompa la formación: los collas vendrán por el costado.'),
+        whileOpen(
+          ['a1_linea'],
+          line('chalcuchimac', '—Ya no llegamos. Que nadie rompa la formación: los collas vendrán por el costado.'),
+        ),
       ],
     },
     {
@@ -1074,7 +1090,10 @@ export const m6bGuerraCivil: MissionDef = {
       effects: [
         { type: 'withdraw', owner: 1, entityTag: 'collas', pos: at(QUIPAIPAN_FIELD, 6, 14) },
         { type: 'withdraw', owner: 1, entityTag: 'arampa_yupanqui', pos: at(QUIPAIPAN_FIELD, 6, 14) },
-        line('quizquiz', '—¡Los collas salen de la quebradilla, por el sur! ¡Volved el flanco!', 5, true),
+        whileOpen(
+          ['a2_dia'],
+          line('quizquiz', '—¡Los collas salen de la quebradilla, por el sur! ¡Volved el flanco!', 5, true),
+        ),
       ],
     },
     {
@@ -1089,7 +1108,10 @@ export const m6bGuerraCivil: MissionDef = {
         // Sarmiento ch. LXIV: Huáscar orders Huanca Auqui's division against one of the enemy's flanks.
         { type: 'advance', entityTag: 'flanco' },
         { type: 'advance', entityTag: 'huanca_auqui' },
-        line('quizquiz', '—¡Huanca Auqui viene por el costado del río! ¡Volved ese flanco!', 5, true),
+        whileOpen(
+          ['a2_dia'],
+          line('quizquiz', '—¡Huanca Auqui viene por el costado del río! ¡Volved ese flanco!', 5, true),
+        ),
       ],
     },
     {
@@ -1098,7 +1120,10 @@ export const m6bGuerraCivil: MissionDef = {
       effects: [
         // Held back while the Collas came in on the flank, if nobody went to the ravine.
         { type: 'advance', entityTag: 'tupac_atao' },
-        line('Crónica', 'Pasa el mediodía. Los del Cusco se turnan; los de Atahualpa son siempre los mismos.'),
+        whileOpen(
+          ['a2_dia'],
+          line('Crónica', 'Pasa el mediodía. Los del Cusco se turnan; los de Atahualpa son siempre los mismos.'),
+        ),
       ],
     },
     {
@@ -1114,11 +1139,14 @@ export const m6bGuerraCivil: MissionDef = {
       condition: { type: 'objective', objectiveId: 'a2_repliegue', state: 'completed' },
       effects: [
         objective('a2_pajonal', 'activate'),
-        line(
-          'quizquiz',
-          '—¡Nos empujan! Retroceded al pajonal, con el vado a la espalda. ¡Sin romper la línea!',
-          6,
-          true,
+        whileOpen(
+          ['a2_dia'],
+          line(
+            'quizquiz',
+            '—¡Nos empujan! Retroceded al pajonal, con el vado a la espalda. ¡Sin romper la línea!',
+            6,
+            true,
+          ),
         ),
       ],
     },
@@ -1127,7 +1155,10 @@ export const m6bGuerraCivil: MissionDef = {
       condition: { type: 'objective', objectiveId: 'a2_pajonal', state: 'completed' },
       effects: [
         { type: 'rest', owner: 0, pos: PAJONAL, radius: PAJONAL_RADIUS },
-        line('Crónica', 'La línea se rehace en el pajonal. Los hombres beben del río y se atan las heridas.'),
+        whileOpen(
+          ['a2_dia'],
+          line('Crónica', 'La línea se rehace en el pajonal. Los hombres beben del río y se atan las heridas.'),
+        ),
       ],
     },
     // Beaten that day, no captain is lost: the story needs them on the next. A last blow on the way strikes the order
@@ -1148,7 +1179,10 @@ export const m6bGuerraCivil: MissionDef = {
       condition: { type: 'objective', objectiveId: 'a2_ola4', state: 'completed' },
       effects: [
         { type: 'advance', entityTag: 'reserva' },
-        line('chalcuchimac', '—Huáscar manda a los suyos. El sol baja: ¡aguantad hasta la noche!'),
+        whileOpen(
+          ['a2_dia'],
+          line('chalcuchimac', '—Huáscar manda a los suyos. El sol baja: ¡aguantad hasta la noche!'),
+        ),
       ],
     },
     {
@@ -1168,11 +1202,14 @@ export const m6bGuerraCivil: MissionDef = {
         })),
         { type: 'withdraw', owner: 1, entityTag: 'collas', pos: at(QUIPAIPAN_HUASCAR) },
         { type: 'withdraw', owner: 1, entityTag: 'arampa_yupanqui', pos: at(QUIPAIPAN_HUASCAR) },
-        line(
-          'chalcuchimac',
-          '—Se apartan, y el viento sopla hacia nosotros. ¡Van a quemar el pajonal! ¡Todos al río!',
-          6,
-          true,
+        whileOpen(
+          ['a2_retirada'],
+          line(
+            'chalcuchimac',
+            '—Se apartan, y el viento sopla hacia nosotros. ¡Van a quemar el pajonal! ¡Todos al río!',
+            6,
+            true,
+          ),
         ),
       ],
     },
@@ -1221,7 +1258,10 @@ export const m6bGuerraCivil: MissionDef = {
         objective('a3_flanco_n', 'activate'),
         objective('a3_flanco_s', 'activate'),
         line('Crónica', 'El sebo de Huáscar ardió más alto y se apagó primero. Los hombres cantan el haylli.'),
-        line('chalcuchimac', '—Mañana entrará en esta quebrada. ¿Mandamos espías, o dejamos dormir a la gente?'),
+        whileOpen(
+          ['a3_espias', 'a3_descanso'],
+          line('chalcuchimac', '—Mañana entrará en esta quebrada. ¿Mandamos espías, o dejamos dormir a la gente?'),
+        ),
       ],
     },
     {
@@ -1231,10 +1271,13 @@ export const m6bGuerraCivil: MissionDef = {
         objective('a3_descanso', 'fail'),
         objective('a3_vela', 'activate'),
         { type: 'explore', pos: at(QUIPAIPAN_FORD, 30), radius: 45 },
-        line(
-          'Crónica',
-          'Vuelven los espías: Tupac Atao cruzará el vado al alba con poca gente. Huáscar irá detrás, en su litera.',
-          6,
+        whileOpen(
+          ['a3_vela'],
+          line(
+            'Crónica',
+            'Vuelven los espías: Tupac Atao cruzará el vado al alba con poca gente. Huáscar irá detrás, en su litera.',
+            6,
+          ),
         ),
       ],
     },
@@ -1245,7 +1288,10 @@ export const m6bGuerraCivil: MissionDef = {
         objective('a3_espias', 'fail'),
         objective('a3_sueno', 'activate'),
         { type: 'rest', owner: 0 },
-        line('quizquiz', '—Que duerman y curen a los heridos. Pero antes de que aclare, todos arriba.'),
+        whileOpen(
+          ['a3_sueno'],
+          line('quizquiz', '—Que duerman y curen a los heridos. Pero antes de que aclare, todos arriba.'),
+        ),
       ],
     },
     ...(
@@ -1286,7 +1332,10 @@ export const m6bGuerraCivil: MissionDef = {
       id: 't_zaga_dentro',
       condition: { type: 'unit_near', entityTag: 'zaga', pos: at(QUIPAIPAN_RAVINE), radius: 14 },
       unlessAny: ['a4_ahora'],
-      effects: [objective('a4_dentro', 'complete'), line('chalcuchimac', '—Ya están todos dentro.', 4, true)],
+      effects: [
+        objective('a4_dentro', 'complete'),
+        whileOpen(['a4_ahora'], line('chalcuchimac', '—Ya están todos dentro.', 4, true)),
+      ],
     },
     {
       // Seen, or struck by someone who did not wait: the word is given by itself.
@@ -1299,7 +1348,10 @@ export const m6bGuerraCivil: MissionDef = {
       id: 't_limite',
       condition: { type: 'objective', objectiveId: 'a4_limite', state: 'completed' },
       unlessAny: ['a4_ahora'],
-      effects: [objective('a4_ahora', 'complete'), line('quizquiz', '—¡Nos han visto! ¡A ellos!', 4, true)],
+      effects: [
+        objective('a4_ahora', 'complete'),
+        whileOpen(['a4_avanzada'], line('quizquiz', '—¡Nos han visto! ¡A ellos!', 4, true)),
+      ],
     },
     {
       id: 't_ahora_bien',
@@ -1337,11 +1389,14 @@ export const m6bGuerraCivil: MissionDef = {
         { type: 'withdraw', owner: 1, entityTag: 'tupac_atao', pos: RAVINE_END },
         { type: 'withdraw', owner: 1, entityTag: 'avanzada', pos: RAVINE_END, disband: true },
         { type: 'withdraw', owner: 1, entityTag: 'zaga', pos: RAVINE_END, disband: true },
-        line(
-          'chalcuchimac',
-          '—Tupac Atao está preso y malherido. Dice que Huáscar viene detrás con cinco mil hombres. ¡A los flancos otra vez!',
-          6,
-          true,
+        whileOpen(
+          ['a4_cerrar'],
+          line(
+            'chalcuchimac',
+            '—Tupac Atao está preso y malherido. Dice que Huáscar viene detrás con cinco mil hombres. ¡A los flancos otra vez!',
+            6,
+            true,
+          ),
         ),
       ],
     },
@@ -1392,7 +1447,10 @@ export const m6bGuerraCivil: MissionDef = {
         { type: 'strike', pos: at(QUIPAIPAN_RAVINE, 4), radius: 34, damage: 25, quiet: true },
         { type: 'ritual', pos: at(QUIPAIPAN_RAVINE), sound: 'pututu' },
         line('huascar', '—¡Son los nuestros los que yacen aquí! ¡Atrás! ¡Volved al vado!', 5, true),
-        line('chalcuchimac', '—¡Quizquiz, cierra abajo! Yo voy por la litera.', 5),
+        whileOpen(
+          ['a4_salida', 'a4_huascar'],
+          line('chalcuchimac', '—¡Quizquiz, cierra abajo! Yo voy por la litera.', 5),
+        ),
       ],
     },
     {
@@ -1401,7 +1459,7 @@ export const m6bGuerraCivil: MissionDef = {
       effects: [
         { type: 'withdraw', owner: 1, entityTag: 'huascar', pos: at(QUIPAIPAN_LITTER), pace: LITTER_FLIGHT },
         objective('a4_huascar', 'activate'),
-        line('quizquiz', '—La salida está cerrada. ¡Es tuyo, Chalcuchímac!', 4, true),
+        whileOpen(['a4_huascar'], line('quizquiz', '—La salida está cerrada. ¡Es tuyo, Chalcuchímac!', 4, true)),
       ],
     },
     {
@@ -1438,15 +1496,21 @@ export const m6bGuerraCivil: MissionDef = {
         },
         { type: 'explore', pos: at(QUIPAIPAN_FIELD), radius: 40 },
         objective('a4_cortina', 'activate'),
-        line(
-          'chalcuchimac',
-          '—Huáscar es nuestro. Yo iré en su litera, con la cortina recogida, hasta los que esperan en el llano.',
-          6,
+        whileOpen(
+          ['a4_cortina'],
+          line(
+            'chalcuchimac',
+            '—Huáscar es nuestro. Yo iré en su litera, con la cortina recogida, hasta los que esperan en el llano.',
+            6,
+          ),
         ),
-        line(
-          'quizquiz',
-          '—Id junto a la litera y os tendrán por su escolta. Cuando caiga la cortina, atacamos todos.',
-          6,
+        whileOpen(
+          ['a4_cortina'],
+          line(
+            'quizquiz',
+            '—Id junto a la litera y os tendrán por su escolta. Cuando caiga la cortina, atacamos todos.',
+            6,
+          ),
         ),
       ],
     },
@@ -1457,7 +1521,10 @@ export const m6bGuerraCivil: MissionDef = {
       unlessAny: ['a4_cortina'],
       effects: [
         objective('a4_cerca', 'complete'),
-        line('Crónica', 'Los del llano ven la litera y gritan de alegría: creen que vuelve su Inca.', 4, true),
+        whileOpen(
+          ['a4_cortina'],
+          line('Crónica', 'Los del llano ven la litera y gritan de alegría: creen que vuelve su Inca.', 4, true),
+        ),
       ],
     },
     {
@@ -1578,7 +1645,10 @@ export const m6bGuerraCivil: MissionDef = {
       effects: [
         objective('a5_yauina', 'activate'),
         objective('a5_recorrido', 'activate'),
-        line('quizquiz', '—Que unos hombres suban al cerro Yauina. Quiero saber qué hace la ciudad.'),
+        whileOpen(
+          ['a5_yauina'],
+          line('quizquiz', '—Que unos hombres suban al cerro Yauina. Quiero saber qué hace la ciudad.'),
+        ),
       ],
     },
     {

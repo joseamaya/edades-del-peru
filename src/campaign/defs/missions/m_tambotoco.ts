@@ -1,4 +1,5 @@
 import { Era, CivId, HistoricalPeriod, UnitKind, BuildingKind } from '../../../core/types';
+import { whileOpen } from '../lines';
 import type { MissionDef, ObjectiveDef, TriggerDef, TriggerEffect } from '../../types';
 import {
   aylluVillage,
@@ -1100,14 +1101,20 @@ export const mTambotoco: MissionDef = {
       ...activate('a1_campamento'),
     ]),
     after('t_campamento', 'a1_campamento', [
-      line(
-        'Mama Ocllo',
-        '—Ya tenemos dónde guardar lo que traigamos. Que los cazadores salgan: las familias necesitan comer.',
+      whileOpen(
+        ['a1_caza'],
+        line(
+          'Mama Ocllo',
+          '—Ya tenemos dónde guardar lo que traigamos. Que los cazadores salgan: las familias necesitan comer.',
+        ),
       ),
       ...activate('a1_caza'),
     ]),
     after('t_caza', 'a1_caza', [
-      line('Mama Ocllo', '—Hay comida en el depósito. Levantad el tambo junto al camino: mi hijo no nacerá al raso.'),
+      whileOpen(
+        ['a1_tambo'],
+        line('Mama Ocllo', '—Hay comida en el depósito. Levantad el tambo junto al camino: mi hijo no nacerá al raso.'),
+      ),
       shot({ x: TAMBOTOCO_TAMBO.x, z: TAMBOTOCO_TAMBO.z - 3 }, TAMBOTOCO_SHOT.tambo),
       ...activate('a1_tambo'),
     ]),
@@ -1125,7 +1132,13 @@ export const mTambotoco: MissionDef = {
       guard(5, 4, TAMBOTOCO_PASO, TAMBOTOCO_HAYSQUISRO),
       shot(TAMBOTOCO_PASO, TAMBOTOCO_SHOT.pass),
       line(MEMORIA, 'La gente del camino, harta de Ayar Cachi, ha cerrado el paso de la quebrada.', 7),
-      line('Mama Huaco', '—Por él nos odian. Hay que apartarlo, hermanos: ahora, o cuando nos haya abierto el camino.'),
+      whileOpen(
+        ['a1_apartar', 'a1_honda'],
+        line(
+          'Mama Huaco',
+          '—Por él nos odian. Hay que apartarlo, hermanos: ahora, o cuando nos haya abierto el camino.',
+        ),
+      ),
       ...activate('a1_apartar', 'a1_honda'),
     ]),
     // --- Act II ---
@@ -1139,7 +1152,10 @@ export const mTambotoco: MissionDef = {
         text: 'Le dicen a Ayar Cachi que en la cueva quedaron los vasos de oro, las semillas y el napa, la insignia de señores. Que vuelva por ellos.',
       },
       joins([{ kind: UnitKind.SCOUT, count: 1, tag: 'tambochacay' }], TAMBOTOCO_HAYSQUISRO),
-      line('Mama Huaco', '—¿Tan fuerte y no te atreves a volver? Ve por lo que olvidamos: Tambochacay irá contigo.'),
+      whileOpen(
+        ['a2_cachi'],
+        line('Mama Huaco', '—¿Tan fuerte y no te atreves a volver? Ve por lo que olvidamos: Tambochacay irá contigo.'),
+      ),
       ...activate('a2_cachi', 'a2_paso'),
     ]),
     after('t_honda', 'a1_honda', [
@@ -1167,10 +1183,13 @@ export const mTambotoco: MissionDef = {
           'Una parte de la gente ya no quiere andar con Ayar Cachi: toma sus armas y se vuelve por el camino.',
         ),
         joins([{ kind: UnitKind.SCOUT, count: 1, tag: 'tambochacay' }], TAMBOTOCO_HAYSQUISRO),
-        line(
-          'Mama Huaco',
-          '—Basta. Ayar Cachi, en la cueva quedaron los vasos de oro, las semillas y el napa. ¿Te atreves a volver? Tambochacay irá contigo.',
-          9,
+        whileOpen(
+          ['a2_cachi'],
+          line(
+            'Mama Huaco',
+            '—Basta. Ayar Cachi, en la cueva quedaron los vasos de oro, las semillas y el napa. ¿Te atreves a volver? Tambochacay irá contigo.',
+            9,
+          ),
         ),
         ...activate('a2_marcha', 'a2_cachi'),
       ],
@@ -1180,7 +1199,10 @@ export const mTambotoco: MissionDef = {
       { type: 'withdraw', owner: 0, entityTag: 'ayllu_harto', pos: at(TAMBOTOCO_TAMBO), disband: true },
     ]),
     after('t_paso', 'a2_paso', [
-      line('Ayar Manco', '—El paso está libre. Arriba está Huanacaure: desde allí veremos la tierra que buscamos.'),
+      whileOpen(
+        ['a2_huanacaure'],
+        line('Ayar Manco', '—El paso está libre. Arriba está Huanacaure: desde allí veremos la tierra que buscamos.'),
+      ),
     ]),
     after('t_cachi', 'a2_cachi', [
       {
@@ -1213,7 +1235,7 @@ export const mTambotoco: MissionDef = {
       line('Ayar Manco', '—¡El arco del cielo! Buena señal: el mundo no volverá a perderse por agua.', 7),
       shot(TAMBOTOCO_HUANAYPATA, TAMBOTOCO_SHOT.valley),
       line(MEMORIA, 'Desde Huanacaure se ve el valle entero. No está vacío: hay chacras, casas y humo.', 7),
-      line('Ayar Uchu', '—Allá, en lo alto, hay una huaca. Yo iré a ella.', 6),
+      whileOpen(['a2_uchu'], line('Ayar Uchu', '—Allá, en lo alto, hay una huaca. Yo iré a ella.', 6)),
       ...activate('a2_uchu'),
     ]),
     after('t_uchu', 'a2_uchu', [
@@ -1243,7 +1265,10 @@ export const mTambotoco: MissionDef = {
     ]),
     after('t_casas', 'a3_casas', [
       joins([{ kind: UnitKind.SCOUT, count: 1, tag: 'sinchi_roca' }], TAMBOTOCO_MATAHUA),
-      line('Mama Ocllo', '—Sinchi Roca ya no es un niño. Que le horaden las orejas y le den armas, ante Huanacaure.'),
+      whileOpen(
+        ['a3_huarachico'],
+        line('Mama Ocllo', '—Sinchi Roca ya no es un niño. Que le horaden las orejas y le den armas, ante Huanacaure.'),
+      ),
       ...activate('a3_huarachico'),
     ]),
     after('t_huarachico', 'a3_huarachico', [
@@ -1254,12 +1279,18 @@ export const mTambotoco: MissionDef = {
         'Sinchi Roca ya está armado, y con él los jóvenes de los ayllus. Desde entonces, los del Cusco celebran el huarachico ante Huanacaure.',
         9,
       ),
-      line('Mama Huaco', '—Probemos la tierra. Lanzaré dos varas de oro: donde una se hinque entera, sembraremos.'),
+      whileOpen(
+        ['a3_vara_colca'],
+        line('Mama Huaco', '—Probemos la tierra. Lanzaré dos varas de oro: donde una se hinque entera, sembraremos.'),
+      ),
       ...activate('a3_vara_colca'),
     ]),
     after('t_vara_colca', 'a3_vara_colca', [
       shot(TAMBOTOCO_COLCAPAMPA, TAMBOTOCO_SHOT.staff),
-      line('Mama Huaco', '—En Colcapampa la vara no se hinca: la tierra está suelta y sin andenes. Aquí no.', 7),
+      whileOpen(
+        ['a3_vara_huanay'],
+        line('Mama Huaco', '—En Colcapampa la vara no se hinca: la tierra está suelta y sin andenes. Aquí no.', 7),
+      ),
       ...activate('a3_vuelo'),
     ]),
     after('t_vuelo', 'a3_vuelo', activate('a3_vara_huanay')),
@@ -1267,10 +1298,13 @@ export const mTambotoco: MissionDef = {
       { type: 'explore', pos: at(TAMBOTOCO_AUCA_STONE), radius: 14 },
       shot(TAMBOTOCO_VARA, TAMBOTOCO_SHOT.staff),
       line('Mama Huaco', '—¡En Huanaypata entra entera! Esa tierra es buena, aunque la trabajen los huallas.', 7),
-      line(
-        'Ayar Manco',
-        '—Ayar Auca, hermano: ¿ves aquel montón de piedras? Ve allá volando y siéntate en él, que ese es nuestro sitio.',
-        9,
+      whileOpen(
+        ['a3_auca'],
+        line(
+          'Ayar Manco',
+          '—Ayar Auca, hermano: ¿ves aquel montón de piedras? Ve allá volando y siéntate en él, que ese es nuestro sitio.',
+          9,
+        ),
       ),
       ...activate('a3_auca'),
     ]),
@@ -1298,7 +1332,7 @@ export const mTambotoco: MissionDef = {
         radius: 7,
         objective: 'position',
       },
-      line(MEMORIA, 'Los huallas salen a defender sus chacras de Huanaypata.', 6),
+      whileOpen(['a4_huallas'], line(MEMORIA, 'Los huallas salen a defender sus chacras de Huanaypata.', 6)),
       ...activate('a4_huallas'),
     ]),
     // --- Act IV ---
@@ -1350,17 +1384,23 @@ export const mTambotoco: MissionDef = {
         formation: 'host',
       },
       shot({ x: TAMBOTOCO_SAUASERAY.x - 8, z: TAMBOTOCO_SAUASERAY.z + 6 }, TAMBOTOCO_SHOT.gate),
-      line(MEMORIA, 'Copalimayta, a quien los del valle han tomado por sinchi, sale al paso con toda su gente.', 7),
-      line('Ayar Manco', '—¡Son demasiados! ¡Atrás, a Huanaypata!', 6, true),
+      whileOpen(['a4_resiste'], line('Ayar Manco', '—¡Son demasiados! ¡Atrás, a Huanaypata!', 6, true)),
+      whileOpen(
+        ['a4_resiste'],
+        line(MEMORIA, 'Copalimayta, a quien los del valle han tomado por sinchi, sale al paso con toda su gente.', 7),
+      ),
       ...activate('a4_resiste'),
     ]),
     after('t_resiste', 'a4_resiste', [
       { type: 'withdraw', owner: 1, pos: at(TAMBOTOCO_SAUASERAY), rout: true },
       line(MEMORIA, 'Copalimayta vuelve a su pueblo. Los de Manco conservan Huanaypata, y poco más.', 7),
-      line(
-        'Mama Huaco',
-        '—Volveremos. La cuestión es cuándo: hoy, que su gente vuelve a las chacras, o tras la cosecha, con más de los nuestros.',
-        9,
+      whileOpen(
+        ['a4_pronto', 'a4_cosecha'],
+        line(
+          'Mama Huaco',
+          '—Volveremos. La cuestión es cuándo: hoy, que su gente vuelve a las chacras, o tras la cosecha, con más de los nuestros.',
+          9,
+        ),
       ),
       // What the huallas left in Huanaypata: maize, timber and the goods a barracks and its slings cost.
       { type: 'resources', amount: { food: 120, wood: 120, silver: 100 } },
@@ -1376,7 +1416,7 @@ export const mTambotoco: MissionDef = {
       guard(2, 1, { x: 272, z: 108 }, TAMBOTOCO_HUANAYPATA, 3),
       guard(2, 1, { x: 290, z: 106 }, TAMBOTOCO_HUANAYPATA, 3),
       guard(2, 1, { x: 298, z: 82 }, TAMBOTOCO_HUANAYPATA, 3),
-      line('Ayar Manco', '—¡Ahora, que cada cual anda en su chacra! ¡Sobre su pueblo!', 6),
+      whileOpen(['a4_asalto'], line('Ayar Manco', '—¡Ahora, que cada cual anda en su chacra! ¡Sobre su pueblo!', 6)),
       ...ASSAULT,
     ]),
     after('t_cosecha', 'a4_cosecha', [
@@ -1384,7 +1424,10 @@ export const mTambotoco: MissionDef = {
       { type: 'rest', owner: 0 },
       { type: 'withdraw', owner: 1, entityTag: 'sauaseray', pos: at(TAMBOTOCO_SAUASERAY), disband: true },
       { type: 'withdraw', owner: 1, entityTag: 'copalimayta', pos: at(TAMBOTOCO_SAUASERAY), disband: true },
-      line('Mama Ocllo', '—Sanemos a los heridos y sembremos. El maíz de esta tierra dará de comer a muchos.'),
+      whileOpen(
+        ['a4_meses'],
+        line('Mama Ocllo', '—Sanemos a los heridos y sembremos. El maíz de esta tierra dará de comer a muchos.'),
+      ),
       ...activate('a4_chacras', 'a4_cuartel', 'a4_meses'),
     ]),
     after('t_chacras', 'a4_chacras', [
@@ -1402,10 +1445,13 @@ export const mTambotoco: MissionDef = {
       guard(8, 5, TAMBOTOCO_SAUASERAY, TAMBOTOCO_HUANAYPATA, 8),
       // The barracks and the houses took the timber: the season's cutting is what the canchas will be roofed with.
       { type: 'resources', amount: { food: 100, wood: 60 } },
-      line(
-        MEMORIA,
-        'Pasa la cosecha, y Huanaypata da mucho maíz. Copalimayta también ha juntado a los suyos y espera formado ante su pueblo.',
-        9,
+      whileOpen(
+        ['a4_asalto'],
+        line(
+          MEMORIA,
+          'Pasa la cosecha, y Huanaypata da mucho maíz. Copalimayta también ha juntado a los suyos y espera formado ante su pueblo.',
+          9,
+        ),
       ),
       ...ASSAULT,
     ]),
@@ -1464,9 +1510,12 @@ export const mTambotoco: MissionDef = {
       ...activate('a5_acopio', 'a5_mojones', 'a5_incursion'),
     ]),
     after('t_acopio', 'a5_acopio', [
-      line(
-        'Mama Ocllo',
-        '—El maíz y la madera están en el depósito. Empieza por la cancha que quieras: el depósito paga mientras los obreros trabajan.',
+      whileOpen(
+        ['a5_fundada'],
+        line(
+          'Mama Ocllo',
+          '—El maíz y la madera están en el depósito. Empieza por la cancha que quieras: el depósito paga mientras los obreros trabajan.',
+        ),
       ),
       ...activate(...CANCHA_TURNS.map((turn) => turn.id)),
       objective('a5_fundada', 'activate'),
@@ -1481,11 +1530,14 @@ export const mTambotoco: MissionDef = {
       'a5_mojones',
       [
         alcabizas(4, 2, TAMBOTOCO_INTICANCHA),
-        line(
-          MEMORIA,
-          'Los alcabizas plantan sus mojones junto a las canchas y gritan: «¡Fuera, fuera de nuestra tierra!».',
-          8,
-          true,
+        whileOpen(
+          ['a5_toma'],
+          line(
+            MEMORIA,
+            'Los alcabizas plantan sus mojones junto a las canchas y gritan: «¡Fuera, fuera de nuestra tierra!».',
+            8,
+            true,
+          ),
         ),
       ],
       { unlessAny: ['a5_toma'] },
@@ -1495,7 +1547,7 @@ export const mTambotoco: MissionDef = {
       'a5_incursion',
       [
         alcabizas(5, 3, TAMBOTOCO_INTICANCHA),
-        line('Mama Huaco', '—Vuelven. Mientras tengan el agua, no dejarán la tierra.', 7, true),
+        whileOpen(['a5_toma'], line('Mama Huaco', '—Vuelven. Mientras tengan el agua, no dejarán la tierra.', 7, true)),
       ],
       { unlessAny: ['a5_toma'] },
     ),
@@ -1508,26 +1560,38 @@ export const mTambotoco: MissionDef = {
       // The raiders who got home put down their arms: the guard at the intake is what stands now.
       { type: 'withdraw', owner: 1, entityTag: 'alcabizas', pos: at(TAMBOTOCO_ENEMY), disband: true },
       guard(5, 3, TAMBOTOCO_INTAKE, TAMBOTOCO_INTICANCHA),
-      line('Mama Huaco', '—Inticancha está en pie. Ahora, el agua: quitémosles la acequia y harán lo que queramos.'),
+      whileOpen(
+        ['a5_toma'],
+        line('Mama Huaco', '—Inticancha está en pie. Ahora, el agua: quitémosles la acequia y harán lo que queramos.'),
+      ),
       shot({ x: TAMBOTOCO_CANAL_GATE.x + 1, z: TAMBOTOCO_CANAL_GATE.z + 1 }, TAMBOTOCO_SHOT.gate),
       ...activate('a5_toma'),
     ]),
     after('t_toma', 'a5_toma', [
-      line(MEMORIA, 'La bocatoma queda libre. Abre la compuerta y el agua correrá hacia las chacras nuevas.'),
+      whileOpen(
+        ['a5_acequia'],
+        line(MEMORIA, 'La bocatoma queda libre. Abre la compuerta y el agua correrá hacia las chacras nuevas.'),
+      ),
       ...activate('a5_acequia'),
     ]),
     after('t_acequia', 'a5_acequia', [
       alcabizas(5, 2, TAMBOTOCO_INTAKE),
-      line('Mama Huaco', '—¡El agua es nuestra! Ya vienen por ella: ¡que nadie se aparte de la bocatoma!', 7, true),
+      whileOpen(
+        ['a5_defensa'],
+        line('Mama Huaco', '—¡El agua es nuestra! Ya vienen por ella: ¡que nadie se aparte de la bocatoma!', 7, true),
+      ),
       ...activate('a5_defensa', 'a5_ola2', 'a5_ola3'),
     ]),
     after('t_ola2', 'a5_ola2', [
       alcabizas(5, 3, TAMBOTOCO_INTAKE),
-      line('Ayar Manco', '—¡Otra vez! ¡Cerrad el vado!', 5, true),
+      whileOpen(['a5_defensa'], line('Ayar Manco', '—¡Otra vez! ¡Cerrad el vado!', 5, true)),
     ]),
     after('t_ola3', 'a5_ola3', [
       alcabizas(6, 4, TAMBOTOCO_INTAKE),
-      line(MEMORIA, 'Sus chacras ya se secan. Los alcabizas ponen en este ataque todo lo que les queda.', 6, true),
+      whileOpen(
+        ['a5_defensa'],
+        line(MEMORIA, 'Sus chacras ya se secan. Los alcabizas ponen en este ataque todo lo que les queda.', 6, true),
+      ),
     ]),
     after('t_defensa', 'a5_defensa', [
       // The documented leverage (Sarmiento): without the water the alcabizas do as the newcomers wish.
