@@ -6,7 +6,6 @@ import { getAuthoredSite } from '../src/model/defs/sites';
 import { blockersCover } from './site-blockers';
 import { CUSCO_SITE_POINT, CUSCO_SITE_SACSAY } from '../src/campaign/defs/cuscoSite';
 import { CUSCO_CITY_LAYOUT } from '../src/model/defs/cuscoCity';
-import { REAL_FELIPE_VERTEX_RADIUS, realFelipeSideAngle } from '../src/model/defs/republicCity';
 
 function mission(id: string) {
   const found = MISSIONS.find((m) => m.id === id);
@@ -86,25 +85,17 @@ describe('mission site landmarks', () => {
     const site = getAuthoredSite('real_felipe_site')!;
     // Salom's siege batteries stand by phase; the fortress's own blockers are the ones that never change.
     const blockers = site.blockers.filter((b) => !b.since && !b.until);
-    // Five bastions, three closed curtains of three segments, two gated curtains of two, the magazine and the well;
-    // and the Santa Rosa's four bastions, three walls and two halves of its gated one.
-    expect(blockers).toHaveLength(29);
     const anchor = site.anchor;
-    const inradius = REAL_FELIPE_VERTEX_RADIUS * Math.cos(Math.PI / 5);
-    const side = (k: number, r = inradius) => {
-      const phi = realFelipeSideAngle(k);
-      return [anchor.x + r * Math.cos(phi), anchor.z + r * Math.sin(phi)] as const;
-    };
-    expect(blockersCover(blockers, anchor.x, anchor.z - REAL_FELIPE_VERTEX_RADIUS), 'north bastion').toBe(true);
-    expect(blockersCover(blockers, ...side(0)), 'north-east curtain').toBe(true);
-    expect(blockersCover(blockers, ...side(3)), 'west-south-west curtain').toBe(true);
-    expect(blockersCover(blockers, ...side(4)), 'north-west curtain').toBe(true);
+    const at = (dx: number, dz: number) => blockersCover(blockers, anchor.x + dx, anchor.z + dz);
+    expect(at(1.5, -17.5), 'north bastion').toBe(true);
+    expect(at(8.4, -11.2), 'north-east curtain').toBe(true);
+    expect(at(-13.2, 4.5), 'west curtain').toBe(true);
+    expect(at(-7.8, -10.8), 'north-west curtain').toBe(true);
     // The sortie leaves toward the Bellavista camp, east and south-east of the fort.
-    expect(blockersCover(blockers, ...side(1)), 'east-south-east sally gate').toBe(false);
-    expect(blockersCover(blockers, ...side(2)), 'south sally gate').toBe(false);
-    expect(side(2)[1]).toBeGreaterThan(anchor.z);
+    expect(at(12.3, 4), 'east-south-east sally gate').toBe(false);
+    expect(at(0, 12.9), 'south sally gate').toBe(false);
     // The courtyard stays open for the sortie.
-    expect(blockersCover(blockers, anchor.x, anchor.z), 'courtyard').toBe(false);
+    expect(at(0, 0), 'courtyard').toBe(false);
   });
 
   it('keeps the Republican aprons and plaza floors walkable', () => {

@@ -203,7 +203,8 @@ const BUDGETS = {
   // The Andean trees since 2026-12-30: kit 33,694 / 15 measured.
   m6b_guerra_civil: { sceneTriangles: 930_000, sceneDrawCalls: 870, kitTriangles: 42_000, kitDrawCalls: 18 },
   // La Independencia on its own 320 m map, five acts (2026-12-29, `--gpu`): opening 510,816 / 346, kit 12,600 / 2.
-  m8_independencia: { sceneTriangles: 560_000, sceneDrawCalls: 390, kitTriangles: 15_000, kitDrawCalls: 4 },
+  // 2026-12-31 (`--gpu`), natural light, the totora of the lake and the open bivouac: 668,952 / 351, kit 164,360 / 4.
+  m8_independencia: { sceneTriangles: 715_000, sceneDrawCalls: 390, kitTriangles: 175_000, kitDrawCalls: 4 },
   // Cusco 1536 opening: its own basin/Sacsayhuamán field, the city, the camp and the highland kit.
   // Measured 760,532 / 604 with 87,542 / 12 kit at ratification. The current structural pass reads
   // 640,346 / 389 with 71,454 / 16 kit after the Inca household dressing (#679). The scene cap is not
@@ -356,7 +357,8 @@ const BUDGETS = {
   // (`t_acto4`), framed on the groves east of the battery: 861,606 / 639, kit 81,112 / 20.
   m_lima_1821_battle: { sceneTriangles: 900_000, sceneDrawCalls: 750, kitTriangles: 84_000, kitDrawCalls: 21 },
   // m8_independencia: Canterac's charge at the mouth of the strait (2026-12-29, `--gpu`): 223,756 / 70.
-  m8_independencia_battle: { sceneTriangles: 260_000, sceneDrawCalls: 100, kitTriangles: 15_000, kitDrawCalls: 4 },
+  // 2026-12-31 (`--gpu`), natural light, the totora of the lake and the open bivouac: 374,162 / 82.
+  m8_independencia_battle: { sceneTriangles: 400_000, sceneDrawCalls: 100, kitTriangles: 175_000, kitDrawCalls: 4 },
   // m_real_felipe: 561,195 / 557, 59 rigs.
   // 2026-12-28 (`--gpu`), five acts: 857,180 / 776, kit 24,480 / 33.
   m_real_felipe_battle: { sceneTriangles: 915_000, sceneDrawCalls: 830, kitTriangles: 29_000, kitDrawCalls: 36 },
@@ -393,7 +395,8 @@ const BUDGETS = {
   // The Andean trees since 2026-12-30: kit 56,424 / 8 measured.
   m6b_guerra_civil_late: { sceneTriangles: 920_000, sceneDrawCalls: 570, kitTriangles: 70_000, kitDrawCalls: 10 },
   // Quinua with the tents pitched (2026-12-29, `--gpu`): 356,018 / 226.
-  m8_independencia_late: { sceneTriangles: 400_000, sceneDrawCalls: 260, kitTriangles: 15_000, kitDrawCalls: 4 },
+  // 2026-12-31 (`--gpu`), natural light, the totora of the lake and the open bivouac: 494,726 / 219.
+  m8_independencia_late: { sceneTriangles: 530_000, sceneDrawCalls: 260, kitTriangles: 175_000, kitDrawCalls: 4 },
   // Act V with the wall of Combapata standing (2026-12-28): 422,116 / 240 with 46,776 / 6 kit.
   // The Junta's city by day (2026-12-31, `--gpu`): 468,725 / 299, kit 27,508 / 8, frame p50 40 ms.
   m_junta_cusco_late: { sceneTriangles: 495_000, sceneDrawCalls: 320, kitTriangles: 30_000, kitDrawCalls: 9 },

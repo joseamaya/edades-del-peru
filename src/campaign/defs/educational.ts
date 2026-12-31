@@ -642,6 +642,10 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
         url: 'https://www.e-revistes.uji.es/index.php/tiemposamerica/article/download/8990/9130/49505',
       },
       {
+        text: 'Celis-Estrada y otros, «Real Felipe Fortress», Heritage 8(1), 23 (2025)',
+        url: 'https://mdpi.com/2571-9408/8/1/23',
+      },
+      {
         text: 'Stiglich, El Real Felipe del Callao (1926)',
         url: 'https://archive.org/details/elrealfelipedelc00stig',
       },

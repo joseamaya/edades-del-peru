@@ -1,6 +1,7 @@
 import { scatterAmbient, type AmbientPlacement, type AmbientSample } from './scatter';
 import type { AmbientQuery } from './ambientQuery';
 import type { GeographicRegion } from './profiles';
+import { RNG } from '../../util/rng';
 
 /**
  * Scatter props (visual only): desert cacti, wetland totora, rock clusters, shrubs, and the Supe
@@ -47,6 +48,33 @@ function suitability(id: PropId, s: AmbientSample): number {
 /** How many props a map of `mapSize` carries. */
 export function propCountFor(mapSize: number): number {
   return Math.round((mapSize * mapSize) / 1100);
+}
+
+/**
+ * Clumps of totora along a lake: from knee-deep water to the wet ground beside it, in stands with open shore between
+ * them. `depth` is how far the ground lies under the water (negative above it).
+ */
+export function planReeds(
+  seed: number,
+  beds: readonly { x: number; z: number; rx: number; rz: number; count: number }[],
+  depth: (x: number, z: number) => number,
+): PropPlacement[] {
+  const rng = new RNG((seed * 2654435761 + 97) >>> 0);
+  const out: PropPlacement[] = [];
+  for (const bed of beds) {
+    let placed = 0;
+    for (let attempt = 0; attempt < bed.count * 40 && placed < bed.count; attempt++) {
+      const x = bed.x + rng.range(-bed.rx, bed.rx);
+      const z = bed.z + rng.range(-bed.rz, bed.rz);
+      const under = depth(x, z);
+      if (under > 0.75 || under < -0.75) continue;
+      const stand = Math.sin(x * 0.19 + 1.1) * Math.sin(z * 0.23 + 0.4) + 0.5 * Math.sin((x + z) * 0.31);
+      if (stand < -0.25) continue;
+      out.push({ id: 'totora', x, z, rotY: rng.range(0, Math.PI * 2), scale: rng.range(0.8, 1.35) });
+      placed++;
+    }
+  }
+  return out;
 }
 
 /** Deterministic prop scatter (unit-tested with a fake query). */

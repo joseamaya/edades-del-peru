@@ -43,3 +43,15 @@ export function trial(
   game.destroy();
   return result;
 }
+
+/**
+ * How many of three playthroughs at nearby paces are won. One battle is decided by a few men, so a single run says
+ * more about its dice than about the mission.
+ */
+export function winsAt(missionId: string, makeBot: (game: any) => Bot, delays: readonly [number, number, number]) {
+  const runs = delays.map((delay) => ({ delay, ...trial(missionId, makeBot, { delay }) }));
+  return {
+    wins: runs.filter((r) => r.won).length,
+    log: runs.map((r) => `${r.delay}s ${r.won || r.goals}`).join(' | '),
+  };
+}

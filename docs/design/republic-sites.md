@@ -41,7 +41,7 @@ textures in the GLBs. At runtime the shared PBR detail sets are mapped by `ARCH_
 
 | Material                  | Runtime set                       | Use                                                                 |
 | ------------------------- | --------------------------------- | ------------------------------------------------------------------- |
-| `MAT-Arch_RepublicBrick`  | `wall_brick`, warm tint and lift  | Real Felipe curtains, bastions and magazine                         |
+| `MAT-Arch_RepublicBrick`  | `wall_brick`, warm tint and lift  | Magazine (plastered under natural light)                            |
 | `MAT-Arch_RepublicStone`  | `wall_fieldstone`, lifted         | Battery, fort bases, kerbs, corral, parapet, outcrops               |
 | `MAT-Arch_RepublicAdobe`  | `plaster_detail`, kept colour     | Warehouse, quebrada houses and chapel                               |
 | `MAT-Arch_RepublicEarth`  | `plaster_detail`, kept colour     | Earth gable roofs and flat parapet roofs                            |
@@ -76,8 +76,10 @@ was checked against:
 | `battery`     | Five-gun stone rampart, terreplein, magazine, flagpole  | 13 × 7.4 m      |
 | `warehouse`   | Adobe port warehouse with a loading door and earth roof | 10 × 6 m        |
 | `pier`        | Timber landing on piles                                 | none (walkable) |
-| `curtain`     | 12 m brick curtain on a stone base, crenellated         | 12 × 2.1 m      |
-| `bastion`     | Pentagonal Real Felipe corner bastion                   | 10 × 8.5 m      |
+| `curtain`     | 4 m of sloping stone wall, its walk and adobe parapet   | 4 × 2.35 m      |
+| `bastion`     | Pentagonal Real Felipe corner bastion with two guns     | 10 × 8.5 m      |
+| `torreon`     | Round cavalier of three storeys; stands on a bastion    | none (on top)   |
+| `casa_gobernador` | Governor's house with its roof battery; on a bastion | none (on top)  |
 | `magazine`    | Vaulted brick magazine under an earth roof              | 8 × 6 m         |
 | `fort_plaza`  | Paved fort courtyard                                    | none (floor)    |
 | `well`        | Stone well with timber frame                            | 2.2 × 2.2 m     |
@@ -91,13 +93,14 @@ was checked against:
 
 - **Arica.** The town under the Morro (mole, warehouses, San Marcos, two rows and loose houses), four gun batteries, the two
   square forts and the trenches, in parapets of sandbags that fall by phase: [`arica-site.md`](./arica-site.md).
-- **Real Felipe.** A regular pentagon of five bastions (the real trace is an irregular pentagon with five
-  bastions and the Rey and Reina towers, which the kit does not draw yet), curtains laid as short segments so
+- **Real Felipe.** An irregular pentagon of five bastions, with the two round towers (`torreon`) on the bastions that
+  face the bay and the governor's house (`casa_gobernador`) on the opposite one, curtains laid as short segments so
   the slanted sides block tightly, 4 m sally gates on the south and east-south-east sides (the scripted sortie
   leaves through them toward the Bellavista camp), the 30 × 24 m courtyard scaled to 18 × 18 m, the magazine
   in the north-west quadrant and the well in the south-east one. The courtyard stays open; the generic
   enemy centre and houses still spawn inside the fort, as the mission's besieged garrison. The Santa Rosa beside it is
-  a small square of the same pieces: four bastions at 0.6 scale and a gate to the south.
+  a triangle of the same pieces at 0.6 scale with a gate to the south, and San Miguel, to the north, a closed square. The
+  gated sides keep the plan they had: the sorties of `m_real_felipe` are balanced on that ground.
 - **Tarapacá.** The 18 × 11 m plaza at the village centre, the chapel closing the west end, two rows of
   three adobe houses (`adobe_row`) plus two outlying houses, the east street clear for the first Chilean
   column, the crest parapet and three outcrops, and the Pachica hamlet with its four houses and three-wall
@@ -113,7 +116,7 @@ was checked against:
 | Element                             | Source status                                 | In game                                                                       |
 | ----------------------------------- | --------------------------------------------- | ----------------------------------------------------------------------------- |
 | Port terrace, battery and warehouse | Documented port functions and defensive works | Kit pieces on the authored terrace.                                           |
-| Real Felipe bastions and curtains   | Documented fort form                          | Kit trace; the 24 m side and gate positions are compressed for the RTS scale. |
+| Real Felipe bastions, walls, towers | Documented fort form                          | Kit trace; the 24 m side and gate positions are compressed for the RTS scale. |
 | Adobe village, chapel and corral    | Documented quebrada settlement                | Kit houses, chapel with espadaña and stone corral.                            |
 | Trench/parapet on the heights       | Documented defensive line                     | Stone parapet and outcrops.                                                   |
 | Exact plans, bay counts, gun counts | Not reproduced                                | Marked plausible in the manifests; never presented as a survey.               |

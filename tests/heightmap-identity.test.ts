@@ -32,7 +32,8 @@ const EXPECTED: Record<string, string> = {
   // Mirrored east-west so Cusco and Sangarará lie north-west of Tinta (historical-fidelity pass).
   // Rebuilt natively on 320 m: the pampa of Junín with its lake, the ravine of Corpahuaico and the pampa of Quinua
   // under the Condorcunca.
-  independence: '434ebf7a5657397147da2f1709675df3d5215a9cc97eda4863e137aba14bf6ec',
+  // The lake of Reyes in its border of morass (Miller).
+  independence: 'c338baf1ce936de15e10e5a0bbfd2f23c4d4cbd99486bc1f9c4b1ae14c2f281c',
   // Rebuilt natively on 320 m: the Cusco, La Apacheta, the pass and one river with its three fords and its marsh.
   junta: 'eb0284c5fa72cf593c686907180aac581b3a7e19744c8c7d9bb2c153de1b5a7b',
   // Relief and erosion on Cerro Blanco and the foothills, a gently sloping beach on a curving shore; the

@@ -183,6 +183,14 @@ const LIME_WALL = {
   keepColor: true,
   natural: { set: 'plaster_hand', saturation: 0.8, worn: { under: 0xa88f6a, amount: 0.18 } },
 };
+/** Field stone laid with lime: under natural light, pale joints and no two stones alike. */
+const LIMED_STONE = {
+  set: 'wall_fieldstone',
+  tint: 0xd8d2c2,
+  normal: 0.8,
+  lift: 1.4,
+  natural: { set: 'wall_pirca', tint: 0xe2dac8, saturation: 0.35, lift: 2.6 },
+};
 /** Weathered timber under natural light, not the red of varnished wood. */
 const OLD_WOOD = { set: 'wood', tint: 0x7a5c46, normal: 0.7, natural: { saturation: 0.45, tint: 0x8a7c6c } };
 
@@ -363,22 +371,39 @@ export const ARCH_SURFACES: Record<
   // Republican: the fort's brick and stone, the quebrada's adobe and earth roofs, the timber of the
   // pier and the paved aprons. The photographed brick is dark, so the runtime lifts and warms it; the
   // adobe and earth keep their documented paint under the plaster detail set.
-  'MAT-Arch_RepublicBrick': { set: 'wall_brick', tint: 0xd8b7a8, normal: 0.7, lift: 1.35 },
-  'MAT-Arch_RepublicStone': { set: 'wall_fieldstone', tint: 0xd8d2c2, normal: 0.8, lift: 1.4 },
+  'MAT-Arch_RepublicBrick': {
+    set: 'wall_brick',
+    tint: 0xd8b7a8,
+    normal: 0.7,
+    lift: 1.35,
+    natural: { set: 'plaster_hand', tint: 0xb8a488, saturation: 0.5, lift: 1.35 },
+  },
+  'MAT-Arch_RepublicStone': LIMED_STONE,
   'MAT-Arch_RepublicAdobe': EARTH_WALL,
-  'MAT-Arch_RepublicEarth': { set: 'plaster_detail', normal: 0.9, keepColor: true },
+  'MAT-Arch_RepublicEarth': {
+    set: 'plaster_detail',
+    normal: 0.9,
+    keepColor: true,
+    natural: { set: 'plaster_hand', tint: 0xa38c68, saturation: 0.6 },
+  },
   'MAT-Arch_RepublicWood': OLD_WOOD,
   'MAT-Arch_RepublicPaving': { set: 'plaster_detail', normal: 0.6, keepColor: true },
   // The fort courtyard is the one Republican floor seen at dusk (Real Felipe); the grey slab set read navy
   // under the cool dusk sky, so it is warmed and lifted like the colonial paving, with flatter joints.
-  'MAT-Arch_RepublicPlaza': { set: 'ground_plaza', tint: 0xf2e2c4, normal: 0.35, lift: 1.7 },
+  'MAT-Arch_RepublicPlaza': {
+    set: 'ground_plaza',
+    tint: 0xf2e2c4,
+    normal: 0.35,
+    lift: 1.7,
+    natural: { saturation: 0.4, tint: 0xecd6aa, lift: 1.35 },
+  },
   'MAT-Arch_RepublicDark': { set: 'plaster_detail', normal: 0.6, keepColor: true },
   // Independence: lime plaster, adobe, canvas and earth keep their paint under the plaster detail set, the
   // tile is weathered like the colonial one, and the stone is lifted.
   'MAT-Arch_IndependencePlaster': LIME_WALL,
   'MAT-Arch_IndependenceAdobe': EARTH_WALL,
   'MAT-Arch_IndependenceTile': OLD_TILE_SURFACE,
-  'MAT-Arch_IndependenceStone': { set: 'wall_fieldstone', tint: 0xd8d2c2, normal: 0.8, lift: 1.4 },
+  'MAT-Arch_IndependenceStone': LIMED_STONE,
   'MAT-Arch_IndependenceWood': OLD_WOOD,
   'MAT-Arch_IndependenceCanvas': { set: 'plaster_detail', normal: 0.5, keepColor: true },
   'MAT-Arch_IndependenceEarth': { set: 'plaster_detail', normal: 0.9, keepColor: true },

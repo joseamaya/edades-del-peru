@@ -159,7 +159,7 @@ export class MissionMarkers {
         group.position.set(def.at.x, groundAt(def.at.x, def.at.z), def.at.z);
         group.rotation.y = def.yaw;
       } else if (def.kind === 'rails') this.buildPainted(group, railsGeometry(def.path, groundAt));
-      else if (def.kind === 'brook' && def.look === 'stream') this.buildStream(group, def);
+      else if (def.kind === 'brook' && def.look) this.buildStream(group, def);
       else if (def.kind === 'brook')
         this.buildWater(group, (wide) => brookGeometry(def.path, def.width * wide, groundAt), 2.3);
       else if (def.kind === 'puddles') this.buildWater(group, (wide) => puddlesGeometry(def.at, wide, groundAt), 1.25);
@@ -274,8 +274,8 @@ export class MissionMarkers {
   private buildStream(group: THREE.Group, def: Extract<MissionMarker, { kind: 'brook' }>): void {
     this.flowingWater(
       group,
-      streamGeometry(def.path, def.width, this.groundAt, 0.9),
-      streamGeometry(def.path, def.width, this.groundAt),
+      streamGeometry(def.path, def.width, this.groundAt, 0.9, def.look === 'rivulet'),
+      streamGeometry(def.path, def.width, this.groundAt, 0, def.look === 'rivulet'),
       'stream_water',
     );
   }
@@ -851,7 +851,49 @@ export class MissionMarkers {
     return geometry;
   }
 
+  /** Messes in the open: a fire, the men's blankets spread round it and their muskets piled by threes. */
+  private buildBivouac(group: THREE.Group, at: readonly { x: number; z: number }[]): void {
+    const wool = [0x6f6252, 0x8a7a62, 0x565049].map((color) => ({ color, pieces: new Pieces() }));
+    const wood = new Pieces();
+    const steel = new Pieces();
+    const embers = new Pieces();
+    at.forEach((p, i) => {
+      this.layFire(wood, embers, p.x, p.z);
+      const men = 5 + (i % 2);
+      for (let k = 0; k < men; k++) {
+        // A place is left open on the side the wood comes in by.
+        const a = i * 1.3 + ((k + 0.5) / (men + 1)) * Math.PI * 2;
+        const r = 2.1 + 0.25 * ((i + k) % 3);
+        const [x, z] = [p.x + Math.cos(a) * r, p.z + Math.sin(a) * r];
+        const y = this.groundAt(x, z);
+        const lie = -a + 0.25 * Math.sin(i * 2.1 + k * 1.7);
+        const blanket = wool[(i + k) % 3]!.pieces;
+        blanket.add(new THREE.BoxGeometry(1.7, 0.07, 0.72).rotateY(lie), x, y + 0.05, z);
+        // The knapsack he sleeps on, at the end away from the fire.
+        const [hx, hz] = [x + Math.cos(a) * 0.72, z + Math.sin(a) * 0.72];
+        wood.add(new THREE.BoxGeometry(0.3, 0.2, 0.42).rotateY(lie), hx, y + 0.14, hz);
+      }
+      const back = i * 1.3 + Math.PI * 1.93;
+      for (const side of [-0.35, 0.35]) {
+        const [x, z] = [p.x + Math.cos(back + side) * 3.4, p.z + Math.sin(back + side) * 3.4];
+        const y = this.groundAt(x, z);
+        for (let k = 0; k < 3; k++) {
+          const turn = (k / 3) * Math.PI * 2 + i;
+          const lean = (g: THREE.BufferGeometry) => g.translate(0, 0, 0.33).rotateX(-0.26).rotateY(turn);
+          wood.add(lean(new THREE.BoxGeometry(0.06, 0.95, 0.09).translate(0, 0.48, 0)), x, y, z);
+          steel.add(lean(new THREE.CylinderGeometry(0.02, 0.025, 0.85, 5).translate(0, 1.2, 0)), x, y, z);
+        }
+      }
+    });
+    for (const { color, pieces } of wool)
+      pieces.into(group, this, new THREE.MeshStandardMaterial({ color, roughness: 1 }));
+    wood.into(group, this, new THREE.MeshStandardMaterial({ color: 0x3d2c1e, roughness: 1 }));
+    steel.into(group, this, new THREE.MeshStandardMaterial({ color: 0x7c7f80, roughness: 0.5, metalness: 0.4 }));
+    embers.into(group, this, new THREE.MeshStandardMaterial({ color: 0xff8a3a, emissive: 0xd9561a }));
+  }
+
   private buildCamp(group: THREE.Group, def: Extract<MissionMarker, { kind: 'camp' }>): void {
+    if (def.open) return this.buildBivouac(group, def.at);
     const hides = new Pieces();
     const doors = new Pieces();
     const logs = new Pieces();

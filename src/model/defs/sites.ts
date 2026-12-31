@@ -61,8 +61,13 @@ import { MANTARO_HEIGHTFIELD } from './mantaroHeightmap';
 import { MIRAFLORES_PHASE_PLAN, mirafloresWorksBlockers } from './mirafloresWorks';
 import { MIRAFLORES_HEIGHTFIELD } from './mirafloresHeightmap';
 import { MIRAFLORES_REDOUBTS, MIRAFLORES_SIZE, MIRAFLORES_VILLAGE } from './mirafloresValley';
-import { INDEPENDENCE_WORKS_PHASES, QUINUA_CHURCH, QUINUA_TENTS, independenceWorksBlockers } from './independenceWorks';
-import { INDEPENDENCE_PLACES, INDEPENDENCE_SIZE } from './independenceValley';
+import {
+  INDEPENDENCE_WORKS_PHASES,
+  QUINUA_CHURCH,
+  QUINUA_BIVOUAC,
+  independenceWorksBlockers,
+} from './independenceWorks';
+import { INDEPENDENCE_PLACES, INDEPENDENCE_REEDS, INDEPENDENCE_SIZE } from './independenceValley';
 import { TUPAC_CHURCH, TUPAC_PHASE_PLAN, TUPAC_VIVERES, tupacWorksBlockers } from './tupacWorks';
 import {
   REBELLION,
@@ -169,7 +174,7 @@ import { TAMBOTOCO_INTICANCHA, TAMBOTOCO_SHRINE } from './tambotocoLayout';
 import { TAMBOTOCO_PHASE_PLAN, tambotocoBlockers } from './tambotocoCity';
 import { CUSCO_COLONIAL, LIMA_1821_COLONIAL, colonialHouseBlockers } from './colonialLayout';
 import { LIMA_1821_CITY, LIMA_1821_FORT, LIMA_1821_SIZE } from './lima1821Valley';
-import { LIMA1821_HEIGHTFIELD } from './lima1821Heightmap';
+import { LIMA1821_HEIGHTFIELD, LIMA1821_RIVER_PATH } from './lima1821Heightmap';
 import { colonialCityBlockers } from './colonialCity';
 import { citySkirtBlockers } from './cityFabric';
 import {
@@ -393,6 +398,8 @@ export interface SiteEnvirons {
   /** The only current authored opening deployment: Caral's camera-facing arc. */
   opening?: 'caral';
   suppressPropIds?: readonly string[];
+  /** Totora standing in the shallows and the morass of a lake, as the map's own shores give it. Drawn, never cut. */
+  reeds?: readonly { x: number; z: number; rx: number; rz: number; count: number }[];
   suppressFaunaIds?: readonly string[];
 }
 
@@ -1286,7 +1293,7 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
   },
   independence_site: {
     id: 'independence_site',
-    environs: { suppressPropIds: ['cactus'] },
+    environs: { suppressPropIds: ['cactus', 'shrub'], reeds: INDEPENDENCE_REEDS },
     label: 'De Rancas a la pampa de Quinua',
     modelName: 'independence_site',
     hideModel: true,
@@ -1303,7 +1310,7 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     heritageProxies: [
       { id: 'independence_chapel', ...QUINUA_CHURCH, w: 11, d: 7.4, h: 10 },
       { id: 'rancas_viveres', ...INDEPENDENCE_PLACES.cobertizo, w: 9.6, d: 5.4, h: 3.6 },
-      { id: 'quinua_vivac', ...QUINUA_TENTS, w: 4, d: 24, h: 2.6 },
+      { id: 'quinua_vivac', ...QUINUA_BIVOUAC, w: 14, d: 30, h: 1.4 },
     ],
     heritageSince: { quinua_vivac: 'vivac' },
     blockers: independenceWorksBlockers(),
@@ -1323,8 +1330,9 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       suppressSnow: true,
       palette: 'altiplano',
       // August to December: the ichu is straw.
-      grade: { saturation: 0.72, balance: [1.05, 0.98, 1.1] },
-      water: { deep: '#1c3a44', shallow: '#4f7a74', sheen: 0.06, foam: 0, fog: 0.22, refraction: 0.15 },
+      grade: { saturation: 0.85, balance: [1.03, 1.0, 1.0] },
+      // Shallow, peaty water among the reeds.
+      water: { deep: '#3b4a52', shallow: '#74806f', sheen: 0.06, foam: 0, fog: 0.22, refraction: 0.15, seaDetail: 1 },
     },
   },
   arica_site: {
@@ -1411,6 +1419,20 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       ...DEFAULT_SITE_TERRAIN,
       flatNormals: true,
       suppressSnow: true,
+      // The sand plain of the Callao: dry, with the bay grey-green under the coast's haze.
+      dryGround: { amount: 0.85, sand: 0.9, dirt: 0.5 },
+      grade: { saturation: 0.95, balance: [1.02, 1, 1.12] },
+      water: {
+        deep: '#1b3a44',
+        shallow: '#557f76',
+        sheen: 0.08,
+        // A sheltered bay: no more than a low surf.
+        foam: 0.3,
+        fog: 0.3,
+        refraction: 0.2,
+        surf: 0.6,
+        seaDetail: 1,
+      },
     },
   },
   // Tarapacá (1879): the site moved to the village in the quebrada. The Arica GLB is not loaded; the
@@ -1765,7 +1787,18 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       dryGround: { amount: 0.85, sand: 0.9, dirt: 0.3 },
       grade: { saturation: 0.9, balance: [1.02, 1, 1.2] },
       moisture: { valleyHeight: 6.2, valleyRange: 3.2, bankStart: 0.12, bankRange: 0.1 },
-      water: { deep: '#0f2a2e', shallow: '#2a5652', sheen: 0.15, foam: 0.12, fog: 0.3, refraction: 0.2 },
+      // The Pacific of the Callao and the Rímac, silty over its cobbles.
+      water: {
+        deep: '#1b3a44',
+        shallow: '#557f76',
+        sheen: 0.08,
+        foam: 0.5,
+        fog: 0.3,
+        refraction: 0.2,
+        surf: 1,
+        seaDetail: 1,
+        river: { path: LIMA1821_RIVER_PATH, halfWidth: 4.5, deep: '#4a5344', shallow: '#8c8766', speed: 1.2 },
+      },
     },
   },
   // Los reductos (1881): the village, Barranco and the line of redoubts on their own 320 m map.

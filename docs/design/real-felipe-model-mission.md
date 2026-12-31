@@ -36,11 +36,11 @@ whole group, so `t_minas` is held back with `unlessAny: ['a4_corte']` instead.
 
 - 256 m coast transect, painted ground every 2 m, worker crossing ≈2:22.
 - `real_felipe_site` uses the Callao heightfield and draws the **Real Felipe** from the Republican kit
-  ([`republic-sites.md`](./republic-sites.md)): a regular pentagon with five bastions (the real fort is an
-  irregular pentagon with the Rey, Reina, San Felipe, San Carlos and San José bastions), segmented curtains,
+  ([`republic-sites.md`](./republic-sites.md)): an irregular pentagon with its five bastions (Rey, Reina,
+  San Felipe, San Carlos and San José), the two round towers over the bay, the governor's house, segmented curtains,
   a magazine, a well and a paved courtyard. The south and east-south-east sides keep 4 m sally gates open
-  toward the Bellavista camp for the scripted sortie; the other curtains are closed. The Rey and Reina towers
-  are not in the kit yet. The kit is an abstraction — the real fort is larger — and
+  toward the Bellavista camp for the scripted sortie; the other curtains are closed. The triangular
+  Santa Rosa and the square San Miguel complete the three castles. The kit is an abstraction — the real fort is larger — and
   no heritage card is attached: the fortress is the objective area, not a museum.
 - The kit's blockers come from the same placements (`realFelipeCityBlockers`) and the site opts into
   `simulationCollision`, so the headless match blocks the walls too. The procedural `real-felipe` landmark

@@ -48,6 +48,12 @@ export const INDEPENDENCE_PLACES = {
   cumbre: { x: 306, z: 238 },
 } as const;
 
+/** The totora of the lake of Reyes and of the marsh that spills from it: where to look for it, and how many clumps. */
+export const INDEPENDENCE_REEDS = [
+  { ...INDEPENDENCE_PLACES.lago, rx: 64, rz: 36, count: 170 },
+  { x: 90, z: 103, rx: 20, rz: 18, count: 40 },
+] as const;
+
 /** The rivulet of the marsh that the squadrons had to cross. */
 export const INDEPENDENCE_RIVULET = [
   { x: 96, z: 86 },

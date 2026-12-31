@@ -3,7 +3,8 @@ import { INDEPENDENCE_HEIGHTFIELD } from '../../../model/defs/independenceHeight
 import { INDEPENDENCE_PLACES, INDEPENDENCE_RIVULET, INDEPENDENCE_SIZE } from '../../../model/defs/independenceValley';
 import {
   INDEPENDENCE_COBERTIZO_FRONT,
-  INDEPENDENCE_ROOFS,
+  QUINUA_MESSES,
+  RANCAS_MESSES,
   INDEPENDENCE_SOCAVON_FRONT,
 } from '../../../model/defs/independenceWorks';
 import type { WaveTactic } from '../../waveFormation';
@@ -321,12 +322,20 @@ export const m8Independencia: MissionDef = {
     vegetationKit: 'andes',
     vegetation: {
       density: 0,
+      coverStyle: 'caral',
+      wild: { dry: 0.85, highland: true },
+      groundCover: 1.2,
       groundCoverWeights: { grass: 0.5, ichu: 1.8, fern: 0, pebble: 0.5, gravel: 0.4 },
     },
     resources: { tree: 0, mine: 0, well: 0, berry: 0, hunt: 0, fishing: 0, scatter: 0 },
     culturalLandscape: null,
   },
-  atmosphere: { fogDensity: 0.0009, sunWarmth: 1.0, skyTint: '#c9d6dc' },
+  atmosphere: {
+    fogDensity: 0.0009,
+    sunWarmth: 1.0,
+    skyTint: '#c9d6dc',
+    naturalLight: { bounce: '#8a8468', ground: { trodden: '#8f7b5c', tilled: '#6c5a3d' } },
+  },
   timeOfDay: 'morning',
   startingEra: Era.REPUBLIC,
   unitSpeedScale: 0.75,
@@ -527,9 +536,10 @@ export const m8Independencia: MissionDef = {
   ],
   fires: [{ objectiveId: 'a0_campana', pos: at(P.herreria, 5, 2), count: 2, height: 0.3, until: 'a2_sale' }],
   markers: [
-    { kind: 'brook', path: INDEPENDENCE_RIVULET, width: 1.6 },
-    { kind: 'roofs', tile: false, houses: INDEPENDENCE_ROOFS.straw },
-    { kind: 'roofs', tile: true, houses: INDEPENDENCE_ROOFS.tile },
+    { kind: 'brook', path: INDEPENDENCE_RIVULET, width: 1.8, look: 'rivulet' },
+    // The patriots' nights in the open: at the review ground until they march, and behind their line at Quinua.
+    { kind: 'camp', open: true, at: RANCAS_MESSES, until: 'a2_sale' },
+    { kind: 'camp', open: true, at: QUINUA_MESSES, from: 'a4_quinua' },
     { kind: 'pirca', a: spot(P.casa, -7, 6), b: spot(P.casa, 8, 7) },
     { kind: 'crates', at: [spot(P.ceja, -10, -8), spot(P.ceja, -8, -10)], until: 'a3_noche' },
     {
@@ -540,6 +550,7 @@ export const m8Independencia: MissionDef = {
     },
     {
       kind: 'camp',
+      open: true,
       at: [spot(P.pampa, -14, -14), spot(P.pampa, -16, 2), spot(P.pampa, -14, 18)],
       from: 'a4_tur',
       until: 'a5_manana',

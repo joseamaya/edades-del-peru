@@ -181,6 +181,7 @@ LIMA_1821_SITE = (176.0, 150.0)
 LIMA_1821_FORT = (50.0, 174.0)
 # Where the Rimac can be crossed: Bocanegra, the bridge of Lima and the road to Late.
 LIMA_1821_FORDS = (74.0, 176.0, 272.0)
+LIMA_1821_FORD_HALF = 12.0
 # Low hills: (x, z, radius, rise): San Lorenzo, El Pino and the heights of Monterrico.
 LIMA_1821_HILLS = ((118.0, 72.0, 20.0, 3.6), (228.0, 236.0, 14.0, 1.6), (282.0, 214.0, 20.0, 3.4))
 
@@ -204,10 +205,11 @@ def lima1821(x: float, z: float) -> float:
     h += smooth(18.0, 0.0, z) * (4.0 + math.sin(x * 0.11)) * smooth(150.0, 190.0, x)
     fort = 1.0 - smooth(25.0, 36.0, math.hypot(x - LIMA_1821_FORT[0], z - LIMA_1821_FORT[1]))
     h = h * (1.0 - fort) + 4.0 * fort
-    # A ford is a gravel bar above the wading margin of the path grid, with banks low enough to walk down (tests/lima-1821-played.test.ts).
-    bar = max(1.0 - smooth(9.0, 16.0, abs(x - ford)) for ford in LIMA_1821_FORDS)
-    mask = (1.0 - smooth(2.5, 6.5 + 7.0 * bar, abs(z - rimac_z(x)))) * smooth(26.0, 38.0, x)
-    h = h * (1.0 - mask) + min(h, 1.0 + 2.0 * bar) * mask
+    # A ford is a gravel bar half a metre under water, so the river runs whole, with banks low enough to walk down
+    # (tests/lima-1821-played.test.ts).
+    bar = max(1.0 - smooth(LIMA_1821_FORD_HALF - 3.0, LIMA_1821_FORD_HALF + 4.0, abs(x - ford)) for ford in LIMA_1821_FORDS)
+    mask = (1.0 - smooth(2.5, 6.5 + 2.0 * bar, abs(z - rimac_z(x)))) * smooth(20.0, 32.0, x)
+    h = h * (1.0 - mask) + min(h, 1.0 + 0.72 * bar) * mask
     return site_pad(max(0.3, h), x, z, LIMA_1821_SITE, LIMA_Y)
 
 
@@ -417,7 +419,10 @@ def callao(x: float, z: float) -> float:
     # (tests/geographic-heightfields.test.ts floods the sampled grid and requires a single water body) and
     # leaves a dry east shore beside the fort for the blockade battery.
     mouth = 1.0 - smooth(0.0, 1.0, math.hypot((x - 62.0) / 50.0, (z - 106.0) / 30.0))
-    bay = max(bay, bight, mouth)
+    # North of the mouth it is open sea: the bay looks north-west, behind the spit of La Punta.
+    roads = (1.0 - smooth(80.0, 112.0, x - 0.16 * z)) * (1.0 - smooth(104.0, 124.0, z + 0.12 * x))
+    # They run into each other without a corner in the shore.
+    bay = 1.0 - (1.0 - max(bay, bight)) * (1.0 - mouth) * (1.0 - roads)
     h = h * (1.0 - bay) + 0.4 * bay
     # San Lorenzo: the low island that shelters the bay (un-normalised metres, so it stays an islet).
     island = 1.0 - smooth(9.0, 14.0, math.hypot(x - 30, z - 122))
@@ -431,6 +436,11 @@ def callao(x: float, z: float) -> float:
     # The hillock beside the Santa Rosa where the Caracas dug in on 7 January 1826 (`REAL_FELIPE_HUACA`).
     h += 2.8 * math.exp(-(((x - 160.0) ** 2 + (z - 141.0) ** 2) / (2 * 7.0**2)))
     return site_pad(max(0.4, h), x, z, ARICA_SITE, CALLAO_Y)
+
+
+def callao_coast(z: float) -> float:
+    """The mainland's waterline: the easternmost water at this z."""
+    return max((x * 0.5 for x in range(0, 360) if callao(x * 0.5, z) < WATER), default=0.0)
 
 
 # La quebrada on its own 320 m map (src/model/defs/tarapacaValley.ts holds the same places).
@@ -745,7 +755,11 @@ def independence(x: float, z: float) -> float:
         h -= 0.9 * gully
     # The lake, and the marsh that spills from it towards the strait.
     lake = math.hypot((x - RANCAS_LAKE[0]) / RANCAS_LAKE[2], (z - RANCAS_LAKE[1]) / RANCAS_LAKE[3])
-    m = 1.0 - smooth(0.82, 1.18, lake + 0.05 * math.sin(x * 0.21) + 0.04 * math.sin(z * 0.33))
+    lake += 0.05 * math.sin(x * 0.21) + 0.04 * math.sin(z * 0.33)
+    # Miller: "skirted by a broad border of morass". Firm enough to walk, a hand above the water.
+    border = 1.0 - smooth(1.3, 1.62, lake)
+    h = h * (1.0 - border) + min(h, 2.95 + 0.2 * noise(x * 2.2, z * 2.2, 1.1)) * border
+    m = 1.0 - smooth(0.82, 1.18, lake)
     h = h * (1.0 - m) + 1.0 * m
     marsh = 1.0 - smooth(9.0, 17.0, math.hypot((x - JUNIN_MARSH[0]) * 0.9, z - JUNIN_MARSH[1]))
     h = h * (1.0 - marsh) + (2.5 + 0.9 * noise(x * 2.6, z * 2.6, 0.7)) * marsh
@@ -757,10 +771,10 @@ def paint_independence(h: Height, x: float, z: float) -> tuple[float, float, flo
     elevation = h(x, z)
     slope = slope_at(h, x, z)
     rock = max(smooth(0.34, 0.6, slope), 0.5 * smooth(14.0, 19.0, elevation))
-    wet = 1.0 - smooth(WATER + 0.2, WATER + 1.7, elevation)
-    camps = ((62.0, 34.0, 20.0), (40.0, 48.0, 9.0), (118.0, 22.0, 8.0), (44.0, 122.0, 10.0), (40.0, 254.0, 14.0), (86.0, 250.0, 9.0), (138.0, 250.0, 10.0), (176.0, 238.0, 18.0), (222.0, 238.0, 14.0))
+    wet = 1.0 - smooth(WATER + 0.3, WATER + 1.9, elevation)
+    camps = ((62.0, 34.0, 20.0), (40.0, 48.0, 9.0), (118.0, 22.0, 8.0), (44.0, 122.0, 10.0), (40.0, 254.0, 14.0), (86.0, 250.0, 9.0), (138.0, 250.0, 10.0), (176.0, 238.0, 12.0), (222.0, 238.0, 7.0))
     worn = max(1.0 - smooth(0.4 * r, 1.4 * r, math.hypot(x - cx, z - cz)) for cx, cz, r in camps)
-    dry = 0.3 * smooth(170.0, 200.0, z)
+    dry = 0.05 * smooth(170.0, 200.0, z)
     free = 1.0 - rock
     sand = free * 0.5 * wet
     grass = free * (1.0 - 0.5 * wet) * (1.0 - 0.75 * worn) * (0.95 - dry) * mottle(x, z)
@@ -787,6 +801,10 @@ class Field:
     # Shallow fords over the inline river: (z centre, half-width) in metres. The bed stays under the
     # waterline, so the pathfinder has to treat those cells as walkable water.
     fords: tuple[tuple[float, float], ...] = ()
+    # The river runs along the other axis: a ford's centre is an `x` where the river runs from east to west.
+    ford_axis: str = 'z'
+    # Waterline x of the sea at each z, for a coast with surf.
+    coast: Callable[[float], float] | None = None
 
 
 FIELDS = (
@@ -799,8 +817,11 @@ FIELDS = (
         'heightmapCodec',
         (),
         world=320.0,
-        inline_river=tuple((float(x), round(rimac_z(x), 1)) for x in range(28, 321, 4)),
+        inline_river=tuple((float(x), round(rimac_z(x), 1)) for x in range(320, 19, -4)),
         inline_half_width=4.5,
+        fords=tuple((x, LIMA_1821_FORD_HALF) for x in LIMA_1821_FORDS),
+        ford_axis='x',
+        coast=lima1821_coast,
     ),
     Field(
         'tupac',
@@ -836,6 +857,7 @@ FIELDS = (
         lambda h, x, z: paint_coastal_city(h, x, z, ARICA_SITE, False, 0.12),
         'heightmapCodec',
         (),
+        coast=callao_coast,
     ),
     Field('tarapaca', 321, tarapaca, paint_tarapaca, 'heightmapCodec', (), world=320.0),
     Field(
@@ -939,9 +961,17 @@ def write(field: Field) -> None:
         )
     fords = (
         '  fords: [\n'
-        + ''.join(f'    {{ z: {z:.1f}, halfWidth: {half:.1f} }},\n' for z, half in field.fords)
+        + ''.join(f'    {{ {field.ford_axis}: {z:.1f}, halfWidth: {half:.1f} }},\n' for z, half in field.fords)
         + '  ],\n'
         if field.fords
+        else ''
+    )
+    coast_step = 4
+    coast = (
+        f'  coast: {{ step: {coast_step}, x: ['
+        + ', '.join(f'{field.coast(float(z)):.1f}' for z in range(0, int(field.world) + 1, coast_step))
+        + '] },\n'
+        if field.coast
         else ''
     )
     text = (
@@ -978,6 +1008,7 @@ def write(field: Field) -> None:
         f'  ground: {{ size: {key}_GROUND_SIZE, weights: {key}_GROUND }},\n'
         f'{river}'
         f'{fords}'
+        f'{coast}'
         '};\n'
     )
     path = OUT / f'{field.name}Heightmap.ts'

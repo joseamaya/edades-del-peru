@@ -3,6 +3,7 @@ import { distanceToPath } from '../../util/math';
 import type { GroundCoverPlacement } from './groundCover';
 import type { AuthoredSiteId } from './sites';
 import { CUSCO_1780_PLAZA, CUSCO_1814_PLAZA, cuscoStreets } from './cuscoColonialCity';
+import { INDEPENDENCE_PLACES } from './independenceValley';
 import { LIMA_1535_PLACES } from './lima1535Valley';
 import { VILCABAMBA_1572_PLACES } from './vilcabamba1572Valley';
 import { YAHUAR_COURT, YAHUAR_INTICANCHA_GATE } from './yahuarCusco';
@@ -84,6 +85,30 @@ export const ESPLANADES: Partial<Record<AuthoredSiteId, Esplanade>> = {
         ],
         width: 24,
         strength: 0.9,
+      },
+    ],
+    stony: [],
+    pale: [],
+  },
+  // The square of Quinua, bare earth, and the ground at Rancas where the army drills.
+  independence_site: {
+    tracks: [],
+    roads: [
+      {
+        points: [
+          [INDEPENDENCE_PLACES.quinua.x - 6, INDEPENDENCE_PLACES.quinua.z + 1],
+          [INDEPENDENCE_PLACES.quinua.x + 7, INDEPENDENCE_PLACES.quinua.z + 1],
+        ],
+        width: 17,
+        strength: 0.9,
+      },
+      {
+        points: [
+          [INDEPENDENCE_PLACES.rancas.x - 9, INDEPENDENCE_PLACES.rancas.z],
+          [INDEPENDENCE_PLACES.rancas.x + 9, INDEPENDENCE_PLACES.rancas.z],
+        ],
+        width: 16,
+        strength: 0.6,
       },
     ],
     stony: [],

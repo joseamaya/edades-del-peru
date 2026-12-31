@@ -190,7 +190,12 @@ export const mLima1821: MissionDef = {
       { from: at(VALLEY.surco), to: at(VALLEY.cieneguilla), width: 3 },
     ],
   },
-  atmosphere: { fogDensity: 0.002, sunWarmth: 0.98, skyTint: '#d9d9cf' },
+  atmosphere: {
+    fogDensity: 0.0014,
+    sunWarmth: 0.96,
+    skyTint: '#d7dcd8',
+    naturalLight: { bounce: '#a09474', ground: { trodden: '#968462', tilled: '#6f5c42' } },
+  },
   timeOfDay: 'morning',
   startingEra: Era.REPUBLIC,
   unitSpeedScale: 0.75,
@@ -300,6 +305,9 @@ export const mLima1821: MissionDef = {
     [BuildingKind.FORTRESS]: 'Fortín',
     [BuildingKind.BARRACKS]: 'Cuartel',
   },
+  buildingModels: { [BuildingKind.CENTER]: { type: 'casa_costa' } },
+  openingBuildingModels: true,
+  enemyBuildings: { [BuildingKind.CENTER]: { model: { type: 'casa_costa' }, name: 'Real Felipe' } },
   // The 1820 expedition was flintlock line infantry; muzzle-loading rifle companies are plausible, a
   // telescopic «tirador de élite» is not.
   unitNames: { [UnitKind.RIFLEMAN]: 'Cazador' },
