@@ -20,6 +20,8 @@ estudio de la arquitectura colonial*; Gutiérrez, *Arquitectura virreinal*):
   `adobera`, `amarradero`): see the block
   that builds them. No tile, no paving and no fountain: those came later.
 
+- The highland villages (`casa_paja`, `casas_paja`, `galeria`, `crujia`): see the block that builds them.
+
 Game-safe output follows the Caral/Cusco kits: Principled BSDF only, flat colours, irregularity in geometry
 and a COLOR_0 tint, at most 8 materials for the whole kit. Units are game metres (a person is 1.86). +Z up in
 Blender, exported Y-up; the front (doors, arcades) faces -Y in Blender, i.e. +Z in the game. Origin at the
@@ -707,6 +709,187 @@ def amarradero(mats, lod):
     return kit
 
 
+# ------------------------------------------------------------------------------------------ the highland villages
+# The Cusco's country in 1780 and 1814 (`src/model/defs/tupacWorks.ts`, `juntaWorks.ts`). Documented: adobe houses under
+# a gable of ichu straw, entered stooping (Lazarillo de ciegos caminantes, 1773; Squier, 1877); obrajes as large houses
+# of patios with corridors round them (Lazarillo). Assumed: every size, the yard, the roof of the obraje and its posts,
+# the plan and the windows of the barracks.
+
+def gabled(kit, cx, cy, w, d, eave, rise, key, door=None, windows=(), wall_key='adobe', thick=0.45):
+    """Four walls whose two ends rise to the ridge. `door` is (u, width, height) on the front."""
+    hx, hy = w / 2, d / 2
+    front = [(door[0] + hx, door[1], door[2], 0.0)] if door else []
+    kit.slab((cx - hx, cy - hy + thick / 2), (cx + hx, cy - hy + thick / 2), thick,
+             opening_outline(w, eave, front), wall_key)
+    kit.slab((cx + hx, cy + hy - thick / 2), (cx - hx, cy + hy - thick / 2), thick,
+             [(0, 0), (w, 0), (w, eave), (0, eave)], wall_key)
+    for sx in (-1, 1):
+        x = cx + sx * (hx - thick / 2)
+        ends = ((x, cy - hy), (x, cy + hy)) if sx > 0 else ((x, cy + hy), (x, cy - hy))
+        kit.slab(*ends, thick, [(0, 0), (d, 0), (d, eave), (hy, eave + rise), (0, eave)], wall_key)
+    if door:
+        kit.box(cx + door[0], cy - hy + thick * 0.7, 0.0, door[1], 0.06, door[2], 'dark')
+        kit.box(cx + door[0], cy - hy + 0.05, door[2], door[1] + 0.5, 0.2, 0.16, 'wood')
+    for u, z, size in windows:
+        kit.box(cx + u, cy - hy + 0.02, z, size, 0.1, size, 'dark')
+
+
+def straw_roof(kit, cx, cy, w, d, eave, rise, over=0.42, end=0.3, thick=0.34):
+    """A thick gable of ichu: a shaggy, uneven eave, a rounded back and a ridge bound down with rope."""
+    rng = kit.rng
+    segs, rows = (max(4, round(w / 0.9)), 3) if kit.lod == 0 else (2, 1)
+    hx, hy = w / 2 + end, d / 2 + over
+    fall = rise * over / (d / 2)
+    wave = [rng.uniform(-0.05, 0.05) for _ in range(segs + 1)]
+    for side in (-1, 1):
+        def slope(side=side):
+            top, low = [], []
+            for i in range(segs + 1):
+                x = cx - hx + 2 * hx * i / segs
+                tops, lows = [], []
+                for r in range(rows + 1):
+                    t = r / rows
+                    ragged = rng.uniform(-0.09, 0.09) if kit.lod == 0 and r == rows else 0.0
+                    y = cy + side * (hy + ragged) * t
+                    z = eave + rise + wave[i] * (1 - t) - (rise + fall) * t
+                    # The straw is laid thicker towards the middle of the slope.
+                    puff = thick + 0.1 * math.sin(math.pi * t)
+                    tops.append(kit.bm.verts.new((x, y, z + puff)))
+                    lows.append(kit.bm.verts.new((x, y, z)))
+                top.append(tops)
+                low.append(lows)
+            quads = []
+            for i in range(segs):
+                for r in range(rows):
+                    quads.append((top[i][r], top[i + 1][r], top[i + 1][r + 1], top[i][r + 1]))
+                    quads.append((low[i][r], low[i][r + 1], low[i + 1][r + 1], low[i + 1][r]))
+                quads.append((top[i][rows], top[i + 1][rows], low[i + 1][rows], low[i][rows]))
+                quads.append((top[i][0], low[i][0], low[i + 1][0], top[i + 1][0]))
+            for i in (0, segs):
+                for r in range(rows):
+                    quads.append((top[i][r], top[i][r + 1], low[i][r + 1], low[i][r]))
+            for q in quads:
+                f = kit.bm.faces.new(q)
+                f.material_index = kit.mat('mat')
+                f.smooth = False
+        kit.shell(slope)
+    ridge = eave + rise + thick
+    kit.box(cx, cy, ridge - 0.1, 2 * hx + 0.06, 0.44, 0.2, 'mat')
+    if kit.lod == 0:
+        for i in range(max(2, round(w / 1.8))):
+            n = max(2, round(w / 1.8))
+            x = cx - hx + 2 * hx * (i + 0.5) / n
+            for side in (-1, 1):
+                kit.box(x, cy + side * 0.27, ridge - 0.24, 0.06, 0.06, 0.32, 'wood')
+
+
+def casa_paja(mats, lod):
+    """One room of adobe under straw, its low door in the long side, with a bench of earth and the jars by it."""
+    kit = Kit(mats, lod, 401)
+    gabled(kit, 0.0, 0.0, 6.4, 4.2, 2.1, 1.75, 'adobe', door=(-0.5, 0.95, 1.5), windows=((1.9, 1.25, 0.34),))
+    straw_roof(kit, 0.0, 0.0, 6.4, 4.2, 2.1, 1.75)
+    kit.box(1.9, -2.36, 0.0, 1.9, 0.5, 0.4, 'adobe')
+    if lod == 0:
+        jars(kit, ((-2.3, -2.6), (-2.75, -2.4)))
+    return kit
+
+
+def casas_paja(mats, lod):
+    """A family's two houses set square to each other, the yard between them half closed by a low wall."""
+    kit = Kit(mats, lod, 402)
+    gabled(kit, -0.6, 2.4, 6.6, 4.0, 2.1, 1.7, 'adobe', door=(0.4, 0.95, 1.5), windows=((-1.9, 1.25, 0.32),))
+    straw_roof(kit, -0.6, 2.4, 6.6, 4.0, 2.1, 1.7)
+    side = Kit(mats, lod, 403)
+    gabled(side, 0.0, 0.0, 4.6, 3.4, 1.9, 1.45, 'adobe', door=(0.3, 0.9, 1.45))
+    straw_roof(side, 0.0, 0.0, 4.6, 3.4, 1.9, 1.45, over=0.36)
+    # Its door looks into the yard, to the left.
+    bmesh.ops.rotate(side.bm, verts=side.bm.verts, cent=(0, 0, 0), matrix=Matrix.Rotation(-math.pi / 2, 3, 'Z'))
+    ak.merge_kit(kit, side, (2.9, -2.75, 0.0))
+    rng = kit.rng
+    for i, (x, y, sx, sy) in enumerate(((-3.7, -1.6, 0.4, 2.0), (-3.7, -3.5, 0.4, 1.8), (-2.5, -4.3, 2.6, 0.4))):
+        kit.box(x, y, 0.0, sx, sy, 0.95 + (rng.uniform(-0.12, 0.08) if lod == 0 else 0.0), 'adobe')
+    if lod == 0:
+        woodpile(kit, -2.7, -0.4)
+        jars(kit, ((0.9, -0.2), (0.5, 0.0)))
+    return kit
+
+
+def lean_tile(kit, w, y0, z0, y1, z1, thick=0.2):
+    """One slope of tile from the edge (y0, z0) up to (y1, z1), its lower edge a little uneven."""
+    segs = 8 if kit.lod == 0 else 1
+    hx = w / 2
+    def build():
+        cols = []
+        for i in range(segs + 1):
+            x = -hx + w * i / segs
+            dz = kit.rng.uniform(-0.04, 0.03) if kit.lod == 0 and 0 < i < segs else 0.0
+            cols.append([kit.bm.verts.new(p) for p in
+                         ((x, y0, z0 + dz), (x, y1, z1), (x, y1, z1 - thick), (x, y0, z0 + dz - thick))])
+        for a, b in zip(cols, cols[1:]):
+            for k in range(4):
+                n = (k + 1) % 4
+                kit.bm.faces.new((a[k], a[n], b[n], b[k])).material_index = kit.mat('tile')
+        for c in (cols[0], cols[-1]):
+            kit.bm.faces.new(c).material_index = kit.mat('tile')
+    kit.shell(build)
+
+
+def galeria(mats, lod):
+    """One bay-run of the obraje: workrooms of adobe and, along the patio, a corridor on wooden posts, all under tile.
+    Runs are set end to end round the patio."""
+    kit = Kit(mats, lod, 411)
+    w, back, room, front = 9.6, 3.1, -0.7, -3.0
+    thick, eave, ridge = 0.5, 3.1, 4.7
+    doors = [(w * (i + 0.5) / 3, 1.3, 2.1, 0.0) for i in range(3)]
+    kit.slab((-w / 2, room + thick / 2), (w / 2, room + thick / 2), thick, opening_outline(w, eave + 0.6, doors), 'adobe')
+    kit.slab((w / 2, back - thick / 2), (-w / 2, back - thick / 2), thick,
+             [(0, 0), (w, 0), (w, eave), (0, eave)], 'adobe')
+    mid = (back + room) / 2
+    for sx in (-1, 1):
+        x = sx * (w / 2 - thick / 2)
+        a, b = (x, room), (x, back)
+        n = back - room
+        outline = [(0, 0), (n, 0), (n, eave), (n / 2, ridge - 0.25), (0, eave + 0.6)]
+        if sx < 0:
+            a, b = b, a
+            outline = [(0, 0), (n, 0), (n, eave + 0.6), (n / 2, ridge - 0.25), (0, eave)]
+        kit.slab(a, b, thick, outline, 'adobe')
+    for u, dw, dh, _ in doors:
+        kit.box(u - w / 2, room + thick * 0.7, 0.0, dw, 0.06, dh, 'dark')
+        kit.box(u - w / 2, room + 0.03, dh, dw + 0.5, 0.16, 0.16, 'wood')
+    kit.box(0.0, (room + front) / 2, 0.0, w, room - front, 0.14, 'adobe')
+    posts = 4
+    for i in range(posts):
+        x = -w / 2 + w * (i + 0.5) / posts
+        kit.box(x, front + 0.25, 0.0, 0.42, 0.42, 0.34, 'adobe')
+        kit.box(x, front + 0.25, 0.3, 0.2, 0.2, 2.1, 'wood')
+        if lod == 0:
+            kit.box(x, front + 0.25, 2.28, 0.8, 0.18, 0.16, 'wood')
+    kit.box(0.0, front + 0.25, 2.42, w, 0.2, 0.2, 'wood')
+    lean_tile(kit, w, front - 0.35, 2.7, mid, ridge)
+    lean_tile(kit, w, back + 0.45, eave - 0.1, mid, ridge)
+    kit.box(0.0, mid, ridge - 0.08, w, 0.34, 0.18, 'tile')
+    return kit
+
+
+def crujia(mats, lod):
+    """One run of the barracks: a long whitewashed room, a door and four barred windows to the yard, under tile."""
+    kit = Kit(mats, lod, 421)
+    w, d, height, thick = 12.8, 5.8, 3.3, 0.6
+    wall(kit, w, d, height, thick, front=[(w / 2, 1.5, 2.3, 0.0)])
+    for u in (-4.7, -2.5, 2.5, 4.7):
+        window(kit, 'front', u, 1.2, 0.8, 1.1, 1, w, d)
+        if lod == 0:
+            for k in (-0.2, 0.0, 0.2):
+                kit.box(u + k, -d / 2 - 0.03, 1.2, 0.05, 0.05, 1.1, 'wood')
+    for sx in (-1, 1):
+        x = sx * (w / 2 - thick / 2)
+        a, b = ((x, -d / 2), (x, d / 2)) if sx > 0 else ((x, d / 2), (x, -d / 2))
+        kit.slab(a, b, thick, [(0, height), (d, height), (d / 2, height + 1.55)], 'plaster')
+    tile_roof(kit, w, d, height, 1.75, overhang=0.5, end_overhang=0.0)
+    return kit
+
+
 ASSETS = {
     'catedral': catedral,
     'cabildo': cabildo,
@@ -726,6 +909,10 @@ ASSETS = {
     'picota': picota,
     'adobera': adobera,
     'amarradero': amarradero,
+    'casa_paja': casa_paja,
+    'casas_paja': casas_paja,
+    'galeria': galeria,
+    'crujia': crujia,
 }
 
 CONFIDENCE = {
@@ -748,6 +935,10 @@ CONFIDENCE = {
     'picota': 'documented',
     'adobera': 'inferred',
     'amarradero': 'inferred',
+    'casa_paja': 'inferred',
+    'casas_paja': 'inferred',
+    'galeria': 'inferred',
+    'crujia': 'inferred',
 }
 
 BUDGET = {'catedral': MONUMENT_BUDGET, 'casona_row': ak.BLOCK_BUDGET}

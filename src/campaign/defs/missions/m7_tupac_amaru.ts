@@ -322,7 +322,12 @@ export const m7TupacAmaru: MissionDef = {
       groundCoverWeights: { grass: 0.3, ichu: 1.6, pebble: 0.5, gravel: 0.3 },
     },
   },
-  atmosphere: { fogDensity: 0.0012, sunWarmth: 0.95, skyTint: '#cbd0d0' },
+  atmosphere: {
+    fogDensity: 0.0012,
+    sunWarmth: 0.95,
+    skyTint: '#cbd0d0',
+    naturalLight: { bounce: '#8a8468', ground: { trodden: '#8f7752', tilled: '#6c5a3d' } },
+  },
   timeOfDay: 'morning',
   startingEra: Era.VICEROYALTY,
   unitSpeedScale: 0.8,
@@ -419,7 +424,11 @@ export const m7TupacAmaru: MissionDef = {
   ],
   allowedTechs: ['irrigation_canal'],
   // The farm is named an andén here, so it is drawn as one.
-  buildingModels: { [BuildingKind.FARM]: { type: 'anden' } },
+  buildingModels: {
+    [BuildingKind.FARM]: { type: 'anden' },
+    [BuildingKind.CENTER]: { type: 'casa_tungasuca' },
+  },
+  openingBuildingModels: true,
   buildingNames: { [BuildingKind.BARRACKS]: 'Cuartel', [BuildingKind.FARM]: 'Andén' },
   // 1780 infantry carried the flintlock fusil: «Fusilero», not the early-colonial «Mosquetero».
   unitNames: {

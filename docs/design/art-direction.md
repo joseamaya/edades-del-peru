@@ -233,7 +233,7 @@ the engine. Do not rebuild the whole site as one GLB.
   `timeOfDayValue` (0 night .. 1 day) when the named preset is not the right sun height; it is the initial
   default and the player's time-of-day option still overrides it.
 - **Natural light (by stages; today the pre-Inca missions, Tambotoco, Yahuar Pampa, La Guerra del Norte,
-  La Guerra Civil, Cusco en llamas, La Ciudad de los Reyes and El último Inca):** a mission opts in with
+  La Guerra Civil, Cusco en llamas, La Ciudad de los Reyes, El último Inca, La Gran Rebelión and La Junta del Cusco):** a mission opts in with
   `atmosphere.naturalLight: { bounce, ground }` (`src/rendering/naturalLook.ts`). One light model for ground, loose
   cover, buildings and people: the sky fills the shade at about half the sun's strength and the ground gives its
   own colour back (`bounce`), so a wall in the shade keeps its material instead of going black. The scene takes

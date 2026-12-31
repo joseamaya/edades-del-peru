@@ -133,7 +133,8 @@ const BUDGETS = {
   // La Junta's opening on its 320 m valley, by night (2026-12-28, software): 418,674 / 291 with 33,022 / 17 kit,
   // capped ~7 % over. The four-act version drew 700,460.
   // 2026-12-30: with the chilca, kit 35,516 / 17 -> 36,900 / 19.
-  m_junta_cusco: { sceneTriangles: 450_000, sceneDrawCalls: 315, kitTriangles: 39_000, kitDrawCalls: 19 },
+  // 2026-12-30 (`--gpu`): main had grown to 507,178 / 399; with natural light and the new barracks 454,774 / 351.
+  m_junta_cusco: { sceneTriangles: 485_000, sceneDrawCalls: 375, kitTriangles: 39_000, kitDrawCalls: 19 },
   // Moche valley opening on the 320 m map (the 256 m transect stretched ×1.25): the canal, the huacas, the
   // works' quarries and the starting column. 2026-12-10 software: 530,520 / 352 (kit 115,228 / 22); the
   // 550k / 125k cap leaves ~4 % / 8 % headroom. The late view measures 501,740 / 429 (kit 113,132 / 10) and
@@ -292,7 +293,8 @@ const BUDGETS = {
   // 2026-12-07 (`--gpu`, period battles rollout): the doubled garrison stands in this view; measured 595,397 / 461.
   // ~5 draws per added rig (no instancing); re-recorded ~7 % over.
   // The 320 m valley (2026-12-28): 472,541 / 369 with 38,374 / 16 kit, its willows by the rivers.
-  m7_tupac_amaru: { sceneTriangles: 505_000, sceneDrawCalls: 395, kitTriangles: 42_000, kitDrawCalls: 18 },
+  // 2026-12-30 (`--gpu`), natural light and the straw villages: 474,171 / 331 (main 471,381 / 367), kit 42,120 / 18.
+  m7_tupac_amaru: { sceneTriangles: 505_000, sceneDrawCalls: 355, kitTriangles: 45_000, kitDrawCalls: 18 },
   // The huacas plaza under Recuay pressure: measured ~721k / 568; still over art-direction §7's 600k target.
   // Kit 4,172 / 6 with the Moche household dressing (#679); since the regional ground and trees (#759) the late
   // view holds the coastal grove: 68,072 / 10 on 2026-12-08, capped ~7 % over like the opening.
@@ -339,10 +341,13 @@ const BUDGETS = {
   // m_vilcabamba, the assault on Huayna Pucará (2026-12-30, `--gpu`): 467,910 / 57. Opening 550,191 / 99, late 551,231 / 177.
   m_vilcabamba_battle: { sceneTriangles: 540_000, sceneDrawCalls: 90, kitTriangles: 2_500, kitDrawCalls: 6 },
   // m7_tupac_amaru, Del Valle before the wall (2026-12-28): 484,977 / 296 with 40,764 / 9 kit.
-  m7_tupac_amaru_battle: { sceneTriangles: 520_000, sceneDrawCalls: 320, kitTriangles: 44_000, kitDrawCalls: 11 },
+  // 2026-12-30 (`--gpu`): 546,110-560,856 / 293-324, frame p50 31 ms (main 519,242 / 359, 48 ms).
+  m7_tupac_amaru_battle: { sceneTriangles: 600_000, sceneDrawCalls: 350, kitTriangles: 44_000, kitDrawCalls: 11 },
   // Umachiri, the king's infantry in the Llalli (`t_acto5`, `t_cubrir`; 2026-12-28, software): 455,042 / 366, kit
   // 12,320 / 2.
-  m_junta_cusco_battle: { sceneTriangles: 490_000, sceneDrawCalls: 395, kitTriangles: 14_000, kitDrawCalls: 4 },
+  // 2026-12-30 (`--gpu`): the camera follows the fight, so runs differ: 334,335-545,728 / 199-461, kit 27,966 / 10 (main
+  // 24,880 / 10), frame p50 43-76 ms (main 74 ms).
+  m_junta_cusco_battle: { sceneTriangles: 585_000, sceneDrawCalls: 495, kitTriangles: 30_000, kitDrawCalls: 11 },
   // m_lima_1821: 838,770 / 692, 74 rigs. 2026-12-07: the battle row is Canterac against the siege line
   // (`t_acto4`), framed on the groves east of the battery: 861,606 / 639, kit 81,112 / 20.
   m_lima_1821_battle: { sceneTriangles: 900_000, sceneDrawCalls: 750, kitTriangles: 84_000, kitDrawCalls: 21 },

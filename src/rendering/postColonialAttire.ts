@@ -1,7 +1,9 @@
 import type { RigVariant } from '../model/defs/modelAssets';
 import {
   ENSLAVED_SPEC,
+  PEASANT_SPEC,
   isEnslavedVariant,
+  isPeasantVariant,
   isPostColonialVariant,
   postColonialRoleForVariant,
   postColonialSpecForVariant,
@@ -17,6 +19,7 @@ import { dressUniform } from './uniformAttire';
  */
 export function dressPostColonial(rig: RigInstance, variant: RigVariant): RigVariantHandle | null {
   if (isEnslavedVariant(variant)) return dressUniform(rig, variant, ENSLAVED_SPEC, 'worker');
+  if (isPeasantVariant(variant)) return dressUniform(rig, variant, PEASANT_SPEC, 'worker');
   if (!isPostColonialVariant(variant)) return null;
   const spec = postColonialSpecForVariant(variant);
   if (!spec) return null;

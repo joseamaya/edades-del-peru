@@ -105,3 +105,32 @@ export function thatchTone(color: string): string {
   _tone.setHSL(_hsl.h, Math.min(0.12, _hsl.s * 0.2), shade * 0.94);
   return `#${_tone.getHexString()}`;
 }
+
+/**
+ * Shift a sampled diffuse colour towards orange, then mix it towards its luma: `hue` degrees around the
+ * grey axis (a warm tint cannot raise the green of a red map), `saturation` 1 keeps the map, 0 is grey.
+ */
+export function applyArchTone(material: THREE.MeshStandardMaterial, saturation: number, hue: number): void {
+  const value = saturation.toFixed(2);
+  const hueValue = hue.toFixed(3);
+  const previousHook = material.onBeforeCompile;
+  material.onBeforeCompile = (shader, renderer) => {
+    previousHook.call(material, shader, renderer);
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <map_fragment>',
+      `#include <map_fragment>
+  float archAngle = ${hueValue} * 0.01745329252;
+  float archCos = cos(archAngle);
+  float archSin = sin(archAngle);
+  vec3 archAxis = vec3(0.577350269);
+  diffuseColor.rgb =
+    diffuseColor.rgb * archCos +
+    cross(archAxis, diffuseColor.rgb) * archSin +
+    archAxis * dot(archAxis, diffuseColor.rgb) * (1.0 - archCos);
+  float archLuma = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+  diffuseColor.rgb = mix(vec3(archLuma), diffuseColor.rgb, ${value});`,
+    );
+  };
+  const previousKey = material.customProgramCacheKey.bind(material);
+  material.customProgramCacheKey = () => `${previousKey()}|arch-tone-${value}-${hueValue}`;
+}

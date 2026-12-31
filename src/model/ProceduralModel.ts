@@ -22,7 +22,7 @@ import { MaterialTex } from '../rendering/Textures';
 import { getGeneratedMaterial } from '../rendering/Biomes';
 import { CHAVIN_MAIZE, CROP_STEP, PREINCA_FIELD, cropParts, type CropId } from './preincaCrops';
 import { CAMP_CLOTH, CAMP_TENT, CHIEFS_TENT, tentCloth, tentDoor, tentFlap, type TentSize } from './campTent';
-import { MASONRY_LIFT, isNaturalLook, thatchTone, wallSet } from '../rendering/naturalLook';
+import { MASONRY_LIFT, applyArchTone, isNaturalLook, thatchTone, wallSet } from '../rendering/naturalLook';
 
 /** Procedural texture types available for materials. */
 type TexKind =
@@ -162,6 +162,9 @@ const TEX_GEN: Partial<Record<TexKind, string>> = {
  * colours (see `bakeVertexAO`), so `color` is not part of the key: parts that
  * differ only by colour collapse into a single material and one merged mesh.
  */
+/** How far the photographed tile is turned and faded under natural light, as in the kits' roofs. */
+const OLD_CLAY = { saturation: 0.36, hue: 12 } as const;
+
 function mat(opts: MatOpts = {}): THREE.MeshStandardMaterial {
   const key = `${opts.metalness ?? ''}|${opts.roughness ?? ''}|${opts.emissive ?? ''}|${opts.emissiveIntensity ?? ''}|${opts.opacity ?? ''}|${opts.transparent ? 1 : 0}|${opts.flatShading ? 1 : 0}|${opts.tex ? wallSet(TEX_GEN[opts.tex] ?? opts.tex) : ''}|${opts.tex ?? ''}|${opts.normal ?? ''}`;
   const cached = matCache.get(key);
@@ -206,6 +209,11 @@ function mat(opts: MatOpts = {}): THREE.MeshStandardMaterial {
         m.normalScale = new THREE.Vector2(0.7, 0.7);
       }
     }
+  }
+  // The photographed tile is red all through: a tint cannot make it the brown of old clay.
+  if (opts.tex === 'roof' && isNaturalLook()) {
+    applyArchTone(m, OLD_CLAY.saturation, OLD_CLAY.hue);
+    m.userData.oldClay = true;
   }
   // The smooth twin of a flat-shaded material (see unflatten in mergeStaticParts).
   if (opts.flatShading) m.userData.smoothOpts = { ...opts, flatShading: false };
@@ -1402,6 +1410,15 @@ function buildStructure(type: string, ctx: BuildContext): THREE.Group {
     case 'chiefs_tent':
       buildCampTent(b, CHIEFS_TENT);
       return b.finish();
+    case 'casa_tungasuca':
+      buildTungasucaHouse(b);
+      return b.finish();
+    case 'casona_cusco':
+      buildCuscoCasona(b);
+      return b.finish();
+    case 'casa_paja':
+      buildStrawHouse(b);
+      return b.finish();
 
     case 'market_steam':
       buildMarket(b, 2.6, 'wood');
@@ -1527,6 +1544,169 @@ function buildCampTent(b: Builder, size: TentSize): void {
       b.box(0.08, 0.2, 0.08, pole, { x: side * (half.w + 0.25), y: 0.1, z: u * half.d, sharp: true });
     }
   }
+}
+
+/** A house of the southern highlands around 1800: its body, its two slopes and the ends that rise to the ridge. */
+interface HighlandBody {
+  x?: number;
+  z?: number;
+  /** Along the ridge and across it. */
+  w: number;
+  d: number;
+  h: number;
+  rise: number;
+  /** The ridge runs across the front instead of along it. */
+  turned?: boolean;
+  roof: 'tile' | 'straw';
+  wall: string;
+  /** The ground floor in stone, up to this height. */
+  stone?: number;
+}
+
+const HIGHLAND = { lime: '#ddd3bd', adobe: '#b39a76', stone: '#a49c8c', tile: '#d8c6a0', straw: '#c3ab78' } as const;
+
+function highlandBody(b: Builder, o: HighlandBody): void {
+  const { w, d, h, rise } = o;
+  const x = o.x ?? 0;
+  const z = o.z ?? 0;
+  const straw = o.roof === 'straw';
+  const thick = straw ? 0.17 : 0.1;
+  const over = straw ? 0.2 : 0.24;
+  const size = (along: number, up: number, across: number) =>
+    o.turned ? ([across, up, along] as const) : ([along, up, across] as const);
+  const stone = o.stone ?? 0;
+  if (stone > 0)
+    b.box(...size(w + 0.06, stone, d + 0.06), HIGHLAND.stone, { x, y: stone / 2, z, tex: 'cutstone', sharp: true });
+  b.box(...size(w, h - stone, d), o.wall, { x, y: stone + (h - stone) / 2, z, tex: 'plaster', sharp: true });
+  // The two ends, as one wedge under the slopes.
+  const wedge = b.shape(
+    `highland-gable-${w}-${d}-${rise}`,
+    () => {
+      const end = new THREE.Shape([
+        new THREE.Vector2(-d / 2, 0),
+        new THREE.Vector2(d / 2, 0),
+        new THREE.Vector2(0, rise),
+      ]);
+      return new THREE.ExtrudeGeometry(end, { depth: w, bevelEnabled: false }).translate(0, 0, -w / 2);
+    },
+    o.wall,
+    { x, y: h, z, tex: 'plaster' },
+  );
+  if (!o.turned) wedge.rotation.y = Math.PI / 2;
+  const pitch = Math.atan2(rise, d / 2);
+  const slope = Math.hypot(rise, d / 2) + over;
+  for (const s of [-1, 1]) {
+    const across = (s * Math.cos(pitch) * slope) / 2;
+    const y = h + rise - (Math.sin(pitch) * slope) / 2 + thick / 2;
+    b.box(...size(w + 0.3, thick, slope), straw ? HIGHLAND.straw : HIGHLAND.tile, {
+      x: o.turned ? x + across : x,
+      y,
+      z: o.turned ? z : z + across,
+      ...(o.turned ? { rz: -s * pitch } : { rx: s * pitch }),
+      tex: straw ? 'thatch' : 'roof',
+      texScale: 2,
+      sharp: true,
+    });
+  }
+  b.box(...size(w + 0.32, 0.1, straw ? 0.26 : 0.16), straw ? HIGHLAND.straw : HIGHLAND.tile, {
+    x,
+    y: h + rise + thick,
+    z,
+    tex: straw ? 'thatch' : 'roof',
+    sharp: true,
+  });
+}
+
+/** A dark opening with its lintel on a wall that looks to the front (`z` is the wall's face). */
+function highlandOpening(b: Builder, x: number, y: number, z: number, w: number, h: number, frame: string): void {
+  b.box(w, h, 0.05, '#241b15', { x, y: y + h / 2, z, sharp: true });
+  b.box(w + 0.16, 0.08, 0.1, frame, { x, y: y + h + 0.04, z, sharp: true });
+}
+
+/**
+ * Túpac Amaru's house at Tungasuca. Documented: a main body of two storeys stands. The front, the roof of tile and the
+ * low wing with its yard are the game's (`docs/historia/campanas/tupac_amaru.md`).
+ */
+function buildTungasucaHouse(b: Builder): void {
+  const front = 0.42;
+  highlandBody(b, {
+    x: -0.45,
+    z: -0.6,
+    w: 3.5,
+    d: 2,
+    h: 2.5,
+    rise: 0.75,
+    roof: 'tile',
+    wall: HIGHLAND.lime,
+    stone: 0.3,
+  });
+  highlandOpening(b, -0.45, 0, front, 0.62, 1.15, b.pal.darkWood);
+  for (const x of [-1.6, 0.7]) highlandOpening(b, x, 0.55, front, 0.34, 0.45, b.pal.darkWood);
+  for (const x of [-1.6, -0.45, 0.7]) highlandOpening(b, x, 1.6, front, 0.38, 0.55, b.pal.darkWood);
+  highlandBody(b, {
+    x: 1.7,
+    z: 0.75,
+    w: 2.3,
+    d: 1.3,
+    h: 1.35,
+    rise: 0.5,
+    turned: true,
+    roof: 'tile',
+    wall: HIGHLAND.adobe,
+  });
+  // The yard's wall, open towards the road.
+  for (const [x, z, w, d] of [
+    [-2.05, 1.1, 0.18, 1.5],
+    [-1.5, 1.85, 1.2, 0.18],
+    [0.65, 1.85, 0.9, 0.18],
+  ] as const) {
+    b.box(w, 0.6, d, HIGHLAND.adobe, { x, y: 0.3, z, tex: 'plaster', sharp: true });
+  }
+  b.group.name = 'casa_tungasuca';
+}
+
+/**
+ * The seat of the Junta: one of Cusco's casonas. Documented for the type: cut stone below, adobe above, tile, and wings
+ * round a paved yard. No source says in which house the Junta sat (`docs/historia/campanas/junta_cusco.md`).
+ */
+function buildCuscoCasona(b: Builder): void {
+  const front = 2.04;
+  highlandBody(b, { z: 1.25, w: 4.2, d: 1.5, h: 2.6, rise: 0.6, roof: 'tile', wall: HIGHLAND.lime, stone: 1.25 });
+  b.box(0.98, 1.24, 0.1, HIGHLAND.stone, { y: 0.62, z: front, tex: 'cutstone', sharp: true });
+  highlandOpening(b, 0, 0, front + 0.05, 0.66, 1.06, HIGHLAND.stone);
+  for (const x of [-1.45, 1.45]) highlandOpening(b, x, 0.5, front, 0.34, 0.42, HIGHLAND.stone);
+  // One open balcony of wood over the door, and a window either side.
+  highlandOpening(b, 0, 1.5, front - 0.02, 0.5, 0.75, b.pal.darkWood);
+  b.box(1.3, 0.07, 0.36, b.pal.darkWood, { y: 1.44, z: front + 0.14, sharp: true });
+  b.box(1.3, 0.05, 0.05, b.pal.darkWood, { y: 1.8, z: front + 0.29, sharp: true });
+  for (let i = 0; i < 6; i++) {
+    b.box(0.04, 0.36, 0.04, b.pal.darkWood, { x: -0.6 + i * 0.24, y: 1.62, z: front + 0.29, sharp: true });
+  }
+  for (const x of [-1.45, 1.45]) highlandOpening(b, x, 1.6, front - 0.02, 0.38, 0.6, b.pal.darkWood);
+  for (const s of [-1, 1]) {
+    highlandBody(b, {
+      x: s * 1.55,
+      z: -0.75,
+      w: 2.5,
+      d: 1.1,
+      h: 1.9,
+      rise: 0.42,
+      turned: true,
+      roof: 'tile',
+      wall: HIGHLAND.lime,
+    });
+  }
+  b.box(2, 0.05, 2.5, HIGHLAND.stone, { y: 0.03, z: -0.75, tex: 'cutstone', sharp: true });
+  b.box(2.02, 1.3, 0.18, HIGHLAND.adobe, { y: 0.65, z: -1.95, tex: 'plaster', sharp: true });
+  b.group.name = 'casona_cusco';
+}
+
+/** A comunero's room of adobe under ichu, the same house as the villages' (`casa_paja` of the colonial kit). */
+function buildStrawHouse(b: Builder): void {
+  highlandBody(b, { w: 2.5, d: 1.7, h: 1.05, rise: 0.8, roof: 'straw', wall: HIGHLAND.adobe });
+  highlandOpening(b, -0.2, 0, 0.86, 0.42, 0.72, b.pal.darkWood);
+  b.box(0.7, 0.2, 0.22, HIGHLAND.adobe, { x: 0.75, y: 0.1, z: 0.98, tex: 'plaster', sharp: true });
+  b.group.name = 'casa_paja';
 }
 
 function buildGate(b: Builder, style: FortStyle): void {
@@ -6848,14 +7028,21 @@ function buildLandmarkStructure(type: LandmarkId, ctx: BuildContext): THREE.Grou
 const modelCache = new Map<string, THREE.Group>();
 const landmarkCache = new Map<string, THREE.Group>();
 
+/** three's `clone` drops the shader hook, and with it the tone of the old tile. */
+function cloneMaterial(source: THREE.Material): THREE.Material {
+  const own = source.clone();
+  if (own.userData.oldClay) applyArchTone(own as THREE.MeshStandardMaterial, OLD_CLAY.saturation, OLD_CLAY.hue);
+  return own;
+}
+
 /** Clone a template; the instance owns its materials (geometry stays shared). */
 function instantiateTemplate(template: THREE.Group): THREE.Group {
   const inst = template.clone();
   inst.traverse((obj) => {
     const mesh = obj as THREE.Mesh;
     if (!mesh.isMesh) return;
-    if (Array.isArray(mesh.material)) mesh.material = mesh.material.map((m) => m.clone());
-    else if (mesh.material) mesh.material = mesh.material.clone();
+    if (Array.isArray(mesh.material)) mesh.material = mesh.material.map(cloneMaterial);
+    else if (mesh.material) mesh.material = cloneMaterial(mesh.material);
   });
   return inst;
 }

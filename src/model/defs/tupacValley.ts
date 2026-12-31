@@ -1,3 +1,5 @@
+import type { Polyline } from '../../util/math';
+
 /**
  * La Gran Rebelión (`m7_tupac_amaru`): the places of the rebellion on the mission's own 320 m map, in world metres
  * (+x east, +z south). Distances are much compressed (the Cusco lies some 80 km from Tinta), the order is the real
@@ -32,3 +34,15 @@ export const REBELLION = {
   /** The road south: Langui, and beyond it Azángaro. */
   langui: { x: 194, z: 310 },
 } as const;
+
+/** The Apurímac's course through its gorge, downstream (`APURIMAC` in the relief). */
+export const TUPAC_APURIMAC_PATH: Polyline = [
+  [184, 320],
+  [154, 298],
+  [126, 276],
+  [106, 262],
+  [88, 258],
+  [70, 258],
+  [40, 246],
+  [0, 214],
+];

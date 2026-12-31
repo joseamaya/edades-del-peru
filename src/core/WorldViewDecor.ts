@@ -39,6 +39,7 @@ import { LIMA_1535_CREWS, LIMA_1535_LAYOUT, LIMA_1535_PHASE_PLAN } from '../mode
 import { CUSCO_1536_LAYOUT, CUSCO_1536_PHASE_PLAN } from '../model/defs/cusco1536Works';
 import {
   TUPAC_CREWS,
+  TUPAC_COLONIAL_LAYOUT,
   TUPAC_INDEPENDENCE_LAYOUT,
   TUPAC_PHASE_PLAN,
   TUPAC_REPUBLIC_LAYOUT,
@@ -48,7 +49,7 @@ import { TUPAC_PILPINTO } from '../model/defs/tupacValley';
 import {
   JUNTA_CREWS,
   JUNTA_CUSCO_WORKS_LAYOUT,
-  JUNTA_INDEPENDENCE_LAYOUT,
+  JUNTA_COLONIAL_LAYOUT,
   JUNTA_PHASE_PLAN,
   JUNTA_REPUBLIC_LAYOUT,
 } from '../model/defs/juntaWorks';
@@ -163,6 +164,12 @@ interface CanalMeshes {
 const TOWN_CROWD = 2;
 /** Width (m) of the road a town crowd walks abreast on; a work crew keeps a narrow file to its heap. */
 const TOWN_LANES = 3;
+/** The villages and other places a colonial site draws from the city's own kit. */
+const VILLAGE_LAYOUTS: Partial<Record<string, readonly ArchPlacement[]>> = {
+  colonial_site: TUPAC_COLONIAL_LAYOUT,
+  cusco_junta_site: JUNTA_COLONIAL_LAYOUT,
+};
+
 const WORK_LANES = 1.2;
 /** The people of an army's camp: cooks at the hearths, the rest bringing food to them. */
 const campPeople = (cooks: number, title: string): SiteCrewOptions => ({
@@ -477,7 +484,7 @@ export class WorldViewDecor {
       spawnKitCity(
         'colonial_city',
         'colonial',
-        [...colonialLayoutAt(def.anchor, since), ...skirtFor(def.id)],
+        [...colonialLayoutAt(def.anchor, since), ...(VILLAGE_LAYOUTS[def.id] ?? []), ...skirtFor(def.id)],
         def.phases ?? COLONIAL_PHASE_PLAN,
         (city) => {
           this.game.colonialCity = city;
@@ -540,16 +547,13 @@ export class WorldViewDecor {
         }
       }
       if (def.id === 'cusco_junta_site') {
-        // La Junta del Cusco: the barracks and the foundry (Republican kit), Chinchero (Independence kit) and the
-        // furnaces going up (Cusco kit), by phase.
+        // La Junta del Cusco: the foundry (Republican kit) and the furnaces going up (Cusco kit), by phase. The barracks
+        // and Chinchero come with the city (`VILLAGE_LAYOUTS`).
         spawnKitCity('cusco_city', 'cusco', JUNTA_CUSCO_WORKS_LAYOUT, JUNTA_PHASE_PLAN, (city) => {
           this.game.cuscoCity = city;
         });
         spawnKitCity('republic_city', 'republic', JUNTA_REPUBLIC_LAYOUT, JUNTA_PHASE_PLAN, (city) => {
           this.game.republicCity = city;
-        });
-        spawnKitCity('independence_city', 'independence', JUNTA_INDEPENDENCE_LAYOUT, JUNTA_PHASE_PLAN, (city) => {
-          this.game.independenceCity = city;
         });
         if (!this.game.headless) {
           const heightAt = (x: number, z: number) => this.game.terrain.getHeight(x, z);
@@ -557,7 +561,7 @@ export class WorldViewDecor {
           this.spawnSiteCrews(current, [
             new SiteCrew(this.game.scene, heightAt, route, stations, {
               countForPhase: (phase) => phases[phase] ?? 0,
-              cast: () => ({ asset: HUMAN_BASE_ASSET_ID, variant: 'inca_worker_m' }),
+              cast: () => ({ asset: HUMAN_BASE_ASSET_ID, variant: 'paisano_worker_m' }),
               laneWidth: WORK_LANES,
               label: { title: 'Fundidores', detalle: 'Funden los cañones de la Junta' },
             }),
@@ -565,8 +569,9 @@ export class WorldViewDecor {
         }
       }
       if (def.id === 'colonial_site') {
-        // La Gran Rebelión: the church and hamlets (Independence kit), Sangarará and the obraje (Republican kit), the
-        // provisions and the wall going up (Cusco kit), by phase, and the bridge of Pilpinto.
+        // La Gran Rebelión: Sangarará's church (Independence kit), yard walls and the fallen stones (Republican kit), the
+        // provisions and the wall going up (Cusco kit), by phase, and the bridge of Pilpinto. The villages and the
+        // obraje come with the city (`VILLAGE_LAYOUTS`).
         spawnKitCity('cusco_city', 'cusco', TUPAC_WORKS_LAYOUT, TUPAC_PHASE_PLAN, (city) => {
           this.game.cuscoCity = city;
         });
@@ -585,10 +590,10 @@ export class WorldViewDecor {
             applyFowToObject(bridge, this.game.fowUniforms);
             landmark.add(bridge);
           }
-          // The communities' porters and diggers in Andean dress.
+          // The communities' porters and diggers in plain work clothes.
           const porter = (index: number): CrewCast => ({
             asset: HUMAN_BASE_ASSET_ID,
-            variant: index % 2 === 0 ? 'inca_worker_m' : 'inca_worker_f',
+            variant: index % 2 === 0 ? 'paisano_worker_m' : 'paisano_worker_f',
           });
           const crew = (spec: (typeof TUPAC_CREWS)[keyof typeof TUPAC_CREWS], options = {}) =>
             new SiteCrew(this.game.scene, heightAt, spec.route, spec.stations, {

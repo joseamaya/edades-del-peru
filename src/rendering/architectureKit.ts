@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { loadStaticGltf } from './StaticModel';
 import { getGeneratedMaterial } from './Biomes';
-import { isNaturalLook, naturalGround } from './naturalLook';
+import { applyArchTone, isNaturalLook, naturalGround } from './naturalLook';
 import { dequantize } from './mergeStatic';
 import { applyFow, type FowUniforms } from './FowMaterial';
 import { CARAL_MAYOR_PHASE_ASSET, type CaralArchPlacement } from '../model/defs/caralCity';
@@ -167,6 +167,24 @@ function footprint(model: ArchModel): THREE.Box3 {
 
 /** Fired-clay roofs shared by the colonial and independence kits: the same photographed tile map. */
 const TILE_SURFACE = { set: 'tile', tint: 0xf2d3a6, normal: 0.7, saturation: 0.5, hue: 12, lift: 1.15 };
+/** Sun-bleached clay, browner than red, for the towns under natural light. */
+const OLD_TILE_SURFACE = { ...TILE_SURFACE, natural: { saturation: 0.42, tint: 0xecd694, lift: 1.0 } };
+/** Hand-laid mud plaster worn to the adobe below, under natural light. */
+const EARTH_WALL = {
+  set: 'plaster_detail',
+  normal: 0.9,
+  keepColor: true,
+  natural: { set: 'plaster_hand', tint: 0xb09a78, saturation: 0.72, worn: { under: 0x927a58, amount: 0.25 } },
+};
+/** Whitewash losing hold of the adobe, under natural light. */
+const LIME_WALL = {
+  set: 'plaster_detail',
+  normal: 0.6,
+  keepColor: true,
+  natural: { set: 'plaster_hand', saturation: 0.8, worn: { under: 0xa88f6a, amount: 0.18 } },
+};
+/** Weathered timber under natural light, not the red of varnished wood. */
+const OLD_WOOD = { set: 'wood', tint: 0x7a5c46, normal: 0.7, natural: { saturation: 0.45, tint: 0x8a7c6c } };
 
 /** Paint worn through to the coat below: `amount` 0 is nearly whole, 1 mostly gone. */
 interface WornPaint {
@@ -300,18 +318,24 @@ export const ARCH_SURFACES: Record<
   // towards orange, then pulls it halfway to luma. The roofs read as fired terracotta instead of pink
   // under the cool sky. The plaza floor has its own light paving set; the stone is lifted so the kerb and
   // the fountain do not read black.
-  'MAT-Arch_ColonialPlaster': { set: 'plaster_detail', normal: 0.6, keepColor: true },
-  'MAT-Arch_ColonialAdobe': {
-    set: 'plaster_detail',
-    normal: 0.9,
-    keepColor: true,
-    natural: { set: 'plaster_hand', tint: 0xb09a78, saturation: 0.72, worn: { under: 0x927a58, amount: 0.25 } },
+  'MAT-Arch_ColonialPlaster': LIME_WALL,
+  'MAT-Arch_ColonialAdobe': EARTH_WALL,
+  'MAT-Arch_ColonialTile': OLD_TILE_SURFACE,
+  'MAT-Arch_ColonialWood': OLD_WOOD,
+  'MAT-Arch_ColonialStone': {
+    set: 'wall_cutstone',
+    tint: 0xd8d2c2,
+    normal: 0.8,
+    lift: 1.25,
+    natural: { saturation: 0.5, tint: 0xdcd2bc },
   },
-  'MAT-Arch_ColonialTile': TILE_SURFACE,
-  // Weathered timber under natural light, not the red of varnished wood.
-  'MAT-Arch_ColonialWood': { set: 'wood', tint: 0x7a5c46, normal: 0.7, natural: { saturation: 0.45, tint: 0x8a7c6c } },
-  'MAT-Arch_ColonialStone': { set: 'wall_cutstone', tint: 0xd8d2c2, normal: 0.8, lift: 1.25 },
-  'MAT-Arch_ColonialPaving': { set: 'ground_plaza', tint: 0xf0e6d6, normal: 0.5, lift: 1.25 },
+  'MAT-Arch_ColonialPaving': {
+    set: 'ground_plaza',
+    tint: 0xf0e6d6,
+    normal: 0.5,
+    lift: 1.25,
+    natural: { saturation: 0.5, tint: 0xf0dfbe, lift: 1.05 },
+  },
   // The mats of cane of the first roofs, bleached by the sun.
   'MAT-Arch_ColonialMat': {
     set: 'roof_thatch',
@@ -325,9 +349,9 @@ export const ARCH_SURFACES: Record<
   // adobe and earth keep their documented paint under the plaster detail set.
   'MAT-Arch_RepublicBrick': { set: 'wall_brick', tint: 0xd8b7a8, normal: 0.7, lift: 1.35 },
   'MAT-Arch_RepublicStone': { set: 'wall_fieldstone', tint: 0xd8d2c2, normal: 0.8, lift: 1.4 },
-  'MAT-Arch_RepublicAdobe': { set: 'plaster_detail', normal: 0.9, keepColor: true },
+  'MAT-Arch_RepublicAdobe': EARTH_WALL,
   'MAT-Arch_RepublicEarth': { set: 'plaster_detail', normal: 0.9, keepColor: true },
-  'MAT-Arch_RepublicWood': { set: 'wood', tint: 0x7a5c46, normal: 0.7 },
+  'MAT-Arch_RepublicWood': OLD_WOOD,
   'MAT-Arch_RepublicPaving': { set: 'plaster_detail', normal: 0.6, keepColor: true },
   // The fort courtyard is the one Republican floor seen at dusk (Real Felipe); the grey slab set read navy
   // under the cool dusk sky, so it is warmed and lifted like the colonial paving, with flatter joints.
@@ -335,11 +359,11 @@ export const ARCH_SURFACES: Record<
   'MAT-Arch_RepublicDark': { set: 'plaster_detail', normal: 0.6, keepColor: true },
   // Independence: lime plaster, adobe, canvas and earth keep their paint under the plaster detail set, the
   // tile is weathered like the colonial one, and the stone is lifted.
-  'MAT-Arch_IndependencePlaster': { set: 'plaster_detail', normal: 0.6, keepColor: true },
-  'MAT-Arch_IndependenceAdobe': { set: 'plaster_detail', normal: 0.9, keepColor: true },
-  'MAT-Arch_IndependenceTile': TILE_SURFACE,
+  'MAT-Arch_IndependencePlaster': LIME_WALL,
+  'MAT-Arch_IndependenceAdobe': EARTH_WALL,
+  'MAT-Arch_IndependenceTile': OLD_TILE_SURFACE,
   'MAT-Arch_IndependenceStone': { set: 'wall_fieldstone', tint: 0xd8d2c2, normal: 0.8, lift: 1.4 },
-  'MAT-Arch_IndependenceWood': { set: 'wood', tint: 0x7a5c46, normal: 0.7 },
+  'MAT-Arch_IndependenceWood': OLD_WOOD,
   'MAT-Arch_IndependenceCanvas': { set: 'plaster_detail', normal: 0.5, keepColor: true },
   'MAT-Arch_IndependenceEarth': { set: 'plaster_detail', normal: 0.9, keepColor: true },
   'MAT-Arch_IndependenceDark': { set: 'plaster_detail', normal: 0.6, keepColor: true },
@@ -455,35 +479,6 @@ export const ARCH_SURFACES: Record<
   'MAT-Arch_KillkeWood': { set: 'wood', tint: 0x7a5c46, normal: 0.7 },
   'MAT-Arch_KillkeDark': { set: 'plaster_detail', normal: 0.6, keepColor: true },
 };
-
-/**
- * Shift a sampled diffuse colour towards orange, then mix it towards its luma: `hue` degrees around the
- * grey axis (a warm tint cannot raise the green of a red map), `saturation` 1 keeps the map, 0 is grey.
- */
-function applyArchTone(material: THREE.MeshStandardMaterial, saturation: number, hue: number): void {
-  const value = saturation.toFixed(2);
-  const hueValue = hue.toFixed(3);
-  const previousHook = material.onBeforeCompile;
-  material.onBeforeCompile = (shader, renderer) => {
-    previousHook.call(material, shader, renderer);
-    shader.fragmentShader = shader.fragmentShader.replace(
-      '#include <map_fragment>',
-      `#include <map_fragment>
-  float archAngle = ${hueValue} * 0.01745329252;
-  float archCos = cos(archAngle);
-  float archSin = sin(archAngle);
-  vec3 archAxis = vec3(0.577350269);
-  diffuseColor.rgb =
-    diffuseColor.rgb * archCos +
-    cross(archAxis, diffuseColor.rgb) * archSin +
-    archAxis * dot(archAxis, diffuseColor.rgb) * (1.0 - archCos);
-  float archLuma = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
-  diffuseColor.rgb = mix(vec3(archLuma), diffuseColor.rgb, ${value});`,
-    );
-  };
-  const previousKey = material.customProgramCacheKey.bind(material);
-  material.customProgramCacheKey = () => `${previousKey()}|arch-tone-${value}-${hueValue}`;
-}
 
 /** The floor of an andén is soil turned for planting, not a packed court (natural light). */
 const TERRACE_EARTH = 'MAT-Arch_WariEarth';

@@ -153,7 +153,7 @@ describe('campaign educational content', () => {
     }
   });
 
-  it('natural light is on in the pre-Inca, Inca and conquest missions and nowhere else yet', () => {
+  it('natural light is on in the pre-Inca, Inca, conquest and Cusco rebellion missions and nowhere else yet', () => {
     const lit = MISSIONS.filter((m) => m.atmosphere?.naturalLight);
     expect(lit.map((m) => m.id).sort()).toEqual([
       'm1_caral',
@@ -163,7 +163,9 @@ describe('campaign educational content', () => {
       'm5_yahuar_pampa',
       'm6_chimu_inca',
       'm6b_guerra_civil',
+      'm7_tupac_amaru',
       'm_cusco_1536',
+      'm_junta_cusco',
       'm_lima',
       'm_tambotoco',
       'm_vilcabamba',

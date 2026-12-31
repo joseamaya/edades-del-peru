@@ -65,7 +65,21 @@ Aprobadas por el autor del proyecto en diciembre de 2026. Ninguna debe presentar
   pase el puente y llegue a Tungasuca si nadie lo defiende, el número de salidas del Cusco y de desertores por noche, y
   el plazo del muro de Combapata. Constan las deserciones, la falta de víveres y que Del Valle llegó con cinco cañones.
 
+Aprobadas en diciembre de 2026, al redibujar los pueblos:
+
+- **Casas de paja**: consta la casa de adobe con techo de ichu a dos aguas y puerta baja. Son del juego su tamaño, el
+  corralito de algunas y cuántas hay en Sangarará, Acomayo, Acos, Pomacanchi y Tungasuca.
+- **El obraje**: consta que los de cerca del Cusco eran casas grandes con patios rodeados de corredores. La planta con un
+  solo patio y tres lados, los postes y el techo de teja son del juego.
+- **La casa de Tungasuca** (el centro del jugador): consta que la casa tiene un cuerpo principal de dos pisos. La fachada,
+  la teja, el ala baja y el patio son del juego.
+- **Ropa de trabajo** de cargadores y comuneros: camisa de lana sin teñir, calzón o falda pardos y pies descalzos. No se ha
+  leído ninguna descripción de su ropa; solo que en 1781 Areche prohibió los trajes de tiempos de los incas.
+
 ## Dudas abiertas
+
+- Si había también casas de techo plano de tierra en estos pueblos: no se ha encontrado nada a favor ni en contra.
+- Cómo eran la iglesia de Sangarará, el puente de Pilpinto y la ropa indígena de 1780. No se han cambiado.
 
 - **Combate del cerro Picchu** (hacia el 8 de enero de 1781): solo se ha visto en páginas divulgativas. No se ha
   encontrado el documento, así que el juego no le da fecha, duración ni nombres: las salidas de la ciudad son genéricas.
@@ -75,38 +89,42 @@ Aprobadas por el autor del proyecto en diciembre de 2026. Ninguna debe presentar
 
 ## Tabla de certeza
 
-| Elemento                                                | Estado                    | Fuente / nota                                                                                                                                                       |
-| ------------------------------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Rebelión de Túpac Amaru II (4 nov 1780 – 1781)          | Documentado               | O'Phelan; Serulnikov; partes y bibliografía.                                                                                                                        |
-| Captura y ejecución del corregidor Arriaga              | Documentado               | Se narra; no se escenifica la ejecución.                                                                                                                            |
-| Abolición de la esclavitud (16 nov 1780)                | Documentado               | Decreto de Túpac Amaru II.                                                                                                                                          |
-| Victoria de Sangarará (18 nov 1780)                     | Documentado               | Expedición ofensiva de milicias del Cusco (Tiburcio Landa) que acampa en el pueblo y se encierra en la iglesia; la violencia se cuenta en el epílogo, no se premia. |
-| Campaña del Collao y regreso (nov–dic 1780)             | Documentado               | Las cartas de Micaela le urgen a volver; el retraso permite el socorro.                                                                                             |
-| Socorro de Avilés (entra el 1 ene 1781)                 | Documentado               | Llega **antes** del cerco, no lo rompe.                                                                                                                             |
-| Cerco del Cusco (2–10/11 ene 1781)                      | Documentado               | La ciudad no cae: deserciones y milicias leales (Pumacahua); los detalles tácticos y las cifras se debaten.                                                         |
-| Retirada a Tungasuca (15–17 ene 1781)                   | Documentado               | Langui es el lugar de la captura en abril, no de la retirada de enero.                                                                                              |
-| Ejército de Del Valle y Areche (24 feb 1781)            | Documentado               | Se cuenta en la victoria y el epílogo.                                                                                                                              |
-| Checacupe/Combapata y captura en Langui                 | Documentado               | Abril de 1781; cifras aproximadas.                                                                                                                                  |
-| Micaela Bastidas y el avituallamiento                   | Documentado               | Papel central en la organización y la intendencia.                                                                                                                  |
-| Ramada de víveres en Tungasuca                          | Inferido                  | El acopio de víveres está documentado (cartas de Micaela; Stavig; Walker); la ramada y las cargas son una forma plausible.                                          |
-| Cartas en nombre de Arriaga                             | Documentado               | Pidieron 75 fusiles, mulas, pólvora y 22.000 pesos; el juego reduce las cantidades.                                                                                 |
-| Obrajes de Parapuquio y Pomacanchi                      | Documentado               | Abiertos y pagados los trabajadores; versiones distintas sobre reparto o saqueo.                                                                                    |
-| Nevada, iglesia y pólvora en Sangarará                  | Documentado               | Relación de 1836 y otras; la pólvora derribó un lienzo de la iglesia.                                                                                               |
-| Carta de Micaela del 6 de diciembre                     | Documentado               | Los soldados se van si no hay con qué mantenerlos.                                                                                                                  |
-| Tomasa Tito Condemayta en Pilpinto                      | Historiografía moderna    | Sin documento de 1780 encontrado.                                                                                                                                   |
-| Sabotaje de Figueroa                                    | Acusación                 | La hace el obispo Moscoso.                                                                                                                                          |
-| Indios en la vanguardia realista                        | Documentado               | Túpac Amaru se negó a atacarlos.                                                                                                                                    |
-| Muro de adobe con espinos en Combapata                  | Documentado               | Relación de 1836: batería de cinco cañones y retirada en menos de una hora.                                                                                         |
-| Escape de Diego Cristóbal al sur                        | Documentado               | Con Mariano y Andrés; siguió hasta el indulto de enero de 1782.                                                                                                     |
-| Diego Cristóbal Túpac Amaru y la continuidad hasta 1783 | Documentado               | La rebelión no termina con la ejecución de mayo de 1781.                                                                                                            |
-| Ejecución de Túpac Amaru y Micaela (18 may 1781)        | Documentado               | Se cuenta en el epílogo, fuera de pantalla.                                                                                                                         |
-| Cifras de tropas                                        | Aproximado                | Las fuentes varían; no se muestran como dato duro.                                                                                                                  |
-| Armas de fuego rebeldes                                 | Documentado en lo general | Unos mil fusiles y cañones pequeños fundidos o capturados; la misión no les da un tren de artillería.                                                               |
-| Tricornio realista y «Fusilero»                         | Documentado               | Tricornio reglamentario hacia 1780; fusil de chispa en la infantería. Las milicias del Cusco apenas vestían uniforme: la casaca es una abstracción.                 |
-| Orientación del mapa                                    | Inferido                  | Orden real de los lugares, con las distancias comprimidas.                                                                                                          |
-| Caballería rebelde                                      | Plausible                 | Documentada en la campaña; el juego la abstrae.                                                                                                                     |
-| Traza y edificios del Cusco de 1780                     | Inferido                  | La plaza y el templo colonial son una abstracción tipológica.                                                                                                       |
-| Oleadas realistas                                       | Abstracción               | Representan las salidas de la guarnición y la persecución, no una orden de batalla literal.                                                                         |
+| Elemento                                                | Estado                          | Fuente / nota                                                                                                                                                       |
+| ------------------------------------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Rebelión de Túpac Amaru II (4 nov 1780 – 1781)          | Documentado                     | O'Phelan; Serulnikov; partes y bibliografía.                                                                                                                        |
+| Captura y ejecución del corregidor Arriaga              | Documentado                     | Se narra; no se escenifica la ejecución.                                                                                                                            |
+| Abolición de la esclavitud (16 nov 1780)                | Documentado                     | Decreto de Túpac Amaru II.                                                                                                                                          |
+| Victoria de Sangarará (18 nov 1780)                     | Documentado                     | Expedición ofensiva de milicias del Cusco (Tiburcio Landa) que acampa en el pueblo y se encierra en la iglesia; la violencia se cuenta en el epílogo, no se premia. |
+| Campaña del Collao y regreso (nov–dic 1780)             | Documentado                     | Las cartas de Micaela le urgen a volver; el retraso permite el socorro.                                                                                             |
+| Socorro de Avilés (entra el 1 ene 1781)                 | Documentado                     | Llega **antes** del cerco, no lo rompe.                                                                                                                             |
+| Cerco del Cusco (2–10/11 ene 1781)                      | Documentado                     | La ciudad no cae: deserciones y milicias leales (Pumacahua); los detalles tácticos y las cifras se debaten.                                                         |
+| Retirada a Tungasuca (15–17 ene 1781)                   | Documentado                     | Langui es el lugar de la captura en abril, no de la retirada de enero.                                                                                              |
+| Ejército de Del Valle y Areche (24 feb 1781)            | Documentado                     | Se cuenta en la victoria y el epílogo.                                                                                                                              |
+| Checacupe/Combapata y captura en Langui                 | Documentado                     | Abril de 1781; cifras aproximadas.                                                                                                                                  |
+| Micaela Bastidas y el avituallamiento                   | Documentado                     | Papel central en la organización y la intendencia.                                                                                                                  |
+| Ramada de víveres en Tungasuca                          | Inferido                        | El acopio de víveres está documentado (cartas de Micaela; Stavig; Walker); la ramada y las cargas son una forma plausible.                                          |
+| Cartas en nombre de Arriaga                             | Documentado                     | Pidieron 75 fusiles, mulas, pólvora y 22.000 pesos; el juego reduce las cantidades.                                                                                 |
+| Obrajes de Parapuquio y Pomacanchi                      | Documentado                     | Abiertos y pagados los trabajadores; versiones distintas sobre reparto o saqueo.                                                                                    |
+| Nevada, iglesia y pólvora en Sangarará                  | Documentado                     | Relación de 1836 y otras; la pólvora derribó un lienzo de la iglesia.                                                                                               |
+| Carta de Micaela del 6 de diciembre                     | Documentado                     | Los soldados se van si no hay con qué mantenerlos.                                                                                                                  |
+| Tomasa Tito Condemayta en Pilpinto                      | Historiografía moderna          | Sin documento de 1780 encontrado.                                                                                                                                   |
+| Sabotaje de Figueroa                                    | Acusación                       | La hace el obispo Moscoso.                                                                                                                                          |
+| Indios en la vanguardia realista                        | Documentado                     | Túpac Amaru se negó a atacarlos.                                                                                                                                    |
+| Muro de adobe con espinos en Combapata                  | Documentado                     | Relación de 1836: batería de cinco cañones y retirada en menos de una hora.                                                                                         |
+| Escape de Diego Cristóbal al sur                        | Documentado                     | Con Mariano y Andrés; siguió hasta el indulto de enero de 1782.                                                                                                     |
+| Diego Cristóbal Túpac Amaru y la continuidad hasta 1783 | Documentado                     | La rebelión no termina con la ejecución de mayo de 1781.                                                                                                            |
+| Ejecución de Túpac Amaru y Micaela (18 may 1781)        | Documentado                     | Se cuenta en el epílogo, fuera de pantalla.                                                                                                                         |
+| Cifras de tropas                                        | Aproximado                      | Las fuentes varían; no se muestran como dato duro.                                                                                                                  |
+| Armas de fuego rebeldes                                 | Documentado en lo general       | Unos mil fusiles y cañones pequeños fundidos o capturados; la misión no les da un tren de artillería.                                                               |
+| Tricornio realista y «Fusilero»                         | Documentado                     | Tricornio reglamentario hacia 1780; fusil de chispa en la infantería. Las milicias del Cusco apenas vestían uniforme: la casaca es una abstracción.                 |
+| Orientación del mapa                                    | Inferido                        | Orden real de los lugares, con las distancias comprimidas.                                                                                                          |
+| Caballería rebelde                                      | Plausible                       | Documentada en la campaña; el juego la abstrae.                                                                                                                     |
+| Traza y edificios del Cusco de 1780                     | Inferido                        | La plaza y el templo colonial son una abstracción tipológica.                                                                                                       |
+| Casas de adobe y paja                                   | Documentado el tipo             | _Lazarillo_ (1773) y Squier (1877). Tamaño y número, del juego.                                                                                                     |
+| Obraje con patio y corredores                           | Documentado el tipo             | _Lazarillo_ (1773). Planta y techo, del juego.                                                                                                                      |
+| Casa de Tungasuca de dos pisos                          | Documentado el cuerpo principal | Andina, sobre su declaración como patrimonio. Fachada, techo y ala, del juego.                                                                                      |
+| Ropa de cargadores y comuneros                          | Licencia                        | Prendas lisas de trabajo, sin insignias.                                                                                                                            |
+| Oleadas realistas                                       | Abstracción                     | Representan las salidas de la guarnición y la persecución, no una orden de batalla literal.                                                                         |
 
 ## Fuentes
 
@@ -121,3 +139,6 @@ Aprobadas por el autor del proyecto en diciembre de 2026. Ninguna debe presentar
 - _Colección documental del bicentenario de la revolución emancipadora de Túpac Amaru_, vol. 6 (testimonio sobre el obraje, p. 125).
 - Vega, F. (2017). Cuadernos de Marte: [Dialnet](https://dialnet.unirioja.es/servlet/articulo?codigo=6114342).
 - Wikipedia: [Siege of Cusco (1781)](<https://en.wikipedia.org/wiki/Siege_of_Cusco_(1781)>), [Tomasa Tito Condemayta](https://es.wikipedia.org/wiki/Tomasa_Tito_Condemayta), [Diego Cristóbal Túpac Amaru](https://es.wikipedia.org/wiki/Diego_Crist%C3%B3bal_T%C3%BApac_Amaru).
+- Concolorcorvo (1773). _El lazarillo de ciegos caminantes_, sobre las casas de los indios, los obrajes y el valle de Tinta: [Internet Archive](https://archive.org/stream/ellazarillodecie00conc_0/ellazarillodecie00conc_0_djvu.txt).
+- Squier, E. G. (1877). _Peru: Incidents of Travel_, p. 262 (casas de adobe a dos aguas con ichu, en Santiago de Machaca): [Internet Archive](https://archive.org/stream/peruincidentsoft00squi/peruincidentsoft00squi_djvu.txt).
+- Andina: [la casa de Túpac Amaru II en Tungasuca](https://andina.pe/agencia/noticia-ya-es-oficial-casa-tupac-amaru-ii-tungasuca-es-patrimonio-cultural-de-nacion-778887.aspx).

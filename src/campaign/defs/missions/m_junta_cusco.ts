@@ -315,7 +315,12 @@ export const mJuntaCusco: MissionDef = {
       groundCoverWeights: { grass: 0.4, ichu: 1.6, pebble: 0.4, gravel: 0.3 },
     },
   },
-  atmosphere: { fogDensity: 0.001, sunWarmth: 1.0, skyTint: '#c9d3d5' },
+  atmosphere: {
+    fogDensity: 0.001,
+    sunWarmth: 1.0,
+    skyTint: '#c9d3d5',
+    naturalLight: { bounce: '#8a8468', ground: { trodden: '#8f7752', tilled: '#6c5a3d' } },
+  },
   timeOfDay: 'morning',
   startingEra: Era.REPUBLIC,
   unitSpeedScale: 0.8,
@@ -439,7 +444,12 @@ export const mJuntaCusco: MissionDef = {
     [UnitKind.PATRIOTA_MONTONERA]: 'Jinetes de las milicias y comunidades, con lanza: rápidos para hostigar.',
     [UnitKind.ARTILLERY]: 'Cañón fundido en el Cusco. Los realistas los llamaron «vivorones». Lentos y pocos.',
   },
-  buildingModels: { [BuildingKind.FARM]: { type: 'anden' } },
+  buildingModels: {
+    [BuildingKind.FARM]: { type: 'anden' },
+    [BuildingKind.CENTER]: { type: 'casona_cusco' },
+    [BuildingKind.HOUSE]: { type: 'casa_paja' },
+  },
+  openingBuildingModels: true,
   buildingNames: {
     [BuildingKind.CENTER]: 'Casa de la Junta',
     [BuildingKind.BARRACKS]: 'Cuartel de milicias',

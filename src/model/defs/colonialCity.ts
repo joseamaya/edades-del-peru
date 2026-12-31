@@ -31,6 +31,10 @@ export const COLONIAL_KIT_FOOTPRINTS: Partial<Record<string, ArchFootprint>> = {
   portal: { minX: -5.1, maxX: 5.1, minZ: -2.1, maxZ: 2.1 },
   pileta: { minX: -1.8, maxX: 1.8, minZ: -1.8, maxZ: 1.8 },
   patio_wall: { minX: -5.1, maxX: 5.1, minZ: -0.35, maxZ: 0.35 },
+  casa_paja: { minX: -3.3, maxX: 3.3, minZ: -2.2, maxZ: 2.6 },
+  casas_paja: { minX: -3.9, maxX: 4.6, minZ: -4.5, maxZ: 5.1 },
+  galeria: { minX: -4.8, maxX: 4.8, minZ: -3.1, maxZ: 3 },
+  crujia: { minX: -6.4, maxX: 6.4, minZ: -2.9, maxZ: 2.9 },
 };
 
 /** Metres: the plaza's half-depth and the ring of buildings around it (see the kit's manifest bounds). */
