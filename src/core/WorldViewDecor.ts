@@ -81,6 +81,7 @@ import { citySkirtPlacements, hasCitySkirt, insideCitySkirt } from '../model/def
 import { BRENA_CITY_LAYOUT, INDEPENDENCE_PHASE_PLAN } from '../model/defs/independenceCity';
 import {
   INDEPENDENCE_CREWS,
+  INDEPENDENCE_HOUSES_LAYOUT,
   INDEPENDENCE_SITE_LAYOUT,
   INDEPENDENCE_STORES_LAYOUT,
 } from '../model/defs/independenceWorks';
@@ -109,7 +110,7 @@ import { MOUNTED_RIG_ASSET_ID, HUMAN_BASE_ASSET_ID } from '../model/defs/modelAs
 import { buildCanalGeometry, canalFlowTexture, canalFoamTexture, type CanalMeshGeometry } from '../rendering/canal';
 import { MaterialTex } from '../rendering/Textures';
 import { DEFAULT_CANAL_WIDTH } from '../model/defs/canal';
-import { planProps, propCountFor, type PropPlacement } from '../model/defs/props';
+import { planProps, planReeds, propCountFor, type PropPlacement } from '../model/defs/props';
 import { planWildlife, faunaCountFor } from '../model/defs/wildlife';
 import { attachFaunaKit } from '../rendering/faunaKit';
 import { BuildingKind } from '../core/types';
@@ -733,10 +734,13 @@ export class WorldViewDecor {
         spawnKitCity('cusco_city', 'cusco', INDEPENDENCE_STORES_LAYOUT, plan, (city) => {
           this.game.cuscoCity = city;
         });
+        spawnKitCity('colonial_city', 'colonial', INDEPENDENCE_HOUSES_LAYOUT, plan, (city) => {
+          this.game.colonialCity = city;
+        });
         if (!this.game.headless) {
           const porter = (index: number): CrewCast => ({
             asset: HUMAN_BASE_ASSET_ID,
-            variant: index % 2 === 0 ? 'inca_worker_m' : 'inca_worker_f',
+            variant: index % 2 === 0 ? 'paisano_worker_m' : 'paisano_worker_f',
           });
           const crew = (spec: (typeof INDEPENDENCE_CREWS)[keyof typeof INDEPENDENCE_CREWS], options = {}) =>
             new SiteCrew(this.game.scene, heightAt, spec.route, spec.stations, {
@@ -2368,6 +2372,11 @@ export class WorldViewDecor {
     );
     const suppressedProps = this.game.siteDef?.environs?.suppressPropIds ?? [];
     placements = placements.filter((p) => !suppressedProps.includes(p.id));
+    const reeds = this.game.siteDef?.environs?.reeds;
+    if (reeds) {
+      const level = this.game.terrain.waterLevel;
+      placements.push(...planReeds(propSeed, reeds, (x, z) => level - heightAt(x, z)));
+    }
     // The gigantón is recorded on the rocky slopes over the valley, not on its floor.
     if (this.game.mapProfile.cactus === 'giganton')
       placements = placements.filter((p) => p.id !== 'cactus' || query.getSlope(p.x, p.z) > GIGANTON_SLOPE);

@@ -270,7 +270,12 @@ export const mRealFelipe: MissionDef = {
       { from: at(CAMP), to: { dx: 252, dz: 150 }, width: 3 },
     ],
   },
-  atmosphere: { fogDensity: 0.0018, sunWarmth: 0.92, skyTint: '#d2d4ce' },
+  atmosphere: {
+    fogDensity: 0.0014,
+    sunWarmth: 0.95,
+    skyTint: '#d7dcd8',
+    naturalLight: { bounce: '#a89070', ground: { trodden: '#9c8866', tilled: '#6f5c42', pale: '#b09a72' } },
+  },
   // The dusk palette stays, but 0.28 puts the sun at ~11° and the walls shadow the whole courtyard;
   // 0.33 lifts it to ~28° so the paved patio reads warm instead of navy.
   timeOfDay: 'dusk',
@@ -382,7 +387,7 @@ export const mRealFelipe: MissionDef = {
     UnitKind.ARTILLERY,
     UnitKind.SCOUT,
   ],
-  // The only «centre» is the Real Felipe itself; the besiegers camp around their fortín.
+  // The besiegers' centre is their house at Bellavista; the rival's is the Real Felipe (`enemyBuildings`).
   allowedBuildings: [
     BuildingKind.HOUSE,
     BuildingKind.FARM,
@@ -400,10 +405,14 @@ export const mRealFelipe: MissionDef = {
   // A siege battery of 1825 was earth, fascines and gabions, not masonry.
   resourceNames: { stone: 'Tierra y fajinas' },
   buildingNames: {
-    [BuildingKind.CENTER]: 'Real Felipe',
+    [BuildingKind.CENTER]: 'Cuartel de Bellavista',
     [BuildingKind.FORTRESS]: 'Fortín',
     [BuildingKind.BARRACKS]: 'Cuartel',
   },
+  // The besiegers' house at Bellavista; within the walls, the house of the fortress.
+  buildingModels: { [BuildingKind.CENTER]: { type: 'casa_costa' } },
+  openingBuildingModels: true,
+  enemyBuildings: { [BuildingKind.CENTER]: { model: { type: 'casa_costa' }, name: 'Real Felipe' } },
   tagNames: {
     ganado: 'Ganado de la plaza',
     familias: 'Familias del Callao',

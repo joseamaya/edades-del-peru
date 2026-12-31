@@ -807,8 +807,8 @@ export const HERITAGE_BUILDINGS: Record<HeritageBuildingId, HeritageBuildingDef>
     sector: 'Independencia',
     role: 'La noche del 8 de diciembre de 1824',
     summary:
-      'Los realistas ocupaban el Condorcunca a tiro de fusil. Para que no bajaran a oscuras, Sucre mandó al pie del cerro las bandas de dos batallones y una compañía, que tocaron y dispararon durante la noche. La posición y la estratagema están documentadas; el número de tiendas y su orden son inferidos.',
-    confidence: 'posición y estratagema documentadas; tiendas inferidas',
+      'Los realistas ocupaban el Condorcunca a tiro de fusil. Para que no bajaran a oscuras, Sucre mandó al pie del cerro las bandas de dos batallones y una compañía, que tocaron y dispararon durante la noche. El ejército dormía al raso, junto a sus fuegos. La posición y la estratagema están documentadas; el número de corros y su orden son inferidos.',
+    confidence: 'posición y estratagema documentadas; orden del vivac inferido',
     citation: 'Miller 1829, tomo 2; Dossier de La Independencia',
     sources: ['docs/historia/campanas/independencia.md'],
   },

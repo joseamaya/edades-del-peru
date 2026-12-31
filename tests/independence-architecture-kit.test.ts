@@ -1,9 +1,17 @@
 import {
   INDEPENDENCE_SITE_LAYOUT,
   QUINUA_CHURCH,
+  INDEPENDENCE_HOUSES_LAYOUT,
+  QUINUA_MESSES,
+  RANCAS_MESSES,
   independenceWorksBlockers,
 } from '../src/model/defs/independenceWorks';
-import { INDEPENDENCE_PLACES } from '../src/model/defs/independenceValley';
+import { COLONIAL_KIT_FOOTPRINTS } from '../src/model/defs/colonialCity';
+import { WATER_LEVEL } from '../src/model/defs/profiles';
+import { planReeds } from '../src/model/defs/props';
+import { sampleAuthoredHeight } from '../src/model/defs/authoredTerrain';
+import { INDEPENDENCE_HEIGHTFIELD } from '../src/model/defs/independenceHeightmap';
+import { INDEPENDENCE_PLACES, INDEPENDENCE_REEDS } from '../src/model/defs/independenceValley';
 import { brenaWorksBlockers } from '../src/model/defs/brenaWorks';
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
@@ -212,5 +220,33 @@ describe('independence layouts', () => {
     expect(proxy.id).toBe('independence_chapel');
     expect(proxy.x).toBeCloseTo(QUINUA_CHURCH.x, 6);
     expect(proxy.z).toBeCloseTo(QUINUA_CHURCH.z, 6);
+  });
+});
+
+describe('the village of Quinua and the lake of Reyes', () => {
+  it('stands straw houses round an open square, none on another', () => {
+    const solid = layoutBlockers(INDEPENDENCE_HOUSES_LAYOUT, COLONIAL_KIT_FOOTPRINTS);
+    solid.forEach((a, i) =>
+      solid.slice(i + 1).forEach((b, j) => {
+        const over = Math.abs(a.x - b.x) < (a.w + b.w) / 2 && Math.abs(a.z - b.z) < (a.d + b.d) / 2;
+        expect(over, `houses ${i} and ${i + 1 + j}`).toBe(false);
+      }),
+    );
+    expect(blockersCover(solid, INDEPENDENCE_PLACES.quinua.x, INDEPENDENCE_PLACES.quinua.z)).toBe(false);
+  });
+
+  it('beds the army down in the open, clear of every wall', () => {
+    const solid = independenceWorksBlockers().filter((b) => !b.since);
+    for (const p of [...RANCAS_MESSES, ...QUINUA_MESSES])
+      expect(blockersCover(solid, p.x, p.z), `mess at ${p.x},${p.z}`).toBe(false);
+  });
+
+  it('rings the lake with totora, from the shallows to the wet ground', () => {
+    const level = WATER_LEVEL;
+    const depth = (x: number, z: number) => level - sampleAuthoredHeight(INDEPENDENCE_HEIGHTFIELD, x, z);
+    const reeds = planReeds(7, INDEPENDENCE_REEDS, depth);
+    expect(reeds.length).toBeGreaterThan(150);
+    for (const r of reeds) expect(Math.abs(depth(r.x, r.z))).toBeLessThanOrEqual(0.75);
+    expect(planReeds(7, INDEPENDENCE_REEDS, depth)).toEqual(reeds);
   });
 });

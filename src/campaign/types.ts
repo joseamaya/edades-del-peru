@@ -1059,8 +1059,9 @@ export type MissionMarker = { from?: string; until?: string } & (
   | { kind: 'stakes'; at: readonly { x: number; z: number }[]; yaw: number }
   /** Pits under a cover of brush and earth. */
   | { kind: 'pits'; at: readonly { x: number; z: number }[] }
-  /** A host's night camp: shelters round their fires. `cloth`: the ridge tents its buildings take (`model/campTent.ts`). */
-  | { kind: 'camp'; at: readonly { x: number; z: number }[]; cloth?: boolean }
+  /** A host's night camp: shelters round their fires. `cloth`: the ridge tents its buildings take (`model/campTent.ts`).
+   *  `open`: no shelter at all, each mess lying round its fire with its muskets piled. */
+  | { kind: 'camp'; at: readonly { x: number; z: number }[]; cloth?: boolean; open?: boolean }
   /** An Inca army's tents in messes round their hearths, lances stuck in the ground by the doors. Blocks through its site. */
   | { kind: 'field_camp'; camp: FieldCamp }
   /** Rowing boats full of men, crossing in `seconds` from the open water to the beach and drawn up there. */
@@ -1107,8 +1108,9 @@ export type MissionMarker = { from?: string; until?: string } & (
   | { kind: 'hulk'; at: { x: number; z: number }; yaw: number }
   /** A railway, on trestles where the ground falls away. */
   | { kind: 'rails'; path: readonly { x: number; z: number }[] }
-  /** A trickle, or with `look: 'stream'` a stream that rises at the path's start and runs into the site's river. */
-  | { kind: 'brook'; path: readonly { x: number; z: number }[]; width: number; look?: 'stream' }
+  /** A trickle, or with `look: 'stream'` a stream that rises at the path's start and runs into the site's river.
+   *  `rivulet`: a trickle that lies on uneven ground. */
+  | { kind: 'brook'; path: readonly { x: number; z: number }[]; width: number; look?: 'stream' | 'rivulet' }
   /** Standing water, each pool within `r` metres. */
   | { kind: 'puddles'; at: readonly { x: number; z: number; r: number }[] }
   | { kind: 'olives'; at: readonly { x: number; z: number }[] }

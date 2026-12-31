@@ -1419,6 +1419,9 @@ function buildStructure(type: string, ctx: BuildContext): THREE.Group {
     case 'casa_paja':
       buildStrawHouse(b);
       return b.finish();
+    case 'casa_costa':
+      buildCoastHouse(b);
+      return b.finish();
 
     case 'market_steam':
       buildMarket(b, 2.6, 'wood');
@@ -1707,6 +1710,54 @@ function buildStrawHouse(b: Builder): void {
   highlandOpening(b, -0.2, 0, 0.86, 0.42, 0.72, b.pal.darkWood);
   b.box(0.7, 0.2, 0.22, HIGHLAND.adobe, { x: 0.75, y: 0.1, z: 0.98, tex: 'plaster', sharp: true });
   b.group.name = 'casa_paja';
+}
+
+/** A body of the coast, where it does not rain: adobe walls and a flat roof of canes and clay behind a low coping. */
+function coastBody(b: Builder, o: { x: number; z: number; w: number; d: number; h: number; wall: string }): void {
+  const { x, z, w, d, h, wall } = o;
+  b.box(w, h, d, wall, { x, y: h / 2, z, tex: 'plaster', sharp: true });
+  b.box(w - 0.24, 0.06, d - 0.24, COAST_ROOF, { x, y: h + 0.02, z, tex: 'plaster', sharp: true });
+  for (const s of [-1, 1]) {
+    b.box(w, 0.2, 0.14, wall, { x, y: h + 0.1, z: z + s * (d / 2 - 0.07), tex: 'plaster', sharp: true });
+    b.box(0.14, 0.2, d - 0.28, wall, { x: x + s * (w / 2 - 0.07), y: h + 0.1, z, tex: 'plaster', sharp: true });
+  }
+}
+
+const COAST_ROOF = '#a8926c';
+
+/**
+ * A commander's house on the coast of Lima around 1821. Documented for the type: walls of adobe and flat roofs of canes
+ * or mats under clay (Stevenson, 1825). Which house each army used, its plan and its yard are the game's
+ * (`docs/historia/campanas/real_felipe.md`, `lima_1821.md`).
+ */
+function buildCoastHouse(b: Builder): void {
+  const front = 0.55;
+  coastBody(b, { x: -0.2, z: -0.5, w: 3.8, d: 2.1, h: 1.75, wall: HIGHLAND.lime });
+  highlandOpening(b, -0.2, 0, front, 0.66, 1.2, b.pal.darkWood);
+  // Windows with their turned bars.
+  for (const x of [-1.45, 1.05]) {
+    highlandOpening(b, x, 0.5, front, 0.5, 0.75, b.pal.darkWood);
+    for (let i = 0; i < 4; i++) {
+      b.box(0.04, 0.75, 0.05, b.pal.darkWood, { x: x - 0.18 + i * 0.12, y: 0.88, z: front + 0.05, sharp: true });
+    }
+  }
+  // The lantern that lights the hall through the roof, and a lower wing along the yard.
+  b.box(0.55, 0.36, 0.5, HIGHLAND.lime, { x: -0.2, y: 1.95, z: -0.6, tex: 'plaster', sharp: true });
+  b.box(0.36, 0.22, 0.05, '#241b15', { x: -0.2, y: 1.97, z: -0.34, sharp: true });
+  coastBody(b, { x: 1.6, z: 1.1, w: 1.1, d: 1.7, h: 1.3, wall: HIGHLAND.adobe });
+  b.box(0.05, 0.85, 0.42, '#241b15', { x: 1.03, y: 0.43, z: 1.2, sharp: true });
+  // The yard's wall, open towards the road.
+  for (const [x, z, w, d] of [
+    [-2.02, 1.25, 0.16, 1.4],
+    [-1.4, 1.9, 1.4, 0.16],
+    [0.68, 1.9, 0.75, 0.16],
+  ] as const) {
+    b.box(w, 0.7, d, HIGHLAND.adobe, { x, y: 0.35, z, tex: 'plaster', sharp: true });
+  }
+  // A bench of adobe and a shade of canes over the door.
+  for (const x of [-0.95, 0.55]) b.box(0.07, 1.3, 0.07, b.pal.darkWood, { x, y: 0.65, z: 1.25, sharp: true });
+  b.box(1.75, 0.06, 0.85, HIGHLAND.straw, { x: -0.2, y: 1.33, z: 0.95, rx: 0.07, tex: 'thatch', sharp: true });
+  b.group.name = 'casa_costa';
 }
 
 function buildGate(b: Builder, style: FortStyle): void {

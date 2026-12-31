@@ -1,4 +1,5 @@
 import { layoutBlockers, type ArchFootprint, type ArchPlacement } from './architectureKit';
+import { COLONIAL_KIT_FOOTPRINTS } from './colonialCity';
 import { INDEPENDENCE_KIT_FOOTPRINTS } from './independenceCity';
 import { INDEPENDENCE_PLACES } from './independenceValley';
 import type { SitePhasePlan } from './sitePhases';
@@ -7,11 +8,11 @@ import type { SitePhasePlan } from './sitePhases';
  * La Independencia (`m8_independencia`): what stands on the ground of the campaign of 1824.
  * - `rancas`: the review camp, with the army at drill.
  * - `sierra`: the army has marched; nobody is left at Rancas.
- * - `vivac`: Sucre's tents behind the line at Quinua, and La Serna's on the Condorcunca.
+ * - `vivac`: La Serna's tents on the Condorcunca. Sucre's men lie in the open behind their line (the mission's markers).
  *
  * Stores hidden in worked-out mines and sheds put up along the road are Miller's; the village of Quinua behind the
  * patriots and the house on their left are documented (`docs/historia/campanas/independencia.md`). Every plan, and
- * how many houses and tents, is inferred.
+ * how many houses, messes and tents, is inferred.
  */
 export const INDEPENDENCE_WORKS_PHASES: SitePhasePlan = {
   phases: ['rancas', 'sierra', 'vivac'],
@@ -23,12 +24,14 @@ const P = INDEPENDENCE_PLACES;
 const ONE: [number, number, number] = [1, 1, 1];
 const HALF_PI = Math.PI / 2;
 const from = (p: Place, dx: number, dz: number) => ({ x: p.x + dx, z: p.z + dz });
-const house = (p: Place, dx: number, dz: number, w: number, d: number, rotY: number): ArchPlacement => ({
-  asset: 'community_house',
-  ...from(p, dx, dz),
-  rotY,
-  scale: [w / 6, 1, d / 4],
-});
+const hut = (
+  asset: 'casa_paja' | 'casas_paja',
+  p: Place,
+  dx: number,
+  dz: number,
+  rotY: number,
+  scale: [number, number, number] = ONE,
+): ArchPlacement => ({ asset, ...from(p, dx, dz), rotY, scale });
 const tent = (p: Place, dx: number, dz: number, rotY: number, when: Partial<ArchPlacement> = {}): ArchPlacement => ({
   asset: 'tent',
   ...from(p, dx, dz),
@@ -42,40 +45,39 @@ export const INDEPENDENCE_SOCAVON_FRONT = from(P.socavon, 6, 0);
 export const INDEPENDENCE_COBERTIZO_FRONT = from(P.cobertizo, 0, 8);
 /** The church of Quinua, on the side of the road to Huamanga. */
 export const QUINUA_CHURCH = from(P.quinua, -4, -13);
-/** The tents behind the patriot line. */
-export const QUINUA_TENTS = from(P.quinua, 24, 6);
+/** Where Sucre's men lay behind their line. */
+export const QUINUA_BIVOUAC = from(P.quinua, 24, 6);
+/** The messes of the patriot army, in the open: Miller's sheds held a few, and most of the men slept outside. */
+export const RANCAS_MESSES = [-16, -5, 6, 17].flatMap((dx, i) => [
+  from(P.rancas, dx, -15 - (i % 2) * 1.5),
+  from(P.rancas, dx + 2, 16 + (i % 2) * 1.5),
+]);
+export const QUINUA_MESSES = [-12, -4, 4, 12].flatMap((dz, i) => [
+  from(QUINUA_BIVOUAC, -2 + (i % 2) * 1.5, dz),
+  from(QUINUA_BIVOUAC, 7 - (i % 2) * 1.5, dz + 3),
+]);
 
-/** The smithy, the shed, the village and the lone house (Independence kit): flat, and roofed by `MissionMarkers`. */
-const SHED = house(P.cobertizo, 0, 0, 9, 4.5, 0);
-const FORGE = house(P.herreria, 0, -4, 7, 4.5, 0);
-const LONE_HOUSE = house(P.casa, 0, 0, 7, 4.5, 0.15);
-const VILLAGE: readonly ArchPlacement[] = [
-  house(P.quinua, -15, -6, 7, 4.5, HALF_PI),
-  house(P.quinua, -15, 6, 7, 4.5, HALF_PI),
-  house(P.quinua, 10, -12, 7, 4.5, 0),
-  house(P.quinua, -4, 14, 7.5, 4.5, Math.PI),
-  house(P.quinua, 8, 14, 6.5, 4.5, Math.PI),
+/**
+ * The village, the lone house, the smithy and the shed: adobe under straw (colonial kit). Miller saw "miserable
+ * habitations" and walls of mud at Quinua and does not say what covered them; the straw is the game's.
+ */
+export const INDEPENDENCE_HOUSES_LAYOUT: readonly ArchPlacement[] = [
+  hut('casa_paja', P.herreria, 0, -4, 0),
+  hut('casa_paja', P.cobertizo, 0, 0, 0, [1.4, 1.1, 1]),
+  hut('casa_paja', P.casa, 0, 0, 0.15),
+  hut('casas_paja', P.quinua, -17, -7, HALF_PI),
+  hut('casa_paja', P.quinua, -15, 5, HALF_PI - 0.12),
+  hut('casa_paja', P.quinua, -12, 15, Math.PI - 0.35),
+  hut('casa_paja', P.quinua, 10, -13, -0.08),
+  hut('casa_paja', P.quinua, 19, -11, -0.3),
+  hut('casa_paja', P.quinua, -1, 15.5, Math.PI + 0.06),
+  hut('casas_paja', P.quinua, 11, 16, Math.PI - 0.1),
 ];
 
 export const INDEPENDENCE_SITE_LAYOUT: readonly ArchPlacement[] = [
-  // Rancas: tents along two sides of the ground where Bolívar reviewed the army.
-  { asset: 'parade_ground', ...P.rancas, rotY: 0, scale: ONE, lift: 0.02 },
-  ...[-8, 0, 8].flatMap((dx) => [
-    tent(P.rancas, dx, -12, 0, { until: 'sierra' }),
-    tent(P.rancas, dx, 13, Math.PI, { until: 'sierra' }),
-  ]),
-  FORGE,
-  SHED,
   { asset: 'camp_wall', ...from(P.cobertizo, 9, 2), rotY: HALF_PI, scale: [0.8, 1, 1] },
-  // Quinua.
-  { asset: 'parade_ground', ...P.quinua, rotY: 0, scale: [0.8, 1, 0.9], lift: 0.02 },
   { asset: 'chapel', ...QUINUA_CHURCH, rotY: 0, scale: [0.75, 0.9, 0.8] },
-  ...VILLAGE,
-  LONE_HOUSE,
-  // The two camps of the night of the 8th.
-  tent(QUINUA_TENTS, 0, -10, -HALF_PI, { since: 'vivac' }),
-  tent(QUINUA_TENTS, 0, 0, -HALF_PI, { since: 'vivac' }),
-  tent(QUINUA_TENTS, 0, 10, -HALF_PI, { since: 'vivac' }),
+  // La Serna's and Canterac's tents, the night of the 8th.
   tent(P.cumbre, 1, -14, HALF_PI, { since: 'vivac' }),
   tent(P.cumbre, 3, 2, HALF_PI, { since: 'vivac' }),
   tent(P.cumbre, 1, 14, HALF_PI, { since: 'vivac' }),
@@ -87,16 +89,11 @@ export const INDEPENDENCE_STORES_LAYOUT: readonly ArchPlacement[] = [
   { asset: 'fardos', ...from(P.cobertizo, -9, 2), rotY: 0, scale: [0.8, 1, 0.8] },
 ];
 
-const roof = (p: ArchPlacement) => ({ x: p.x, z: p.z, w: p.scale[0] * 6, d: p.scale[2] * 4, yaw: p.rotY });
-export const INDEPENDENCE_ROOFS = {
-  straw: [FORGE, SHED, LONE_HOUSE].map(roof),
-  tile: VILLAGE.map(roof),
-} as const;
-
 const FARDOS_FOOTPRINT: ArchFootprint = { minX: -3.2, maxX: 3.2, minZ: -2.2, maxZ: 2.2 };
 
 export function independenceWorksBlockers() {
   return [
+    ...layoutBlockers(INDEPENDENCE_HOUSES_LAYOUT, COLONIAL_KIT_FOOTPRINTS),
     ...layoutBlockers(INDEPENDENCE_SITE_LAYOUT, INDEPENDENCE_KIT_FOOTPRINTS),
     ...layoutBlockers(INDEPENDENCE_STORES_LAYOUT, { fardos: FARDOS_FOOTPRINT }),
   ];
