@@ -49,9 +49,10 @@ export async function stageShot(page, shot, { vertical }) {
       g.hud.isMissionCardOpen = () => false;
       if (shot.hud) {
         // Narration, objectives and tutorial cards cover the play in a gameplay shot; hide them by id, not
-        // by size (the 9:16 layout moved them past every size rule).
+        // by size (the 9:16 layout moved them past every size rule). Damage numbers pile up in a crowd: four
+        // hits of 9 read as one of 9999.
         const style = document.createElement('style');
-        style.textContent = '#ed-dialogue,#ed-obj-tracker,#ed-tutorial,.obj-list{display:none!important}';
+        style.textContent = '#ed-dialogue,#ed-obj-tracker,#ed-tutorial,.obj-list,.ed-dmg{display:none!important}';
         document.head.appendChild(style);
       }
       if (!shot.hud) {
@@ -269,6 +270,7 @@ export async function stageShot(page, shot, { vertical }) {
           u.pos.y = g.terrain.getHeight(u.pos.x, u.pos.z);
           u.view?.setRotationY?.(Math.atan2(ux, uz));
           ids.push(u.id);
+          (window.__rowIds ??= new Set()).add(u.id);
         }
         issue(ids, row.order, row.at, row.to, row);
         if (row.select) selected.push(...ids);

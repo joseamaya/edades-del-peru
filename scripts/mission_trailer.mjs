@@ -93,12 +93,14 @@ async function applySetup(page, setup) {
       }
     }
     if (cast.length) g.selectUnits([...g.getSelectedUnits().map((u) => u.id), ...cast]);
-    // `party`: the rest of the people who left `from` wait at `to`, so a sibling's episode is theirs alone.
+    // `party`: the rest of the people who left `from` wait at `to`, so a sibling's episode is theirs alone. With
+    // `keepRows` the troops the shot itself staged (`rows`) stay where they are.
     if (setup.party) {
       const { from, to, radius = 30 } = setup.party;
       const named = new Set((setup.cast ?? []).map((c) => c.tag));
       for (const u of g.units.values()) {
         if (u.owner !== 0 || u.dead || named.has(u.tag)) continue;
+        if (setup.party.keepRows && window.__rowIds?.has(u.id)) continue;
         if (Math.hypot(u.pos.x - from[0], u.pos.z - from[1]) > radius) continue;
         u.pos.x += to[0] - from[0];
         u.pos.z += to[1] - from[1];
@@ -149,14 +151,17 @@ async function applySetup(page, setup) {
       beats.push([spec.at, () => effects.forEach((e) => g.mission.applyEffect(e))]);
     }
     // `ordersAt: [{ at, owner, near, radius, to, order, from }]`: whoever stands near a point gets an order; `from`
-    // first moves the body, ranks and all.
+    // first moves the body, ranks and all. With `tag` it is one character of the mission's own waves, of either side,
+    // who takes the mark `from` and may `face` a point or walk at a `pace`.
     for (const spec of setup.ordersAt ?? []) {
       beats.push([
         spec.at,
         () => {
           for (const u of [...g.units.values()]) {
             if (u.owner !== spec.owner || u.dead || (u.kind === 'worker' && !spec.workers)) continue;
-            const [dx, dz] = [u.pos.x - spec.near[0], u.pos.z - spec.near[1]];
+            if (spec.tag && u.tag !== spec.tag) continue;
+            // A body keeps its ranks round the point; a named character stands on it.
+            const [dx, dz] = spec.tag ? [0, 0] : [u.pos.x - spec.near[0], u.pos.z - spec.near[1]];
             if (Math.hypot(dx, dz) > spec.radius) continue;
             if (spec.from) {
               u.pos.x = spec.from[0] + dx;
@@ -164,6 +169,8 @@ async function applySetup(page, setup) {
               u.pos.y = g.terrain.getHeight(u.pos.x, u.pos.z);
             }
             u.clearOrders?.();
+            if (spec.pace) u.moveSpeedLimit = spec.pace;
+            if (spec.face) u.yaw = u.targetYaw = Math.atan2(spec.face[1] - u.pos.z, spec.face[0] - u.pos.x);
             if (spec.to)
               order(u, { kind: spec.order ?? 'attack_move', target: { x: spec.to[0] + dx, z: spec.to[1] + dz } });
           }
@@ -235,14 +242,21 @@ async function main() {
         // camera: park that camera on what the lens looks at, or a valley far from it films washed out.
         if (!shot.hud && shot.look) {
           await page.evaluate(([x, z]) => window.game.camera.moveTo(x, z, true), [shot.look[0][0], shot.look[0][2]]);
+        } else if (shot.rts?.at) {
+          await page.evaluate(([x, z]) => window.game.camera.moveTo(x, z, true), shot.rts.at);
+          await page.evaluate(() => window.__cam(0));
         }
         // `setup`: staging the shared lib does not cover (episode beats): fishing, the canal gate, the drought.
         if (shot.setup) await applySetup(page, shot.setup);
         // The ground draws its detail around the camera on a step of the match: one step there before filming.
-        await page.evaluate(() => {
-          window.__cam(0);
-          window.__step(1);
-        });
+        await page.evaluate((hud) => {
+          // Gameplay shots open on the ground right after works went up: it takes a few drawn steps to settle.
+          for (let i = 0; i < (hud ? 20 : 1); i++) {
+            window.__cam(0);
+            window.__step(1);
+            if (hud) window.game.runtime.render();
+          }
+        }, !!shot.hud);
         await armCameraCheck(page);
         written += await filmShot(page, shot, path.join(dir, mission), warnings);
         await context.close();
