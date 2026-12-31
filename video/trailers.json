@@ -4742,6 +4742,1314 @@
         }
       ]
     },
+    "m6_chimu_inca": {
+      "number": 7,
+      "act": "EL TAHUANTINSUYO",
+      "title": "La Guerra del Norte",
+      "place": "Costa norte · c. 1460–1470",
+      "hero": "Túpac Yupanqui",
+      "titleShot": "titulo",
+      "endLine": "MISIÓN 7 · LA GUERRA DEL NORTE",
+      "shots": [
+        {
+          "name": "gancho",
+          "seconds": 3.6,
+          "time": 0.42,
+          "phases": [[0, "valles"]],
+          "clearLens": true,
+          "fov": 44,
+          "daylight": 0.6,
+          "warmup": 0.1,
+          "rows": [
+            {
+              "kind": "inca_warrior",
+              "owner": 0,
+              "count": 14,
+              "at": [172, 81],
+              "to": [172, 73],
+              "order": "attack_move"
+            },
+            {
+              "kind": "soldier",
+              "owner": 0,
+              "count": 14,
+              "at": [182, 81],
+              "to": [182, 73],
+              "order": "attack_move"
+            },
+            {
+              "kind": "inca_slinger",
+              "owner": 0,
+              "count": 8,
+              "at": [176, 90],
+              "to": [176, 89],
+              "order": "hold"
+            },
+            {
+              "kind": "chimu_fixi",
+              "owner": 1,
+              "count": 8,
+              "at": [172, 69.5],
+              "to": [172, 77],
+              "order": "attack_move"
+            },
+            {
+              "kind": "soldier",
+              "owner": 1,
+              "count": 20,
+              "at": [181, 69],
+              "to": [181, 77],
+              "order": "attack_move"
+            }
+          ],
+          "setup": {
+            "cast": [
+              {
+                "tag": "tupac_yupanqui",
+                "at": [168.6, 79.5],
+                "order": "attack_move",
+                "to": [168.6, 74]
+              }
+            ],
+            "settle": 0.9,
+            "party": {
+              "from": [122, 350],
+              "radius": 45,
+              "to": [330, 380],
+              "keepRows": true
+            }
+          },
+          "eye": [
+            [164.6, 3.1, 72.2],
+            [165.6, 2.7, 72.6]
+          ],
+          "look": [
+            [172, 1.2, 77],
+            [173, 1.2, 77]
+          ],
+          "v": {
+            "fov": 50,
+            "eye": [
+              [165.2, 2.6, 71.6],
+              [166, 2.3, 72]
+            ],
+            "look": [
+              [170, 1.5, 76.5],
+              [170.8, 1.5, 76.5]
+            ]
+          }
+        },
+        {
+          "name": "titulo",
+          "seconds": 4,
+          "time": 0.33,
+          "phases": [[0, "chimor"]],
+          "clearLens": true,
+          "fov": 42,
+          "daylight": 0.5,
+          "rows": [
+            {
+              "kind": "inca_warrior",
+              "owner": 0,
+              "count": 14,
+              "at": [118, 300],
+              "to": [118, 284],
+              "order": "move"
+            },
+            {
+              "kind": "soldier",
+              "owner": 0,
+              "count": 24,
+              "at": [118, 308],
+              "to": [118, 292],
+              "order": "move"
+            },
+            {
+              "kind": "inca_slinger",
+              "owner": 0,
+              "count": 12,
+              "at": [118, 318],
+              "to": [118, 302],
+              "order": "move"
+            }
+          ],
+          "setup": {
+            "cast": [
+              {
+                "tag": "tupac_yupanqui",
+                "at": [118, 296],
+                "to": [118, 284]
+              }
+            ],
+            "settle": 0.5,
+            "party": {
+              "from": [122, 350],
+              "radius": 45,
+              "to": [330, 380],
+              "keepRows": true
+            },
+            "ordersAt": [
+              {
+                "at": -1,
+                "owner": 1,
+                "near": [132, 316],
+                "radius": 16,
+                "from": [330, 60],
+                "to": [330, 60],
+                "order": "move"
+              }
+            ]
+          },
+          "eye": [
+            [134, 9, 272],
+            [131, 7, 274]
+          ],
+          "look": [
+            [112, 2, 304],
+            [112, 2, 302]
+          ],
+          "v": {
+            "fov": 52,
+            "eye": [
+              [128, 9, 274],
+              [126, 7, 275]
+            ],
+            "look": [
+              [115.5, 1, 296],
+              [114.5, 1, 294]
+            ]
+          }
+        },
+        {
+          "name": "chimor",
+          "seconds": 3,
+          "time": 0.38,
+          "phases": [[0, "chimor"]],
+          "clearLens": true,
+          "fov": 44,
+          "daylight": 0.7,
+          "texts": [
+            {
+              "str": "CHIMOR, REINO DE LA COSTA",
+              "font": "display",
+              "size": 58,
+              "y": "h*0.18",
+              "pop": true
+            }
+          ],
+          "eye": [
+            [84, 30, 84],
+            [96, 25, 80]
+          ],
+          "look": [
+            [136, 0, 34],
+            [138, 0, 34]
+          ],
+          "setup": {
+            "party": {
+              "from": [122, 350],
+              "radius": 45,
+              "to": [330, 380],
+              "keepRows": true
+            }
+          },
+          "v": {
+            "fov": 54,
+            "eye": [
+              [92, 40, 92],
+              [100, 34, 88]
+            ],
+            "look": [
+              [134, -6, 36],
+              [136, -6, 36]
+            ]
+          }
+        },
+        {
+          "name": "negativa",
+          "seconds": 2.8,
+          "time": 0.42,
+          "phases": [[0, "valles"]],
+          "clearLens": true,
+          "fov": 44,
+          "daylight": 0.5,
+          "texts": [
+            {
+              "str": "SU SEÑOR NO SE RINDE",
+              "font": "display",
+              "size": 64,
+              "y": "h*0.18",
+              "pop": true
+            }
+          ],
+          "rows": [
+            {
+              "kind": "chimu_fixi",
+              "owner": 1,
+              "count": 8,
+              "at": [140, 56],
+              "to": [140, 57],
+              "order": "hold"
+            }
+          ],
+          "setup": {
+            "effectsAt": [
+              {
+                "at": -1,
+                "trigger": "t_litera",
+                "types": ["wave"]
+              }
+            ],
+            "ordersAt": [
+              {
+                "at": -0.5,
+                "owner": 1,
+                "tag": "minchancaman",
+                "near": [0, 0],
+                "radius": 1,
+                "from": [140, 59],
+                "face": [140, 70]
+              },
+              {
+                "at": -0.5,
+                "owner": 1,
+                "near": [206, 48],
+                "radius": 8,
+                "from": [140, 58]
+              }
+            ],
+            "party": {
+              "from": [122, 350],
+              "radius": 45,
+              "to": [330, 380],
+              "keepRows": true
+            }
+          },
+          "eye": [
+            [143, 1.7, 67],
+            [142.4, 1.7, 66]
+          ],
+          "look": [
+            [140, 2.75, 59],
+            [140, 2.75, 59]
+          ],
+          "v": {
+            "fov": 60,
+            "eye": [
+              [142, 1.7, 69],
+              [141.6, 1.7, 68]
+            ],
+            "look": [
+              [140, 3, 59],
+              [140, 3, 59]
+            ]
+          }
+        },
+        {
+          "name": "heroe",
+          "seconds": 3,
+          "time": 0.36,
+          "phases": [[0, "chimor"]],
+          "clearLens": true,
+          "fov": 38,
+          "daylight": 0.6,
+          "texts": [
+            {
+              "str": "TÚ GUÍAS AL PRÍNCIPE INCA",
+              "font": "display",
+              "size": 58,
+              "y": "h*0.18",
+              "pop": true
+            }
+          ],
+          "rows": [
+            {
+              "kind": "inca_warrior",
+              "owner": 0,
+              "count": 12,
+              "at": [126, 356],
+              "to": [126, 350],
+              "order": "move"
+            },
+            {
+              "kind": "soldier",
+              "owner": 0,
+              "count": 14,
+              "at": [126, 362],
+              "to": [126, 356],
+              "order": "move"
+            }
+          ],
+          "setup": {
+            "cast": [
+              {
+                "tag": "tupac_yupanqui",
+                "at": [126, 352],
+                "pace": 0.8,
+                "to": [126, 346.5]
+              }
+            ],
+            "party": {
+              "from": [122, 350],
+              "radius": 45,
+              "to": [330, 380],
+              "keepRows": true
+            }
+          },
+          "eye": [
+            [128.6, 2.3, 344],
+            [128.8, 2.3, 342.2]
+          ],
+          "look": [
+            [126, 2.2, 351.5],
+            [126, 2.35, 350]
+          ],
+          "v": {
+            "fov": 48,
+            "eye": [
+              [126.9, 2.2, 341.4],
+              [126.9, 2.2, 340.4]
+            ],
+            "look": [
+              [126, 2.3, 351],
+              [126, 2.3, 350]
+            ]
+          }
+        },
+        {
+          "name": "vado",
+          "seconds": 3,
+          "time": 0.4,
+          "phases": [[0, "chimor"]],
+          "hud": true,
+          "objectives": {
+            "through": "a1_entrada"
+          },
+          "warmup": 0.1,
+          "rows": [
+            {
+              "kind": "inca_warrior",
+              "owner": 0,
+              "count": 12,
+              "at": [132, 341],
+              "to": [132, 326],
+              "order": "attack_move",
+              "select": true
+            },
+            {
+              "kind": "soldier",
+              "owner": 0,
+              "count": 14,
+              "at": [132, 347],
+              "to": [132, 332],
+              "order": "attack_move",
+              "select": true
+            },
+            {
+              "kind": "inca_slinger",
+              "owner": 0,
+              "count": 8,
+              "at": [132, 353],
+              "to": [132, 339],
+              "order": "attack_move",
+              "select": true
+            }
+          ],
+          "setup": {
+            "cast": [
+              {
+                "tag": "tupac_yupanqui",
+                "at": [133.5, 340],
+                "order": "attack_move",
+                "select": true,
+                "to": [133.5, 327]
+              }
+            ],
+            "settle": 0.6,
+            "party": {
+              "from": [122, 350],
+              "radius": 45,
+              "to": [330, 380],
+              "keepRows": true
+            }
+          },
+          "rts": {
+            "at": [132, 334],
+            "to": [132, 331],
+            "height": [17, 15.5]
+          },
+          "texts": [
+            {
+              "str": "CRUZA EL VADO",
+              "font": "display",
+              "size": 64,
+              "y": "h*0.18",
+              "pop": true
+            }
+          ],
+          "v": {
+            "density": 1.5
+          }
+        },
+        {
+          "name": "aliados",
+          "seconds": 3,
+          "time": 0.42,
+          "phases": [[0, "chimor"]],
+          "clearLens": true,
+          "fov": 40,
+          "daylight": 0.6,
+          "texts": [
+            {
+              "str": "SUS ENEMIGOS SE UNEN A TI",
+              "font": "display",
+              "size": 64,
+              "y": "h*0.18",
+              "pop": true
+            }
+          ],
+          "rows": [
+            {
+              "kind": "inca_warrior",
+              "owner": 0,
+              "count": 8,
+              "at": [128.5, 310.5],
+              "to": [129.5, 310.5],
+              "order": "hold"
+            }
+          ],
+          "setup": {
+            "cast": [
+              {
+                "tag": "tupac_yupanqui",
+                "at": [131.2, 311],
+                "pace": 0.3,
+                "to": [133, 311]
+              }
+            ],
+            "effectsAt": [
+              {
+                "at": -1,
+                "trigger": "t_acto2",
+                "types": ["wave"]
+              }
+            ],
+            "ordersAt": [
+              {
+                "at": -1,
+                "owner": 1,
+                "near": [132, 316],
+                "radius": 16,
+                "from": [330, 60],
+                "to": [330, 60],
+                "order": "move"
+              },
+              {
+                "at": -1,
+                "owner": 1,
+                "near": [132, 290],
+                "radius": 14,
+                "from": [330, 60],
+                "to": [330, 60],
+                "order": "move"
+              },
+              {
+                "at": -1,
+                "owner": 1,
+                "near": [134, 238],
+                "radius": 14,
+                "from": [330, 50],
+                "to": [330, 50],
+                "order": "move"
+              },
+              {
+                "at": -1,
+                "owner": 0,
+                "near": [116, 345],
+                "radius": 9,
+                "from": [142, 309],
+                "to": [140, 309.6],
+                "order": "move"
+              },
+              {
+                "at": -1,
+                "owner": 0,
+                "near": [138, 345],
+                "radius": 9,
+                "from": [142, 314],
+                "to": [140, 313.4],
+                "order": "move"
+              },
+              {
+                "at": -0.9,
+                "owner": 0,
+                "tag": "cuismancu",
+                "near": [0, 0],
+                "radius": 1,
+                "from": [135.6, 310],
+                "face": [131, 311],
+                "order": "move"
+              },
+              {
+                "at": -0.9,
+                "owner": 0,
+                "tag": "chuquimancu",
+                "near": [0, 0],
+                "radius": 1,
+                "from": [136, 312.4],
+                "face": [131, 311],
+                "order": "move"
+              }
+            ],
+            "party": {
+              "from": [122, 350],
+              "radius": 45,
+              "to": [330, 380],
+              "keepRows": true
+            }
+          },
+          "eye": [
+            [132.6, 1.9, 304],
+            [133, 1.9, 304.8]
+          ],
+          "look": [
+            [134.2, 1.6, 311.5],
+            [134.2, 1.6, 311.5]
+          ],
+          "v": {
+            "fov": 54,
+            "eye": [
+              [137.5, 2.1, 305],
+              [137.2, 2, 305.6]
+            ],
+            "look": [
+              [134, 1.4, 311.6],
+              [134, 1.4, 311.6]
+            ]
+          }
+        },
+        {
+          "name": "cautivos",
+          "seconds": 3,
+          "time": 0.5,
+          "phases": [[0, "cautivos"]],
+          "clearLens": true,
+          "fov": 44,
+          "daylight": 0.5,
+          "texts": [
+            {
+              "str": "¿LIBERAS A LOS CAUTIVOS?",
+              "font": "display",
+              "size": 64,
+              "y": "h*0.18",
+              "pop": true
+            }
+          ],
+          "rows": [
+            {
+              "kind": "inca_warrior",
+              "owner": 0,
+              "count": 3,
+              "at": [165.5, 258.6],
+              "to": [163, 261],
+              "order": "hold"
+            }
+          ],
+          "setup": {
+            "cast": [
+              {
+                "tag": "tupac_yupanqui",
+                "at": [155.8, 263.2],
+                "pace": 0.4,
+                "to": [156.6, 263.2]
+              }
+            ],
+            "party": {
+              "from": [122, 350],
+              "radius": 45,
+              "to": [330, 380],
+              "keepRows": true
+            }
+          },
+          "eye": [
+            [156.2, 1.8, 270.2],
+            [156.8, 1.8, 269.4]
+          ],
+          "look": [
+            [159, 1.35, 263],
+            [159.2, 1.35, 263]
+          ],
+          "v": {
+            "fov": 56,
+            "eye": [
+              [164.6, 2.3, 268],
+              [164, 2.2, 267.6]
+            ],
+            "look": [
+              [157.6, 1.6, 263],
+              [157.6, 1.6, 263]
+            ]
+          }
+        },
+        {
+          "name": "cuartel",
+          "seconds": 2.8,
+          "time": 0.42,
+          "phases": [[0, "chimor"]],
+          "hud": true,
+          "objectives": {
+            "through": "a1_cuartel"
+          },
+          "stock": {
+            "wood": 1900,
+            "stone": 900,
+            "food": 900,
+            "silver": 300
+          },
+          "build": [
+            {
+              "kind": "barracks",
+              "at": [131, 356],
+              "search": 6,
+              "from": 0.1,
+              "to": 1
+            },
+            {
+              "kind": "fortress",
+              "at": [140, 352],
+              "search": 8,
+              "from": 0.1,
+              "to": 1
+            },
+            {
+              "kind": "house",
+              "at": [123, 350],
+              "search": 5,
+              "from": 0.1,
+              "to": 1
+            }
+          ],
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 12,
+              "at": [131, 361],
+              "to": [131, 358],
+              "order": "move",
+              "select": true
+            }
+          ],
+          "rts": {
+            "at": [131, 356],
+            "to": [131, 355],
+            "height": [18, 16.5]
+          },
+          "texts": [
+            {
+              "str": "LEVANTA TU CUARTEL",
+              "font": "display",
+              "size": 64,
+              "y": "h*0.18",
+              "pop": true
+            }
+          ],
+          "v": {
+            "density": 1.25,
+            "rts": {
+              "at": [131, 356],
+              "to": [131, 355],
+              "height": [38, 36]
+            }
+          },
+          "setup": {
+            "party": {
+              "from": [122, 350],
+              "radius": 45,
+              "to": [330, 380],
+              "keepRows": true
+            }
+          }
+        },
+        {
+          "name": "santa",
+          "seconds": 3,
+          "time": 0.45,
+          "phases": [[0, "libres"]],
+          "hud": true,
+          "objectives": {
+            "through": "a3_vuelta2"
+          },
+          "warmup": 0.1,
+          "rows": [
+            {
+              "kind": "inca_warrior",
+              "owner": 0,
+              "count": 12,
+              "at": [134, 196],
+              "to": [134, 188],
+              "order": "attack_move",
+              "select": true
+            },
+            {
+              "kind": "soldier",
+              "owner": 0,
+              "count": 12,
+              "at": [134, 200],
+              "to": [134, 192],
+              "order": "attack_move",
+              "select": true
+            },
+            {
+              "kind": "inca_slinger",
+              "owner": 0,
+              "count": 8,
+              "at": [134, 205],
+              "to": [134, 199],
+              "order": "attack_move",
+              "select": true
+            }
+          ],
+          "setup": {
+            "cast": [
+              {
+                "tag": "tupac_yupanqui",
+                "at": [136, 195.5],
+                "order": "attack_move",
+                "to": [136, 189]
+              }
+            ],
+            "effectsAt": [
+              {
+                "at": -1,
+                "trigger": "t_vuelta1",
+                "types": ["wave"]
+              }
+            ],
+            "ordersAt": [
+              {
+                "at": -1,
+                "owner": 1,
+                "near": [131, 158],
+                "radius": 14,
+                "from": [134, 182],
+                "to": [134, 195],
+                "order": "attack_move"
+              }
+            ],
+            "settle": 1,
+            "party": {
+              "from": [122, 350],
+              "radius": 45,
+              "to": [330, 380],
+              "keepRows": true
+            }
+          },
+          "rts": {
+            "at": [134, 191],
+            "to": [134, 190],
+            "height": [16.5, 15]
+          },
+          "texts": [
+            {
+              "str": "DEFIENDE LOS VADOS",
+              "font": "display",
+              "size": 64,
+              "y": "h*0.18",
+              "pop": true
+            }
+          ],
+          "v": {
+            "density": 1.5
+          }
+        },
+        {
+          "name": "valles",
+          "seconds": 3.2,
+          "time": 0.33,
+          "phases": [[0, "valles"]],
+          "clearLens": true,
+          "fov": 38,
+          "daylight": 0.3,
+          "texts": [
+            {
+              "str": "TODOS SUS VALLES CONTRA TI",
+              "font": "display",
+              "size": 64,
+              "y": "h*0.18",
+              "pop": true
+            }
+          ],
+          "rows": [
+            {
+              "kind": "chimu_fixi",
+              "owner": 1,
+              "count": 10,
+              "at": [120, 64],
+              "to": [128, 76],
+              "order": "move"
+            },
+            {
+              "kind": "soldier",
+              "owner": 1,
+              "count": 24,
+              "at": [116, 58],
+              "to": [124, 70],
+              "order": "move"
+            },
+            {
+              "kind": "soldier",
+              "owner": 1,
+              "count": 24,
+              "at": [134, 58],
+              "to": [136, 72],
+              "order": "move"
+            },
+            {
+              "kind": "musketeer",
+              "owner": 1,
+              "count": 14,
+              "at": [126, 54],
+              "to": [130, 66],
+              "order": "move"
+            }
+          ],
+          "eye": [
+            [133, 1.8, 78],
+            [134.5, 2.1, 79]
+          ],
+          "look": [
+            [124, 1.9, 64],
+            [125, 1.8, 66]
+          ],
+          "setup": {
+            "party": {
+              "from": [122, 350],
+              "radius": 45,
+              "to": [330, 380],
+              "keepRows": true
+            }
+          },
+          "v": {
+            "fov": 50,
+            "eye": [
+              [133, 1.8, 78],
+              [134.5, 2.1, 79]
+            ],
+            "look": [
+              [124, 1.9, 64],
+              [125, 1.8, 66]
+            ]
+          }
+        },
+        {
+          "name": "cerco",
+          "seconds": 3.2,
+          "time": 0.42,
+          "phases": [[0, "valles"]],
+          "hud": true,
+          "objectives": {
+            "through": "a4_aguantar"
+          },
+          "warmup": 0.1,
+          "rows": [
+            {
+              "kind": "inca_warrior",
+              "owner": 0,
+              "count": 12,
+              "at": [138, 88],
+              "to": [138, 84],
+              "order": "attack_move",
+              "select": true
+            },
+            {
+              "kind": "soldier",
+              "owner": 0,
+              "count": 12,
+              "at": [138, 92],
+              "to": [138, 89],
+              "order": "attack_move",
+              "select": true
+            },
+            {
+              "kind": "inca_slinger",
+              "owner": 0,
+              "count": 8,
+              "at": [138, 94],
+              "to": [138, 93],
+              "order": "attack_move",
+              "select": true
+            },
+            {
+              "kind": "soldier",
+              "owner": 1,
+              "count": 16,
+              "at": [126, 80],
+              "to": [136, 88],
+              "order": "attack_move"
+            },
+            {
+              "kind": "soldier",
+              "owner": 1,
+              "count": 16,
+              "at": [150, 80],
+              "to": [140, 88],
+              "order": "attack_move"
+            },
+            {
+              "kind": "chimu_fixi",
+              "owner": 1,
+              "count": 6,
+              "at": [138, 77],
+              "to": [138, 87],
+              "order": "attack_move"
+            }
+          ],
+          "setup": {
+            "cast": [
+              {
+                "tag": "tupac_yupanqui",
+                "at": [139, 90],
+                "order": "hold",
+                "select": true
+              }
+            ],
+            "settle": 0.9,
+            "hornAt": {
+              "at": 0.5,
+              "tag": "tupac_yupanqui"
+            }
+          },
+          "rts": {
+            "at": [138, 86.5],
+            "to": [138, 85.5],
+            "height": [15.5, 14]
+          },
+          "texts": [
+            {
+              "str": "TOCA EL PUTUTU Y RESISTE",
+              "font": "display",
+              "size": 58,
+              "y": "h*0.18",
+              "pop": true
+            }
+          ],
+          "v": {
+            "density": 1.5
+          }
+        },
+        {
+          "name": "refuerzo",
+          "seconds": 3,
+          "time": 0.45,
+          "phases": [[0, "valles"]],
+          "clearLens": true,
+          "fov": 44,
+          "daylight": 0.7,
+          "texts": [
+            {
+              "str": "LLEGA EL REFUERZO DEL CUSCO",
+              "font": "display",
+              "size": 58,
+              "y": "h*0.18",
+              "pop": true
+            }
+          ],
+          "rows": [
+            {
+              "kind": "inca_warrior",
+              "owner": 0,
+              "count": 16,
+              "at": [137, 113],
+              "to": [137, 95],
+              "order": "move"
+            },
+            {
+              "kind": "soldier",
+              "owner": 0,
+              "count": 24,
+              "at": [137, 120],
+              "to": [137, 102],
+              "order": "move"
+            },
+            {
+              "kind": "inca_slinger",
+              "owner": 0,
+              "count": 10,
+              "at": [137, 129],
+              "to": [137, 111],
+              "order": "move"
+            }
+          ],
+          "setup": {
+            "settle": 1,
+            "party": {
+              "from": [122, 350],
+              "radius": 45,
+              "to": [330, 380],
+              "keepRows": true
+            }
+          },
+          "eye": [
+            [123, 2.6, 108],
+            [124.5, 2.4, 107.4]
+          ],
+          "look": [
+            [137, 1.4, 106.5],
+            [137, 1.4, 104.5]
+          ],
+          "v": {
+            "fov": 56,
+            "look": [
+              [135, 1.2, 106.5],
+              [135, 1.2, 105.5]
+            ],
+            "eye": [
+              [123, 2.6, 108],
+              [124.5, 2.4, 107.4]
+            ]
+          }
+        },
+        {
+          "name": "climax",
+          "seconds": 5,
+          "time": 0.58,
+          "phases": [[0, "valles"]],
+          "clearLens": true,
+          "fov": 44,
+          "daylight": 0.4,
+          "warmup": 0.1,
+          "texts": [
+            {
+              "str": "¿VENCERÁS A CHIMOR?",
+              "font": "display",
+              "size": 64,
+              "y": "h*0.18",
+              "pop": true
+            }
+          ],
+          "rows": [
+            {
+              "kind": "inca_warrior",
+              "owner": 0,
+              "count": 16,
+              "at": [170, 82],
+              "to": [170, 68],
+              "order": "attack_move"
+            },
+            {
+              "kind": "soldier",
+              "owner": 0,
+              "count": 20,
+              "at": [179, 84],
+              "to": [179, 70],
+              "order": "attack_move"
+            },
+            {
+              "kind": "inca_slinger",
+              "owner": 0,
+              "count": 8,
+              "at": [174, 93],
+              "to": [174, 84],
+              "order": "hold"
+            },
+            {
+              "kind": "chimu_fixi",
+              "owner": 1,
+              "count": 10,
+              "at": [170, 69],
+              "to": [170, 82],
+              "order": "attack_move"
+            },
+            {
+              "kind": "soldier",
+              "owner": 1,
+              "count": 24,
+              "at": [180, 67],
+              "to": [180, 80],
+              "order": "attack_move"
+            }
+          ],
+          "setup": {
+            "cast": [
+              {
+                "tag": "tupac_yupanqui",
+                "at": [166.5, 79.5],
+                "order": "attack_move",
+                "to": [167, 74]
+              }
+            ],
+            "settle": 0.8,
+            "party": {
+              "from": [122, 350],
+              "radius": 45,
+              "to": [330, 380],
+              "keepRows": true
+            }
+          },
+          "eye": [
+            [160, 1.6, 79.5],
+            [162, 1.5, 78.6]
+          ],
+          "look": [
+            [170, 1.9, 73.6],
+            [170.5, 2, 73]
+          ],
+          "v": {
+            "fov": 54,
+            "eye": [
+              [157.6, 1.9, 81.2],
+              [159.4, 1.7, 80.4]
+            ],
+            "look": [
+              [167.5, 1.9, 74.5],
+              [168, 1.9, 74]
+            ]
+          }
+        },
+        {
+          "name": "acequia",
+          "seconds": 3,
+          "time": 0.45,
+          "phases": [[0, "rendicion"]],
+          "clearLens": true,
+          "fov": 44,
+          "daylight": 1,
+          "texts": [
+            {
+              "str": "LLEVA AGUA AL DESIERTO",
+              "font": "display",
+              "size": 64,
+              "y": "h*0.18",
+              "pop": true
+            }
+          ],
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 8,
+              "at": [196, 90],
+              "to": [190, 89],
+              "order": "move"
+            }
+          ],
+          "setup": {
+            "effectsAt": [
+              {
+                "at": -1,
+                "trigger": "t_riego",
+                "types": ["environment"]
+              }
+            ],
+            "branchAt": {
+              "at": -1,
+              "index": 0
+            },
+            "settle": 4,
+            "party": {
+              "from": [122, 350],
+              "radius": 45,
+              "to": [330, 380],
+              "keepRows": true
+            }
+          },
+          "eye": [
+            [204, 4.2, 92],
+            [202, 3.8, 91]
+          ],
+          "look": [
+            [186, 0.4, 82],
+            [184, 0.6, 82]
+          ],
+          "v": {
+            "fov": 54,
+            "eye": [
+              [206, 6, 97],
+              [204, 5.4, 96]
+            ],
+            "look": [
+              [189, -0.4, 82.5],
+              [187, -0.2, 82.5]
+            ]
+          }
+        },
+        {
+          "name": "cierre",
+          "seconds": 8.5,
+          "time": 0.5,
+          "phases": [[0, "fortaleza"]],
+          "clearLens": true,
+          "fov": 44,
+          "daylight": 1,
+          "rows": [
+            {
+              "kind": "worker",
+              "owner": 0,
+              "count": 10,
+              "at": [172, 92],
+              "to": [180, 92],
+              "order": "move"
+            },
+            {
+              "kind": "inca_warrior",
+              "owner": 0,
+              "count": 8,
+              "at": [166, 95],
+              "to": [174, 94],
+              "order": "move"
+            }
+          ],
+          "setup": {
+            "cast": [
+              {
+                "tag": "tupac_yupanqui",
+                "at": [176, 95],
+                "pace": 1.6,
+                "to": [182, 94]
+              }
+            ],
+            "effectsAt": [
+              {
+                "at": -1,
+                "trigger": "t_riego",
+                "types": ["environment"]
+              }
+            ],
+            "branchAt": {
+              "at": -1,
+              "index": 0
+            },
+            "settle": 20,
+            "party": {
+              "from": [122, 350],
+              "radius": 45,
+              "to": [330, 380],
+              "keepRows": true
+            }
+          },
+          "eye": [
+            [204, 7, 98],
+            [222, 28, 118]
+          ],
+          "look": [
+            [180, 1, 80],
+            [158, 4, 52]
+          ],
+          "v": {
+            "fov": 56,
+            "eye": [
+              [204, 9, 98],
+              [218, 32, 116]
+            ],
+            "look": [
+              [182, -1, 76],
+              [166, -4, 56]
+            ]
+          }
+        }
+      ]
+    },
     "m_cusco_1536": {
       "number": 10,
       "act": "EL VIRREINATO",
