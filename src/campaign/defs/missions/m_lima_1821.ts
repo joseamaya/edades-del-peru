@@ -809,14 +809,15 @@ export const mLima1821: MissionDef = {
         say('Las Heras', '—¡Han alzado el rastrillo! La puerta está cerrada. Tomad a los que quedan fuera.', 7),
       ],
     },
-    // The fort's guns sweep the ground before the gate until it yields.
+    // The fort's guns sweep the ground before the gate until it yields. They cost men, not the army: whoever takes
+    // half a minute to decide there still has to be able to cover Lima in Act IV.
     ...[at(LIMA_1821_GATE, 6, 3), at(LIMA_1821_GATE, 14, 8), at(LIMA_1821_GATE, 13, -7)].map((pos, i): TriggerDef => ({
       id: `t_canones_${i}`,
       condition: { type: 'enemy_in_area', owner: 0, pos, radius: 8 },
       unlessAny: ['a5_sale'],
       repeat: true,
       cooldown: 5 + i,
-      effects: [{ type: 'strike', owner: 0, pos, radius: 8, damage: 14 }],
+      effects: [{ type: 'strike', owner: 0, pos, radius: 8, damage: 7 }],
     })),
     {
       id: 't_presos',
@@ -881,6 +882,17 @@ export const mLima1821: MissionDef = {
           radius: 5,
           quiet: true,
         },
+        {
+          type: 'reinforce',
+          owner: 0,
+          units: [
+            { kind: UnitKind.SOLDIER, count: 8 },
+            { kind: UnitKind.MUSKETEER, count: 4 },
+          ],
+          pos: at(VALLEY.mendoza),
+          radius: 5,
+        },
+        say('Las Heras', '—Doce hombres de la línea se os unen en la chacra de Mendoza.', 6),
         open('a4_contener'),
         open('a4_hostigar'),
         open('a4_mendoza'),

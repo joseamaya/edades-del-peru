@@ -130,8 +130,8 @@ describe('the enemy does not wait', () => {
     );
 
   it('gives a slow player time to win', () => {
-    // Slower than this the hunger of Act V is lost more often than won: the margin is the mission's, not the test's.
-    const { wins, log } = winsAt('m_lima_1821', player, [6, 8, 10]);
+    // The men lost under the Callao's guns are the ones missing in Act IV, where each position asks for twelve.
+    const { wins, log } = winsAt('m_lima_1821', player, [22, 25, 28]);
     expect(wins, log).toBeGreaterThanOrEqual(2);
   }, 120_000);
 
