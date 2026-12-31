@@ -55,6 +55,8 @@ describe('dialogue speakers', () => {
       'Montemira',
       'Las Heras',
       'Cochrane',
+      // Los reductos: the townspeople who came with their own shovels, whom no source names.
+      'Vecinos de Lima',
       // La Ciudad de los Reyes: its narrator, the curaca of the valley, two captains and a survivor, without a portrait.
       'Crónica de la Ciudad de los Reyes',
       'Taulichusco',

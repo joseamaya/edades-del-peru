@@ -754,18 +754,21 @@ export class UnitView {
       const charging = (order === 'attack' || order === 'attack_move') && this.rig.chargeRuns();
       const brisk = u.walksBriskly && !this.rig.chargeRuns() && speed > u.stats.speed * BRISK_MIN_SHARE;
       const running = this.rig.hasState('run') && (charging || speed > this.rig.runSpeedThreshold());
+      const onSite = u.siteWork && !order && speed <= 0.15;
+      const tool = onSite ? u.siteTool : null;
       const state = rigClipStateFor({
         moving: speed > 0.15,
-        gathering: working && (order === 'gather' || tilling),
-        building: (working && order === 'build' && !tilling) || (u.siteWork && !order && speed <= 0.15),
+        gathering: (working && (order === 'gather' || tilling)) || tool !== null,
+        building: (working && order === 'build' && !tilling) || onSite,
         attacking: u.isAttackingTarget() || (order === 'attack' && u.targetEntityId !== null),
         carrying: u.carryCountNow() > 0,
         running,
         brisk,
-        chopping: CHOP_NODES.has(u.lastGather?.kind ?? ''),
+        chopping: tool ? tool === 'axe' : CHOP_NODES.has(u.lastGather?.kind ?? ''),
         // A field is a building: whoever works it has no `lastGather`.
-        task: onField ? 'farm' : u.lastGather?.kind,
+        task: tool ? (tool === 'pick' ? 'mine' : 'tree') : onField ? 'farm' : u.lastGather?.kind,
       });
+      this.rig.setWorkTool(tool);
       this.rig.play(this.court ? 'idle' : state);
       if (!u.dead && u.hitReact > 0 && !this.rig.hitPlaying) this.rig.playHit();
       this.animateFishing(state === 'gather', time);

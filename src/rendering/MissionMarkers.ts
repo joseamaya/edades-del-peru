@@ -7,6 +7,7 @@ import { canalFlowTexture } from './canal';
 import {
   brookGeometry,
   cratesGeometry,
+  earthworksGeometry,
   felledGeometry,
   flagGeometry,
   hangingBridgeGeometry,
@@ -51,6 +52,8 @@ export interface MarkerField {
   /** Whether the player sees that ground now: what is carried hides in the fog with who carries it. */
   seen?(at: { x: number; z: number }): boolean;
   pouches?: readonly { x: number; z: number }[];
+  /** How far a work turn has got, from 0 to 1. */
+  progress?(objectiveId: string): number;
 }
 
 /** More pouches than ever lie on a field at once. */
@@ -142,6 +145,7 @@ export class MissionMarkers {
       else if (def.kind === 'saplings') this.buildPainted(group, saplingsGeometry(def.at, groundAt));
       else if (def.kind === 'felled') this.buildPainted(group, felledGeometry(def.at, groundAt));
       else if (def.kind === 'sown') this.buildPainted(group, sownGeometry(def.plots, groundAt)).castShadow = false;
+      else if (def.kind === 'earthworks') this.buildPainted(group, earthworksGeometry(def.runs, groundAt));
       else if (def.kind === 'crates') this.buildPainted(group, cratesGeometry(def.at, groundAt));
       else if (def.kind === 'hanging_bridge') this.buildPainted(group, hangingBridgeGeometry(def.a, def.b, groundAt));
       else if (def.kind === 'pirca') this.buildPainted(group, pircaGeometry(def.a, def.b, groundAt));
@@ -186,6 +190,13 @@ export class MissionMarkers {
         group.userData.sunk = true;
         if (this.synced) entry.flight = 0;
         else this.sink(entry, 1);
+      }
+      if (def.kind === 'earthworks' && shown) {
+        // Laid out in order along its course, so drawing the first part of it is drawing what is dug.
+        const ratio = state(def.grows) === 'completed' ? 1 : Math.min(1, field.progress?.(def.grows) ?? 0);
+        const { geometry } = group.children[0] as THREE.Mesh;
+        geometry.setDrawRange(0, Math.floor((geometry.getAttribute('position').count * ratio) / 3) * 3);
+        group.visible = ratio > 0;
       }
       if (def.kind === 'flag' && def.tag && shown) {
         const hand = field.bearer?.(def.tag);

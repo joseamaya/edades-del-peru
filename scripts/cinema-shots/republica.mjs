@@ -266,6 +266,30 @@ export const REPUBLICA_SHOTS = [
     dir: 'miraflores',
     shots: [
       {
+        id: 'cine-obras',
+        // December 1880: the crews dig the ditch of the sea sector and fill the sandbags of its wall.
+        center: [109, 176],
+        eye: [7, 4.6, 8],
+        look: [-13, 0, -2],
+        fov: 46,
+        time: 0.42,
+        plain: true,
+        working: { a1_sacos_mar: 0.55 },
+        stage: [
+          { kind: 'worker', owner: 0, hold: true, from: [94, 177.5], to: [107, 176.5], count: 7, face: [98, 170] },
+          { kind: 'worker', owner: 0, hold: true, from: [101, 180.5], to: [108, 181], count: 3, face: [101, 174] },
+          {
+            kind: 'republica_defensor',
+            owner: 0,
+            hold: true,
+            from: [91, 169],
+            to: [103, 169],
+            count: 5,
+            face: [98, 200],
+          },
+        ],
+      },
+      {
         id: 'cine-lima',
         // The evening of the 14th: Barranco burns, and the last men of San Juan come back along the railway.
         center: [172, 200],

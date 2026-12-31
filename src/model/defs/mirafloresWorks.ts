@@ -8,7 +8,7 @@ import type { SitePhasePlan } from './sitePhases';
  * and the adobe garden walls between them, with a gap at Cáceres' post, one for the railway and one in Suárez's
  * stretch. Redoubt 2 was still unfinished when the battle came:
  * - `linea`: its front is missing.
- * - `reducto_obras`: the reservists raise it during the truce (Act II).
+ * - `reducto_obras`: not raised in December, the reservists close it during the truce (Act II).
  * - `reducto`: the line is closed.
  *
  * The redoubts, the walls and the unfinished works are documented (`docs/historia/campanas/miraflores.md`); the plan
@@ -58,7 +58,7 @@ export const MIRAFLORES_REPUBLIC_WORKS_LAYOUT: readonly ArchPlacement[] = [
   // The small fort by the cliff.
   { asset: 'parapet', x: 60, z: 176, rotY: 0, scale: [0.42, 1, 1] },
   ...[first, third, ...MIRAFLORES_FAR_REDOUBTS].flatMap((p) => [front(p), ...sides(p)]),
-  { ...front(second), since: 'reducto' },
+  { ...front(second), since: 'reducto', grows: true },
   ...sides(second),
   wall(89, 97),
   wall(97, 105),
@@ -72,6 +72,25 @@ export const MIRAFLORES_REPUBLIC_WORKS_LAYOUT: readonly ArchPlacement[] = [
   wall(275, 284, 156),
   wall(284, 292, 154),
 ];
+
+/**
+ * The ditch and sandbags of Act I, in front of each stretch of the line, and where its crew stands. That there were
+ * ditches and earth-filled sacks is documented; their course along the walls is the game's.
+ */
+export const MIRAFLORES_EARTHWORKS = {
+  mar: [
+    { a: { x: 66, z: 177.6 }, b: { x: 86, z: 177.6 } },
+    { a: { x: 89, z: 173.6 }, b: { x: 105, z: 173.6 } },
+    { a: { x: 113, z: 173.6 }, b: { x: 131, z: 173.6 } },
+  ],
+  vias: [
+    { a: { x: 169, z: 173.6 }, b: { x: 187, z: 173.6 } },
+    { a: { x: 200, z: 177.6 }, b: { x: 220, z: 177.6 } },
+    { a: { x: 223, z: 171.6 }, b: { x: 232, z: 171.6 } },
+  ],
+  marYard: { x: 100, z: 178 },
+  viasYard: { x: 186, z: 178 },
+} as const;
 
 /** The front of redoubt 2 going up (Cusco kit). */
 export const MIRAFLORES_CUSCO_WORKS_LAYOUT: readonly ArchPlacement[] = [-5, 5].map((dx) => ({

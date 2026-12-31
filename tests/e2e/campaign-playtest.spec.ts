@@ -2136,7 +2136,8 @@ test('plays Los reductos in five acts through the HUD: the dispersed men, the tr
   const why = JSON.stringify(out);
   expect(out.won, why).toBe(true);
   expect(out.pressed, why).toEqual(['a2_al_mar', 'a3_volver']);
-  expect(out.phases, why).toEqual(['linea', 'reducto_obras', 'reducto']);
+  expect(out.phases, why).toEqual(['linea', 'reducto']);
+  expect(out.states.a1_sacos_mar, why).toBe('completed');
   expect(out.states.a5_caceres, why).toBe('completed');
   expect(out.mapSize, 'Los reductos runs on its own 320 m plain').toBe(320);
   // Pacing lock: the player here never hesitates.

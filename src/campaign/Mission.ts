@@ -552,7 +552,8 @@ export class Mission {
     if (distance2D(target.pos.x, target.pos.z, source.x, source.z) <= SHELTER_MELEE) return 1;
     const inside = (s: MissionShelter, p: { x: number; z: number }) =>
       p.x >= s.x0 && p.x <= s.x1 && p.z >= s.z0 && p.z <= s.z1;
-    return this.def.shelters.find((s) => inside(s, target.pos) && !inside(s, source))?.share ?? 1;
+    const stands = (s: MissionShelter) => !s.from || this.objState.get(s.from) === 'completed';
+    return this.def.shelters.find((s) => stands(s) && inside(s, target.pos) && !inside(s, source))?.share ?? 1;
   }
 
   private coverTimer = COVER_TICK;
@@ -972,7 +973,12 @@ export class Mission {
 
   /** Whether a unit stands in the ring of a work turn under way: it has no order, but it is not idle. */
   isAtWork(u: Unit): boolean {
-    return this.def.objectives.some((o) => {
+    return this.workOf(u) !== undefined;
+  }
+
+  /** The work turn under way in whose ring a unit stands. */
+  workOf(u: Unit): ObjectiveDef | undefined {
+    return this.def.objectives.find((o) => {
       if (this.objState.get(o.id) !== 'activo' || !isWorkTurn(o) || !this.holdsFor(u, o)) return false;
       const p = this.resolvePoint(o.pos!);
       return distance2D(u.pos.x, u.pos.z, p.x, p.z) <= (o.radius ?? 8);

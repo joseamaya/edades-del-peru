@@ -7,8 +7,8 @@ export interface MirafloresPlan {
   sea: boolean;
   /** Act III: after the second charge, chase Lagos over the dry bed. */
   chase: boolean;
-  /** Act I: leave the olive grove standing. */
-  noGrove?: boolean;
+  /** Act I: what the three crews start on; without it, the sea, redoubt 2 and the grove. Empty: they never dig. */
+  works?: string[];
 }
 
 export function mirafloresBot(g: any, plan: MirafloresPlan, press: (id: string) => void) {
@@ -46,21 +46,34 @@ export function mirafloresBot(g: any, plan: MirafloresPlan, press: (id: string) 
   const seaWall = { x: 109, z: 164 };
   const railWall = { x: 172, z: 164 };
 
+  const works = plan.works ?? ['a1_sacos_mar', 'a1_reducto', 'a1_olivar'];
+  const crewOf: Record<number, number> = {};
+
   const think = () => {
+    if (on('a1_plazo')) {
+      if (works.length) go(tagged('canon'), spot('a1_canon'), 'move', 3);
+      hands().forEach((u, i) => (crewOf[u.id] ??= i % 3));
+      for (const u of hands()) {
+        const id = works[crewOf[u.id]!];
+        // A crew that finishes goes to whatever is left.
+        const next = id && (on(id) ? id : ['a1_sacos_vias', 'a1_sacos_mar', 'a1_reducto', 'a1_olivar'].find(on));
+        if (next) go([u], spot(next), 'move', 5);
+      }
+      return;
+    }
     const men = shooters();
     const chief = tagged('caceres');
-    if (on('a1_quebrada')) go(men.filter((u) => u.kind === 'cavalry').slice(0, 2), spot('a1_quebrada'), 'move', 3);
+    if (on('a2_quebrada')) go(men.filter((u) => u.kind === 'cavalry').slice(0, 2), spot('a2_quebrada'), 'move', 3);
     else if (on('bonus_barranco'))
       go(men.filter((u) => u.kind === 'cavalry').slice(0, 2), spot('bonus_barranco'), 'move', 3);
-    if (on('a1_lecho')) go(men.filter((u) => u.kind === 'cavalry').slice(2, 4), spot('a1_lecho'), 'move', 3);
-    if (on('a1_mar')) go(tagged('dispersos_mar'), spot('a1_mar'), 'move', 7);
-    if (on('a1_vias')) go(tagged('dispersos_vias'), spot('a1_vias'), 'move', 7);
-    if (on('a1_olivar') && !plan.noGrove) go(hands(), spot('a1_olivar'), 'move', 8);
-    else if (on('a2_reducto')) go(hands(), spot('a2_reducto'), 'move', 5);
-    else if (!on('a1_mar') && !on('a1_vias')) go(hands(), { x: 128, z: 122 }, 'move', 8);
+    if (on('a2_lecho')) go(men.filter((u) => u.kind === 'cavalry').slice(2, 4), spot('a2_lecho'), 'move', 3);
+    if (on('a2_mar')) go(tagged('dispersos_mar'), spot('a2_mar'), 'move', 7);
+    if (on('a2_vias')) go(tagged('dispersos_vias'), spot('a2_vias'), 'move', 7);
+    if (on('a2_reducto')) go(hands(), spot('a2_reducto'), 'move', 5);
+    else if (!on('a2_mar') && !on('a2_vias')) go(hands(), { x: 128, z: 122 }, 'move', 8);
     if (on('a2_flores')) go(tagged('flores'), spot('a2_flores'), 'move', 3);
     if (on('a2_al_mar')) press(plan.sea ? 'a2_al_mar' : 'a2_a_las_vias');
-    const ready = done('a1_mar') && done('a1_vias') && !done('a4_aguantar');
+    const ready = done('a2_mar') && done('a2_vias') && !done('a4_aguantar');
     const charging = on('a3_contra1') || on('a3_contra2') || on('a3_piezas');
     if (ready && !charging) {
       // The goal calls everyone to the rails: only a small guard stays by the sea.

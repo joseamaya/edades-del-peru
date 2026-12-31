@@ -10,6 +10,7 @@ describe('Los reductos in five acts', () => {
     const acts = m.triggers.flatMap((t) => t.effects).filter((e) => e.type === 'act');
     expect(acts.map((e) => e.type === 'act' && e.kicker?.split(' · ')[0])).toEqual([
       'Acto II',
+      'Acto II',
       'Acto III',
       'Acto IV',
       'Acto V',
@@ -25,6 +26,13 @@ describe('Los reductos in five acts', () => {
 
   it('keeps the children who fought out of the field', () => {
     expect(JSON.stringify([m.unitNames, m.tagNames, m.triggers, m.start])).not.toMatch(/niñ|muchach/i);
+  });
+
+  it('opens in December, before Cáceres, with four works that are all optional', () => {
+    expect(m.start?.units?.some((u) => u.tag === 'caceres')).toBe(false);
+    const works = m.objectives.filter((o) => o.id.startsWith('a1_') && o.kind === 'hold');
+    expect(works).toHaveLength(4);
+    expect(works.every((o) => o.optional && o.unitKind === 'worker')).toBe(true);
   });
 
   it('closes redoubt 2 with the sappers, and drops the three redoubts from the sea inland', () => {

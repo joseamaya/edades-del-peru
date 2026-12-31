@@ -361,6 +361,8 @@ export class Unit {
   hitReact = 0;
   /** Presentation only: idle inside an active work turn (Caral's platform fill), so it plays the build clip. */
   siteWork = false;
+  /** Presentation only: the tool that work turn is done with, or null for bare hands. */
+  siteTool: 'pick' | 'axe' | null = null;
   gatherCarry: Resources = { ...ZERO_RESOURCES };
   /**
    * The carried load by node kind (fishing bank, tree…), recorded into the harvest ledger only when it is

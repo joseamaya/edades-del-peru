@@ -666,9 +666,9 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
   },
   m_miraflores: {
     briefing:
-      'Lima, enero de 1881. Tras San Juan y Chorrillos, Nicolás de Piérola reúne la defensa en la línea de ' +
-      'reductos de Miraflores, levantada antes de San Juan. Muchos defensores son reservistas limeños; ' +
-      'Cáceres manda el sector derecho, junto al mar.',
+      'Lima, 25 de diciembre de 1880. La Reserva sale hacia los reductos de Miraflores, la segunda línea que ha ' +
+      'dispuesto Nicolás de Piérola. Vecinos de todos los oficios ayudan a cavarla. Cuando caigan San Juan y Chorrillos ' +
+      'será la última, y Cáceres mandará el sector derecho, junto al mar.',
     context:
       'La defensa de Lima se libró en dos jornadas: San Juan y Chorrillos el 13 de enero de 1881, y Miraflores ' +
       'el 15 de enero. La línea de Miraflores, preparada antes del 13, iba de la costa hacia el este; las fuentes ' +

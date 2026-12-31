@@ -1249,6 +1249,10 @@ export class RuntimeController {
           u.kind === work.kind ||
           (unitBaseKind(u.kind) !== u.kind && unitClassFor(u.kind) === unitClassFor(work.kind))) &&
         distance2D(u.pos.x, u.pos.z, work.x, work.z) <= work.radius;
+      // Several works at once, or one that raises nothing of the site: their crews dig as well.
+      const turn = !u.dead && u.kind === UnitKind.WORKER ? mission?.workOf(u) : undefined;
+      if (turn) u.siteWork = true;
+      u.siteTool = turn?.tool ?? null;
     }
   }
 
@@ -1433,6 +1437,10 @@ export class RuntimeController {
       bearer: (tag) => [...this.game.units.values()].find((u) => u.tag === tag && !u.dead)?.pos,
       seen: (at) => !this.game.settings.fogOfWar || this.game.fow.isVisible(at.x, at.z),
       pouches: this.game.mission?.ammunition?.pouches,
+      progress: (id) => {
+        const p = this.game.mission?.getObjectiveProgress(id);
+        return p && p.target > 0 ? p.current / p.target : 0;
+      },
     });
     this.applyLod();
 

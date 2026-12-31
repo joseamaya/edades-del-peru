@@ -11,14 +11,15 @@ import {
   MIRAFLORES_SIZE,
   MIRAFLORES_VILLAGE,
 } from '../../../model/defs/mirafloresValley';
-import { MIRAFLORES_FRONT, MIRAFLORES_REDOUBT_YARD } from '../../../model/defs/mirafloresWorks';
+import { MIRAFLORES_EARTHWORKS, MIRAFLORES_FRONT, MIRAFLORES_REDOUBT_YARD } from '../../../model/defs/mirafloresWorks';
 import type { MissionDef, MissionPoint, ObjectiveDef, TriggerDef, TriggerEffect } from '../../types';
 
-// Los reductos in five acts. Documented: the men who came back from San Juan, the olives cut down before redoubt 2,
+// Los reductos in five acts. Documented: the Reserve marching out of Lima on 25 December, the ditches and sandbags
+// raised by people of every trade, the olives cut down before redoubt 2, the men who came back from San Juan,
 // the truce and the unanswered message to Piérola, the two counter-attacks, the reserve that never came, the wrong
 // cartridges, the redoubts falling one after another, and the flag of Battalion 4 reaching Lima. The game's own: every
-// figure of the ammunition and who is given it, the whole line stripping the fallen, the grove cut and redoubt 2
-// closed during the mission, the choice after the second charge, and how many are saved
+// figure of the ammunition and who is given it, the whole line stripping the fallen, which works are finished in time
+// and what each one is worth, redoubt 2 closed during the truce if it was not before, the choice after the second charge, and how many are saved
 // (docs/historia/campanas/miraflores.md). Nobody knows who fired first, and the mission does not say.
 type Place = { readonly x: number; readonly z: number };
 type Troops = { kind: UnitKind; count: number; tag?: string }[];
@@ -140,10 +141,17 @@ const stand = (id: string, pos: MissionPoint, radius: number, minUnits: number, 
 
 /** The dispersed men of San Juan, and where each group is found. */
 const STRAYS = [
-  { id: 'a1_quebrada', tag: 'dispersos_mar', place: P.quebrada, count: 9 },
-  { id: 'a1_lecho', tag: 'dispersos_vias', place: P.lecho, count: 9 },
+  { id: 'a2_quebrada', tag: 'dispersos_mar', place: P.quebrada, count: 9 },
+  { id: 'a2_lecho', tag: 'dispersos_vias', place: P.lecho, count: 9 },
   { id: 'bonus_barranco', tag: 'dispersos_barranco', place: { x: P.barranco.x, z: P.barranco.z - 12 }, count: 6 },
 ] as const;
+
+/** The works of December: what is not finished when the men of San Juan arrive stays undone. */
+const WORKS = ['a1_sacos_mar', 'a1_sacos_vias', 'a1_reducto', 'a1_olivar'] as const;
+/** Where the last gun waits for someone to haul it to the line. */
+const ANDEN = { x: 168, z: 116 } as const;
+/** The gap the railway leaves in the line. */
+const RIELES = { x: 164, z: 158 } as const;
 
 /** The sally gate at Cáceres' post, the ground Lagos halts on, and the bed he falls back to. */
 const PORTILLO = { x: P.tapiasMar.x, z: 184 } as const;
@@ -162,16 +170,16 @@ export const mMiraflores: MissionDef = {
   id: 'm_miraflores',
   commanders: ['caceres'],
   title: 'Los reductos',
-  subtitle: 'Miraflores · enero de 1881',
+  subtitle: 'Miraflores · diciembre de 1880 y enero de 1881',
   history:
-    'El 13 de enero de 1881 el ejército peruano es deshecho en San Juan y Chorrillos. Los que vuelven se suman a los vecinos de Lima que guarnecen los reductos de Miraflores, la última línea antes de la capital.\n' +
+    'El 25 de diciembre de 1880 la Reserva de Lima ocupa los reductos de Miraflores, la última línea antes de la capital, y los vecinos con picos y lampas ayudan a cavarla. El 13 de enero el ejército es deshecho en San Juan y Chorrillos, y los que vuelven se suman a ellos.\n' +
     'El 15, en plena tregua, se rompe el fuego. La línea resiste varias horas, contraataca dos veces y cae sin cartuchos ni refuerzos. La misión se gana sacando de allí a Cáceres y a parte de su gente; la batalla se pierde, como se perdió.',
   victory:
     'Unos cuantos llegan de noche a Lima. Ribeyro contó que entró en la Plaza de Armas pasadas las ocho, con unos sesenta hombres y la bandera de su batallón. Miraflores arde. El ejército chileno ocupa la capital el 17 de enero. Cáceres, herido, se esconde en el convento de San Pedro y en abril sale hacia la sierra, donde empezará la Breña.',
   defeat: 'Nadie queda para sostener la línea ni para volver a Lima. La capital está abierta.',
   outcome: 'retirada',
   period: HistoricalPeriod.REPUBLIC,
-  periodNote: 'La misión se sitúa entre el 14 y el 15 de enero de 1881',
+  periodNote: 'La misión va del 25 de diciembre de 1880 al 15 de enero de 1881',
   narrator: 'Defensa de Lima',
   playerCiv: CivId.REPUBLIC,
   enemyCiv: CivId.CHILE,
@@ -193,7 +201,7 @@ export const mMiraflores: MissionDef = {
       { text: 'Camino de Lima', ...norm(P.lima), kind: 'region' },
     ],
     base: norm(P.puesto),
-    opening: norm({ x: 118, z: 166 }),
+    opening: norm({ x: 130, z: 158 }),
     departure: norm(P.lima),
     enemyBase: norm(P.lagos),
     discoveries: [{ heritageId: 'miraflores_reducto', initial: true }],
@@ -256,13 +264,13 @@ export const mMiraflores: MissionDef = {
     enemyBase: false,
     enemyOpeningUnits: false,
     units: [
-      { kind: RIFLEMAN, dx: 0, dz: 8, count: 1, tag: 'caceres' },
-      { kind: CAVALRY, dx: 5, dz: 6, count: 4 },
       ...[R1, R2, R3].flatMap((r) => [
         { kind: REPUBLICA_DEFENSOR, dx: r.x - P.puesto.x, dz: r.z - P.puesto.z + 3, count: 8 },
-        { kind: ARTILLERY, dx: r.x - P.puesto.x, dz: r.z - P.puesto.z, count: 1 },
       ]),
-      { kind: WORKER, dx: 24, dz: 8, count: 6 },
+      ...[R1, R3].map((r) => ({ kind: ARTILLERY, dx: r.x - P.puesto.x, dz: r.z - P.puesto.z, count: 1 })),
+      { kind: ARTILLERY, dx: ANDEN.x - P.puesto.x, dz: ANDEN.z - P.puesto.z, count: 1, tag: 'canon' },
+      { kind: WORKER, dx: 20, dz: 5, count: 6 },
+      { kind: WORKER, dx: 32, dz: 5, count: 6, tag: 'vecinos' },
     ],
   },
   // Every Chilean follows the script: Lagos's division, its reserve, Lynch's men and the horse.
@@ -272,18 +280,18 @@ export const mMiraflores: MissionDef = {
   introStyle: 'cinema',
   intro: [
     {
-      kicker: 'Lima · 14 de enero de 1881',
-      title: 'La última línea',
-      text: 'Ayer cayeron San Juan y Chorrillos. Barranco arde. Entre el mar y el valle de Ate queda una fila de reductos de tierra unidos por tapias de huerta. Los guarnecen comerciantes, abogados, estudiantes y artesanos de Lima, y los soldados que han logrado volver.',
+      kicker: 'Lima · 25 de diciembre de 1880',
+      title: 'Picos y lampas',
+      text: 'El ejército chileno ha desembarcado al sur y está en Lurín. Hoy la Reserva sale de Lima: comerciantes, abogados, estudiantes y artesanos con fusil. Su puesto es la segunda línea, en Miraflores: una fila de reductos de tierra unidos por tapias de huerta, y a medio hacer.',
       seconds: 16,
       source: 'docs/historia/campanas/miraflores.md',
-      image: 'media/miraflores/cine-lima.webp',
+      image: 'media/miraflores/cine-obras.webp',
       motion: 'push',
     },
     {
-      kicker: 'Miraflores · 14 y 15 de enero',
+      kicker: 'Miraflores · la segunda línea',
       title: 'Entre el mar y los rieles',
-      text: 'Cáceres tiene el sector del mar. Lagos forma en Barranco; detrás viene Lynch, y la escuadra vigila desde el agua. Los diplomáticos piden una tregua hasta la medianoche del 15. Al este hay miles de hombres de la Reserva que todavía no han combatido.',
+      text: 'La primera línea está más al sur, en San Juan. Si cede, solo quedará esta: del acantilado a los rieles de Chorrillos, y de allí al valle de Ate. El olivar tapa la vista delante del reducto 2, y a ese reducto le falta el frente.',
       seconds: 16,
       source: 'docs/historia/campanas/miraflores.md',
       map: {
@@ -293,41 +301,30 @@ export const mMiraflores: MissionDef = {
           { x: R1.x, z: R1.z, label: 'Reducto 1', side: 'player', delay: 0.6 },
           { x: R2.x, z: R2.z, label: 'Reducto 2', side: 'player', delay: 0.9 },
           { x: R3.x, z: R3.z, label: 'Reducto 3', side: 'player', delay: 1.2 },
-          { x: 20, z: 200, label: 'Escuadra', side: 'enemy', delay: 3 },
-          { x: P.lagos.x, z: P.lagos.z + 6, label: 'Lagos', side: 'enemy', delay: 3.6 },
-          { x: P.lynch.x, z: P.lynch.z, label: 'Lynch', side: 'enemy', delay: 4.2 },
+          { x: P.olivar.x, z: P.olivar.z + 4, label: 'Olivar', side: 'place', delay: 2.6 },
+          { x: P.estacion.x, z: P.estacion.z, label: 'Estación', side: 'place', delay: 3 },
         ],
         routes: [
           {
             side: 'player',
-            label: 'Los que vuelven',
-            dashed: true,
+            label: 'La Reserva',
             points: [
-              { x: 186, z: 300 },
-              { x: P.lecho.x, z: P.lecho.z },
-              { x: 164, z: 172 },
+              { x: P.lima.x, z: P.lima.z },
+              { x: P.schell.x + 12, z: P.schell.z },
+              { x: 138, z: 152 },
             ],
             delay: 1.6,
           },
           {
             side: 'enemy',
-            label: 'División Lagos',
-            points: [
-              { x: P.lagos.x, z: P.lagos.z },
-              { x: PORTILLO.x, z: PORTILLO.z },
-            ],
-            delay: 5,
-          },
-          {
-            side: 'player',
-            label: 'Camino de Lima',
+            label: 'Desde Lurín y San Juan',
             dashed: true,
             points: [
-              { x: P.puesto.x, z: P.puesto.z },
-              { x: P.schell.x + 12, z: P.schell.z },
-              { x: P.lima.x, z: P.lima.z },
+              { x: 200, z: 312 },
+              { x: P.lynch.x - 16, z: 262 },
+              { x: 168, z: 214 },
             ],
-            delay: 6.4,
+            delay: 4.6,
           },
         ],
       },
@@ -335,7 +332,7 @@ export const mMiraflores: MissionDef = {
     {
       kicker: 'Tu mando',
       title: 'Cada cartucho cuenta',
-      text: 'Recoge a los dispersos, cubre las tapias y aprovecha la tregua. Detrás de las tapias tu gente sufre la mitad. Mira los cartuchos de la barra superior: cada descarga los gasta, y no se fabrican más. La línea caerá; lo que hagas ahora decide cuántos vuelven.',
+      text: 'Tienes tres cuadrillas y unas semanas: no llegarán a todo, y cada obra pesará el día de la batalla. Después habrá que recoger a los que vuelvan y contar los cartuchos: cada descarga los gasta, y no se fabrican más. La línea caerá; lo que hagas ahora decide cuántos vuelven.',
       seconds: 17,
       source: 'docs/historia/campanas/miraflores.md',
       image: 'media/miraflores/cine-linea.webp',
@@ -358,7 +355,7 @@ export const mMiraflores: MissionDef = {
     [REPUBLICA_DEFENSOR]:
       'Vecino de Lima en los batallones de la Reserva: comerciantes, abogados, estudiantes y artesanos con fusil. Sin cartuchos pelea a la bayoneta.',
     [RIFLEMAN]: 'Soldado de los batallones que volvieron de San Juan. Sin cartuchos pelea a la bayoneta.',
-    [WORKER]: 'Reservista con pico y hacha: tala el olivar y cierra el reducto 2.',
+    [WORKER]: 'Con pico, lampa y hacha: cava fosos, llena sacos, tala el olivar y cierra el reducto 2.',
     [CAVALRY]: 'Jinete armado con sable y lanza: no gasta cartuchos.',
     [ARTILLERY]: 'Pieza de un reducto. Tiene su propia munición, pero es lenta de mover.',
   },
@@ -366,6 +363,8 @@ export const mMiraflores: MissionDef = {
   resourceIcons: { silver: '🧨' },
   commanderRoles: { caceres: 'Perú · Sector del mar, reductos 1 y 2' },
   tagNames: {
+    vecinos: 'Vecino con pico y lampa',
+    canon: 'Cañón de la estación',
     dispersos_mar: 'Infante vuelto de San Juan',
     dispersos_vias: 'Infante vuelto de San Juan',
     dispersos_barranco: 'Rezagado de Barranco',
@@ -416,7 +415,13 @@ export const mMiraflores: MissionDef = {
     },
   },
   // Behind the parapets and the garden walls.
-  shelters: [{ x0: 54, x1: 252, z0: 154, z1: 176, share: 0.5 }],
+  shelters: [
+    // Where the ditch and the sandbags were finished, a third gets through instead of half.
+    { x0: 54, x1: 128, z0: 154, z1: 176, share: 0.33, from: 'a1_sacos_mar' },
+    { x0: 128, x1: 156, z0: 154, z1: 176, share: 0.33, from: 'a1_reducto' },
+    { x0: 156, x1: 252, z0: 154, z1: 176, share: 0.33, from: 'a1_sacos_vias' },
+    { x0: 54, x1: 252, z0: 154, z1: 176, share: 0.5 },
+  ],
   lookouts: [
     { pos: at(P.lagos), radius: 30, from: 110, opens: 'a2_manana', closes: 'a3_volver' },
     { pos: at(PIEZAS), radius: 14, from: 120, opens: 'a2_tregua', closes: 'a4_aguantar' },
@@ -427,7 +432,7 @@ export const mMiraflores: MissionDef = {
       [108, 282],
       [100, 303],
       [84, 288],
-    ].map(([x, z]) => ({ objectiveId: 'a1_incendio', pos: at({ x: x!, z: z! }), height: 3, until: 'a2_tregua' })),
+    ].map(([x, z]) => ({ objectiveId: 'a2_incendio', pos: at({ x: x!, z: z! }), height: 3, until: 'a2_tregua' })),
     ...[
       [98, 86],
       [92, 115],
@@ -435,11 +440,14 @@ export const mMiraflores: MissionDef = {
     ].map(([x, z]) => ({ objectiveId: 'a5_arde', pos: at({ x: x!, z: z! }), height: 3 })),
   ],
   markers: [
-    { kind: 'warships', at: MIRAFLORES_SHIPS },
+    // The squadron comes with the army: in December the sea in front is empty.
+    { kind: 'warships', at: MIRAFLORES_SHIPS, from: 'a1_plazo' },
     { kind: 'rails', path: MIRAFLORES_RAILWAY },
     { kind: 'sown', plots: MIRAFLORES_PLOTS },
     { kind: 'olives', at: MIRAFLORES_OLIVES, until: 'a1_olivar' },
     { kind: 'felled', at: MIRAFLORES_OLIVES, from: 'a1_olivar' },
+    { kind: 'earthworks', runs: MIRAFLORES_EARTHWORKS.mar, grows: 'a1_sacos_mar' },
+    { kind: 'earthworks', runs: MIRAFLORES_EARTHWORKS.vias, grows: 'a1_sacos_vias' },
     { kind: 'crates', at: [{ x: P.puesto.x + 9, z: P.puesto.z + 3 }], from: 'a2_flores', until: 'a2_reparto' },
     {
       kind: 'crates',
@@ -483,29 +491,61 @@ export const mMiraflores: MissionDef = {
     { kind: 'flag', nation: 'peru', at: R2, tag: 'bandera', from: 'a5_bandera' },
   ],
   objectives: [
-    // --- Act I: the evening of the 14th ---
+    // --- Act I: the works, from 25 December to the battle of San Juan ---
     {
-      id: 'a1_quebrada',
-      kind: 'reach',
-      pos: at(P.quebrada),
-      radius: 9,
-      title: 'Acto I · Recoge a los dispersos de la quebrada: manda un grupo',
+      id: 'a1_plazo',
+      kind: 'wait',
+      time: 150,
+      tracked: true,
+      countdown: 'always',
+      hidden: true,
+      title: 'Acto I · Prepara la línea antes de que llegue el enemigo',
     },
     {
-      id: 'a1_lecho',
-      kind: 'reach',
-      pos: at(P.lecho),
-      radius: 9,
-      title: 'Acto I · Recoge a los dispersos del cauce seco: junto a los rieles',
-    },
-    {
-      id: 'bonus_barranco',
-      kind: 'reach',
-      pos: at(STRAYS[2].place),
-      radius: 9,
+      id: 'a1_sacos_mar',
+      kind: 'hold',
+      pos: at(MIRAFLORES_EARTHWORKS.marYard),
+      radius: 11,
+      unitKind: WORKER,
+      tool: 'pick',
+      minUnits: 4,
+      time: 80,
+      keepsTime: true,
       optional: true,
-      title: 'Acto I · Busca a los rezagados de Barranco: antes de que amanezca',
-      reward: '6 infantes más en la línea',
+      hidden: true,
+      title: 'Acto I · Foso y sacos en el sector del mar: 4 hombres con pico',
+      reward: 'Allí tu gente sufrirá un tercio del daño, y no la mitad',
+    },
+    {
+      id: 'a1_sacos_vias',
+      kind: 'hold',
+      pos: at(MIRAFLORES_EARTHWORKS.viasYard),
+      radius: 11,
+      unitKind: WORKER,
+      tool: 'pick',
+      minUnits: 4,
+      time: 80,
+      keepsTime: true,
+      optional: true,
+      hidden: true,
+      title: 'Acto I · Foso y sacos en el sector de los rieles: 4 hombres con pico',
+      reward: 'Allí tu gente sufrirá un tercio del daño, y no la mitad',
+    },
+    {
+      id: 'a1_reducto',
+      kind: 'hold',
+      pos: at(MIRAFLORES_REDOUBT_YARD),
+      radius: 9,
+      unitKind: WORKER,
+      tool: 'pick',
+      minUnits: 4,
+      time: 65,
+      keepsTime: true,
+      raisesPhase: 'reducto',
+      optional: true,
+      hidden: true,
+      title: 'Acto I · Levanta el frente del reducto 2: 4 hombres con pico',
+      reward: 'El reducto llegará cerrado a la batalla, y mejor hecho que con prisas',
     },
     {
       id: 'a1_olivar',
@@ -513,24 +553,83 @@ export const mMiraflores: MissionDef = {
       pos: at(P.olivar),
       radius: 15,
       unitKind: WORKER,
+      tool: 'axe',
       minUnits: 4,
-      time: 40,
+      time: 65,
       keepsTime: true,
       optional: true,
-      title: 'Acto I · Tala el olivar delante del reducto 2: manda a los zapadores y déjalos allí',
+      hidden: true,
+      title: 'Acto I · Tala el olivar delante del reducto 2: 4 hombres con hacha',
       reward: 'Los troncos frenarán a la caballería cuando os retiréis',
     },
-    wait('a1_incendio', 0.5, 'Acto I · Barranco arde'),
+    {
+      id: 'a1_canon',
+      kind: 'reach',
+      entityTag: 'canon',
+      pos: at(RIELES),
+      radius: 7,
+      optional: true,
+      hidden: true,
+      title: 'Acto I · Lleva el cañón de la estación al hueco de los rieles',
+      reward: 'Batirá el paso de la vía, entre los reductos 2 y 3',
+    },
+    {
+      id: 'a1_basta',
+      kind: 'signal',
+      optional: true,
+      hidden: true,
+      title: 'Acto I · Da las obras por acabadas',
+      reward: 'Los que vuelven de San Juan llegan antes',
+      call: {
+        label: 'Acabar las obras',
+        hint: 'Lo que no esté terminado se queda como está. Llegan los que vuelven de San Juan.',
+      },
+    },
+    // --- Act II: the evening of the 14th ---
+    {
+      id: 'a2_quebrada',
+      kind: 'reach',
+      pos: at(P.quebrada),
+      radius: 9,
+      hidden: true,
+      title: 'Acto II · Recoge a los dispersos de la quebrada: manda un grupo',
+    },
+    {
+      id: 'a2_lecho',
+      kind: 'reach',
+      pos: at(P.lecho),
+      radius: 9,
+      hidden: true,
+      title: 'Acto II · Recoge a los dispersos del cauce seco: junto a los rieles',
+    },
+    {
+      id: 'bonus_barranco',
+      kind: 'reach',
+      pos: at(STRAYS[2].place),
+      radius: 9,
+      hidden: true,
+      optional: true,
+      title: 'Acto II · Busca a los rezagados de Barranco: antes de que amanezca',
+      reward: '6 infantes más en la línea',
+    },
+    wait('a2_incendio', 0.5, 'Acto II · Barranco arde'),
     stand(
-      'a1_mar',
+      'a2_mar',
       at(P.tapiasMar),
       13,
       8,
       3,
-      'Acto I · Cubre las tapias entre los reductos 1 y 2: 8 hombres junto a Cáceres',
+      'Acto II · Cubre las tapias entre los reductos 1 y 2: 8 hombres junto a Cáceres',
     ),
-    stand('a1_vias', at(P.tapiasVias), 13, 8, 3, 'Acto I · Cubre las tapias entre los reductos 2 y 3: otros 8 hombres'),
-    // --- Act II: the truce ---
+    stand(
+      'a2_vias',
+      at(P.tapiasVias),
+      13,
+      8,
+      3,
+      'Acto II · Cubre las tapias entre los reductos 2 y 3: otros 8 hombres',
+    ),
+    // The truce.
     wait('a2_manana', 4, 'Acto II · Amanece el día 15'),
     {
       id: 'a2_flores',
@@ -547,6 +646,7 @@ export const mMiraflores: MissionDef = {
       pos: at(MIRAFLORES_REDOUBT_YARD),
       radius: 9,
       unitKind: WORKER,
+      tool: 'pick',
       minUnits: 4,
       time: 40,
       keepsTime: true,
@@ -719,43 +819,58 @@ export const mMiraflores: MissionDef = {
   triggers: [
     // --- Act I ---
     {
-      id: 't_vuelven',
+      id: 't_obras',
       condition: { type: 'time', seconds: 0.3 },
       effects: [
-        ...STRAYS.map((s) => join(at(s.place), [{ kind: RIFLEMAN, count: s.count, tag: s.tag }], 5)),
-        ...STRAYS.map((s): TriggerEffect => ({ type: 'explore', pos: at(s.place), radius: 14 })),
         { type: 'explore', pos: at({ x: 142, z: 180 }), radius: 60 },
-        beat('a1_incendio'),
+        open('a1_plazo'),
+        ...WORKS.map(open),
+        open('a1_canon'),
       ],
     },
     {
       id: 't_intro',
-      condition: { type: 'time', seconds: 5 },
+      condition: { type: 'time', seconds: 4 },
       effects: [
-        say(CACERES, '—Todavía vuelve gente de San Juan. Traedla a las tapias: aquí hace falta cada fusil.'),
-        say(RIBEYRO, '—El olivar nos tapa la vista delante del reducto. Si me dejáis los zapadores, lo echo abajo.'),
+        say(RIBEYRO, '—Mi batallón sabe de leyes y de libros de cuentas. Hoy aprende a cavar. ¡A los picos!', 6),
+        say('Vecinos de Lima', '—Hemos traído nuestras lampas. Decidnos dónde hace más falta.', 6),
       ],
     },
     {
-      id: 't_quebrada',
-      condition: done('a1_quebrada'),
+      id: 't_basta_abre',
+      condition: { type: 'time', seconds: 60 },
+      unlessAny: ['a1_plazo'],
+      effects: [beat('a1_basta')],
+    },
+    {
+      id: 't_basta',
+      condition: done('a1_basta'),
+      effects: [close('a1_plazo')],
+    },
+    {
+      id: 't_sacos_mar',
+      condition: done('a1_sacos_mar'),
+      effects: [say(RESERVA, '—El foso del mar está hecho, y los sacos en su sitio.', 5)],
+    },
+    {
+      id: 't_sacos_vias',
+      condition: done('a1_sacos_vias'),
+      effects: [say(RESERVA, '—Junto a los rieles ya se puede tirar a cubierto.', 5)],
+    },
+    {
+      id: 't_reducto_hecho',
+      condition: done('a1_reducto'),
       effects: [
-        say('Dispersos', '—No hemos dejado los fusiles, mi coronel. Decidnos dónde ponernos.', 5),
-        open('a1_mar'),
+        { type: 'site_phase', phase: 'reducto' },
+        // The truce will find it closed.
+        close('a2_reducto'),
+        say(RIBEYRO, '—Ya tenemos frente. Esta noche el batallón duerme detrás de algo.', 5),
       ],
     },
     {
-      id: 't_lecho',
-      condition: done('a1_lecho'),
-      effects: [
-        say('Dispersos', '—Venimos de San Juan por la vía. Detrás no queda nadie que pelee.', 5),
-        open('a1_vias'),
-      ],
-    },
-    {
-      id: 't_barranco',
-      condition: done('bonus_barranco'),
-      effects: [say('Rezagados', '—Barranco está ardiendo. Vámonos antes de que nos vean.', 5)],
+      id: 't_canon',
+      condition: done('a1_canon'),
+      effects: [say(RIBEYRO, '—Es de fundición limeña. Veremos si tira derecho.', 5)],
     },
     {
       id: 't_olivar',
@@ -764,13 +879,60 @@ export const mMiraflores: MissionDef = {
     },
     // --- Act II ---
     {
+      id: 't_vuelven',
+      condition: done('a1_plazo'),
+      effects: [
+        close('a1_basta', 'fail'),
+        ...WORKS.map((id) => close(id, 'fail')),
+        close('a1_canon', 'fail'),
+        gone(0, 'vecinos'),
+        {
+          type: 'act',
+          kicker: 'Acto II · 14 de enero de 1881',
+          title: 'Los que vuelven',
+          image: 'media/miraflores/cine-lima.webp',
+          text: 'Ayer cayeron San Juan y Chorrillos. Barranco arde. La segunda línea es ahora la última. Cáceres ha llegado con su escolta y manda el sector del mar; por la quebrada y por la vía van volviendo hombres sueltos.',
+        },
+        join(at(P.puesto, 0, 8), [{ kind: RIFLEMAN, count: 1, tag: 'caceres' }], 1),
+        join(at(P.puesto, 5, 6), [{ kind: CAVALRY, count: 4 }], 3),
+        ...STRAYS.map((s) => join(at(s.place), [{ kind: RIFLEMAN, count: s.count, tag: s.tag }], 5)),
+        ...STRAYS.map((s): TriggerEffect => ({ type: 'explore', pos: at(s.place), radius: 14 })),
+        beat('a2_incendio'),
+        { type: 'camera', pos: at(P.puesto, 0, 14), zoom: 46, seconds: 2 },
+        say(CACERES, '—Todavía vuelve gente de San Juan. Traedla a las tapias: aquí hace falta cada fusil.'),
+        open('a2_quebrada'),
+        open('a2_lecho'),
+        open('bonus_barranco'),
+      ],
+    },
+    {
+      id: 't_quebrada',
+      condition: done('a2_quebrada'),
+      effects: [
+        say('Dispersos', '—No hemos dejado los fusiles, mi coronel. Decidnos dónde ponernos.', 5),
+        open('a2_mar'),
+      ],
+    },
+    {
+      id: 't_lecho',
+      condition: done('a2_lecho'),
+      effects: [
+        say('Dispersos', '—Venimos de San Juan por la vía. Detrás no queda nadie que pelee.', 5),
+        open('a2_vias'),
+      ],
+    },
+    {
+      id: 't_barranco',
+      condition: done('bonus_barranco'),
+      effects: [say('Rezagados', '—Barranco está ardiendo. Vámonos antes de que nos vean.', 5)],
+    },
+    {
       id: 't_acto2',
-      condition: done('a1_mar'),
-      requiresAll: ['a1_vias'],
+      condition: done('a2_mar'),
+      requiresAll: ['a2_vias'],
       effects: [
         close('bonus_barranco', 'fail'),
         { type: 'environment', event: 'nightfall' },
-        { type: 'site_phase', phase: 'reducto_obras' },
         {
           type: 'act',
           kicker: 'Acto II · 15 de enero de 1881',
@@ -793,6 +955,16 @@ export const mMiraflores: MissionDef = {
         { type: 'camera', pos: at(P.lagos, 0, -30), reveal: 34, zoom: 46, seconds: 3 },
         say(RIBEYRO, '—Forman a tiro de fusil y no podemos tocarlos. Capitán Flores: id a preguntar qué hacemos.', 8),
         open('a2_flores'),
+      ],
+    },
+    // What December left undone is closed in a hurry under the enemy's eyes.
+    {
+      id: 't_reducto_abierto',
+      condition: { type: 'objective', objectiveId: 'a1_reducto', state: 'failed' },
+      requiresAll: ['a2_manana'],
+      effects: [
+        { type: 'site_phase', phase: 'reducto_obras' },
+        say(RIBEYRO, '—Y el reducto sigue sin frente. Los zapadores, aquí, mientras dure la tregua.', 6),
         open('a2_reducto'),
       ],
     },
@@ -854,7 +1026,6 @@ export const mMiraflores: MissionDef = {
       id: 't_fuego',
       condition: done('a2_tregua'),
       effects: [
-        close('a1_olivar', 'fail'),
         gone(0, 'flores'),
         {
           type: 'act',
