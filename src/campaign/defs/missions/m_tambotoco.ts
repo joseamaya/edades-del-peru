@@ -116,6 +116,12 @@ const shot = (p: Point, frame: { zoom: number; seconds: number }): TriggerEffect
   reveal: TAMBOTOCO_CAMERA_REVEAL,
   ...frame,
 });
+/**
+ * Seconds of the mission clock each scene of the legend holds the next goal back: what its lines take to be read, at
+ * the pace campaigns run. The player keeps command of everyone meanwhile. The pauses are `optional`: a match saved
+ * before they existed never plays the ones it is past, and must still be won.
+ */
+const SCENE = { cave: 21, summit: 12, rainbow: 10, valley: 11, uchu: 15, auca: 14 } as const;
 /** What follows an objective, once and on its completion. */
 const after = (
   id: string,
@@ -756,7 +762,7 @@ export const mTambotoco: MissionDef = {
     {
       id: 'a2_tambochacay',
       kind: 'wait',
-      time: 9,
+      time: SCENE.cave,
       hidden: true,
       requires: 'a2_cachi',
       title: 'El grito de Ayar Cachi',
@@ -768,10 +774,20 @@ export const mTambotoco: MissionDef = {
       radius: 10,
       minUnits: 8,
       fighters: true,
-      time: 3,
+      // Long enough to hear what became of Tambochacay when the party already stood on the hill.
+      time: SCENE.summit,
       hidden: true,
       requiresAll: ['a2_paso', 'a2_tambochacay'],
       title: 'Acto II · Sube con tus guerreros al cerro de Huanacaure',
+    },
+    { id: 'a2_arco', kind: 'wait', optional: true, time: SCENE.rainbow, hidden: true, title: 'El arco del cielo' },
+    {
+      id: 'a2_valle',
+      kind: 'wait',
+      optional: true,
+      time: SCENE.valley,
+      hidden: true,
+      title: 'El valle, desde Huanacaure',
     },
     {
       id: 'a2_uchu',
@@ -780,8 +796,16 @@ export const mTambotoco: MissionDef = {
       pos: at(TAMBOTOCO_HUANACAURE, 0, 4),
       radius: 4,
       hidden: true,
-      requires: 'a2_huanacaure',
+      requires: 'a2_valle',
       title: 'Acto II · Envía a Ayar Uchu hasta la huaca de lo alto',
+    },
+    {
+      id: 'a2_piedra',
+      kind: 'wait',
+      optional: true,
+      time: SCENE.uchu,
+      hidden: true,
+      title: 'Ayar Uchu se hace piedra',
     },
     {
       id: 'a2_ofrenda',
@@ -792,7 +816,7 @@ export const mTambotoco: MissionDef = {
       time: 15,
       consume: { resource: 'food', perSecond: 1 },
       hidden: true,
-      requires: 'a2_uchu',
+      requires: 'a2_piedra',
       title: 'Acto II · Deja una ofrenda a Ayar Uchu en su huaca: maíz y caza',
     },
     // --- Act III: Matahua (Sarmiento, chs. XII-XIII) ---
@@ -846,6 +870,7 @@ export const mTambotoco: MissionDef = {
       requires: 'a3_vara_huanay',
       title: 'Acto III · Envía solo a Ayar Auca al montón de piedras',
     },
+    { id: 'a3_piedra', kind: 'wait', optional: true, time: SCENE.auca, hidden: true, title: 'La piedra de Ayar Auca' },
     // --- Act IV: Huanaypata and Copalimayta (Sarmiento, ch. XIII) ---
     {
       id: 'a4_huallas',
@@ -856,7 +881,7 @@ export const mTambotoco: MissionDef = {
       clearEnemies: true,
       clearRadius: 18,
       hidden: true,
-      requires: 'a3_auca',
+      requires: 'a3_piedra',
       title: 'Acto IV · Toma Huanaypata con Mama Huaco al frente: los huallas la temen',
     },
     {
@@ -1108,6 +1133,12 @@ export const mTambotoco: MissionDef = {
           '—Ya tenemos dónde guardar lo que traigamos. Que los cazadores salgan: las familias necesitan comer.',
         ),
       ),
+      // Told over the hunt, which has half a minute of silence.
+      line(
+        MEMORIA,
+        'Ayar Cachi derriba cerros y abre quebradas con su honda, y maltrata a la gente de los pueblos por donde pasa. Sus hermanos empiezan a temerlo.',
+        9,
+      ),
       ...activate('a1_caza'),
     ]),
     after('t_caza', 'a1_caza', [
@@ -1121,11 +1152,6 @@ export const mTambotoco: MissionDef = {
     after('t_tambo', 'a1_tambo', [
       { type: 'site_phase', phase: 'tambo' },
       line(MEMORIA, 'En Tambo Quiro nace Sinchi Roca, hijo de Ayar Manco y Mama Ocllo.', 7),
-      line(
-        MEMORIA,
-        'Ayar Cachi derriba cerros y abre quebradas con su honda, y maltrata a la gente de los pueblos por donde pasa. Sus hermanos empiezan a temerlo.',
-        9,
-      ),
       ...activate('a1_haysquisro'),
     ]),
     after('t_haysquisro', 'a1_haysquisro', [
@@ -1200,7 +1226,7 @@ export const mTambotoco: MissionDef = {
     ]),
     after('t_paso', 'a2_paso', [
       whileOpen(
-        ['a2_huanacaure'],
+        ['a2_cachi', 'a2_huanacaure'],
         line('Ayar Manco', '—El paso está libre. Arriba está Huanacaure: desde allí veremos la tierra que buscamos.'),
       ),
     ]),
@@ -1231,24 +1257,35 @@ export const mTambotoco: MissionDef = {
       ),
       ...activate('a2_huanacaure'),
     ]),
+    // The scenes of the summit are told one by one: each goal opens when the last one has been read (`SCENE`).
     after('t_huanacaure', 'a2_huanacaure', [
-      line('Ayar Manco', '—¡El arco del cielo! Buena señal: el mundo no volverá a perderse por agua.', 7),
+      shot(TAMBOTOCO_HUANACAURE, TAMBOTOCO_SHOT.huanacaure),
+      line('Ayar Manco', '—¡El arco del cielo! Buena señal: el mundo no volverá a perderse por agua.', 6),
+      ...activate('a2_arco'),
+    ]),
+    after('t_valle', 'a2_arco', [
       shot(TAMBOTOCO_HUANAYPATA, TAMBOTOCO_SHOT.valley),
-      line(MEMORIA, 'Desde Huanacaure se ve el valle entero. No está vacío: hay chacras, casas y humo.', 7),
-      whileOpen(['a2_uchu'], line('Ayar Uchu', '—Allá, en lo alto, hay una huaca. Yo iré a ella.', 6)),
+      line(MEMORIA, 'Desde Huanacaure se ve el valle entero. No está vacío: hay chacras, casas y humo.', 6),
+      ...activate('a2_valle'),
+    ]),
+    after('t_huaca', 'a2_valle', [
+      shot(TAMBOTOCO_HUANACAURE, TAMBOTOCO_SHOT.huanacaure),
+      whileOpen(['a2_uchu'], line('Ayar Uchu', '—Allá, en lo alto, hay una huaca. Yo iré a ella.', 5)),
       ...activate('a2_uchu'),
     ]),
     after('t_uchu', 'a2_uchu', [
       { type: 'memory', tag: 'ayar_uchu', pos: at(TAMBOTOCO_HUANACAURE), label: 'Huaca de Ayar Uchu', form: 'name' },
       { type: 'site_phase', phase: 'huanacaure' },
       { type: 'ritual', pos: at(TAMBOTOCO_HUANACAURE), sound: 'pututu' },
+      shot(TAMBOTOCO_HUANACAURE, TAMBOTOCO_SHOT.huanacaure),
       line(
         MEMORIA,
         'Ayar Uchu se sienta sobre la huaca y se vuelve piedra en Huanacaure. Pide a sus hermanos que lo honren primero en sus fiestas.',
         9,
       ),
-      ...activate('a2_ofrenda'),
+      ...activate('a2_piedra'),
     ]),
+    after('t_piedra', 'a2_piedra', activate('a2_ofrenda')),
     // --- Act III ---
     after('t_ofrenda', 'a2_ofrenda', [
       {
@@ -1310,6 +1347,7 @@ export const mTambotoco: MissionDef = {
     ]),
     after('t_auca', 'a3_auca', [
       { type: 'memory', tag: 'ayar_auca', pos: at(TAMBOTOCO_AUCA_STONE), label: 'Piedra de Ayar Auca' },
+      shot(TAMBOTOCO_AUCA_STONE, TAMBOTOCO_SHOT.huanacaure),
       { type: 'explore', pos: at(TAMBOTOCO_HUANAYPATA), radius: 26 },
       { type: 'explore', pos: at(TAMBOTOCO_ENEMY), radius: 26 },
       line(
@@ -1318,13 +1356,6 @@ export const mTambotoco: MissionDef = {
         9,
       ),
       {
-        type: 'act',
-        kicker: 'Acto IV · Copalimayta',
-        title: 'La tierra tiene dueño',
-        image: 'media/tambotoco/acto-copalimayta.webp',
-        text: 'El valle ya es de los huallas, los sauaseray y los alcabizas. Sarmiento cuenta que los recién llegados tomaron sus tierras por la fuerza.',
-      },
-      {
         type: 'reinforce',
         owner: 1,
         units: band(7, 3),
@@ -1332,7 +1363,16 @@ export const mTambotoco: MissionDef = {
         radius: 7,
         objective: 'position',
       },
-      whileOpen(['a4_huallas'], line(MEMORIA, 'Los huallas salen a defender sus chacras de Huanaypata.', 6)),
+      ...activate('a3_piedra'),
+    ]),
+    after('t_dueno', 'a3_piedra', [
+      {
+        type: 'act',
+        kicker: 'Acto IV · Copalimayta',
+        title: 'La tierra tiene dueño',
+        image: 'media/tambotoco/acto-copalimayta.webp',
+        text: 'El valle ya es de los huallas, los sauaseray y los alcabizas. Sarmiento cuenta que los recién llegados tomaron sus tierras por la fuerza.',
+      },
       ...activate('a4_huallas'),
     ]),
     // --- Act IV ---

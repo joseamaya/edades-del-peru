@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import pkg from '../package.json';
+import { CAMPAIGN_PACE } from '../src/core/GameLoop';
+import { dialogueSeconds } from '../src/ui/dialogueQueue';
 import { MISSIONS } from '../src/campaign/defs/campaign';
 import {
   TAMBOTOCO_AUCA_STONE,
@@ -115,7 +117,11 @@ describe('Los hijos de Tambotoco', () => {
     };
     const at = (p: { x: number; z: number }) => ({ dx: p.x, dz: p.z });
     expect(shot('t_haysquisro').pos).toEqual(at(TAMBOTOCO_PASO));
-    expect(shot('t_huanacaure').pos).toEqual(at(TAMBOTOCO_HUANAYPATA));
+    // On the summit: the rainbow over the huaca, the valley below, and Ayar Uchu on the huaca.
+    expect(shot('t_huanacaure').pos).toEqual(at(TAMBOTOCO_SHRINE));
+    expect(shot('t_valle').pos).toEqual(at(TAMBOTOCO_HUANAYPATA));
+    expect(shot('t_uchu').pos).toEqual(at(TAMBOTOCO_SHRINE));
+    expect(shot('t_auca').pos).toEqual(at(TAMBOTOCO_AUCA_STONE));
     expect(shot('t_ofrenda').pos).toEqual(at(TAMBOTOCO_MATAHUA));
     // The camera goes with each staff to where it lands.
     expect(shot('t_vara_colca').pos).toEqual(at(TAMBOTOCO_COLCAPAMPA));
@@ -372,6 +378,39 @@ describe('Los hijos de Tambotoco', () => {
     ]);
   });
 
+  it('holds the next goal back while a scene of the legend is read', () => {
+    const scenes: Record<string, string> = {
+      a2_tambochacay: 't_cachi',
+      a2_arco: 't_huanacaure',
+      a2_valle: 't_valle',
+      a2_piedra: 't_uchu',
+      a3_piedra: 't_auca',
+    };
+    for (const [pause, id] of Object.entries(scenes)) {
+      const effects = trigger(id).effects;
+      expect(effects, id).toContainEqual(expect.objectContaining({ objectiveId: pause, state: 'activate' }));
+      const reading = effects.reduce(
+        (sum, fx) =>
+          fx.type === 'dialogue' ? sum + dialogueSeconds({ name: '', text: fx.text, duration: fx.duration ?? 0 }) : sum,
+        0,
+      );
+      const seconds = objective(pause).time! / CAMPAIGN_PACE;
+      expect(reading, id).toBeGreaterThan(0);
+      expect(seconds, `${id} is cut short`).toBeGreaterThanOrEqual(reading);
+      expect(seconds, `${id} leaves the player waiting`).toBeLessThan(reading + 2);
+    }
+    expect(objective('a2_uchu').requires).toBe('a2_valle');
+    expect(objective('a2_ofrenda').requires).toBe('a2_piedra');
+  });
+
+  it('can still be won from a match saved before the pauses existed', () => {
+    for (const id of ['a2_arco', 'a2_valle', 'a2_piedra', 'a3_piedra']) {
+      expect(objective(id).optional, id).toBe(true);
+      // A prerequisite would make the load replay the scene, and with it the act that follows.
+      expect(objective(id).requires, id).toBeUndefined();
+    }
+  });
+
   it('offers two choices, each with its cost on the button', () => {
     for (const [group, ids] of [
       ['cachi', ['a1_apartar', 'a1_honda']],
@@ -384,7 +423,7 @@ describe('Los hijos de Tambotoco', () => {
   });
 
   it('gives each valley ayllu its own conflict, in Sarmiento’s order', () => {
-    expect(objective('a4_huallas').requires).toBe('a3_auca');
+    expect(objective('a4_huallas').requires).toBe('a3_piedra');
     expect(trigger('t_huallas_huyen').effects).toContainEqual(
       expect.objectContaining({ type: 'withdraw', owner: 1, rout: true }),
     );
