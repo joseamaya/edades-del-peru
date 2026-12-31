@@ -23,8 +23,11 @@ interface Manifest {
 const LOD0 = 5000;
 const LOD1 = 1500;
 const MONUMENT = { LOD0: 8000, LOD1: 2400 } as const;
-/** A row of three houses; three buildings' worth in one placement (art-direction §4.2). */
+/** A row of three houses, or the four sides of a block (art-direction §4.2). */
 const BLOCK = { LOD0: 12000, LOD1: 3600 } as const;
+
+const MONUMENTS = ['catedral', 'catedral_cusco', 'compania', 'merced'];
+const BLOCKS = ['casona_row', 'portales', 'manzana', 'manzana_adobe'];
 
 const ROOT = path.resolve('art-src/blender/exports/colonial/architecture');
 const names = fs
@@ -62,6 +65,7 @@ function glbJson(file: string): Record<string, any> {
 describe('colonial architecture kit', () => {
   it('ships every piece within the §4.2 triangle and material budgets', () => {
     expect(names).toEqual([
+      'acequia',
       'adobera',
       'almacen',
       'amarradero',
@@ -73,20 +77,28 @@ describe('colonial architecture kit', () => {
       'casona',
       'casona_row',
       'catedral',
+      'catedral_cusco',
+      'compania',
       'crujia',
       'galeria',
       'iglesia',
+      'manzana',
+      'manzana_adobe',
+      'merced',
       'patio_wall',
       'picota',
       'pileta',
       'plaza',
+      'plaza_cusco',
+      'plaza_regocijo',
       'portal',
+      'portales',
       'rancho',
       'solar',
       'traza',
     ]);
     for (const [name, manifest] of manifests) {
-      const budget = name.startsWith('catedral') ? MONUMENT : name.startsWith('casona_row') ? BLOCK : { LOD0, LOD1 };
+      const budget = MONUMENTS.includes(name) ? MONUMENT : BLOCKS.includes(name) ? BLOCK : { LOD0, LOD1 };
       for (const lod of ['LOD0', 'LOD1'] as const) {
         const stats = manifest.lods[lod];
         expect(stats.triangles, `${name} ${lod}`).toBeLessThanOrEqual(budget[lod]);
@@ -95,14 +107,14 @@ describe('colonial architecture kit', () => {
     }
   });
 
-  it('uses at most eight materials across the kit and includes the paving split', () => {
+  it('uses at most ten materials across the kit and includes the paving split', () => {
     const kit = new Set<string>();
     for (const manifest of manifests.values()) {
       for (const lod of ['LOD0', 'LOD1'] as const) {
         for (const material of manifest.lods[lod].materials) kit.add(material);
       }
     }
-    expect(kit.size).toBeLessThanOrEqual(8);
+    expect(kit.size).toBeLessThanOrEqual(10);
     for (const material of [
       'MAT-Arch_ColonialPaving',
       'MAT-Arch_ColonialStone',

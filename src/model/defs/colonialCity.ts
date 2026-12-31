@@ -2,14 +2,14 @@ import { layoutBlockers, type ArchFootprint, type ArchPlacement } from './archit
 import { SINGLE_PHASE, type SitePhasePlan } from './sitePhases';
 
 /**
- * The colonial city shared by Lima (1821) and Cusco (1780, 1814): the Plaza Mayor with its cathedral,
+ * The colonial city of Lima (1821): the Plaza Mayor with its cathedral,
  * cabildo, portales and balconied houses, plus two residential manzanas, assembled from the colonial
- * architecture kit (`scripts/blender/build_colonial_architecture_kit.py`). One composition, placed at
- * each site's own anchor; the mission docs record what is documented and what is an abstraction.
+ * architecture kit (`scripts/blender/build_colonial_architecture_kit.py`). The Cusco has its own
+ * (`cuscoColonialCity.ts`); the mission docs record what is documented and what is an abstraction.
  */
 export const COLONIAL_PHASE_PLAN: SitePhasePlan = SINGLE_PHASE;
 
-/** The phase in which a colonial mission's city stands (Lima 1821, Cusco 1814). */
+/** The phase in which a colonial mission's city stands (Lima 1821). */
 export const COLONIAL_CITY_PHASE = 'ciudad';
 
 const ONE: [number, number, number] = [1, 1, 1];
@@ -34,6 +34,13 @@ export const COLONIAL_KIT_FOOTPRINTS: Partial<Record<string, ArchFootprint>> = {
   casa_paja: { minX: -3.3, maxX: 3.3, minZ: -2.2, maxZ: 2.6 },
   casas_paja: { minX: -3.9, maxX: 4.6, minZ: -4.5, maxZ: 5.1 },
   galeria: { minX: -4.8, maxX: 4.8, minZ: -3.1, maxZ: 3 },
+  // The Cusco. A run of portales blocks whole: men under the arches could not be seen or picked.
+  catedral_cusco: { minX: -20.8, maxX: 20.8, minZ: -7.5, maxZ: 7.6 },
+  compania: { minX: -13.5, maxX: 13.5, minZ: -10.9, maxZ: 9 },
+  merced: { minX: -5.8, maxX: 5.8, minZ: -11.1, maxZ: 11.4 },
+  portales: { minX: -10, maxX: 10, minZ: -3.6, maxZ: 3.6 },
+  manzana: { minX: -13, maxX: 13, minZ: -11, maxZ: 11 },
+  manzana_adobe: { minX: -13, maxX: 13, minZ: -11, maxZ: 11 },
   crujia: { minX: -6.4, maxX: 6.4, minZ: -2.9, maxZ: 2.9 },
 };
 

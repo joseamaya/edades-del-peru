@@ -2,6 +2,7 @@ import { RNG } from '../../util/rng';
 import { distanceToPath } from '../../util/math';
 import type { GroundCoverPlacement } from './groundCover';
 import type { AuthoredSiteId } from './sites';
+import { CUSCO_1780_PLAZA, CUSCO_1814_PLAZA, cuscoStreets } from './cuscoColonialCity';
 import { LIMA_1535_PLACES } from './lima1535Valley';
 import { VILCABAMBA_1572_PLACES } from './vilcabamba1572Valley';
 import { YAHUAR_COURT, YAHUAR_INTICANCHA_GATE } from './yahuarCusco';
@@ -88,6 +89,9 @@ export const ESPLANADES: Partial<Record<AuthoredSiteId, Esplanade>> = {
     stony: [],
     pale: [],
   },
+  // The streets of the Cusco.
+  colonial_site: { tracks: [], roads: cuscoStreets(CUSCO_1780_PLAZA), stony: [], pale: [] },
+  cusco_junta_site: { tracks: [], roads: cuscoStreets(CUSCO_1814_PLAZA), stony: [], pale: [] },
   chimu_site: { tracks: [], roads: [{ points: CHIMU_COAST_ROAD, width: 5.5, strength: 0.65 }], stony: [], pale: [] },
   // The dry terrace: the axis between the two great circular plazas through the fair, and ways to the lesser buildings.
   caral_site: {

@@ -1,5 +1,6 @@
 import { Era, CivId, HistoricalPeriod, UnitKind, BuildingKind } from '../../../core/types';
 import { TUPAC_HEIGHTFIELD } from '../../../model/defs/tupacHeightmap';
+import { CUSCO_1780_PLAZA } from '../../../model/defs/cuscoColonialCity';
 import {
   REBELLION,
   TUPAC_COMBAPATA,
@@ -283,7 +284,7 @@ export const m7TupacAmaru: MissionDef = {
       phase: 'alzamiento',
       focus: norm(TUPAC_CUSCO),
       keepout: [
-        { ...norm(TUPAC_CUSCO), rx: 0.19, rz: 0.11 },
+        { ...norm(CUSCO_1780_PLAZA), rx: 0.26, rz: 0.17 },
         { ...norm(TUPAC_SANGARARA), rx: 0.12, rz: 0.12 },
         { ...norm(REBELLION.obraje), rx: 0.06, rz: 0.06 },
         // The army forms, marches and fights on these grounds: no grove and no quarry.

@@ -48,6 +48,7 @@ describe('campaign heritage buildings', () => {
       'chimu_paramonga',
       'colonial_church',
       'cusco_cabildo_1814',
+      'cusco_catedral',
       'independence_chapel',
       'arica_battery',
       'cusco_ushnu',

@@ -25,7 +25,7 @@ export interface ColonialLayout {
   readonly center: { x: number; z: number };
   readonly houses: readonly ColonialHouse[];
   readonly stalls: readonly ColonialStall[];
-  readonly well: { x: number; z: number };
+  readonly well?: { x: number; z: number };
 }
 
 /** Offsets from the plaza of El cerco de Lima. */
@@ -54,22 +54,14 @@ export const LIMA_1821_COLONIAL: ColonialLayout = {
 
 export const CUSCO_COLONIAL: ColonialLayout = {
   center: JUNTA_CUSCO,
-  // East of the kit's manzanas, clear of the camp route from the south-west.
-  houses: [
-    { x: 154, z: 50, w: 4.2, d: 3.6, h: 3.2, ry: 0.03 },
-    { x: 154, z: 62, w: 4.6, d: 4, h: 3.6, ry: -0.03 },
-    { x: 154, z: 74, w: 4.2, d: 3.6, h: 3.2, ry: -0.02 },
-    { x: 163, z: 50, w: 4.6, d: 4, h: 3.6, ry: 0.04 },
-    { x: 163, z: 62, w: 4.2, d: 3.6, h: 3.2, ry: 0.06 },
-    { x: 163, z: 74, w: 4.6, d: 4, h: 3.6, ry: -0.05 },
-  ],
+  // The kit draws every house and the fountain (`cuscoColonialCity.ts`).
+  houses: [],
   stalls: [
     { x: 84, z: 57, ry: 0.2 },
     { x: 100, z: 57, ry: -0.2 },
     { x: 84, z: 67, ry: -0.15 },
     { x: 100, z: 67, ry: 0.15 },
   ],
-  well: { x: 92, z: 69 },
 };
 
 export const COLONIAL_LAYOUTS = {

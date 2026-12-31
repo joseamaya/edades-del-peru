@@ -462,7 +462,8 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
       'reparto y los corregimientos, y la Gran Rebelión quedó como antecedente central de la independencia. ' +
       'Las raciones, los desertores de cada noche y las salidas de la ciudad son cuentas del juego. También lo son cuántas ' +
       'casas tiene cada pueblo, la planta y la teja del obraje, la fachada de la casa de Tungasuca y la ropa de los ' +
-      'cargadores.',
+      'cargadores. El Cusco tiene cada iglesia en su sitio, pero la ciudad está girada y es más pequeña, y no se sabe ' +
+      'cómo eran su fuente, su suelo ni la forma de sus portales.',
     sources: [
       { text: "O'Phelan Godoy, S. (2021). La gran rebelión de Túpac Amaru II y la temprana independencia del Perú." },
       { text: 'Serulnikov, S. (2010). Revolution in the Andes: The Age of Túpac Amaru.' },
@@ -473,8 +474,12 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
         url: 'https://es.wikipedia.org/wiki/Rebeli%C3%B3n_de_T%C3%BApac_Amaru_II',
       },
       {
-        text: 'Concolorcorvo, El lazarillo de ciegos caminantes (1773): casas de paja y obrajes',
+        text: 'Concolorcorvo, El lazarillo de ciegos caminantes (1773): el Cusco, las casas de paja y los obrajes',
         url: 'https://archive.org/stream/ellazarillodecie00conc_0/ellazarillodecie00conc_0_djvu.txt',
+      },
+      {
+        text: 'Squier, Peru: Incidents of Travel (1877): la plaza, el río y las casas del Cusco',
+        url: 'https://kuprienko.info/george-squier-peru-incidents-of-travel-and-exploration-in-the-land-of-the-incas-1877/',
       },
       {
         text: 'La casa de Túpac Amaru II en Tungasuca (Andina)',
@@ -505,7 +510,8 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
       'ejecutado en Sicuani el 17 o 18 de marzo, y los hermanos Angulo y Béjar, en el Cusco, el 29 de mayo de 1815. ' +
       'Salvar a parte de la gente no cambia ese desenlace. Cuántos escaparon no se sabe: ese recuento es del juego, igual ' +
       'que los plazos de la carrera por los vados y que las balsas de Ramírez puedan deshacerse a cañonazos. Tampoco consta en ' +
-      'qué casa se reunía la Junta ni cómo vestían los fundidores, y el cuartel estaba en realidad junto a la plaza.',
+      'qué casa se reunía la Junta ni cómo vestían los fundidores, y el cuartel estaba en realidad junto a la plaza. ' +
+      'La ciudad del juego está girada y es más pequeña; cómo eran entonces el cabildo, la fuente y los portales no se sabe.',
     sources: [
       {
         text: 'Wikipedia: Rebelión del Cuzco de 1814',
@@ -514,6 +520,14 @@ export const EDUCATIONAL: Record<string, EducationalMission> = {
       { text: 'Wikipedia: Batalla de Umachiri', url: 'https://es.wikipedia.org/wiki/Batalla_de_Umachiri' },
       { text: "O'Phelan Godoy, S. La independencia en los Andes (2014)." },
       { text: 'Basadre, J. Historia de la República del Perú.' },
+      {
+        text: 'Squier, Peru: Incidents of Travel (1877): la plaza, el río y las casas del Cusco',
+        url: 'https://kuprienko.info/george-squier-peru-incidents-of-travel-and-exploration-in-the-land-of-the-incas-1877/',
+      },
+      {
+        text: 'Concolorcorvo, El lazarillo de ciegos caminantes (1773)',
+        url: 'https://archive.org/stream/ellazarillodecie00conc_0/ellazarillodecie00conc_0_djvu.txt',
+      },
       {
         text: 'Las casonas del Cusco (Apuntes de Arquitectura Digital, 2019)',
         url: 'http://apuntesdearquitecturadigital.blogspot.com/2019/01/las-casonas-del-cusco-permanencia-y.html',

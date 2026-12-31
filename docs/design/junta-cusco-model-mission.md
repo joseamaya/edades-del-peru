@@ -30,7 +30,7 @@ Places are named in [`juntaValley.ts`](../../src/model/defs/juntaValley.ts), wor
 
 | Phase             | Opened by        | What stands                                                 |
 | ----------------- | ---------------- | ----------------------------------------------------------- |
-| `ciudad`          | start            | The Cusco, the barracks, the workshop, Chinchero, the crags |
+| `ciudad`          | start            | The Cusco (`cuscoColonialCity.ts`), the barracks, the workshop, Chinchero, the crags |
 | `fundicion_obras` | Act II opens     | The furnace wall going up                                   |
 | `fundicion`       | Act II work turn | The two furnaces and the founders                           |
 

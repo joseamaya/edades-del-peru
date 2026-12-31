@@ -2,8 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { MISSIONS } from '../src/campaign/defs/campaign';
 import { tutorialForMission } from '../src/campaign/defs/tutorials';
 import { getAuthoredSite } from '../src/model/defs/sites';
-import { colonialCityBlockers } from '../src/model/defs/colonialCity';
-import { citySkirtBlockers } from '../src/model/defs/cityFabric';
+import { cusco1780Blockers } from '../src/model/defs/cuscoColonialCity';
 import { TUPAC_CUSCO, TUPAC_SIZE } from '../src/model/defs/tupacValley';
 import { TUPAC_VIVERES, TUPAC_WALL_RUNS, tupacWorksBlockers } from '../src/model/defs/tupacWorks';
 import { unitModelAsset } from '../src/model/defs/modelAssets';
@@ -24,6 +23,7 @@ describe('La Gran Rebelión', () => {
     expect(site.phases?.phases).toEqual(['alzamiento', 'sangarara', 'muro_obras', 'muro']);
     expect(site.heritageProxies.map((p) => p.id)).toEqual([
       'colonial_church',
+      'cusco_catedral',
       'tupac_viveres',
       'tupac_obraje',
       'tupac_muro',
@@ -87,7 +87,7 @@ describe('La Gran Rebelión', () => {
   });
 
   it('draws the works clear of the city and leaves the gap of the wall open', () => {
-    const city = [...colonialCityBlockers(TUPAC_CUSCO), ...citySkirtBlockers('colonial_site')];
+    const city = cusco1780Blockers();
     for (const w of tupacWorksBlockers())
       for (const b of city)
         expect(

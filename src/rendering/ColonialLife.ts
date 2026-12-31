@@ -184,7 +184,7 @@ export class ColonialLife {
       stall(ciudad, s.x, ground(s.x, s.z), s.z, s.ry);
       person(ciudad, s.x - 1.6, ground(s.x - 1.6, s.z), s.z + 0.6);
     }
-    if (drawHouses) well(ciudad, layout.well.x, ground(layout.well.x, layout.well.z), layout.well.z);
+    if (drawHouses && layout.well) well(ciudad, layout.well.x, ground(layout.well.x, layout.well.z), layout.well.z);
     for (let i = 0; i < 4; i++) {
       person(ciudad, layout.center.x - 3 + i * 2, ground(layout.center.x, layout.center.z + 2), layout.center.z + 2);
     }

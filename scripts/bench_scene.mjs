@@ -134,7 +134,8 @@ const BUDGETS = {
   // capped ~7 % over. The four-act version drew 700,460.
   // 2026-12-30: with the chilca, kit 35,516 / 17 -> 36,900 / 19.
   // 2026-12-30 (`--gpu`): main had grown to 507,178 / 399; with natural light and the new barracks 454,774 / 351.
-  m_junta_cusco: { sceneTriangles: 485_000, sceneDrawCalls: 375, kitTriangles: 39_000, kitDrawCalls: 19 },
+  // 2026-12-31, the Cusco's own city (`--gpu`): 480,532 / 362, kit 33,584 / 17, frame p50 22 ms (main 453,814 / 349, 33 ms).
+  m_junta_cusco: { sceneTriangles: 505_000, sceneDrawCalls: 385, kitTriangles: 39_000, kitDrawCalls: 19 },
   // Moche valley opening on the 320 m map (the 256 m transect stretched ×1.25): the canal, the huacas, the
   // works' quarries and the starting column. 2026-12-10 software: 530,520 / 352 (kit 115,228 / 22); the
   // 550k / 125k cap leaves ~4 % / 8 % headroom. The late view measures 501,740 / 429 (kit 113,132 / 10) and
@@ -294,7 +295,9 @@ const BUDGETS = {
   // ~5 draws per added rig (no instancing); re-recorded ~7 % over.
   // The 320 m valley (2026-12-28): 472,541 / 369 with 38,374 / 16 kit, its willows by the rivers.
   // 2026-12-30 (`--gpu`), natural light and the straw villages: 474,171 / 331 (main 471,381 / 367), kit 42,120 / 18.
-  m7_tupac_amaru: { sceneTriangles: 505_000, sceneDrawCalls: 355, kitTriangles: 45_000, kitDrawCalls: 18 },
+  // 2026-12-31, the Cusco's own city; a larger keepout rolls the trees anew (`--gpu`): 488,637 / 381, kit 49,522 / 18,
+  // frame p50 29 ms (main 474,171 / 331, kit 42,120, 33 ms).
+  m7_tupac_amaru: { sceneTriangles: 515_000, sceneDrawCalls: 400, kitTriangles: 53_000, kitDrawCalls: 18 },
   // The huacas plaza under Recuay pressure: measured ~721k / 568; still over art-direction §7's 600k target.
   // Kit 4,172 / 6 with the Moche household dressing (#679); since the regional ground and trees (#759) the late
   // view holds the coastal grove: 68,072 / 10 on 2026-12-08, capped ~7 % over like the opening.
@@ -342,7 +345,8 @@ const BUDGETS = {
   m_vilcabamba_battle: { sceneTriangles: 540_000, sceneDrawCalls: 90, kitTriangles: 2_500, kitDrawCalls: 6 },
   // m7_tupac_amaru, Del Valle before the wall (2026-12-28): 484,977 / 296 with 40,764 / 9 kit.
   // 2026-12-30 (`--gpu`): 546,110-560,856 / 293-324, frame p50 31 ms (main 519,242 / 359, 48 ms).
-  m7_tupac_amaru_battle: { sceneTriangles: 600_000, sceneDrawCalls: 350, kitTriangles: 44_000, kitDrawCalls: 11 },
+  // 2026-12-31 (`--gpu`): 570,739 / 343, kit 50,910 / 8, frame p50 36 ms.
+  m7_tupac_amaru_battle: { sceneTriangles: 600_000, sceneDrawCalls: 360, kitTriangles: 54_000, kitDrawCalls: 11 },
   // Umachiri, the king's infantry in the Llalli (`t_acto5`, `t_cubrir`; 2026-12-28, software): 455,042 / 366, kit
   // 12,320 / 2.
   // 2026-12-30 (`--gpu`): the camera follows the fight, so runs differ: 334,335-545,728 / 199-461, kit 27,966 / 10 (main
@@ -391,6 +395,8 @@ const BUDGETS = {
   // Quinua with the tents pitched (2026-12-29, `--gpu`): 356,018 / 226.
   m8_independencia_late: { sceneTriangles: 400_000, sceneDrawCalls: 260, kitTriangles: 15_000, kitDrawCalls: 4 },
   // Act V with the wall of Combapata standing (2026-12-28): 422,116 / 240 with 46,776 / 6 kit.
+  // The Junta's city by day (2026-12-31, `--gpu`): 468,725 / 299, kit 27,508 / 8, frame p50 40 ms.
+  m_junta_cusco_late: { sceneTriangles: 495_000, sceneDrawCalls: 320, kitTriangles: 30_000, kitDrawCalls: 9 },
   m7_tupac_amaru_late: { sceneTriangles: 450_000, sceneDrawCalls: 260, kitTriangles: 50_000, kitDrawCalls: 8 },
   // Arica on its own 320 m plaza, five acts (2026-12-29, `--gpu`): opening 274,950 / 157, kit 1,440 / 2 (nothing grows there).
   m9_guerra_pacifico: { sceneTriangles: 310_000, sceneDrawCalls: 190, kitTriangles: 4_000, kitDrawCalls: 4 },

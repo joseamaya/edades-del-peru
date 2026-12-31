@@ -2,9 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { MISSIONS } from '../src/campaign/defs/campaign';
 import { getEducational } from '../src/campaign/defs/educational';
 import { tutorialForMission } from '../src/campaign/defs/tutorials';
-import { citySkirtBlockers } from '../src/model/defs/cityFabric';
-import { colonialCityBlockers } from '../src/model/defs/colonialCity';
-import { JUNTA_CUSCO, JUNTA_SIZE } from '../src/model/defs/juntaValley';
+import { cusco1814Blockers } from '../src/model/defs/cuscoColonialCity';
+import { JUNTA_SIZE } from '../src/model/defs/juntaValley';
 import { juntaWorksBlockers } from '../src/model/defs/juntaWorks';
 import { getAuthoredSite } from '../src/model/defs/sites';
 import { unitTrainableInPeriod } from '../src/model/defs/units';
@@ -99,7 +98,7 @@ describe('La Junta del Cusco', () => {
   });
 
   it('draws the works clear of the city', () => {
-    const city = [...colonialCityBlockers(JUNTA_CUSCO, 'ciudad'), ...citySkirtBlockers('cusco_junta_site')];
+    const city = cusco1814Blockers();
     for (const w of juntaWorksBlockers())
       for (const b of city)
         expect(

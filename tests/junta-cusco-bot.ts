@@ -81,41 +81,28 @@ export function juntaBot(g: any, plan: JuntaPlan, press: (id: string) => void, h
     const jose = tagged('jose_angulo');
     if (on('a1_presos')) route(army, [{ x: 70, z: 104 }, { x: 92, z: 104 }, spot('a1_presos')], 'presos');
     if (on('a1_cuartel') || on('a1_plaza') || on('a1_caja')) {
-      // The yard first, then the eastern way into the square, then round the north of the eastern street.
+      // The yard first, then the middle street into the square, then round the north of the street behind the Compañía.
       const way = plan.careless
-        ? [{ x: 92, z: 104 }, { x: 79, z: 92 }, spot('a1_plaza')]
-        : [{ x: 92, z: 104 }, { x: 103, z: 90 }, { x: 103, z: 78 }, spot('a1_plaza')];
+        ? [{ x: 80, z: 101 }, { x: 60, z: 99 }, { x: 56, z: 78 }, spot('a1_plaza')]
+        : [{ x: 92, z: 104 }, { x: 92, z: 88 }, { x: 92, z: 80 }, spot('a1_plaza')];
       if (on('a1_cuartel')) go(jose, spot('a1_cuartel'), 'move', 3);
       else if (on('a1_plaza')) route(jose, way, 'plaza', 3);
-      else
-        route(
-          jose,
-          [{ x: 105, z: 69 }, { x: 117, z: 66 }, { x: 117, z: 40 }, { x: 131, z: 42 }, spot('a1_caja')],
-          'caja',
-          3,
-        );
+      else route(jose, [{ x: 112, z: 50 }, { x: 121, z: 46 }, { x: 143, z: 46 }, spot('a1_caja')], 'caja', 3);
     }
     if (on('a1_presidente') || on('a1_regente')) {
       const east = men.filter((u) => u.pos.x > 110);
       const rest = men.filter((u) => u.pos.x <= 110);
-      if (on('a1_regente')) route(east, [{ x: 131, z: 40 }, { x: 117, z: 30 }, spot('a1_regente')], 'regente', 3);
+      if (on('a1_regente')) route(east, [{ x: 143, z: 46 }, { x: 116, z: 46 }, spot('a1_regente')], 'regente', 3);
       if (on('a1_presidente'))
         route(
           rest.slice(0, 8),
-          [
-            { x: 103, z: 78 },
-            { x: 80, z: 69 },
-            { x: 67, z: 66 },
-            { x: 67, z: 40 },
-            { x: 53, z: 42 },
-            spot('a1_presidente'),
-          ],
+          [{ x: 92, z: 80 }, { x: 72, z: 52 }, { x: 57, z: 48 }, spot('a1_presidente')],
           'presidente',
           3,
         );
     }
     if (on('a1_cabildo')) {
-      go([...jose, ...army.slice(0, 4)], { x: 92, z: 72 }, 'move', 3);
+      go([...jose, ...army.slice(0, 4)], { x: 49, z: 92 }, 'move', 3);
       g.visitHeritage('cusco_cabildo_1814');
     }
     const wood = !on('a1_presos') && !done('a2_lena');

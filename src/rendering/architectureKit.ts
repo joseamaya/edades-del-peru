@@ -336,6 +336,22 @@ export const ARCH_SURFACES: Record<
     lift: 1.25,
     natural: { saturation: 0.5, tint: 0xf0dfbe, lift: 1.05 },
   },
+  // The squares of the Cusco: small cobbles set in earth, with no joints to read from the camera.
+  'MAT-Arch_ColonialCobble': {
+    set: 'wall_pirca',
+    tint: 0xead6b2,
+    normal: 0.35,
+    lift: 1.75,
+    natural: { saturation: 0.75 },
+  },
+  // Andesite and pink basalt in regular courses: the great churches of the Cusco. The hue comes with the piece.
+  'MAT-Arch_ColonialAshlar': {
+    set: 'wall_ashlar',
+    tint: 0xf2e2ce,
+    normal: 0.7,
+    lift: 1.5,
+    natural: { saturation: 0.6 },
+  },
   // The mats of cane of the first roofs, bleached by the sun.
   'MAT-Arch_ColonialMat': {
     set: 'roof_thatch',
