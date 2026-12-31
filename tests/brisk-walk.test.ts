@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import { rigClipStateFor } from '../src/model/defs/modelAssets';
-import { BRISK_WALK_CLIP, briskWalkClip } from '../src/rendering/briskWalk';
+import { BRISK_WALK_CLIP, briskWalkClip, groundClip } from '../src/rendering/briskWalk';
 
 const X = new THREE.Vector3(1, 0, 0);
 
@@ -47,5 +47,36 @@ describe('brisk walk', () => {
     expect(rigClipStateFor({ ...moving, carrying: false })).toBe('brisk');
     expect(rigClipStateFor({ ...moving, carrying: true })).toBe('walk_carry');
     expect(rigClipStateFor({ ...moving, carrying: false, running: true })).toBe('run');
+  });
+
+  it('keeps the lower foot on the ground through the whole cycle', () => {
+    const root = new THREE.Group();
+    const bone = (name: string, y: number, parent: THREE.Object3D): THREE.Object3D => {
+      const made = new THREE.Bone();
+      made.name = name;
+      made.position.y = y;
+      parent.add(made);
+      return made;
+    };
+    const pelvis = bone('pelvis', 1, root);
+    const feet = ['l', 'r'].map((side) => bone(`foot_${side}`, -0.95, bone(`thigh_${side}`, 0, pelvis)));
+    const walk = swing(1.33, 0.4, 0);
+    const clip = groundClip(root, briskWalkClip(walk, swing(0.93, 0.9, 0.25)), walk);
+    const lowest = (source: THREE.AnimationClip): number[] => {
+      const mixer = new THREE.AnimationMixer(root);
+      const action = mixer.clipAction(source);
+      action.play();
+      const heights = Array.from({ length: 32 }, (_, i) => {
+        action.time = (i / 32) * source.duration;
+        mixer.update(0);
+        root.updateMatrixWorld(true);
+        return Math.min(...feet.map((foot) => foot.getWorldPosition(new THREE.Vector3()).y));
+      });
+      mixer.stopAllAction();
+      return heights;
+    };
+    const down = Math.min(...lowest(walk));
+    for (const height of lowest(clip)) expect(height).toBeCloseTo(down, 3);
+    expect(pelvis.position.y, 'the rig is left in its own pose').toBeCloseTo(1, 5);
   });
 });

@@ -383,8 +383,8 @@ const TURBAN_END = ['#####', '..#..', '.#.#.', '#.#.#', '.#.#.', '..#..', '.#.#.
  */
 function chimuTurban(skull: Skull, look: DressLook): Pieces {
   const cloth = new THREE.Color(look.cloth ?? 0xb7a27c);
-  const pale = cloth.clone().lerp(new THREE.Color(0xe0d4b6), 0.3);
-  const deep = cloth.clone().multiplyScalar(0.8);
+  const pale = cloth.clone().lerp(new THREE.Color(0xe0d4b6), 0.16);
+  const deep = cloth.clone().multiplyScalar(0.62);
   const pieces: Pieces = [];
   const span = skull.crown - skull.brow;
   const back = skull.centreZ - 0.014;
@@ -411,10 +411,10 @@ function chimuTurban(skull: Skull, look: DressLook): Pieces {
       const tilt = lean * Math.sin(theta) + roll * Math.cos(theta);
       return [Math.sin(theta) * r, y + up * width + tilt * radius, back + Math.cos(theta) * r * 1.2];
     };
+    // The fold a turn makes over the one below is in shade; the rest is one cloth, only lightly flecked.
     for (let row = 0; row < section.length - 1; row++)
       for (let column = 0; column < COLUMNS; column++) {
-        const fleck = (column + row * 2) % 4;
-        const color = row === 0 ? deep : fleck === 0 ? pale : fleck === 2 ? deep : cloth;
+        const color = row === 0 ? deep : (column * 5 + row * 3) % 7 === 0 ? pale : cloth;
         quad(color, at(column, row), at(column + 1, row), at(column + 1, row + 1), at(column, row + 1));
       }
   };
@@ -455,7 +455,7 @@ function chimuTurban(skull: Skull, look: DressLook): Pieces {
     for (let row = 0; row < rows; row++)
       for (let column = 0; column < 5; column++) {
         const [top, bottom] = [row * 0.0165, (row + 1) * 0.0165];
-        const color = figure ? (TURBAN_END[row]![column] === '#' ? figure : cream) : (row + column) % 2 ? cloth : pale;
+        const color = figure ? (TURBAN_END[row]![column] === '#' ? figure : cream) : row === rows - 1 ? deep : cloth;
         quad(color, at(column, top), at(column + 1, top), at(column + 1, bottom), at(column, bottom));
       }
     if (!figure) continue;

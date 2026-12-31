@@ -7,6 +7,8 @@ import { COMMANDERS } from '../src/model/defs/commanders';
 import { INCA_DRESS, incaLooks } from '../src/model/defs/incaDress';
 import { unitModelAsset, type RigVariant } from '../src/model/defs/modelAssets';
 import { acquireRig, clearModelAssets, loadModelAssetFromData } from '../src/rendering/ModelAssets';
+import { coversHair, headwearPieces } from '../src/rendering/preincaHeadwear';
+import type { DressLook } from '../src/model/defs/preincaDress';
 import { setNaturalLook } from '../src/rendering/naturalLook';
 
 const textureLoad = THREE.TextureLoader.prototype.load;
@@ -114,6 +116,31 @@ describe('dress by rank in the Inca missions', () => {
     for (let i = 0; i < plain.count; i++) if (Math.abs(plain.getX(i) - checked.getX(i)) > 1e-4) moved++;
     expect(moved).toBeGreaterThan(20);
     expect(moved).toBeLessThan(plain.count / 2);
+  });
+
+  it('winds the Chimú turban in several turns with its ends behind, a half-moon only for the elite', () => {
+    const chimu = INCA_DRESS.chimu!;
+    const [soldier, elite] = [chimu.soldier as readonly DressLook[], chimu.elite as readonly DressLook[]];
+    const skull = { crown: 0.292, brow: 0.12, radius: 0.102, centreZ: 0.04 };
+    const box = new THREE.Box3();
+    const bounds = (look: DressLook): THREE.Box3 => {
+      box.makeEmpty();
+      for (const [geometry] of headwearPieces(skull, look)!) {
+        geometry.computeBoundingBox();
+        box.union(geometry.boundingBox!);
+        geometry.dispose();
+      }
+      return box.clone();
+    };
+    for (const look of [...soldier, ...elite]) {
+      expect(look.head).toBe('turban');
+      expect(coversHair(look)).toBe(true);
+      expect(look.squareShield).toBe(true);
+      expect(bounds(look).min.y, 'the ends hang below the brow').toBeLessThan(skull.brow - 0.1);
+    }
+    expect(soldier.some((look) => look.halfMoon)).toBe(false);
+    expect(elite.every((look) => look.halfMoon)).toBe(true);
+    expect(bounds(elite[0]!).max.z).toBeGreaterThan(bounds(soldier[0]!).max.z);
   });
 
   it('bares the thighs of the men of Chimor', () => {

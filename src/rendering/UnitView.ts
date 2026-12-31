@@ -66,6 +66,9 @@ const ONE_PIECE = /^(inca|chanca|chimu)_(?!.*_hero$)/;
 /** Most of the time a figure spent out of view that is replayed when it returns: enough to end any crossfade. */
 const MAX_MISSED = 1;
 
+/** A unit stands 5 cm over the ground of the match (`Unit.pos`): a rig is drawn this much lower, its soles on the soil. */
+const SOLE_GAP = 0.04;
+
 /** Presentation for one simulated unit: model/rig, pivots, carry bundle and bob. */
 export class UnitView {
   readonly view: EntityView;
@@ -516,12 +519,16 @@ export class UnitView {
       const foot = tools.bonePosition(`foot_${side}`);
       if (!foot) continue;
       const drop = ground - foot.y;
+      // The feet turn a little outwards: the sole follows the line from the ankle to the ball of the foot.
+      const ball = tools.bonePosition(`ball_${side}`);
+      const turn = ball ? Math.atan2(ball.x - foot.x, ball.z - foot.z) : 0;
       const sandal = mergeColoredGeometry([
         [new THREE.BoxGeometry(0.12, 0.022, 0.3).translate(0, drop + 0.011, 0.07), leather],
         [new THREE.BoxGeometry(0.125, 0.07, 0.022).translate(0, drop + 0.05, 0.13), leather],
         [new THREE.BoxGeometry(0.125, 0.022, 0.13).translate(0, drop + 0.085, -0.005), leather],
       ]);
       if (!sandal) continue;
+      sandal.rotateY(turn);
       const mesh = new THREE.Mesh(tools.track(sandal), accessoryMaterial());
       mesh.name = `attire_hero_sandal_${side}`;
       tools.attach(`foot_${side}`, mesh, foot);
@@ -775,7 +782,7 @@ export class UnitView {
       this.rig.setPlaybackRate(reference ? clamp(speed / reference, WALK_CLIP_RATE_MIN, maxRate) : 1);
       this.courtPoser?.reset();
       this.rig.update(dt);
-      this.bobY = (this.court && this.courtPoser?.apply(this.court, this.view.group.scale.y)) || 0;
+      this.bobY = (this.court && this.courtPoser?.apply(this.court, this.view.group.scale.y)) || -SOLE_GAP;
       if (!u.dead) this.heroStaff?.(state);
       return;
     }
