@@ -6,6 +6,7 @@ reliable ratio. Parts blend by skin weight, so joints stay smooth.
 """
 
 import numpy as np
+from scipy import ndimage as ndi
 from scipy.interpolate import PchipInterpolator
 
 from calib import cameras
@@ -146,6 +147,28 @@ def fit_face(co, W, bone_names, spec):
     out[:, 2] += head * (row - along(spec['rows'], row)) / front.s
     out[:, 1] += head * (col - along(spec['depth'], col)) / side.s
     out[:, 0] *= 1 + head * (spec.get('wide', 1.0) - 1)
+    if 'ears' in spec:  # [half width where they start, pixels they go down]: the base's sit high beside short hair
+        start, down = spec['ears']
+        out[:, 2] -= head * np.clip((np.abs(out[:, 0]) * front.s - start) / 4, 0, 1) * down / front.s
+    if 'across' in spec:  # the sheet's face is a little off the body's axis
+        out[:, 0] += head * spec['across'] / front.s
+    return out
+
+
+def slim_neck(co, W, bone_names, rows):
+    """Keep the neck inside its collar: `rows` is [[row, half width], ...] in the front panel."""
+    cam = cameras()['front']
+    names = list(bone_names)
+    arms = W[:, [i for i, n in enumerate(names) if n.startswith(('upperarm', 'lowerarm', 'hand'))]].sum(1)
+    at, half = np.array(rows, float).T
+    row = cam.by - co[:, 2] * cam.s
+    own = (1 - W[:, names.index('Head')]) * (1 - arms)
+    limit = np.interp(row, at, half) / cam.s
+    ends = np.clip((at[-1] + 8 - row) / 16, 0, 1) * np.clip((row - at[0] + 12) / 12, 0, 1)
+    wide = np.abs(co[:, 0])
+    inside = limit * np.tanh(wide / limit * 1.15) / np.tanh(1.5)
+    out = co.astype(np.float64).copy()
+    out[:, 0] = np.sign(co[:, 0]) * (wide + (np.minimum(inside, wide) - wide) * own * ends)
     return out
 
 
@@ -209,11 +232,89 @@ def fit_neck(co, W, bone_names, rows):
     return out
 
 
-def apply_fit(co, tris, W, bone_names, masks, arm_mask=None):
-    if 'face' in CFG['fit']:
+def dress(co, tris, W, bone_names, spec):
+    """The clothed parts of the body turned into cloth: a coat and breeches do not show the muscles under them.
+
+    `rows` = [first, last] sheet rows that are clothed and `rounds` how many times their surface is evened out. The arms
+    and legs keep their hands and feet; the fit that follows brings the width back. The surface stays one with the body,
+    so a shoulder has no seam and no arm comes out through a sleeve.
+    """
+    cam = cameras()['front']
+    names = list(bone_names)
+    bare = W[:, [i for i, n in enumerate(names) if n.startswith(('Head', 'hand', 'thumb', 'index', 'middle', 'ring', 'pinky', 'foot', 'ball'))]].sum(1)
+    row = cam.by - co[:, 2] * cam.s
+    soft = np.clip((row - spec['rows'][0]) / 12, 0, 1) * np.clip((spec['rows'][1] - row) / 12, 0, 1) * np.clip(1 - 2 * bare, 0, 1)
+    pairs = np.unique(np.sort(np.concatenate([tris[:, [0, 1]], tris[:, [1, 2]], tris[:, [2, 0]]]), axis=1), axis=0)
+    count = np.zeros(len(co))
+    for a, b in (pairs.T, pairs.T[::-1]):
+        np.add.at(count, a, 1)
+    out = co.astype(np.float64).copy()
+    for i in range(spec['rounds'] * 2):  # a step in and a smaller one out: the bumps go, the volume stays
+        mean = np.zeros_like(out)
+        for a, b in (pairs.T, pairs.T[::-1]):
+            np.add.at(mean, a, out[b])
+        mean /= np.maximum(count, 1)[:, None]
+        out += (mean - out) * (soft * (0.55 if i % 2 == 0 else -0.5))[:, None]
+    return out
+
+
+def square_shoulders(co, W, bone_names, line):
+    """Bring the top of the shoulders to the coat's: `line` is [[pixels from the axis, row], ...] in the front panel, from the
+    collar to the sleeve's head. The base's shoulders slope more than a padded coat."""
+    cam = cameras()['front']
+    names = list(bone_names)
+    low = W[:, [i for i, n in enumerate(names) if n.startswith(('Head', 'lowerarm', 'hand', 'thumb', 'index', 'middle', 'ring', 'pinky', 'thigh', 'calf'))]].sum(1)
+    far, line_row = np.array(line, float).T
+    px = np.abs(co[:, 0]) * cam.s
+    at = np.arange(far[0], far[-1] + 1, 4)
+    top = []
+    for x in at:
+        near = (np.abs(px - x) < 7) & (low < 0.3)
+        top.append(co[near, 2].max())
+    top = ndi.gaussian_filter1d(np.array(top), 1.5, mode='nearest')
+    want = (cam.by - np.interp(at, far, line_row)) / cam.s
+    lift = np.interp(px, at, want - top)
+    surface = np.interp(px, at, top)
+    reach = np.clip(1 - (surface - co[:, 2]) / 0.17, 0, 1)
+    reach = reach * reach * (3 - 2 * reach)
+    inside = np.clip((px - far[0] + 14) / 14, 0, 1) * np.clip((far[-1] + 30 - px) / 30, 0, 1)
+    out = co.astype(np.float64).copy()
+    out[:, 2] += lift * reach * inside * np.clip(1 - 2 * low, 0, 1)
+    return out
+
+
+def relief(co, tris, W, bone_names, spots):
+    """Volume the base face has not: whiskers, a moustache. `spots` = [[column, row, half width, half height, metres], ...]
+    in the front panel; the skin there comes out along its normal, most in the middle."""
+    cam = cameras()['front']
+    head = W[:, list(bone_names).index('Head')]
+    normal = np.zeros_like(co, dtype=np.float64)
+    face = np.cross(co[tris[:, 1]] - co[tris[:, 0]], co[tris[:, 2]] - co[tris[:, 0]])
+    for k in range(3):
+        np.add.at(normal, tris[:, k], face)
+    normal /= np.maximum(np.linalg.norm(normal, axis=1, keepdims=True), 1e-12)
+    col, row = cam.cx + co[:, 0] * cam.s, cam.by - co[:, 2] * cam.s
+    out = np.zeros(len(co))
+    for x, y, wide, tall, metres in spots:
+        near = np.clip(1 - ((col - x) / wide) ** 2 - ((row - y) / tall) ** 2, 0, 1) ** 0.7
+        out = np.maximum(out, near * metres)
+    front = np.clip((0.35 - normal[:, 1]) / 0.3, 0, 1)  # not the nape
+    return co + normal * (out * head * front)[:, None]
+
+
+def apply_fit(co, tris, W, bone_names, masks, arm_mask=None, dressed=False, shape_head=True, last=True):
+    if 'dress' in CFG['fit'] and not dressed:
+        co, _ = apply_fit(co, tris, W, bone_names, masks, arm_mask, dressed=True, last=False)
+        co = dress(co, tris, W, bone_names, CFG['fit']['dress'])
+        if 'shoulders' in CFG['fit']:
+            co = square_shoulders(co, W, bone_names, CFG['fit']['shoulders'])
+        return apply_fit(co, tris, W, bone_names, masks, arm_mask, dressed=True, shape_head=False)
+    if shape_head and 'face' in CFG['fit']:
         co = fit_face(co, W, bone_names, CFG['fit']['face'])
-    if 'neck_side' in CFG['fit']:
+    if shape_head and 'neck_side' in CFG['fit']:
         co = fit_neck(co, W, bone_names, CFG['fit']['neck_side'])
+    if shape_head and 'neck_half' in CFG['fit']:
+        co = slim_neck(co, W, bone_names, CFG['fit']['neck_half'])
     cams = cameras()
     part_w = part_weights(W, bone_names)
     out = co.copy().astype(np.float64)
@@ -246,6 +347,8 @@ def apply_fit(co, tris, W, bone_names, masks, arm_mask=None):
             report[(part, view)] = m['n']
     out += disp
     profile = CFG['fit'].get('profile_rows')
-    if profile:
+    if profile and last:
         out = fit_profile(out, tris, W, bone_names, masks, profile, CFG['fit'].get('profile_crown'))
+    if last and 'relief' in CFG['fit']:
+        out = relief(out, tris, W, bone_names, CFG['fit']['relief'])
     return out.astype(np.float32), report

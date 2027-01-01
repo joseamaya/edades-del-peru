@@ -163,7 +163,7 @@ Work files go to `review/hero_sheet/<hero_id>/` (gitignored), or `HERO_WORK`.
 
 - Silhouette IoU at stage C: front ≥ 0.9, side and back ≥ 0.85.
 - GLB ≤ 0.8 MB (Túpac: 0.61 MB, 7.2k triangles, one 1024² JPEG); `yarn dist:check` passes: the
-  per-hero cap is 1.5 MB and all rigged characters share 23 MB (ADRs 0013 and 0020).
+  per-hero cap is 1.5 MB and all rigged characters share 30 MB (ADRs 0013 and 0022).
 - `npx vitest run tests/model-assets.test.ts` passes.
 - In-game captures of the mission: close-up from five angles, the walk cycle and the RTS framing, no
   console errors.
@@ -199,17 +199,19 @@ model would be seen. Budget: see the end of section 8.
 | `m_cusco_1536`       | Manco Inca (done)                       |
 | `m_vilcabamba`       | Curi Paucar, Túpac Amaru I (done)       |
 | `m7_tupac_amaru`     | Túpac Amaru II, Micaela Bastidas (done) |
-| `m_junta_cusco`      | Pumacahua, Melgar                       |
-| `m_lima_1821`        | San Martín                              |
+| `m_junta_cusco`      | Melgar (done), Pumacahua                |
+| `m_lima_1821`        | San Martín (done)                       |
 | `m_real_felipe`      | Salom                                   |
 | `m8_independencia`   | Miller                                  |
-| `m_miraflores`       | Cáceres                                 |
-| `m9_guerra_pacifico` | Bolognesi                               |
+| `m_tarapaca`         | Cáceres, Bolognesi (done)               |
+| `m_miraflores`       | Cáceres (done)                          |
+| `m_brena`            | Cáceres (done)                          |
+| `m9_guerra_pacifico` | Bolognesi (done)                        |
 
 Pizarro and Pumacahua ride as cavalry in their missions: a hero rig replaces the whole asset, so they need
-rider support (the hero seated on `mounted_rig`) before a bespoke model can ship. Female figures (Micaela Bastidas, the Mama) use `hero_base_f.glb` (section 6). Uniformed officers
-(Salom, Miller, Cáceres, Bolognesi) wear the shared uniforms today; a hero model for them is worth it only
-where the uniform differs from their troops'.
+rider support (the hero seated on `mounted_rig`) before a bespoke model can ship. Female figures (Micaela Bastidas, the Mama) use `hero_base_f.glb` (section 6). The uniformed officers
+left (Salom, Miller) wear the shared uniforms; a hero model for them is worth it only where the uniform differs from
+their troops'.
 
 ## 8. Heroes for close-ups
 
@@ -266,6 +268,17 @@ Uchu and Mama Huaco). Ayar Manco, Ayar Uchu, Ayar Auca, Mama Ocllo and Mama Huac
 - For Huáscar: `wrap` ties a band round one leg or foot, a fringed garter (`row`) or a strap of a sandal (`ahead`,
   `height`, `tilt`); a low `shoe` makes the sole. `tocapus.lines` sets several bands one under another, and
   `pattern.lower` changes the cloth's colour below a row.
+- For the officers in a coat (Cáceres, Bolognesi, San Martín, Melgar) there is no `tunic`: the body itself is the coat.
+  `fit.dress` smooths its muscles between two rows and fits it to the silhouettes again, `fit.shoulders` lifts the slope of
+  the shoulders to the coat's, and `skirt` (open in front), `sash` (the belt), `collar`, `board`, `epaulette` and a `sleeve`
+  used as a cuff are the pieces. A `wrap` makes the top of a boot and a `shoe` with `slim` and `toe` its foot.
+- `fit.relief` raises a moustache, whiskers or a goatee from the skin; `fit.neck_half` slims the neck inside the collar;
+  `mane.taper` lays short hair down at the hairline and the nape.
+- `sheet.hole_px` and `sheet.close_rows` keep white breeches on a grey ground in the mask.
+- `bake.keep_out` stops one view from painting a piece where the arm, the collar or the skirt covers it in the sheet, and
+  can give those texels the colour of a clean patch. `bake.recolor` corrects a garment the sheet drew in another colour.
+  `bake.hand_color` takes the hands' tone from a box on the sheet's hand. `tints.<name>.most` lets leather keep its shine.
+- `HERO_DRAFT=1` bakes at 1024 px while a config is tuned. Never export with it.
 - In the bake: `pattern.yoke` (a V of one colour over the pattern), `pattern.fade` (washes a colour out),
   `border.narrow` (a border whose width changes round the body), `cloth.<piece>.below` (a skirt of another cloth in the
   same piece), `materials.tints` (more garments told apart by colour), `hand_blend` and `one_tone` (wrists and ankles

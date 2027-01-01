@@ -39,10 +39,18 @@ for k,(a,b) in VIEWS.items():
     sub=(diff[:,a:b]>0.075)|(chroma[:,a:b]>0.07)
     sub=ndi.binary_opening(sub,iterations=1)
     sub=ndi.binary_closing(sub,iterations=4)
+    # white breeches fade into the light background: [top, bottom, reach] closes the figure harder on those rows
+    if 'close_rows' in CFG['sheet']:
+        r0,r1,reach=CFG['sheet']['close_rows']
+        sub[r0:r1]|=ndi.binary_closing(np.pad(sub[r0:r1],reach),structure=np.ones((3,3),bool),iterations=reach)[reach:-reach,reach:-reach]
     filled=ndi.binary_fill_holes(sub)
     holes=filled&~sub
     hl,hn=ndi.label(holes); hs=ndi.sum(holes,hl,range(1,hn+1))
-    sub=sub|np.isin(hl,1+np.where(hs<1500)[0])
+    sub=sub|np.isin(hl,1+np.where(hs<CFG['sheet'].get('hole_px',1500))[0])
+    if 'hole_px' in CFG['sheet']:  # the closing bridged the narrow gap under the arm: what is plain background is not figure
+        plain=ndi.binary_opening((diff[:,a:b]<0.045)&(chroma[:,a:b]<0.04),iterations=1)
+        if 'close_rows' in CFG['sheet']: plain[CFG['sheet']['close_rows'][0]-60:]=False
+        sub&=~ndi.binary_dilation(plain,iterations=1)
     # floor shadow: neutral grey near the feet that is neither the dark shoe nor the white stocking
     floor=np.zeros_like(sub); floor[CFG['sheet']['floor_row']:]=True
     v=val[:,a:b]; c=chroma[:,a:b]

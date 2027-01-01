@@ -270,32 +270,80 @@ Es `documented`: conviene que el rostro siga su retrato conocido. La casaca evoc
 (abstracción de presentación: no se ha comprobado su uniforme concreto en 1814). **Pendiente**: en la misión
 es **caballería**, como Pizarro.
 
-### Melgar — `m_junta_cusco` (1814–1815)
+### Melgar — `m_junta_cusco` (1814–1815) (hecho)
 
-> Personaje: Mariano Melgar en 1815, poeta arequipeño y auditor de guerra de la Junta, hombre joven
-> de unos 24 años, delgado, rostro fino y pensativo, cabello oscuro ondulado peinado hacia delante y patillas.
->
-> Vestimenta: levita civil oscura de principios del siglo XIX hasta medio muslo, cuello alto con pañuelo
-> blanco anudado al cuello, chaleco claro, pantalón ajustado de color crema y botas negras de caña media.
-> Cinturón de cuero con cartuchera. Sin sombrero ni capa.
+> Personaje: Mariano Melgar en 1815, poeta arequipeño y auditor de guerra de la Junta del Cusco, hombre
+> joven de 24 años, delgado, piel clara, rostro ovalado y fino, frente cubierta en parte por el cabello,
+> ojos oscuros grandes, cejas finas y arqueadas, nariz recta, boca pequeña, expresión pensativa y serena,
+> completamente afeitado, sin barba ni bigote, cabello negro liso y corto peinado hacia delante en
+> mechones. Vestimenta civil de principios del siglo XIX: levita de paño azul muy oscuro, abierta en el
+> pecho en una V y abrochada en la cintura con botones oscuros, con cuello vuelto y solapas anchas, mangas
+> largas y faldón recto hasta medio muslo; debajo, chaleco blanco liso; cuello de camisa blanco alto y
+> pañuelo blanco anudado al cuello; pantalón ajustado de color crema; botas negras de caña media hasta
+> debajo de la rodilla; cinturón de cuero marrón sencillo sobre la levita. Cabeza descubierta. Sin
+> sombrero, sin capa, sin banda, sin charreteras, sin insignias, sin medallas, sin guantes, sin
+> cartuchera, sin sable, sin armas.
 
-Es `documented`: el rostro debe seguir su retrato conocido. La ropa civil con cartuchera es una abstracción:
-dirigía la artillería rebelde, pero no se documenta un uniforme.
+Es `documented`: el rostro y el pelo siguen su retrato conocido. Todo lo que queda por debajo del pecho, y el cinturón,
+es del juego. La lámina salió con el chaleco crema y un cinturón de tela; el modelo los corrige (`bake.recolor` y
+`bake.keep_out`).
 
 ## Independencia
 
-### San Martín — `m_lima_1821` (1821)
+### San Martín — `m_lima_1821` (1821) (hecho)
 
-> Personaje: José de San Martín en 1821, general argentino de unos 43 años, complexión firme, rostro
-> de nariz aguileña, cejas pobladas, cabello oscuro corto y patillas largas.
->
-> Vestimenta: casaca militar de general de principios del siglo XIX, azul oscuro, cerrada y larga hasta medio
-> muslo, con cuello alto rojo bordado en dorado, charreteras doradas y botonadura dorada; pantalón blanco
-> ajustado y botas altas negras de montar. Faja en la cintura. Cabeza descubierta (sin bicornio). Sin capa.
+> Personaje: José de San Martín en 1821, general y Protector del Perú, hombre de 43 años, alto, erguido y
+> bien proporcionado, porte muy militar, tez morena aceitunada, nariz grande y aguileña, ojos negros
+> grandes y penetrantes, cejas negras gruesas, cabello negro espeso corto y algo ondulado peinado hacia
+> delante, patillas negras muy pobladas que bajan de las orejas por la mandíbula, con el bigote y el
+> mentón afeitados. Vestimenta: casaca militar de general de principios del siglo XIX de paño azul muy
+> oscuro, cerrada por delante, con cuello alto azul bordado en dorado, pechera con bordado dorado de hojas
+> a ambos lados de una fila central de botones dorados, puños azules con bordado dorado y charreteras
+> doradas pequeñas pegadas a los hombros, con una faja estrecha de seda celeste y blanca ceñida a la
+> cintura y el faldón recto hasta medio muslo; pañuelo negro asomando apenas en el cuello; pantalón blanco
+> ajustado; botas altas negras de montar hasta debajo de la rodilla. Cabeza descubierta. Sin bicornio, sin
+> sombrero, sin capa, sin banda cruzada en el pecho, sin medallas, sin guantes, sin sable ni vaina, sin
+> armas.
 
-Es `documented`: el rostro debe seguir sus retratos de la época. El uniforme sigue la iconografía conocida
-de sus retratos; `atuendos.md` aún no tiene una ficha del Ejército de los Andes, así que el detalle de
-vueltas y bordados es de presentación.
+Es `documented`. El rostro sigue el retrato al óleo de hacia 1828 y lo que escribe Basil Hall, que lo vio en junio de 1821
+(_Extracts from a Journal_, <https://archive.org/stream/extractsfromjour00hall/extractsfromjour00hall_djvu.txt>). El
+faldón largo y la faja celeste y blanca son del juego.
+
+## La República
+
+### Bolognesi — `m_tarapaca` y `m9_guerra_pacifico` (1879–1880) (hecho)
+
+> Personaje: Francisco Bolognesi en 1880, coronel del ejército peruano y defensor de Arica, hombre de 63
+> años, complexión media y recia, porte erguido y digno, piel clara curtida, frente ancha y despejada,
+> cabello canoso corto peinado hacia un lado, cejas pobladas, ojos hundidos de mirada serena, nariz recta,
+> bigote blanco grueso con las puntas hacia los lados y perilla blanca corta en el mentón, mejillas
+> afeitadas. Vestimenta de campaña: levita militar de paño azul muy oscuro, casi negro, cerrada, con una
+> sola fila vertical de nueve botones dorados en el centro, cuello alto rojo con un galón dorado, puños
+> rojos terminados en punta con galón dorado y hombreras planas doradas sin flecos, ceñida a la cintura
+> con un cinturón de cuero negro de hebilla dorada y con el faldón recto hasta medio muslo; pantalón rojo
+> recto y ajustado; botas altas negras hasta debajo de la rodilla. Cabeza descubierta. Sin quepí, sin
+> sombrero, sin capa, sin banda cruzada, sin charreteras de flecos, sin medallas, sin guantes, sin sable
+> ni vaina, sin armas.
+
+Es `documented`. La levita azul oscuro de nueve botones dorados y los puños rojos en punta son los de la prenda de su casa
+museo (Commons, «Ropa de Bolognesi.JPG»). Las hombreras planas, las botas altas y la cabeza descubierta son del juego.
+
+### Cáceres — `m_tarapaca`, `m_miraflores` y `m_brena` (1879–1883) (hecho)
+
+> Personaje: Andrés Avelino Cáceres hacia 1880, coronel del ejército peruano, hombre ayacuchano de unos 45
+> años, delgado, erguido y fibroso, piel trigueña, rostro alargado y enjuto, pómulos marcados, frente alta
+> con entradas, cabello castaño oscuro corto y ondulado, cejas rectas, mirada severa, bigote unido a unas
+> patillas largas y muy pobladas que bajan por las mejillas a ambos lados, con el mentón afeitado.
+> Vestimenta de campaña, usada y con algo de polvo: levita militar de paño azul muy oscuro, cerrada, con
+> dos filas verticales de botones dorados, cuello alto rojo con un galón dorado, puños rojos con galón
+> dorado y hombreras planas doradas sin flecos, ceñida a la cintura con un cinturón de cuero negro de
+> hebilla dorada y con el faldón recto hasta medio muslo; pantalón de paño rojo oscuro, recto y ajustado;
+> botas altas negras de montar hasta debajo de la rodilla. Cabeza descubierta. Sin quepí, sin sombrero,
+> sin capa, sin poncho, sin banda cruzada, sin charreteras de flecos, sin medallas, sin guantes, sin sable
+> ni vaina, sin armas.
+
+Es `documented`. El rostro y la levita siguen el óleo de Nicolás Palas (1894) y su fotografía de uniforme. Las hombreras
+planas, las botas altas y la cabeza descubierta son del juego.
 
 ## Heroínas
 
