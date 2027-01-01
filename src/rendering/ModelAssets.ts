@@ -3,7 +3,8 @@ import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { HUMAN_BASE_ASSET_ID, type ModelAssetId, type RigVariant } from '../model/defs/modelAssets';
 import { MODEL_ASSET_DEFS, type ModelAssetDefinition } from './modelAssetRegistry';
-import { BRISK_WALK_CLIP, briskWalkClip } from './briskWalk';
+import { BRISK_WALK_CLIP, briskWalkClip, groundClip, levelFeet } from './briskWalk';
+import { faceTriangles } from './faceTriangles';
 import { RigInstance } from './RigInstance';
 import { consolidateSkinnedPrimitives } from './modelConsolidation';
 import { setMountedRiderFactory } from './mountedAttire';
@@ -58,9 +59,18 @@ function finalize(id: ModelAssetId, gltf: GLTF, definition: ModelAssetDefinition
 
   const clipNames = new Map<string, THREE.AnimationClip>();
   for (const clip of gltf.animations) clipNames.set(clip.name, clip);
+  if (id === HUMAN_BASE_ASSET_ID) {
+    gltf.scene.traverse((o) => {
+      if ((o as THREE.SkinnedMesh).isSkinnedMesh) faceTriangles((o as THREE.SkinnedMesh).geometry);
+    });
+  }
   const walk = clipNames.get('Walk_Loop');
   const jog = clipNames.get('Jog_Fwd_Loop');
-  if (walk && jog) clipNames.set(BRISK_WALK_CLIP, briskWalkClip(walk, jog));
+  if (walk && jog) clipNames.set(BRISK_WALK_CLIP, groundClip(gltf.scene, briskWalkClip(walk, jog), walk));
+  const idle = clipNames.get('Idle_Loop');
+  if (idle && walk && id === HUMAN_BASE_ASSET_ID) {
+    clipNames.set('Idle_Loop', groundClip(gltf.scene, levelFeet(gltf.scene, idle), walk));
+  }
 
   const idleClip = definition.clips.idle;
   if (!idleClip || !clipNames.has(idleClip)) {

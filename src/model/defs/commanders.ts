@@ -104,8 +104,8 @@ export interface CommanderDef {
    * a claim beyond the documented name. A named hero keeps its declared gender instead of the unit-id split.
    */
   gender: PersonGender;
-  /** Hero mantle length; the Mamas wear the long cloth, everyone else the short one. */
-  mantle?: 'short' | 'long';
+  /** Hero mantle length; the Mamas wear the long cloth, everyone else the short one. `none` leaves the tunic alone. */
+  mantle?: 'short' | 'long' | 'none';
   /** Presentation-only silhouette props, chosen so the eight siblings read apart without new bodies. */
   weapon?: HeroWeapon;
   headdress?: HeroHeaddress;
@@ -204,6 +204,7 @@ export const COMMANDERS: Record<PortraitId, CommanderDef> = {
     weapon: 'macana',
     headdress: 'feathers',
     hair: 'loose',
+    mantle: 'none',
     pattern: 'stripes',
     status: 'abstraction',
     source: 'docs/historia/campanas/chimu_inca.md',
@@ -219,6 +220,7 @@ export const COMMANDERS: Record<PortraitId, CommanderDef> = {
     weapon: 'macana',
     headdress: 'turban',
     hair: 'loose',
+    mantle: 'none',
     pattern: 'zigzag',
     status: 'abstraction',
     source: 'docs/historia/campanas/chimu_inca.md',

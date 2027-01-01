@@ -1,3 +1,4 @@
+import { usutaPieces } from './usuta';
 import { CourtPoser, type CourtPose } from './courtPose';
 import { CHARACTER_SCALE } from './characterScale';
 import * as THREE from 'three';
@@ -28,18 +29,11 @@ import {
   mergeColoredGeometry,
   type RigAttireTools,
 } from './rigAttire';
+import { HANDLE_IN_FIST, closeHands, holdInHand } from './handGrip';
 import { limitShadowCasters } from './shadowCasters';
 import { nobleHeadPieces } from './nobleDress';
 import { isNaturalLook } from './naturalLook';
-import {
-  HEAD_FIT,
-  MACANA_REST,
-  MACANA_SWING,
-  andeanMacanaPieces,
-  andeanSlingPieces,
-  earSpoolGeometry,
-  incaNobleHeadPieces,
-} from './workerAttire';
+import { HEAD_FIT, andeanMacanaPieces, andeanSlingPieces, earSpoolGeometry, incaNobleHeadPieces } from './workerAttire';
 import { dyeHeroCloth, heroClothTone, heroPatternTexture } from './heroCloth';
 import { heroGarmentPieces } from './heroGarments';
 import { clamp } from '../util/math';
@@ -65,6 +59,9 @@ const ONE_PIECE = /^(inca|chanca|chimu)_(?!.*_hero$)/;
 
 /** Most of the time a figure spent out of view that is replayed when it returns: enough to end any crossfade. */
 const MAX_MISSED = 1;
+
+/** A unit stands 5 cm over the ground of the match (`Unit.pos`): a rig is drawn this much lower, its soles on the soil. */
+const SOLE_GAP = 0.04;
 
 /** Presentation for one simulated unit: model/rig, pivots, carry bundle and bob. */
 export class UnitView {
@@ -383,7 +380,8 @@ export class UnitView {
     // keeps the hero at a handful of draw calls at the strategic zoom. The lists are shared with the
     // consolidation's `dynamic` set so a new hero override cannot be merged into the rig.
     for (const name of HERO_HIDDEN_PARTS) tools.show(name, false);
-    for (const name of HERO_WEAPON_PARTS) tools.show(name, commander.weapon === 'macana');
+    // His own macana comes with `attachHeroProp`: with the soldier's left on he carried two.
+    for (const name of HERO_WEAPON_PARTS) tools.show(name, false);
     // Some rigs draw the named garments and others the consolidated merge; the helper dresses both.
     const pattern = heroPatternTexture(commander.pattern);
     const dyed = dyeHeroCloth(root, cloth, pattern, {
@@ -394,14 +392,6 @@ export class UnitView {
     // The body under the tunic was painted with the palette tint when the rig was dressed; follow the hero
     // accent so a bulge through the longer uncu still reads as cloth, not as the soldier's tunic.
     this.rig?.setClothColors(cloth.getHex());
-    if (commander.weapon === 'macana') {
-      for (const name of ['attire_andean_macana', 'attire_andean_macana_head']) {
-        const mesh = root.getObjectByName(name) as THREE.Mesh | null;
-        if (!mesh?.isMesh) continue;
-        mesh.scale.multiplyScalar(1.25);
-        tint(name, dark);
-      }
-    }
     const head = tools.bone('Head');
     if (head) {
       const pieces: [THREE.BufferGeometry, THREE.Color][] = [];
@@ -494,11 +484,15 @@ export class UnitView {
       if (female) geometry.scale(1.06, 1, 0.94);
       else geometry.translate(0, 0, -0.03);
     }
-    const clothPieces: [THREE.BufferGeometry, THREE.Color][] = [
-      [mantle, light],
-      [hem, dark],
-      [new THREE.BoxGeometry(0.09, 0.46, 0.025).rotateZ(0.62).translate(0, -0.02, 0.14), dark],
-    ];
+    const clothPieces: [THREE.BufferGeometry, THREE.Color][] =
+      commander.mantle === 'none'
+        ? []
+        : [
+            [mantle, light],
+            [hem, dark],
+            [new THREE.BoxGeometry(0.09, 0.46, 0.025).rotateZ(0.62).translate(0, -0.02, 0.14), dark],
+          ];
+    if (commander.mantle === 'none') for (const geometry of [mantle, hem]) geometry.dispose();
     if (commander.carryBundle) {
       clothPieces.push([new THREE.BoxGeometry(0.26, 0.3, 0.16).translate(0, -0.08, -0.22), cream]);
       clothPieces.push([new THREE.BoxGeometry(0.28, 0.06, 0.17).translate(0, 0.08, -0.22), dark]);
@@ -511,23 +505,16 @@ export class UnitView {
       tools.enableShadows(mesh);
       tools.attach('spine_03', mesh, new THREE.Vector3(spine.x, spine.y - 0.02, spine.z));
     }
-    // Usuta sandals: the Ayar walked barefoot beside a sheet-built Ayar Manco who wears his. The foot bone is
-    // the ankle, so the sole is dropped to the ground under it and runs forward under the toes.
-    const leather = new THREE.Color(0x2a1e16);
-    const ground = root.getWorldPosition(new THREE.Vector3()).y;
+    // Usuta sandals: the Ayar walked barefoot beside a sheet-built Ayar Manco who wears his.
     for (const side of ['l', 'r'] as const) {
-      const foot = tools.bonePosition(`foot_${side}`);
-      if (!foot) continue;
-      const drop = ground - foot.y;
-      const sandal = mergeColoredGeometry([
-        [new THREE.BoxGeometry(0.12, 0.022, 0.3).translate(0, drop + 0.011, 0.07), leather],
-        [new THREE.BoxGeometry(0.125, 0.07, 0.022).translate(0, drop + 0.05, 0.13), leather],
-        [new THREE.BoxGeometry(0.125, 0.022, 0.13).translate(0, drop + 0.085, -0.005), leather],
-      ]);
-      if (!sandal) continue;
+      const foot = root.getObjectByName(`foot_${side}`);
+      const usuta = foot && usutaPieces(root, side);
+      const sandal = usuta && mergeColoredGeometry(usuta);
+      if (!foot || !sandal) continue;
       const mesh = new THREE.Mesh(tools.track(sandal), accessoryMaterial());
       mesh.name = `attire_hero_sandal_${side}`;
-      tools.attach(`foot_${side}`, mesh, foot);
+      tools.enableShadows(mesh);
+      foot.add(mesh);
     }
     this.attachHeroProp(tools, commander, { accent, dark, stone, wood }, accessoryMaterial);
   }
@@ -628,7 +615,9 @@ export class UnitView {
       tools.attach('hand_r', mesh, hand);
       if (root && commander.weapon === 'staff') this.heroStaff = uprightStaff(root, mesh);
       if (root && commander.weapon === 'macana') {
-        this.heroStaff = uprightStaff(root, mesh, MACANA_REST, MACANA_SWING);
+        closeHands(root, ['r']);
+        holdInHand(root, 'r', mesh, HANDLE_IN_FIST);
+        this.rig?.carryWeapon(['r']);
       }
     }
     const attackClip = commander.weapon === 'sling' ? 'OverhandThrow' : 'Sword_Regular_A';
@@ -778,7 +767,7 @@ export class UnitView {
       this.rig.setPlaybackRate(reference ? clamp(speed / reference, WALK_CLIP_RATE_MIN, maxRate) : 1);
       this.courtPoser?.reset();
       this.rig.update(dt);
-      this.bobY = (this.court && this.courtPoser?.apply(this.court, this.view.group.scale.y)) || 0;
+      this.bobY = (this.court && this.courtPoser?.apply(this.court, this.view.group.scale.y)) || -SOLE_GAP;
       if (!u.dead) this.heroStaff?.(state);
       return;
     }
@@ -902,17 +891,12 @@ type UprightStaff = (state: RigClipState) => void;
 /**
  * Re-aim a staff after each clip frame so it stays plumb while its bearer stands or walks. Fixed to the wrist
  * it followed the arm's swing, and on every step it lay across the air in front of him. In a blow the clip
- * owns it. `rest` leans it from plumb and `swing` is how it lies in the hand during the blow (a macana).
+ * owns it.
  */
-export function uprightStaff(
-  root: THREE.Object3D,
-  staff: THREE.Object3D,
-  rest?: THREE.Quaternion,
-  swing?: THREE.Quaternion,
-): UprightStaff | null {
+export function uprightStaff(root: THREE.Object3D, staff: THREE.Object3D): UprightStaff | null {
   const hand = staff.parent;
   if (!hand) return null;
-  const held = (swing ?? staff.quaternion).clone();
+  const held = staff.quaternion.clone();
   const matrix = new THREE.Matrix4();
   const position = new THREE.Vector3();
   const rotation = new THREE.Quaternion();
@@ -924,7 +908,6 @@ export function uprightStaff(
     }
     boneToRoot(root, hand, matrix).decompose(position, rotation, scale);
     staff.quaternion.copy(rotation.invert());
-    if (rest) staff.quaternion.multiply(rest);
   };
 }
 

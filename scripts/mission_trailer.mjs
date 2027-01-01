@@ -79,8 +79,11 @@ async function applySetup(page, setup) {
       u.clearOrders?.();
       const to = c.to ?? c.at;
       const face = c.face ?? to;
-      if (face[0] !== c.at[0] || face[1] !== c.at[1])
+      if (face[0] !== c.at[0] || face[1] !== c.at[1]) {
         u.view?.setRotationY?.(Math.atan2(face[0] - c.at[0], face[1] - c.at[1]));
+        // The unit turns its figure back to its own heading on the next frame.
+        u.yaw = u.targetYaw = Math.atan2(face[1] - c.at[1], face[0] - c.at[0]);
+      }
       if (c.pace) u.moveSpeedLimit = c.pace;
       if (c.to && c.order !== 'hold') order(u, { kind: c.order ?? 'move', target: { x: c.to[0], z: c.to[1] } });
       if (c.select) cast.push(u.id);
@@ -257,16 +260,14 @@ async function main() {
         if (plan.highlandKits) await waitForHighlandKits(page);
         await stageShot(page, shot, { vertical });
         if (density !== 1) await page.evaluate((ratio) => window.game.renderer.setPixelRatio(ratio), density);
-        // Cinematic shots: no x-ray silhouettes (#777) of units behind trees or buildings; they read as ghosts.
-        if (!shot.hud) {
-          await page.evaluate(() => {
-            const r = window.game.runtime;
-            r.updateSilhouettes = function () {
-              for (const s of this.silhouettes.values()) s.dispose();
-              this.silhouettes.clear();
-            };
-          });
-        }
+        // No x-ray silhouettes (#777) of units behind trees, buildings or each other: on film they read as flat blots.
+        await page.evaluate(() => {
+          const r = window.game.runtime;
+          r.updateSilhouettes = function () {
+            for (const s of this.silhouettes.values()) s.dispose();
+            this.silhouettes.clear();
+          };
+        });
         // A cinematic shot films with a free lens, but the terrain keeps its near detail around the game's own
         // camera: park that camera on what the lens looks at, or a valley far from it films washed out.
         if (!shot.hud && shot.look) {

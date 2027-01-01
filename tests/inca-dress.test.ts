@@ -7,6 +7,9 @@ import { COMMANDERS } from '../src/model/defs/commanders';
 import { INCA_DRESS, incaLooks } from '../src/model/defs/incaDress';
 import { unitModelAsset, type RigVariant } from '../src/model/defs/modelAssets';
 import { acquireRig, clearModelAssets, loadModelAssetFromData } from '../src/rendering/ModelAssets';
+import { coversHair, headwearPieces } from '../src/rendering/preincaHeadwear';
+import type { DressLook } from '../src/model/defs/preincaDress';
+import { usutaPieces } from '../src/rendering/usuta';
 import { setNaturalLook } from '../src/rendering/naturalLook';
 
 const textureLoad = THREE.TextureLoader.prototype.load;
@@ -77,7 +80,8 @@ describe('dress by rank in the Inca missions', () => {
     const cords = (rig.root.getObjectByName('attire_headband') as THREE.Mesh).geometry;
     cords.computeBoundingBox();
     expect(cords.boundingBox!.min.y).toBeLessThan(-0.05);
-    expect(rig.root.getObjectByName('attire_headband')!.userData.facePaint).toBe(true);
+    // No chronicle describes face paint, and the bars drawn for it stood off the cheeks.
+    expect(rig.root.getObjectByName('attire_headband')!.userData.facePaint).toBe(false);
     rig.dispose();
   });
 
@@ -114,6 +118,55 @@ describe('dress by rank in the Inca missions', () => {
     for (let i = 0; i < plain.count; i++) if (Math.abs(plain.getX(i) - checked.getX(i)) > 1e-4) moved++;
     expect(moved).toBeGreaterThan(20);
     expect(moved).toBeLessThan(plain.count / 2);
+  });
+
+  it('winds the Chimú turban in several turns with its ends behind, a half-moon only for the elite', () => {
+    const chimu = INCA_DRESS.chimu!;
+    const [soldier, elite] = [chimu.soldier as readonly DressLook[], chimu.elite as readonly DressLook[]];
+    const skull = { crown: 0.292, brow: 0.12, radius: 0.102, centreZ: 0.04 };
+    const box = new THREE.Box3();
+    const bounds = (look: DressLook): THREE.Box3 => {
+      box.makeEmpty();
+      for (const [geometry] of headwearPieces(skull, look)!) {
+        geometry.computeBoundingBox();
+        box.union(geometry.boundingBox!);
+        geometry.dispose();
+      }
+      return box.clone();
+    };
+    for (const look of [...soldier, ...elite]) {
+      expect(look.head).toBe('turban');
+      expect(coversHair(look)).toBe(true);
+      expect(look.squareShield).toBe(true);
+      expect(bounds(look).min.y, 'the ends hang below the brow').toBeLessThan(skull.brow - 0.1);
+    }
+    expect(soldier.some((look) => look.halfMoon)).toBe(false);
+    expect(elite.every((look) => look.halfMoon)).toBe(true);
+    expect(bounds(elite[0]!).max.z).toBeGreaterThan(bounds(soldier[0]!).max.z);
+  });
+
+  it('cuts each usuta to its own foot, whatever way the foot is turned', () => {
+    const rig = acquireRig('human_base', 'inca_elite_m')!;
+    const body = rig.root.getObjectByName('Body_m') as THREE.SkinnedMesh;
+    for (const side of ['l', 'r'] as const) {
+      const inverse = body.skeleton.boneInverses[body.skeleton.bones.findIndex((b) => b.name === `foot_${side}`)]!;
+      const ball = new THREE.Vector3().setFromMatrixPosition(
+        body.skeleton.boneInverses[body.skeleton.bones.findIndex((b) => b.name === `ball_${side}`)]!.clone().invert(),
+      );
+      const box = new THREE.Box3();
+      const sole = usutaPieces(rig.root, side)![0]![0].applyMatrix4(inverse.clone().invert());
+      sole.computeBoundingBox();
+      box.copy(sole.boundingBox!);
+      // Under the foot from heel to ball, with the toes left free, as the pair in the Brooklyn Museum.
+      expect(box.min.x).toBeLessThan(ball.x);
+      expect(box.max.x).toBeGreaterThan(ball.x);
+      expect(box.max.z).toBeLessThan(ball.z + 0.04);
+      expect(box.max.z - box.min.z).toBeGreaterThan(0.17);
+      const sandal = rig.root.getObjectByName(`attire_andean_sandal_${side}`) as THREE.Mesh;
+      expect(sandal.parent?.name).toBe(`foot_${side}`);
+      expect((sandal.geometry.index?.count ?? sandal.geometry.getAttribute('position').count) / 3).toBeLessThan(900);
+    }
+    rig.dispose();
   });
 
   it('bares the thighs of the men of Chimor', () => {

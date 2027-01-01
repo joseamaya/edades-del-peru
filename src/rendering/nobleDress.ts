@@ -10,9 +10,12 @@ const YELLOW = 0xc79a3a;
 /** Garcilaso (I, 22): the Inca's braid was of many colours, a finger wide, and went four or five times round. */
 const BRAID = [RED, YELLOW, 0x3a5568, 0xc9bc9c, RED];
 
-/** The skull is longer than the shared cap: with the hair put away, its back came through. */
-const DEPTH = 1.22;
-const SETBACK = 0.014;
+/**
+ * The skull is longer than the shared cap and centred on its bone, not 4 cm ahead of it: set on the shared fit, the
+ * fringe hung clear of the forehead and covered the eyes.
+ */
+const DEPTH = 1.08;
+const SETBACK = 0.035;
 
 function turn(fit: HeadFit, radius: number, tube: number, y: number): THREE.BufferGeometry {
   return new THREE.TorusGeometry(radius, tube, 5, 22)
@@ -32,7 +35,14 @@ function llautu(fit: HeadFit, insignia: CommanderDef['insignia']): Pieces {
     .translate(0, 0, -fit.centreZ)
     .scale(1, 1, DEPTH / 1.1)
     .translate(0, 0, fit.centreZ - SETBACK);
-  const low = fit.brow + (fit.crown - fit.brow) * 0.36;
+  const low = fit.brow + (fit.crown - fit.brow) * 0.55;
+  // Cut at the braid over the brow; it comes down only behind the ears.
+  const lock = hair.getAttribute('position');
+  for (let i = 0; i < lock.count; i++) {
+    const front = lock.getZ(i) > fit.centreZ - SETBACK - 0.02;
+    if (front) lock.setY(i, Math.max(lock.getY(i), low - 0.004));
+  }
+  hair.computeVertexNormals();
   // Fuller than the shared cap over the back of the crown.
   const crown = new THREE.SphereGeometry(1, 14, 6, 0, Math.PI * 2, 0, Math.PI / 2)
     .scale(fit.radius * 1.12, fit.crown + 0.022 - low, fit.radius * 1.12 * DEPTH)
@@ -55,7 +65,7 @@ function llautu(fit: HeadFit, insignia: CommanderDef['insignia']): Pieces {
     ]);
   };
   if (insignia === 'fringe') {
-    for (let i = -5; i <= 5; i++) strand(i * 0.2, 0.05, 0.018, i % 2 ? RED : 0x7d2119);
+    for (let i = -5; i <= 5; i++) strand(i * 0.2, 0.036, 0.02, i % 2 ? RED : 0x7d2119);
   } else if (insignia === 'tassel') {
     for (let i = 0; i < 4; i++) strand(-1.02 - i * 0.13, 0.066, 0.017, i % 2 ? RED : YELLOW);
   }
