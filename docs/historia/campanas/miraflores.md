@@ -60,6 +60,15 @@ Otras invenciones, menores:
 - La retaguardia que cubre la salida de los heridos junto al puesto de Cáceres.
 - Las chacras sembradas, los árboles y las casas: no siguen ningún plano de 1881.
 
+De los pueblos, los reductos y la ropa (aprobadas el 2026-12-31):
+
+- **Los ranchos** son de un piso, de adobe y quincha, con techo de tablas y torta de barro, como los describe Coloma
+  Porcari en Chorrillos. Su número, su reparto y la casa de Schell son del juego.
+- **Las capillas de Miraflores y Barranco** son genéricas: no se halló descripción.
+- **Las tapias** constan; su altura y su recorrido son del juego.
+- **Los fosos dibujados** no cambian el combate.
+- **La ropa de quien no combate**: camisa sin teñir y pantalón o falda oscuros. Ninguna fuente consultada la describe.
+
 ## Tabla de certeza
 
 | Elemento                                                         | Estado          | Fuente / nota                                                                                                                                                   |
@@ -93,6 +102,7 @@ Ribeyro (1916) y Layseca (1928) escribieron décadas después de los hechos.
 
 - Ribeyro, R., [«Ribeyro en Miraflores»](https://gdp1879.blogspot.com/2018/01/ribeyro-en-miraflores.html).
 - El Peruano, [«La memoria de la batalla»](https://elperuano.pe/noticia/113501-la-memoria-de-la-batalla) (2021).
+- Coloma Porcari, C., [«El gran rancho Riva-Agüero de Chorrillos»](https://larazon.pe/por-cesar-coloma-porcari-el-gran-rancho-riva-aguero-de-chorrillos-patrimonio-cultural/): muros y techos de los ranchos.
 - Layseca, M., [relato de la batalla](https://herbertmujicarojas.lamula.pe/2021/01/15/la-batalla-de-miraflores-en-las-palabras-de-manuel-layseca/herbertmujicarojas/).
 - Portal Grau: [Batalla de Miraflores](https://grau.pe/campana-terrestre/batalla-de-miraflores/).
 - CEHMP: [15 de enero de 1881, batalla de Miraflores](https://cehmp.wordpress.com/2026/01/14/15-de-enero-de-1881-batalla-de-miraflores/).

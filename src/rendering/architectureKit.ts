@@ -397,6 +397,9 @@ export const ARCH_SURFACES: Record<
     lift: 1.7,
     natural: { saturation: 0.4, tint: 0xecd6aa, lift: 1.35 },
   },
+  'MAT-Arch_RepublicSmooth': { set: 'plaster_detail', normal: 0.3, keepColor: true },
+  // Coarse jute, sun-bleached and stained by the earth inside.
+  'MAT-Arch_RepublicSack': { set: 'plaster_detail', normal: 1, keepColor: true },
   'MAT-Arch_RepublicDark': { set: 'plaster_detail', normal: 0.6, keepColor: true },
   // Independence: lime plaster, adobe, canvas and earth keep their paint under the plaster detail set, the
   // tile is weathered like the colonial one, and the stone is lifted.

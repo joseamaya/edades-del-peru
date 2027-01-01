@@ -1069,9 +1069,20 @@ export class Game {
       this.fowUniforms,
       [...this.layEsplanade(), ...this.sowDryGrass()],
     );
+    this.tillSownFields();
     this.scene.add(this.groundCover.group);
     this.groundCover.setEnabled(!this.softwareFallback);
     this.groundCover.setLowDetail(this.softwareFallback || this.settings.quality === 'low');
+  }
+
+  /** Natural light: the turned soil of the mission's sown fields, clear of wild plants. */
+  private tillSownFields(): void {
+    const { trodden } = this.terrain;
+    const plots = this.missionDef?.markers?.flatMap((m) => (m.kind === 'sown' ? m.plots : [])) ?? [];
+    if (!trodden || !plots.length) return;
+    const beds = plots.map((p) => boxStroke('tilled', p, { x: p.w / 2, z: p.d / 2 }, p.yaw, 1.3, 0.85));
+    trodden.set('sown', beds);
+    this.groundCover?.excludeWhere((x, z) => beds.some((bed) => bed.distance(x, z) <= 0.4));
   }
 
   /** Natural light: the stony and pale stretches round the monuments; returns the loose stones on them. */
@@ -2151,7 +2162,10 @@ export class Game {
     } else if (event.startsWith('dunes')) this.applyDunes();
     // Night and dawn only move the sky's hour; a loaded save lands on the same hour.
     else if (event === 'nightfall' || event === 'dawn' || event === 'daylight') {
-      if (!this.headless) this.sky.setTimeOfDay(nightSkyHour(this.baseSkyHour, this.environment));
+      if (!this.headless) {
+        const { nightHour } = this.missionDef?.atmosphere ?? {};
+        this.sky.setTimeOfDay(nightSkyHour(this.baseSkyHour, this.environment, nightHour));
+      }
     }
   }
 

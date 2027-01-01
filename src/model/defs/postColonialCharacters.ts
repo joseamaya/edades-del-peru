@@ -130,6 +130,9 @@ export const POST_COLONIAL_SPECS: Record<PostColonialCulture, PostColonialSpec> 
     hatColor: 0x2b2f36,
     weapon: 'rifle',
     sidearm: 'none',
+    // Neighbours, dockers and sappers in shirt sleeves: undyed cloth over dark trousers or skirt, an approved licence.
+    civilianCoat: 0xd8d2c6,
+    civilianLower: 0x4a4038,
   },
   chile: {
     civ: CivId.CHILE,

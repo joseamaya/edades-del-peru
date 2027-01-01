@@ -1,5 +1,6 @@
 import { layoutBlockers, type ArchFootprint, type ArchPlacement } from './architectureKit';
 import { BRENA_PLACES } from './brenaValley';
+import { COLONIAL_KIT_FOOTPRINTS } from './colonialCity';
 import { SINGLE_PHASE, type SitePhasePlan } from './sitePhases';
 
 /**
@@ -32,32 +33,27 @@ export const INDEPENDENCE_KIT_FOOTPRINTS: Partial<Record<string, ArchFootprint>>
 /** A house of the valley: metres from its town's centre, size and yaw. */
 type House = readonly [dx: number, dz: number, w: number, d: number, yaw: number];
 const PLACES = BRENA_PLACES;
-const house = (town: { x: number; z: number }, [dx, dz, w, d, rotY]: House): ArchPlacement => ({
-  asset: 'community_house',
+type Town = { readonly x: number; readonly z: number };
+/** What covers the houses of a town: straw in the villages, tile in the towns of the road. */
+type Roof = 'paja' | 'teja';
+const house = (town: Town, roof: Roof, [dx, dz, w, d, rotY]: House): ArchPlacement => ({
+  asset: `valle_${roof}`,
   ...at(town, dx, dz),
   rotY,
   scale: [w / 6, 1, d / 4],
 });
-/** A house that burns: whole until the phase `lost`, and then two of its walls. */
-const burnt = (town: { x: number; z: number }, spec: House, lost: string): ArchPlacement[] => {
-  const [dx, dz, w, d, rotY] = spec;
-  const wall = (along: number, across: number, length: number, turn: number): ArchPlacement => ({
-    asset: 'camp_wall',
-    ...at(
-      town,
-      dx + along * Math.cos(rotY) + across * Math.sin(rotY),
-      dz - along * Math.sin(rotY) + across * Math.cos(rotY),
-    ),
-    rotY: rotY + turn,
-    scale: [length / 10, 1.5, 0.8],
-    since: lost,
-  });
-  return [
-    { ...house(town, spec), until: lost },
-    wall(0, -d / 2 + 0.3, w, 0),
-    wall(-w / 2 + 0.3, 0, d - 0.8, Math.PI / 2),
-  ];
-};
+/** A family's house and kitchen round a yard, behind those of the plaza. */
+const yard = (town: Town, roof: Roof, [dx, dz, rotY]: readonly [number, number, number]): ArchPlacement => ({
+  asset: `valle_patio_${roof}`,
+  ...at(town, dx, dz),
+  rotY,
+  scale: ONE,
+});
+/** A house that burns: whole until the phase `lost`, and then four broken walls. */
+const burnt = (whole: ArchPlacement, lost: string): ArchPlacement[] => [
+  { ...whole, until: lost },
+  { ...whole, asset: 'valle_ruina', since: lost },
+];
 
 /** Chupaca, burnt from 19 April 1882, and Concepción, burnt by Del Canto's division on 11 July. */
 const CHUPACA_HOUSES: readonly House[] = [
@@ -76,102 +72,163 @@ const CONCEPCION_HOUSES: readonly House[] = [
   [15, 13.5, 6.5, 4.5, Math.PI],
 ];
 
+/** The barracks of the 77 beside the church: an ordinary building, and its roof was of straw. */
+const CONCEPCION_BARRACKS = CONCEPCION_HOUSES[0]!;
+
 /**
- * The towns of the Mantaro (1882), representative and never surveys: a church and a few adobe houses round each plaza,
- * the ways in left open. Concepción's plaza is entered by its four sides, and the barracks stood beside its church.
+ * The towns of the Mantaro (1882), representative and never surveys: a church and adobe houses round each plaza of
+ * bare earth, the ways in left open, and the yards of other families behind. Concepción's plaza is entered by its four
+ * sides, and the barracks stood beside its church. These are the churches, the walls and the tents.
  */
 export const BRENA_CITY_LAYOUT: readonly ArchPlacement[] = [
-  { asset: 'parade_ground', ...BRENA_CITY_ANCHOR, rotY: 0, scale: ONE, lift: 0.02 },
   { asset: 'chapel', ...at(BRENA_CITY_ANCHOR, 0, -15), rotY: 0, scale: [0.75, 0.9, 0.8] },
-  ...CONCEPCION_HOUSES.flatMap((h) => burnt(BRENA_CITY_ANCHOR, h, 'concepcion')),
-  // Comas, in the heights.
-  ...(
-    [
-      [-6, -10, 6, 4, 0],
-      [7, -8, 6, 4, 0],
-      [9, 7, 6, 4, Math.PI / 2],
-    ] as House[]
-  ).map((h) => house(PLACES.comas, h)),
-  // Sicaya and Chupaca, on the west bank.
   { asset: 'chapel', ...at(PLACES.sicaya, -9, -8), rotY: 0, scale: [0.6, 0.7, 0.7] },
-  ...(
-    [
-      [6, -10, 6.5, 4.5, 0],
-      [-12, 6, 6, 4, Math.PI / 2],
-      [6, 10, 6.5, 4.5, Math.PI],
-    ] as House[]
-  ).map((h) => house(PLACES.sicaya, h)),
-  // Huaripampa and Chongos, up and down the same bank.
   { asset: 'chapel', ...at(PLACES.huaripampa, -2, -10), rotY: 0, scale: [0.55, 0.65, 0.65] },
-  ...(
-    [
-      [-11, 3, 6, 4, Math.PI / 2],
-      [9, -5, 6, 4, 0],
-      [5, 9, 6, 4, Math.PI],
-    ] as House[]
-  ).map((h) => house(PLACES.huaripampa, h)),
   { asset: 'chapel', ...at(PLACES.chongos, 1, 11), rotY: Math.PI, scale: [0.55, 0.65, 0.65] },
-  ...(
-    [
-      [-10, -5, 6, 4, Math.PI / 2],
-      [8, -9, 6, 4, 0],
-      [-9, 7, 6, 4, Math.PI],
-    ] as House[]
-  ).map((h) => house(PLACES.chongos, h)),
-  ...CHUPACA_HOUSES.flatMap((h) => burnt(PLACES.chupaca, h, 'chupaca')),
-  // Huancayo, the Chilean headquarters, along its long street.
+  // Huancayo, the Chilean headquarters.
   { asset: 'chapel', ...at(PLACES.huancayo, 0, -13), rotY: 0, scale: [0.75, 0.9, 0.8] },
-  ...(
-    [
-      [-13, -4, 7, 4.5, Math.PI / 2],
-      [-13, 7, 7, 4.5, Math.PI / 2],
-      [13, -4, 7, 4.5, -Math.PI / 2],
-      [13, 7, 7, 4.5, -Math.PI / 2],
-    ] as House[]
-  ).map((h) => house(PLACES.huancayo, h)),
-  // The outposts south of it.
-  ...(
-    [
-      [-9, -5, 6.5, 4.5, 0],
-      [9, 5, 6, 4, Math.PI / 2],
-    ] as House[]
-  ).map((h) => house(PLACES.pucara, h)),
   { asset: 'hacienda', ...at(PLACES.marcavalle, -8, -8), rotY: 0, scale: [0.9, 1, 0.9] },
   { asset: 'tent', ...at(PLACES.marcavalle, 7, -7), rotY: 0, scale: ONE },
   { asset: 'tent', ...at(PLACES.marcavalle, 9, 2), rotY: Math.PI / 2, scale: ONE },
   // Tarma in its basin, and the old stone ruins of Tarmatambo over the road to it.
   { asset: 'chapel', ...at(PLACES.tarma, 0, -13), rotY: 0, scale: [0.75, 0.9, 0.8] },
-  ...(
-    [
-      [-14, -5, 7, 4.5, Math.PI / 2],
-      [-14, 7, 7, 4.5, Math.PI / 2],
-      [14, -6, 7, 4.5, -Math.PI / 2],
-      [3, 13, 7, 4.5, Math.PI],
-    ] as House[]
-  ).map((h) => house(PLACES.tarma, h)),
   { asset: 'camp_wall', ...at(PLACES.tarmatambo, -6, -4), rotY: Math.PI / 2, scale: [0.6, 1.4, 1.6] },
   { asset: 'camp_wall', ...at(PLACES.tarmatambo, 4, -7), rotY: 0, scale: [0.6, 1.2, 1.6] },
   { asset: 'camp_wall', ...at(PLACES.tarmatambo, 7, 2), rotY: Math.PI / 2, scale: [0.5, 1, 1.6] },
 ];
 
-/** What each town's houses need over them: `MissionMarkers` lays the roofs, as the kit's houses are flat. */
-const roofs = (town: { x: number; z: number }) =>
-  BRENA_CITY_LAYOUT.filter((p) => p.asset === 'community_house' && Math.hypot(p.x - town.x, p.z - town.z) < 24).map(
-    (p) => ({ x: p.x, z: p.z, w: p.scale[0] * 6, d: p.scale[2] * 4, yaw: p.rotY }),
-  );
-export const BRENA_ROOFS = {
-  comas: roofs(PLACES.comas),
-  sicaya: roofs(PLACES.sicaya),
-  chupaca: roofs(PLACES.chupaca),
-  huaripampa: roofs(PLACES.huaripampa),
-  chongos: roofs(PLACES.chongos),
-  concepcion: roofs(PLACES.concepcion),
-  huancayo: roofs(PLACES.huancayo),
-  pucara: roofs(PLACES.pucara),
-  tarma: roofs(PLACES.tarma),
-} as const;
+/** The other towns: what roofs them, the houses of the plaza and the yards behind. */
+const TOWNS: readonly {
+  at: Town;
+  roof: Roof;
+  houses: readonly House[];
+  yards: readonly (readonly [number, number, number])[];
+}[] = [
+  {
+    at: PLACES.comas,
+    roof: 'paja',
+    houses: [
+      [-6, -10, 6, 4, 0],
+      [7, -8, 6, 4, 0],
+      [9, 7, 6, 4, Math.PI / 2],
+    ],
+    yards: [[5, 16, Math.PI]],
+  },
+  {
+    at: PLACES.sicaya,
+    roof: 'paja',
+    houses: [
+      [6, -10, 6.5, 4.5, 0],
+      [-12, 6, 6, 4, Math.PI / 2],
+      [6, 10, 6.5, 4.5, Math.PI],
+    ],
+    yards: [
+      [17, 0, -Math.PI / 2],
+      [-19, -4, Math.PI / 2],
+      [-2, -19, 0],
+    ],
+  },
+  {
+    at: PLACES.huaripampa,
+    roof: 'paja',
+    houses: [
+      [-11, 3, 6, 4, Math.PI / 2],
+      [9, -5, 6, 4, 0],
+      [5, 9, 6, 4, Math.PI],
+    ],
+    yards: [
+      [17, 4, -Math.PI / 2],
+      [-5, 16, Math.PI],
+    ],
+  },
+  {
+    at: PLACES.chongos,
+    roof: 'paja',
+    houses: [
+      [-10, -5, 6, 4, Math.PI / 2],
+      [8, -9, 6, 4, 0],
+      [-9, 7, 6, 4, Math.PI],
+    ],
+    yards: [
+      [14, 10, -Math.PI / 2],
+      [-9, -15, 0],
+    ],
+  },
+  // Along its long street.
+  {
+    at: PLACES.huancayo,
+    roof: 'teja',
+    houses: [
+      [-13, -4, 7, 4.5, Math.PI / 2],
+      [-13, 7, 7, 4.5, Math.PI / 2],
+      [13, -4, 7, 4.5, -Math.PI / 2],
+      [13, 7, 7, 4.5, -Math.PI / 2],
+    ],
+    yards: [
+      [9, -15, 0],
+      [10, 16, Math.PI],
+      [23, 0, -Math.PI / 2],
+    ],
+  },
+  {
+    at: PLACES.pucara,
+    roof: 'paja',
+    houses: [
+      [-9, -5, 6.5, 4.5, 0],
+      [9, 5, 6, 4, Math.PI / 2],
+    ],
+    yards: [
+      [-2, 17, Math.PI],
+      [-14, 10, Math.PI / 2],
+    ],
+  },
+  {
+    at: PLACES.tarma,
+    roof: 'teja',
+    houses: [
+      [-14, -5, 7, 4.5, Math.PI / 2],
+      [-14, 7, 7, 4.5, Math.PI / 2],
+      [14, -6, 7, 4.5, -Math.PI / 2],
+      [3, 13, 7, 4.5, Math.PI],
+    ],
+    yards: [
+      [17, 4, -Math.PI / 2],
+      [-9, -15, 0],
+    ],
+  },
+];
 
-/** Every solid piece blocks; the parade ground stays walkable. */
+/** The houses of the same towns, drawn with the colonial kit. */
+export const BRENA_HOUSES_LAYOUT: readonly ArchPlacement[] = [
+  ...CONCEPCION_HOUSES.flatMap((h) =>
+    burnt(house(BRENA_CITY_ANCHOR, h === CONCEPCION_BARRACKS ? 'paja' : 'teja', h), 'concepcion'),
+  ),
+  ...CHUPACA_HOUSES.flatMap((h) => burnt(house(PLACES.chupaca, 'paja', h), 'chupaca')),
+  ...(
+    [
+      [-8, 15, Math.PI],
+      [-2, -23, 0],
+    ] as const
+  ).map((y) => yard(PLACES.chupaca, 'paja', y)),
+  ...(
+    [
+      [-17, 4, Math.PI / 2],
+      [19, 4, -Math.PI / 2],
+    ] as const
+  ).map((y) => yard(BRENA_CITY_ANCHOR, 'teja', y)),
+  ...TOWNS.flatMap((t) => [
+    ...t.houses.map((h) => house(t.at, t.roof, h)),
+    ...t.yards.map((y) => yard(t.at, t.roof, y)),
+  ]),
+];
+
+/** Where the thatch of Chupaca burns. */
+export const BRENA_CHUPACA_ROOFS = CHUPACA_HOUSES.map(([dx, dz]) => at(PLACES.chupaca, dx, dz));
+
+/** Every solid piece blocks. */
 export function brenaCityBlockers() {
-  return layoutBlockers(BRENA_CITY_LAYOUT, INDEPENDENCE_KIT_FOOTPRINTS);
+  return [
+    ...layoutBlockers(BRENA_CITY_LAYOUT, INDEPENDENCE_KIT_FOOTPRINTS),
+    ...layoutBlockers(BRENA_HOUSES_LAYOUT, COLONIAL_KIT_FOOTPRINTS),
+  ];
 }

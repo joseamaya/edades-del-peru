@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { FieldPatch } from '../model/defs/hazards';
-import { cropParts, type CropId } from '../model/preincaCrops';
+import { plantGeometry, type CropId } from '../model/preincaCrops';
 import { applyFow, type FowUniforms } from './FowMaterial';
 
 /** Metres between two rows. */
@@ -120,24 +120,4 @@ export class FieldCrops {
     }
     this.material.dispose();
   }
-}
-
-/** A whole plant in one geometry, its colours in the vertices. */
-function plantGeometry(crop: CropId): THREE.BufferGeometry {
-  const position: number[] = [];
-  const normal: number[] = [];
-  const color: number[] = [];
-  for (const part of cropParts(crop)) {
-    const geometry = part.geometry();
-    const tone = new THREE.Color(part.color);
-    position.push(...geometry.getAttribute('position').array);
-    normal.push(...geometry.getAttribute('normal').array);
-    for (let i = 0; i < geometry.getAttribute('position').count; i++) color.push(tone.r, tone.g, tone.b);
-    geometry.dispose();
-  }
-  const plant = new THREE.BufferGeometry();
-  plant.setAttribute('position', new THREE.Float32BufferAttribute(position, 3));
-  plant.setAttribute('normal', new THREE.Float32BufferAttribute(normal, 3));
-  plant.setAttribute('color', new THREE.Float32BufferAttribute(color, 3));
-  return plant;
 }

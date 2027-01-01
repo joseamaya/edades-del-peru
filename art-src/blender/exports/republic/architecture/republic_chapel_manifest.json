@@ -25,62 +25,62 @@
   "reviewed": false,
   "lods": {
     "LOD0": {
-      "triangles": 358,
+      "triangles": 402,
       "draw_calls": 4,
       "materials": [
         "MAT-Arch_RepublicAdobe",
         "MAT-Arch_RepublicDark",
         "MAT-Arch_RepublicEarth",
-        "MAT-Arch_RepublicStone"
+        "MAT-Arch_RepublicWood"
       ],
       "bounds": {
         "min": [
           -3.97,
-          -5.65,
+          -5.15,
           0.0
         ],
         "max": [
           3.97,
-          5.65,
-          6.72
+          5.35,
+          8.2
         ],
         "size": [
           7.94,
-          11.3,
-          6.72
+          10.5,
+          8.2
         ]
       },
       "file": "republic_chapel_lod0.glb",
-      "bytes": 32740
+      "bytes": 36028
     },
     "LOD1": {
-      "triangles": 262,
+      "triangles": 306,
       "draw_calls": 4,
       "materials": [
         "MAT-Arch_RepublicAdobe",
         "MAT-Arch_RepublicDark",
         "MAT-Arch_RepublicEarth",
-        "MAT-Arch_RepublicStone"
+        "MAT-Arch_RepublicWood"
       ],
       "bounds": {
         "min": [
           -3.97,
-          -5.65,
+          -5.15,
           0.0
         ],
         "max": [
           3.97,
-          5.65,
-          6.72
+          5.35,
+          8.2
         ],
         "size": [
           7.94,
-          11.3,
-          6.72
+          10.5,
+          8.2
         ]
       },
       "file": "republic_chapel_lod1.glb",
-      "bytes": 24120
+      "bytes": 27448
     }
   }
 }

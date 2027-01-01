@@ -1,0 +1,82 @@
+{
+  "asset_id": "republic_sacos",
+  "source_scene": "scenes/republic_architecture_kit.blend",
+  "script": "scripts/blender/build_republic_architecture_kit.py",
+  "scale": 1.0,
+  "up": "Y",
+  "front": "+Z",
+  "pivot": "footprint centre at ground level",
+  "collision": "republicCityBlockers in src/model/defs/republicCity.ts",
+  "confidence": "inferred",
+  "sources": [
+    "docs/historia/arquitectura.md",
+    "docs/design/arica-site.md",
+    "docs/design/real-felipe-model-mission.md",
+    "docs/design/tarapaca-model-mission.md",
+    "docs/historia/campanas/guerra_del_pacifico.md",
+    "docs/historia/campanas/real_felipe.md",
+    "docs/historia/campanas/tarapaca.md"
+  ],
+  "license": "project-owned procedural geometry (no third-party asset)",
+  "budget": {
+    "LOD0": 5000,
+    "LOD1": 1500
+  },
+  "reviewed": false,
+  "lods": {
+    "LOD0": {
+      "triangles": 1640,
+      "draw_calls": 2,
+      "materials": [
+        "MAT-Arch_RepublicEarth",
+        "MAT-Arch_RepublicSack"
+      ],
+      "bounds": {
+        "min": [
+          -3.036,
+          -0.551,
+          0.0
+        ],
+        "max": [
+          3.028,
+          1.0,
+          1.48
+        ],
+        "size": [
+          6.063,
+          1.551,
+          1.48
+        ]
+      },
+      "file": "republic_sacos_lod0.glb",
+      "bytes": 142028
+    },
+    "LOD1": {
+      "triangles": 30,
+      "draw_calls": 2,
+      "materials": [
+        "MAT-Arch_RepublicEarth",
+        "MAT-Arch_RepublicSack"
+      ],
+      "bounds": {
+        "min": [
+          -3.0,
+          -0.5,
+          0.0
+        ],
+        "max": [
+          3.0,
+          1.0,
+          1.5
+        ],
+        "size": [
+          6.0,
+          1.5,
+          1.5
+        ]
+      },
+      "file": "republic_sacos_lod1.glb",
+      "bytes": 4960
+    }
+  }
+}

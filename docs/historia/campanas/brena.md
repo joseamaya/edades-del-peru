@@ -66,8 +66,9 @@ Otras abstracciones menores, todas del juego:
 - La retaguardia chilena que se bate en el camino de La Oroya deja ganado.
 - El número de hombres de cada combate.
 - **El ganado se dibuja con llamas sin carga**: el juego no tiene modelo de vacuno, y las reses de Runatullo lo eran.
-- **La ropa de los comuneros** es la paisana parda que el juego usa para 1780 y 1814, no un traje documentado del Mantaro.
-- Las casas llevan techo a dos aguas, de paja en los pueblos y de teja en las villas. La planta de los pueblos, las
+- **La ropa de los comuneros**: camisa sin teñir y pantalón o falda oscuros, no un traje documentado del Mantaro.
+- Las casas llevan techo a dos aguas, de paja en los pueblos y de teja en las villas. Solo consta la paja del cuartel de
+  Concepción y las cuatro bocacalles de su plaza; el resto del reparto es del juego. La planta de los pueblos, las
   chacras y los árboles no siguen ningún plano de 1882.
 - Los diálogos son inventados.
 
@@ -135,6 +136,8 @@ de las páginas de abajo.
 
 - Linares, [Combate de Sierralumi](http://elinaresm.blogspot.com/2014/03/combate-de-sierralumi.html) y
   [Marcavalle y Pucará](http://elinaresm.blogspot.com/2012/07/130-anos-de-los-combates-de-marcavalle.html), con partes.
+- Casa Grau, [Combate de la Concepción](https://www.grau.pe/campana-terrestre/combate-de-la-concepcion/), y González Granifo, P.,
+  [El combate de Concepción](https://patriciogonzalezgranifo.wordpress.com/el-combate-de-concepcion/): el cuartel techado de paja y la plaza.
 - Manrique, N., [«La insurrección guerrillera del valle del Mantaro»](https://larepublica.pe/opinion/2020/04/14/la-insurreccion-guerrillera-del-valle-del-mantaro-i-por-nelson-manrique) (La República, 2020).
 - Manrique, N., [«Los movimientos campesinos en la Guerra del Pacífico»](https://revistas.ucsp.edu.pe/index.php/Allpanchis/article/download/1100/783/6404)
   (_Allpanchis_ 11/12, 1978, pp. 71-102). Fuente principal del Acto II.

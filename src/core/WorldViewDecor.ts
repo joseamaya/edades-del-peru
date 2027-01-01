@@ -78,7 +78,7 @@ import { logBridge } from '../rendering/logBridge';
 import { COLONIAL_CITY_PHASE, COLONIAL_PHASE_PLAN, colonialLayoutAt } from '../model/defs/colonialCity';
 import { REPUBLIC_LAYOUTS, REPUBLIC_PHASE_PLAN } from '../model/defs/republicCity';
 import { citySkirtPlacements, hasCitySkirt, insideCitySkirt } from '../model/defs/cityFabric';
-import { BRENA_CITY_LAYOUT, INDEPENDENCE_PHASE_PLAN } from '../model/defs/independenceCity';
+import { BRENA_CITY_LAYOUT, BRENA_HOUSES_LAYOUT, INDEPENDENCE_PHASE_PLAN } from '../model/defs/independenceCity';
 import {
   INDEPENDENCE_CREWS,
   INDEPENDENCE_HOUSES_LAYOUT,
@@ -730,6 +730,11 @@ export class WorldViewDecor {
           this.game.independenceCity = city;
         },
       );
+      if (!works) {
+        spawnKitCity('colonial_city', 'colonial', BRENA_HOUSES_LAYOUT, plan, (city) => {
+          this.game.colonialCity = city;
+        });
+      }
       if (works) {
         spawnKitCity('cusco_city', 'cusco', INDEPENDENCE_STORES_LAYOUT, plan, (city) => {
           this.game.cuscoCity = city;

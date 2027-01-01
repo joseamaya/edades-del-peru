@@ -6,6 +6,7 @@ import {
   ARICA_COCHRANE,
   ARICA_COCHRANE_IN_REACH,
   ARICA_COURSE,
+  ARICA_FARMS,
   ARICA_GUN_REACH,
   ARICA_HUASCAR,
   ARICA_IN_REACH,
@@ -321,9 +322,16 @@ export const m9GuerraPacifico: MissionDef = {
     },
     resources: { tree: 0, mine: 0, well: 0, berry: 0, hunt: 0, fishing: 0, scatter: 0 },
     culturalLandscape: null,
-    groundTint: '#d8c29c',
+    groundTint: '#d8cab2',
   },
-  atmosphere: { fogDensity: 0.0011, sunWarmth: 1.02, skyTint: '#dcdcd4' },
+  atmosphere: {
+    fogDensity: 0.0011,
+    sunWarmth: 1.0,
+    skyTint: '#dcdcd4',
+    // The *Unión* comes in at five in the morning: enough light to read the town and the quay.
+    nightHour: 0.29,
+    naturalLight: { bounce: '#a89070', ground: { trodden: '#a68e6e', tilled: '#75624a', pale: '#b8a07a' } },
+  },
   timeOfDay: 'morning',
   startingEra: Era.REPUBLIC,
   unitSpeedScale: 0.75,
@@ -501,6 +509,7 @@ export const m9GuerraPacifico: MissionDef = {
   ],
   markers: [
     { kind: 'rails', path: ARICA_RAILWAY },
+    { kind: 'sown', plots: ARICA_FARMS, crops: ['alfalfa', 'maize'] },
     { kind: 'hulk', at: P.wateree, yaw: 0.5 },
     { kind: 'islet', at: ARICA_ALACRAN, rx: ARICA_ALACRAN.rx, rz: ARICA_ALACRAN.rz },
     // 17 March: the corvette, the coal, the boxes and the ships that come for her.

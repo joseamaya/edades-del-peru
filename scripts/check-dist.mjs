@@ -12,11 +12,12 @@ const DIST = path.join(ROOT, 'dist');
 // Proposed ADR 0018 raises the total to 64 MB once the eight Ayar siblings are built.
 // ADR 0019 raises the character cap to 20 MB for the captains of the Inca missions.
 // ADR 0020 raises the total to 68 MB and the character cap to 23 MB for the remaining heroes on foot.
-const TOTAL_LIMIT = 68 * 1024 * 1024;
+// ADR 0021 raises the total to 72 MB and the building kits to 16 MB for the towns and forts of the republic.
+const TOTAL_LIMIT = 72 * 1024 * 1024;
 // Proposed ADR 0013 category caps: kits and characters have separate budgets; heroes have a per-file cap.
 // Proposed ADR 0014 splits the kit cap: buildings and sites had 12.5 MB, vegetation and props get 2.5 MB.
 // 13.5 MB since the Cusco of 1780 and 1814 has its own churches, portales and blocks.
-const KIT_LIMIT = 13.5 * 1024 * 1024;
+const KIT_LIMIT = 16 * 1024 * 1024;
 const LANDSCAPE_KIT_LIMIT = 2.5 * 1024 * 1024;
 /** `src/assets/<folder>` of each kit cap (ADR 0014). */
 const KIT_FOLDERS = {

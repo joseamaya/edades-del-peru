@@ -625,8 +625,9 @@ def mantaro(x: float, z: float) -> float:
     ford = smooth(MANTARO_FORD[1], MANTARO_FORD[1] - 7.0, abs(z - MANTARO_FORD[0]))
     bank = math.exp(-((river / 15.0) ** 2))
     h = h * (1.0 - bank) + min(h, 3.7) * bank
-    channel = math.exp(-((river / 6.5) ** 2))
-    bed = 0.7 + 1.2 * ford
+    # A ford is where the river spreads out: as broad as the rest of it, and shallow.
+    channel = math.exp(-((river / (6.5 + 6.0 * ford)) ** 2))
+    bed = 0.7 + ford
     return max(0.6, h * (1.0 - channel) + bed * channel)
 
 

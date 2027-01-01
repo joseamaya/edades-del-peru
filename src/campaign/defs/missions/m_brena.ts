@@ -8,7 +8,7 @@ import {
   BRENA_SIZE,
   BRENA_SOUTH_BRIDGE,
 } from '../../../model/defs/brenaValley';
-import { BRENA_ROOFS } from '../../../model/defs/independenceCity';
+import { BRENA_CHUPACA_ROOFS } from '../../../model/defs/independenceCity';
 import { MANTARO_HEIGHTFIELD } from '../../../model/defs/mantaroHeightmap';
 import { highValleyVegetation } from '../../../model/defs/profiles';
 import type { MissionDef, MissionPoint, ObjectiveDef, TriggerDef, TriggerEffect } from '../../types';
@@ -331,7 +331,12 @@ export const mBrena: MissionDef = {
     vegetation: highValleyVegetation(0.35),
     resources: { tree: 0, mine: 0, well: 0, berry: 0, hunt: 0, fishing: 0, scatter: 0 },
   },
-  atmosphere: { fogDensity: 0.001, sunWarmth: 1, skyTint: '#c8d1d2' },
+  atmosphere: {
+    fogDensity: 0.001,
+    sunWarmth: 1,
+    skyTint: '#c8d1d2',
+    naturalLight: { bounce: '#8a8468', ground: { trodden: '#8f7b5c', tilled: '#6c5a3d' } },
+  },
   timeOfDay: 'noon',
   startingEra: Era.REPUBLIC,
   unitSpeedScale: 0.75,
@@ -529,17 +534,15 @@ export const mBrena: MissionDef = {
       { objectiveId: `${v.id}_lanzas`, pos: at(v.forge), count: 1, height: 0.2, until: 'a2_llegan' },
     ]),
     // Chupaca: the thatch of three houses goes first, while the village is held; then the whole of it, to the walls.
-    ...BRENA_ROOFS.chupaca
-      .filter((_, i) => i % 2 === 0)
-      .flatMap((h) => {
-        const roof = { pos: at(h), count: 5, height: 4.6, until: 'a2_resiste' };
-        // Only once they are in the town: after Carato, or at once where nobody went out to meet them.
-        return [
-          { objectiveId: 'a2_llano', ...roof },
-          { objectiveId: 'a2_llegan', requires: 'a2_casas', ...roof },
-        ];
-      }),
-    ...BRENA_ROOFS.chupaca.map((h) => ({
+    ...BRENA_CHUPACA_ROOFS.filter((_, i) => i % 2 === 0).flatMap((h) => {
+      const roof = { pos: at(h), count: 5, height: 4.6, until: 'a2_resiste' };
+      // Only once they are in the town: after Carato, or at once where nobody went out to meet them.
+      return [
+        { objectiveId: 'a2_llano', ...roof },
+        { objectiveId: 'a2_llegan', requires: 'a2_casas', ...roof },
+      ];
+    }),
+    ...BRENA_CHUPACA_ROOFS.map((h) => ({
       objectiveId: 'a2_resiste',
       pos: at(h),
       count: 5,
@@ -549,16 +552,7 @@ export const mBrena: MissionDef = {
     { objectiveId: 'a4_cerco', pos: at(BARRACKS), count: 6, height: 2.6, until: 'a5_noche' },
   ],
   markers: [
-    { kind: 'sown', plots: BRENA_PLOTS },
-    // Straw in the villages, tile in the towns of the road; the two that burn lose theirs with the walls.
-    {
-      kind: 'roofs',
-      tile: false,
-      houses: (['comas', 'sicaya', 'huaripampa', 'chongos', 'pucara'] as const).flatMap((town) => BRENA_ROOFS[town]),
-    },
-    { kind: 'roofs', tile: true, houses: [...BRENA_ROOFS.huancayo, ...BRENA_ROOFS.tarma] },
-    { kind: 'roofs', tile: false, houses: BRENA_ROOFS.chupaca, until: 'a2_resiste' },
-    { kind: 'roofs', tile: true, houses: BRENA_ROOFS.concepcion, until: 'a4_cerco' },
+    { kind: 'sown', plots: BRENA_PLOTS, crops: ['maize', 'potato', 'bean'] },
     { kind: 'hanging_bridge', ...BRENA_HANGING_BRIDGE, until: 'a2_centro_puente' },
     { kind: 'hanging_bridge', ...BRENA_NORTH_BRIDGE, until: 'a2_norte_puente' },
     { kind: 'hanging_bridge', ...BRENA_SOUTH_BRIDGE, until: 'a2_sur_puente' },

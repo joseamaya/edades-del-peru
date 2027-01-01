@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { CropId } from '../model/preincaCrops';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { MissionMarker } from '../campaign/types';
 import { CAMP_CLOTH, CAMP_TENT, CHIEFS_TENT, tentCloth, tentDoor, tentFlap, type TentSize } from '../model/campTent';
@@ -28,9 +29,10 @@ import {
   pircaGeometry,
   puddlesGeometry,
   pouchGeometry,
-  roofsGeometry,
   railsGeometry,
   sownGeometry,
+  sownPlot,
+  type SownPlot,
   springGeometry,
   streamGeometry,
   stretcherGeometry,
@@ -168,6 +170,7 @@ export class MissionMarkers {
       else if (def.kind === 'rafts') this.buildPainted(group, raftsGeometry(def.at, groundAt));
       else if (def.kind === 'saplings') this.buildPainted(group, saplingsGeometry(def.at, groundAt));
       else if (def.kind === 'felled') this.buildPainted(group, felledGeometry(def.at, groundAt));
+      else if (def.kind === 'sown' && def.crops) this.buildSown(group, def.plots, def.crops);
       else if (def.kind === 'sown') this.buildPainted(group, sownGeometry(def.plots, groundAt)).castShadow = false;
       else if (def.kind === 'earthworks') this.buildPainted(group, earthworksGeometry(def.runs, groundAt));
       else if (def.kind === 'beacon') this.buildPainted(group, beaconGeometry(def.at, groundAt));
@@ -176,7 +179,6 @@ export class MissionMarkers {
       else if (def.kind === 'hanging_bridge') this.buildPainted(group, hangingBridgeGeometry(def.a, def.b, groundAt));
       else if (def.kind === 'pirca') this.buildPainted(group, pircaGeometry(def.a, def.b, groundAt));
       else if (def.kind === 'ladders') this.buildPainted(group, laddersGeometry(def.at, def.height, groundAt));
-      else if (def.kind === 'roofs') this.buildPainted(group, roofsGeometry(def.houses, def.tile, groundAt));
       else if (def.kind === 'stretcher') this.buildPainted(group, stretcherGeometry());
       else if (def.kind === 'flag') this.buildFlag(group, def);
       else if (def.kind === 'field_camp') this.buildFieldCamp(group, def.camp);
@@ -272,13 +274,28 @@ export class MissionMarkers {
     return mesh;
   }
 
+  /** Fields sown plant by plant, a draw call each, so only those in view cost anything. */
+  private buildSown(group: THREE.Group, plots: readonly SownPlot[], crops: readonly CropId[]): void {
+    const material = this.material(
+      new THREE.MeshStandardMaterial({ color: 0xe8ded2, vertexColors: true, roughness: 0.95 }),
+    );
+    plots.forEach((plot, k) => {
+      const mesh = sownPlot(plot, crops[k % crops.length]!, k, material, this.groundAt);
+      this.geometry(mesh.geometry);
+      group.add(mesh);
+    });
+  }
+
   /** A stream with the look of a spring's water: streaks drawn downstream, over its damp margin. */
   private buildStream(group: THREE.Group, def: Extract<MissionMarker, { kind: 'brook' }>): void {
+    const silty = def.look === 'quebrada';
+    const draped = silty || def.look === 'rivulet';
     this.flowingWater(
       group,
-      streamGeometry(def.path, def.width, this.groundAt, 0.9, def.look === 'rivulet'),
-      streamGeometry(def.path, def.width, this.groundAt, 0, def.look === 'rivulet'),
+      streamGeometry(def.path, def.width, this.groundAt, silty ? 1.8 : 0.9, draped, silty),
+      streamGeometry(def.path, def.width, this.groundAt, 0, draped, silty),
       'stream_water',
+      silty ? 0x86836a : undefined,
     );
   }
 
@@ -708,6 +725,7 @@ export class MissionMarkers {
     damp: THREE.BufferGeometry,
     sheet: THREE.BufferGeometry,
     name: string,
+    color = 0x74826f,
   ): void {
     const wet = new THREE.MeshStandardMaterial({
       color: 0x4c5232,
@@ -723,7 +741,7 @@ export class MissionMarkers {
     const flow = (this.flow ??= canalFlowTexture());
     flow.repeat.set(0.55, 0.3);
     const surface = new THREE.MeshStandardMaterial({
-      color: 0x74826f,
+      color,
       roughness: 0.2,
       vertexColors: true,
       transparent: true,

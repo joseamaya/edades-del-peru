@@ -1,6 +1,6 @@
 import { layoutBlockers, type ArchFootprint, type ArchPlacement } from './architectureKit';
 import { MIRAFLORES_FAR_REDOUBTS, MIRAFLORES_REDOUBTS } from './mirafloresValley';
-import { REPUBLIC_KIT_FOOTPRINTS } from './republicCity';
+import { ditch, REPUBLIC_KIT_FOOTPRINTS, sackWall } from './republicCity';
 import type { SitePhasePlan } from './sitePhases';
 
 /**
@@ -20,7 +20,6 @@ export const MIRAFLORES_PHASE_PLAN: SitePhasePlan = {
 };
 
 type Place = { readonly x: number; readonly z: number };
-const ONE: [number, number, number] = [1, 1, 1];
 const HALF_PI = Math.PI / 2;
 const from = (p: Place, dx: number, dz: number) => ({ x: p.x + dx, z: p.z + dz });
 
@@ -30,35 +29,34 @@ export const MIRAFLORES_FRONT = 8;
 export const MIRAFLORES_REDOUBT_FRONT = from(MIRAFLORES_REDOUBTS[1], 0, MIRAFLORES_FRONT);
 export const MIRAFLORES_REDOUBT_YARD = from(MIRAFLORES_REDOUBTS[1], 0, 2);
 
-const front = (p: Place): ArchPlacement => ({
-  asset: 'parapet',
-  ...from(p, 0, MIRAFLORES_FRONT),
-  rotY: 0,
-  scale: ONE,
-});
+const front = (p: Place, when: Partial<ArchPlacement> = {}) => {
+  const f = from(p, 0, MIRAFLORES_FRONT);
+  return sackWall(f.x, f.z, 20, 0, when);
+};
+const frontDitch = (p: Place) => ditch(p.x, p.z + MIRAFLORES_FRONT, 20, 0);
 const sides = (p: Place): ArchPlacement[] =>
-  [-1, 1].map((side) => ({
-    asset: 'parapet',
-    ...from(p, side * 10.2, 1),
-    rotY: side * HALF_PI,
-    scale: [0.7, 1, 1],
-  }));
+  [-1, 1].flatMap((side) => {
+    const s = from(p, side * 10.2, 1);
+    return sackWall(s.x, s.z, 14, side * HALF_PI);
+  });
 /** A stretch of garden wall from `x0` to `x1`. */
 const wall = (x0: number, x1: number, z = 172): ArchPlacement => ({
-  asset: 'corral_wall',
+  asset: 'tapia',
   x: (x0 + x1) / 2,
   z,
   rotY: 0,
-  scale: [(x1 - x0) / 10, 1.15, 1.2],
+  scale: [(x1 - x0) / 10, 1, 1.2],
 });
 
 const [first, second, third] = MIRAFLORES_REDOUBTS;
 
 export const MIRAFLORES_REPUBLIC_WORKS_LAYOUT: readonly ArchPlacement[] = [
   // The small fort by the cliff.
-  { asset: 'parapet', x: 60, z: 176, rotY: 0, scale: [0.42, 1, 1] },
-  ...[first, third, ...MIRAFLORES_FAR_REDOUBTS].flatMap((p) => [front(p), ...sides(p)]),
-  { ...front(second), since: 'reducto', grows: true },
+  ...sackWall(60, 176, 8.4, 0),
+  ...[first, third, ...MIRAFLORES_FAR_REDOUBTS].flatMap((p) => [...front(p), ...sides(p)]),
+  ...front(second, { since: 'reducto', grows: true }),
+  // The ditches of the others are dug with the reserve in Act I (`MIRAFLORES_EARTHWORKS`).
+  ...[second, ...MIRAFLORES_FAR_REDOUBTS].flatMap(frontDitch),
   ...sides(second),
   wall(89, 97),
   wall(97, 105),

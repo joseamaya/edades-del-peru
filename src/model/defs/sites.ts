@@ -57,7 +57,7 @@ import { TARAPACA_HEIGHTFIELD } from './tarapacaHeightmap';
 import { TARAPACA_PLACES, tarapacaScree, TARAPACA_SIZE } from './tarapacaValley';
 import { BRENA_PHASE_PLAN, brenaWorksBlockers } from './brenaWorks';
 import { BRENA_HANGING_BRIDGE, BRENA_PLACES, BRENA_SIZE } from './brenaValley';
-import { MANTARO_HEIGHTFIELD } from './mantaroHeightmap';
+import { MANTARO_HEIGHTFIELD, MANTARO_RIVER_PATH } from './mantaroHeightmap';
 import { MIRAFLORES_PHASE_PLAN, mirafloresWorksBlockers } from './mirafloresWorks';
 import { MIRAFLORES_HEIGHTFIELD } from './mirafloresHeightmap';
 import { MIRAFLORES_REDOUBTS, MIRAFLORES_SIZE, MIRAFLORES_VILLAGE } from './mirafloresValley';
@@ -1373,8 +1373,17 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       flatNormals: true,
       suppressSnow: true,
       palette: 'atacama',
-      grade: { saturation: 0.82, balance: [1.02, 1, 1.04] },
-      water: { deep: '#16343c', shallow: '#3b6765', sheen: 0.2, foam: 0.2, fog: 0.3, refraction: 0.2 },
+      grade: { saturation: 0.64, balance: [1.02, 1.0, 1.06] },
+      water: {
+        deep: '#25393c',
+        shallow: '#6b7c6f',
+        sheen: 0.08,
+        foam: 0.4,
+        fog: 0.3,
+        refraction: 0.2,
+        surf: 0.8,
+        seaDetail: 1,
+      },
     },
   },
   // Callao (1824–1826): the Arica battery GLB is kept as a registry fallback, and the Republican kit
@@ -1471,7 +1480,14 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     ],
     wallCollision: { meshPatterns: [], maxStartYAboveBase: 1.2 },
     walkableCorridor: { width: aricaLength(8) },
-    terrain: { ...DEFAULT_SITE_TERRAIN, palette: 'atacama', flatNormals: true, suppressSnow: true },
+    terrain: {
+      ...DEFAULT_SITE_TERRAIN,
+      palette: 'atacama',
+      flatNormals: true,
+      suppressSnow: true,
+      // The dry ochre of the pampa and the quebrada: ungraded, the floor read as mustard.
+      grade: { saturation: 0.7, balance: [1.03, 1.0, 1.08] },
+    },
   },
   // La Breña (1882) draws the towns of the Mantaro with the Independence kit, on the mission's own 320 m map.
   brena_site: {
@@ -1499,7 +1515,23 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
     buildKeepout: [{ x: BRENA_CITY_ANCHOR.x / BRENA_SIZE, z: BRENA_CITY_ANCHOR.z / BRENA_SIZE, rx: 0.07, rz: 0.07 }],
     wallCollision: { meshPatterns: [], maxStartYAboveBase: 1.2 },
     walkableCorridor: { width: 8 },
-    terrain: { ...DEFAULT_SITE_TERRAIN, flatNormals: true, suppressSnow: true },
+    terrain: {
+      ...DEFAULT_SITE_TERRAIN,
+      flatNormals: true,
+      suppressSnow: true,
+      grade: { saturation: 0.68, balance: [1.0, 0.99, 1.12] },
+      // The Mantaro of the dry months, low and silty between its gravel banks.
+      water: {
+        deep: '#4c5344',
+        shallow: '#928b6c',
+        sheen: 0.06,
+        foam: 0.3,
+        fog: 0.24,
+        refraction: 0.15,
+        seaDetail: 1,
+        river: { path: MANTARO_RIVER_PATH, halfWidth: 11, deep: '#565a48', shallow: '#9a9372', speed: 1.2 },
+      },
+    },
   },
   cusco_inca_site: {
     id: 'cusco_inca_site',
@@ -1833,9 +1865,18 @@ export const AUTHORED_SITES: Record<AuthoredSiteId, AuthoredSiteDef> = {
       suppressSnow: true,
       // Midsummer on the desert coast: watered plots among fallow ones, dust on the line, a grey beach.
       dryGround: { amount: 0.18, sand: 0.4, dirt: 0.15 },
-      grade: { saturation: 1.05, balance: [1.03, 1.02, 0.94] },
+      grade: { saturation: 0.95, balance: [1.02, 1.0, 1.1] },
       moisture: { valleyHeight: 6.2, valleyRange: 3.2, bankStart: 0.12, bankRange: 0.1 },
-      water: { deep: '#16343c', shallow: '#3b6765', sheen: 0.2, foam: 0.2, fog: 0.3, refraction: 0.2 },
+      water: {
+        deep: '#25393c',
+        shallow: '#6b7c6f',
+        sheen: 0.08,
+        foam: 0.4,
+        fog: 0.3,
+        refraction: 0.2,
+        surf: 0.8,
+        seaDetail: 1,
+      },
     },
   },
   // El último Inca (`m_vilcabamba`): the war of 1572 along one road, drawn from `vilcabamba1572Works.ts`.

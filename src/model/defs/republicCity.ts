@@ -23,6 +23,36 @@ const at = (anchor: { x: number; z: number }, dx: number, dz: number) => ({ x: a
 
 /** The coastal fort anchor of the Callao, on its 256 m map. */
 export const REAL_FELIPE_CITY_ANCHOR = aricaPoint({ x: 134.8, z: 73 });
+/** Houses that stand alone: every other one has the *mojinete*, the cut gable of the southern coast. */
+const lone = (k: number) => (k % 2 ? 'casa_mojinete' : 'casa_plana');
+
+/** A wall of earth-filled sacks `length` metres long, in stretches; its front looks along `yaw` (0 is south). */
+export function sackWall(
+  x: number,
+  z: number,
+  length: number,
+  yaw: number,
+  when: Partial<ArchPlacement> = {},
+): ArchPlacement[] {
+  const n = Math.max(1, Math.round(length / 6));
+  return Array.from({ length: n }, (_, i) => {
+    const d = length * ((i + 0.5) / n - 0.5);
+    return {
+      asset: 'sacos',
+      x: x + Math.cos(yaw) * d,
+      z: z - Math.sin(yaw) * d,
+      rotY: yaw,
+      scale: [length / n / 6, 1, 1],
+      ...when,
+    };
+  });
+}
+
+/** The ditch before such a wall, `out` metres off its front. Drawn only: nobody is stopped by it. */
+export function ditch(x: number, z: number, length: number, yaw: number, out = 2.1): ArchPlacement[] {
+  return sackWall(x + Math.sin(yaw) * out, z + Math.cos(yaw) * out, length, yaw, { asset: 'foso', lift: 0.02 });
+}
+
 export const ARICA_CITY_ANCHOR = ARICA_PLACES.pueblo;
 export const TARAPACA_CITY_ANCHOR = TARAPACA_VILLAGE;
 
@@ -42,31 +72,41 @@ export const REPUBLIC_KIT_FOOTPRINTS: Partial<Record<string, ArchFootprint>> = {
   adobe_row: { minX: -12.8, maxX: 12.8, minZ: -3.0, maxZ: 3.0 },
   corral_wall: { minX: -5, maxX: 5, minZ: -0.36, maxZ: 0.36 },
   parapet: { minX: -10, maxX: 10, minZ: -0.45, maxZ: 0.45 },
+  // Houses wall to wall, their yards behind them.
+  calle_a: { minX: -12.8, maxX: 12.8, minZ: -7.5, maxZ: 3 },
+  calle_b: { minX: -12.8, maxX: 12.8, minZ: -7.5, maxZ: 3 },
+  casa_plana: { minX: -4, maxX: 4, minZ: -3, maxZ: 3 },
+  casa_mojinete: { minX: -4, maxX: 4, minZ: -3, maxZ: 3 },
+  san_marcos: { minX: -4.7, maxX: 4.7, minZ: -8.8, maxZ: 8.8 },
+  aduana: { minX: -10.2, maxX: 10.2, minZ: -4.2, maxZ: 4.2 },
+  sacos: { minX: -3, maxX: 3, minZ: -0.5, maxZ: 0.5 },
+  bateria_sacos: { minX: -6.5, maxX: 6.5, minZ: -3.7, maxZ: 3.7 },
+  tapia: { minX: -5, maxX: 5, minZ: -0.36, maxZ: 0.36 },
   outcrop: { minX: -1.7, maxX: 1.7, minZ: -1.5, maxZ: 1.5 },
 };
 
 /**
- * Arica (1880), at the foot of the Morro on its own 320 m map (`aricaPlaza.ts`): the mole and the customs house, San
- * Marcos, the station of the Tacna railway, Bolognesi's house and a few streets. A representative composition, not a
+ * Arica (1880), at the foot of the Morro on its own 320 m map (`aricaPlaza.ts`): the mole and the customs house (1871-74), San
+ * Marcos with its iron plates (1875), the station of the Tacna railway, Bolognesi's house and a few streets. A representative composition, not a
  * survey; the works of the plaza are the mission's (`aricaWorks.ts`).
  */
 const ARICA_HOUSES: ReadonlyArray<readonly [number, number, number, number, number]> = [
   [ARICA_PLACES.casa.x + 6, ARICA_PLACES.casa.z + 2, 9, 6, Math.PI / 2],
   [114, 150, 7, 5, 0.1],
-  [58, 174, 7, 5, -0.1],
+  [55, 178, 7, 5, -0.1],
   [96, 178, 6, 5, 0],
   [118, 168, 6, 5, 0.2],
 ];
 
 export const ARICA_CITY_LAYOUT: readonly ArchPlacement[] = [
   { asset: 'pier', x: 37, z: 152, rotY: Math.PI / 2, scale: [0.78, 1, 0.78], lift: 0.1 },
-  { asset: 'warehouse', x: 54, z: 160, rotY: Math.PI / 2, scale: ONE },
-  { asset: 'chapel', x: 98, z: 145, rotY: 0, scale: ONE },
+  { asset: 'aduana', x: 57.6, z: 162.5, rotY: Math.PI / 2, scale: [0.9, 0.9, 0.9] },
+  { asset: 'san_marcos', x: 98, z: 144, rotY: 0, scale: [0.9, 0.9, 0.9] },
   { asset: 'warehouse', x: 112, z: 134, rotY: 0, scale: [0.8, 1, 0.8] },
-  { asset: 'adobe_row', x: 77, z: 155, rotY: 0, scale: ONE },
-  { asset: 'adobe_row', x: 77, z: 170, rotY: Math.PI, scale: ONE },
-  ...ARICA_HOUSES.map(([x, z, w, d, rotY]): ArchPlacement => ({
-    asset: 'adobe_house',
+  { asset: 'calle_a', x: 77.5, z: 155, rotY: 0, scale: ONE },
+  { asset: 'calle_b', x: 77.5, z: 170, rotY: Math.PI, scale: ONE },
+  ...ARICA_HOUSES.map(([x, z, w, d, rotY], k): ArchPlacement => ({
+    asset: lone(k),
     x,
     z,
     rotY,
@@ -218,28 +258,26 @@ export const REAL_FELIPE_CITY_LAYOUT: readonly ArchPlacement[] = [
 type Spot = { readonly x: number; readonly z: number };
 const TARAPACA_HOUSES: ReadonlyArray<readonly [Spot, number, number, number, number, number]> = [
   // Quillahuasa, upstream: a few houses among the orchards.
-  [TARAPACA_PLACES.quillahuasa, -12, 6, 6, 4.5, 1.1],
+  [TARAPACA_PLACES.quillahuasa, 2, 12, 6, 4.5, 1.1 + Math.PI],
   [TARAPACA_PLACES.quillahuasa, 11, -6, 5.5, 4, 1.15],
-  [TARAPACA_PLACES.quillahuasa, 8, -20, 5, 4, 0.5],
+  [TARAPACA_PLACES.quillahuasa, -8, -20, 5, 4, 0.5],
   // San Lorenzo, where the Chileans had their field hospital.
-  [TARAPACA_PLACES.sanLorenzo, 15, 7, 6.5, 5, 1.0],
+  [TARAPACA_PLACES.sanLorenzo, 11, -20, 6, 4.5, 1.0],
   [TARAPACA_PLACES.sanLorenzo, 8, 18, 5.5, 4.5, 0.9],
   // Huarasiña, at the mouth.
   [TARAPACA_PLACES.huarasina, -16, 10, 6, 4.5, 0.4],
-  [TARAPACA_PLACES.huarasina, -22, -4, 5.5, 4, 1.3],
+  [TARAPACA_PLACES.huarasina, -27, 19, 5.5, 4, 1.3],
   [TARAPACA_PLACES.huarasina, 16, 2, 6, 4.5, 1.0],
 ];
 
 export const TARAPACA_CITY_LAYOUT: readonly ArchPlacement[] = [
-  // The packed plaza and main street: walkable, with the church closing the west end.
-  { asset: 'apron', ...TARAPACA_CITY_ANCHOR, rotY: 0, scale: [0.6, 1, 0.5], lift: 0.02 },
+  // Two street fronts on a square of bare earth (`esplanades.ts`), with the church closing its west end.
   { asset: 'chapel', ...at(TARAPACA_CITY_ANCHOR, -18, -5), rotY: 0, scale: ONE },
-  { asset: 'adobe_row', ...at(TARAPACA_CITY_ANCHOR, 2, -12.5), rotY: 0, scale: ONE },
-  { asset: 'adobe_row', ...at(TARAPACA_CITY_ANCHOR, -4, 11), rotY: Math.PI, scale: ONE },
-  { asset: 'corral_wall', ...at(TARAPACA_CITY_ANCHOR, 17, 9), rotY: Math.PI / 2, scale: [0.6, 1, 1] },
-  { asset: 'chapel', ...at(TARAPACA_PLACES.sanLorenzo, -7, 13), rotY: 0.9, scale: [0.7, 0.8, 0.7] },
-  ...TARAPACA_HOUSES.map(([place, dx, dz, w, d, rotY]): ArchPlacement => ({
-    asset: 'adobe_house',
+  { asset: 'calle_a', ...at(TARAPACA_CITY_ANCHOR, 2, -12.5), rotY: 0, scale: ONE },
+  { asset: 'calle_b', ...at(TARAPACA_CITY_ANCHOR, -4, 11), rotY: Math.PI, scale: ONE },
+  { asset: 'chapel', ...at(TARAPACA_PLACES.sanLorenzo, 15, 7), rotY: 0.9 + Math.PI, scale: [0.7, 0.8, 0.7] },
+  ...TARAPACA_HOUSES.map(([place, dx, dz, w, d, rotY], k): ArchPlacement => ({
+    asset: lone(k),
     ...at(place, dx, dz),
     rotY,
     scale: [w / 8, 1, d / 6],
@@ -255,22 +293,20 @@ export const MIRAFLORES_CITY_ANCHOR = MIRAFLORES_VILLAGE;
 const MIRAFLORES_BARRANCO_ANCHOR = { x: 104, z: 290 } as const;
 
 export const MIRAFLORES_CITY_LAYOUT: readonly ArchPlacement[] = [
-  // The packed street is walkable; the buildings are what block.
-  { asset: 'apron', ...MIRAFLORES_CITY_ANCHOR, rotY: 0, scale: [0.8, 1, 0.6], lift: 0.02 },
   { asset: 'chapel', ...at(MIRAFLORES_CITY_ANCHOR, -19, -4), rotY: 0, scale: ONE },
-  { asset: 'adobe_row', ...at(MIRAFLORES_CITY_ANCHOR, 0, -14), rotY: 0, scale: ONE },
-  { asset: 'adobe_row', ...at(MIRAFLORES_CITY_ANCHOR, -8, 15), rotY: Math.PI, scale: ONE },
+  { asset: 'calle_b', ...at(MIRAFLORES_CITY_ANCHOR, 0, -14), rotY: 0, scale: ONE },
+  { asset: 'calle_a', ...at(MIRAFLORES_CITY_ANCHOR, -8, 15), rotY: Math.PI, scale: ONE },
   { asset: 'well', ...at(MIRAFLORES_CITY_ANCHOR, -4, 2), rotY: 0, scale: ONE },
   // The mayor's house, a street east of the square, and the station beside the rails.
-  { asset: 'adobe_house', ...at(MIRAFLORES_PLACES.schell, 0, -9), rotY: 0, scale: [1.4, 1.15, 1.3] },
+  { asset: 'casa_plana', ...at(MIRAFLORES_PLACES.schell, 0, -9), rotY: 0, scale: [1.4, 1.15, 1.3] },
   { asset: 'warehouse', ...at(MIRAFLORES_PLACES.estacion, 1, -7), rotY: 0, scale: ONE },
   // Barranco, sacked and burnt on the 14th.
   { asset: 'chapel', ...at(MIRAFLORES_BARRANCO_ANCHOR, -20, 0), rotY: 0, scale: ONE },
-  { asset: 'adobe_row', ...at(MIRAFLORES_BARRANCO_ANCHOR, 4, -8), rotY: 0, scale: ONE },
-  { asset: 'adobe_row', ...at(MIRAFLORES_BARRANCO_ANCHOR, 6, 12), rotY: Math.PI, scale: ONE },
+  { asset: 'calle_a', ...at(MIRAFLORES_BARRANCO_ANCHOR, 4, -8), rotY: 0, scale: ONE },
+  { asset: 'calle_b', ...at(MIRAFLORES_BARRANCO_ANCHOR, 6, 12), rotY: Math.PI, scale: ONE },
 ];
 
-/** Every solid piece blocks; the apron, the pier and the plaza floor stay walkable. */
+/** Every solid piece blocks; the pier and the plaza floor stay walkable. */
 export function aricaCityBlockers() {
   return layoutBlockers(ARICA_CITY_LAYOUT, REPUBLIC_KIT_FOOTPRINTS);
 }

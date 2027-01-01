@@ -1,7 +1,11 @@
 import { mirafloresWorksBlockers } from '../src/model/defs/mirafloresWorks';
 import { describe, it, expect } from 'vitest';
 import { realFelipeWorksBlockers } from '../src/model/defs/realFelipeWorks';
-import { ARICA_PLACES } from '../src/model/defs/aricaPlaza';
+import { BRENA_HOUSES_LAYOUT } from '../src/model/defs/independenceCity';
+import { ARICA_FARMS, ARICA_PLACES, ARICA_RAILWAY } from '../src/model/defs/aricaPlaza';
+import { BRENA_PLOTS } from '../src/model/defs/brenaValley';
+import { MIRAFLORES_PLOTS, MIRAFLORES_RAILWAY } from '../src/model/defs/mirafloresValley';
+import { TARAPACA_PLOTS, TARAPACA_STREAM } from '../src/model/defs/tarapacaValley';
 import { aricaWorksBlockers } from '../src/model/defs/aricaWorks';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -9,6 +13,7 @@ import { ARCH_SURFACES } from '../src/rendering/architectureKit';
 import { layoutBlockers } from '../src/model/defs/architectureKit';
 import {
   ARICA_CITY_LAYOUT,
+  MIRAFLORES_CITY_LAYOUT,
   REAL_FELIPE_CITY_LAYOUT,
   SAN_MIGUEL_ANCHOR,
   SANTA_ROSA_ANCHOR,
@@ -84,26 +89,36 @@ describe('republican architecture kit', () => {
     expect(names).toEqual([
       'adobe_house',
       'adobe_row',
+      'aduana',
       'apron',
       'bastion',
+      'bateria_sacos',
       'battery',
+      'calle_a',
+      'calle_b',
       'casa_gobernador',
+      'casa_mojinete',
+      'casa_plana',
       'chapel',
       'corral_wall',
       'curtain',
       'fort_plaza',
+      'foso',
       'magazine',
       'outcrop',
       'parapet',
       'pier',
+      'sacos',
+      'san_marcos',
+      'tapia',
       'torreon',
       'warehouse',
       'well',
     ]);
     for (const [name, manifest] of manifests) {
-      const budget = ['chapel', 'bastion', 'torreon', 'casa_gobernador'].includes(name)
+      const budget = ['chapel', 'bastion', 'torreon', 'casa_gobernador', 'san_marcos', 'aduana'].includes(name)
         ? MONUMENT
-        : name === 'adobe_row'
+        : ['adobe_row', 'calle_a', 'calle_b'].includes(name)
           ? BLOCK
           : { LOD0, LOD1 };
       for (const lod of ['LOD0', 'LOD1'] as const) {
@@ -114,14 +129,14 @@ describe('republican architecture kit', () => {
     }
   });
 
-  it('uses at most eight materials across the kit', () => {
+  it('uses at most ten materials across the kit', () => {
     const kit = new Set<string>();
     for (const manifest of manifests.values()) {
       for (const lod of ['LOD0', 'LOD1'] as const) {
         for (const material of manifest.lods[lod].materials) kit.add(material);
       }
     }
-    expect(kit.size).toBeLessThanOrEqual(8);
+    expect(kit.size).toBeLessThanOrEqual(10);
     for (const material of [
       'MAT-Arch_RepublicBrick',
       'MAT-Arch_RepublicStone',
@@ -131,6 +146,8 @@ describe('republican architecture kit', () => {
       'MAT-Arch_RepublicPaving',
       'MAT-Arch_RepublicPlaza',
       'MAT-Arch_RepublicDark',
+      'MAT-Arch_RepublicSmooth',
+      'MAT-Arch_RepublicSack',
     ]) {
       expect(kit, material).toContain(material);
     }
@@ -214,15 +231,12 @@ describe('republican layouts', () => {
     expect(blockersCover(blockers, 178, 128), 'village plaza').toBe(false);
     expect(blockersCover(blockers, 190, 128), 'east street').toBe(false);
     expect(blockersCover(blockers, 180, 115), 'village house').toBe(true);
-    expect(blockersCover(blockers, 127, 243), 'San Lorenzo chapel').toBe(true);
-    expect(TARAPACA_CITY_LAYOUT.filter((p) => p.asset === 'adobe_house')).toHaveLength(8);
-    expect(TARAPACA_CITY_LAYOUT.filter((p) => p.asset === 'adobe_row')).toHaveLength(2);
+    expect(blockersCover(blockers, 149, 237), 'San Lorenzo chapel').toBe(true);
+    expect(TARAPACA_CITY_LAYOUT.filter((p) => p.asset.startsWith('casa_'))).toHaveLength(8);
+    expect(TARAPACA_CITY_LAYOUT.filter((p) => p.asset.startsWith('calle_'))).toHaveLength(2);
     // The houses and the chapel keep ≥2 m passages between them (AABBs, so the rotated houses are
     // measured conservatively); no house overlaps another.
-    const village = layoutBlockers(
-      TARAPACA_CITY_LAYOUT.filter((p) => p.asset === 'adobe_house' || p.asset === 'adobe_row' || p.asset === 'chapel'),
-      REPUBLIC_KIT_FOOTPRINTS,
-    );
+    const village = layoutBlockers(TARAPACA_CITY_LAYOUT, REPUBLIC_KIT_FOOTPRINTS);
     for (let i = 0; i < village.length; i++) {
       for (let j = i + 1; j < village.length; j++) {
         const a = village[i]!;
@@ -232,6 +246,65 @@ describe('republican layouts', () => {
         expect(dx < 0 && dz < 0, `houses ${i}/${j} overlap`).toBe(false);
         if (dx >= 0 && dz < 0) expect(dx, `x passage ${i}/${j}`).toBeGreaterThanOrEqual(2);
         if (dz >= 0 && dx < 0) expect(dz, `z passage ${i}/${j}`).toBeGreaterThanOrEqual(2);
+      }
+    }
+  });
+
+  it('keeps the houses out of the fields and of the stream', () => {
+    const sites = [
+      ['tarapaca_site', TARAPACA_PLOTS],
+      ['arica_site', ARICA_FARMS],
+      ['miraflores_site', MIRAFLORES_PLOTS],
+      ['brena_site', BRENA_PLOTS],
+    ] as const;
+    for (const [id, plots] of sites)
+      for (const plot of plots) {
+        const [c, s] = [Math.cos(plot.yaw), Math.sin(plot.yaw)];
+        for (let u = -0.5; u <= 0.5; u += 0.05)
+          for (let v = -0.5; v <= 0.5; v += 0.05) {
+            const [x, z] = [plot.x + u * plot.w * c + v * plot.d * s, plot.z - u * plot.w * s + v * plot.d * c];
+            expect(blockersCover(AUTHORED_SITES[id].blockers, x, z), `${id}, field ${plot.x},${plot.z}`).toBe(false);
+          }
+      }
+    for (let i = 1; i < TARAPACA_STREAM.length; i++)
+      for (let t = 0; t <= 1; t += 0.02) {
+        const [a, b] = [TARAPACA_STREAM[i - 1]!, TARAPACA_STREAM[i]!];
+        const [x, z] = [a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t];
+        expect(blockersCover(tarapacaCityBlockers(), x, z), `stream at ${x},${z}`).toBe(false);
+      }
+  });
+
+  it('keeps the railways clear of buildings', () => {
+    for (const [id, path] of [
+      ['miraflores_site', MIRAFLORES_RAILWAY],
+      ['arica_site', ARICA_RAILWAY],
+    ] as const)
+      for (let i = 1; i < path.length; i++)
+        for (let t = 0; t <= 1; t += 0.01) {
+          const [a, b] = [path[i - 1]!, path[i]!];
+          const [x, z] = [a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t];
+          expect(blockersCover(AUTHORED_SITES[id].blockers, x, z), `${id} rails at ${x},${z}`).toBe(false);
+        }
+  });
+
+  it('stands every house on level ground', () => {
+    for (const [mission, layout] of [
+      ['m_tarapaca', TARAPACA_CITY_LAYOUT],
+      ['m9_guerra_pacifico', ARICA_CITY_LAYOUT],
+      ['m_miraflores', MIRAFLORES_CITY_LAYOUT],
+      ['m_brena', BRENA_HOUSES_LAYOUT],
+    ] as const) {
+      const game = headlessMission(mission);
+      try {
+        for (const p of layout.filter((q) => q.asset !== 'pier')) {
+          const heights = [-3, 0, 3].flatMap((dx) =>
+            [-3, 0, 3].map((dz) => game.terrain.getHeight(p.x + dx, p.z + dz)),
+          );
+          expect(Math.max(...heights) - Math.min(...heights), `${mission} ${p.asset} ${p.x},${p.z}`).toBeLessThan(1);
+        }
+      } finally {
+        game.destroy();
+        setAutoStart(true);
       }
     }
   });

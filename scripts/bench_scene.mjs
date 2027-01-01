@@ -234,7 +234,8 @@ const BUDGETS = {
   // Four acts (2026-12-08, `--gpu`, the `linea` phase, no works standing yet): 582,256 / 419 with 79,868 / 21 kit
   // (18 objects; software 543,476 / 408 with 69,808 / 13), so the kit call cap rises to 22.
   // 2026-12-29 (`--gpu`), five acts on its own plain: 454,571 / 211, kit 10,740 / 10.
-  m_miraflores: { sceneTriangles: 560_000, sceneDrawCalls: 300, kitTriangles: 60_000, kitDrawCalls: 16 },
+  // 2026-12-31, towns, forts and crops of the republic: 654,290 / 161.
+  m_miraflores: { sceneTriangles: 700_000, sceneDrawCalls: 300, kitTriangles: 60_000, kitDrawCalls: 16 },
   // Callao 1824 on the bay field: the Real Felipe and the royalist garrison. Measured 725,170-728,950 / 679-683
   // with 37,680-39,972 / 18. The patriot and royalist camps measure 32,916 / 21; the 23-call cap leaves two.
   // 2026-12-28 (`--gpu`), five acts: the relief battalions, the sap and the boats; measured 828,620 / 776, kit 33 calls
@@ -258,7 +259,8 @@ const BUDGETS = {
   // 2026-12-07 (`--gpu`, period battles rollout): the doubled garrison stands in this view; measured 712,402 / 613.
   // ~5 draws per added rig (no instancing); re-recorded ~7 % over.
   // 2026-12-29 (`--gpu`), five acts: 607,238 / 433, kit 6,064 / 10.
-  m_miraflores_late: { sceneTriangles: 700_000, sceneDrawCalls: 500, kitTriangles: 60_000, kitDrawCalls: 16 },
+  // 2026-12-31, towns, forts and crops of the republic: 880,516 / 449.
+  m_miraflores_late: { sceneTriangles: 940_000, sceneDrawCalls: 500, kitTriangles: 60_000, kitDrawCalls: 16 },
   // Real Felipe: 942,257-942,297 / 624-626, kit 25,656 / 22; the kit call cap leaves two.
   // 2026-12-07 (`--gpu`, period battles rollout): the doubled garrison stands in this view; measured 678,629 / 727.
   // ~5 draws per added rig (no instancing); re-recorded ~7 % over.
@@ -364,15 +366,18 @@ const BUDGETS = {
   m_real_felipe_battle: { sceneTriangles: 915_000, sceneDrawCalls: 830, kitTriangles: 29_000, kitDrawCalls: 36 },
   // m_tarapaca: 339,944 / 286, 55 rigs.
   // 2026-12-29 (`--gpu`), the two fronts of Act II: 323,142 / 227, kit 6,864 / 14.
-  m_tarapaca_battle: { sceneTriangles: 365_000, sceneDrawCalls: 310, kitTriangles: 12_000, kitDrawCalls: 16 },
+  // 2026-12-31, towns, forts and crops of the republic: 374,748 / 280.
+  m_tarapaca_battle: { sceneTriangles: 402_000, sceneDrawCalls: 310, kitTriangles: 12_000, kitDrawCalls: 16 },
   // 2026-12-29 (`--gpu`), five acts, the assault on both forts: 263,448 / 138, kit 1,440 / 2.
-  m9_guerra_pacifico_battle: { sceneTriangles: 300_000, sceneDrawCalls: 170, kitTriangles: 4_000, kitDrawCalls: 4 },
+  // 2026-12-31, towns, forts and crops of the republic: 591,048 / 179.
+  m9_guerra_pacifico_battle: { sceneTriangles: 635_000, sceneDrawCalls: 195, kitTriangles: 4_000, kitDrawCalls: 4 },
   // m_miraflores: 732,571 / 634, 70 rigs.
   // 2026-12-29 (`--gpu`), five acts: 486,942 / 259, kit 10,740 / 10; the camera sees part of the line.
   m_miraflores_battle: { sceneTriangles: 785_000, sceneDrawCalls: 560, kitTriangles: 60_000, kitDrawCalls: 16 },
   // m_brena: 708,937 / 505 at the ambush, galgas standing (2026-12-08); the works add kit draw calls.
   // 2026-12-29 (`--gpu`), Marcavalle at the start of Act III: 239,263 / 70, kit 16,240 / 2.
-  m_brena_battle: { sceneTriangles: 400_000, sceneDrawCalls: 300, kitTriangles: 60_000, kitDrawCalls: 12 },
+  // 2026-12-31, towns, forts and crops of the republic: 656,689 / 383.
+  m_brena_battle: { sceneTriangles: 705_000, sceneDrawCalls: 410, kitTriangles: 60_000, kitDrawCalls: 12 },
   // The surrender of Chan Chan: measured ~765k / 516; over the 600k target. The Chimú household dressing
   // (#685) measures 13,976 / 6 late; the call cap matches the opening's 8.
   // 2026-12-06 (`--gpu`, Act IV: the bank and the finished Inca centre with its officials beside the
@@ -402,9 +407,11 @@ const BUDGETS = {
   m_junta_cusco_late: { sceneTriangles: 495_000, sceneDrawCalls: 320, kitTriangles: 30_000, kitDrawCalls: 9 },
   m7_tupac_amaru_late: { sceneTriangles: 450_000, sceneDrawCalls: 260, kitTriangles: 50_000, kitDrawCalls: 8 },
   // Arica on its own 320 m plaza, five acts (2026-12-29, `--gpu`): opening 274,950 / 157, kit 1,440 / 2 (nothing grows there).
-  m9_guerra_pacifico: { sceneTriangles: 310_000, sceneDrawCalls: 190, kitTriangles: 4_000, kitDrawCalls: 4 },
+  // 2026-12-31, towns, forts and crops of the republic: 408,792 / 143.
+  m9_guerra_pacifico: { sceneTriangles: 440_000, sceneDrawCalls: 190, kitTriangles: 4_000, kitDrawCalls: 4 },
   // The crowd staged in the town: 320,810 / 237.
-  m9_guerra_pacifico_late: { sceneTriangles: 360_000, sceneDrawCalls: 280, kitTriangles: 4_000, kitDrawCalls: 4 },
+  // 2026-12-31, towns, forts and crops of the republic: 492,506 / 242.
+  m9_guerra_pacifico_late: { sceneTriangles: 530_000, sceneDrawCalls: 280, kitTriangles: 4_000, kitDrawCalls: 4 },
 };
 /**
  * `--stage=battle`: the battle at its peak, from the mission's own authored waves fired through

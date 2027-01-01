@@ -175,7 +175,7 @@ const MULE_LOADS = [
   {
     id: 'cartuchos',
     tag: 'mula_cartuchos',
-    place: { x: 178, z: 109 },
+    place: { x: 186, z: 104 },
     title: 'los cartuchos que quedan',
     reward: 'La retaguardia podrá esperar a un grupo de rezagados',
     said: '—De San Francisco aquí dejamos cientos de cajas por el camino. Estas, no.',
@@ -313,9 +313,17 @@ export const mTarapaca: MissionDef = {
     },
     resources: { tree: 0, mine: 0, well: 0, berry: 0, hunt: 0, fishing: 0, scatter: 0 },
     culturalLandscape: null,
-    groundTint: '#cfbb9c',
+    groundTint: '#d2c4ae',
   },
-  atmosphere: { fogDensity: 0.0014, sunWarmth: 1.0, skyTint: '#d9dcd8' },
+  atmosphere: {
+    fogDensity: 0.0012,
+    sunWarmth: 1.0,
+    skyTint: '#d9dcd8',
+    naturalLight: {
+      bounce: '#a89070',
+      ground: { trodden: '#a68e6e', tilled: '#75624a', pale: '#b8a07a', stony: '#958b7a' },
+    },
+  },
   timeOfDay: 'morning',
   startingEra: Era.REPUBLIC,
   unitSpeedScale: 0.75,
@@ -509,8 +517,8 @@ export const mTarapaca: MissionDef = {
     { pos: at(AT_SAN_LORENZO), radius: 26, from: 74, opens: 'a3_salir', closes: 'a4_fondo' },
   ],
   markers: [
-    { kind: 'brook', path: TARAPACA_STREAM, width: 1.9 },
-    { kind: 'sown', plots: TARAPACA_PLOTS },
+    { kind: 'brook', path: TARAPACA_STREAM, width: 2.4, look: 'quebrada' },
+    { kind: 'sown', plots: TARAPACA_PLOTS, crops: ['maize', 'alfalfa'] },
     { kind: 'flag', nation: 'peru', at: { x: V.x - 9, z: V.z + 2 } },
     { kind: 'flag', nation: 'chile', at: PAMPA, tag: 'estandarte', from: 'a1_alturas', until: 'a2_estandarte' },
     { kind: 'flag', nation: 'peru', at: { x: GUN_PARK.x + 5, z: GUN_PARK.z }, from: 'a1_alturas' },
@@ -535,8 +543,8 @@ export const mTarapaca: MissionDef = {
     {
       kind: 'crates',
       at: [
-        { x: 175.5, z: 107 },
-        { x: 180.5, z: 107 },
+        { x: 183.5, z: 102 },
+        { x: 188.5, z: 102 },
       ],
       from: 'a4_fondo',
       until: 'a5_medianoche',

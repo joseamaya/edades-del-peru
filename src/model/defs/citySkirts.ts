@@ -41,14 +41,14 @@ export const CITY_SKIRTS = {
   miraflores_site: {
     kit: 'republic',
     placements: [
-      { asset: 'adobe_row', x: 98, z: 41, rotY: 0, scale: ONE },
-      { asset: 'adobe_row', x: 98, z: 53, rotY: Math.PI, scale: ONE },
-      { asset: 'adobe_row', x: 66.4, z: 41, rotY: 0, scale: ONE },
-      { asset: 'adobe_row', x: 66.4, z: 53, rotY: Math.PI, scale: ONE },
-      { asset: 'adobe_row', x: 161.2, z: 65, rotY: 0, scale: ONE },
-      { asset: 'adobe_row', x: 161.2, z: 77, rotY: Math.PI, scale: ONE },
-      { asset: 'adobe_row', x: 192.8, z: 65, rotY: 0, scale: ONE },
-      { asset: 'adobe_row', x: 192.8, z: 77, rotY: Math.PI, scale: ONE },
+      { asset: 'calle_a', x: 98, z: 23, rotY: 0, scale: ONE },
+      { asset: 'calle_b', x: 98, z: 35, rotY: Math.PI, scale: ONE },
+      { asset: 'calle_b', x: 66.4, z: 23, rotY: 0, scale: ONE },
+      { asset: 'calle_a', x: 66.4, z: 35, rotY: Math.PI, scale: ONE },
+      { asset: 'calle_a', x: 192.8, z: 56, rotY: 0, scale: ONE },
+      { asset: 'calle_b', x: 192.8, z: 68, rotY: Math.PI, scale: ONE },
+      { asset: 'calle_b', x: 224.4, z: 56, rotY: 0, scale: ONE },
+      { asset: 'calle_a', x: 224.4, z: 68, rotY: Math.PI, scale: ONE },
     ],
   },
   wari_site: {

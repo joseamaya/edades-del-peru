@@ -1,0 +1,86 @@
+{
+  "asset_id": "colonial_valle_teja",
+  "source_scene": "scenes/colonial_architecture_kit.blend",
+  "script": "scripts/blender/build_colonial_architecture_kit.py",
+  "scale": 1.0,
+  "up": "Y",
+  "front": "+Z",
+  "pivot": "footprint centre at ground level",
+  "collision": "colonialCityBlockers(anchor) in src/model/defs/colonialCity.ts",
+  "confidence": "inferred",
+  "sources": [
+    "docs/historia/arquitectura.md",
+    "docs/design/colonial-site.md",
+    "docs/historia/campanas/lima.md",
+    "docs/historia/campanas/lima_1821.md",
+    "docs/historia/campanas/junta_cusco.md",
+    "docs/historia/campanas/miraflores.md",
+    "docs/historia/campanas/brena.md"
+  ],
+  "license": "project-owned procedural geometry (no third-party asset)",
+  "budget": {
+    "LOD0": 5000,
+    "LOD1": 1500
+  },
+  "reviewed": false,
+  "lods": {
+    "LOD0": {
+      "triangles": 324,
+      "draw_calls": 4,
+      "materials": [
+        "MAT-Arch_ColonialAdobe",
+        "MAT-Arch_ColonialDark",
+        "MAT-Arch_ColonialTile",
+        "MAT-Arch_ColonialWood"
+      ],
+      "bounds": {
+        "min": [
+          -3.3,
+          -2.81,
+          0.0
+        ],
+        "max": [
+          3.3,
+          2.5,
+          3.89
+        ],
+        "size": [
+          6.6,
+          5.31,
+          3.89
+        ]
+      },
+      "file": "colonial_valle_teja_lod0.glb",
+      "bytes": 30708
+    },
+    "LOD1": {
+      "triangles": 152,
+      "draw_calls": 4,
+      "materials": [
+        "MAT-Arch_ColonialAdobe",
+        "MAT-Arch_ColonialDark",
+        "MAT-Arch_ColonialTile",
+        "MAT-Arch_ColonialWood"
+      ],
+      "bounds": {
+        "min": [
+          -3.3,
+          -2.5,
+          0.0
+        ],
+        "max": [
+          3.3,
+          2.5,
+          3.89
+        ],
+        "size": [
+          6.6,
+          5.0,
+          3.89
+        ]
+      },
+      "file": "colonial_valle_teja_lod1.glb",
+      "bytes": 16040
+    }
+  }
+}
