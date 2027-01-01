@@ -32,7 +32,7 @@ and mark the old one `Superseded by NNNN`. Statuses: `Proposed` (waiting for the
 | 0019 | [A 20 MB character cap for the captains of the Inca missions](./0019-dist-budget-inca-captains.md)        | Accepted    |
 | 0020 | [A 68 MB `dist/` budget and a 23 MB character cap](./0020-dist-budget-68mb.md)                            | Accepted    |
 | 0021 | [A 72 MB `dist/` budget and a 16 MB building-kit cap](./0021-dist-budget-republic-towns.md)               | Proposed    |
-| 0022 | [A 76 MB `dist/` budget and a 30 MB character cap](./0022-dist-budget-republic-heroes.md)                 | Proposed    |
+| 0022 | [A 76 MB `dist/` budget and a 30 MB character cap](./0022-dist-budget-republic-heroes.md)                 | Accepted    |
 
 ## Writing a new record
 
