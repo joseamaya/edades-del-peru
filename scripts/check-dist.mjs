@@ -13,7 +13,8 @@ const DIST = path.join(ROOT, 'dist');
 // ADR 0019 raises the character cap to 20 MB for the captains of the Inca missions.
 // ADR 0020 raises the total to 68 MB and the character cap to 23 MB for the remaining heroes on foot.
 // ADR 0021 raises the total to 72 MB and the building kits to 16 MB for the towns and forts of the republic.
-const TOTAL_LIMIT = 72 * 1024 * 1024;
+// ADR 0022 raises the total to 76 MB and the character cap to 30 MB for the officers of the republic.
+const TOTAL_LIMIT = 76 * 1024 * 1024;
 // Proposed ADR 0013 category caps: kits and characters have separate budgets; heroes have a per-file cap.
 // Proposed ADR 0014 splits the kit cap: buildings and sites had 12.5 MB, vegetation and props get 2.5 MB.
 // 13.5 MB since the Cusco of 1780 and 1814 has its own churches, portales and blocks.
@@ -24,7 +25,7 @@ const KIT_FOLDERS = {
   buildings: ['architecture', 'sites', 'cities', 'scenery'],
   landscape: ['vegetation', 'props'],
 };
-const CHARACTER_LIMIT = 23 * 1024 * 1024;
+const CHARACTER_LIMIT = 30 * 1024 * 1024;
 const HERO_FILE_LIMIT = 1.5 * 1024 * 1024;
 // itch.io takes at most 1,000 files in an HTML5 zip (https://itch.io/docs/creators/html5).
 const FILE_WARN = 900;
