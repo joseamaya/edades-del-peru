@@ -1749,6 +1749,28 @@ docs/art/character-visual-pilot.md §19"`. No Blender
   - **Review**: both are mythic figures (`abstraction`): the faces are representations and the Killke women's dress a
     presentation reconstruction (`docs/historia/atuendos.md`). The hanging end of Ipacura's belt on the sheet is left
     out. The digging stick is the runtime hero prop.
+- **`caceres_hero.glb`, `bolognesi_hero.glb`, `san_martin_hero.glb` and `melgar_hero.glb`**: since 2026-12-31, the four
+  republican officers on foot, built for close-ups by `scripts/blender/hero_sheet/` with `scripts/blender/heroes/<id>.json`
+  (`HERO_SHEET=… yarn models:caceres`, `models:bolognesi`, `models:san-martin`, `models:melgar`) over
+  `art-src/heroes/hero_base_m_hi.glb` (the CC0 Quaternius male body, 65-bone skeleton and six clips). The garments
+  (`closeup.py`) and everything else are **project-authored**.
+  - **Reference sheets**: one front/side/back/close-up character sheet each, generated in the author's ChatGPT account
+    (OpenAI's terms assign the output to the user) from the prompts in `docs/art/hero-sheet-prompts.md`. They are **not in
+    the repo**. The baked colour atlases are derived from them.
+  - **Cáceres** (m_tarapaca, m_miraflores, m_brena): SHA-256 `0317b10f9784bcdc9f8e1c9c63d2111ee3ed9427c0559e32da1121967c9c0012` (1,051,512 bytes);
+    1 skinned mesh (`GEO-Caceres_Body`, 25,176 triangles), 6 clips, 2048² JPEG. Silhouette IoU: front 0.95, side 0.94, back 0.91.
+    The dark frock coat with two rows of buttons and the red collar and cuffs follow Nicolás Palas's oil of 1894 and a photograph in uniform, like the moustache joined to the side whiskers. The flat shoulder boards, the belt, the high boots and the red of the trousers as campaign dress are the game's, and so is one dress for the three missions.
+  - **Bolognesi** (m_tarapaca, m9_guerra_pacifico): SHA-256 `3f50c8006ca85567187bcf087fb63d09be96b6465884a8e0bafed05037d0925b` (1,068,316 bytes);
+    1 skinned mesh (`GEO-Bolognesi_Body`, 26,350 triangles), 6 clips, 2048² JPEG. Silhouette IoU: front 0.94, side 0.95, back 0.92.
+    The dark blue coat with nine gilt buttons and pointed red cuffs follows the garment in his house museum (Wikimedia Commons, "Ropa de Bolognesi.JPG", consulted only). The shoulder boards, the belt, the high boots and his wearing it on campaign are the game's.
+  - **San Martín** (m_lima_1821): SHA-256 `848c19b0750c365ee979411b977099dc3fe796335c8f2e8dc456b773589a7408` (1,120,844 bytes);
+    1 skinned mesh (`GEO-SanMartin_Body`, 30,959 triangles), 6 clips, 2048² JPEG. Silhouette IoU: front 0.94, side 0.94, back 0.87.
+    The face follows Basil Hall's description of June 1821 and the oil of about 1828. The long skirt of the coat, the light blue and white sash and the drawing of the embroidery are the game's.
+  - **Melgar** (m_junta_cusco): SHA-256 `44aeeffec3557cf8c002408dca6179cb5f6fa76a818233d90aa6c0bde2528c04` (983,060 bytes);
+    1 skinned mesh (`GEO-Melgar_Body`, 26,374 triangles), 6 clips, 2048² JPEG. Silhouette IoU: front 0.94, side 0.94, back 0.89.
+    The dark coat, the white waistcoat and the neckcloth follow his known portrait. Everything below the chest, the leather belt and the waves of the hair, straight in the portrait, are the game's.
+  - **Review**: `abstraction` for the four. Their bare heads, so the faces can be told apart, and the sabre in the hand, the
+    game's for every field commander, are the game's.
 - **`huascar_hero.glb` (m6b_guerra_civil)**: since 2026-12-31, built for close-ups by `scripts/blender/hero_sheet/` with
   `scripts/blender/heroes/huascar.json` (`HERO_SHEET=… yarn models:huascar`) over `art-src/heroes/hero_base_m_hi.glb`
   (the CC0 Quaternius male body, 65-bone skeleton and six clips). The garments (`closeup.py`) and everything else are

@@ -136,6 +136,18 @@ aliados yungas y las demás partidas conservan sus trajes.
   Comblain II (1873)** y **Gras**, **bayoneta sable**; artillería **Krupp**. — Decreto de uniforme chileno 1878 (gdp1879);
   *Uniformes de la Guerra del Pacífico II*.
 
+### Los cuatro oficiales con modelo propio
+
+Separa lo que dan las fuentes de lo que pone el juego. Los cuatro van con la cabeza descubierta para que se les
+reconozca el rostro, y llevan en la mano el sable que el juego da a todo jefe de campo: las dos cosas son del juego.
+
+| Figura | Fuente | En el juego | Lo que es del juego |
+| --- | --- | --- | --- |
+| **Cáceres** (`m_tarapaca`, `m_miraflores`, `m_brena`) | Óleo de Nicolás Palas (1894) y fotografía de uniforme: levita oscura de dos filas de botones, cuello y puños rojos, bigote unido a las patillas | Esa levita, pantalón rojo y botas altas | Las hombreras planas, el cinturón, las botas altas y el rojo del pantalón como traje de campaña. El mismo traje en las tres misiones |
+| **Bolognesi** (`m_tarapaca`, `m9_guerra_pacifico`) | Prenda de su casa museo (Wikimedia Commons, «Ropa de Bolognesi.JPG»): azul oscuro, nueve botones dorados, puños rojos en punta | Esa levita, pantalón rojo y botas altas | Las hombreras planas, el cinturón, las botas altas y que la llevara en campaña |
+| **San Martín** (`m_lima_1821`) | Basil Hall, *Extracts from a Journal*, junio de 1821 (<https://archive.org/stream/extractsfromjour00hall/extractsfromjour00hall_djvu.txt>; *leído*), para el rostro; óleo de hacia 1828 | Casaca azul bordada en oro, charreteras, pantalón blanco y botas | El faldón largo, la faja celeste y blanca y el dibujo del bordado |
+| **Melgar** (`m_junta_cusco`) | Su retrato conocido: levita oscura, chaleco blanco y pañuelo al cuello | Ese traje civil | Todo lo que queda por debajo del pecho, el cinturón de cuero y las ondas del pelo, que el retrato muestra liso |
+
 ## 5. Perú contemporáneo (s. XX–XXI)
 
 - **Uniforme de campaña moderno** (pixelado/verde), **casco**, **fusil de asalto** y equipo ligero.

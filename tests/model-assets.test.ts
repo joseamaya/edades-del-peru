@@ -344,6 +344,28 @@ describe('rigged model assets', () => {
     }
   });
 
+  it('gives Cáceres, Bolognesi, San Martín and Melgar their sheet-built rigs in every mission they fight in', () => {
+    for (const [tag, mission, kind, era, period, civ] of [
+      ['caceres', 'm_tarapaca', UnitKind.RIFLEMAN, Era.REPUBLIC, HistoricalPeriod.REPUBLIC, CivId.REPUBLIC],
+      ['caceres', 'm_miraflores', UnitKind.RIFLEMAN, Era.REPUBLIC, HistoricalPeriod.REPUBLIC, CivId.REPUBLIC],
+      ['caceres', 'm_brena', UnitKind.RIFLEMAN, Era.REPUBLIC, HistoricalPeriod.REPUBLIC, CivId.REPUBLIC],
+      ['bolognesi', 'm_tarapaca', UnitKind.REPUBLICA_DEFENSOR, Era.REPUBLIC, HistoricalPeriod.REPUBLIC, CivId.REPUBLIC],
+      ['bolognesi', 'm9_guerra_pacifico', UnitKind.RIFLEMAN, Era.REPUBLIC, HistoricalPeriod.REPUBLIC, CivId.REPUBLIC],
+      ['san_martin', 'm_lima_1821', UnitKind.RIFLEMAN, Era.REPUBLIC, HistoricalPeriod.INDEPENDENCE, CivId.PATRIOTAS],
+      ['melgar', 'm_junta_cusco', UnitKind.MUSKETEER, Era.REPUBLIC, HistoricalPeriod.INDEPENDENCE, CivId.PATRIOTAS],
+    ] as const) {
+      const asset = `${tag}_hero`;
+      const choice = (missionId?: string) => unitModelAsset(kind, era, civ, 9, 'male', tag, missionId);
+      expect(choice(mission)).toEqual({ asset, variant: asset });
+      expect(choice()?.asset).toBe('human_base');
+      expect(commanderById(tag)).toMatchObject({ gender: 'male', fieldCommander: true });
+      const file = fileURLToPath(new URL(`../src/assets/models/${asset}.glb`, import.meta.url));
+      expect(fs.statSync(file).size).toBeLessThan(1_500_000);
+      expect(modelAssetIdsForMatch(period, [civ], mission)).toContain(asset);
+      expect(modelAssetIdsForMatch(period, [civ])).not.toContain(asset);
+    }
+  });
+
   it('preloads the Tambotoco hero for Killke matches', () => {
     const file = fileURLToPath(new URL('../src/assets/models/manco_capac_hero.glb', import.meta.url));
     expect(fs.statSync(file).size).toBeLessThan(1_500_000);
