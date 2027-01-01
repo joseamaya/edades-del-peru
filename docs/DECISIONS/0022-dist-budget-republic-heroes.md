@@ -1,11 +1,11 @@
 # 0022 · A 76 MB `dist/` budget and a 30 MB character cap
 
-**Status:** Proposed · **Date:** 2026-12-31 · Amends [0020](./0020-dist-budget-68mb.md) and
+**Status:** Accepted · **Date:** 2026-12-31 · Amends [0020](./0020-dist-budget-68mb.md) and
 [0021](./0021-dist-budget-republic-towns.md)
 
 > The project author asked for the models of Cáceres, Bolognesi, San Martín and Melgar knowing that the character cap had to
-> rise, and has said that the package size is not a limit when it buys visual quality. The agent chose the figures.
-> `scripts/check-dist.mjs` enforces them.
+> rise, and has said that the package size is not a limit when it buys visual quality. The agent proposed both figures
+> and the author accepted them the same day. `scripts/check-dist.mjs` enforces them.
 
 ## Context
 
