@@ -44,6 +44,12 @@ def segment_distance(x: float, z: float, a: tuple[float, float], b: tuple[float,
     return math.hypot(x - (ax + t * dx), z - (az + t * dz))
 
 
+def segment_share(x: float, z: float, a: tuple[float, float], b: tuple[float, float]) -> float:
+    """How far along the segment its nearest point lies, from 0 at `a` to 1 at `b`."""
+    dx, dz = b[0] - a[0], b[1] - a[1]
+    return max(0.0, min(1.0, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz)))
+
+
 def smooth(a: float, b: float, x: float) -> float:
     t = max(0.0, min(1.0, (x - a) / (b - a)))
     return t * t * (3.0 - 2.0 * t)
@@ -455,6 +461,8 @@ TARAPACA_WAYS = (
     ((132.0, 224.0), (98.0, 206.0), 4.5),  # the gully of San Lorenzo
 )
 TARAPACA_FLOOR = 4.6
+# The cuesta of Pachica, in zigzags up the eastern hills: (x, z, height) at its foot, at every bend and at the top.
+TARAPACA_CUESTA = ((270.0, 31.0, 5.0), (254.0, 89.0, 10.2), (288.0, 36.0, 16.0), (274.0, 94.0, 21.8), (303.0, 59.0, 26.5))
 
 
 def tarapaca_stream(x: float, z: float) -> float:
@@ -495,6 +503,17 @@ def tarapaca(x: float, z: float) -> float:
         # The hills of the east bank: Cerro Redondo and its neighbours, out of everyone's reach.
         hill = 17.5 + 3.0 * math.sin(x * 0.045 + 0.6) * math.sin(z * 0.05 + 1.0) + 0.5 * noise(x, z, 2.2)
         h = floor + (hill - floor) * smooth(e, e + 12.0, -side)
+        # Above Pachica they stand higher and steeper, and the road is cut into them.
+        high = 1.0 - smooth(108.0, 140.0, z)
+        if high > 0:
+            face = floor + min(21.5, max(0.0, -side - 19.0) * 0.58)
+            h = h * (1.0 - high) + face * high
+        off, level = min(
+            (segment_distance(x, z, a[:2], b[:2]), a[2] + (b[2] - a[2]) * segment_share(x, z, a[:2], b[:2]))
+            for a, b in zip(TARAPACA_CUESTA, TARAPACA_CUESTA[1:])
+        )
+        cut = 1.0 - smooth(3.4, 5.6, off)
+        h = h * (1.0 - cut) + level * cut
     # The bed of the stream.
     h -= 0.5 * (1.0 - smooth(0.8, 3.2, abs(side)))
     pad = 1.0 - smooth(20.0, 30.0, math.hypot(x - TARAPACA_VILLAGE[0], (z - TARAPACA_VILLAGE[1]) * 1.2))

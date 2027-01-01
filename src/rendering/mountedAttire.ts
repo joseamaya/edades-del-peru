@@ -1,11 +1,12 @@
 import * as THREE from 'three';
 import type { RigClipState, RigVariant } from '../model/defs/modelAssets';
-import { MOUNTED_SPECS, isMountedVariant, type MountedRigVariant } from '../model/defs/mountedCharacters';
+import { MOUNTED_SPECS, PACK_LOADS, isMountedVariant, type MountedRigVariant } from '../model/defs/mountedCharacters';
 import type { RigInstance } from './RigInstance';
 import { createRigPose } from './rigPose';
 import { createRigAttireTools, mergeColoredGeometry, type RigAttireTools } from './rigAttire';
 import { consolidateRig } from './modelConsolidation';
 import type { RigVariantHandle } from './rigVariants';
+import { dressMule } from './muleAttire';
 
 /**
  * The rider is the infantry's shared body in the same uniform, seated on the mount. Without the shared body
@@ -25,6 +26,7 @@ export const MOUNTED_RIDER_VARIANTS: Record<MountedRigVariant, RigVariant | null
   // Unku and headband; only the lance is added.
   mounted_inca: 'inca_worker_m',
   mounted_riderless: null,
+  mounted_mule: null,
 };
 
 /**
@@ -104,6 +106,7 @@ export function dressMounted(rig: RigInstance, variant: RigVariant): RigVariantH
   // separate rig with its own skeleton and is attached below, so it stays out of this pass.
   const consolidated = consolidateRig(root, { cacheKey: variant });
   tools.ownedMaterials.push(...consolidated.materials);
+  if (variant === 'mounted_mule') return packMule(rig, tools, spec);
   addSaddle(tools, spec.trim);
 
   const riderVariant = MOUNTED_RIDER_VARIANTS[variant];
@@ -125,6 +128,37 @@ export function dressMounted(rig: RigInstance, variant: RigVariant): RigVariantH
     dispose() {
       rider.dispose();
       dispose();
+    },
+  };
+}
+
+/** A mule that takes its load by name; a wounded man is seated on it the first time it carries one. */
+function packMule(
+  rig: RigInstance,
+  tools: RigAttireTools,
+  spec: (typeof MOUNTED_SPECS)[MountedRigVariant],
+): RigVariantHandle {
+  const show = dressMule(tools, SEAT_BONE, { pad: spec.trim, coat: spec.horseCoat });
+  let man: SeatedRider | null = null;
+  let tag: string | undefined;
+  return {
+    setCarrying(_carrying, _color, resource) {
+      if (resource === tag) return;
+      tag = resource;
+      const load = PACK_LOADS[resource ?? ''] ?? null;
+      show(load);
+      if (load === 'wounded') man ??= seatRider(rig, 'republica_soldier_m');
+      if (man) man.root.visible = load === 'wounded';
+    },
+    update(dt) {
+      man?.update(dt);
+    },
+    onDeath() {
+      man?.die();
+    },
+    dispose() {
+      man?.dispose();
+      tools.dispose();
     },
   };
 }

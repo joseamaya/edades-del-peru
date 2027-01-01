@@ -866,7 +866,7 @@ re-encoded as Vorbis 112 kbps, 44.1 kHz stereo. Licence: <https://creativecommon
 
 ### La quebrada intro, chapter and epilogue images (in-engine recreations)
 
-- **Location**: `public/media/tarapaca/intro-{pueblo,granaderos,reserva,noche,epilogo}.webp` and
+- **Location**: `public/media/tarapaca/intro-{pueblo,granaderos,reserva,noche,cuesta,epilogo}.webp` and
   `cine-{quebrada,linea}.webp` (1920x1080 WebP, 2026-12-29).
 - **Source**: captured from the game itself on the mission's 320 m valley by
   `node scripts/capture_cinema.mjs --mission=m_tarapaca [--only=ID] --gpu`.

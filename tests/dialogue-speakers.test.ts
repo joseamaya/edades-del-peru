@@ -166,6 +166,7 @@ describe('dialogue speakers', () => {
       'Maestra de los adobes',
       'Sacerdotisa de la Luna',
       'Guía de caravanas',
+      'Soldados',
     ]);
     const missing = dialogueLines()
       .filter(({ line }) => line.speaker && !CHORUS.has(line.speaker))

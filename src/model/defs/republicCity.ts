@@ -258,7 +258,7 @@ export const REAL_FELIPE_CITY_LAYOUT: readonly ArchPlacement[] = [
 type Spot = { readonly x: number; readonly z: number };
 const TARAPACA_HOUSES: ReadonlyArray<readonly [Spot, number, number, number, number, number]> = [
   // Quillahuasa, upstream: a few houses among the orchards.
-  [TARAPACA_PLACES.quillahuasa, 7, 10, 6, 4.5, 1.1 + Math.PI],
+  [TARAPACA_PLACES.quillahuasa, 2, 12, 6, 4.5, 1.1 + Math.PI],
   [TARAPACA_PLACES.quillahuasa, 11, -6, 5.5, 4, 1.15],
   [TARAPACA_PLACES.quillahuasa, -8, -20, 5, 4, 0.5],
   // San Lorenzo, where the Chileans had their field hospital.

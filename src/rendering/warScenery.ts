@@ -267,6 +267,23 @@ export function beaconGeometry(at: readonly Point[], ground: Ground): THREE.Buff
   return m.finish();
 }
 
+/** Pairs of small wooden kegs lying side by side, hooped with iron. */
+export function kegsGeometry(at: readonly Point[], ground: Ground): THREE.BufferGeometry {
+  const m = new Model();
+  for (const p of at) {
+    const y = ground(p.x, p.z);
+    for (const side of [-0.27, 0.27]) {
+      const lay = (g: THREE.BufferGeometry, along = 0): THREE.BufferGeometry =>
+        g.rotateX(Math.PI / 2).translate(p.x + side, y + 0.24, p.z + along);
+      m.add(lay(new THREE.CylinderGeometry(0.21, 0.24, 0.32, 10), 0.16), 0x7a5a38);
+      m.add(lay(new THREE.CylinderGeometry(0.24, 0.21, 0.32, 10), -0.16), 0x6e5030);
+      for (const z of [-0.22, 0, 0.22])
+        m.add(lay(new THREE.CylinderGeometry(0.247, 0.247, 0.04, 10, 1, true), z), 0x3a3632);
+    }
+  }
+  return m.finish();
+}
+
 /** A low islet of dark rock, whitened by the birds: `rx` by `rz` metres, its foot under the water. */
 export function isletGeometry(rx: number, rz: number): THREE.BufferGeometry {
   const m = new Model();

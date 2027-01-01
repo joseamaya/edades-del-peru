@@ -11,6 +11,7 @@ import {
   coalGeometry,
   corvetteGeometry,
   cratesGeometry,
+  kegsGeometry,
   earthworksGeometry,
   felledGeometry,
   flagGeometry,
@@ -174,6 +175,7 @@ export class MissionMarkers {
       else if (def.kind === 'earthworks') this.buildPainted(group, earthworksGeometry(def.runs, groundAt));
       else if (def.kind === 'beacon') this.buildPainted(group, beaconGeometry(def.at, groundAt));
       else if (def.kind === 'crates') this.buildPainted(group, cratesGeometry(def.at, groundAt));
+      else if (def.kind === 'kegs') this.buildPainted(group, kegsGeometry(def.at, groundAt));
       else if (def.kind === 'hanging_bridge') this.buildPainted(group, hangingBridgeGeometry(def.a, def.b, groundAt));
       else if (def.kind === 'pirca') this.buildPainted(group, pircaGeometry(def.a, def.b, groundAt));
       else if (def.kind === 'ladders') this.buildPainted(group, laddersGeometry(def.at, def.height, groundAt));

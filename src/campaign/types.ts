@@ -470,6 +470,8 @@ export interface ObjectiveDef {
   clearRadius?: number;
   /** Unit kind that must hold the position (optional; all player units by default). */
   unitKind?: UnitKind;
+  /** `hold` only: only the units with this tag count (the mules nobody has loaded yet, or those with the water). */
+  crewTag?: string;
   /** `hold` only: any fighter counts, slings included, but not the workers standing by. */
   fighters?: boolean;
   /**
@@ -670,6 +672,8 @@ export interface ObjectiveDef {
    * victory nor causes defeat when failed.
    */
   optional?: boolean;
+  /** An optional goal the result screen does not list: one of many small tasks, told by `aftermath` instead. */
+  unlisted?: boolean;
   /**
    * Seconds from activation to meet the goal; past them it fails. The panel counts them down. Pair it with
    * `optional` when missing it costs something (a `failed` trigger) instead of the whole mission.
@@ -803,6 +807,8 @@ export type TriggerEffect =
       unitKinds?: UnitKind[];
       /** Only the tagged unit, wherever it stands: a named captain who falls in the fight (Tomay Rima). */
       entityTag?: string;
+      /** With `entityTag`: no more than this many of them, the nearest to `pos` first. */
+      count?: number;
       /** Men taken by surprise, not a blast: no flash and no smoke. */
       quiet?: boolean;
       /** Something blows up at `pos`, whoever stands there: a magazine, a gun, a shell in a ship's side. */
@@ -816,7 +822,21 @@ export type TriggerEffect =
    * `count` of the player's unnamed fighters, the ones nearest `pos` first, leave the army and walk there. They take
    * the tag `as`: list it in `bystanders`, and clear it at `pos` with a `withdraw` that disbands.
    */
-  | { type: 'desert'; count: number; pos: MissionPoint; as: string }
+  /** `tags`: men of these bodies go too, not only the unnamed ones. */
+  | { type: 'desert'; count: number; pos: MissionPoint; as: string; tags?: readonly string[] }
+  /**
+   * Pack animals take their load: the `count` tagged `from` nearest `pos` get the tag `as`, which says what they carry.
+   * While any is left unladen `next` opens; with the last one gone, the goals in `spent` close.
+   */
+  | {
+      type: 'load';
+      pos: MissionPoint;
+      count: number;
+      from: string;
+      as: string;
+      next?: string;
+      spent: readonly string[];
+    }
   /** The army eats: every living fighter of the player takes `perHead` of food from the store. */
   | { type: 'ration'; perHead: number }
   /** Work undone: takes this many seconds off an open goal's clock (a trench the enemy fills in). */
@@ -894,6 +914,14 @@ export type TriggerEffect =
    * team, its AI stops campaigning and its warriors return home. Re-applied on load.
    */
   | { type: 'truce'; owner?: number };
+
+/** One line of `MissionDef.aftermath`; `left` tells it only when somebody was left behind, or only when nobody was. */
+export interface AftermathLine {
+  text: string;
+  requiresAll?: readonly string[];
+  unlessAny?: readonly string[];
+  left?: boolean;
+}
 
 /** One place of the farewell. With `raised`, it frames what the player built there and is skipped if nothing stands. */
 export interface FarewellStop {
@@ -1141,6 +1169,8 @@ export type MissionMarker = { from?: string; until?: string } & (
   | { kind: 'earthworks'; runs: readonly { a: { x: number; z: number }; b: { x: number; z: number } }[]; grows: string }
   /** Stacked cartridge boxes. */
   | { kind: 'crates'; at: readonly { x: number; z: number }[] }
+  /** Small water kegs in pairs, as a pack saddle takes them. */
+  | { kind: 'kegs'; at: readonly { x: number; z: number }[] }
   /** A hanging bridge of cables and boughs from bank to bank. Drawn, never walked: the river is crossed at its fords. */
   | { kind: 'hanging_bridge'; a: { x: number; z: number }; b: { x: number; z: number } }
   /** Scaling ladders against a wall, each from its foot to where it rests `height` metres up. */
@@ -1206,6 +1236,15 @@ export interface MissionDef {
   introStyle?: 'cinema';
   /** Places the camera goes over once the mission is won, before the epilogue. */
   farewell?: FarewellStop[];
+  /**
+   * What the player's choices left, told under the epilogue: every line whose goals were met. `{men}` is how many
+   * fighters are with him at the end, plus `also` for each goal met there; `{behind}` how many stay under `behind`.
+   */
+  aftermath?: {
+    behind: readonly string[];
+    also?: readonly { goal: string; unless?: string; men: number }[];
+    lines: readonly AftermathLine[];
+  };
   /** Backdrop of the victory epilogue (public asset path). */
   epilogueImage?: string;
   /** Show the step-by-step guided tutorial at start (e.g. the Caral mission). */

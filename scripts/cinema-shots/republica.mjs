@@ -94,6 +94,42 @@ export const REPUBLICA_SHOTS = [
         ],
       },
       {
+        id: 'intro-cuesta',
+        // Act V, the next evening: the column and its mules start up the cuesta, in the last light of the west.
+        center: [268, 60],
+        eye: [-20, 11, 4],
+        look: [10, 1, -8],
+        fov: 46,
+        time: 0.735,
+        day: true,
+        empty: true,
+        stage: [
+          { kind: 'rifleman', owner: 0, hold: true, from: [266, 63], to: [271, 57], count: 4, face: [288, 36] },
+          {
+            kind: 'caravan',
+            owner: 0,
+            tag: 'mula_agua',
+            hold: true,
+            from: [273, 55],
+            to: [276, 51],
+            count: 2,
+            face: [288, 36],
+          },
+          {
+            kind: 'caravan',
+            owner: 0,
+            tag: 'mula_heridos',
+            hold: true,
+            from: [262, 71],
+            to: [265, 67],
+            count: 2,
+            face: [288, 36],
+          },
+          { kind: 'rifleman', owner: 0, hold: true, from: [278, 48], to: [286, 39], count: 6, face: [288, 36] },
+          { kind: 'rifleman', owner: 0, hold: true, from: [284, 55], to: [279, 76], count: 7, face: [274, 94] },
+        ],
+      },
+      {
         id: 'intro-epilogo',
         // The column leaves up the quebrada, for the sierra and Arica; the village is behind it.
         center: [240, 48],

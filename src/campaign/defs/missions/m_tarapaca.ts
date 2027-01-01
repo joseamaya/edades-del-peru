@@ -1,6 +1,7 @@
 import { BuildingKind, Era, CivId, HistoricalPeriod, UnitKind } from '../../../core/types';
 import { TARAPACA_HEIGHTFIELD } from '../../../model/defs/tarapacaHeightmap';
 import {
+  TARAPACA_CUESTA,
   TARAPACA_GUNS,
   TARAPACA_PLACES,
   TARAPACA_PLOTS,
@@ -14,8 +15,8 @@ import type { MissionDef, MissionPoint, ObjectiveDef, TriggerDef, TriggerEffect 
 // Cruz, the guns taken, Ramírez up the valley floor against Bolognesi, the shortage of cartridges, the charge of the
 // Granaderos, the Chileans asleep by the water, Dávila's and Herrera's divisions from Pachica, the wounded left with
 // the surgeons and the march to Arica. The game's own: every figure of the ammunition, the way round by the north,
-// choosing what the afternoon strikes first, the wounded found by night and the guns hidden before leaving
-// (docs/historia/campanas/tarapaca.md). The burnt houses of San Lorenzo are told, never shown nor ordered.
+// choosing what the afternoon strikes first, the wounded found by night, the guns hidden before leaving, what the six
+// mules carry and what comes of it (docs/historia/campanas/tarapaca.md). The burnt houses of San Lorenzo are told, never shown nor ordered.
 type Place = { readonly x: number; readonly z: number };
 type Troops = { kind: UnitKind; count: number; tag?: string }[];
 const at = (p: Place, dx = 0, dz = 0): MissionPoint => ({ dx: p.x + dx, dz: p.z + dz });
@@ -29,7 +30,7 @@ const CACERES = 'Andrés A. Cáceres';
 const SUAREZ = 'Belisario Suárez';
 const BOLOGNESI = 'Francisco Bolognesi';
 
-const { CHILE_INFANTE, ARTILLERY, CAVALRY, REPUBLICA_DEFENSOR, RIFLEMAN, WORKER } = UnitKind;
+const { CARAVAN, CHILE_INFANTE, ARTILLERY, CAVALRY, REPUBLICA_DEFENSOR, RIFLEMAN, WORKER } = UnitKind;
 
 const say = (speaker: string, text: string, duration = 7): TriggerEffect => ({
   type: 'dialogue',
@@ -150,6 +151,75 @@ const KNOWN_GROUND = [
   [P.sanLorenzo.x, P.sanLorenzo.z, 40],
 ] as const;
 
+/**
+ * The six mules the army had left take three loads, a pair at a time. A pair can go back to a load already taken: `agua`
+ * twice raises two groups on the cuesta, and so on.
+ */
+const MULE_LOADS = [
+  {
+    id: 'agua',
+    tag: 'mula_agua',
+    place: { x: 199, z: 124 },
+    title: 'agua del arroyo',
+    reward: 'Levanta a un grupo de hombres rendidos en la cuesta',
+    said: '—Dos barriles por mula. Más no aguantan cuesta arriba.',
+  },
+  {
+    id: 'heridos',
+    tag: 'mula_heridos',
+    place: { x: 170, z: 129 },
+    title: 'heridos que no pueden andar',
+    reward: 'Dos hombres menos se quedan con los cirujanos',
+    said: '—Agárrate al arzón, y no te sueltes aunque te duermas.',
+  },
+  {
+    id: 'cartuchos',
+    tag: 'mula_cartuchos',
+    place: { x: 186, z: 104 },
+    title: 'los cartuchos que quedan',
+    reward: 'La retaguardia podrá esperar a un grupo de rezagados',
+    said: '—De San Francisco aquí dejamos cientos de cajas por el camino. Estas, no.',
+  },
+] as const;
+type LoadId = (typeof MULE_LOADS)[number]['id'];
+const TURNS = [1, 2, 3] as const;
+const loaded = (load: LoadId, turn: number): string => `carga_${load}_${turn}`;
+const LOAD_GOALS = MULE_LOADS.flatMap((l) => TURNS.map((turn) => loaded(l.id, turn)));
+const MULES = ['mula', ...MULE_LOADS.map((l) => l.tag)];
+const dropped = (load: LoadId): string => `a5_dejar_${load}`;
+const shouldered = (load: LoadId): string => `a5_subir_${load}`;
+/**
+ * The two ways a load's pair number `turn` still counts on the cuesta: another pair carries the same, or nobody left the
+ * load of the one that fell.
+ */
+const stillCounts = (load: LoadId, turn: number): Pick<TriggerDef, 'requiresAll' | 'unlessAny'>[] => [
+  ...(turn < 3 ? [{ requiresAll: [loaded(load, turn), loaded(load, turn + 1)] }] : []),
+  {
+    requiresAll: [loaded(load, turn)],
+    unlessAny: [...(turn < 3 ? [loaded(load, turn + 1)] : []), dropped(load)],
+  },
+];
+
+const [, , HALFWAY, LAST_BEND, TOP] = TARAPACA_CUESTA;
+/** Where the men who can go no further sit down, in the order the column passes. */
+const EXHAUSTED = [
+  { x: 256, z: 82 },
+  { x: 282, z: 62 },
+  { x: 277, z: 90 },
+] as const;
+/** Which pair falls, and what rules it out. */
+const FALLS: readonly { load: LoadId; turn: number; unless: string[] }[] = [
+  ...(['agua', 'heridos', 'cartuchos'] as const).map((load) => ({ load, turn: 2, unless: [] })),
+  ...(['cartuchos', 'heridos', 'agua'] as const).map((load, i, order) => ({
+    load,
+    turn: 1,
+    unless: [...MULE_LOADS.map((l) => loaded(l.id, 2)), ...order.slice(0, i).map((heavier) => loaded(heavier, 1))],
+  })),
+];
+const MULE_YARD = { x: 186, z: 124 } as const;
+const HOSPITAL = MULE_LOADS[1].place;
+const RANKS = ['iquique', 'davila', 'herrera', ...WOUNDED.map((w) => w.tag)];
+
 export const mTarapaca: MissionDef = {
   id: 'm_tarapaca',
   commanders: ['buendia', 'caceres', 'bolognesi'],
@@ -181,6 +251,7 @@ export const mTarapaca: MissionDef = {
       { text: 'Cuesta de la Visagra', ...norm({ x: 128, z: 167 }), kind: 'region' },
       { text: 'Cerro Redondo', ...norm({ x: 268, z: 150 }), kind: 'region' },
       { text: 'Pampa de Tarapacá', ...norm({ x: 50, z: 80 }), kind: 'region' },
+      { text: 'Cuesta de Pachica', ...norm(LAST_BEND), kind: 'region' },
       { text: 'Camino de Pachica', ...norm(P.pachica), kind: 'region' },
     ],
     base: norm(V),
@@ -204,6 +275,11 @@ export const mTarapaca: MissionDef = {
       ],
       buildKeepout: [{ ...norm(V), rx: 0.095, rz: 0.075 }],
     },
+    // The wounded who cannot walk, and the men who give out on the cuesta.
+    assembly: {
+      tags: [...TURNS.map((n) => `graves_${n}`), ...[1, 2, 3, 4].map((n) => `rendidos_${n}`)],
+      event: 'assembly_sits',
+    },
     // Molles and fruit trees along the water; nothing grows on the pampa.
     groves: [
       { ...norm({ x: 236, z: 46 }), rx: 0.018, rz: 0.05, count: 9 },
@@ -218,6 +294,8 @@ export const mTarapaca: MissionDef = {
       { from: at(V, 14, 2), to: at(P.quillahuasa, -4, 4), width: 3 },
       { from: at(P.quillahuasa, -4, 4), to: at(P.pachica), width: 3 },
       { from: at(P.quillahuasa, -8, -8), to: at(P.norte), width: 2 },
+      { from: at(P.pachica), to: at(TARAPACA_CUESTA[0]), width: 3 },
+      ...TARAPACA_CUESTA.slice(1).map((bend, i) => ({ from: at(TARAPACA_CUESTA[i]!), to: at(bend), width: 3 })),
       { from: at(V, 6, 8), to: at(P.visagraPie), width: 3 },
       { from: at(P.visagraPie), to: at(P.visagra), width: 3 },
       { from: at(P.visagraPie), to: at(P.sanLorenzo, -4, -6), width: 3 },
@@ -356,6 +434,7 @@ export const mTarapaca: MissionDef = {
     [RIFLEMAN]: 'Infante de línea',
     [REPUBLICA_DEFENSOR]: 'Guardia de Arequipa',
     [WORKER]: 'Arriero',
+    [CARAVAN]: 'Mula',
     [ARTILLERY]: 'Cañón de montaña',
     [CHILE_INFANTE]: 'Infante chileno',
     [CAVALRY]: 'Granadero a caballo',
@@ -366,6 +445,7 @@ export const mTarapaca: MissionDef = {
     [REPUBLICA_DEFENSOR]:
       'Soldado de la división de Bolognesi, que defendió el pueblo. Sin cartuchos pelea a la bayoneta.',
     [WORKER]: 'Hombre de la quebrada con sus mulas. No combate.',
+    [CARAVAN]: 'Una de las seis que le quedan al ejército. Carga una sola cosa y no combate.',
     [ARTILLERY]: 'Pieza ligera de montaña de la división chilena.',
   },
   resourceNames: { silver: 'Cartuchos' },
@@ -388,6 +468,12 @@ export const mTarapaca: MissionDef = {
     davila: 'Infante de la Vanguardia',
     herrera: 'Infante de la Primera División',
     entregados: 'Prisionero chileno',
+    mula: 'Mula sin carga',
+    mula_agua: 'Mula con agua',
+    mula_heridos: 'Mula con un herido',
+    mula_cartuchos: 'Mula con cartuchos',
+    ...Object.fromEntries(TURNS.map((n) => [`graves_${n}`, 'Herido que no puede andar'])),
+    ...Object.fromEntries([1, 2, 3, 4].map((n) => [`rendidos_${n}`, 'Soldado rendido'])),
     ...Object.fromEntries(WOUNDED.map((w) => [w.tag, 'Herido que puede andar'])),
   },
   // Cáceres and Bolognesi have more war ahead; Ugarte is hit in the head and lives.
@@ -399,6 +485,9 @@ export const mTarapaca: MissionDef = {
     { tag: 'tomados' },
     { tag: 'entregados' },
     ...WOUNDED.map((w) => ({ tag: w.tag, until: w.id })),
+    ...TURNS.map((n) => ({ tag: `graves_${n}` })),
+    ...TURNS.map((n) => ({ tag: `rendidos_${n}`, until: `a5_rendidos_${n}` })),
+    { tag: 'rendidos_4' },
   ],
   ammunition: {
     resource: 'silver',
@@ -441,7 +530,55 @@ export const mTarapaca: MissionDef = {
       ],
       from: 'a3_salir',
     },
+    {
+      kind: 'kegs',
+      at: [
+        { x: 197, z: 121 },
+        { x: 198.4, z: 121.4 },
+        { x: 197.2, z: 122.4 },
+      ],
+      from: 'a4_fondo',
+      until: 'a5_medianoche',
+    },
+    {
+      kind: 'crates',
+      at: [
+        { x: 183.5, z: 102 },
+        { x: 188.5, z: 102 },
+      ],
+      from: 'a4_fondo',
+      until: 'a5_medianoche',
+    },
   ],
+  aftermath: {
+    behind: [1, 2, 3, 4].map((n) => `rendidos_${n}`),
+    also: [...TURNS.map((n) => ({ goal: loaded('heridos', n), men: 2 })), { goal: dropped('heridos'), men: -2 }],
+    lines: [
+      { text: 'Contigo salieron de la cuesta {men} hombres.' },
+      { text: 'Otros {behind} se quedaron en ella, rendidos.', left: true },
+      { text: 'No se quedó nadie rendido por el camino.', left: false },
+      ...stillCounts('heridos', 1).map((when) => ({
+        text: 'Heridos que no podían andar siguieron la marcha con el ejército.',
+        ...when,
+      })),
+      { text: 'Los heridos de la pareja de mulas que cayó volvieron a Pachica.', requiresAll: [dropped('heridos')] },
+      {
+        text: 'Los heridos graves se quedaron en Tarapacá con los cirujanos, como en 1879.',
+        unlessAny: [loaded('heridos', 1)],
+      },
+      ...stillCounts('cartuchos', 1).map((when) => ({
+        text: 'Cuando el 8 de diciembre asoman jinetes chilenos cerca de Moquella, la columna da la vuelta sin combatir; todavía le quedan cartuchos.',
+        ...when,
+      })),
+      ...[
+        { requiresAll: [dropped('cartuchos')], unlessAny: [loaded('cartuchos', 2)] },
+        { unlessAny: [loaded('cartuchos', 1)] },
+      ].map((when) => ({
+        text: 'Cuando el 8 de diciembre asoman jinetes chilenos cerca de Moquella, la columna da la vuelta sin combatir: apenas queda con qué disparar.',
+        ...when,
+      })),
+    ],
+  },
   objectives: [
     // --- Act I: they are above us ---
     {
@@ -602,15 +739,36 @@ export const mTarapaca: MissionDef = {
       optional: true,
       hidden: true,
       title: 'Acto V · Esconde los cañones tomados: manda a los arrieros',
-      reward: 'No hay mulas para llevarlos; así no los encontrarán mañana',
+      reward: 'Seis mulas no bastan para llevarlos; así no los encontrarán mañana',
     },
+    ...MULE_LOADS.flatMap((l) =>
+      TURNS.map((turn): ObjectiveDef => ({
+        id: loaded(l.id, turn),
+        kind: 'hold',
+        pos: at(l.place),
+        radius: 6,
+        crewTag: 'mula',
+        minUnits: 2,
+        time: 5,
+        keepsTime: true,
+        optional: true,
+        unlisted: true,
+        tracked: turn === 1,
+        hidden: true,
+        title: `Acto V · Lleva ${turn === 1 ? 'dos mulas' : 'otras dos'} a cargar ${l.title}`,
+        reward: l.reward,
+      })),
+    ),
     {
       id: 'a5_partir',
       kind: 'signal',
       group: 'marcha',
       hidden: true,
       title: 'Acto V · Da ya la orden de marcha',
-      call: { label: 'Marchar ya', hint: 'Los heridos que no hayas recogido se quedarán en la quebrada.' },
+      call: {
+        label: 'Marchar ya',
+        hint: 'Los heridos que no hayas recogido se quedarán en la quebrada, y las mulas saldrán como estén.',
+      },
     },
     {
       id: 'a5_caceres',
@@ -622,8 +780,83 @@ export const mTarapaca: MissionDef = {
       title: 'Acto V · Lleva a Cáceres al camino de Pachica',
     },
     stand('a5_salir', at(P.pachica), 20, 14, 5, 'Acto V · Saca al menos a 14 hombres hacia Pachica'),
+    // The cuesta of Pachica, the next night.
+    stand('a5_media', at(HALFWAY), 10, 3, 1, 'Acto V · Sube con la columna a media cuesta'),
+    ...MULE_LOADS.flatMap((l): ObjectiveDef[] => [
+      {
+        id: dropped(l.id),
+        kind: 'signal',
+        optional: true,
+        unlisted: true,
+        tracked: true,
+        hidden: true,
+        title: 'Acto V · Dos mulas han caído: deja su carga',
+        reward: 'Nadie más se agota',
+        call: {
+          label: 'Dejar la carga',
+          hint: {
+            agua: 'Un grupo de rendidos se quedará sin agua.',
+            heridos: 'Los bajan a Pachica: no llegarán a Arica con vosotros.',
+            cartuchos: 'La retaguardia no podrá esperar a tantos.',
+          }[l.id],
+        },
+      },
+      {
+        id: shouldered(l.id),
+        kind: 'signal',
+        optional: true,
+        unlisted: true,
+        tracked: true,
+        hidden: true,
+        title: 'Acto V · Dos mulas han caído: sube su carga a hombros',
+        reward: 'Se conserva lo que llevaban',
+        call: { label: 'Subirla a hombros', hint: 'No se pierde nada, pero dos hombres más no podrán seguir.' },
+      },
+    ]),
+    ...TURNS.map((n): ObjectiveDef => ({
+      id: `a5_rendidos_${n}`,
+      kind: 'hold',
+      pos: at(EXHAUSTED[n - 1]!),
+      radius: 7,
+      crewTag: 'mula_agua',
+      time: 4,
+      keepsTime: true,
+      optional: true,
+      unlisted: true,
+      tracked: true,
+      hidden: true,
+      title: 'Acto V · Acerca una mula con agua a los rendidos',
+      reward: 'Tres hombres vuelven a andar',
+    })),
     {
-      ...stand('bonus_muchos', at(P.pachica), 20, 40, 2, 'Acto V · Saca a 40 hombres'),
+      ...stand(
+        'a5_retaguardia',
+        at(LAST_BEND),
+        9,
+        6,
+        12,
+        'Acto V · Deja a 6 hombres en la última vuelta: que lleguen los rezagados',
+      ),
+      optional: true,
+      unlisted: true,
+      tracked: true,
+      reward: 'Tres hombres por cada pareja de mulas con cartuchos',
+    },
+    {
+      id: 'a5_cumbre',
+      kind: 'reach',
+      entityTag: 'caceres',
+      pos: at(TOP),
+      radius: 11,
+      hidden: true,
+      title: 'Acto V · Lleva a Cáceres a lo alto de la cuesta',
+    },
+    {
+      ...stand('a5_arriba', at(TOP), 14, 3, 4, 'Acto V · Reúne arriba a la columna'),
+      crewShare: 0.6,
+    },
+    {
+      ...stand('bonus_muchos', at(TOP), 14, 36, 1, 'Acto V · Corona la cuesta con 36 hombres'),
       optional: true,
       reward: 'Más gente para defender Tacna y Arica',
     },
@@ -929,14 +1162,44 @@ export const mTarapaca: MissionDef = {
         ...WOUNDED.map((w) => join(at(w.place), [{ kind: RIFLEMAN, count: w.count, tag: w.tag }], 4)),
         join(at(THIRSTY), [{ kind: CHILE_INFANTE, count: 6, tag: 'entregados' }], 4),
         ...WOUNDED.map((w): TriggerEffect => ({ type: 'explore', pos: at(w.place), radius: 12 })),
-        say(SUAREZ, '—Los que no pueden andar se quedan con los cirujanos. A los demás hay que encontrarlos ya.', 7),
+        ...TURNS.map((n) =>
+          join(at(HOSPITAL, (n - 2) * 3, 4), [{ kind: RIFLEMAN, count: 2, tag: `graves_${n}` }], 1.5),
+        ),
+        join(at(MULE_YARD), [{ kind: CARAVAN, count: 6, tag: 'mula' }], 4),
+        { type: 'environment', event: 'assembly_sits', instant: true },
+        say(
+          SUAREZ,
+          '—Junta de guerra, y corta: a Arica, por la sierra, donde no nos busquen. Los graves, con los cirujanos.',
+          7,
+        ),
+        say(SUAREZ, '—Quedan seis mulas. Agua, heridos o cartuchos: para todo no hay.', 6),
         open('a5_medianoche'),
         ...WOUNDED.map((w) => open(w.id)),
         open('a5_agua'),
         open('a5_canones'),
+        ...MULE_LOADS.map((l) => open(loaded(l.id, 1))),
         open('a5_partir'),
       ],
     },
+    ...MULE_LOADS.flatMap((l) =>
+      TURNS.map((turn): TriggerDef => ({
+        id: `t_${loaded(l.id, turn)}`,
+        condition: done(loaded(l.id, turn)),
+        effects: [
+          {
+            type: 'load',
+            pos: at(l.place),
+            count: 2,
+            from: 'mula',
+            as: l.tag,
+            next: turn < 3 ? loaded(l.id, turn + 1) : undefined,
+            spent: LOAD_GOALS,
+          },
+          ...(l.id === 'heridos' ? [gone(0, `graves_${turn}`)] : []),
+          ...(turn === 1 ? [say('Arrieros', l.said, 5)] : []),
+        ],
+      })),
+    ),
     ...WOUNDED.map((w, i): TriggerDef => ({
       id: `t_${w.tag}`,
       condition: done(w.id),
@@ -979,11 +1242,184 @@ export const mTarapaca: MissionDef = {
         close('a5_agua', 'fail'),
         close('a5_canones', 'fail'),
         close('a5_partir', 'fail'),
+        ...LOAD_GOALS.map((id) => close(id, 'fail')),
+        ...MULES.map((tag) => walk(0, tag, at(P.pachica, 2, 8))),
         say(CACERES, '—Es la hora. A Pachica, y de ahí a la sierra. Llenad todo lo que guarde agua.', 6),
         open('a5_caceres'),
         open('a5_salir'),
+      ],
+    },
+    {
+      id: 't_cuesta',
+      condition: done('a5_salir'),
+      requiresAll: ['a5_caceres'],
+      effects: [
+        {
+          type: 'act',
+          kicker: 'Acto V · La noche del 28',
+          title: 'La cuesta de Pachica',
+          image: 'media/tarapaca/intro-cuesta.webp',
+          text: 'El ejército ha descansado un día en Pachica, casi sin comer. Al anochecer del 28 empieza la subida a la sierra. Hasta Mocha hay ocho leguas, y ni un arroyo en el camino.',
+        },
+        { type: 'rest', owner: 0 },
+        ...TARAPACA_CUESTA.map((bend): TriggerEffect => ({ type: 'explore', pos: at(bend), radius: 26 })),
+        ...MULES.map((tag) => walk(0, tag, at(HALFWAY, 1, 2))),
+        { type: 'camera', pos: at(TARAPACA_CUESTA[0]), zoom: 46, seconds: 2.5 },
+        say(CACERES, '—Despacio y juntos. El que se siente, que lo diga antes de sentarse.', 5),
+        open('a5_media'),
+      ],
+    },
+    // Men sit down as the column goes by, wherever it has water or not.
+    ...TURNS.flatMap((n): TriggerDef[] => {
+      const spot = at(EXHAUSTED[n - 1]!);
+      const passing: TriggerDef['condition'] = {
+        type: 'enemy_in_area',
+        owner: 0,
+        pos: spot,
+        radius: 8,
+        unitKinds: [RIFLEMAN, REPUBLICA_DEFENSOR],
+      };
+      return [
+        {
+          id: `t_rendidos_${n}`,
+          condition: passing,
+          requiresAll: ['a5_salir', 'a5_caceres'],
+          effects: [
+            { type: 'desert', count: 3, pos: spot, as: `rendidos_${n}`, tags: RANKS },
+            say(
+              'Soldados',
+              [
+                '—Yo hasta aquí. Seguid vosotros.',
+                '—Me he metido una piedra en la boca, a ver si engaño a la sed.',
+                '—¿Falta mucho? No me lo digáis.',
+              ][n - 1]!,
+              4,
+            ),
+          ],
+        },
+        ...stillCounts('agua', n).map((when, i): TriggerDef => ({
+          id: `t_agua_${n}_${i}`,
+          condition: passing,
+          ...when,
+          requiresAll: ['a5_salir', 'a5_caceres', ...(when.requiresAll ?? [])],
+          effects: [open(`a5_rendidos_${n}`)],
+        })),
+        {
+          id: `t_en_pie_${n}`,
+          condition: done(`a5_rendidos_${n}`),
+          effects: [
+            say(
+              'Soldados',
+              ['—Ya puedo. Ya puedo.', '—Un trago más y os alcanzo.', '—Arriba. No me dejéis dormir.'][n - 1]!,
+              4,
+            ),
+          ],
+        },
+      ];
+    }),
+    // Halfway up a pair of mules lies down for good: of the load that has most pairs, and the heaviest if all have one.
+    ...FALLS.map(({ load, turn, unless }): TriggerDef => ({
+      id: `t_caen_${load}_${turn}`,
+      condition: done('a5_media'),
+      requiresAll: [loaded(load, turn)],
+      unlessAny: unless,
+      effects: [
+        {
+          type: 'strike',
+          pos: at(HALFWAY),
+          radius: 1,
+          damage: 9999,
+          owner: 0,
+          entityTag: MULE_LOADS.find((l) => l.id === load)!.tag,
+          count: 2,
+          quiet: true,
+        },
+        say(
+          'Arrieros',
+          {
+            agua: '—Se han echado dos, y ya no se levantan. ¿Qué hacemos con el agua?',
+            heridos: '—Se han echado dos, y ya no se levantan. ¿Qué hacemos con los heridos?',
+            cartuchos: '—Se han echado dos, y ya no se levantan. ¿Qué hacemos con las cajas?',
+          }[load],
+          6,
+        ),
+        open(dropped(load)),
+        open(shouldered(load)),
+      ],
+    })),
+    {
+      id: 't_media',
+      condition: done('a5_media'),
+      effects: [
+        ...MULES.map((tag) => walk(0, tag, at(TOP, 2, 2))),
+        open('a5_cumbre'),
+        open('a5_arriba'),
         open('bonus_muchos'),
       ],
     },
+    ...MULE_LOADS.flatMap((l): TriggerDef[] => [
+      {
+        id: `t_dejar_${l.id}`,
+        condition: done(dropped(l.id)),
+        unlessAny: [shouldered(l.id)],
+        effects: [
+          close(shouldered(l.id), 'fail'),
+          say(
+            'Arrieros',
+            {
+              agua: '—Beban los que puedan. Lo demás, a la tierra.',
+              heridos: '—Los bajamos nosotros a Pachica. Allí hay techo.',
+              cartuchos: '—Al barranco con ellas. Que no las aproveche nadie.',
+            }[l.id],
+            5,
+          ),
+        ],
+      },
+      {
+        id: `t_subir_${l.id}`,
+        condition: done(shouldered(l.id)),
+        unlessAny: [dropped(l.id)],
+        effects: [
+          close(dropped(l.id), 'fail'),
+          { type: 'desert', count: 2, pos: at(HALFWAY, -3, 4), as: 'rendidos_4', tags: RANKS },
+          say(CACERES, '—Entre todos. Cada cien pasos, relevo.', 5),
+        ],
+      },
+      // Nobody gives the order: the drovers do not wait on the slope all night.
+      {
+        id: `t_nadie_manda_${l.id}`,
+        condition: { type: 'objective', objectiveId: dropped(l.id), state: 'activate', after: 40 },
+        effects: [close(dropped(l.id))],
+      },
+    ]),
+    // The rearguard can only wait with something to fire.
+    ...stillCounts('cartuchos', 1).map((when, i): TriggerDef => ({
+      id: `t_retaguardia_${i}`,
+      condition: {
+        type: 'enemy_in_area',
+        owner: 0,
+        pos: at(LAST_BEND),
+        radius: 9,
+        unitKinds: [RIFLEMAN, REPUBLICA_DEFENSOR],
+      },
+      ...when,
+      requiresAll: ['a5_media', ...(when.requiresAll ?? [])],
+      effects: [
+        open('a5_retaguardia'),
+        say(BOLOGNESI, '—Dadme seis con cartuchos y espero aquí a los que vienen detrás.', 6),
+      ],
+    })),
+    // It brings in the groups the water did not reach: one for each pair that carries cartridges.
+    ...[0, 1, 2].flatMap((water) =>
+      TURNS.filter((pair) => water + pair <= 3).flatMap((pair) =>
+        stillCounts('cartuchos', pair).map((when, i): TriggerDef => ({
+          id: `t_rezagados_${water}_${pair}_${i}`,
+          condition: done('a5_retaguardia'),
+          requiresAll: [...(water ? [loaded('agua', water)] : []), ...(when.requiresAll ?? [])],
+          unlessAny: [loaded('agua', water + 1), ...(when.unlessAny ?? [])],
+          effects: [close(`a5_rendidos_${water + pair}`)],
+        })),
+      ),
+    ),
   ],
 };
