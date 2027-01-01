@@ -260,16 +260,14 @@ async function main() {
         if (plan.highlandKits) await waitForHighlandKits(page);
         await stageShot(page, shot, { vertical });
         if (density !== 1) await page.evaluate((ratio) => window.game.renderer.setPixelRatio(ratio), density);
-        // Cinematic shots: no x-ray silhouettes (#777) of units behind trees or buildings; they read as ghosts.
-        if (!shot.hud) {
-          await page.evaluate(() => {
-            const r = window.game.runtime;
-            r.updateSilhouettes = function () {
-              for (const s of this.silhouettes.values()) s.dispose();
-              this.silhouettes.clear();
-            };
-          });
-        }
+        // No x-ray silhouettes (#777) of units behind trees, buildings or each other: on film they read as flat blots.
+        await page.evaluate(() => {
+          const r = window.game.runtime;
+          r.updateSilhouettes = function () {
+            for (const s of this.silhouettes.values()) s.dispose();
+            this.silhouettes.clear();
+          };
+        });
         // A cinematic shot films with a free lens, but the terrain keeps its near detail around the game's own
         // camera: park that camera on what the lens looks at, or a valley far from it films washed out.
         if (!shot.hud && shot.look) {
