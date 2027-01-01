@@ -17,6 +17,7 @@ import type { WorkTool } from '../campaign/types';
 import { isNaturalLook } from './naturalLook';
 import { buildWorkClip, type WorkClipName } from './workClips';
 import { limitShadowCasters } from './shadowCasters';
+import { armedClip, isCarriedClip, type Side } from './handGrip';
 import { drawAsOnePiece, type OnePiece } from './onePiece';
 
 /** The pre-Inca workers' own gestures, in the missions with the natural look; the rest keep the library's clips. */
@@ -305,6 +306,25 @@ export class RigInstance {
     if (this.disposed) return;
     const clip = this.asset.clipNames.get(clipName);
     if (clip) this.setClip(state, clip);
+  }
+
+  /** Stand and walk with the named arms raised on what they hold (`armedClip`), from now on. */
+  carryWeapon(sides: readonly Side[]): void {
+    if (this.disposed) return;
+    const idle = this.asset.clipNames.get(this.asset.definition.clips.idle!)!;
+    for (const [state, action] of [...this.actions]) {
+      const clip = action.getClip();
+      if (!isCarriedClip(clip.name)) continue;
+      const key = `${clip.name}:armed-${sides.join('')}`;
+      let armed = this.asset.clipNames.get(key);
+      if (!armed) {
+        armed = armedClip(this.asset.scene, this.asset.clipNames.get(clip.name)!, idle, sides);
+        this.asset.clipNames.set(key, armed);
+      }
+      this.setClip(state, armed);
+    }
+    // Stopping the plain idle put the bones back in the bind pose: the rest of the dressing measures this one.
+    this.mixer.update(0);
   }
 
   private setClip(state: RigClipState, clip: THREE.AnimationClip): void {

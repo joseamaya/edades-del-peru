@@ -25,6 +25,7 @@ import {
 } from './bodySection';
 import { createWorkerLoad, workerLoadFor, type WorkerLoadHandle, type WorkerLoadLook } from './workerLoads';
 import { paintBodyUnderGarments, type BodyPaintHandle } from './bodyPaint';
+import { HANDLE_IN_FIST, SHIELD_IN_FIST, SHIELD_OFFSET, closeHands, holdInHand } from './handGrip';
 import { applyGarmentPattern } from './garmentPatterns';
 import {
   NATURAL_WEAVE,
@@ -352,8 +353,8 @@ export function andeanSlingPieces(accent: THREE.Color): [THREE.BufferGeometry, T
   const pouch = new THREE.SphereGeometry(0.045, 8, 5).scale(1.25, 0.55, 0.8).translate(0, -length - 0.014, 0);
   const stone = new THREE.SphereGeometry(0.028, 6, 4).translate(0, -length + 0.006, 0);
   return [
-    [cord(-0.008, -0.03), fibre],
-    [cord(0.008, 0.03), accent.clone().multiplyScalar(0.75)],
+    [cord(-0.006, -0.02), fibre],
+    [cord(0.006, 0.02), accent.clone().multiplyScalar(0.75).lerp(fibre, 0.45)],
     [pouch, fibre.clone().multiplyScalar(0.85)],
     [stone, new THREE.Color(0x8a8172)],
   ];
@@ -439,6 +440,8 @@ const WORKER_DYNAMIC_PARTS = [
   'attire_carry',
   'attire_net',
   'attire_noble_mantle',
+  // It hangs by its own weight, not with the hand (`hangingGrip`).
+  'attire_andean_sling',
 ] as const;
 
 /**
@@ -452,65 +455,30 @@ const WORKER_DYNAMIC_PARTS = [
  * (`docs/historia/atuendos.md`); the exact garments and props are plausible
  * abstractions, not reconstructions. No metal or footwear.
  */
-/**
- * The rest basis shared by the dressed weapon and the per-frame grip: head up, leaning 25° out to the
- * character's right and just forward, so the club stands clear of the shoulder instead of across the jaw.
- */
-const ANDEAN_REST_AIM = new THREE.Vector3(-0.42, 0.9, 0.1).normalize();
-const ANDEAN_REST_UP = new THREE.Vector3(0.1, 0, 1).normalize();
-/** The rest pose of that porra: head up and out of the face, as the shared warrior carries it (`andeanWeaponGrip`). */
-export const MACANA_REST: THREE.Quaternion = new THREE.Quaternion().setFromUnitVectors(
-  new THREE.Vector3(0, 1, 0),
-  ANDEAN_REST_AIM,
-);
-/** In a blow the shaft runs along the hand's -Z, out of the fist. */
-export const MACANA_SWING: THREE.Quaternion = new THREE.Quaternion().setFromUnitVectors(
-  new THREE.Vector3(0, 1, 0),
-  new THREE.Vector3(0, 0, -1),
-);
-
-interface AndeanWeaponGrip {
+interface HangingGrip {
   update(task: RigClipState): void;
-  /** The rig started dying: stop re-aiming so the club falls with the hand. */
+  /** The rig started dying: stop re-aiming so the sling falls with the hand. */
   release(): void;
 }
 
 /**
- * Keep the porra/macana upright in the hand, the way `firearmGrip` keeps the musket's muzzle up.
- *
- * Fixed to the wrist, the club followed the hand: the shared clips swing the arm down and back, so the
- * star head dropped to the ankle on every run. Each frame after the clip the grip group is re-aimed from
- * the hand's local matrices (no world-matrix walk per unit): shaft up, head above the hand, at rest and
- * on the march. In a melee attack the clip owns the weapon, exactly as the musket's does.
+ * Let the sling hang from the fist whatever the arm does. Fixed to the wrist, its cords stood out like two
+ * sticks as soon as the arm swung. Solved from the local matrices: no world-matrix walk per unit per frame.
+ * In a throw the clip owns it.
  */
-function andeanWeaponGrip(rig: RigInstance, weapon: THREE.Object3D): AndeanWeaponGrip | null {
-  const root = rig.root;
-  const hand = root.getObjectByName('hand_r');
-  if (!hand || weapon.parent !== hand) return null;
-  const toRoot = (bone: THREE.Object3D, out: THREE.Matrix4): THREE.Matrix4 => boneToRoot(root, bone, out);
-  const handM = new THREE.Matrix4();
-  const handQ = new THREE.Quaternion();
-  const target = new THREE.Quaternion();
-  const look = new THREE.Matrix4();
+function hangingGrip(rig: RigInstance, sling: THREE.Object3D): HangingGrip | null {
+  const hand = sling.parent;
+  if (!hand) return null;
+  const matrix = new THREE.Matrix4();
+  const turn = new THREE.Quaternion();
   const position = new THREE.Vector3();
   const scale = new THREE.Vector3();
-  const origin = new THREE.Vector3();
-  // A melee swing keeps the club out of the fist (`dressed` in the musket's sense): the shaft runs along
-  // the hand's -Z, so the clip's swing carries it. Holding the rest basis instead buried the star in the
-  // torso when the arm extended.
-  const alongFist = new THREE.Quaternion();
   let released = false;
   return {
     update(task) {
-      if (released) return;
-      if (task === 'attack') {
-        weapon.quaternion.copy(alongFist);
-        return;
-      }
-      toRoot(hand, handM).decompose(position, handQ, scale);
-      look.lookAt(origin, ANDEAN_REST_AIM, ANDEAN_REST_UP);
-      target.setFromRotationMatrix(look);
-      weapon.quaternion.copy(handQ.invert().multiply(target));
+      if (released || task === 'attack') return;
+      boneToRoot(rig.root, hand, matrix).decompose(position, turn, scale);
+      sling.quaternion.copy(turn.invert());
     },
     release() {
       released = true;
@@ -592,6 +560,11 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
   show('attire_sash', !male && sash);
   show('attire_sash_m', male && sash);
   show('attire_belt_chasqui', chasqui);
+  // Whoever carries a weapon closes his hands on it.
+  if (andean && (fighter || role === 'ranged')) {
+    const bow = role === 'ranged' && spec?.bow;
+    closeHands(root, bow ? ['l'] : fighter && spec?.shield ? ['l', 'r'] : ['r']);
+  }
   root.updateMatrixWorld(true);
   const tunicName = male ? 'attire_tunic_m' : 'attire_tunic_f';
   const lowerName = male ? 'attire_wrap_m' : 'attire_skirt_f';
@@ -993,7 +966,7 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
   let carrying = false;
   let load: string | null = null;
   let task: RigClipState = 'idle';
-  let weapon: AndeanWeaponGrip | null = null;
+  let weapon: HangingGrip | null = null;
   let gatherKind: string | null = null;
   let netInHand = true;
   const syncTool = (): void => {
@@ -1207,56 +1180,44 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
             ],
       );
       if (shieldGeometry) {
-        // Grip it at the hand, facing forward and a little outward: the old piece hung 0.28 below the
-        // wrist and faced sideways, so it read as a plate floating at the thigh. The shield sits outboard
-        // of the arm (the direction from the spine to the hand), so a swing carries it beside the torso
-        // instead of through it.
+        // Held by the handle behind its boss: the disc stands before the knuckles and the back of the hand.
         shieldGeometry.rotateX(Math.PI / 2);
         const shield = addMesh(shieldGeometry, vertexMaterial(0.92), 'attire_andean_shield');
-        shield.rotation.y = 0.55;
-        const outward = spine
-          ? new THREE.Vector3(boneL.x - spine.x, 0, boneL.z - spine.z).normalize()
-          : new THREE.Vector3(1, 0, 0);
-        attach(
-          'hand_l',
-          shield,
-          new THREE.Vector3(boneL.x + outward.x * 0.1, boneL.y - 0.05, boneL.z + outward.z * 0.1),
-        );
+        holdInHand(root, 'l', shield, SHIELD_IN_FIST, SHIELD_OFFSET);
+        enableShadows(shield);
       }
     }
     if (soldier && hand) {
-      // One rigid weapon under a grip group, built like the musket: the shaft runs down local -Z, so the
-      // per-frame grip only has to orient the group and the head can never drift off its handle. The two
-      // meshes keep their names: the hero shows/hides them, and both stay out of the merged gear draw.
+      // One rigid weapon under a group that lies in the fist: the shaft runs up local +Y. The two meshes keep
+      // their names: the hero shows/hides them, and both stay out of the merged gear draw.
       const shaft = new THREE.Mesh(
-        trackGeometry(new THREE.CylinderGeometry(0.018, 0.022, 0.62, 8).rotateX(Math.PI / 2).translate(0, 0, -0.25)),
+        trackGeometry(new THREE.CylinderGeometry(0.018, 0.022, 0.62, 8).translate(0, 0.22, 0)),
         woodMat,
       );
       shaft.name = 'attire_andean_macana';
       const macanaHeadMat = spec.macanaHead === 'stone' || natural ? stoneMat : makeMaterial(palette.accent, 0.9);
       // Six-point stone head crossed on two planes, so it reads as a star from the front and from the RTS
       // camera instead of disappearing edge-on.
-      const plaque = starPlate(0.105, 0.05, 6, 0.05);
+      const plaque = starPlate(0.105, 0.05, 6, 0.05).rotateX(Math.PI / 2);
       const macanaHeadGeometry = mergePieces([plaque, plaque.clone().rotateX(Math.PI / 2)]);
       if (macanaHeadGeometry) {
         const macanaHead = new THREE.Mesh(trackGeometry(macanaHeadGeometry), macanaHeadMat);
         macanaHead.name = 'attire_andean_macana_head';
-        macanaHead.position.z = -0.56;
+        macanaHead.position.y = 0.53;
         const grip = new THREE.Group();
         grip.name = 'attire_andean_weapon';
         grip.add(shaft, macanaHead);
         enableShadows(grip);
-        // The same rest basis the per-frame grip keeps: head up, tipped 10° forward.
-        grip.quaternion.setFromRotationMatrix(
-          new THREE.Matrix4().lookAt(new THREE.Vector3(), ANDEAN_REST_AIM, ANDEAN_REST_UP),
-        );
-        attach('hand_r', grip, new THREE.Vector3(hand.x, hand.y, hand.z));
-        weapon = andeanWeaponGrip(rig, grip);
+        holdInHand(root, 'r', grip, HANDLE_IN_FIST);
       }
     }
     if (role === 'ranged' && spec.bow) {
       const held = mergeColoredGeometry(bowPieces());
-      if (held && boneL) attach('hand_l', addMesh(held, vertexMaterial(0.85), 'attire_andean_bow'), boneL);
+      if (held && boneL) {
+        const bow = addMesh(held, vertexMaterial(0.85), 'attire_andean_bow');
+        attach('hand_l', bow, boneL);
+        holdInHand(root, 'l', bow, bow.quaternion.clone());
+      }
       const sheaf = mergeColoredGeometry(arrowSheafPieces(new THREE.Color(palette.accent)));
       if (sheaf && spine) {
         const at = new THREE.Vector3(spine.x, spine.y, spine.z - 0.17);
@@ -1268,7 +1229,13 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
       const slingGeometry = mergeColoredGeometry(andeanSlingPieces(new THREE.Color(palette.accent)));
       if (slingGeometry) {
         const sling = addMesh(slingGeometry, vertexMaterial(0.95), 'attire_andean_sling');
-        attach('hand_r', sling, new THREE.Vector3(hand.x, hand.y - 0.04, hand.z));
+        const hanging = new THREE.Group();
+        hanging.name = 'attire_andean_weapon';
+        hanging.add(sling);
+        enableShadows(hanging);
+        holdInHand(root, 'r', hanging);
+        weapon = hangingGrip(rig, hanging);
+        weapon?.update('idle');
       }
       // The stone bag on the left hip, clear of the sling hand: a slinger carried his ammunition, and the full bag is what tells him from
       // a worker or a scout at a glance (the sling itself is a few braided cords).
@@ -1516,6 +1483,7 @@ export function dressCaralWorker(rig: RigInstance, variant: RigVariant = 'caral_
   // Only the body is in the shadow pass: from the RTS camera the hair, garments and gear add nothing to its
   // shadow, and skinned meshes cannot be instanced, so each part was a shadow-pass draw per unit.
   bodyOnlyShadows(root);
+  if (andean && fighter) rig.carryWeapon(spec?.shield ? ['l', 'r'] : ['r']);
 
   return {
     setCarrying(next: boolean, _color?: number, resource?: string): void {

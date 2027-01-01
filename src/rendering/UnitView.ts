@@ -29,18 +29,11 @@ import {
   mergeColoredGeometry,
   type RigAttireTools,
 } from './rigAttire';
+import { HANDLE_IN_FIST, closeHands, holdInHand } from './handGrip';
 import { limitShadowCasters } from './shadowCasters';
 import { nobleHeadPieces } from './nobleDress';
 import { isNaturalLook } from './naturalLook';
-import {
-  HEAD_FIT,
-  MACANA_REST,
-  MACANA_SWING,
-  andeanMacanaPieces,
-  andeanSlingPieces,
-  earSpoolGeometry,
-  incaNobleHeadPieces,
-} from './workerAttire';
+import { HEAD_FIT, andeanMacanaPieces, andeanSlingPieces, earSpoolGeometry, incaNobleHeadPieces } from './workerAttire';
 import { dyeHeroCloth, heroClothTone, heroPatternTexture } from './heroCloth';
 import { heroGarmentPieces } from './heroGarments';
 import { clamp } from '../util/math';
@@ -622,7 +615,9 @@ export class UnitView {
       tools.attach('hand_r', mesh, hand);
       if (root && commander.weapon === 'staff') this.heroStaff = uprightStaff(root, mesh);
       if (root && commander.weapon === 'macana') {
-        this.heroStaff = uprightStaff(root, mesh, MACANA_REST, MACANA_SWING);
+        closeHands(root, ['r']);
+        holdInHand(root, 'r', mesh, HANDLE_IN_FIST);
+        this.rig?.carryWeapon(['r']);
       }
     }
     const attackClip = commander.weapon === 'sling' ? 'OverhandThrow' : 'Sword_Regular_A';
@@ -896,17 +891,12 @@ type UprightStaff = (state: RigClipState) => void;
 /**
  * Re-aim a staff after each clip frame so it stays plumb while its bearer stands or walks. Fixed to the wrist
  * it followed the arm's swing, and on every step it lay across the air in front of him. In a blow the clip
- * owns it. `rest` leans it from plumb and `swing` is how it lies in the hand during the blow (a macana).
+ * owns it.
  */
-export function uprightStaff(
-  root: THREE.Object3D,
-  staff: THREE.Object3D,
-  rest?: THREE.Quaternion,
-  swing?: THREE.Quaternion,
-): UprightStaff | null {
+export function uprightStaff(root: THREE.Object3D, staff: THREE.Object3D): UprightStaff | null {
   const hand = staff.parent;
   if (!hand) return null;
-  const held = (swing ?? staff.quaternion).clone();
+  const held = staff.quaternion.clone();
   const matrix = new THREE.Matrix4();
   const position = new THREE.Vector3();
   const rotation = new THREE.Quaternion();
@@ -918,7 +908,6 @@ export function uprightStaff(
     }
     boneToRoot(root, hand, matrix).decompose(position, rotation, scale);
     staff.quaternion.copy(rotation.invert());
-    if (rest) staff.quaternion.multiply(rest);
   };
 }
 
