@@ -203,7 +203,7 @@ def tunic(ctx, neck, front, side, hem_row, neck_rows, armhole, chest_dip=34, qua
 
 
 def mane(ctx, rings, segments=64, rows=34, locks=13, relief=0.05, jag_px=12, clearance=0.006, power=0.86, seed=3,
-         open_degrees=None, gathered=False, clear_neck=False, closed=False, over_cloth=None, ears=None):
+         open_degrees=None, gathered=False, clear_neck=False, closed=False, over_cloth=None, ears=None, taper=0.0):
     """Loose hair as one shell with volume: closed over the crown, open at the face, hanging in locks.
 
     `rings` is [[row, half_width, back, front, opening], ...]: the hair's half width in the front panel, its back and
@@ -245,6 +245,20 @@ def mane(ctx, rings, segments=64, rows=34, locks=13, relief=0.05, jag_px=12, cle
     head = ctx['head']
     skull = head & (np.abs(co[:, 0]) < ears) if ears else head
     verts = push_out(np.array(grid).reshape(-1, 3), co[skull], normals[skull], clearance, limit=0.025)
+    if taper:  # short hair lies down on the skin at its edges: the hairline, the temples and the nape
+        opens = np.array([table(open_degrees, row)[0] for row in row_at])
+        line = row_at[opens > 0][0]
+        edge = smoothstep(1 - np.minimum(u, 1 - u) / taper)[None] * (opens > 0)[:, None]
+        above = smoothstep((row_at - line + 9) / 9)[:, None] * smoothstep((np.cos(u * TAU) - 0.35) / 0.4)[None] * (opens == 0)[:, None]
+        nape = np.broadcast_to(smoothstep((span - 0.86) / 0.14)[:, None], edge.shape) * 0.7
+        lie = np.maximum(np.maximum(edge, above), nape).reshape(-1)[:, None] * 0.9
+        sk, sn = co[head], normals[head]
+        dist, near = cKDTree(sk).query(verts, k=6)
+        share = 1 / np.maximum(dist, 0.004) ** 2
+        share /= share.sum(1, keepdims=True)
+        skin = (sk[near] * share[..., None]).sum(1) + (sn[near] * share[..., None]).sum(1) * 0.004
+        flat = np.column_stack([skin[:, :2], verts[:, 2]])
+        verts = verts * (1 - lie) + flat * lie
     if clear_neck:
         rest = ctx['core'] & ~head & (co[:, 2] > row_z(fc, last + 60))
         low = np.flatnonzero(verts[:, 2] < row_z(fc, last - 45))
@@ -398,6 +412,183 @@ def dressed(ctx):
     return [np.concatenate([layer[k] for layer in layers]) for k in range(3)]
 
 
+def coat(ctx):
+    """What a belt lies on: the first garment, or the body itself where the coat is painted on it (`fit.dress`)."""
+    if ctx['cloth']:
+        return ctx['cloth'][0]
+    own = ctx['core'] & ~ctx['head']
+    return ctx['co'][own], ctx['normals'][own], ctx['w'][own]
+
+
+def nearest_weights(ctx, verts, k=10, without=(), of=None):
+    """Skin weights of the body nearest to a piece; those of bones that start with `without` go to the rest."""
+    pick = np.arange(len(ctx['co'])) if of is None else np.flatnonzero(of)
+    dist, near = cKDTree(ctx['co'][pick]).query(verts, k=k)
+    share = 1 / np.maximum(dist, 0.01) ** 2
+    w = (ctx['w'][pick][near] * share[..., None]).sum(1)
+    if without:
+        w[:, [i for n, i in ctx['bi'].items() if n.startswith(without)]] = 0
+    return w / np.maximum(w.sum(1, keepdims=True), 1e-9)
+
+
+def skirt(ctx, front, side, gap, step=11, columns=73, squareness=0.78, clearance=0.012, thigh_share=0.72, wave=0.004,
+          full=0.55):
+    """The skirt of a frock coat, from under the belt to the hem, open down the front.
+
+    `front` is [[row, left, right], ...] and `side` [[row, back, front], ...], the cloth's edges as in `tunic`; `gap` is
+    [[row, left, right], ...], the columns of its two front edges. Each half goes with its own thigh; `full` is the share
+    of the way down where the thighs have it all.
+    """
+    co, bi = ctx['co'], ctx['bi']
+    fc, sc = cameras()['front'], cameras()['side']
+    top, hem = front[0][0], front[-1][0]
+    rows = np.append(np.arange(top, hem - step / 2, step), hem).astype(float)
+    u = np.linspace(0, 1, columns)
+    grid = []
+    for row in rows:
+        left, right = table(front, row)
+        back, face = table(side, row)
+        x0, x1 = (left - fc.cx) / fc.s, (right - fc.cx) / fc.s
+        y0, y1 = -(face - sc.cx) / sc.s, -(back - sc.cx) / sc.s
+        half, middle = (x1 - x0) / 2, (x0 + x1) / 2
+        ends = [np.clip(((c - fc.cx) / fc.s - middle) / half, -0.98, 0.98) for c in table(gap, row)]
+        a, b = (np.arcsin(np.sign(e) * np.abs(e) ** (1 / squareness)) for e in ends)
+        phi = b + u * (TAU + a - b)  # from his left edge round the back to his right one
+        s, c = np.sin(phi), -np.cos(phi)
+        fall = (row - top) / (hem - top)
+        fold = wave * fall * (np.sin(phi * 6 + 0.4) + 0.5 * np.sin(phi * 11 + 1.3)) * np.sin(np.pi * u) ** 0.4
+        x = middle + (half + fold) * np.sign(s) * np.abs(s) ** squareness
+        y = (y0 + y1) / 2 + ((y1 - y0) / 2 + fold) * np.sign(c) * np.abs(c) ** squareness
+        grid.append(np.stack([x, y, np.full(columns, row_z(fc, row))], 1))
+    grid = np.array(grid)
+    own = ctx['core'] & ~ctx['head'] & (co[:, 2] > row_z(fc, hem + 30))
+    eased = push_out(grid.reshape(-1, 3), co[own], ctx['normals'][own], clearance, limit=0.03).reshape(grid.shape)
+    # close under the belt, which holds it in; the whole clearance a hand below
+    snug = push_out(grid.reshape(-1, 3), co[own], ctx['normals'][own], min(clearance, 0.004), limit=0.03).reshape(grid.shape)
+    down = smoothstep((rows - top - 8) / 32)[:, None, None]
+    grid = snug * (1 - down) + eased * down
+    for _ in range(3):
+        grid[1:-1, 1:-1] = (grid[1:-1, 1:-1] * 4 + grid[1:-1, 2:] + grid[1:-1, :-2] + grid[2:, 1:-1] + grid[:-2, 1:-1]) / 8
+    turn = grid[-1].copy()  # the hem turns in, so the cloth shows an edge
+    middle = turn[:, :2].mean(0)
+    turn[:, :2] = middle + (turn[:, :2] - middle) * 0.975
+    verts = np.concatenate([grid.reshape(-1, 3), turn + [0, 0, 0.006]])
+    row = fc.by - verts[:, 2] * fc.s
+    down = thigh_share * np.clip((row - top) / ((hem - top) * full), 0, 1) ** 1.1
+    left = smoothstep(0.5 + verts[:, 0] / np.where(verts[:, 1] < grid[..., 1].mean(), 0.06, 0.2))
+    lower = np.zeros((len(verts), ctx['nb']))
+    lower[:, bi['pelvis']] = 1 - down
+    lower[:, bi['thigh_l']] = down * left
+    lower[:, bi['thigh_r']] = down * (1 - left)
+    trunk = nearest_weights(ctx, verts, of=own & (co[:, 2] > row_z(fc, top + 40)))
+    k = smoothstep((row - top) / 45)[:, None]
+    return verts, (len(rows) + 1, columns, False), trunk * (1 - k) + lower * k
+
+
+def collar(ctx, top, bottom, half, back, front, gap, columns=61, thickness=0.004, power=0.95, neck=0.55, bulge=0.0,
+           nape=None):
+    """A standing collar round the neck, open at the throat, with an inside and an edge.
+
+    `top` and `bottom` are its rows at [the throat, the sides, the nape]; `half`, `back` and `front` its half width and its
+    columns in the side panel, each at [top, bottom]; `gap` the degrees its two ends stay from the middle at [top, bottom].
+    `bulge` rounds it out halfway (a wound cravat). `neck` is the share of the neck in its weights; the rest is the chest's.
+    `nape` keeps the back of it that far outside the body, whose neck is thicker there than the sheet's.
+    """
+    fc, sc = cameras()['front'], cameras()['side']
+    u = np.linspace(0, 1, columns)
+    grid = []
+    for down, out in ((1.0, 0.0), (0.75, 1.0), (0.5, 1.0), (0.25, 1.0), (0.04, 1.0), (0.0, 0.3), (0.04, -0.6), (0.4, -0.6), (0.8, -0.6)):
+        at = lambda pair: pair[0] + (pair[1] - pair[0]) * down  # noqa: E731
+        start = np.radians(at(gap))
+        phi = start + u * (TAU - 2 * start)
+        s, c = np.sin(phi), -np.cos(phi)
+        ends = [np.where(c < 0, r[1] + (r[0] - r[1]) * np.abs(c) ** 1.5, r[1] + (r[2] - r[1]) * np.abs(c) ** 1.5) for r in (top, bottom)]
+        row = ends[0] + (ends[1] - ends[0]) * down
+        y0, y1 = -(at(front) - sc.cx) / sc.s, -(at(back) - sc.cx) / sc.s
+        grow = thickness * out + bulge * np.sin(np.pi * down) * (out > 0)
+        x = (at(half) / fc.s + grow) * np.sign(s) * np.abs(s) ** power
+        y = (y0 + y1) / 2 + ((y1 - y0) / 2 + grow) * np.sign(c) * np.abs(c) ** power
+        grid.append(np.stack([x, y, row_z(fc, row)], 1))
+    grid = np.array(grid)
+    if nape is not None:
+        outer = grid[1:5]
+        near = (ctx['co'][:, 2] > outer[..., 2].min() - 0.05) & (ctx['co'][:, 2] < outer[..., 2].max() + 0.05)
+        near &= (ctx['core'] | ctx['head']) & (np.abs(ctx['co'][:, 0]) < 0.14)
+        move = push_out(outer.reshape(-1, 3), ctx['co'][near], ctx['normals'][near], nape, limit=0.03).reshape(outer.shape) - outer
+        most = np.linalg.norm(move, axis=2).argmax(0)
+        move = move[most, np.arange(columns)] * [1, 1, 0]
+        for _ in range(4):
+            move[1:-1] = (move[:-2] + 2 * move[1:-1] + move[2:]) / 4
+        behind = smoothstep((np.sin(np.pi * u) - 0.5) / 0.35)
+        grid = grid + move * behind[:, None]  # a column moves as one
+    verts = grid.reshape(-1, 3)
+    w = nearest_weights(ctx, verts, k=24, without=('Head', 'neck', 'upperarm'), of=ctx['core'] & ~ctx['head'])
+    down = np.repeat([1.0, 0.75, 0.5, 0.25, 0.04, 0.0, 0.04, 0.4, 0.8], columns)
+    share = (neck * (1 - down))[:, None]
+    w *= 1 - share
+    w[:, ctx['bi']['neck_01']] += share[:, 0]
+    if nape is not None:  # the back of it goes with the nape, which sank it when the head came up over a bent chest
+        with_neck = nearest_weights(ctx, verts, k=12, without=('Head', 'upperarm'), of=near)
+        behind = np.tile(behind, len(grid))[:, None]
+        w = w * (1 - behind) + with_neck * behind
+    return verts, (len(grid), columns, False), w
+
+
+def board(ctx, arm, inner, outer, column, width, thickness=0.007, rise=0.003, slices=16, turn=0.0, round_end=0.0, arc=0.0):
+    """A shoulder board: a stiff strap from the collar to the shoulder's edge. `inner` and `outer` are [column, row] of its
+    top edge in the front panel for his right shoulder (`arm` = "r"; "l" mirrors it round the axis), `column` its middle in
+    the side panel at [inner, outer] and `width` its half width in pixels at both ends. `round_end` rounds the outer end,
+    `arc` bends it over the shoulder (pixels)."""
+    fc, sc = cameras()['front'], cameras()['side']
+    side = -1 if arm == 'r' else 1
+    t = np.linspace(0, 1, slices)
+    x = side * np.abs(inner[0] + (outer[0] - inner[0]) * t - fc.cx) / fc.s
+    y = -(column[0] + (column[1] - column[0]) * t - sc.cx) / sc.s
+    z = row_z(fc, inner[1] + (outer[1] - inner[1]) * t - arc * np.sin(np.pi * t)) - thickness
+    half = (width[0] + (width[1] - width[0]) * t) / fc.s
+    half *= np.where(t > 1 - round_end, np.sqrt(np.clip(1 - ((t - 1 + round_end) / max(round_end, 1e-6)) ** 2, 0.02, 1)), 1) if round_end else 1
+    # the strap's ring: over its top from the front edge to the back one, then back underneath
+    ring = [(-1.0, 0.0), (-0.97, 0.75), (-0.88, 1.0), (-0.45, 1.05), (0.0, 1.1), (0.45, 1.05), (0.88, 1.0), (0.97, 0.75), (1.0, 0.0),
+            (0.9, -1.2), (0.0, -1.2), (-0.9, -1.2)]
+    slope = np.gradient(z, x)
+    grid = []
+    for i in range(slices):
+        n = np.array([-slope[i], 0, 1]) / np.hypot(slope[i], 1)
+        grid.append([[x[i], y[i], z[i]] + np.array([0, across * half[i], 0]) + n * thickness * up
+                     - np.array([0, 0, turn * half[i] * across**2]) for across, up in ring])
+    ends = [np.array(g).mean(0) + (np.array(g) - np.array(g).mean(0)) * 0.03 for g in (grid[0], grid[-1])]
+    verts = np.concatenate([ends[:1], np.array(grid), ends[1:]]).reshape(-1, 3)
+    middle = np.stack([x, y, z], 1)
+    w = nearest_weights(ctx, middle, k=40, without=('Head', 'neck', 'lowerarm', 'hand'))
+    w = np.repeat(np.concatenate([w[:1], w, w[-1:]]), len(ring), 0)
+    return verts, (slices + 2, len(ring), True), w
+
+
+def epaulette(ctx, arm, center, column, half, drop, strands=26, segments=104, tilt=0.0, depth=0.1):
+    """The end of an epaulette: a rounded pad on the shoulder's edge with a rim of cord and a fringe hanging from it.
+    `center` = [column, row] of the pad's top in the front panel for his right shoulder, `column` its middle in the side panel,
+    `half` = [across, front to back] in pixels, `drop` the fringe's length in pixels; `tilt` = pixels the outer side hangs lower."""
+    fc, sc = cameras()['front'], cameras()['side']
+    side = -1 if arm == 'r' else 1
+    x, y, z = side * abs(center[0] - fc.cx) / fc.s, -(column - sc.cx) / sc.s, row_z(fc, center[1])
+    a, b = half[0] / fc.s, half[1] / fc.s
+    phi = np.arange(segments) / segments * TAU
+    s, c = np.sin(phi), -np.cos(phi)
+    thread = np.abs(np.sin(phi * strands / 2)) ** 0.7
+    grid = []
+    # radius, height, share of the threads' relief
+    profile = [(0.03, 0.0, 0), (0.5, -0.001, 0), (0.8, -0.003, 0), (0.86, 0.001, 0), (0.93, 0.004, 0), (1.0, 0.001, 0), (1.03, -0.006, 0), (1.0, -0.012, 0.3)]
+    length = drop / fc.s
+    profile += [(1.02 + 0.02 * t, -0.012 - (length - 0.012) * t, 1) for t in (0.15, 0.4, 0.7, 1.0)] + [(0.86, -length + 0.002, 0)]
+    for r, up, share in profile:
+        r = r * (1 - depth * share * (1 - thread))
+        lean = tilt / fc.s * side * s * min(r.max() if hasattr(r, 'max') else r, 1)
+        grid.append(np.stack([x + a * r * s, y + b * r * c, z + up - lean], 1))
+    verts = np.array(grid).reshape(-1, 3)
+    w = nearest_weights(ctx, np.array([[x, y, z - 0.02]]), k=60, without=('Head', 'neck', 'lowerarm', 'hand'))
+    return verts, (len(grid), segments, True), np.repeat(w, len(verts), 0)
+
+
 def sash(ctx, rows, front, side, segments=72, squareness=0.72, thickness=0.006):
     """A wide woven belt over the dress; `front` and `side` are its edges on the first and last of `rows`."""
     fc, sc = cameras()['front'], cameras()['side']
@@ -414,7 +605,7 @@ def sash(ctx, rows, front, side, segments=72, squareness=0.72, thickness=0.006):
         y = (y0 + y1) / 2 + ((y1 - y0) / 2 + grow) * np.sign(c) * np.abs(c) ** squareness
         grid.append(np.stack([x, y, np.full(segments, row_z(fc, rows[0] + (rows[1] - rows[0]) * down))], 1))
     grid = np.array(grid)
-    under, normals, weights = ctx['cloth'][0]
+    under, normals, weights = coat(ctx)
     ring = push_out(grid[1:-1].reshape(-1, 3), under, normals, 0.007, limit=0.02).reshape(-1, segments, 3)
     out = (ring - grid[1:-1]).max(0, keepdims=True) * 0.5 + (ring - grid[1:-1]).min(0, keepdims=True) * 0.5
     grid = grid + out  # the belt keeps its section: a column moves as one
@@ -472,7 +663,7 @@ def sleeve(ctx, arm, front, side, cuff, segments=30, step=5, relief=0.025, clear
     return verts, (len(rows) + 2, segments, True), w / w.sum(1, keepdims=True)
 
 
-def shoe(ctx, foot, top_row, slices=26, segments=28, clearance=0.005):
+def shoe(ctx, foot, top_row, slices=26, segments=28, clearance=0.005, slim=1.0, toe=None):
     """A plain closed shoe over the bare foot of the base ("l" or "r"), up to `top_row`: the toes do not show. Each slice
     along the foot is the convex outline of the foot there."""
     fc = cameras()['front']
@@ -501,6 +692,11 @@ def shoe(ctx, foot, top_row, slices=26, segments=28, clearance=0.005):
             near = np.abs(a - at) < reach
         outline.append((b[near].min(), b[near].max(), p[near, 2].max()))
     outline = np.array(outline)
+    if slim != 1.0:  # a boot is narrower than the base's bare, spread foot
+        outline[:, :2] = outline[:, :2].mean(1, keepdims=True) + (outline[:, :2] - outline[:, :2].mean(1, keepdims=True)) * slim
+    if toe:  # [share of the length where the vamp starts, height of the toe cap in metres]
+        fall = np.clip((ts - toe[0]) / (1 - toe[0]), 0, 1) ** 0.8
+        outline[:, 2] = np.minimum(outline[:, 2], floor + (outline[:, 2].max() - floor) * (1 - fall) + toe[1] * fall)
     for _ in range(4):
         outline[1:-1] = (outline[1:-1] * 2 + outline[:-2] + outline[2:]) / 4
     grid = []
@@ -736,7 +932,7 @@ def braid(ctx, path, knots=11, segments=14, rows=66):
 
 def follow(ctx, verts, layer=-1):
     """Skin weights of the garment `layer` under a piece laid on it."""
-    under, _, weights = ctx['cloth'][layer]
+    under, _, weights = ctx['cloth'][layer] if ctx['cloth'] else coat(ctx)
     dist, near = cKDTree(under).query(verts, k=8)
     share = 1 / np.maximum(dist, 0.01) ** 2
     w = (weights[near] * share[..., None]).sum(1)
@@ -876,7 +1072,8 @@ def fringe(ctx, top, bottom, half, back, front, span=84.0, strands=34, columns=1
 
 
 BUILDERS = {'tunic': tunic, 'mane': mane, 'headband': headband, 'turban': turban, 'sash': sash, 'shawl': shawl, 'pin': pin, 'braid': braid,
-            'knot': knot, 'tail': tail, 'ear_disc': ear_disc, 'tassel': tassel, 'sleeve': sleeve, 'shoe': shoe, 'fringe': fringe, 'wrap': wrap}
+            'knot': knot, 'tail': tail, 'ear_disc': ear_disc, 'tassel': tassel, 'sleeve': sleeve, 'shoe': shoe, 'fringe': fringe, 'wrap': wrap,
+            'skirt': skirt, 'collar': collar, 'board': board, 'epaulette': epaulette}
 CLOTH = ('tunic', 'sash', 'shawl', 'sleeve')
 
 

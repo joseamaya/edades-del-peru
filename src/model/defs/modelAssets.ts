@@ -64,6 +64,10 @@ export type ModelAssetId =
   | 'chalcuchimac_hero'
   | 'tupac_amaru_i_hero'
   | 'huascar_hero'
+  | 'caceres_hero'
+  | 'bolognesi_hero'
+  | 'san_martin_hero'
+  | 'melgar_hero'
   | 'mounted_rig'
   | 'siege_rig'
   | 'vehicle_rig';
@@ -98,6 +102,11 @@ export const CURI_PAUCAR_HERO_ASSET_ID: ModelAssetId = 'curi_paucar_hero';
 export const CHALCUCHIMAC_HERO_ASSET_ID: ModelAssetId = 'chalcuchimac_hero';
 export const TUPAC_AMARU_I_HERO_ASSET_ID: ModelAssetId = 'tupac_amaru_i_hero';
 export const HUASCAR_HERO_ASSET_ID: ModelAssetId = 'huascar_hero';
+/** Officers on foot of the independence and the republic: the hero base in a coat of the time, bareheaded. */
+export const CACERES_HERO_ASSET_ID: ModelAssetId = 'caceres_hero';
+export const BOLOGNESI_HERO_ASSET_ID: ModelAssetId = 'bolognesi_hero';
+export const SAN_MARTIN_HERO_ASSET_ID: ModelAssetId = 'san_martin_hero';
+export const MELGAR_HERO_ASSET_ID: ModelAssetId = 'melgar_hero';
 /** `?rig=1` now previews the shipped worker instead of the 1.9 MB mannequin fixture. */
 export const RIG_DEMO_ASSET_ID: ModelAssetId = HUMAN_BASE_ASSET_ID;
 export const MOUNTED_RIG_ASSET_ID: ModelAssetId = 'mounted_rig';
@@ -138,6 +147,10 @@ export type RigVariant =
   | 'chalcuchimac_hero'
   | 'tupac_amaru_i_hero'
   | 'huascar_hero'
+  | 'caceres_hero'
+  | 'bolognesi_hero'
+  | 'san_martin_hero'
+  | 'melgar_hero'
   | AndeanRigVariant
   | PostColonialRigVariant
   | EnslavedRigVariant
@@ -476,8 +489,19 @@ const MISSION_HERO_RIGS: Readonly<Record<string, Readonly<Record<string, RigMode
     curi_paucar: { asset: CURI_PAUCAR_HERO_ASSET_ID, variant: 'curi_paucar_hero' },
     tupac_amaru_i: { asset: TUPAC_AMARU_I_HERO_ASSET_ID, variant: 'tupac_amaru_i_hero' },
   },
-  // Pumacahua, cacique of Chinchero, rides in the poncho and felt hat of the montoneras, not in the line's coat.
-  m_junta_cusco: { pumacahua: { asset: MOUNTED_RIG_ASSET_ID, variant: 'mounted_montonera' } },
+  m_junta_cusco: {
+    // Pumacahua, cacique of Chinchero, rides in the poncho and felt hat of the montoneras, not in the line's coat.
+    pumacahua: { asset: MOUNTED_RIG_ASSET_ID, variant: 'mounted_montonera' },
+    melgar: { asset: MELGAR_HERO_ASSET_ID, variant: 'melgar_hero' },
+  },
+  m_lima_1821: { san_martin: { asset: SAN_MARTIN_HERO_ASSET_ID, variant: 'san_martin_hero' } },
+  m_tarapaca: {
+    caceres: { asset: CACERES_HERO_ASSET_ID, variant: 'caceres_hero' },
+    bolognesi: { asset: BOLOGNESI_HERO_ASSET_ID, variant: 'bolognesi_hero' },
+  },
+  m9_guerra_pacifico: { bolognesi: { asset: BOLOGNESI_HERO_ASSET_ID, variant: 'bolognesi_hero' } },
+  m_miraflores: { caceres: { asset: CACERES_HERO_ASSET_ID, variant: 'caceres_hero' } },
+  m_brena: { caceres: { asset: CACERES_HERO_ASSET_ID, variant: 'caceres_hero' } },
 };
 
 /** A mission whose rival is the player's own culture dresses the rival side in a culture of its own. */

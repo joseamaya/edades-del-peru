@@ -164,7 +164,8 @@ export class UnitView {
 
   /**
    * Post-colonial field commander: the ordinary uniform body stays (a modern officer must not wear the
-   * Ayar attire), but the accent marks the rank and the firearm becomes a sabre. Presentation only.
+   * Ayar attire), but the accent marks the rank and the firearm becomes a sabre. A rig built from a reference sheet
+   * already wears its rank, so it only takes the sabre. Presentation only.
    */
   private dressFieldCommander(commander: CommanderDef): void {
     const root = this.rig?.root;
@@ -180,11 +181,18 @@ export class UnitView {
       tools.ownedMaterials.push(material);
       return material;
     };
-    const hand = tools.bonePosition('hand_r');
+    const ownDress = this.rig?.variantId?.endsWith('_hero') ?? false;
+    const hand = (ownDress ? handGripPosition(root, 'hand_r') : null) ?? tools.bonePosition('hand_r');
     if (hand) {
       const saber = mergeColoredGeometry([
-        [new THREE.CylinderGeometry(0.018, 0.024, 0.78, 6).translate(0, -0.42, 0), steel],
-        [new THREE.TorusGeometry(0.055, 0.01, 4, 10).rotateX(Math.PI / 2).translate(0, -0.02, 0), accent],
+        // Beside a modelled hand the line officer's round bar reads as a stick: a flat blade and a brass guard.
+        ownDress
+          ? [new THREE.BoxGeometry(0.01, 0.82, 0.034).translate(0, -0.44, 0), steel]
+          : [new THREE.CylinderGeometry(0.018, 0.024, 0.78, 6).translate(0, -0.42, 0), steel],
+        [
+          new THREE.TorusGeometry(0.055, 0.01, 4, 10).rotateX(Math.PI / 2).translate(0, -0.02, 0),
+          ownDress ? new THREE.Color(0xb8924a) : accent,
+        ],
         [new THREE.CylinderGeometry(0.022, 0.022, 0.16, 6).translate(0, 0.08, 0), leather],
       ]);
       if (saber) {
@@ -195,6 +203,8 @@ export class UnitView {
         tools.attach('hand_r', mesh, hand.clone());
       }
     }
+    this.rig?.setClipOverride('attack', 'Sword_Regular_A');
+    if (ownDress) return;
     for (const side of ['l', 'r'] as const) {
       const shoulder = tools.bonePosition(`upperarm_${side}`);
       if (!shoulder) continue;
@@ -229,8 +239,6 @@ export class UnitView {
         tools.attach('Head', mesh, head.clone());
       }
     }
-    this.rig?.setClipOverride('attack', 'Sword_Regular_A');
-    if (this.rig) limitShadowCasters(this.rig.root);
   }
 
   /**

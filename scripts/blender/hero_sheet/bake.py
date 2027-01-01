@@ -79,7 +79,7 @@ def material_masks(sheet, masks):
 
     `skin` = {"sat": [lo, hi], "min": value}, `hair` = {"max": value, "red": max red-blue}; cloth is the rest of
     the figure between the rows of `cloth_rows`, and skin is only told apart on those rows (sandals are not skin).
-    `tints` = {name: {"like", "reach"}} are more materials told apart like `dyed`.
+    `tints` = {name: {"like", "reach", "most"}} are more materials told apart like `dyed`; `most` lets polished leather keep its shine.
     `dyed` = {"like": [x0, y0, x1, y1], "reach": distance} is the cloth of one colour, for a mantle over another's tunic.
     """
     rule = CFG['bake'].get('materials')
@@ -100,11 +100,11 @@ def material_masks(sheet, masks):
     rows = np.zeros(skin.shape, bool)
     rows[rule['cloth_rows'][0] : rule['cloth_rows'][1]] = True
     dyed = np.ones(skin.shape, bool)
-    def of_colour(like, reach):
+    def of_colour(like, reach, most=1.9):
         x0, y0, x1, y1 = like
         own, level = np.median(sheet[y0:y1, x0:x1].reshape(-1, 3), axis=0), sheet.sum(2, keepdims=True)
         same = np.abs(sheet / np.maximum(level, 0.03) - own / own.sum()).sum(2) < reach
-        same &= (level[..., 0] > own.sum() * 0.45) & (level[..., 0] < own.sum() * 1.9)
+        same &= (level[..., 0] > own.sum() * 0.45) & (level[..., 0] < own.sum() * most)
         return ndi.median_filter(same.astype(np.uint8), 5) > 0
 
     if 'dyed' in rule:  # one garment's own colour: a tunic of another shows under a mantle's hem
@@ -176,6 +176,20 @@ def bare_skin(sheet, masks, materials):
     return (sheet * (1 - soft) + near * soft).astype(np.float32)
 
 
+def recolored(sheet):
+    """A garment the sheet drew in the wrong dye: `bake.recolor` = [[box, patch, [r, g, b]], ...] brings the pixels of `box`
+    with the hue of `patch` to the new colour, folds and buttons kept."""
+    for (x0, y0, x1, y1), (a0, b0, a1, b1), to in CFG['bake'].get('recolor', []):
+        own = np.median(sheet[b0:b1, a0:a1].reshape(-1, 3), axis=0)
+        part = sheet[y0:y1, x0:x1]
+        level = np.maximum(part.sum(2, keepdims=True), 0.03)
+        off = np.abs(part / level - own / own.sum()).sum(2)
+        share = np.clip(1.6 - off / 0.05, 0, 1) * np.clip((level[..., 0] / own.sum() - 0.3) / 0.15, 0, 1)
+        share = ndi.gaussian_filter(share, 0.7)[..., None]
+        sheet[y0:y1, x0:x1] = np.clip(part * (1 - share) + part * (np.array(to) / 255 / own) * share, 0, 1)
+    return sheet
+
+
 def main():
     data = np.load(D + 'stage_c.npz')
     co, tris, W = data['co'].astype(np.float64), data['tris'], data['w']
@@ -186,6 +200,7 @@ def main():
     corner_uv, tris = uvd['uv'], uvd['tris']
     vn = vertex_normals(co, tris)
     ys, xs, t, vi, bary, pos, nrm = texel_geometry(co, tris, corner_uv, vn)
+    t_of = t
     tex_piece = piece[vi[:, 0]]
     # garments are single surfaces, seen from both sides; the body and its hair cap are closed
     open_mask = np.isin(tex_piece, [i for i, n in enumerate(piece_names) if n not in ('body', 'haircap')])
@@ -201,7 +216,27 @@ def main():
     arm_share = (W[:, arm_cols].sum(1)[vi] * bary).sum(1)
     print('texels', len(xs))
 
+    def kept_out(view, xy):
+        """Texels a stretch of the sheet must not paint: `bake.keep_out` = [[piece or "arm" or "trunk", view, x0, y0, x1, y1],
+        ...]; with a seventh value, a clean patch [x0, y0, x1, y1] of the sheet, those no other view paints take its colour."""
+        out = np.zeros(len(xy), bool)
+        for what, where, x0, y0, x1, y1, *own in CFG['bake'].get('keep_out', []):
+            if where != view:
+                continue
+            if what in ('arm', 'trunk'):
+                of = (tex_piece == 0) & ((arm_share > 0.5) == (what == 'arm')) & (head_w < 0.5)
+            else:
+                of = tex_piece == piece_names.index(what)
+            here = of & (xy[:, 0] > x0) & (xy[:, 0] < x1) & (xy[:, 1] > y0) & (xy[:, 1] < y1)
+            out |= here
+            if own:
+                a0, b0, a1, b1 = own[0]
+                instead[here] = np.median(sheet[b0:b1, a0:a1].reshape(-1, 3), axis=0)
+        return out
+
+    instead = np.full((len(xs), 3), np.nan)
     sheet = np.asarray(Image.open(SHEET).convert('RGB')).astype(np.float32) / 255
+    sheet = recolored(sheet.copy())
     masks = np.load(D + 'masks.npz')
     cams = cameras()
     materials = material_masks(sheet, {k: masks[k] for k in ('front', 'side', 'back', 'close')})
@@ -253,6 +288,13 @@ def main():
             if piece_name == 'body' and CFG['bake'].get('soft_skin'):  # one view fades into the next near the cloth
                 depth = ndi.distance_transform_edt(materials[view][material])[mi[:, 1], mi[:, 0]]
                 w = np.where(of_piece, w * np.clip(depth / CFG['bake']['soft_skin'], 0.02, 1), w)
+        w = np.where(kept_out(view, txy), 0.0, w)
+        if 'backdrop' in CFG['bake']:  # the sheet's grey ground in the gap under an arm is not the coat's side
+            rule, row = CFG['bake']['backdrop'], cams['front'].by - pos[:, 2] * cams['front'].s
+            level = bilinear(sheet, txy[:, 0], txy[:, 1])
+            grey = (level.max(1) > 0.45) & (level.max(1) - level.min(1) < 0.09)
+            grey &= (tex_piece == 0) & (row > rule['rows'][0]) & (row < rule['rows'][1]) & (np.abs(pos[:, 0]) > rule['beyond'])
+            w = np.where(grey, 0.0, w)
         col = bilinear(sheet, txy[:, 0], txy[:, 1])
         if skin_sheet is not sheet:
             col = np.where(on_body, bilinear(skin_sheet, txy[:, 0], txy[:, 1]), col)
@@ -293,6 +335,7 @@ def main():
                 fold = (tex_piece == 0) & (head_w > 0.6) & (nrm[:, 1] < 0.35) & cmask & in_crop
                 fold &= np.abs(pos[:, 0]) < _CL['wrap']
                 wc = np.where(fold, np.maximum(wc, 0.5), wc)
+            wc = np.where(kept_out('close', close_xy), 0.0, wc)
             close_col = bilinear(sheet, close_xy[:, 0], close_xy[:, 1])
             if skin_sheet is not sheet:
                 close_col = np.where(on_body, bilinear(skin_sheet, close_xy[:, 0], close_xy[:, 1]), close_col)
@@ -304,6 +347,9 @@ def main():
     weight = np.zeros((N, N), np.float32)
     seen = wsum > 1e-6
     texel_color = acc / np.maximum(wsum, 1e-9)[:, None]
+    bare = (wsum < 0.02) & ~np.isnan(instead[:, 0])
+    texel_color[bare] = instead[bare]
+    seen = seen | bare
     # The hands are the base's thin open hands, narrower than the sheet's drawn hands: the views project the
     # sleeve, the garment or the background onto their backs. They take one skin tone instead, the median of
     # what the views gave the hands (mostly skin), so a stray patch cannot smear across the fingers.
@@ -312,6 +358,9 @@ def main():
     on_hand = (hand_share > 0.5) & ~open_mask
     if (on_hand & seen).sum() > 50:
         skin = np.median(texel_color[on_hand & seen], axis=0)
+        if 'hand_color' in CFG['bake']:  # under a coat's cuff most of what the hands get is sleeve: [x0, y0, x1, y1] of the sheet's hand
+            x0, y0, x1, y1 = CFG['bake']['hand_color']
+            skin = np.median(sheet[y0:y1, x0:x1].reshape(-1, 3), axis=0)
         if CFG['bake'].get('hand_blend'):  # the wrist passes into it instead of ending at a line
             near = np.clip((hand_share - 0.05) / 0.45, 0, 1)[:, None] * ~open_mask[:, None]
             texel_color = np.where(seen[:, None], texel_color * (1 - near) + skin * near, texel_color)
@@ -364,10 +413,11 @@ def main():
             if not len(have) or not len(need):
                 continue
             have = have[:: max(1, len(have) // 120000)]
-            dist, near = cKDTree(pos[have]).query(pos[need], k=24, workers=-1)
+            dist, near = cKDTree(pos[have]).query(pos[need], k=min(24, len(have)), workers=-1)
             share = 1 / (dist + 0.004) ** 2
             fill = (texel_color[have][near] * share[..., None]).sum(1) / share.sum(1, keepdims=True)
-            if CFG['bake'].get('soft_skin') and piece_names[k] == 'body':
+            strands = CFG['bake'].get('strands', {}).get(piece_names[k])
+            if (CFG['bake'].get('soft_skin') and piece_names[k] == 'body') or strands:
                 # far from any seen skin its single texels repeat as blotches: a broad mean takes over
                 cell, at = np.unique(np.round(pos[have] / 0.02).astype(int), axis=0, return_inverse=True)
                 count = np.bincount(at.ravel(), minlength=len(cell)).astype(float)
@@ -377,6 +427,12 @@ def main():
                 broad = (mean(texel_color[have])[where] * broad[..., None]).sum(1) / broad.sum(1, keepdims=True)
                 t = np.clip(dist[:, :1] / 0.01, 0, 1)
                 fill = fill * (1 - t) + broad * t
+                if strands:  # the crown no view sees: locks run down it instead of blotches
+                    along = (uvd['param'][t_of[need]] * bary[need][:, :, None]).sum(1)
+                    rng = np.random.default_rng(9)
+                    grain = ndi.gaussian_filter(rng.standard_normal((48, 1024)), (2.2, 1.6), mode=('nearest', 'wrap'))
+                    at = [along[:, 1] * 47, (along[:, 0] * 1023 + 26 * np.sin(along[:, 1] * 14)) % 1023]
+                    fill = fill * (1 + strands * ndi.map_coordinates(grain / grain.std(), at, order=1, mode='nearest'))[:, None]
             texel_color[need] = fill
         seen = np.ones_like(seen)
     color[ys[seen], xs[seen]] = texel_color[seen].astype(np.float32)

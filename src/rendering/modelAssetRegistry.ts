@@ -30,6 +30,10 @@ import curiPaucarHeroUrl from '../assets/models/curi_paucar_hero.glb?url';
 import chalcuchimacHeroUrl from '../assets/models/chalcuchimac_hero.glb?url';
 import tupacAmaruIHeroUrl from '../assets/models/tupac_amaru_i_hero.glb?url';
 import huascarHeroUrl from '../assets/models/huascar_hero.glb?url';
+import caceresHeroUrl from '../assets/models/caceres_hero.glb?url';
+import bolognesiHeroUrl from '../assets/models/bolognesi_hero.glb?url';
+import sanMartinHeroUrl from '../assets/models/san_martin_hero.glb?url';
+import melgarHeroUrl from '../assets/models/melgar_hero.glb?url';
 import mountedHorseUrl from '../assets/models/mounted_rig.glb?url';
 import siegeRigUrl from '../assets/models/siege_rig.glb?url';
 import vehicleRigUrl from '../assets/models/vehicle_rig.glb?url';
@@ -552,6 +556,97 @@ export const MODEL_ASSET_DEFS: Record<ModelAssetId, ModelAssetDefinition> = {
    */
   huascar_hero: {
     url: huascarHeroUrl,
+    scale: 1,
+    yawOffset: 0,
+    ground: true,
+    groundClearance: 0.01,
+    runReferenceSpeed: 3,
+    shadowSkipMeshes: CARAL_WORKER_SHADOW_SKIP_MESHES,
+    clips: {
+      idle: 'Idle_Loop',
+      walk: 'Walk_Loop',
+      walk_carry: 'Walk_Loop',
+      run: 'Jog_Fwd_Loop',
+      attack: 'Sword_Regular_A',
+    },
+    deathClip: 'Death01',
+    hitClip: 'Hit_Chest',
+  },
+  /**
+   * Cáceres for m_tarapaca, m_miraflores and m_brena: the hero base in a dark blue coat with two rows of buttons, red
+   * collar, cuffs and trousers and high boots, after the oil by Nicolás Palas (1894) and his photograph in uniform. Built from
+   * `scripts/blender/heroes/caceres.json`. Bareheaded; the shoulder boards and the boots are the game's.
+   */
+  caceres_hero: {
+    url: caceresHeroUrl,
+    scale: 1,
+    yawOffset: 0,
+    ground: true,
+    groundClearance: 0.01,
+    runReferenceSpeed: 3,
+    shadowSkipMeshes: CARAL_WORKER_SHADOW_SKIP_MESHES,
+    clips: {
+      idle: 'Idle_Loop',
+      walk: 'Walk_Loop',
+      walk_carry: 'Walk_Loop',
+      run: 'Jog_Fwd_Loop',
+      attack: 'Sword_Regular_A',
+    },
+    deathClip: 'Death01',
+    hitClip: 'Hit_Chest',
+  },
+  /**
+   * Bolognesi for m_tarapaca and m9_guerra_pacifico: the hero base in the dark blue coat of nine gilt buttons and pointed
+   * red cuffs kept in his house museum, red trousers and high boots. Built from `scripts/blender/heroes/bolognesi.json`.
+   * Bareheaded; the shoulder boards and the boots are the game's.
+   */
+  bolognesi_hero: {
+    url: bolognesiHeroUrl,
+    scale: 1,
+    yawOffset: 0,
+    ground: true,
+    groundClearance: 0.01,
+    runReferenceSpeed: 3,
+    shadowSkipMeshes: CARAL_WORKER_SHADOW_SKIP_MESHES,
+    clips: {
+      idle: 'Idle_Loop',
+      walk: 'Walk_Loop',
+      walk_carry: 'Walk_Loop',
+      run: 'Jog_Fwd_Loop',
+      attack: 'Sword_Regular_A',
+    },
+    deathClip: 'Death01',
+    hitClip: 'Hit_Chest',
+  },
+  /**
+   * San Martín for m_lima_1821: the hero base in an embroidered blue coat with epaulettes, a light blue and white sash,
+   * white breeches and boots. Built from `scripts/blender/heroes/san_martin.json`. The long skirt and the sash are the
+   * game's.
+   */
+  san_martin_hero: {
+    url: sanMartinHeroUrl,
+    scale: 1,
+    yawOffset: 0,
+    ground: true,
+    groundClearance: 0.01,
+    runReferenceSpeed: 3,
+    shadowSkipMeshes: CARAL_WORKER_SHADOW_SKIP_MESHES,
+    clips: {
+      idle: 'Idle_Loop',
+      walk: 'Walk_Loop',
+      walk_carry: 'Walk_Loop',
+      run: 'Jog_Fwd_Loop',
+      attack: 'Sword_Regular_A',
+    },
+    deathClip: 'Death01',
+    hitClip: 'Hit_Chest',
+  },
+  /**
+   * Melgar for m_junta_cusco: the hero base in a civilian's blue coat, white waistcoat and neckcloth, after his known
+   * portrait. Built from `scripts/blender/heroes/melgar.json`. Everything below the chest is the game's.
+   */
+  melgar_hero: {
+    url: melgarHeroUrl,
     scale: 1,
     yawOffset: 0,
     ground: true,
