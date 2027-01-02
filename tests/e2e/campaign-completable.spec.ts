@@ -273,8 +273,12 @@ for (const mis of COMPLETABLE_MISSIONS) {
                     (!o.crewTag || unit.tag === o.crewTag) &&
                     (!o.fighters || (unit.kind !== 'worker' && unit.kind !== 'scout')),
                 )
-                // A muster that asks for a share of the army (`crewShare`) gets all of it.
-                .slice(0, o.crewShare ? undefined : Math.max(1, o.minUnits ?? 1)) as any[];
+                // A muster that asks for a share of the army (`crewShare`) gets that share and no more: with all of
+                // it, another hold open at once found nobody left and raised eight new men at every step.
+                .filter(
+                  (_: any, i: number, all: any[]) =>
+                    i < Math.max(1, o.minUnits ?? 1, Math.ceil(all.length * (o.crewShare ?? 0))),
+                ) as any[];
               for (const u of holders) claimed.add(u.id);
               // A hold that asks for a cohort (Moche's five-worker temple turn, Wari's caravan) gets the
               // missing units, as the player would bring or train them.

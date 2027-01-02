@@ -15,7 +15,8 @@ const MISSIONS = [
     enemyRangedFacePaint: false,
   },
   {
-    // Dressed by rank (`incaDress.ts`): the levy has no crossed sash, and the men of Chimor no metal ear spools.
+    // Dressed by rank (`incaDress.ts`): the levy has no crossed sash, the men of Chimor no metal ear spools
+    // and the Chanca no painted face.
     mission: 'm5_yahuar_pampa',
     player: 'inca',
     enemy: 'chanca',
@@ -24,9 +25,9 @@ const MISSIONS = [
     soldierEar: false,
     rangedPectoral: false,
     pectoralStrap: false,
-    enemyGear: { helmet: false, ear: false, pectoral: false, facePaint: true, sash: false },
+    enemyGear: { helmet: false, ear: false, pectoral: false, facePaint: false, sash: false },
     enemyRangedEar: false,
-    enemyRangedFacePaint: true,
+    enemyRangedFacePaint: false,
   },
   {
     mission: 'm6_chimu_inca',
