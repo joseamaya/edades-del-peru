@@ -1390,6 +1390,13 @@ export class RuntimeController {
     this.game.tambotocoCity?.update(this.game.camera.camera.position);
   }
 
+  /** The enemy a man on foot fights hand to hand, when that one is on foot too. */
+  private duelOf(u: Unit): Unit | null {
+    if (u.targetEntityId === null || u.stats.range > 0 || unitClassFor(u.kind) !== 'infantry') return null;
+    const foe = this.game.units.get(u.targetEntityId);
+    return foe && !foe.dead && foe.owner !== u.owner && unitClassFor(foe.kind) === 'infantry' ? foe : null;
+  }
+
   /** Bring everything drawn up to the state the step left: unit views, crowds, projectiles, fog, labels, HUD. */
   private syncViews(d: number, t: number, realTime: number): void {
     this.game.updateCityLife(d);
@@ -1406,6 +1413,7 @@ export class RuntimeController {
       // and wounded enemies readable without hovering
       u.view?.showHealthBar(u.selected || u.hp < u.maxHp, playerColor(this.game.players[u.owner].colorHex));
       this.figureBounds.center.set(u.pos.x, u.pos.y + 1, u.pos.z);
+      u.unitView?.setDuel(this.duelOf(u));
       u.unitView?.sync(d, t, !cull || this.viewFrustum.intersectsSphere(this.figureBounds));
       u.unitView?.updateLod(eye.position);
       u.view?.faceHealthBar(eye.quaternion);

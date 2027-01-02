@@ -91,6 +91,13 @@ export const CHIMU_NEW_ACEQUIA = [
   { x: 198, z: 84.5 },
   { x: 164, z: 84.5 },
 ] as const;
+/** Where people walk over the acequias, on logs and earth: on the way out of the city and between the fields. */
+export const CHIMU_CROSSINGS = [
+  { x: 100, z: 65.6 },
+  { x: 140, z: 65.8 },
+  { x: 182, z: 66 },
+] as const;
+export const CHIMU_NEW_CROSSINGS = [{ x: 184, z: 84.5 }] as const;
 /** Beside the new acequia's gate, where the crew opens it. */
 export const CHIMU_GATE = { x: 208, z: 72 } as const;
 
@@ -107,7 +114,7 @@ export const CHIMU_SOWN: readonly FieldRect[] = [
   { x: 82, z: 189, rx: 34, rz: 7 },
   { x: 200, z: 183, rx: 44, rz: 8 },
   { x: 84, z: 267, rx: 36, rz: 8 },
-  { x: 196, z: 264, rx: 46, rz: 11 },
+  { x: 205, z: 264, rx: 37, rz: 11 },
   { x: 80, z: 331, rx: 30, rz: 8 },
   { x: 200, z: 328, rx: 44, rz: 7 },
   { x: 200, z: 352, rx: 50, rz: 7 },

@@ -105,6 +105,11 @@ async function applySetup(page, setup) {
         if (u.owner !== 0 || u.dead || named.has(u.tag)) continue;
         if (setup.party.keepRows && window.__rowIds?.has(u.id)) continue;
         if (Math.hypot(u.pos.x - from[0], u.pos.z - from[1]) > radius) continue;
+        // `dismiss`: they leave the match, so the HUD does not count more people than the camp can house.
+        if (setup.party.dismiss) {
+          g.dismissUnit(u.id);
+          continue;
+        }
         u.pos.x += to[0] - from[0];
         u.pos.z += to[1] - from[1];
         u.pos.y = g.terrain.getHeight(u.pos.x, u.pos.z);

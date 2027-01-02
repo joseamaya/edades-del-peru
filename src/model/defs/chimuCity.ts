@@ -164,6 +164,15 @@ interface CrewSpec {
   phases: Readonly<Record<string, number>>;
 }
 const c = CHIMU_CAPTIVES;
+/** Twelve people sitting close, the rows out of step; each looks a little his own way. */
+const CAPTIVE_SEATS: readonly Station[] = Array.from({ length: 12 }, (_, i) => {
+  const [row, place] = [Math.floor(i / 4), i % 4];
+  return {
+    x: c.x - 2.6 + place * 1.55 + (row % 2) * 0.7 + Math.sin(i * 5.1) * 0.16,
+    z: c.z - 1.6 + row * 1.5 + Math.sin(i * 3.7) * 0.16,
+    yaw: Math.sin(i * 2.3) * 0.5,
+  };
+});
 /**
  * People drawn in the scene, never units and never fighters: townspeople, farmers, the captives of Huarmey
  * and the crews at the new acequia.
@@ -181,7 +190,10 @@ export const CHIMU_CREWS = {
   farmers: {
     route: [
       { x: 116, z: 14 },
-      { x: 116, z: 62 },
+      { x: 116, z: 60 },
+      // Over the old acequia by its crossing.
+      { x: 100, z: 62.5 },
+      { x: 100, z: 69 },
       { x: 104, z: 74 },
     ],
     stations: [
@@ -191,13 +203,14 @@ export const CHIMU_CREWS = {
     ],
     phases: { chimor: 7, cautivos: 7, llevados: 7, libres: 7, rendicion: 6, fortaleza: 7 },
   },
+  // They wait on the ground in three short rows, under the eyes of the allied lords' men.
   captives: {
     route: [
       { x: c.x - 4, z: c.z },
       { x: c.x + 5, z: c.z + 0.5 },
     ],
-    stations: [],
-    phases: { cautivos: 12 },
+    stations: CAPTIVE_SEATS,
+    phases: { cautivos: CAPTIVE_SEATS.length },
   },
   freed: {
     route: [
@@ -208,11 +221,12 @@ export const CHIMU_CREWS = {
     stations: [],
     phases: { libres: 10, rendicion: 10, fortaleza: 10 },
   },
+  // Those who carry pass clear of those who work at the edge.
   acequia: {
     route: [
-      { x: 204, z: 80 },
-      { x: 186, z: 81.5 },
-      { x: 168, z: 81.5 },
+      { x: 204, z: 77.5 },
+      { x: 186, z: 78.5 },
+      { x: 168, z: 78.5 },
     ],
     stations: [
       { x: 200, z: 82, yaw: 0 },

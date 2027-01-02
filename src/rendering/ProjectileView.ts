@@ -109,7 +109,19 @@ export class ProjectileView {
 
 // These glows grow as they fade: writing depth, a spent one still hid the burnt ground and the water behind it.
 const trailPool: { mesh: THREE.Mesh; life: number; vel: THREE.Vector3 }[] = [];
-const impactPool: { mesh: THREE.Mesh; life: number }[] = [];
+const impactPool: { mesh: THREE.Mesh; life: number; size: number; grow: number; opacity: number }[] = [];
+const TRAIL_LIFE = 0.22;
+const IMPACT_LIFE = 0.25;
+
+/** How a hit is drawn: a flash for gunpowder, a pinch of dust for a stone or an arrow. */
+export function impactLook(
+  kind: string,
+  area: boolean,
+): { color: number; size: number; grow: number; opacity: number } {
+  if (kind === 'arrow' || kind === 'sling_stone') return { color: 0xb9a27c, size: 0.16, grow: 1.2, opacity: 0.4 };
+  const color = kind === 'nuclear' ? 0x88ffcc : area ? 0xffaa55 : 0xffdd66;
+  return area ? { color, size: 1.5, grow: 4, opacity: 0.9 } : { color, size: 0.5, grow: 1.5, opacity: 0.9 };
+}
 
 function emitTrail(scene: THREE.Scene, pos: { x: number; y: number; z: number }): void {
   let p = trailPool.find((x) => x.life <= 0);
@@ -125,44 +137,48 @@ function emitTrail(scene: THREE.Scene, pos: { x: number; y: number; z: number })
   p.mesh.position.set(pos.x, pos.y, pos.z);
   p.mesh.visible = true;
   (p.mesh.material as THREE.MeshBasicMaterial).opacity = 0.7;
-  p.life = 0.22;
+  p.life = TRAIL_LIFE;
   p.mesh.scale.setScalar(1);
 }
 
 function emitImpact(scene: THREE.Scene, pos: { x: number; y: number; z: number }, kind: string, area: boolean): void {
-  const color = kind === 'nuclear' ? 0x88ffcc : area ? 0xffaa55 : 0xffdd66;
+  const look = impactLook(kind, area);
   let p = impactPool.find((x) => x.life <= 0);
   if (!p) {
     const mesh = new THREE.Mesh(
       new THREE.SphereGeometry(0.5, 8, 8),
-      new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.9, depthWrite: false }),
+      new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }),
     );
-    p = { mesh, life: 0 };
+    p = { mesh, life: 0, ...look };
     scene.add(mesh);
     impactPool.push(p);
   }
   p.mesh.position.set(pos.x, pos.y, pos.z);
   p.mesh.visible = true;
-  (p.mesh.material as THREE.MeshBasicMaterial).color.setHex(color);
-  p.life = 0.25;
-  p.mesh.scale.setScalar(area ? 1.5 : 0.8);
+  const material = p.mesh.material as THREE.MeshBasicMaterial;
+  material.color.setHex(look.color);
+  material.opacity = look.opacity;
+  Object.assign(p, look);
+  p.life = IMPACT_LIFE;
+  p.mesh.scale.setScalar(look.size);
 }
 
+/** The glows grow and fade with time, not with the number of frames drawn. */
 export function updateProjectilePools(dt: number): void {
   for (const p of trailPool) {
-    if (p.life > 0) {
-      p.life -= dt;
-      p.mesh.scale.multiplyScalar(1.6);
-      (p.mesh.material as THREE.MeshBasicMaterial).opacity *= 0.6;
-      if (p.life <= 0) p.mesh.visible = false;
-    }
+    if (p.life <= 0) continue;
+    p.life -= dt;
+    const left = Math.max(0, p.life / TRAIL_LIFE);
+    p.mesh.scale.setScalar(1 + (1 - left) * 2);
+    (p.mesh.material as THREE.MeshBasicMaterial).opacity = 0.7 * left * left;
+    if (p.life <= 0) p.mesh.visible = false;
   }
   for (const p of impactPool) {
-    if (p.life > 0) {
-      p.life -= dt;
-      p.mesh.scale.multiplyScalar(1.9);
-      (p.mesh.material as THREE.MeshBasicMaterial).opacity *= 0.6;
-      if (p.life <= 0) p.mesh.visible = false;
-    }
+    if (p.life <= 0) continue;
+    p.life -= dt;
+    const left = Math.max(0, p.life / IMPACT_LIFE);
+    p.mesh.scale.setScalar(p.size * (1 + (1 - left) * p.grow));
+    (p.mesh.material as THREE.MeshBasicMaterial).opacity = p.opacity * left * left;
+    if (p.life <= 0) p.mesh.visible = false;
   }
 }

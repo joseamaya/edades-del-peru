@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { RigInstance } from './RigInstance';
 import { createRigPose, type RigPose } from './rigPose';
+import { raisedForearm } from './handGrip';
 
 /** How a lord is held this frame: seated on a litter, or down before another. */
 export interface CourtPose {
@@ -12,6 +13,8 @@ export interface CourtPose {
   prostrate: number;
   /** 0 standing .. 1 sitting on the ground with the knees drawn up. */
   squat?: number;
+  /** 0 standing .. 1 on the knees with the body upright and the hands before it. */
+  kneel?: number;
 }
 
 const BONES = [
@@ -39,7 +42,7 @@ export class CourtPoser {
   private readonly pose: RigPose;
   private readonly hip: number;
 
-  constructor(rig: RigInstance) {
+  constructor(private readonly rig: RigInstance) {
     this.pose = createRigPose(rig, BONES);
     const pelvis = rig.root.getObjectByName('pelvis');
     let hip = 0.95;
@@ -59,18 +62,21 @@ export class CourtPoser {
    * down) from where it stands, in world metres: the rig's root is the unit's own group, which is placed after this.
    */
   apply(court: CourtPose, scale: number): number {
-    const { seated, prostrate, squat = 0 } = court;
+    const { seated, prostrate, squat = 0, kneel = 0 } = court;
     const { pose } = this;
     for (const side of ['l', 'r'] as const) {
       const out = side === 'l' ? 1 : -1;
       pose.turn(`thigh_${side}`, 'z', 9 * out * seated);
-      pose.turn(`thigh_${side}`, 'x', -96 * seated - 42 * prostrate - 118 * squat);
-      pose.turn(`calf_${side}`, 'x', 96 * seated + 128 * prostrate + 138 * squat);
-      pose.turn(`upperarm_${side}`, 'x', -22 * seated - 78 * prostrate - 46 * squat);
-      pose.turn(`lowerarm_${side}`, 'x', -46 * seated - 18 * prostrate - 38 * squat);
+      pose.turn(`thigh_${side}`, 'x', -96 * seated - 42 * prostrate - 118 * squat - 14 * kneel);
+      pose.turn(`calf_${side}`, 'x', 96 * seated + 128 * prostrate + 138 * squat + 104 * kneel);
+      pose.turn(`upperarm_${side}`, 'x', -22 * seated - 78 * prostrate - 46 * squat + 4 * kneel);
+      // A lord whose clips raise his arms on a weapon would sit with both fists at his face.
+      const raised = this.rig.raisedArms?.includes(side) ? raisedForearm(side) * Math.max(seated, squat, kneel) : 0;
+      pose.turn(`lowerarm_${side}`, 'x', raised - 46 * seated - 18 * prostrate - 38 * squat - 34 * kneel);
     }
-    for (const spine of ['spine_01', 'spine_02', 'spine_03']) pose.turn(spine, 'x', 19 * prostrate + 7 * squat);
+    for (const spine of ['spine_01', 'spine_02', 'spine_03'])
+      pose.turn(spine, 'x', 19 * prostrate + 7 * squat + 5 * kneel);
     const seatLift = court.seatHeight / scale + 0.1 - this.hip;
-    return (seated * seatLift - this.hip * (prostrate * KNEEL_DROP + squat * SQUAT_DROP)) * scale;
+    return (seated * seatLift - this.hip * ((prostrate + kneel) * KNEEL_DROP + squat * SQUAT_DROP)) * scale;
   }
 }

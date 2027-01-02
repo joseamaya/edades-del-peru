@@ -30,6 +30,7 @@ import {
   type RigAttireTools,
 } from './rigAttire';
 import { HANDLE_IN_FIST, closeHands, holdInHand } from './handGrip';
+import { lungeBack, meleeStep } from './meleeStance';
 import { limitShadowCasters } from './shadowCasters';
 import { nobleHeadPieces } from './nobleDress';
 import { isNaturalLook } from './naturalLook';
@@ -54,6 +55,10 @@ const CARRY_COLORS: Record<keyof Resources, number> = {
  * heroes and commanders keep separate pieces, which their own dress swaps and dyes.
  */
 /** Lords in the cloth of their rank (`incaDress.ts`): the hero's dyed garments would hide it. */
+const HIPS = new THREE.Vector3();
+const NO_STEP = { x: 0, z: 0 };
+/** How much larger than his men a hero stands. */
+const heroScale = (hero: CommanderDef): number => (hero.stature ?? 1.16) * (hero.bulk ?? 1);
 const NOBLE = /^(inca|inca_cusco|chimu)_noble_/;
 const ONE_PIECE = /^(inca|chanca|chimu)_(?!.*_hero$)/;
 
@@ -92,6 +97,8 @@ export class UnitView {
   private court: CourtPose | null = null;
   private courtPoser: CourtPoser | null = null;
   private identityDressed = false;
+  private duel: Unit | null = null;
+  private readonly step = { x: 0, z: 0 };
   private mounted = false;
   private joined = false;
 
@@ -138,12 +145,12 @@ export class UnitView {
       this.far = false;
     }
     if (noble) {
-      if (commander.hero) this.view.group.scale.multiplyScalar(1.16 * (commander.bulk ?? 1));
+      if (commander.hero) this.view.group.scale.multiplyScalar(heroScale(commander));
       this.dressNoble(commander);
       limitShadowCasters(this.rig!.root);
       return;
     }
-    this.view.group.scale.multiplyScalar(commander.hero ? 1.16 * (commander.bulk ?? 1) : 1.12);
+    this.view.group.scale.multiplyScalar(commander.hero ? heroScale(commander) : 1.12);
     if (!commander.hero) {
       if (this.mounted) this.dressMountedCommander(commander);
       else if (commander.uniform === 'military') this.dressFieldCommander(commander);
@@ -632,6 +639,7 @@ export class UnitView {
     this.rig?.setClipOverride('attack', attackClip);
   }
 
+  private pelvis: THREE.Object3D | null = null;
   /** Out of view, with its body hidden and unposed (`sync`). */
   private asleep = false;
   private missed = 0;
@@ -703,10 +711,36 @@ export class UnitView {
       this.missed = 0;
     }
     this.carry();
-    this.view.setPosition(u.pos.x, u.pos.y, u.pos.z);
+    this.keepDistance(dt);
+    this.view.setPosition(u.pos.x + this.step.x, u.pos.y, u.pos.z + this.step.z);
     this.view.setFacing(u.yaw);
+    this.holdGround();
     this.view.group.position.y += this.bobY;
     this.view.updateHealth(u.hp / u.maxHp);
+  }
+
+  /** The man this one fights hand to hand, both on foot; null for everyone else. */
+  setDuel(foe: Unit | null): void {
+    this.duel = foe;
+  }
+
+  /** Ease the figure to arm's length of its rival. */
+  private keepDistance(dt: number): void {
+    const want = this.duel ? meleeStep(this.unit.pos, this.duel.pos) : NO_STEP;
+    const ease = Math.min(1, dt * 7);
+    this.step.x += (want.x - this.step.x) * ease;
+    this.step.z += (want.z - this.step.z) * ease;
+  }
+
+  /** The strike clips carry the hips a stride forward: of two rivals, each ended up inside the other. */
+  private holdGround(): void {
+    if (this.asleep || !this.rig || (this.step.x === 0 && this.step.z === 0)) return;
+    this.pelvis ??= this.rig.root.getObjectByName('pelvis') ?? null;
+    if (!this.pelvis) return;
+    const at = this.view.group.position;
+    const back = lungeBack(this.pelvis.getWorldPosition(HIPS).sub(at), this.step);
+    at.x += back.x;
+    at.z += back.z;
   }
 
   /** On the first frame, once any commander's tag is known; the one tagged later is split again. */

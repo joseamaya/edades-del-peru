@@ -195,6 +195,9 @@ const HELD: readonly (readonly [string, number])[] = [
   ['hand', 0.9],
 ];
 
+/** Degrees the forearm already stands raised in an armed figure's clips. */
+export const raisedForearm = (side: Side): number => THREE.MathUtils.radToDeg(RAISED[side]) * 1.1;
+
 export const isCarriedClip = (name: string): boolean => CARRIED.has(name);
 
 /**

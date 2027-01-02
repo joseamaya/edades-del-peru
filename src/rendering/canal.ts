@@ -53,7 +53,7 @@ export function canalFlowTexture(downstream: 'u' | 'v' = 'v'): THREE.DataTexture
       const v = (y / size) * Math.PI * 2;
       // Broken, irregular streaks: two incommensurate waves so the tile does not read as stripes.
       const streak = 0.5 + 0.25 * Math.sin(u * 3 + Math.sin(v * 2) * 1.6) + 0.25 * Math.sin(u * 7 + v * 3.1);
-      const value = Math.round((0.78 + streak * 0.22) * 255);
+      const value = Math.round((0.9 + streak * 0.1) * 255);
       const i = (downstream === 'v' ? y * size + x : x * size + y) * 4;
       data[i] = value;
       data[i + 1] = value;
@@ -181,7 +181,8 @@ function strip(
   dB: number,
   yA: (s: Section) => number,
   yB: (s: Section) => number,
-  vSpan: number,
+  /** Metres across the strip, for the texture; a bank on falling ground is taller than it is wide. */
+  vSpan: number | ((s: Section) => number),
   uScale: number,
   /** Draw the covered stretches instead of the open ones. */
   roofed = false,
@@ -193,7 +194,8 @@ function strip(
     positions.set([s.x + s.nx * dA, yA(s), s.z + s.nz * dA], 2 * i * 3);
     positions.set([s.x + s.nx * dB, yB(s), s.z + s.nz * dB], (2 * i + 1) * 3);
     uvs.set([s.along / uScale, 0], 2 * i * 2);
-    uvs.set([s.along / uScale, vSpan / uScale], (2 * i + 1) * 2);
+    const across = typeof vSpan === 'number' ? vSpan : vSpan(s);
+    uvs.set([s.along / uScale, across / uScale], (2 * i + 1) * 2);
   });
   const indices: number[] = [];
   for (let i = 0; i < n - 1; i++) {
@@ -262,7 +264,9 @@ export function buildCanalGeometry(
   const earth: THREE.BufferGeometry[] = [];
   const walls: THREE.BufferGeometry[] = [];
   for (const side of [1, -1]) {
-    earth.push(strip(secs, side * foot, side * crest, ground(side * foot), at(CANAL_BANK_LIFT), foot - crest, 2));
+    const outer = ground(side * foot);
+    const slope = (s: Section) => Math.hypot(foot - crest, s.base + CANAL_BANK_LIFT - outer(s));
+    earth.push(strip(secs, side * foot, side * crest, outer, at(CANAL_BANK_LIFT), slope, 2));
     earth.push(strip(secs, side * crest, side * wall, at(CANAL_BANK_LIFT), at(CANAL_BANK_LIFT), CREST_WIDTH, 2));
     walls.push(strip(secs, side * wall, side * half, at(CANAL_BANK_LIFT), at(CANAL_BED_LIFT), WALL_RUN * 1.6, 1.2));
   }

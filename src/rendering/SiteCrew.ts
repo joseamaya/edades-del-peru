@@ -1,5 +1,6 @@
 import { CHARACTER_SCALE } from './characterScale';
 import * as THREE from 'three';
+import { CourtPoser, type CourtPose } from './courtPose';
 import type { CraftId } from './craftProps';
 import { acquireRig, loadModelAsset } from './ModelAssets';
 import { isNaturalLook } from './naturalLook';
@@ -52,6 +53,8 @@ export interface SiteCrewOptions {
   dwellClip?: 'build' | 'idle';
   /** The clip of the figures at the stations: at work by default, or only standing there (a crowd). */
   stationClip?: 'build' | 'idle';
+  /** The figures at the stations sit or kneel on the ground, waiting. */
+  stationSeated?: boolean;
   /** The figures at the stations sit at this craft instead (natural look only). */
   craft?: CraftId;
   /** The crew hides when the camera focus is farther than this from the route's middle. */
@@ -85,6 +88,10 @@ const CARAL_CAST = (index: number): CrewCast => ({
   variant: index % 2 === 0 ? 'caral_worker_m' : 'caral_worker_f',
 });
 
+/** On the ground: the men sit with their knees drawn up, the women kneel in their long dresses. */
+const SQUATTING: CourtPose = { seated: 0, seatHeight: 0, prostrate: 0, squat: 1 };
+const KNEELING: CourtPose = { seated: 0, seatHeight: 0, prostrate: 0, kneel: 1 };
+
 /** Longest frame the crew follows at full pace: 0.25 s of real time at the campaign pace. */
 const MAX_DT = 0.4;
 
@@ -100,6 +107,9 @@ interface Actor {
   walkClip: 'walk' | 'walk_carry';
   /** Drawing the far geometry. */
   far: boolean;
+  /** Holds a seated figure down; null for everyone else. */
+  poser: CourtPoser | null;
+  kneels: boolean;
   /** A group's figure on the move, against one standing at the road's end. */
   walking: boolean;
   /** Offset (metres, across the route) of this walker's lane at full width. */
@@ -135,6 +145,7 @@ export class SiteCrew {
   private readonly dwellTimes: [number, number];
   private readonly dwellClip: 'build' | 'idle';
   private readonly stationClip: 'build' | 'idle';
+  private readonly stationSeated: boolean;
   private readonly craft: CraftId | null;
   private readonly visibleDistance: number;
   private readonly laneWidth: number;
@@ -159,6 +170,7 @@ export class SiteCrew {
     this.dwellTimes = options.dwell ?? [1.2, 1.6];
     this.dwellClip = options.dwellClip ?? 'build';
     this.stationClip = options.stationClip ?? 'build';
+    this.stationSeated = options.stationSeated ?? false;
     this.craft = isNaturalLook() ? (options.craft ?? null) : null;
     this.visibleDistance = options.visibleDistance ?? 90;
     this.laneWidth = options.laneWidth ?? 0;
@@ -212,7 +224,14 @@ export class SiteCrew {
     this.group.visible = this.targetCount() > 0 && !far && this.actors.length > 0;
     if (!this.group.visible) return;
     for (const actor of this.actors) {
+      // The pose is turned on top of the clip, so the last one comes off before the clip moves on.
+      actor.poser?.reset();
       actor.rig.update(step);
+      if (actor.poser) {
+        const { x, z } = actor.station;
+        actor.rig.root.position.y =
+          this.heightAt(x, z) + actor.poser.apply(actor.kneels ? KNEELING : SQUATTING, CHARACTER_SCALE);
+      }
       if (eye) {
         const far = actor.rig.root.position.distanceTo(eye) > RIG_FAR_DISTANCE;
         if (far !== actor.far) {
@@ -355,6 +374,8 @@ export class SiteCrew {
         station,
         walkClip: carrying ? 'walk_carry' : 'walk',
         far: false,
+        poser: mode === 'work' && this.stationSeated ? new CourtPoser(rig) : null,
+        kneels: cast.variant?.endsWith('_f') ?? false,
         // Golden-ratio steps spread the lanes and paces evenly and the same way every time.
         lane: (((index * 0.618034) % 1) - 0.5) * this.laneWidth,
         pace: 0.85 + ((index * 0.381966 + 0.29) % 1) * 0.3,
