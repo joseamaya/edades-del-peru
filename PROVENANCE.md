@@ -745,7 +745,7 @@ re-encoded as Vorbis 112 kbps, 44.1 kHz stereo. Licence: <https://creativecommon
 - **Location**: `public/media/arica/intro-{bombardeo,morro,asalto,cumbre,epilogo}.webp` (1920x1080, WebP).
 - **Source**: captured from the game itself by `scripts/capture_cinema.mjs` (shots in `scripts/cinema-shots/republica.mjs`) on
   the 320 m plaza of 1880 (2026-12-29). Regenerate with `node scripts/capture_cinema.mjs --mission=m9_guerra_pacifico
-  [--only=ID,ID] [--gpu]`.
+[--only=ID,ID] [--gpu]`.
 - **Runtime**: the four act cards and the victory epilogue; the intro beats and the campaign path use `cine-*`, below.
 - **Content**: project-owned game renders: recreations of the game's own scenes, never historical photographs.
 - **Review**: no human art-review gate applies to in-engine captures.
@@ -1353,6 +1353,10 @@ re-encoded as Vorbis 112 kbps, 44.1 kHz stereo. Licence: <https://creativecommon
   - Contents: 1 skinned `Mannequin` mesh (65-bone humanoid rig), 43 clips; the base registry maps
     `Idle_Loop`, `Walk_Loop`, `Fixing_Kneeling` and `Sword_Attack`.
   - Attribution is optional under CC0 but credited here: models/animations by Quaternius.
+- **`melee_clips.glb` (2027-01-02)**: the blows, recoveries, guard and parry of hand-to-hand fights, no mesh: UAL2
+  `Sword_Regular_A_Rec`, `Sword_Regular_B`, `Sword_Regular_B_Rec`, `Sword_Regular_C`, `Sword_Block` and
+  `Idle_Shield_Loop` (Quaternius, CC0 1.0), cut by `scripts/build_melee_clips.py` from the same pinned `UAL2.glb` as
+  `human_base.glb` (SHA-256 `0815dd05531cae9bc313fc9c0ba81330bc72f8e19ec45f73738e74ddc5796a43`).
 - **`human_base.glb` (every human unit not built as a hero; named `caral_worker.glb` until 2026-12-17)**: the
   shared body, hair, cloth and clips that each culture dresses at runtime; it began as the Caral worker/scout pilot. It composes
   CC0 Quaternius **Universal Base Characters** (`Superhero_Female.glb` and `Superhero_Male.glb`, body/face),
@@ -1781,7 +1785,7 @@ docs/art/character-visual-pilot.md §19"`. No Blender
   - SHA-256 `d6f0358a984d3a30bac2ae4816fbb35568f095e7d14f1df207cfdd931a60e36e` (1,206,260 bytes); 1 skinned mesh
     (`GEO-Huascar_Body`, 39,281 triangles), 6 clips, 2048² JPEG. Silhouette IoU: front 0.90, side 0.93, back 0.89.
   - **Review**: `abstraction`. The light blue mantle, the tunic blue above and green below with three rows of tocapus
-    between, and the four ties on the legs follow Guaman Poma (*Nueva corónica*, 1615, p. 116), who writes some eighty
+    between, and the four ties on the legs follow Guaman Poma (_Nueva corónica_, 1615, p. 116), who writes some eighty
     years later and is hostile to him. The fringe is the Inca's. The face, the hair, the drawing of the tocapus, the
     llautu's colours, the red of the ties, the sandals, the size of the ear discs and his going without helmet, mace
     and shield are the game's. The tocapus are drawn by `cloth.py`, not read off the sheet.
@@ -1806,7 +1810,7 @@ docs/art/character-visual-pilot.md §19"`. No Blender
     Silhouette IoU: front 0.93, side 0.94, back 0.92.
   - **Review**: `abstraction`. No portrait of either from life is known: the faces, the hair and the ages are
     representations. Túpac Amaru I's velvet mantle and tunic, wool shoes of several colours and fringed crown follow
-    Baltasar de Ocampo (1610; Markham, *History of the Incas*, Hakluyt Society, 1907, p. 224), who describes him entering
+    Baltasar de Ocampo (1610; Markham, _History of the Incas_, Hakluyt Society, 1907, p. 224), who describes him entering
     Cusco as a prisoner; that he wore them in Vilcabamba, their cut, the ear discs and the llautu's colours are the
     game's. Chalcuchímac's mantle colour and tocapus are the game's.
 - **`micaela_bastidas_hero.glb` (m7_tupac_amaru) and `curi_paucar_hero.glb` (m_vilcabamba)**: since 2026-12-30, built for
@@ -1833,7 +1837,7 @@ docs/art/character-visual-pilot.md §19"`. No Blender
 - **`cusi_yupanqui_hero.glb` (m5_yahuar_pampa), `tupac_yupanqui_hero.glb` (m6_chimu_inca) and `quizquiz_hero.glb`
   (m6b_guerra_civil)**: since 2026-12-30, built for close-ups by `scripts/blender/hero_sheet/` with
   `scripts/blender/heroes/cusi_yupanqui.json`, `tupac_yupanqui.json` and `quizquiz.json` (`HERO_SHEET=… yarn
-  models:cusi-yupanqui`, `models:tupac-yupanqui`, `models:quizquiz`) over `art-src/heroes/hero_base_m_hi.glb` (the CC0
+models:cusi-yupanqui`, `models:tupac-yupanqui`, `models:quizquiz`) over `art-src/heroes/hero_base_m_hi.glb` (the CC0
   Quaternius male body, 65-bone skeleton and six clips). The garments (`closeup.py`: a one-piece cream uncu, a mantle
   knotted at the breast, a llautu, gold ear discs and short hair) and everything else are **project-authored**.
   - **Reference sheets**: one front/side/back/close-up character sheet each, generated in the author's ChatGPT

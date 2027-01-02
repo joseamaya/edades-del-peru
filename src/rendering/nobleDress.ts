@@ -78,17 +78,17 @@ function llautu(fit: HeadFit, insignia: CommanderDef['insignia']): Pieces {
  */
 function featheredTurban(fit: HeadFit): Pieces {
   const cloth = new THREE.Color(0x7f3a2e);
-  const y = fit.brow + (fit.crown - fit.brow) * 0.48;
+  const y = fit.brow + (fit.crown - fit.brow) * 0.64;
   const pieces: Pieces = [
-    [turn(fit, fit.radius * 1.14, 0.036, y), cloth],
-    [turn(fit, fit.radius * 1.02, 0.034, y + 0.045), cloth.clone().multiplyScalar(1.18)],
+    [turn(fit, fit.radius * 1.1, 0.028, y), cloth],
+    [turn(fit, fit.radius * 1.02, 0.028, y + 0.036), cloth.clone().multiplyScalar(1.18)],
     [
       new THREE.SphereGeometry(fit.radius * 1.02, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2)
         .scale(1, 0.75, 1.12)
-        .translate(0, y + 0.045, fit.centreZ),
+        .translate(0, y + 0.036, fit.centreZ),
       cloth,
     ],
-    [turn(fit, fit.radius * 1.36, 0.009, y - 0.006), new THREE.Color(YELLOW)],
+    [turn(fit, fit.radius * 1.28, 0.009, y - 0.006), new THREE.Color(YELLOW)],
   ];
   const back = fit.centreZ - fit.radius * 1.62;
   for (const side of [-1, 1]) {

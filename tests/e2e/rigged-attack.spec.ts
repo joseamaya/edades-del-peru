@@ -141,13 +141,14 @@ test('rigged firearm soldiers play the firearm clip and line infantry the stock 
     return { rifleman: attack(rifleman), soldier: attack(soldier), commander: commanderClip };
   }, Object.keys(COMMANDERS));
 
-  expect(result.rifleman.variant).toMatch(/^republica_ranged_[fm]$/);
+  expect(result.rifleman.variant).toMatch(/^republica_(linea_)?ranged_[fm]$/);
   expect(result.rifleman.state).toBe('attack');
   expect(result.rifleman.clip).toBe('Rifle_Shoot');
   expect(result.rifleman.recoil, 'the rifle clip binds and differs from Pistol_Shoot').toBeGreaterThan(0.05);
-  expect(result.soldier.variant).toMatch(/^republica_soldier_[fm]$/);
+  expect(result.soldier.variant).toMatch(/^republica_(linea_)?soldier_[fm]$/);
   expect(result.soldier.state).toBe('attack');
-  expect(result.soldier.clip).toBe('Sword_Regular_A');
+  // Hand to hand, the blow, the recovery, the guard and the parry take turns.
+  expect(result.soldier.clip).toMatch(/^(Swing_[AB]|Sword_(Regular_[AC]|Block)|Idle_Shield_Loop)$/);
   expect(result.commander, 'a tagged field commander keeps the sabre override').toBe('Sword_Regular_A');
   expect(errors).toEqual([]);
 });

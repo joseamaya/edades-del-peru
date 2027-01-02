@@ -11,8 +11,8 @@ export type Headwear =
   | 'band'
   /** Moche men's tied headcloth. */
   | 'headcloth'
-  /** Chimú men's turban: a long strip of cotton wound round the head, its two ends hanging behind. */
-  | 'turban'
+  /** Chimú men's tall cap with a flat top. */
+  | 'tall_cap'
   /** Caral: a ring of twisted fibre bundles. */
   | 'fibre'
   /** Chavín: the band with an ornament on the forehead. */
@@ -40,8 +40,8 @@ export interface DressLook {
   head?: Headwear;
   /** The headcloth's own colour. */
   cloth?: number;
-  /** A turban whose ends are woven with lozenges and fringed, in this colour over the cloth. */
-  turbanEnds?: number;
+  /** The woven band round the foot of the tall cap. */
+  capBand?: number;
   /** A half-moon standing on the brow. */
   halfMoon?: boolean;
   /** Carries the square shield instead of the round one. */

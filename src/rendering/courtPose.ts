@@ -29,6 +29,8 @@ const BONES = [
   'upperarm_r',
   'lowerarm_l',
   'lowerarm_r',
+  'hand_l',
+  'hand_r',
 ] as const;
 
 /** Length of the thigh as a share of the hip's height: how far the hips drop when the knees touch the ground. */
@@ -69,10 +71,14 @@ export class CourtPoser {
       pose.turn(`thigh_${side}`, 'z', 9 * out * seated);
       pose.turn(`thigh_${side}`, 'x', -96 * seated - 42 * prostrate - 118 * squat - 14 * kneel);
       pose.turn(`calf_${side}`, 'x', 96 * seated + 128 * prostrate + 138 * squat + 104 * kneel);
-      pose.turn(`upperarm_${side}`, 'x', -22 * seated - 78 * prostrate - 46 * squat + 4 * kneel);
+      pose.turn(`upperarm_${side}`, 'x', -24 * seated - 78 * prostrate - 46 * squat + 4 * kneel);
       // A lord whose clips raise his arms on a weapon would sit with both fists at his face.
       const raised = this.rig.raisedArms?.includes(side) ? raisedForearm(side) * Math.max(seated, squat, kneel) : 0;
-      pose.turn(`lowerarm_${side}`, 'x', raised - 46 * seated - 18 * prostrate - 38 * squat - 34 * kneel);
+      pose.turn(`lowerarm_${side}`, 'x', raised - 30 * seated - 18 * prostrate - 38 * squat - 34 * kneel);
+      pose.turn(`upperarm_${side}`, 'z', -16 * out * seated);
+      // Seated, the palms go down on the knees: with the forearm forward, its own axis is z.
+      pose.turn(`lowerarm_${side}`, 'z', 40 * out * seated);
+      pose.turn(`hand_${side}`, 'z', 45 * out * seated);
     }
     for (const spine of ['spine_01', 'spine_02', 'spine_03'])
       pose.turn(spine, 'x', 19 * prostrate + 7 * squat + 5 * kneel);

@@ -30,6 +30,8 @@ import {
   type RigAttireTools,
 } from './rigAttire';
 import { HANDLE_IN_FIST, closeHands, holdInHand } from './handGrip';
+import { GUARD, PARRY, SWINGS } from './meleeClips';
+import { blowDelay, ownShare } from './meleeRhythm';
 import { lungeBack, meleeStep } from './meleeStance';
 import { limitShadowCasters } from './shadowCasters';
 import { nobleHeadPieces } from './nobleDress';
@@ -98,6 +100,10 @@ export class UnitView {
   private courtPoser: CourtPoser | null = null;
   private identityDressed = false;
   private duel: Unit | null = null;
+  /** The hand-to-hand fight as drawn: the blow to come, the clip under way and its pace. */
+  private readonly fight = { on: false, cooldown: 0, turn: 0, wait: -1, left: 0, guard: false, rate: 1, struck: -1 };
+  /** Strikes with a hand weapon, so the combat clips are his; null until he is dressed. */
+  private fencer: boolean | null = null;
   private readonly step = { x: 0, z: 0 };
   private mounted = false;
   private joined = false;
@@ -724,6 +730,51 @@ export class UnitView {
     this.duel = foe;
   }
 
+  /** Strike, recover, stand on guard and parry, each at his own beat (`blowDelay`). */
+  private tradeBlows(dt: number): void {
+    const { unit: u, fight: f, rig } = this;
+    if (!rig || !this.duel) return;
+    const every = u.stats.attackSpeed;
+    if (!f.on) Object.assign(f, { on: true, cooldown: 0, wait: -1, left: 0, guard: false, struck: -1 });
+    if (u.attackCooldown > f.cooldown + 0.05) f.wait = blowDelay(u.id, this.duel.id, ++f.turn, every);
+    f.cooldown = u.attackCooldown;
+    // A blow about to fall is not broken off by the one received.
+    if (f.struck >= 0 && (f.struck -= dt) < 0 && (f.wait < 0 || f.wait > 0.35)) rig.playHit();
+    if (rig.hitPlaying) {
+      if (f.wait >= 0) f.wait = Math.max(0, f.wait - dt);
+      return;
+    }
+    f.left -= dt;
+    if (f.wait >= 0 && (f.wait -= dt) < 0) {
+      const pick = ownShare(u.id, f.turn + 31);
+      // The long overhead blow only where there is time for it.
+      const swing = SWINGS[pick < 0.45 ? 0 : pick < 0.85 || every < 1.3 ? 1 : 2];
+      const length = rig.strike(swing);
+      if (!length) return;
+      f.rate = Math.min(1.35, Math.max(0.85, length / (every * 0.95))) * (0.94 + ownShare(u.id, 7) * 0.12);
+      f.left = length / f.rate;
+      f.guard = false;
+      this.duel.unitView?.parry(ownShare(u.id, f.turn + 57));
+    } else if (f.left <= 0 && !f.guard) {
+      rig.strike(GUARD, true, 0.2);
+      f.rate = 0.9 + ownShare(u.id, 11) * 0.25;
+      f.guard = true;
+    }
+  }
+
+  /** The rival's blow is coming: on guard he mostly parries it, or else it shakes him as it lands. */
+  private parry(chance: number): void {
+    const f = this.fight;
+    if (!f.on || !f.guard || !this.rig) return;
+    if (chance > 0.6) {
+      f.struck = 0.26;
+      return;
+    }
+    f.rate = 1.25;
+    f.left = Math.min(0.75, this.rig.strike(PARRY) / f.rate);
+    f.guard = false;
+  }
+
   /** Ease the figure to arm's length of its rival. */
   private keepDistance(dt: number): void {
     const want = this.duel ? meleeStep(this.unit.pos, this.duel.pos) : NO_STEP;
@@ -799,14 +850,21 @@ export class UnitView {
         task: tool ? (tool === 'pick' ? 'mine' : 'tree') : onField ? 'farm' : u.lastGather?.kind,
       });
       this.rig.setWorkTool(tool);
-      this.rig.play(this.court ? 'idle' : state);
-      if (!u.dead && u.hitReact > 0 && !this.rig.hitPlaying) this.rig.playHit();
+      this.fencer ??= this.rig.fences();
+      if (state === 'attack' && this.duel && !this.court && this.fencer) this.tradeBlows(dt);
+      else {
+        this.fight.on = false;
+        this.rig.play(this.court ? 'idle' : state);
+      }
+      if (!u.dead && !this.fight.on && u.hitReact > 0 && !this.rig.hitPlaying) this.rig.playHit();
       this.animateFishing(state === 'gather', time);
       if (state === 'hunt' && this.rig.hasState('hunt') && u.lastGather)
         u.ctx?.resourceNodes.get(u.lastGather.id)?.nodeView?.shyFrom(u.pos);
       const reference = this.rig.referenceSpeed(state);
       const maxRate = state === 'run' ? RUN_CLIP_RATE_MAX : WALK_CLIP_RATE_MAX;
-      this.rig.setPlaybackRate(reference ? clamp(speed / reference, WALK_CLIP_RATE_MIN, maxRate) : 1);
+      this.rig.setPlaybackRate(
+        reference ? clamp(speed / reference, WALK_CLIP_RATE_MIN, maxRate) : this.fight.on ? this.fight.rate : 1,
+      );
       this.courtPoser?.reset();
       this.rig.update(dt);
       this.bobY = (this.court && this.courtPoser?.apply(this.court, this.view.group.scale.y)) || -SOLE_GAP;

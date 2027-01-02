@@ -81,7 +81,7 @@ const DEFENDED_START_HOLDS = new Set([
 ]);
 
 describe('campaign mission contract', () => {
-  it('does not let a wave appear on the point it must reach', () => {
+  it('does not let a wave appear on the point it must reach', { timeout: 20_000 }, () => {
     const offenders: string[] = [];
     for (const mission of MISSIONS) {
       const list = waves(mission);

@@ -120,7 +120,7 @@ describe('dress by rank in the Inca missions', () => {
     expect(moved).toBeLessThan(plain.count / 2);
   });
 
-  it('winds the Chimú turban in several turns with its ends behind, a half-moon only for the elite', () => {
+  it('gives Chimú warriors and bearers the tall flat cap, a half-moon only to the elite', () => {
     const chimu = INCA_DRESS.chimu!;
     const [soldier, elite] = [chimu.soldier as readonly DressLook[], chimu.elite as readonly DressLook[]];
     const skull = { crown: 0.292, brow: 0.12, radius: 0.102, centreZ: 0.04 };
@@ -135,14 +135,20 @@ describe('dress by rank in the Inca missions', () => {
       return box.clone();
     };
     for (const look of [...soldier, ...elite]) {
-      expect(look.head).toBe('turban');
+      expect(look.head).toBe('tall_cap');
       expect(coversHair(look)).toBe(true);
       expect(look.squareShield).toBe(true);
-      expect(bounds(look).min.y, 'the ends hang below the brow').toBeLessThan(skull.brow - 0.1);
+      expect(bounds(look).max.y, 'it rises over the crown').toBeGreaterThan(skull.crown + 0.02);
     }
     expect(soldier.some((look) => look.halfMoon)).toBe(false);
     expect(elite.every((look) => look.halfMoon)).toBe(true);
     expect(bounds(elite[0]!).max.z).toBeGreaterThan(bounds(soldier[0]!).max.z);
+    const men = (role: 'worker' | 'villager') => (chimu[role] as { m: readonly DressLook[] }).m;
+    expect(men('villager').every((look) => look.head === 'tall_cap')).toBe(true);
+    expect(
+      men('worker').every((look) => look.head === 'headcloth'),
+      'a cloth for the common people',
+    ).toBe(true);
   });
 
   it('cuts each usuta to its own foot, whatever way the foot is turned', () => {

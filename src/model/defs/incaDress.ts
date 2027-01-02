@@ -56,16 +56,25 @@ const inca = (mantle?: number): Partial<Record<DressRole, RoleDress>> => {
 };
 
 const COTTON = [0xc6b998, 0xa98b64, 0xb7a27c] as const;
-const SHORT = { loincloth: true, head: 'turban' } as const;
-/** Red of the fringe and the lozenges on the ends of the turban in the Met (1979.206.596). */
-const TURBAN_RED = 0x8f3036;
-/** Men of the north coast: a short wide shirt over the loincloth and a turban. */
+const SHORT = { loincloth: true, head: 'tall_cap' } as const;
+/** Red of the fringes of the textiles of the coast in the Met (1979.206.596). */
+const CAP_RED = 0x8f3036;
+/** Men of the north coast: a short wide shirt over the loincloth and a tall cap with a flat top. */
 const shirt = (color: number, cloth: number, more: Partial<DressLook> = {}): DressLook =>
   plain(color, 0xc6b998, color, 0x7a5a3c, { ...SHORT, cloth, ...more });
 /** Women: one long, wide tunic, loose from the shoulders. */
 const capuz = (color: number): DressLook => dress(color, color, 0x5e4431, { head: 'bare' });
 
-const CHIMU_MEN: Looks = [shirt(COTTON[0], 0xa98b64), shirt(COTTON[1], 0xc6b998), shirt(COTTON[2], 0x8a6a48)];
+/** Those who work the land tie a cloth round the head (Oviedo and Zárate). */
+const CHIMU_MEN: Looks = [
+  shirt(COTTON[0], 0xa98b64, { head: 'headcloth', band: 0x6f5337 }),
+  shirt(COTTON[1], 0xc6b998, { head: 'headcloth', band: 0x8a6a48 }),
+  shirt(COTTON[2], 0x8a6a48, { head: 'headcloth', band: 0x54402f }),
+];
+/** Bearers and retainers wear the cap, as the litter bearer carved in wood at Huaca Takaynamo. */
+const CHIMU_BEARERS: Looks = [0x6f5337, 0x54402f, 0x7d6343].map((cap, i) =>
+  shirt(COTTON[i]!, cap, { mantle: { color: 0x8a6a48, length: 0.3 } }),
+);
 const CHIMU_WOMEN: Looks = [capuz(0xc6b998), capuz(0x9a7a56), capuz(0xb39a72)];
 
 /** The Chancas' cords: that they are red and ochre is the game's. */
@@ -95,20 +104,20 @@ export const INCA_DRESS: Partial<Record<AndeanCulture, Partial<Record<DressRole,
     worker: { m: CHIMU_MEN, f: CHIMU_WOMEN },
     scout: { m: CHIMU_MEN, f: CHIMU_WOMEN },
     villager: {
-      m: CHIMU_MEN.map((look) => ({ ...look, mantle: { color: 0x8a6a48, length: 0.3 } })),
+      m: CHIMU_BEARERS,
       f: CHIMU_WOMEN,
     },
     amauta: { m: [shirt(COTTON[0], COTTON[0], { mantle: { color: 0x7f3a2e, length: 0.4 } })], f: [capuz(COTTON[0])] },
     soldier: [
-      shirt(0xa98b64, 0x7d6343, { painted: 'chimu_band', band: 0xc6b998, turbanEnds: 0x46565f, squareShield: true }),
+      shirt(0xa98b64, 0x5f4a36, { painted: 'chimu_band', band: 0xc6b998, capBand: 0x35566b, squareShield: true }),
     ],
-    ranged: [shirt(0xa98b64, 0xb7a27c, { painted: 'chimu_band', band: 0x46565f })],
+    ranged: [shirt(0xa98b64, 0x6f5840, { painted: 'chimu_band', band: 0x46565f })],
     elite: [
-      shirt(0xc6b998, 0x7d6343, {
+      shirt(0xc6b998, 0x5a3b2b, {
         painted: 'chimu_guard',
         band: 0xc6b998,
         metalEars: true,
-        turbanEnds: TURBAN_RED,
+        capBand: CAP_RED,
         halfMoon: true,
         squareShield: true,
       }),
