@@ -5,6 +5,7 @@ import { HUMAN_BASE_ASSET_ID, type ModelAssetId, type RigVariant } from '../mode
 import { MODEL_ASSET_DEFS, type ModelAssetDefinition } from './modelAssetRegistry';
 import { BRISK_WALK_CLIP, briskWalkClip, groundClip, levelFeet } from './briskWalk';
 import { faceTriangles } from './faceTriangles';
+import { addMeleeClips, loadMeleeClips } from './meleeClips';
 import { RigInstance } from './RigInstance';
 import { consolidateSkinnedPrimitives } from './modelConsolidation';
 import { setMountedRiderFactory } from './mountedAttire';
@@ -160,8 +161,9 @@ export function loadModelAsset(id: ModelAssetId): Promise<LoadedModelAsset | nul
   const promise = new GLTFLoader()
     .setMeshoptDecoder(MeshoptDecoder)
     .loadAsync(definition.url)
-    .then((gltf) => {
+    .then(async (gltf) => {
       const asset = finalize(id, gltf, definition);
+      if (asset.clipNames.has('Sword_Regular_A')) addMeleeClips(asset.clipNames, await loadMeleeClips());
       if (startedAt !== generation) {
         disposeAsset(asset);
         return null;

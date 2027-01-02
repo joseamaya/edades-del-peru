@@ -404,138 +404,141 @@ function woundCords(head: Skull, look: DressLook): Pieces {
   return pieces;
 }
 
-/** One end of the turban, five cells wide, from the head down: the lozenges of the piece in the Met. */
-const TURBAN_END = ['#####', '..#..', '.#.#.', '#.#.#', '.#.#.', '..#..', '.#.#.', '#.#.#', '.#.#.', '..#..', '#####'];
+/** The cap's weave from the foot up, one repeat: a fret between cream lines, then small lozenges. */
+const CAP_WEAVE = [
+  '########',
+  'cccccccc',
+  '#...##..',
+  '#.#.#.#.',
+  '###...#.',
+  'cccccccc',
+  '########',
+  '########',
+  '###.####',
+  '##.#.###',
+  '###.####',
+  '########',
+  'cccccccc',
+  '########',
+];
 
 /**
- * Chimú: a strip of cotton several metres long wound round the head, dark and pale threads flecking the cloth, its
- * ends woven with lozenges and fringed in red (Metropolitan Museum, 1979.206.596, 12th-15th century; 4.57 m by 16.5 cm).
- * How it was wound is not recorded: the crossing turns are the game's. The half-moon edged with beads is the one on
- * the silver warrior of the same museum (1978.412.162).
+ * Chimu: a tall cap with a flat top, narrower upwards, over cropped hair. It is the headgear of the standing man in
+ * wood (Metropolitan Museum, 312952, 1300-1470) and, as a trapezoid, of the litter bearer found at Huaca Takaynamo in
+ * Chan Chan. That it is of cloth with a woven band is the game's. The half-moon edged with beads stands on the
+ * forehead, as on the silver warrior of the same museum (1978.412.162).
  */
-function chimuTurban(skull: Skull, look: DressLook): Pieces {
-  const cloth = new THREE.Color(look.cloth ?? 0xb7a27c);
-  const pale = cloth.clone().lerp(new THREE.Color(0xe0d4b6), 0.16);
-  const deep = cloth.clone().multiplyScalar(0.62);
+function chimuCap(skull: Skull, look: DressLook): Pieces {
+  const cloth = new THREE.Color(look.cloth ?? 0x6b4a33);
+  const cream = new THREE.Color(0xbfae86);
+  const hair = new THREE.Color(0x1d1511);
   const pieces: Pieces = [];
-  const span = skull.crown - skull.brow;
-  const back = skull.centreZ - 0.014;
-  const cells = new Map<THREE.Color, number[]>();
-  const quad = (color: THREE.Color, p: number[], q: number[], r: number[], s: number[]): void => {
-    let out = cells.get(color);
-    if (!out) cells.set(color, (out = []));
+  const back = skull.centreZ - 0.012;
+  const foot = skull.brow + 0.036;
+  const top = skull.crown + 0.024;
+  const COLUMNS = 48;
+  // A little fuller over the temples and behind, as a soft cap sits on a head; never a true cone.
+  const at = (theta: number, up: number): [number, number, number] => {
+    const r = skull.radius * (1.17 - 0.26 * up + 0.07 * Math.sin(Math.PI * up));
+    const sag = (0.007 * Math.sin(theta * 2 + 0.6) + 0.004 * Math.sin(theta * 5)) * up;
+    return [
+      Math.sin(theta) * r,
+      foot + (top - foot) * up + sag - 0.014 * (1 - Math.cos(theta)) * (1 - up),
+      back + Math.cos(theta) * r * 1.2,
+    ];
+  };
+  const faces = new Map<THREE.Color, number[]>();
+  const quad = (color: THREE.Color, c: number, u0: number, u1: number): void => {
+    const [t0, t1] = [(c / COLUMNS) * Math.PI * 2, ((c + 1) / COLUMNS) * Math.PI * 2];
+    const [p, q, r, s] = [at(t0, u0), at(t1, u0), at(t1, u1), at(t0, u1)];
+    let out = faces.get(color);
+    if (!out) faces.set(color, (out = []));
     out.push(...p, ...q, ...r, ...p, ...r, ...s);
   };
-  // Each turn is a flat band that bulges a little and lies askew on the last, so its edge shows over the one below.
-  const COLUMNS = 60;
-  const turn = (radius: number, y: number, width: number, lean: number, roll: number): void => {
-    const section = [
-      [0.985, 0],
-      [1.035, 0.28],
-      [1.03, 0.7],
-      [0.955, 1],
-    ] as const;
-    const at = (column: number, row: number): number[] => {
-      const theta = (column / COLUMNS) * Math.PI * 2;
-      const [bulge, up] = section[row]!;
-      const slack = 1 + 0.012 * Math.sin(theta * 3 + roll * 5);
-      const r = radius * bulge * slack;
-      const tilt = lean * Math.sin(theta) + roll * Math.cos(theta);
-      return [Math.sin(theta) * r, y + up * width + tilt * radius, back + Math.cos(theta) * r * 1.2];
-    };
-    // The fold a turn makes over the one below is in shade; the rest is one cloth, only lightly flecked.
-    for (let row = 0; row < section.length - 1; row++)
-      for (let column = 0; column < COLUMNS; column++) {
-        const color = row === 0 ? deep : (column * 5 + row * 3) % 7 === 0 ? pale : cloth;
-        quad(color, at(column, row), at(column + 1, row), at(column + 1, row + 1), at(column, row + 1));
-      }
-  };
-  const low = skull.brow + span * 0.2;
-  turn(skull.radius * 1.24, low, 0.058, 0.09, 0.05);
-  turn(skull.radius * 1.2, low + 0.034, 0.056, -0.13, 0.03);
-  turn(skull.radius * 1.1, low + 0.068, 0.054, 0.12, -0.05);
-  turn(skull.radius * 0.93, low + 0.1, 0.05, -0.1, -0.02);
-  // The crown shows between the turns, drawn in to a flat top.
-  pieces.push([
-    latheProfile(
-      [
-        [skull.radius * 1.12, low + 0.02],
-        [skull.radius * 1.04, low + 0.1],
-        [skull.radius * 0.78, skull.crown + 0.012],
-        [skull.radius * 0.4, skull.crown + 0.03],
-        [0, skull.crown + 0.026],
-      ],
-      16,
-    )
-      .scale(1, 1, 1.2)
-      .translate(0, 0, back),
-    deep,
-  ]);
-  const rear = back - skull.radius * 1.42;
-  const figure = look.turbanEnds === undefined ? null : new THREE.Color(look.turbanEnds);
-  const red = new THREE.Color(0x8f3036);
-  const cream = new THREE.Color(0xcfc2a2);
-  for (const side of [-1, 1]) {
-    const cell = 0.0125;
-    const rows = figure ? TURBAN_END.length : 5;
-    const long = rows * 0.0165;
-    // Falls from under the first turn and swings a little outwards.
-    const at = (column: number, down: number): number[] => {
-      const x = (column - 2.5) * cell;
-      return [side * (0.04 + down * 0.1) + x, low + 0.03 - down, rear - 0.05 * down - 0.004 * Math.cos(column * 1.3)];
-    };
-    for (let row = 0; row < rows; row++)
-      for (let column = 0; column < 5; column++) {
-        const [top, bottom] = [row * 0.0165, (row + 1) * 0.0165];
-        const color = figure ? (TURBAN_END[row]![column] === '#' ? figure : cream) : row === rows - 1 ? deep : cloth;
-        quad(color, at(column, top), at(column + 1, top), at(column + 1, bottom), at(column, bottom));
-      }
-    if (!figure) continue;
-    for (let i = 0; i < 5; i++) {
-      const [x, y, z] = at(i + 0.5, long) as [number, number, number];
-      const yarn = 0.05 + ((i * 7) % 3) * 0.006;
-      pieces.push([new THREE.ConeGeometry(0.0062, yarn, 4).rotateX(Math.PI).translate(x, y - yarn / 2, z), red]);
+  const rows = CAP_WEAVE.length;
+  const line = new THREE.Color(look.capBand ?? 0x8a6a48);
+  for (let c = 0; c < COLUMNS; c++)
+    for (let row = 0; row < rows; row++) {
+      const cell = CAP_WEAVE[row]![c % 8];
+      quad(cell === '#' ? cloth : cell === 'c' ? line : cream, c, row / rows, (row + 1) / rows);
     }
-  }
-  for (const [color, positions] of cells) {
+  for (const [color, positions] of faces) {
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
     geometry.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array((positions.length / 3) * 2), 2));
-    geometry.computeVertexNormals();
+    // Round normals across the cells, so the weave does not read as bricks.
+    const normals: number[] = [];
+    for (let i = 0; i < positions.length; i += 3) {
+      const n = new THREE.Vector3(positions[i]!, 0.0, (positions[i + 2]! - back) / 1.44)
+        .normalize()
+        .setY(0.16)
+        .normalize();
+      normals.push(n.x, n.y, n.z);
+    }
+    geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
     pieces.push([geometry, color]);
   }
-  if (look.halfMoon) {
-    const metal = new THREE.Color(0xa8803c);
-    const radius = skull.radius * 0.98;
-    const front = back + skull.radius * 1.5;
-    const stand = (geometry: THREE.BufferGeometry): THREE.BufferGeometry =>
-      geometry.rotateX(-0.14).translate(0, low + 0.045, front);
-    pieces.push([
-      stand(
-        new THREE.CylinderGeometry(radius, radius, 0.008, 18, 1, false, 0, Math.PI)
-          .rotateX(Math.PI / 2)
-          .rotateZ(Math.PI / 2),
-      ),
-      metal,
-    ]);
-    pieces.push([stand(new THREE.TorusGeometry(radius, 0.006, 4, 18, Math.PI)), metal.clone().multiplyScalar(0.7)]);
-    for (let i = 0; i <= 10; i++) {
-      const theta = (i / 10) * Math.PI;
-      const bead = new THREE.SphereGeometry(0.0085, 6, 4).translate(
-        Math.cos(theta) * radius * 0.82,
-        Math.sin(theta) * radius * 0.82 + 0.004,
-        0.006,
-      );
-      pieces.push([stand(bead), metal.clone().lerp(new THREE.Color(0xffe2a0), 0.35)]);
-    }
-  }
+  const topRadius = skull.radius * 0.91;
+  pieces.push([
+    latheProfile(
+      [
+        [topRadius, top],
+        [topRadius * 0.9, top + 0.012],
+        [topRadius * 0.5, top + 0.008],
+        [0, top + 0.002],
+      ],
+      24,
+    )
+      .scale(1, 1, 1.2)
+      .translate(0, 0, back),
+    cloth.clone().multiplyScalar(0.86),
+  ]);
+  // Cropped hair from temple to temple under the cap.
+  pieces.push([
+    new THREE.CylinderGeometry(skull.radius * 1.1, skull.radius * 1.0, 0.09, 20, 2, true, 1.15, Math.PI * 2 - 2.3)
+      .scale(1, 1, 1.18)
+      .translate(0, foot - 0.03, back),
+    hair,
+  ]);
+  if (look.halfMoon) pieces.push(...halfMoon(skull, back, foot));
   return pieces;
+}
+
+/** A sheet of metal cut in a half-moon, its rim beaten in beads, standing on the brow against the cap. */
+function halfMoon(skull: Skull, back: number, foot: number): Pieces {
+  const metal = new THREE.Color(0x9a7336);
+  const radius = skull.radius * 1.16;
+  const front = back + skull.radius * 1.4;
+  const stand = (geometry: THREE.BufferGeometry): THREE.BufferGeometry =>
+    geometry.rotateX(-0.1).translate(0, foot + 0.05, front);
+  const arc = (from: number, to: number, depth: number): THREE.BufferGeometry => {
+    const shape = new THREE.Shape();
+    shape.absarc(0, 0, to, 0, Math.PI, false);
+    if (from > 0) shape.absarc(0, 0, from, Math.PI, 0, true);
+    return new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 22 });
+  };
+  const pieces: Pieces = [
+    [stand(arc(0, radius * 0.7, 0.006)), metal],
+    [stand(arc(radius * 0.7, radius, 0.004)), metal.clone().multiplyScalar(0.72)],
+    [stand(arc(radius * 0.67, radius * 0.72, 0.01)), metal.clone().lerp(new THREE.Color(0xffe2a0), 0.25)],
+    [stand(arc(radius * 0.96, radius * 1.01, 0.01)), metal.clone().lerp(new THREE.Color(0xffe2a0), 0.25)],
+  ];
+  for (let i = 0; i <= 12; i++) {
+    const theta = ((i + 0.35) / 12.7) * Math.PI;
+    const bead = new THREE.SphereGeometry(0.0098, 7, 5).translate(
+      Math.cos(theta) * radius * 0.84,
+      Math.sin(theta) * radius * 0.84,
+      0.006,
+    );
+    pieces.push([stand(bead), metal.clone().lerp(new THREE.Color(0xffe2a0), 0.4)]);
+  }
+  return pieces.map(([geometry, color]) => [geometry.index ? geometry.toNonIndexed() : geometry, color]);
 }
 
 /** The look's headwear in head-local space; null keeps the woven band. */
 export function headwearPieces(skull: Skull, look: DressLook): Pieces | null {
   if (look.head === 'headcloth') return headcloth(skull, look);
-  if (look.head === 'turban') return chimuTurban(skull, look);
+  if (look.head === 'tall_cap') return chimuCap(skull, look);
   if (look.head === 'fibre') return fibreHeaddress(skull);
   if (look.head === 'forehead') return foreheadBand(skull, look);
   if (look.head === 'corners') return fourCorneredHat(skull);
@@ -547,7 +550,7 @@ export function headwearPieces(skull: Skull, look: DressLook): Pieces | null {
 
 /** Whether the hair is out of sight under the headwear. */
 export function coversHair(look: DressLook): boolean {
-  return ['headcloth', 'turban', 'cane_helmet', 'cords', 'cropped'].includes(look.head ?? '');
+  return ['headcloth', 'tall_cap', 'cane_helmet', 'cords', 'cropped'].includes(look.head ?? '');
 }
 
 /** Two discs at the ears, bone or shell: no metal is claimed for these. */

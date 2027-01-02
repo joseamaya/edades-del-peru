@@ -233,6 +233,29 @@ export class RigInstance {
     this.variant?.setTask?.(actual);
   }
 
+  /** Whether its attack is the plain swing the combat clips go with (`meleeClips.ts`). */
+  fences(): boolean {
+    return this.actions.get('attack')?.getClip().name === 'Sword_Regular_A' && this.asset.clipNames.has('Swing_A');
+  }
+
+  /** Play a named combat clip as the attack state: once and held, or in a loop. Returns its length. */
+  strike(name: string, loop = false, fade = 0.12): number {
+    const clip = this.asset.clipNames.get(name);
+    if (this.disposed || !clip || this.hitRemaining > 0) return 0;
+    const next = this.mixer.clipAction(clip);
+    const previous = this.current ? this.actions.get(this.current) : undefined;
+    next.reset();
+    next.setLoop(loop ? THREE.LoopRepeat : THREE.LoopOnce, Infinity);
+    next.clampWhenFinished = true;
+    next.setEffectiveTimeScale(1);
+    next.setEffectiveWeight(1);
+    if (previous && previous !== next) previous.fadeOut(fade);
+    next.fadeIn(previous === next ? 0 : fade).play();
+    this.actions.set('attack', next);
+    this.current = 'attack';
+    return clip.duration;
+  }
+
   /** Play a one-shot hit reaction over the current state; ignored when the asset has no clip. */
   playHit(fade = 0.08): void {
     if (this.disposed || !this.hitAction || this.hitRemaining > 0 || this.hitCooldown > 0 || !this.current) return;
