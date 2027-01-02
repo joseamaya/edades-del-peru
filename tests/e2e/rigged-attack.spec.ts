@@ -141,7 +141,7 @@ test('rigged firearm soldiers play the firearm clip and line infantry the stock 
     return { rifleman: attack(rifleman), soldier: attack(soldier), commander: commanderClip };
   }, Object.keys(COMMANDERS));
 
-  expect(result.rifleman.variant).toMatch(/^republica_ranged_[fm]$/);
+  expect(result.rifleman.variant).toMatch(/^republica_linea_ranged_[fm]$/);
   expect(result.rifleman.state).toBe('attack');
   expect(result.rifleman.clip).toBe('Rifle_Shoot');
   expect(result.rifleman.recoil, 'the rifle clip binds and differs from Pistol_Shoot').toBeGreaterThan(0.05);
