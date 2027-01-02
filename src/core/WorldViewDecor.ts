@@ -706,7 +706,7 @@ export class WorldViewDecor {
           this.spawnSiteCrews(current, [
             new SiteCrew(this.game.scene, heightAt, spec.route, spec.stations, {
               countForPhase: (phase) => spec.phases[phase] ?? 0,
-              cast: (): CrewCast => ({ asset: HUMAN_BASE_ASSET_ID, variant: 'republica_soldier_m' }),
+              cast: (): CrewCast => ({ asset: HUMAN_BASE_ASSET_ID, variant: 'republica_reserva_soldier_m' }),
               laneWidth: WORK_LANES,
               label: { title: 'Reservistas', detalle: 'Levantan el frente de su reducto' },
             }),

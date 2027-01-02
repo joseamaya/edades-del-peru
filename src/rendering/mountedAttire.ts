@@ -147,7 +147,7 @@ function packMule(
       tag = resource;
       const load = PACK_LOADS[resource ?? ''] ?? null;
       show(load);
-      if (load === 'wounded') man ??= seatRider(rig, 'republica_soldier_m');
+      if (load === 'wounded') man ??= seatRider(rig, 'republica_linea_soldier_m');
       if (man) man.root.visible = load === 'wounded';
     },
     update(dt) {
