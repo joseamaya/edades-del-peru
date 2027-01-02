@@ -19,7 +19,15 @@ export const EARLY_SPANISH_TROUSERS = 0x5a4632;
  * only replaced in the late 1790s; the 1810–1826 realistas wear the bicorn.
  */
 export type RealistaHat = 'morion' | 'tricorn' | 'bicorn';
+/**
+ * What the Peruvian foot of 1879–1883 wears in its missions (`docs/historia/atuendos.md` §4): the line, the Reserve of
+ * Lima and Cáceres's Army of the Centre. Free play and the officers keep the common blue.
+ */
+export const REPUBLIC_DRESSES = ['republica_linea', 'republica_reserva', 'republica_centro'] as const;
+export type RepublicDress = (typeof REPUBLIC_DRESSES)[number];
+
 export type PostColonialRigVariant =
+  | `${RepublicDress}_${PostColonialRole}_${'f' | 'm'}`
   | `${PostColonialCulture}_${PostColonialRole}_${'f' | 'm'}`
   | `realistas_${RealistaHat}_${PostColonialRole}_${'f' | 'm'}`;
 
@@ -34,8 +42,10 @@ export interface PostColonialSpec {
   coat: number;
   trim: number;
   trousers: number;
-  hat: 'morion' | 'tricorn' | 'bicorn' | 'kepi' | 'none';
+  hat: 'morion' | 'tricorn' | 'bicorn' | 'kepi' | 'felt' | 'none';
   hatColor: number;
+  /** Band of the kepi or ribbon of the felt hat; omitted, plain leather. */
+  hatBand?: number;
   weapon: PostColonialFirearm;
   sidearm: 'sword' | 'none';
   /** The worker's and scout's shirt: civilians do not wear the army's coat colour. */
@@ -148,6 +158,22 @@ export const POST_COLONIAL_SPECS: Record<PostColonialCulture, PostColonialSpec> 
   },
 };
 
+const REPUBLIC_DRESS_SPECS: Record<RepublicDress, Partial<PostColonialSpec>> = {
+  // White cotton jacket and trousers, seen in Lima and in the south; the infantry's light-blue facings.
+  republica_linea: { coat: 0xc8c0ac, trousers: 0xbdb49f, trim: 0x6fa3cf },
+  // Decree of 12 July 1880: dark blue cotton blouse and cap, blue-grey trousers. The number in white cloth on the cap
+  // would not read at the game's distance, so it is a white band. The decree gives the troops no facings.
+  republica_reserva: {
+    coat: 0x26335a,
+    trousers: 0x7688a0,
+    trim: 0x26335a,
+    hatColor: 0x26335a,
+    hatBand: 0xe8e4d8,
+  },
+  // Homespun tocuyo with red facings and the red band that marked Cáceres's men; grey in one source, blue in another.
+  republica_centro: { coat: 0x8b8c8a, trousers: 0x7c7d7b, trim: 0xb0302a, hatColor: 0x5c5e60, hatBand: 0xb0302a },
+};
+
 /**
  * Spec for a variant. `realistas_tricorn_*` and `realistas_bicorn_*` are the same culture and coat as
  * `realistas_*`, with the late-colonial headwear; every other culture keeps its own spec.
@@ -172,7 +198,8 @@ export function postColonialSpecForVariant(variant: string): PostColonialSpec | 
   if (variant.startsWith('realistas_tricorn_')) {
     return { ...spec, hat: 'tricorn', hatColor: REALISTA_BICORN_HAT_COLOR };
   }
-  return spec;
+  const dress = REPUBLIC_DRESSES.find((name) => variant.startsWith(`${name}_`));
+  return dress ? { ...spec, ...REPUBLIC_DRESS_SPECS[dress] } : spec;
 }
 
 export function postColonialCultureForVariant(variant: string): PostColonialCulture | null {

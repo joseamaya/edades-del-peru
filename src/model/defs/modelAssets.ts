@@ -14,6 +14,7 @@ import {
 import {
   ENSLAVED_VARIANTS,
   PEASANT_VARIANTS,
+  REPUBLIC_DRESSES,
   POST_COLONIAL_CULTURES,
   POST_COLONIAL_ROLES,
   postColonialCultureForCiv,
@@ -21,6 +22,7 @@ import {
   type EnslavedRigVariant,
   type PeasantRigVariant,
   type PostColonialRigVariant,
+  type RepublicDress,
   type PostColonialRole,
   type RealistaHat,
 } from './postColonialCharacters';
@@ -243,17 +245,20 @@ const POST_COLONIAL_ROLE_CLIPS: Record<
 
 const POST_COLONIAL_VARIANT_CLIPS = {
   ...variantClips(POST_COLONIAL_CULTURES, POST_COLONIAL_ROLES, (role) => POST_COLONIAL_ROLE_CLIPS[role]),
-  // The late realistas keep the same field clips as the 1535–1572 Spanish, only the headwear changes.
+  // The late realistas and the Peruvian uniforms of 1879–1883 change the cloth and the headwear, not the clips.
   ...variantClips(
-    ['realistas_tricorn', 'realistas_bicorn'],
+    ['realistas_tricorn', 'realistas_bicorn', ...REPUBLIC_DRESSES],
     POST_COLONIAL_ROLES,
     (role) => POST_COLONIAL_ROLE_CLIPS[role],
   ),
 } as Partial<Record<PostColonialRigVariant, Partial<Record<RigClipState, string | null>>>>;
 
-const REBELDE_VARIANT_CLIPS = variantClips(['rebelde'], [...POST_COLONIAL_ROLES, 'slinger'] as const, (role) =>
-  role === 'slinger' ? { ...FIELD_ROLE_CLIPS.scout, attack: 'OverhandThrow' } : FIELD_ROLE_CLIPS[role],
-) as Partial<Record<RebeldeRigVariant, Partial<Record<RigClipState, string | null>>>>;
+const REBELDE_VARIANT_CLIPS = {
+  ...variantClips(['rebelde'], [...POST_COLONIAL_ROLES, 'slinger'] as const, (role) =>
+    role === 'slinger' ? { ...FIELD_ROLE_CLIPS.scout, attack: 'OverhandThrow' } : FIELD_ROLE_CLIPS[role],
+  ),
+  ...variantClips(['rebelde_brena'], ['soldier', 'ranged'] as const, (role) => FIELD_ROLE_CLIPS[role]),
+} as Partial<Record<RebeldeRigVariant, Partial<Record<RigClipState, string | null>>>>;
 
 const MODERN_ROLE_CLIPS: Record<ModernRole, Partial<Record<RigClipState, string | null>>> = {
   ...FIELD_ROLE_CLIPS,
@@ -425,6 +430,38 @@ const JUNTA_MISSION_ID = 'm_junta_cusco';
 /** 1882: the comuneros of the Mantaro, and those of them who carry an old rifle or a carbine taken in Sierralumi. */
 const BRENA_MISSION_ID = 'm_brena';
 const BRENA_VILLAGE_RIFLES = new Set(['comunero', 'salazar', 'flores']);
+
+/** The uniform of the Peruvian rank and file by mission. The gunners of the Morro keep the blue: no source dresses them. */
+const REPUBLIC_MISSION_DRESS: Readonly<Record<string, Partial<Record<UnitKind, RepublicDress | 'republica'>>>> = {
+  m_tarapaca: {
+    [UnitKind.RIFLEMAN]: 'republica_linea',
+    [UnitKind.REPUBLICA_DEFENSOR]: 'republica_linea',
+  },
+  m9_guerra_pacifico: {
+    [UnitKind.RIFLEMAN]: 'republica_linea',
+    [UnitKind.REPUBLICA_DEFENSOR]: 'republica',
+  },
+  m_miraflores: {
+    [UnitKind.RIFLEMAN]: 'republica_linea',
+    [UnitKind.REPUBLICA_DEFENSOR]: 'republica_reserva',
+  },
+  [BRENA_MISSION_ID]: { [UnitKind.RIFLEMAN]: 'republica_centro' },
+};
+/** Officers, in the blue coat of theirs, and the Guarnición de Marina, whose uniform was blue too. */
+const REPUBLIC_BLUE_COATS: ReadonlySet<string> = new Set([
+  'ugarte',
+  'ugarte_dia',
+  'more',
+  'more_marzo',
+  'inclan',
+  'saenz',
+  'elmore',
+  'jefes',
+  'flores',
+  'delvalle',
+  'gasto',
+  'marina',
+]);
 
 /** Andean rig choice shared by the pre-Hispanic path and the post-1532 Inca override. */
 function andeanRigChoice(culture: AndeanCulture, kind: UnitKind, unitGender: PersonGender): RigModelChoice | null {
@@ -609,6 +646,15 @@ function baseModelAsset(
   if (kind === UnitKind.PATRIOTA_MONTONERA && (era === Era.VICEROYALTY || era === Era.REPUBLIC)) {
     return { asset: MOUNTED_RIG_ASSET_ID, variant: 'mounted_montonera' };
   }
+  // Before the base kind: the Reserve and the line share it and dress apart.
+  if (civ === CivId.REPUBLIC && era === Era.REPUBLIC) {
+    const dress = REPUBLIC_BLUE_COATS.has(tag) ? undefined : REPUBLIC_MISSION_DRESS[missionId]?.[kind];
+    const villager = missionId === BRENA_MISSION_ID && BRENA_VILLAGE_RIFLES.has(tag);
+    if (dress && !villager) {
+      const suffix = unitGender === 'female' ? 'f' : 'm';
+      return { asset: HUMAN_BASE_ASSET_ID, variant: `${dress}_ranged_${suffix}` };
+    }
+  }
   const baseKind = unitBaseKind(kind);
   if (baseKind !== kind) return unitModelAsset(baseKind, era, civ, id, gender, tag, missionId, rival);
   // 1535/1536/1572 keep the morion; the 1780 army wears the tricorn and the Independence realistas the bicorn.
@@ -681,7 +727,8 @@ function baseModelAsset(
     const role = postColonialFieldRole(kind);
     if (role && (role !== 'ranged' || BRENA_VILLAGE_RIFLES.has(tag))) {
       const suffix = unitGender === 'female' ? 'f' : 'm';
-      return { asset: HUMAN_BASE_ASSET_ID, variant: `rebelde_${role}_${suffix}` as RebeldeRigVariant };
+      const people = role === 'soldier' || role === 'ranged' ? 'rebelde_brena' : 'rebelde';
+      return { asset: HUMAN_BASE_ASSET_ID, variant: `${people}_${role}_${suffix}` as RebeldeRigVariant };
     }
   }
   const modernCulture = modernCultureForCiv(civ);

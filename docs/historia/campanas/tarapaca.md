@@ -109,6 +109,7 @@ quién es la acusación. No lo muestra ni lo pide como orden.
 | Proceso a Buendía y Suárez                               | Documentado     | Ordenado por Montero en Arica.                                                                                                |
 | Tropas                                                   | Aproximado      | Unos 4500 peruanos, 1400 de ellos en Pachica al empezar, y unos 2300 chilenos.                                                |
 | Bajas                                                    | **Debatido**    | Perú: 236 muertos y 261 heridos. Chile: de 516 a 576 muertos; el total va de 690 a más de 1000.                               |
+| Ropa blanca de la línea | Abstracción | Consta un ejército vestido en general de blanco, con mezcla; para todos los batallones es licencia del 2027-01-02 (`atuendos.md` §4). Los oficiales van de azul. |
 
 No se han consultado directamente las _Memorias_ de Cáceres ni los partes peruanos completos. Molinare escribe desde el
 lado chileno y toma partido.

@@ -1,4 +1,4 @@
-import { EARLY_SPANISH_COAT } from '../src/model/defs/postColonialCharacters';
+import { EARLY_SPANISH_COAT, REPUBLIC_DRESSES } from '../src/model/defs/postColonialCharacters';
 import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -629,6 +629,31 @@ describe('rigged model assets', () => {
     expect(soldier('m_cusco_1536', UnitKind.MISSIONARY)).toEqual({ asset: 'human_base', variant: 'inca_amauta_m' });
     // No mission (free play) does not get the 1780 rebel abstraction.
     expect(soldier('')).toEqual({ asset: 'human_base', variant: 'inca_soldier_m' });
+  });
+
+  it('dresses the Peruvian foot of 1879–1883 by mission', () => {
+    const look = (missionId: string, kind: UnitKind, tag = '') =>
+      unitModelAsset(kind, Era.REPUBLIC, CivId.REPUBLIC, 1, 'male', tag, missionId)?.variant;
+    expect(look('m_tarapaca', UnitKind.RIFLEMAN)).toBe('republica_linea_ranged_m');
+    expect(look('m_tarapaca', UnitKind.REPUBLICA_DEFENSOR)).toBe('republica_linea_ranged_m');
+    expect(look('m9_guerra_pacifico', UnitKind.RIFLEMAN, 'octava')).toBe('republica_linea_ranged_m');
+    expect(look('m_miraflores', UnitKind.RIFLEMAN)).toBe('republica_linea_ranged_m');
+    // The Reserve shares the line's base kind, and must not take its dress.
+    expect(look('m_miraflores', UnitKind.REPUBLICA_DEFENSOR, 'bandera')).toBe('republica_reserva_ranged_m');
+    expect(look('m_brena', UnitKind.RIFLEMAN)).toBe('republica_centro_ranged_m');
+    expect(look('m_brena', UnitKind.RIFLEMAN, 'comunero')).toBe('rebelde_brena_ranged_m');
+    expect(look('m_brena', UnitKind.SOLDIER, 'chongos')).toBe('rebelde_brena_soldier_m');
+    expect(look('m_brena', UnitKind.WORKER)).toBe('rebelde_worker_m');
+    // Gunners, officers, marines and free play keep the blue coat.
+    expect(look('m9_guerra_pacifico', UnitKind.REPUBLICA_DEFENSOR, 'artilleros')).toBe('republica_ranged_m');
+    expect(look('m9_guerra_pacifico', UnitKind.RIFLEMAN, 'ugarte')).toBe('republica_ranged_m');
+    expect(look('m_miraflores', UnitKind.RIFLEMAN, 'marina')).toBe('republica_ranged_m');
+    expect(look('', UnitKind.REPUBLICA_DEFENSOR)).toBe('republica_ranged_m');
+    for (const dress of REPUBLIC_DRESSES) {
+      expect(RIG_VARIANT_CLIPS[`${dress}_ranged_m`]?.attack, dress).toBe('Rifle_Shoot');
+    }
+    expect(RIG_VARIANT_CLIPS.rebelde_brena_soldier_m?.attack).toBe('Sword_Regular_A');
+    expect(RIG_VARIANT_CLIPS.rebelde_brena_ranged_m?.attack).toBe('Rifle_Shoot');
   });
 
   it('maps the remaining pre-Hispanic cultures and the Caral infantry', () => {

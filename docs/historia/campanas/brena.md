@@ -108,6 +108,7 @@ El apodo «brujo de los Andes» se usa solo como título; no se ha hallado su or
 | Bajas de la división chilena                               | Una sola fuente | Bulnes: 154 en combate, 277 por enfermedad y 103 desertores; 480 enfermos, 72 en camilla.                                                                                    |
 | Huamachuco: sin munición ni bayonetas; heridos ejecutados  | Documentado     | Leoncio Prado, fusilado el 15 de julio de 1883.                                                                                                                              |
 | Alcance del «nacionalismo» campesino                       | **Debatido**    | Manrique, Mallon y Bonilla. El juego no lo resuelve.                                                                                                                         |
+| Tocuyo gris de los soldados y cinta roja de los guerrilleros | Aproximado | Constan el tocuyo y la cinta; otra fuente da el tocuyo azul. El gris, y la cinta en todos, son licencias del 2027-01-02 (`atuendos.md` §4). |
 
 No se han consultado directamente las _Memorias_ de Cáceres ni los libros de Mallon, Manrique y Bulnes: se citan a través
 de las páginas de abajo.

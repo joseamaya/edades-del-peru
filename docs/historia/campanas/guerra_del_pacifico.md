@@ -125,7 +125,8 @@ También son del juego la forma de la corbeta, las lanchas y el islote, y las di
 | Casas bajas de adobe y caña, planas o de mojinete                      | Documentado              | Pizarro (2007), con un testigo de 1868; del mojinete solo se leyó el resumen de un estudio. |
 | Casco del _Wateree_ en la playa                                        | Documentado              | Varado por el maremoto de 1868; situación aproximada.                                                                               |
 | Fuertes de La Lisera y torpedera _Alianza_                             | Documentado, no aparecen | Los fuertes, fuera del mapa; la torpedera, solo en la ficha.                                                                                                              |
-| Uniformes por batallón; More de paisano                                | No reproducido           | Todos llevan el uniforme común del juego.                                                                                           |
+| Ropa blanca de la infantería de la plaza | Abstracción | Solo consta, y en una fuente débil, la bayeta blanca de los Artesanos de Tacna (`atuendos.md` §4). Licencia del 2027-01-02. |
+| Uniformes por batallón; More de paisano | No reproducido | La infantería va de blanco; los oficiales y los artilleros, con el azul común. |
 | Cifras de tropas                                                       | Aproximado               | Las fuentes difieren; no se muestran como dato duro.                                                                                |
 
 ## Fuentes

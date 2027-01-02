@@ -80,7 +80,13 @@ export function dressUniform(
   const { track, material, tint, show, bonePosition, attach, dispose } = tools;
 
   showSharedHumanoidBody(root, male);
-  tint(male ? 'attire_tunic_m' : 'attire_tunic_f', coatColor);
+  const tunic = male ? 'attire_tunic_m' : 'attire_tunic_f';
+  tint(tunic, coatColor);
+  // The tunic's brown weave multiplies the cloth's colour: beside plain sleeves and shoulders it patches a white coat.
+  if (!civilian && (spec.hat === 'kepi' || spec.hat === 'felt')) {
+    const cloth = (root.getObjectByName(tunic) as THREE.Mesh | undefined)?.material as THREE.MeshStandardMaterial;
+    if (cloth) cloth.map = null;
+  }
   // The coat covers the hips; the period breeches/trousers replace the Andean lower cloth. A civilian woman
   // keeps the long skirt (the saya, the rebels' wool pollera) and the friar's habit falls to the ankles; the
   // skirt is the skinned cloth, so it follows the stride instead of a rigid tube the knees cut through.
@@ -195,6 +201,45 @@ export function dressUniform(
     jointCap(`ball_${side}`, 0.056, leatherMat, `attire_post_toe_${side}`);
   };
 
+  const feltHat = (color: number, ribbon: number, ribbonHeight: number, name: string): void => {
+    if (!head) return;
+    // A broad brim that droops a little at the edge and a rounded crown over the hair, not a top hat.
+    const brimRadius = 0.24;
+    const brim = new THREE.CylinderGeometry(brimRadius, brimRadius, 0.02, 24);
+    const brimPosition = brim.getAttribute('position');
+    for (let i = 0; i < brimPosition.count; i++) {
+      const d = Math.hypot(brimPosition.getX(i), brimPosition.getZ(i));
+      const t = Math.max(0, (d - hatCrownRadius) / (brimRadius - hatCrownRadius));
+      brimPosition.setY(i, brimPosition.getY(i) - 0.035 * t * t);
+    }
+    brim.computeVertexNormals();
+    brim.translate(0, hatBase, fit.centreZ);
+    const crownHeight = hatTop - hatBase;
+    const crown = new THREE.LatheGeometry(
+      [
+        [hatCrownRadius, 0],
+        [hatCrownRadius * 0.97, crownHeight * 0.55],
+        [hatCrownRadius * 0.86, crownHeight * 0.88],
+        [hatCrownRadius * 0.5, crownHeight],
+        [0, crownHeight],
+      ].map(([x, y]) => new THREE.Vector2(x, y)),
+      16,
+    );
+    crown.translate(0, hatBase, fit.centreZ);
+    const band = new THREE.CylinderGeometry(hatCrownRadius * 1.01, hatCrownRadius * 1.01, ribbonHeight, 16, 1, true);
+    band.translate(0, hatBase + 0.008 + ribbonHeight / 2, fit.centreZ);
+    mergeGear(
+      [
+        [brim, color],
+        [crown, color],
+        [band, ribbon],
+      ],
+      'Head',
+      new THREE.Vector3(head.x, head.y, head.z),
+      name,
+    );
+  };
+
   // A civilian man wears knee breeches over the bare Andean body, which read as undressed: the Spanish and
   // the realistas over wool stockings and shoes, the 1780 rebels barefoot below the knee (presentation
   // abstraction of the period's calzón; no specific garment is documented).
@@ -268,41 +313,7 @@ export function dressUniform(
       cape.position.copy(capeAt);
       attach('spine_03', cape, capeAt);
       if (head) {
-        // A broad brim that droops a little at the edge and a rounded crown over the hair, not a top hat.
-        const brimRadius = 0.24;
-        const brim = new THREE.CylinderGeometry(brimRadius, brimRadius, 0.02, 24);
-        const brimPosition = brim.getAttribute('position');
-        for (let i = 0; i < brimPosition.count; i++) {
-          const d = Math.hypot(brimPosition.getX(i), brimPosition.getZ(i));
-          const t = Math.max(0, (d - hatCrownRadius) / (brimRadius - hatCrownRadius));
-          brimPosition.setY(i, brimPosition.getY(i) - 0.035 * t * t);
-        }
-        brim.computeVertexNormals();
-        brim.translate(0, hatBase, fit.centreZ * 0.5);
-        const crownHeight = hatTop - hatBase;
-        const crown = new THREE.LatheGeometry(
-          [
-            [hatCrownRadius, 0],
-            [hatCrownRadius * 0.97, crownHeight * 0.55],
-            [hatCrownRadius * 0.86, crownHeight * 0.88],
-            [hatCrownRadius * 0.5, crownHeight],
-            [0, crownHeight],
-          ].map(([x, y]) => new THREE.Vector2(x, y)),
-          16,
-        );
-        crown.translate(0, hatBase, fit.centreZ * 0.5);
-        const band = new THREE.CylinderGeometry(hatCrownRadius * 1.01, hatCrownRadius * 1.01, 0.028, 16, 1, true);
-        band.translate(0, hatBase + 0.022, fit.centreZ * 0.5);
-        mergeGear(
-          [
-            [brim, SCOUT_HAT],
-            [crown, SCOUT_HAT],
-            [band, spec.trim],
-          ],
-          'Head',
-          new THREE.Vector3(head.x, head.y, head.z),
-          'attire_post_scout_hat',
-        );
+        feltHat(SCOUT_HAT, spec.trim, 0.028, 'attire_post_scout_hat');
       }
     }
   }
@@ -516,21 +527,23 @@ export function dressUniform(
         headPos,
         'attire_post_tricorn',
       );
+    } else if (spec.hat === 'felt') {
+      feltHat(spec.hatColor, spec.hatBand ?? spec.trim, 0.05, 'attire_post_felt_hat');
     } else {
-      const crown = new THREE.CylinderGeometry(0.12, 0.13, 0.13, 12);
-      crown.translate(0, 0.2, 0);
-      const top = new THREE.CylinderGeometry(0.135, 0.135, 0.015, 12);
-      top.translate(0, 0.27, 0);
-      const visor = new THREE.BoxGeometry(0.17, 0.018, 0.1);
-      visor.translate(0, 0.15, 0.14);
-      const band = new THREE.CylinderGeometry(0.135, 0.135, 0.035, 12);
-      band.translate(0, 0.155, 0);
+      // Fitted to the skull and its hair, like the felt hats: a narrower one let the head out at the front and the top.
+      const r = hatCrownRadius * 1.04;
+      const z = fit.centreZ;
+      const height = hatTop - hatBase;
+      const band = new THREE.CylinderGeometry(r * 1.01, r * 1.01, 0.04, 16).translate(0, hatBase + 0.005, z);
+      const crown = new THREE.CylinderGeometry(r * 0.94, r, height, 16).translate(0, hatBase + height / 2, z);
+      const top = new THREE.CylinderGeometry(r * 0.97, r * 0.97, 0.014, 16).translate(0, hatTop, z);
+      const visor = new THREE.BoxGeometry(0.17, 0.016, 0.1).rotateX(0.22).translate(0, hatBase - 0.016, z + r + 0.02);
       mergeGear(
         [
           [crown, spec.hatColor],
           [top, spec.hatColor],
           [visor, 0x2a1e16],
-          [band, 0x2a1e16],
+          [band, spec.hatBand ?? 0x2a1e16],
         ],
         'Head',
         headPos,

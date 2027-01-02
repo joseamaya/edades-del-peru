@@ -13,7 +13,8 @@ export const REBELDE_PALETTE = {
   hatColor: 0x2a1c12,
 } as const;
 
-export type RebeldeRigVariant = `rebelde_${PostColonialRole | 'slinger'}_${'f' | 'm'}`;
+export type RebeldeRigVariant =
+  `rebelde_${PostColonialRole | 'slinger'}_${'f' | 'm'}` | `rebelde_brena_${'soldier' | 'ranged'}_${'f' | 'm'}`;
 
 /**
  * Late-colonial rebel abstraction for m7 (`INCA` in the Viceroyalty, 1780).
@@ -28,6 +29,13 @@ export const REBELDE_SPEC: PostColonialSpec = {
   weapon: 'musket',
   sidearm: 'none',
 };
+
+/** The guerrillas of the Breña: the same homespun, and the red ribbon on the hat that told Cáceres's people. */
+const BRENA_SPEC: PostColonialSpec = { ...REBELDE_SPEC, hat: 'felt', hatColor: 0x4a3c2e, hatBand: 0xc0322a };
+
+export function rebeldeSpecForVariant(variant: string): PostColonialSpec {
+  return variant.startsWith('rebelde_brena_') ? BRENA_SPEC : REBELDE_SPEC;
+}
 
 export function isRebeldeSlinger(variant: string): boolean {
   return variant === 'rebelde_slinger_f' || variant === 'rebelde_slinger_m';
