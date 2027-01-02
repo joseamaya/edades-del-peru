@@ -95,6 +95,8 @@ De los pueblos, los reductos y la ropa (aprobadas el 2026-12-31):
 | La escuadra ante la costa                                        | Documentado     | _Blanco Encalada_, _Huáscar_, _O'Higgins_ y _Pilcomayo_; otra lista añade el _Cochrane_. El juego dibuja cuatro buques sin nombre, y sus granadas no hieren.    |
 | Incendio de Barranco (14) y de Miraflores (después del 15)       | Documentado     | El juego hace arder Miraflores en el Acto V.                                                                                                                    |
 | Cifras de tropas y bajas                                         | Aproximado      | Unos 3800 peruanos en los reductos 1 a 3 al empezar; bajas de unos 2100 chilenos y 3000 peruanos. No se muestran como dato duro.                                |
+| Uniforme de la Reserva | Documentado | Decreto del 12 de julio de 1880. La banda blanca de la gorra, en lugar del número, es licencia del 2027-01-02 (`atuendos.md` §4). |
+| Línea de blanco | Aproximado | Carey-Brenton, testigo, por cita. Los vivos celestes sobre el blanco son licencia. La Guarnición de Marina va de azul. |
 
 Ribeyro (1916) y Layseca (1928) escribieron décadas después de los hechos.
 

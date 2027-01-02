@@ -132,6 +132,19 @@ aliados yungas y las demás partidas conservan sus trajes.
   **Grieve** y de bronce, y 4 ametralladoras **Gatling**. — _La Guerra del Pacífico 1879–1884_ (gdp1879),
   informe de uniformología (Patricio Greve); _Militaria_ — uniforme del Batallón «1.° de Ayacucho»;
   armamento: Sater, _Andean Tragedy_ (2007), cap. 2, y su blog «Peruvian military» (2009).
+- **Perú, la línea (1879–81)**: **chaqueta y pantalón de algodón blanco**, según el teniente inglés Carey-Brenton
+  (observador en la defensa de Lima, diciembre de 1880–enero de 1881) y el corresponsal chileno de _La Patria_, que
+  la vio vestida en general de blanco. Las dos citas se conocen por recopilaciones de uniformes; **los originales no se
+  han leído**. Hubo mezcla de ropas, y un foro discute si el Zepita fue a Tarapacá de azul o de blanco. Vivos
+  **celestes** de infantería.
+- **Perú, la Reserva de Lima (1880–81)**: decreto del **12 de julio de 1880** (_leído_ en transcripción, gdp1879). Tropa de
+  infantería: **blusa de algodón azul oscuro** con cinturón de cuero, **pantalón gris azul**, gorra de la misma tela
+  que la blusa con el **número en paño blanco**. No menciona vivos ni calzado de la tropa. La artillería de la
+  Reserva iba de gris azulado entera; no sale en el juego.
+- **Perú, Guarnición de Marina (1881)**: azul oscuro con vivos rojos. — _Revista de Marina_ n.º 3, 2020 (_leído_).
+- **Perú, Ejército del Centro (1881–83)**: uniformes de **tocuyo** para uno de los primeros cuerpos y **cinta roja** en el
+  sombrero como distintivo (grau.pe, _leído_). Del color del tocuyo hay dos versiones, **gris con vivos rojos** o
+  **azul**, las dos en recopilaciones sin leer el original.
 - **Chile (1878–79)**: de parada: **morrión bajo azul negro** y **levita azul negra** con vivos
   lacres, **pantalón garance**, **medias botas**; de diario: **kepí azul negro**; **fusil belga
   Comblain II (1873)** y **Gras**, **bayoneta sable**; artillería **Krupp**. — Decreto de uniforme chileno 1878 (gdp1879);
@@ -180,6 +193,7 @@ reconozca el rostro, y llevan en la mano el sable que el juego da a todo jefe de
   (`docs/design/tambotoco-model-mission.md`); no hay una prenda Killke documentada pieza por pieza.
 
 | Virreinato (Realistas) | s. XVI: jubón/calzas/botas (reconstrucción plausible); s. XVIII: casaca/chupa azul, divisa roja | morrión (1535–1572) / tricornio (1780; el bicornio lo sustituye a finales de los años 1790) / bicornio (1810–1826) | fusil/arcabuz + sable/lanza | cuera (frontera) | — |
+| Guerra del Pacífico, tropa peruana en sus misiones | línea: algodón blanco, vivos celestes; Reserva: blusa azul oscuro y pantalón gris azul; Ejército del Centro: tocuyo gris, vivos rojos | kepí oscuro; con banda blanca (Reserva) o roja (Centro); guerrilleros, sombrero con cinta roja | fusil; rejón los guerrilleros | — | — |
 | República (Patriotas/Guerra del Pacífico) | guerrera/dormán azul, pantalón | kepí (chacó en gala) | Perú: Comblain II, Castañón (Chassepot modificado), Peabody(-Martini), Remington; Chile: Comblain II, Gras | — | — |
 | Contemporáneo (Perú) | uniforme de campaña | casco | fusil de asalto | chaleco | — |
 
@@ -203,6 +217,11 @@ reconozca el rostro, y llevan en la mano el sable que el juego da a todo jefe de
 > cultura andina; en la práctica el tech lo limita al Horizonte Tardío inca (§5bis). Los trabajadores y exploradores post-1532 usan la paleta de su cultura sin tocado
 > ni arma, y el trabajador conserva el bulto de carga; es una abstracción de indumentaria civil no documentada.
 > En las misiones de la República, el trabajador lleva camisa sin teñir y pantalón o falda oscuros, también sin fuente directa.
+> La tropa peruana de 1879–1883 viste por misión (`REPUBLIC_MISSION_DRESS`). **Licencias aprobadas**: el blanco para toda la
+> línea de Tarapacá y toda la infantería de Arica; los vivos celestes sobre la ropa blanca; la banda blanca en lugar
+> del número en la gorra de la Reserva; el gris, y no el azul, en la Breña; y la cinta roja en todos los guerrilleros. El
+> sombrero de fieltro de estos es una abstracción. Los oficiales, los jinetes, la Guarnición de Marina y los artilleros
+> del Morro conservan el azul común, y la partida libre también.
 > La República contemporánea usa una abstracción de uniforme de campaña moderno (verde) para sus humanoides:
 > soldados y tiradores llevan casco, chaleco y fusil de asalto; el misionero, el trabajador y el explorador
 > usan la indumentaria base sin casco ni armas. La infantería de línea ataca con `Sword_Regular_A` y las
@@ -265,6 +284,10 @@ Los motivos concretos corresponden a los textiles de las secciones 1 y 2.
 - Wikipedia — _Soldado de cuera_ (fuente secundaria).
 - _Uniformes de la Guerra del Pacífico II_ (armamento: Comblain, Peabody-Martini, Krupp).
 - Saona, J. — _La Guerra del Pacífico 1879–1884_ (gdp1879): uniforme chileno (decreto 1878), soldado peruano.
+- Decreto del 12 de julio de 1880, uniforme del Ejército de Reserva (_leído_): https://gdp1879.blogspot.com/2015/08/uniforme-de-la-reserva.html
+- _Uniformes en la Guerra del Pacífico_ I y II (citas de Carey-Brenton y de _La Patria_; solo en extracto): https://www.scribd.com/document/629190271/Uniformes-de-La-Guerra-Del-Pacifico
+- _Revista de Marina_ n.º 3 (2020), uniforme del batallón Guarnición de Marina (_leído_): https://www.revistademarina.pe/
+- Cuya-Vera, R. — _La campaña de La Breña_ (_leído_): https://www.grau.pe/campana-terrestre/la-campana-de-la-brena/
 - Garcilaso de la Vega, I. (1609) — _Comentarios reales de los incas_; Cieza de León, P. — _Crónica del Perú_ (amauta).
 - Wikipedia — _Reducciones_, _Extirpación de idolatrías_ (fuente secundaria); Duviols, P. — _La destrucción de las religiones andinas_ (misioneros).
 - Zona Arqueológica Caral — _Tesoros de Caral del mes de julio_ (pareja de Miraya): https://zonacaral.gob.pe/en/noticias/tesoros-de-caral-del-mes-de-julio/
