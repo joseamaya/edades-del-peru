@@ -23,7 +23,15 @@ const CASES = [
   { name: 'rebeldes', label: 'Rebeldes 1780', mission: 'm7_tupac_amaru', owner: 0, kinds: ['soldier', 'rifleman'] },
   { name: 'realistas', label: 'Realistas 1780', mission: 'm7_tupac_amaru', owner: 1, kinds: ['soldier', 'musketeer'] },
   { name: 'patriotas', label: 'Patriotas 1814', mission: 'm_junta_cusco', owner: 0, kinds: ['soldier', 'musketeer'] },
-  { name: 'peru', label: 'Perú 1879', mission: 'm_tarapaca', owner: 0, kinds: ['soldier', 'rifleman'] },
+  { name: 'peru', label: 'Perú 1879', mission: 'm_tarapaca', owner: 0, kinds: ['republica_defensor', 'rifleman'] },
+  {
+    name: 'reserva',
+    label: 'Reserva y línea 1881',
+    mission: 'm_miraflores',
+    owner: 0,
+    kinds: ['republica_defensor', 'rifleman'],
+  },
+  { name: 'brena', label: 'La Breña 1882', mission: 'm_brena', owner: 0, kinds: ['soldier', 'rifleman'] },
   { name: 'chile', label: 'Chile 1879', mission: 'm_tarapaca', owner: 1, kinds: ['soldier', 'chile_infante'] },
 ];
 
@@ -64,6 +72,7 @@ try {
         const clear = (x, z) =>
           !g.terrain.isWater(x, z) &&
           g.terrain.getSlope(x, z) < 0.1 &&
+          [-8, 0, 8].every((dx) => [-4, 0, 5, 10].every((dz) => g.pathfinder?.isWalkable?.(x + dx, z + dz) ?? true)) &&
           others.every((u) => Math.hypot(u.pos.x - x, u.pos.z - z) > 30) &&
           blds.every((b) => Math.hypot(b.pos.x - x, b.pos.z - z) > 16);
         const size = g.terrain.size ?? 256;
@@ -80,6 +89,9 @@ try {
             }
           }
         }
+        // Units far from the game's own camera are not drawn.
+        g.camera.moveTo(x0, z0, true);
+        g.camera.setHeight(20);
         const ids = [];
         let i = 0;
         for (const kind of c.kinds) {

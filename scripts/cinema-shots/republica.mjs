@@ -60,7 +60,7 @@ export const REPUBLICA_SHOTS = [
         empty: true,
         stage: [
           { kind: 'rifleman', owner: 0, from: [100, 100], to: [116, 104], count: 12, rows: 2, face: [122, 78] },
-          { kind: 'cavalry', owner: 1, from: [114, 78], to: [132, 84], count: 10, rows: 2, face: [108, 102] },
+          { kind: 'cavalry', owner: 1, from: [118, 60], to: [136, 66], count: 10, rows: 2, face: [108, 102] },
         ],
       },
       {
