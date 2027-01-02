@@ -7,7 +7,9 @@ import { mergeColoredGeometry } from './rigAttire';
 import { acquireRig } from './ModelAssets';
 import { CHARACTER_SCALE } from './characterScale';
 import type { RigInstance } from './RigInstance';
+import { closeHands } from './handGrip';
 import { createRigPose, type RigPose } from './rigPose';
+import { facingRotation } from '../util/math';
 
 /** How far the image follows the man who walks before it, in metres. */
 const IMAGE_TRAIL = 3.4;
@@ -59,6 +61,7 @@ export class RoyalLitter {
       const rig = acquireRig(HUMAN_BASE_ASSET_ID, def.bearers ?? 'chimu_villager_m');
       if (!rig) continue;
       rig.root.position.set(x, 0, z);
+      closeHands(rig.root, [x < 0 ? 'l' : 'r']);
       this.group.add(rig.root);
       this.bearers.push({ rig, pose: createRigPose(rig, ['upperarm_l', 'upperarm_r', 'lowerarm_l', 'lowerarm_r']) });
     }
@@ -94,10 +97,10 @@ export class RoyalLitter {
       this.place(left.x, left.z);
     } else {
       const trail = this.def.image ? IMAGE_TRAIL : 0;
-      this.left = { x: unit.pos.x - Math.sin(unit.yaw) * trail, z: unit.pos.z - Math.cos(unit.yaw) * trail };
+      this.left = { x: unit.pos.x - Math.cos(unit.yaw) * trail, z: unit.pos.z - Math.sin(unit.yaw) * trail };
       this.group.visible = view.view.group.visible;
       this.place(this.left.x, this.left.z);
-      this.group.rotation.y = unit.yaw;
+      this.group.rotation.y = facingRotation(unit.yaw);
     }
     // Lowered in the first three quarters; then the lord gets up from it.
     const lowered = THREE.MathUtils.smoothstep(fallen ? 1 : down, 0, 0.7);
@@ -122,8 +125,8 @@ export class RoyalLitter {
       rig.update(dt);
       // The hand on the pole's side goes up to it while they carry.
       const inner = BEARERS[i]![0] < 0 ? 'l' : 'r';
-      pose.turn(`upperarm_${inner}`, 'x', -58 * (1 - lowered));
-      pose.turn(`lowerarm_${inner}`, 'x', -96 * (1 - lowered));
+      pose.turn(`upperarm_${inner}`, 'x', -24 * (1 - lowered));
+      pose.turn(`lowerarm_${inner}`, 'x', -66 * (1 - lowered));
     });
   }
 

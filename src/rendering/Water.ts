@@ -16,6 +16,24 @@ import type { RiverWaterStyle } from '../model/defs/sites';
  * the full-resolution frame on 0.03 % of pixels (mean 0.04/255), so half is visually free (#460).
  */
 const REFRACTION_SCALE = 0.5;
+/** How far the open sea goes on past the middle of a coastal map, in map sizes: as far as the terrain's apron. */
+const SEA_REACH = 4.7;
+
+/**
+ * Carry the sheet's seaward (west) edge to the horizon, and its two ends with it: it stopped 300 m out, and from a
+ * raised camera the sea ended in a wedge over the apron. Only the outermost vertices move.
+ */
+export function stretchSea(geo: THREE.BufferGeometry, half: number, reach: number): void {
+  const pos = geo.getAttribute('position') as THREE.BufferAttribute;
+  for (let i = 0; i < pos.count; i++) {
+    const [x, z] = [pos.getX(i), pos.getZ(i)];
+    const west = x < -half + 0.01;
+    if (west) pos.setX(i, -reach);
+    if (Math.abs(z) > half - 0.01 && x < -half / 2.5) pos.setZ(i, Math.sign(z) * reach);
+  }
+  pos.needsUpdate = true;
+}
+
 export class Water {
   /** Share of the region's aerial fog applied to the water (a pale sky tint washes dark water out). */
   private fogScale = 1;
@@ -86,6 +104,7 @@ export class Water {
     const span = inland ? size : size * 2.5;
     const geo = new THREE.PlaneGeometry(span, span, gridSegments, gridSegments);
     geo.rotateX(-Math.PI / 2);
+    if (!inland) stretchSea(geo, span / 2, size * SEA_REACH);
 
     this.uniforms = {
       time: { value: 0 },

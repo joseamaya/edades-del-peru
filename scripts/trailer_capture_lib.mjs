@@ -252,7 +252,8 @@ export async function stageShot(page, shot, { vertical }) {
         const fz = row.to[1] - row.at[1];
         const len = Math.hypot(fx, fz) || 1;
         const [ux, uz] = len > 0.01 ? [fx / len, fz / len] : [1, 0];
-        const cols = Math.ceil(Math.sqrt(row.count * 2));
+        // `cols` and `pitch` open a front: one rank with room between the men, so a melee reads as pairs.
+        const cols = row.cols ?? Math.ceil(Math.sqrt(row.count * 2));
         const ids = [];
         let colPitch = 1.7;
         let rowPitch = 1.9;
@@ -260,7 +261,7 @@ export async function stageShot(page, shot, { vertical }) {
           const u = g.spawnScriptedUnit(row.kind, row.owner, row.at[0], row.at[1]);
           if (!u) continue;
           if (i === 0) {
-            colPitch = Math.max(1.7, (u.spacing ?? 1.4) + 0.4);
+            colPitch = row.pitch ?? Math.max(1.7, (u.spacing ?? 1.4) + 0.4);
             rowPitch = Math.max(1.9, (u.spacing ?? 1.4) * 1.45);
           }
           const c = (i % cols) - (cols - 1) / 2;

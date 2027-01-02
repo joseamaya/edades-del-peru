@@ -224,7 +224,8 @@ export class Sky {
           float n = fbm(p * 2.0);
           float n2 = fbm(p * 5.0 + 7.0);
           float coverage = smoothstep(0.52, 0.68, n * 0.7 + n2 * 0.4);
-          float edge = smoothstep(0.5, 0.75, d);
+          // The sheet ends at d = 0.5: the clouds thin out before it, or its rim cuts the sky with a hard line.
+          float edge = smoothstep(0.24, 0.48, d);
           float alpha = coverage * (1.0 - edge) * 0.9;
           // soft shading inside the cloud
           vec3 col = mix(color * 0.8, color, smoothstep(0.52, 0.85, n));

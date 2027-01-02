@@ -887,10 +887,11 @@ export class WorldViewDecor {
             label: { title: 'Campesinos de Chimu', detalle: 'Trabajan las chacras de la acequia' },
           }),
           crew(CHIMU_CREWS.captives, {
-            ...walkers,
+            workersFor: (target) => target,
+            stationClip: 'idle',
+            stationSeated: true,
+            visibleDistance: 120,
             cast: villager,
-            speed: 0.5,
-            dwell: [25, 60],
             label: { title: 'Gente de Huarmey', detalle: 'Cautivos: esperan lo que decida el príncipe' },
           }),
           crew(CHIMU_CREWS.freed, {
@@ -1925,14 +1926,16 @@ export class WorldViewDecor {
     ripple.repeat.set(1.5, 1);
     ripple.needsUpdate = true;
     const waterMaterial = new THREE.MeshStandardMaterial({
-      color: 0x2f6f7a,
+      color: 0x3a7c8c,
+      // The sky it gives back: without it a low sun turned the water into a strip of dark grass.
+      emissive: 0x24424c,
       roughness: 0.12,
       metalness: 0,
       transparent: true,
       vertexColors: true,
       map: canalFlowTexture('u'),
       normalMap: ripple,
-      normalScale: new THREE.Vector2(0.85, 0.85),
+      normalScale: new THREE.Vector2(0.4, 0.4),
     });
     const water = new THREE.Mesh(geometry.water, waterMaterial);
     water.name = `canal_water${suffix}`;

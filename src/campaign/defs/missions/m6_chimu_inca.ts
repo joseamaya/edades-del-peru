@@ -14,7 +14,9 @@ import {
   CHIMU_LITTER_HALT,
   CHIMU_LITTER_TURN,
   CHIMU_MAP_SIZE,
+  CHIMU_CROSSINGS,
   CHIMU_NEW_ACEQUIA,
+  CHIMU_NEW_CROSSINGS,
   CHIMU_PARAMONGA,
   CHIMU_PRINCE,
   CHIMU_SANTA,
@@ -243,6 +245,8 @@ export const m6ChimuInca: MissionDef = {
       // The prince's camp: no tree over its tents. The first bushes and the stones stand from 9.5 m out.
       cleared: [
         ellipse({ ...CHIMU_CAMP, rx: 9, rz: 9 }),
+        // The captives wait on bare ground.
+        ellipse({ ...CHIMU_CAPTIVES, rx: 8, rz: 7 }),
         // The coast road is walked every day: nothing grows on it.
         ...CHIMU_COAST_ROAD.map(([x, z]) => ellipse({ x, z, rx: 4.5, rz: 5.5 })),
         ...Object.values(CHIMU_TENTS).flatMap(({ hearths }) => hearths.map((h) => ellipse({ ...h, rx: 11, rz: 11 }))),
@@ -259,6 +263,7 @@ export const m6ChimuInca: MissionDef = {
       name: 'Acequia del valle de Chimu',
       ...fraction({ x: 150, z: 66 }),
       path: CHIMU_ACEQUIA.map(fraction),
+      crossings: CHIMU_CROSSINGS.map(fraction),
       width: 2.2,
       initiallyOpen: true,
       irrigation: true,
@@ -269,6 +274,7 @@ export const m6ChimuInca: MissionDef = {
         {
           name: 'Acequia nueva',
           path: CHIMU_NEW_ACEQUIA.map(fraction),
+          crossings: CHIMU_NEW_CROSSINGS.map(fraction),
           width: 1.8,
           lockedUntilObjective: 'a5_acequia',
           lockedHint: 'La acequia nueva se abrirá cuando el valle esté en paz.',

@@ -308,9 +308,13 @@ export class RigInstance {
     if (clip) this.setClip(state, clip);
   }
 
+  /** The arms its clips hold up on a weapon or a shield (`carryWeapon`). */
+  raisedArms: readonly Side[] = [];
+
   /** Stand and walk with the named arms raised on what they hold (`armedClip`), from now on. */
   carryWeapon(sides: readonly Side[]): void {
     if (this.disposed) return;
+    this.raisedArms = sides;
     const idle = this.asset.clipNames.get(this.asset.definition.clips.idle!)!;
     for (const [state, action] of [...this.actions]) {
       const clip = action.getClip();

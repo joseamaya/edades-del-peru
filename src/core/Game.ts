@@ -2255,7 +2255,7 @@ export class Game {
         this.settings.mapSize,
         (x, z) => this.terrain.getHeight(x, z),
         this.fowUniforms,
-        (x, z) => this.isSownPlot(x, z),
+        (x, z) => this.isSownPlot(x, z) && !this.onOpenCanal(x, z),
       );
       const burn = this.burnPatch();
       if (burn) this.groundCover?.setBurn(burn, this.environment[burn.event] ?? 0);

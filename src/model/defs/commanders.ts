@@ -126,6 +126,8 @@ export interface CommanderDef {
   insignia?: 'fringe' | 'tassel';
   /** Multiplier on the hero's build (Cachi is broader, the Mamas slightly lighter). */
   bulk?: number;
+  /** How much taller than his men the hero is drawn (1.16 by default). */
+  stature?: number;
   /** Presentation-only portrait silhouette cues; not a claim of a documented uniform. */
   headwear?: 'bicorne' | 'morion' | 'helmet' | 'kepi' | 'hat' | 'headdress' | 'none';
   beard?: boolean;
@@ -171,6 +173,7 @@ export const COMMANDERS: Record<PortraitId, CommanderDef> = {
     pattern: 'tocapu',
     ears: true,
     bulk: 1.04,
+    stature: 1.04,
     status: 'abstraction',
     source: 'docs/historia/campanas/chimu_inca.md',
   },
