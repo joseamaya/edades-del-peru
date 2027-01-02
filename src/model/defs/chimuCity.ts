@@ -221,11 +221,12 @@ export const CHIMU_CREWS = {
     stations: [],
     phases: { libres: 10, rendicion: 10, fortaleza: 10 },
   },
+  // Those who carry pass clear of those who work at the edge.
   acequia: {
     route: [
-      { x: 204, z: 80 },
-      { x: 186, z: 81.5 },
-      { x: 168, z: 81.5 },
+      { x: 204, z: 77.5 },
+      { x: 186, z: 78.5 },
+      { x: 168, z: 78.5 },
     ],
     stations: [
       { x: 200, z: 82, yaw: 0 },
